@@ -20,7 +20,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
     hi = SITE + ('' if hi_slug == 'index.html' else hi_slug)
     ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''
     return f'''<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="en">
 <head>
   <meta charset="UTF-8">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VC4FKQ0TT4"></script>
@@ -48,7 +48,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../tailwind.css?v=1">
-  <link rel="stylesheet" href="../jt-theme.css?v=8">
+  <link rel="stylesheet" href="../jt-theme.css?v=9">
   <link rel="stylesheet" href="../rashi.css?v=5">
   <script src="../jt-site.js?v=30" defer></script>
 </head>

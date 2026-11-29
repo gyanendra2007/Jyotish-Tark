@@ -463,3 +463,19 @@ html.jt-ad-open, html.jt-ad-open body { overflow: hidden; }
 .jts-bar:hover,.jts-bar:focus-visible{border-color:var(--jt-maroon);color:#2B1D14;outline:none}
 @media (max-width: 1240px){.jt-header-row{flex-wrap:wrap;row-gap:0;min-height:0;padding-top:10px}.jts-bar{order:3;flex:1 1 100%;min-width:0;margin:2px 0 12px;height:48px;font-size:16px}}
 @media (min-width: 1241px){.jt-header .jt-wrap{max-width:1380px}.jt-nav a{padding:0 8px}.jts-bar{flex:1 1 300px;max-width:340px;min-width:170px}}
+
+/* English header: the English menu words are longer, so the full menu needs more room.
+   1440px and wider: tighter menu and a smaller search box. Below 1440px: menu button (like mobile),
+   search on its own row — nothing spills out of the page. */
+@media (min-width: 1440px) {
+  html[data-site="en"] .jt-nav a { padding: 0 6px; font-size: 15.5px; }
+  html[data-site="en"] .jts-bar { flex: 0 1 190px; min-width: 120px; }
+  html[data-site="en"] .jt-header-row { gap: 12px; }
+}
+@media (min-width: 1241px) and (max-width: 1439px) {
+  html[data-site="en"] .jt-nav { display: none; }
+  html[data-site="en"] .jt-menu-btn { display: inline-flex; }
+  html[data-site="en"] .jt-mobile-nav:not(.hidden) { display: flex !important; }
+  html[data-site="en"] .jt-header-row { flex-wrap: wrap; row-gap: 0; min-height: 0; padding-top: 10px; }
+  html[data-site="en"] .jts-bar { order: 3; flex: 1 1 100%; max-width: none; min-width: 0; margin: 2px 0 12px; height: 48px; font-size: 16px; }
+}

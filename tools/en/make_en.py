@@ -39,7 +39,7 @@ def make(page):
     T = load(os.path.join(D, 'common.json')); T.update(load(os.path.join(D, page.replace('.html', '.json'))))
     src = open(os.path.join(ROOT, page), encoding='utf-8').read()
     s = translate(src, T)
-    s = re.sub(r'<html lang="[^"]*"', '<html lang="en"', s, count=1)
+    s = re.sub(r'<html lang="[^"]*"', '<html lang="en" data-site="en"', s, count=1)
     s = re.sub(r'(<head[^>]*>)', r'\1\n  <base href="../">', s, count=1)
     url = SITE + 'en/' + page; hi = SITE + ('' if page == 'index.html' else page)
     s = re.sub(r'\s*<link rel="alternate" hreflang="[^"]*" href="[^"]*">', '', s)
