@@ -60,9 +60,9 @@
         "inLanguage": ["en", "hi"],
         "author": { "@type": "Person", "name": "Gyanendra Singh Tomar" },
         "offers": [
-          { "@type": "Offer", "name": "मुफ़्त जन्म कुंडली", "price": "0", "priceCurrency": "INR", "description": "Online Vedic Kundali with North & South Indian D1/D9/D10/D7 SVG Charts and PDF Export" },
-          { "@type": "Offer", "name": "सम्पूर्ण कुंडली (35+ पेज PDF)", "price": "1101", "priceCurrency": "INR", "url": "https://jyotishtark.in/sampurna-kundali.html" },
-          { "@type": "Offer", "name": "हस्तनिर्मित कुंडली (ज्योतिषी द्वारा)", "price": "2100", "priceCurrency": "INR" }
+          { "@type": "Offer", "name": "Free birth chart (kundali)", "price": "0", "priceCurrency": "INR", "description": "Online Vedic Kundali with North & South Indian D1/D9/D10/D7 SVG Charts and PDF Export" },
+          { "@type": "Offer", "name": "Full Kundali Report (35+ page PDF)", "price": "1101", "priceCurrency": "INR", "url": "https://jyotishtark.in/sampurna-kundali.html" },
+          { "@type": "Offer", "name": "Hand-written kundali (by the astrologer)", "price": "2100", "priceCurrency": "INR" }
         ]
       }
     ]
@@ -548,13 +548,13 @@
           <!-- ROW 2: OPTIONAL BIRTH TIME + CITY AUTOCOMPLETE + TIME ACCURACY -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
             <div class="min-w-0">
-              <label for="birthTime" class="form-label"><i class="fas fa-clock text-amber-400 mr-1.5"></i>Time of birth (<span class="jt-opt"> — Optional</span>)<span class="jt-req text-red-400 hidden"> *</span></label>
+              <label for="birthTime" class="form-label"><i class="fas fa-clock text-amber-400 mr-1.5"></i>Time of birth<span class="jt-opt"> (optional)</span><span class="jt-req text-red-400 hidden"> *</span></label>
               <input type="time" id="birthTime" class="form-input" onchange="this.setCustomValidity(''); updateTimeAccuracyVisibility()">
               <p class="text-[11px] text-gray-400 mt-1">Computes Rising Lagna, Vargas & Dasha</p>
             </div>
 
             <div class="min-w-0 relative" id="birthPlaceWrapper">
-              <label for="birthPlace" class="form-label"><i class="fas fa-map-marker-alt text-amber-400 mr-1.5"></i>Place of birth (<span class="jt-opt"> — Optional</span>)<span class="jt-req text-red-400 hidden"> *</span></label>
+              <label for="birthPlace" class="form-label"><i class="fas fa-map-marker-alt text-amber-400 mr-1.5"></i>Place of birth<span class="jt-opt"> (optional)</span><span class="jt-req text-red-400 hidden"> *</span></label>
               <input type="text" id="birthPlace" class="form-input" placeholder="Type 1-3 letters (e.g., Luc, Del, Mum)..." autocomplete="off">
               <div id="birthPlaceDropdown" class="place-autocomplete-list hidden"></div>
               <p id="selectedCoordsHint" class="text-[11px] text-emerald-300 mt-1">All 750+ Indian Districts + Towns indexed</p>
@@ -1095,22 +1095,22 @@
   <!-- Sample Kundali Section -->
   <section class="max-w-6xl mx-auto px-4 py-12 no-print">
     <div class="text-center"><h2 class="text-3xl md:text-4xl font-bold text-white mb-6 section-title">Sample Kundali Report</h2></div>
-    <p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Download our sample Kundali reports to see the structure of our full consultation dossier.</p>
+    <p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Both samples are real reports in English, made by the same tools that make yours — for an example person (Aarav Sharma, born 21 March 1994, 07:45, Lucknow).</p>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
       <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between">
-        <img src="sample.png" alt="Sample Basic Kundali Report" width="520" height="256" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+        <img src="sample-en-free.webp" alt="English sample of the free kundali: lagna chart, Chandra chart and planet positions" width="520" height="256" class="w-full h-64 object-cover" style="object-position:top" loading="lazy" decoding="async">
         <div class="p-6">
-          <h3 class="text-xl font-bold text-white mb-2">Standard Kundali Report</h3>
-          <p class="text-gray-300 mb-4 text-sm">Includes planetary positions, lagna analysis, and dasha overview.</p>
-          <a href="kundali.pdf" download class="pdf-download-btn"><i class="fas fa-download mr-2"></i>Download Sample PDF</a>
+          <h3 class="text-xl font-bold text-white mb-2">Free Kundali — English sample</h3>
+          <p class="text-gray-300 mb-4 text-sm">11 pages: lagna, Chandra and navamsa charts, planet positions, panchang, yogas, your current dasha and a life-area snapshot. You get this free above.</p>
+          <div class="flex flex-wrap gap-3"><a href="en/sample-kundali-free.pdf" target="_blank" rel="noopener" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>View sample PDF</a><a href="en/sample-kundali-free.pdf" download="JyotishTark_Free_Kundali_Sample_English.pdf" class="pdf-download-btn"><i class="fas fa-download mr-2"></i>Download</a></div>
         </div>
       </div>
       <div class="glass-card rounded-2xl overflow-hidden border border-amber-400/40 flex flex-col justify-between">
-        <img src="sample.png" alt="Sample Detailed Kundali Report" width="520" height="256" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+        <img src="sample-en-full.webp" alt="English sample of the Full Kundali Report: cover and contents" width="520" height="320" class="w-full h-64 object-cover" style="object-position:top" loading="lazy" decoding="async">
         <div class="p-6">
-          <h3 class="text-xl font-bold text-amber-300 mb-2">Full Kundali Report (₹1,101) — see a sample</h3>
-          <p class="text-gray-300 mb-4 text-sm">35+ pages, 17 chapters: lagna and navamsa charts, planet positions, career, money, partner and marriage, children, dasha and the next years, yogas, doshas and remedies — PDF once the payment is confirmed.</p>
-          <a href="en/sampurna-kundali.html" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>See a sample report</a>
+          <h3 class="text-xl font-bold text-amber-300 mb-2">Full Kundali Report (₹1,101) — English sample</h3>
+          <p class="text-gray-300 mb-4 text-sm">The complete detailed report — 17 chapters: charts, planet positions, the 12 houses, career, money, marriage, children, health, dasha and the next 10 years, yogas, doshas, Varshphal 2027 and remedies. Yours comes as a PDF once the payment is confirmed.</p>
+          <div class="flex flex-wrap gap-3"><a href="en/sample-kundali-full.pdf" target="_blank" rel="noopener" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>View full sample PDF</a><a href="en/sampurna-kundali.html" class="pdf-download-btn"><i class="fas fa-info-circle mr-2"></i>About the report</a></div>
         </div>
       </div>
     </div>
@@ -1295,17 +1295,17 @@
         <div id="screenPanchangBoxWrapper">${window.VedicChartAnalyzer.renderPanchangAndGocharaBox(vd.chart, lang)}</div>
         <div class="pdf-keep-together grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
           <div class="rounded-3xl bg-slate-950/90 border border-cyan-400/40 p-4 md:p-5">
-            <h3 class="text-base md:text-lg font-bold text-white mb-3"><i class="fas fa-bolt text-cyan-400 mr-2"></i>${lang === 'hi' ? 'सापेक्ष ग्रह-बल (संकेतात्मक षड्बल)' : 'Relative Planetary Strength (indicative Shadbala)'}</h3>
+            <h3 class="text-base md:text-lg font-bold text-white mb-3"><i class="fas fa-bolt text-cyan-400 mr-2"></i>${lang === 'hi' ? 'Relative planet strength (indicative Shadbala)' : 'Relative Planetary Strength (indicative Shadbala)'}</h3>
             ${window.VedicChartAnalyzer.renderShadbalaBars(vd.shadbala, lang, vd.chart)}
           </div>
           <div class="rounded-3xl bg-slate-950/90 border border-indigo-400/40 p-4 md:p-5">
-            <h3 class="text-base md:text-lg font-bold text-white mb-3"><i class="fas fa-columns text-indigo-400 mr-2"></i>${lang === 'hi' ? 'श्रीपति भाव चलित तालिका (Sripati Chalit)' : 'Sripati Bhava Chalit Table'}</h3>
+            <h3 class="text-base md:text-lg font-bold text-white mb-3"><i class="fas fa-columns text-indigo-400 mr-2"></i>${lang === 'hi' ? 'Sripati Bhava Chalit table' : 'Sripati Bhava Chalit Table'}</h3>
             ${window.VedicChartAnalyzer.renderChalitTable(vd.chalit, lang)}
           </div>
         </div>
         <div class="rounded-3xl bg-slate-950/90 border border-emerald-400/40 p-4 md:p-5 mt-5">
-          <h3 class="text-base md:text-lg font-bold text-white mb-1.5"><i class="fas fa-hourglass-half text-emerald-400 mr-2"></i>${lang === 'hi' ? '120-वर्षीय विंशोत्तरी महादशा, अंतर्दशा एवं प्रत्यंतरदशा (365.25 Days/Yr)' : '120-Year Vimshottari Mahadasha, Antardasha & Pratyantardasha'}</h3>
-          <p class="text-xs text-gray-400 mb-3">${lang === 'hi' ? 'किसी भी महादशा पर क्लिक करके उसके भीतर की सभी 9 अंतर्दशाओं की तारीखें देखें:' : 'Click any Mahadasha row below to expand its 9 Antardasha sub-periods:'}</p>
+          <h3 class="text-base md:text-lg font-bold text-white mb-1.5"><i class="fas fa-hourglass-half text-emerald-400 mr-2"></i>${lang === 'hi' ? '120-year Vimshottari Mahadasha, Antardasha and Pratyantardasha (365.25 days/yr)' : '120-Year Vimshottari Mahadasha, Antardasha & Pratyantardasha'}</h3>
+          <p class="text-xs text-gray-400 mb-3">${lang === 'hi' ? 'Click any Mahadasha to see the dates of all 9 Antardashas inside it:' : 'Click any Mahadasha row below to expand its 9 Antardasha sub-periods:'}</p>
           ${window.VedicChartAnalyzer.renderDashaTimeline(vd.dasha, lang)}
         </div>
       ` : planetTableHtml;
@@ -1472,15 +1472,15 @@
       if (event) event.preventDefault();
       if (window.__jtWorkspace === 'sampurna') {
         const tEl = document.getElementById('birthTime'), pEl = document.getElementById('birthPlace');
-        if (!tEl.value) { tEl.setCustomValidity('सम्पूर्ण कुंडली के लिए जन्म समय ज़रूरी है।'); tEl.reportValidity(); return; }
+        if (!tEl.value) { tEl.setCustomValidity('Time of birth is needed for the Full Kundali.'); tEl.reportValidity(); return; }
         tEl.setCustomValidity('');
         if (!pEl.value.trim() || !pEl.dataset.lat) {
-          pEl.setCustomValidity(pEl.value.trim() ? 'कृपया सूची में से अपना जन्म शहर चुनें।' : 'सम्पूर्ण कुंडली के लिए जन्म स्थान ज़रूरी है।');
+          pEl.setCustomValidity(pEl.value.trim() ? 'Please pick your birth city from the list.' : 'Place of birth is needed for the Full Kundali.');
           pEl.reportValidity(); pEl.focus(); return;
         }
         pEl.setCustomValidity('');
         const mEl = document.getElementById('spMarital');
-        if (mEl && !mEl.value) { mEl.setCustomValidity('कृपया वैवाहिक स्थिति चुनें।'); mEl.reportValidity(); mEl.focus(); mEl.addEventListener('change', () => mEl.setCustomValidity(''), { once: true }); return; }
+        if (mEl && !mEl.value) { mEl.setCustomValidity('Please choose your marital status.'); mEl.reportValidity(); mEl.focus(); mEl.addEventListener('change', () => mEl.setCustomValidity(''), { once: true }); return; }
       }
 
       const name     = document.getElementById("userName").value.trim() || "Seeker";
@@ -1573,18 +1573,18 @@
     // 4. MANUAL PLANETARY MATRIX HELPERS
     // ========================================================================
     const FORM_RASHIS = [
-      { id: 1,  label: "1 - Mesha (Aries / मेष)" },
-      { id: 2,  label: "2 - Vrishabha (Taurus / वृषभ)" },
-      { id: 3,  label: "3 - Mithuna (Gemini / मिथुन)" },
-      { id: 4,  label: "4 - Karka (Cancer / कर्क)" },
-      { id: 5,  label: "5 - Simha (Leo / सिंह)" },
-      { id: 6,  label: "6 - Kanya (Virgo / कन्या)" },
-      { id: 7,  label: "7 - Tula (Libra / तुला)" },
-      { id: 8,  label: "8 - Vrishchika (Scorpio / वृश्चिक)" },
-      { id: 9,  label: "9 - Dhanu (Sagittarius / धनु)" },
-      { id: 10, label: "10 - Makara (Capricorn / मकर)" },
-      { id: 11, label: "11 - Kumbha (Aquarius / कुंभ)" },
-      { id: 12, label: "12 - Meena (Pisces / मीन)" }
+      { id: 1,  label: "1 - Mesha (Aries)" },
+      { id: 2,  label: "2 - Vrishabha (Taurus)" },
+      { id: 3,  label: "3 - Mithuna (Gemini)" },
+      { id: 4,  label: "4 - Karka (Cancer)" },
+      { id: 5,  label: "5 - Simha (Leo)" },
+      { id: 6,  label: "6 - Kanya (Virgo)" },
+      { id: 7,  label: "7 - Tula (Libra)" },
+      { id: 8,  label: "8 - Vrishchika (Scorpio)" },
+      { id: 9,  label: "9 - Dhanu (Sagittarius)" },
+      { id: 10, label: "10 - Makara (Capricorn)" },
+      { id: 11, label: "11 - Kumbha (Aquarius)" },
+      { id: 12, label: "12 - Meena (Pisces)" }
     ];
 
     const NAKSHATRAS_BY_RASHI = {
@@ -1594,46 +1594,46 @@
     };
 
     const FORM_NAKSHATRAS = [
-      { id: 1,  label: "1. Ashwini (अश्विनी)" },
-      { id: 2,  label: "2. Bharani (भरणी)" },
-      { id: 3,  label: "3. Krittika (कृत्तिका)" },
-      { id: 4,  label: "4. Rohini (रोहिणी)" },
-      { id: 5,  label: "5. Mrigashira (मृगशिरा)" },
-      { id: 6,  label: "6. Ardra (आर्द्रा)" },
-      { id: 7,  label: "7. Punarvasu (पुनर्वसु)" },
-      { id: 8,  label: "8. Pushya (पुष्य)" },
-      { id: 9,  label: "9. Ashlesha (आश्लेषा)" },
-      { id: 10, label: "10. Magha (मघा)" },
-      { id: 11, label: "11. Purva Phalguni (पूर्वा फाल्गुनी)" },
-      { id: 12, label: "12. Uttara Phalguni (उत्तरा फाल्गुनी)" },
-      { id: 13, label: "13. Hasta (हस्त)" },
-      { id: 14, label: "14. Chitra (चित्रा)" },
-      { id: 15, label: "15. Swati (स्वाती)" },
-      { id: 16, label: "16. Vishakha (विशाखा)" },
-      { id: 17, label: "17. Anuradha (अनुराधा)" },
-      { id: 18, label: "18. Jyeshtha (ज्येष्ठा)" },
-      { id: 19, label: "19. Mula (मूल)" },
-      { id: 20, label: "20. Purva Ashadha (पूर्वाषाढ़ा)" },
-      { id: 21, label: "21. Uttara Ashadha (उत्तराषाढ़ा)" },
-      { id: 22, label: "22. Shravana (श्रवण)" },
-      { id: 23, label: "23. Dhanishta (धनिष्ठा)" },
-      { id: 24, label: "24. Shatabhisha (शतभिषा)" },
-      { id: 25, label: "25. Purva Bhadrapada (पूर्वा भाद्रपद)" },
-      { id: 26, label: "26. Uttara Bhadrapada (उत्तरा भाद्रपद)" },
-      { id: 27, label: "27. Revati (रेवती)" }
+      { id: 1,  label: "1. Ashwini" },
+      { id: 2,  label: "2. Bharani" },
+      { id: 3,  label: "3. Krittika" },
+      { id: 4,  label: "4. Rohini" },
+      { id: 5,  label: "5. Mrigashira" },
+      { id: 6,  label: "6. Ardra" },
+      { id: 7,  label: "7. Punarvasu" },
+      { id: 8,  label: "8. Pushya" },
+      { id: 9,  label: "9. Ashlesha" },
+      { id: 10, label: "10. Magha" },
+      { id: 11, label: "11. Purva Phalguni" },
+      { id: 12, label: "12. Uttara Phalguni" },
+      { id: 13, label: "13. Hasta" },
+      { id: 14, label: "14. Chitra" },
+      { id: 15, label: "15. Swati" },
+      { id: 16, label: "16. Vishakha" },
+      { id: 17, label: "17. Anuradha" },
+      { id: 18, label: "18. Jyeshtha" },
+      { id: 19, label: "19. Mula" },
+      { id: 20, label: "20. Purva Ashadha" },
+      { id: 21, label: "21. Uttara Ashadha" },
+      { id: 22, label: "22. Shravana" },
+      { id: 23, label: "23. Dhanishta" },
+      { id: 24, label: "24. Shatabhisha" },
+      { id: 25, label: "25. Purva Bhadrapada" },
+      { id: 26, label: "26. Uttara Bhadrapada" },
+      { id: 27, label: "27. Revati" }
     ];
 
     const FORM_GRAHAS = [
-      { key: "Asc",     name: "Lagna (Ascendant / लग्न)", icon: "fa-compass",         color: "text-amber-400",   canRetro: false },
-      { key: "Sun",     name: "Sun (Surya / सूर्य)",       icon: "fa-sun",             color: "text-orange-400",  canRetro: false },
-      { key: "Moon",    name: "Moon (Chandra / चंद्र)",    icon: "fa-moon",            color: "text-blue-200",    canRetro: false },
-      { key: "Mars",    name: "Mars (Mangal / मंगल)",      icon: "fa-fire",            color: "text-red-400",     canRetro: true },
-      { key: "Mercury", name: "Mercury (Budh / बुध)",      icon: "fa-brain",           color: "text-emerald-400", canRetro: true },
-      { key: "Jupiter", name: "Jupiter (Guru / गुरु)",     icon: "fa-om",              color: "text-yellow-300",  canRetro: true },
-      { key: "Venus",   name: "Venus (Shukra / शुक्र)",    icon: "fa-heart",           color: "text-pink-400",    canRetro: true },
-      { key: "Saturn",  name: "Saturn (Shani / शनि)",      icon: "fa-hourglass-half",  color: "text-indigo-400",  canRetro: true },
-      { key: "Rahu",    name: "Rahu (राहु)",               icon: "fa-dragon",          color: "text-purple-400",  canRetro: false },
-      { key: "Ketu",    name: "Ketu (केतु)",               icon: "fa-meteor",          color: "text-slate-400",   canRetro: false }
+      { key: "Asc",     name: "Lagna (Ascendant)", icon: "fa-compass",         color: "text-amber-400",   canRetro: false },
+      { key: "Sun",     name: "Sun (Surya)",       icon: "fa-sun",             color: "text-orange-400",  canRetro: false },
+      { key: "Moon",    name: "Moon (Chandra)",    icon: "fa-moon",            color: "text-blue-200",    canRetro: false },
+      { key: "Mars",    name: "Mars (Mangal)",      icon: "fa-fire",            color: "text-red-400",     canRetro: true },
+      { key: "Mercury", name: "Mercury (Budh)",      icon: "fa-brain",           color: "text-emerald-400", canRetro: true },
+      { key: "Jupiter", name: "Jupiter (Guru)",     icon: "fa-om",              color: "text-yellow-300",  canRetro: true },
+      { key: "Venus",   name: "Venus (Shukra)",    icon: "fa-heart",           color: "text-pink-400",    canRetro: true },
+      { key: "Saturn",  name: "Saturn (Shani)",      icon: "fa-hourglass-half",  color: "text-indigo-400",  canRetro: true },
+      { key: "Rahu",    name: "Rahu",               icon: "fa-dragon",          color: "text-purple-400",  canRetro: false },
+      { key: "Ketu",    name: "Ketu",               icon: "fa-meteor",          color: "text-slate-400",   canRetro: false }
     ];
 
     function updateNakshatraOptions(planetKey, rashiValue) {
@@ -1697,20 +1697,20 @@
             <i class="fas ${g.icon} ${g.color} mr-2 w-5 text-center"></i>${g.name}
           </td>
           <td class="py-2.5 px-3">
-            <span class="mobile-field-label">1. Main Chart Rashi (D1 लग्न राशि)</span>
+            <span class="mobile-field-label">1. Main chart sign (D1)</span>
             <select id="d1_${g.key}" onchange="onRashiChange('${g.key}', 'd1')" class="form-input">${rashiOpts}</select>
           </td>
           <td class="py-2.5 px-3">
-            <span class="mobile-field-label">2. Nakshatra (नक्षत्र)</span>
+            <span class="mobile-field-label">2. Nakshatra</span>
             <select id="nak_${g.key}" class="form-input">${nakOpts}</select>
           </td>
           <td class="py-2.5 px-3">
-            <span class="mobile-field-label">3. Navamsa Rashi (D9 नवांश राशि)</span>
+            <span class="mobile-field-label">3. Navamsa sign (D9)</span>
             <select id="d9_${g.key}" onchange="onRashiChange('${g.key}', 'd9')" class="form-input">${rashiOpts}</select>
           </td>
           <td class="py-2.5 px-3 md:text-center whitespace-nowrap">
             <span class="mobile-field-label">4. Planetary State</span>
-            ${g.canRetro ? `<label class="inline-flex items-center gap-2 text-xs md:text-sm text-gray-200 cursor-pointer py-1"><input type="checkbox" id="retro_${g.key}" class="w-4 h-4 rounded accent-amber-500"><span>Retrograde (वक्री)</span></label>` : `<span class="text-xs text-gray-400">${g.key === 'Rahu' || g.key === 'Ketu' ? 'Always Retrograde' : 'Direct (मार्गी)'}</span>`}
+            ${g.canRetro ? `<label class="inline-flex items-center gap-2 text-xs md:text-sm text-gray-200 cursor-pointer py-1"><input type="checkbox" id="retro_${g.key}" class="w-4 h-4 rounded accent-amber-500"><span>Retrograde</span></label>` : `<span class="text-xs text-gray-400">${g.key === 'Rahu' || g.key === 'Ketu' ? 'Always Retrograde' : 'Direct'}</span>`}
           </td>
         </tr>
       `).join('');
@@ -1767,15 +1767,15 @@
       if (tokenEl) tokenEl.textContent = tokenCode;
 
       const rudraMap = {
-        Saturn:  { name: "सप्तमुखी रुद्राक्ष (7 Mukhi)", price: "₹1,999", id: "prod-7", desc: "शनि महादशा एवं साढ़ेसाती में धैर्य और स्थायित्व हेतु सप्तमुखी रुद्राक्ष उपयोगी माना गया है।", nameEn: "7 Mukhi Rudraksha", descEn: "Traditionally worn in Saturn Mahadasha and Sade Sati for patience and steadiness." },
-        Rahu:    { name: "आठ मुखी रुद्राक्ष (8 Mukhi)",  price: "₹3,999", id: "prod-8", desc: "राहु महादशा में मानसिक स्पष्टता और एकाग्रता हेतु आठ मुखी रुद्राक्ष धारण किया जाता है।", nameEn: "8 Mukhi Rudraksha", descEn: "Traditionally worn in Rahu Mahadasha for clarity of mind and focus." },
-        Ketu:    { name: "नौ मुखी रुद्राक्ष (9 Mukhi)",   price: "₹4,999", id: "prod-9", desc: "केतु महादशा में आध्यात्मिक बल और आत्मविश्वास हेतु नौ मुखी रुद्राक्ष अनुकूल है।", nameEn: "9 Mukhi Rudraksha", descEn: "Traditionally worn in Ketu Mahadasha for spiritual strength and self-confidence." },
-        Mars:    { name: "तीन मुखी रुद्राक्ष (3 Mukhi)",  price: "₹1,499", id: "prod-3", desc: "मंगल की ऊर्जा के संतुलन और साहस हेतु तीन मुखी रुद्राक्ष उपयोगी है।", nameEn: "3 Mukhi Rudraksha", descEn: "Traditionally worn to balance the energy of Mars and for courage." },
-        Mercury: { name: "चार मुखी रुद्राक्ष (4 Mukhi)",  price: "₹999",   id: "prod-4", desc: "बुध महादशा, वाणी और बौद्धिक एकाग्रता हेतु चार मुखी रुद्राक्ष अनुकूल रहता है।", nameEn: "4 Mukhi Rudraksha", descEn: "Traditionally worn in Mercury Mahadasha for speech and mental focus." },
-        Venus:   { name: "छह मुखी रुद्राक्ष (6 Mukhi)",  price: "₹1,499", id: "prod-6", desc: "शुक्र महादशा, कला और पारिवारिक सामंजस्य हेतु छह मुखी रुद्राक्ष शुभ माना गया है।", nameEn: "6 Mukhi Rudraksha", descEn: "Traditionally worn in Venus Mahadasha for art and harmony in the family." },
-        Moon:    { name: "दो मुखी / पंचमुखी रुद्राक्ष",   price: "₹499",   id: "prod-5", desc: "चंद्र महादशा और मानसिक शांति हेतु अभिमंत्रित रुद्राक्ष धारण करना शुभ है।", nameEn: "2 Mukhi / 5 Mukhi Rudraksha", descEn: "Traditionally worn in Moon Mahadasha for peace of mind." },
-        Jupiter: { name: "पंचमुखी रुद्राक्ष (5 Mukhi)",   price: "₹499",   id: "prod-5", desc: "गुरु महादशा, सात्विक ज्ञान और स्वास्थ्य संतुलन हेतु पंचमुखी रुद्राक्ष सर्वोत्तम है।", nameEn: "5 Mukhi Rudraksha", descEn: "Traditionally worn in Jupiter Mahadasha for wisdom and balance." },
-        Sun:     { name: "पंचमुखी / एक मुखी रुद्राक्ष",   price: "₹499",   id: "prod-5", desc: "सूर्य बल, आत्मबल और नेतृत्व क्षमता हेतु अभिमंत्रित रुद्राक्ष धारण करें।", nameEn: "5 Mukhi / 1 Mukhi Rudraksha", descEn: "Traditionally worn for the strength of the Sun, self-confidence and leadership." }
+        Saturn:  { name: "7 Mukhi Rudraksha", price: "₹1,999", id: "prod-7", desc: "In Saturn Mahadasha and Sade Sati, 7 Mukhi Rudraksha is traditionally worn for patience and stability.", nameEn: "7 Mukhi Rudraksha", descEn: "Traditionally worn in Saturn Mahadasha and Sade Sati for patience and steadiness." },
+        Rahu:    { name: "8 Mukhi Rudraksha",  price: "₹3,999", id: "prod-8", desc: "In Rahu Mahadasha, 8 Mukhi Rudraksha is worn for clarity of mind and focus.", nameEn: "8 Mukhi Rudraksha", descEn: "Traditionally worn in Rahu Mahadasha for clarity of mind and focus." },
+        Ketu:    { name: "9 Mukhi Rudraksha",   price: "₹4,999", id: "prod-9", desc: "In Ketu Mahadasha, 9 Mukhi Rudraksha suits spiritual strength and self-confidence.", nameEn: "9 Mukhi Rudraksha", descEn: "Traditionally worn in Ketu Mahadasha for spiritual strength and self-confidence." },
+        Mars:    { name: "3 Mukhi Rudraksha",  price: "₹1,499", id: "prod-3", desc: "3 Mukhi Rudraksha is traditionally worn to balance the energy of Mars and for courage.", nameEn: "3 Mukhi Rudraksha", descEn: "Traditionally worn to balance the energy of Mars and for courage." },
+        Mercury: { name: "4 Mukhi Rudraksha",  price: "₹999",   id: "prod-4", desc: "For Mercury Mahadasha, speech and mental focus, 4 Mukhi Rudraksha suits well.", nameEn: "4 Mukhi Rudraksha", descEn: "Traditionally worn in Mercury Mahadasha for speech and mental focus." },
+        Venus:   { name: "6 Mukhi Rudraksha",  price: "₹1,499", id: "prod-6", desc: "For Venus Mahadasha, the arts and family harmony, 6 Mukhi Rudraksha is considered auspicious.", nameEn: "6 Mukhi Rudraksha", descEn: "Traditionally worn in Venus Mahadasha for art and harmony in the family." },
+        Moon:    { name: "2 Mukhi / 5 Mukhi Rudraksha",   price: "₹499",   id: "prod-5", desc: "For Moon Mahadasha and peace of mind, wearing an energised Rudraksha is considered auspicious.", nameEn: "2 Mukhi / 5 Mukhi Rudraksha", descEn: "Traditionally worn in Moon Mahadasha for peace of mind." },
+        Jupiter: { name: "5 Mukhi Rudraksha",   price: "₹499",   id: "prod-5", desc: "For Jupiter Mahadasha, pure knowledge and balance, 5 Mukhi Rudraksha is traditionally the first choice.", nameEn: "5 Mukhi Rudraksha", descEn: "Traditionally worn in Jupiter Mahadasha for wisdom and balance." },
+        Sun:     { name: "5 Mukhi / 1 Mukhi Rudraksha",   price: "₹499",   id: "prod-5", desc: "For the Sun's strength, self-confidence and leadership, wear an energised Rudraksha.", nameEn: "5 Mukhi / 1 Mukhi Rudraksha", descEn: "Traditionally worn for the strength of the Sun, self-confidence and leadership." }
       };
 
       const activeKey = (ctx.dasha && ctx.dasha.md) || "Jupiter";
@@ -1786,10 +1786,10 @@
       const rBtn  = document.getElementById('rudraRecBtnText');
 
       const rEN = document.documentElement.lang === "en";
-      if (rHead) rHead.textContent = rEN ? `Rudraksha suited to your dasha: ${rec.nameEn}` : `आपकी दशा के अनुकूल सात्विक रुद्राक्ष: ${rec.name}`;
+      if (rHead) rHead.textContent = rEN ? `Rudraksha suited to your dasha: ${rec.nameEn}` : `Rudraksha suited to your dasha: ${rec.name}`;
       if (rSub)  rSub.textContent  = rEN ? `${rec.descEn} (Store page in Hindi; delivery within India.)` : rec.desc;
       if (rLink) rLink.href        = `rudraksha.html#${rec.id}`;
-      if (rBtn)  rBtn.textContent  = rEN ? `View ${rec.nameEn} (${rec.price}) →` : `${rec.name} (${rec.price}) देखें →`;
+      if (rBtn)  rBtn.textContent  = rEN ? `View ${rec.nameEn} (${rec.price}) →` : `See ${rec.name} (${rec.price}) →`;
     }
 
     function copyYoutubeLiveToken() {
@@ -1797,7 +1797,7 @@
       if (!ctx) return;
       const tokenEl = document.getElementById('ytLiveCodeDisplay');
       const code = tokenEl ? tokenEl.textContent : '#JT-LIVE';
-      const chatText = `प्रणाम गुरुजी 🙏 [${code}] नाम: ${ctx.name} | DOB: ${ctx.dob} | लग्न/आधार: ${ctx.displayAsc} | चंद्र: ${ctx.displayMoon} (${ctx.displayMoonNak}) — कृपया मार्गदर्शन करें!`;
+      const chatText = `Namaste Guruji 🙏 [${code}] Name: ${ctx.name} | DOB: ${ctx.dob} | Ascendant: ${ctx.displayAsc} | Moon: ${ctx.displayMoon} (${ctx.displayMoonNak}) — please guide me.`;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(chatText).then(() => {
@@ -1817,10 +1817,10 @@
       const asc = ctx ? ctx.displayAsc : '';
 
       const shareMsg =
-        `✨ *मैंने Jyotish Tark पर अपनी वैदिक जन्म कुंडली (D1/D9/D10/D7), ग्रह स्पष्ट और विंशोत्तरी दशा का विश्लेषण देखा!* 🪐\n\n` +
-        `👤 *नाम:* ${name}\n` +
-        (asc ? `🌌 *लग्न / चंद्र आधार:* ${asc}\n\n` : '\n') +
-        `आप भी अपनी वैदिक जन्म कुंडली, षोडशवर्ग और अष्टकवर्ग यहाँ निःशुल्क देख सकते हैं 👇\n` +
+        `✨ *I saw my Vedic birth chart (D1/D9/D10/D7), planet positions and Vimshottari dasha on Jyotish Tark!* 🪐\n\n` +
+        `👤 *Name:* ${name}\n` +
+        (asc ? `🌌 *Ascendant / Moon:* ${asc}\n\n` : '\n') +
+        `You can see your own Vedic birth chart, divisional charts and Ashtakavarga here for free 👇\n` +
         `https://jyotishtark.in/kundali-form.html`;
 
       window.open(`https://wa.me/?text=${encodeURIComponent(shareMsg)}`, '_blank');
@@ -1848,11 +1848,11 @@
       const helpers = window.__jtClassicalHelpers || {};
       const sunVara = (ctx && typeof helpers.computeSunriseSunsetAndVedicVara === 'function')
         ? helpers.computeSunriseSunsetAndVedicVara(ctx)
-        : { sunriseStr: '06:05', sunsetStr: '17:45', vikramSamvat: 2083, shakaSamvat: 1948, vedicVaraHi: 'शुभ वार' };
+        : { sunriseStr: '06:05', sunsetStr: '17:45', vikramSamvat: 2083, shakaSamvat: 1948, vedicVaraHi: 'Lucky day' };
 
       const moonNakId = (ctx && ctx.chart && ctx.chart.Moon && ctx.chart.Moon.nak) || 1;
       const moonPada  = (ctx && ctx.chart && ctx.chart.Moon && ctx.chart.Moon.pada) || 1;
-      const akshMap   = (helpers.NAKSHATRA_AKSHARAS && helpers.NAKSHATRA_AKSHARAS[moonNakId]) || { pada: ['अ','इ','उ','ए'], devataHi: 'अश्विनी कुमार' };
+      const akshMap   = (helpers.NAKSHATRA_AKSHARAS && helpers.NAKSHATRA_AKSHARAS[moonNakId]) || { pada: ['अ','इ','उ','ए'], devataHi: 'Ashwini Kumaras' };
       const syllable  = akshMap.pada[moonPada - 1] || akshMap.pada[0];
 
       const fmtDate = (d) => (d instanceof Date && !isNaN(d)) ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
@@ -1883,14 +1883,14 @@
 
         const p = window.VedicChartAnalyzer.computePanchangAndAvakahada(chartObj);
         const pItems = lang === "hi" ? [
-          ["जन्म वार", p.varaHi],
-          ["तिथि एवं पक्ष", p.tithiHi],
-          ["करण", p.karanaName],
-          ["नित्य योग", p.yogaName],
-          ["चरण एवं पाया", `चरण ${p.moonPada} • ${p.payaHi.split(" ")[0]}`],
-          ["गण एवं योनि", `${p.gana.split(" ")[0]} • ${p.yoni.split(" ")[0]}`],
-          ["नाड़ी एवं वर्ण", `${p.nadi.split(" ")[0]} • ${p.varna.split(" ")[0]}`],
-          ["शनि गोचर स्थिति", p.isSadeSatiOrDhaiya ? "साढ़ेसाती/ढैय्या सक्रिय" : "साढ़ेसाती से मुक्त"]
+          ["Day of birth", p.varaHi],
+          ["Tithi and paksha", p.tithiHi],
+          ["Karana", p.karanaName],
+          ["Nitya yoga", p.yogaName],
+          ["Pada and paya", `Pada ${p.moonPada} • ${(p.payaEn || p.payaHi || "").split(" ")[0]}`],
+          ["Gana and yoni", `${p.gana.split(" ")[0]} • ${p.yoni.split(" ")[0]}`],
+          ["Nadi and varna", `${p.nadi.split(" ")[0]} • ${p.varna.split(" ")[0]}`],
+          ["Saturn transit", p.isSadeSatiOrDhaiya ? "Sade Sati / Dhaiya running" : "No Sade Sati"]
         ] : [
           ["Weekday (Vara)", p.varaEn.split(" (")[0]],
           ["Tithi & Paksha", p.tithiEn],
@@ -1905,7 +1905,7 @@
         page1PanchangHtml = `
           <div style="width:100%;margin-top:8px;background:#fffbeb;border:1.5px solid #d97706;border-radius:10px;padding:8px 10px;">
             <div style="font-size:11px;font-weight:800;color:#7c2d12;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;border-bottom:1px solid #f59e0b;padding-bottom:3px;">
-              ॥ ${lang === 'hi' ? 'पंचांग (5 अंग), अवकहड़ा चक्र एवं गोचर सारांश' : '5-Limb Vedic Panchang, Avakahada Chakra & Transit Summary'} ॥
+              ॥ ${lang === 'hi' ? 'Panchang (5 limbs), Avakahada chakra and transit summary' : '5-Limb Vedic Panchang, Avakahada Chakra & Transit Summary'} ॥
             </div>
             <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:6px;text-align:left;">
               ${pItems.map(([k, v]) => `
@@ -1925,60 +1925,60 @@
           <!-- Top Sacred Invocation & Brand Header -->
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #9a3412;padding-bottom:6px;">
             <div style="text-align:left;">
-              <div style="font-size:11px;color:#7c2d12;font-weight:800;">॥ श्री गणेशाय नमः • ॐ सूर्याय नमः ॥</div>
-              <div style="font-size:18px;font-weight:800;color:#7c2d12;line-height:1.15;">वृहद् पाराशरी वैदिक जन्मपत्रिका (Janam Kundali)</div>
+              <div style="font-size:11px;color:#7c2d12;font-weight:800;">॥ Shri Ganeshaya Namah • Om Suryaya Namah ॥</div>
+              <div style="font-size:18px;font-weight:800;color:#7c2d12;line-height:1.15;">Vedic Birth Chart (Janam Kundali) — Parashari</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:12px;font-weight:800;color:#9a3412;">JYOTISH TARK (ज्योतिष तर्क)</div>
-              <div style="font-size:9.5px;color:#475569;font-weight:700;">आचार्य ज्ञानेन्द्र सिंह तोमर • jyotishtark.in</div>
+              <div style="font-size:12px;font-weight:800;color:#9a3412;">JYOTISH TARK</div>
+              <div style="font-size:9.5px;color:#475569;font-weight:700;">Astrologer Gyanendra Singh Tomar • jyotishtark.in</div>
             </div>
           </div>
 
           <!-- Native Identity Ribbon -->
           <div style="margin-top:7px;padding:7px 12px;background:#fef3c7;border:1.5px solid #d97706;border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <span style="font-size:9px;color:#92400e;font-weight:800;text-transform:uppercase;display:block;">जातक का नाम (Native Name) • वैदिक नामाक्षर: ${syllable}</span>
+              <span style="font-size:9px;color:#92400e;font-weight:800;text-transform:uppercase;display:block;">Name • Vedic name letter: ${syllable}</span>
               <span style="font-size:18px;font-weight:800;color:#111827;">${safeName}</span>
             </div>
             <div style="text-align:right;">
-              <span style="font-size:9px;color:#92400e;font-weight:800;text-transform:uppercase;display:block;">वर्तमान आयु एवं जीवन-चरण (Current Age & Stage)</span>
-              <span style="font-size:13px;font-weight:800;color:#7c2d12;">${safeAge} • विक्रम संवत् ${sunVara.vikramSamvat} (शक ${sunVara.shakaSamvat})</span>
+              <span style="font-size:9px;color:#92400e;font-weight:800;text-transform:uppercase;display:block;">Current age and life stage</span>
+              <span style="font-size:13px;font-weight:800;color:#7c2d12;">${safeAge} • Vikram Samvat ${sunVara.vikramSamvat} (Shaka ${sunVara.shakaSamvat})</span>
             </div>
           </div>
 
           <!-- Compact 8-Cell Astrological Metadata Grid -->
           <div style="width:100%;display:grid;grid-template-columns:repeat(4, 1fr);gap:6px;text-align:left;margin-top:7px;">
             <div style="padding:5px 8px;background:#ffffff;border:1px solid #d97706;border-radius:6px;">
-              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">जन्म तिथि एवं वार (DOB)</div>
+              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">Date and day of birth</div>
               <div style="font-size:11px;font-weight:800;color:#111827;">${safeDob} (${sunVara.vedicVaraHi})</div>
             </div>
             <div style="padding:5px 8px;background:#ffffff;border:1px solid #d97706;border-radius:6px;">
-              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">जन्म समय एवं सूर्योदय</div>
-              <div style="font-size:11px;font-weight:800;color:#111827;">${timeStr} (सूर्योदय ${sunVara.sunriseStr})</div>
+              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">Time of birth and sunrise</div>
+              <div style="font-size:11px;font-weight:800;color:#111827;">${timeStr} (sunrise ${sunVara.sunriseStr})</div>
             </div>
             <div style="padding:5px 8px;background:#ffffff;border:1px solid #d97706;border-radius:6px;">
-              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">जन्म स्थान (Birth Place)</div>
+              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">Place of birth</div>
               <div style="font-size:11px;font-weight:800;color:#111827;">${placeStr.split(",")[0]} (${meta.lat ? `${meta.lat.toFixed(1)}°N, ${meta.lng.toFixed(1)}°E` : 'IST'})</div>
             </div>
             <div style="padding:5px 8px;background:#ffffff;border:1px solid #d97706;border-radius:6px;">
-              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">अयनांश (Ayanamsa)</div>
+              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">Ayanamsa</div>
               <div style="font-size:11px;font-weight:800;color:#111827;">${ayanStr}</div>
             </div>
             <div style="padding:5px 8px;background:#ffffff;border:1px solid #d97706;border-radius:6px;">
-              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">उदय लग्न (Ascendant)</div>
+              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">Ascendant (Lagna)</div>
               <div style="font-size:11px;font-weight:800;color:#7c2d12;">${ascName.split(" ")[0]} ${ascDegStr}</div>
             </div>
             <div style="padding:5px 8px;background:#ffffff;border:1px solid #d97706;border-radius:6px;">
-              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">चंद्र राशि (Moon Sign)</div>
-              <div style="font-size:11px;font-weight:800;color:#7c2d12;">${moonName.split(" ")[0]} (देवता: ${akshMap.devataHi.split(" ")[0]})</div>
+              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">Moon sign</div>
+              <div style="font-size:11px;font-weight:800;color:#7c2d12;">${moonName.split(" ")[0]} (deity: ${akshMap.devataHi.split(" ")[0]})</div>
             </div>
             <div style="padding:5px 8px;background:#ffffff;border:1px solid #d97706;border-radius:6px;">
-              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">जन्म नक्षत्र एवं चरण</div>
-              <div style="font-size:11px;font-weight:800;color:#111827;">${moonNak.split(" ")[0]} (चरण ${moonPada})</div>
+              <div style="font-size:8.5px;color:#92400e;font-weight:800;text-transform:uppercase;">Birth nakshatra and pada</div>
+              <div style="font-size:11px;font-weight:800;color:#111827;">${moonNak.split(" ")[0]} (pada ${moonPada})</div>
             </div>
             <div style="padding:5px 8px;background:#fef3c7;border:1.5px solid #b45309;border-radius:6px;">
-              <div style="font-size:8.5px;color:#7c2d12;font-weight:800;text-transform:uppercase;">सक्रिय दशा (${dashaMd})</div>
-              <div style="font-size:10px;font-weight:800;color:#92400e;">${dashaPeriod || 'विंशोत्तरी दशा'}</div>
+              <div style="font-size:8.5px;color:#7c2d12;font-weight:800;text-transform:uppercase;">Running dasha (${dashaMd})</div>
+              <div style="font-size:10px;font-weight:800;color:#92400e;">${dashaPeriod || 'Vimshottari dasha'}</div>
             </div>
           </div>
 
@@ -1990,8 +1990,8 @@
 
           <!-- Bottom Page-1 Colophon -->
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#475569;border-top:1px dashed #d97706;margin-top:7px;padding-top:4px;">
-            <div><strong>शास्त्रीय पद्धति:</strong> बृहत् पाराशर होरा शास्त्र (BPHS), जैमिनी सूत्र एवं श्रीपति भाव-चलित</div>
-            <div><strong>निर्मित दिनांक:</strong> ${today} • <strong>WhatsApp:</strong> +91 8318513814</div>
+            <div><strong>Classical method:</strong> Brihat Parashara Hora Shastra (BPHS), Jaimini Sutras and Sripati Bhava Chalit</div>
+            <div><strong>Made on:</strong> ${today} • <strong>WhatsApp:</strong> +91 8318513814</div>
           </div>
         </div>
       `;
@@ -2008,7 +2008,7 @@
       const target = document.getElementById('masterDossierOutput');
       const ctx = window.__jyotishLastCtx;
       if (!ctx || !target || target.classList.contains('hidden')) {
-        alert(ctx && ctx.lang === 'en' ? 'Please generate your Kundali first.' : 'कृपया पहले अपनी कुंडली बनाएँ, फिर PDF डाउनलोड करें।');
+        alert(ctx && ctx.lang === 'en' ? 'Please generate your Kundali first.' : 'Please make your kundali first, then download the PDF.');
         return;
       }
       if (!window.FreeReport) {
@@ -2019,19 +2019,19 @@
       const api = window.JT_PDF_API || null;
       const w = api ? null : window.open('', '_blank');
       if (!api && !w) {
-        alert(en ? 'Please allow pop-ups for jyotishtark.in to save the PDF.' : 'PDF सहेजने हेतु कृपया jyotishtark.in के लिए पॉप-अप की अनुमति दें।');
+        alert(en ? 'Please allow pop-ups for jyotishtark.in to save the PDF.' : 'To save the PDF, please allow pop-ups for jyotishtark.in.');
         return;
       }
       if (w) {
         w.document.write('<p style="font-family:sans-serif;padding:40px;text-align:center;color:#7c2d12">' +
-          (en ? 'Preparing your Kundali… the Save-as-PDF window will open shortly.' : 'आपकी कुंडली तैयार हो रही है… कुछ क्षण में "Save as PDF" विंडो खुलेगी।') + '</p>');
+          (en ? 'Preparing your Kundali… the Save-as-PDF window will open shortly.' : 'Your kundali is being prepared… the "Save as PDF" window opens in a moment.') + '</p>');
       }
 
       const btn = document.getElementById('downloadPdfBtn');
       const label = document.getElementById('pdfBtnLabel');
       const origLabel = label ? label.textContent : 'Download Royal Kundali PDF';
       if (btn) btn.disabled = true;
-      if (label) label.textContent = en ? 'Preparing your Kundali PDF...' : 'आपकी कुंडली PDF तैयार हो रही है...';
+      if (label) label.textContent = en ? 'Preparing your Kundali PDF...' : 'Your kundali PDF is being prepared...';
       const safeName = (ctx.name || 'Seeker').replace(/[^\w\u0900-\u097F]+/g, '_');
 
       try {
@@ -2066,7 +2066,7 @@
       } catch (err) {
         console.error('Kundali PDF failed:', err);
         if (w && !w.closed) w.close();
-        alert((en ? 'Could not prepare the PDF: ' : 'PDF तैयार नहीं हो सकी: ') + (err && err.message ? err.message : err));
+        alert((en ? 'Could not prepare the PDF: ' : 'The PDF could not be made: ') + (err && err.message ? err.message : err));
       } finally {
         if (btn) btn.disabled = false;
         if (label) label.textContent = origLabel;
@@ -2091,7 +2091,7 @@
       if (form && !__jtFormHome) __jtFormHome = { parent: form.parentNode, next: form.nextSibling };
       if (form && slot && mode === 'sampurna' && form.parentNode !== slot) {
         slot.appendChild(form);
-        if (label) { if (!label.dataset.orig) label.dataset.orig = label.textContent; label.textContent = 'सम्पूर्ण कुंडली का प्रीव्यू देखें'; }
+        if (label) { if (!label.dataset.orig) label.dataset.orig = label.textContent; label.textContent = 'See the Full Kundali preview'; }
       } else if (form && __jtFormHome && mode === 'instant' && form.parentNode !== __jtFormHome.parent) {
         __jtFormHome.parent.insertBefore(form, __jtFormHome.next);
         if (label && label.dataset.orig) label.textContent = label.dataset.orig;
@@ -2264,7 +2264,7 @@
   </script>
 <div id="jt-reviews" data-limit="4"></div>
     <script src="reviews-data.js?v=4"></script>
-    <script src="jt-reviews.js?v=4" defer></script>
+    <script src="jt-reviews-en.js?v=4" defer></script>
     <script src="jt-payment.js?v=5" defer></script>
 <script>(function(){try{var q=new URLSearchParams(location.search);if(!q.get("lang")){var r=document.getElementById("reportLang");if(r)r.value="en";}}catch(e){}})();</script>
 </body>

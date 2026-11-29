@@ -240,8 +240,12 @@ SAMPURNA = f'''<main id="main" class="rs-page fx-page">
     <p class="rs-kicker">35+ PAGES · 17 CHAPTERS · PDF</p>
     <h1>Full Kundali Report — <span>₹1,101, as a PDF</span></h1>
     <p class="rs-lead">Read your birth chart in detail — lagna and navamsa charts, every planet, career, money, partner and marriage, children, dasha dates, varshphal 2027 and remedies. First make your free kundali; a preview of the full report appears below it, with a few lines of every chapter unlocked.</p>
-    <div class="rs-row"><a class="rs-btn" href="kundali-form.html">Make my kundali — free</a><a class="rs-btn ghost" href="#contents">See what's inside</a></div>
+    <div class="rs-row"><a class="rs-btn" href="kundali-form.html">Make my kundali — free</a><a class="rs-btn ghost" href="sample-kundali-full.pdf" target="_blank" rel="noopener">See a full English sample (PDF)</a></div>
   </div></section>
+  <section class="rs-sec" id="sample"><h2>See a sample — in English</h2>
+    <div class="fx-two" style="align-items:center"><a href="sample-kundali-full.pdf" target="_blank" rel="noopener"><img src="../sample-en-full.webp" alt="Cover and contents page of the English sample Full Kundali Report" width="1040" height="640" loading="lazy" style="width:100%;height:auto;border-radius:14px;border:1px solid #E7D3B0"></a>
+    <div><p>This is the complete report, made by the same tool that makes yours, for an example person (Aarav Sharma, born 21 March 1994, 07:45, Lucknow). Every page is there — your report has the same chapters, worked out from your own birth details.</p>
+    <div class="rs-row"><a class="rs-btn" href="sample-kundali-full.pdf" target="_blank" rel="noopener">Open the full sample PDF</a><a class="rs-btn ghost" href="sample-kundali-free.pdf" target="_blank" rel="noopener">Free kundali sample</a></div></div></div></section>
   <section class="rs-sec" id="contents"><h2>What the report contains (17 chapters)</h2>
     <div class="vm-table-wrap"><table class="vm-table"><thead><tr><th scope="col">#</th><th scope="col">Chapter</th><th scope="col">What you get</th></tr></thead><tbody>
     {''.join(f'<tr><td>{i}</td><td><b>{a}</b></td><td>{b}</td></tr>' for i, (a, b) in enumerate(CH, 1))}

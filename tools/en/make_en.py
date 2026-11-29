@@ -3,7 +3,7 @@
 The English copy uses <base href="../"> so every script, image and link keeps working from /en/.
 usage: python3 tools/en/make_en.py kundali-form.html [more pages…]
 After adding a page: add it to EN_MAP in jt-site.js (the hreflang on the Hindi page is added here)."""
-import re, sys, os, json, html
+import re, sys, os, json, html, subprocess, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = os.path.join(ROOT, 'tools/en/dict')
 SITE = 'https://jyotishtark.in/'
@@ -35,10 +35,60 @@ def translate(src, T):
         parts[i] = seg
     return ''.join(parts)
 
+def inline_scripts(s, page):
+    """translate Devanagari string literals of inline scripts with tools/en/sampurna/inline-<page>.json"""
+    name = 'inline-' + page[:-5]
+    if not os.path.exists(os.path.join(ROOT, 'tools/en/sampurna', name + '.json')): return s
+    miss = []
+    def one(m):
+        if 'ld+json' in m.group(1) or not re.search('[ऀ-ॿ]', m.group(2)): return m.group(0)
+        d = tempfile.mkdtemp(); a = os.path.join(d, 'a.js'); b = os.path.join(d, 'b.js')
+        open(a, 'w', encoding='utf-8').write(m.group(2))
+        r = subprocess.run(['node', os.path.join(ROOT, 'tools/en/inline_tr.js'), name, a, b], capture_output=True, text=True)
+        if r.returncode: print('  inline script not translated:', r.stderr[:200]); return m.group(0)
+        miss.extend(json.loads(r.stdout)['missing'])
+        return '<script' + m.group(1) + '>' + open(b, encoding='utf-8').read() + '</script>'
+    s = re.sub(r'<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>', one, s, flags=re.S)
+    if miss: print(f'  inline literals still Hindi: {len(miss)}'); [print('    ', x[:90]) for x in miss[:10]]
+    return s
+
+SEG_EN = [f[:-5] for f in os.listdir(os.path.join(ROOT, 'tools/en/seg')) if f.endswith('.json') and not f.endswith('.batch.json') and os.path.exists(os.path.join(ROOT, f[:-5] + '-en.js'))] if os.path.isdir(os.path.join(ROOT, 'tools/en/seg')) else []
+
+# page-specific English blocks (replace a Hindi-page block after translation)
+SAMPLES_EN = '''<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Both samples are real reports in English, made by the same tools that make yours — for an example person (Aarav Sharma, born 21 March 1994, 07:45, Lucknow).</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between">
+        <img src="sample-en-free.webp" alt="English sample of the free kundali: lagna chart, Chandra chart and planet positions" width="520" height="256" class="w-full h-64 object-cover" style="object-position:top" loading="lazy" decoding="async">
+        <div class="p-6">
+          <h3 class="text-xl font-bold text-white mb-2">Free Kundali — English sample</h3>
+          <p class="text-gray-300 mb-4 text-sm">11 pages: lagna, Chandra and navamsa charts, planet positions, panchang, yogas, your current dasha and a life-area snapshot. You get this free above.</p>
+          <div class="flex flex-wrap gap-3"><a href="en/sample-kundali-free.pdf" target="_blank" rel="noopener" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>View sample PDF</a><a href="en/sample-kundali-free.pdf" download="JyotishTark_Free_Kundali_Sample_English.pdf" class="pdf-download-btn"><i class="fas fa-download mr-2"></i>Download</a></div>
+        </div>
+      </div>
+      <div class="glass-card rounded-2xl overflow-hidden border border-amber-400/40 flex flex-col justify-between">
+        <img src="sample-en-full.webp" alt="English sample of the Full Kundali Report: cover and contents" width="520" height="320" class="w-full h-64 object-cover" style="object-position:top" loading="lazy" decoding="async">
+        <div class="p-6">
+          <h3 class="text-xl font-bold text-amber-300 mb-2">Full Kundali Report (₹1,101) — English sample</h3>
+          <p class="text-gray-300 mb-4 text-sm">The complete detailed report — 17 chapters: charts, planet positions, the 12 houses, career, money, marriage, children, health, dasha and the next 10 years, yogas, doshas, Varshphal 2027 and remedies. Yours comes as a PDF once the payment is confirmed.</p>
+          <div class="flex flex-wrap gap-3"><a href="en/sample-kundali-full.pdf" target="_blank" rel="noopener" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>View full sample PDF</a><a href="en/sampurna-kundali.html" class="pdf-download-btn"><i class="fas fa-info-circle mr-2"></i>About the report</a></div>
+        </div>
+      </div>
+    </div>
+  </section>'''
+POST = {
+    'kundali-form.html': [('"name": "मुफ़्त जन्म कुंडली"', '"name": "Free birth chart (kundali)"'), (re.escape('"name": "सम्पूर्ण कुंडली (35+ पेज PDF)"'), '"name": "Full Kundali Report (35+ page PDF)"'), (re.escape('"name": "हस्तनिर्मित कुंडली (ज्योतिषी द्वारा)"'), '"name": "Hand-written kundali (by the astrologer)"'), (r'<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Download our sample.*?</section>', SAMPLES_EN)],
+}
+
 def make(page):
     T = load(os.path.join(D, 'common.json')); T.update(load(os.path.join(D, page.replace('.html', '.json'))))
     src = open(os.path.join(ROOT, page), encoding='utf-8').read()
     s = translate(src, T)
+    s = inline_scripts(s, page)
+    for a, b in POST.get(page, []):
+        s, n = re.subn(a, lambda m: b, s, count=1, flags=re.S)
+        if not n: print('  POST did not match:', a[:60])
+    # "Time of birth (<span> — Optional</span>)" -> "Time of birth <span>(optional)</span>"
+    s = re.sub(r' ?\(<span class="jt-opt"> — Optional</span>\)', '<span class="jt-opt"> (optional)</span>', s)
     s = re.sub(r'<html lang="[^"]*"', '<html lang="en" data-site="en"', s, count=1)
     s = re.sub(r'(<head[^>]*>)', r'\1\n  <base href="../">', s, count=1)
     url = SITE + 'en/' + page; hi = SITE + ('' if page == 'index.html' else page)
@@ -58,6 +108,9 @@ def make(page):
     s = s.replace('</head>', '  <script src="en-runtime.js?v=1" defer></script>\n</head>', 1)
     # the paid report modules have English copies (built by tools/en/gen_en_js.js)
     s = re.sub(r'src="(sampurna-analysis|sampurna-report|sampurna-preview)\.js\?v=\d+"', r'src="\1-en.js?v=1"', s)
+    # modules with an English copy made by tools/en/segtr.js
+    for m in SEG_EN:
+        s = re.sub(r'src="' + re.escape(m) + r'\.js\?v=(\d+)"', lambda x: f'src="{m}-en.js?v={x.group(1)}"', s)
     s = s.replace('</body>', '<script>(function(){try{var q=new URLSearchParams(location.search);if(!q.get("lang")){var r=document.getElementById("reportLang");if(r)r.value="en";}}catch(e){}})();</script>\n</body>', 1)
     out = os.path.join(ROOT, 'en', page); os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(s)
