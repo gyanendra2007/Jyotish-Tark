@@ -85,7 +85,7 @@
     const relWord = (m) => ({ good: L("उत्तम", "Excellent"), ok: L("अच्छा", "Good"), mid: L("सामान्य", "Average") }[m.k]);
     const relCls = (m) => "m-" + m.k;
     const LS = (CN.LS || {});
-    const mantraOf = (n) => (LS[n] && LS[n].mantra) || "";
+    const mantraOf = (n) => { const m = (LS[n] && LS[n].mantra) || ""; return N.MT ? N.MT(m) : m; };
     const dayOf = (n) => (LS[n] ? H(LS[n].day) : "");
     const weakTotal = m1.k === "mid" && m2.k === "mid";
     const remPlanet = weakTotal ? r : p.mulank; // calm the number's planet if it doesn't match; else strengthen your own

@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=10">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=30" defer></script>
+  <script src="../jt-site.js?v=31" defer></script>
 </head>
 <body>'''
 
@@ -84,7 +84,16 @@ def page(slug, hi_slug, cur, title, desc, main, ld=None, noindex=False):
 # ------------------------------------------------------------------ home
 RASHI = [('mesh', 'Aries'), ('vrishabh', 'Taurus'), ('mithun', 'Gemini'), ('kark', 'Cancer'), ('singh', 'Leo'), ('kanya', 'Virgo'), ('tula', 'Libra'), ('vrishchik', 'Scorpio'), ('dhanu', 'Sagittarius'), ('makar', 'Capricorn'), ('kumbh', 'Aquarius'), ('meen', 'Pisces')]
 def card(href, img, title, text, price, go='Open →', alt=''):
-    if img:
+    if img == 'TAROT':
+        cards = ''.join(f'<rect x="{x}" y="{y}" width="64" height="104" rx="8" transform="rotate({r} {x+32} {y+52})" fill="#7A1F1F" stroke="#E9C46A" stroke-width="2.5"/><circle cx="{x+32}" cy="{y+52}" r="14" fill="none" stroke="#E9C46A" stroke-width="2"/>' for x, y, r in [(70, 52, -14), (128, 40, 0), (186, 52, 14)])
+        im = f'<div class="im" aria-hidden="true" style="background:#F6E7C9;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 320 200" width="100%" height="100%">{cards}</svg></div>'
+    elif img == 'MOBILE':
+        digits = ''.join(f'<text x="{130 + (i % 3) * 30}" y="{78 + (i // 3) * 30}" font-size="20" text-anchor="middle" fill="#E9C46A" font-family="Georgia,serif">{i + 1}</text>' for i in range(9))
+        im = f'<div class="im" aria-hidden="true" style="background:#F6E7C9"><svg viewBox="0 0 320 200" width="100%" height="100%"><rect x="104" y="22" width="112" height="160" rx="16" fill="#7A1F1F" stroke="#E9C46A" stroke-width="2.5"/><rect x="146" y="32" width="28" height="4" rx="2" fill="#E9C46A"/>{digits}<text x="160" y="166" font-size="20" text-anchor="middle" fill="#E9C46A" font-family="Georgia,serif">0</text></svg></div>'
+    elif img == 'SUN':
+        rays = ''.join(f'<line x1="160" y1="100" x2="{160 + 78 * __import__("math").cos(i * 0.5236):.1f}" y2="{100 + 78 * __import__("math").sin(i * 0.5236):.1f}" stroke="#E9C46A" stroke-width="3"/>' for i in range(12))
+        im = f'<div class="im" aria-hidden="true" style="background:#F6E7C9"><svg viewBox="0 0 320 200" width="100%" height="100%"><circle cx="160" cy="100" r="80" fill="#7A1F1F"/>{rays}<circle cx="160" cy="100" r="34" fill="#E9C46A"/></svg></div>'
+    elif img:
         im = f'<div class="im"><picture><source srcset="{img}.webp" type="image/webp"><img src="{img}.jpg" alt="{alt}" loading="lazy" width="800" height="597"></picture></div>'
     else:
         im = '<div class="im jh-num" aria-hidden="true">' + ''.join(f'<span style="left:{x}%;top:{y}%">{n}</span>' for n, x, y in [('1', 18, 22), ('2', 44, 12), ('3', 72, 24), ('4', 12, 52), ('5', 44, 44), ('6', 78, 54), ('7', 22, 78), ('8', 50, 76), ('9', 78, 82)]) + '</div>'
@@ -127,7 +136,10 @@ HOME = f'''<main id="main"><style>{JH_CSS}
 {card('sampurna-kundali.html', '../images/ui/card-career', 'Full Kundali Report', '35+ page PDF in English: career, money, marriage, dasha timeline and remedies.', '₹1,101', alt='Full kundali report')}
 {card('consultation.html', '../images/ui/gyanendra', 'Talk to the astrologer', 'Audio or video call — the first 5 minutes are free.', 'From ₹301', alt='Astrologer Gyanendra Singh Tomar')}
 {card('../rudraksha.html', '../images/ui/card-rudraksha', 'Genuine rudraksha', 'Nepali beads, with an option of a lab certificate. (Page in Hindi)', 'View store', alt='Rudraksha')}
-{card('../numerology.html', '', 'Numerology', 'Root number, destiny number and name number. (Page in Hindi)', 'Free')}
+{card('numerology.html', '', 'Numerology', 'Birth number, life path, name number and your mobile number — free calculators.', 'Free')}
+{card('mobile-number-numerology.html', 'MOBILE', 'Mobile number numerology', 'Does your mobile number suit your birth number? Free check, simple remedies.', 'Free')}
+{card('rashifal.html', 'SUN', 'Today’s horoscope', 'Daily horoscope for all 12 moon signs, worked out from the day’s planets.', 'Free')}
+{card('tarot.html', 'TAROT', 'Tarot card reading', 'Pick a question and three cards from the 78-card deck — a detailed reading in English.', 'Free')}
 </div></div></section>
 
 <section class="jh-sec jh-rashi"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">HOROSCOPE 2027</span><h2 class="jh-h">Choose your moon sign</h2><p>Yearly horoscope for 2027 — career, money, marriage, every month and remedies.</p></div><div class="jh-rgrid">
@@ -306,16 +318,10 @@ hindi_only('panchang.html', 'Panchang', 'DAILY PANCHANG · LUCKNOW AND 100+ CITI
   'The daily Hindu calendar — tithi, nakshatra, yoga and karana, sunrise and sunset, Rahu kaal and the good muhurats of the day.',
   ['Today’s tithi, nakshatra, yoga, karana and paksha', 'Sunrise, sunset, moonrise and moonset', 'Rahu kaal, Yamaganda, Gulika and Abhijit muhurat', 'Choghadiya and muhurats for buying a vehicle or gadget', 'Upcoming vrat and festivals', 'Panchang pages for 100+ cities in India and abroad'],
   '<p style="margin-top:10px">Tip: the <a href="./#jhPan">English home page</a> shows a short summary of today’s panchang for Lucknow.</p>')
-hindi_only('numerology.html', 'Numerology', 'NUMEROLOGY CALCULATORS',
-  'Free numerology calculators that work from your date of birth, your name and your mobile number.',
-  ['Root number (mulank), destiny number (bhagyank) and name number', 'Mobile, vehicle and house number numerology', 'Mulank matching for marriage and partnership', 'Lo Shu grid from your date of birth', 'Mulank 1 to 9 — nature, career and remedies, and the number horoscope for 2027', 'A sample of the detailed numerology report'])
 hindi_only('kp-astrology.html', 'KP Astrology', 'KRISHNAMURTI PADDHATI',
   'KP (Krishnamurti Paddhati) charts — cusps, star lords and sub-lords — and the KP detailed report.',
   ['Free KP chart', 'Detailed KP birth chart (KP report, ₹299)', 'What KP is: star lord, sub-lord, dasha and ruling planets', 'KP compared with traditional astrology'],
   '<p style="margin-top:10px">Want a KP reading in English? <a href="consultation.html">Book a call with the astrologer</a>.</p>')
-hindi_only('tarot.html', 'Tarot', 'TAROT CARD READING',
-  'Ask a question, pick your cards and read what they say — a free online tarot reading.',
-  ['A free reading with all 78 cards', 'Yes / no questions', 'Upright and reversed card meanings', 'How the cards link to the 9 planets, and checking the answer against your kundali'])
 hindi_only('bhakti-sangrah.html', 'Bhakti', 'CHALISA · AARTI · STOTRA · VRAT KATHA',
   'Devotional texts for daily prayer — they are written in the original Hindi and Sanskrit, the way they are recited.',
   ['Chalisas', 'Aartis', 'Mantras', 'Stotras and ashtakams', 'Bhajans of the saints', 'Vrat kathas and path'])

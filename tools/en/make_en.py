@@ -9,7 +9,7 @@ D = os.path.join(ROOT, 'tools/en/dict')
 SITE = 'https://jyotishtark.in/'
 EN_PAGES = {'index.html': 'en/', 'consultation.html': 'en/consultation.html', 'sampurna-kundali.html': 'en/sampurna-kundali.html'}
 # sections that are in Hindi only: their English address is a short page that says so (built by build_en.py)
-HINDI_ONLY = ['panchang.html', 'numerology.html', 'kp-astrology.html', 'tarot.html', 'bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
+HINDI_ONLY = ['panchang.html', 'kp-astrology.html', 'bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
 for f in HINDI_ONLY: EN_PAGES[f] = 'en/' + f
 for f in os.listdir(D):
     if f.endswith('.json') and f != 'common.json': EN_PAGES[f[:-5] + '.html'] = 'en/' + f[:-5] + '.html'
@@ -17,10 +17,17 @@ for f in os.listdir(D):
 def load(p):
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
 
+def bilingual(seg):
+    """elements that already carry their English text (data-en / data-tt-en / data-ph-en): use it"""
+    seg = re.sub(r'(<(\w+)\b[^>]*?\sdata-(?:tt-)?en="([^"]*)"[^>]*>)([^<]*)(</\2>)', lambda m: m.group(1) + m.group(3) + m.group(5), seg)
+    seg = re.sub(r'(<(?:input|textarea)\b[^>]*?)\splaceholder="[^"]*"([^>]*?\sdata-ph-en="([^"]*)")', lambda m: m.group(1) + ' placeholder="' + m.group(3) + '"' + m.group(2), seg)
+    seg = re.sub(r'(<(?:input|textarea)\b[^>]*?\sdata-ph-en="([^"]*)"[^>]*?)\splaceholder="[^"]*"', lambda m: m.group(1) + ' placeholder="' + m.group(2) + '"', seg)
+    return seg
+
 def translate(src, T):
     parts = re.split(r'(<script\b.*?</script>|<style\b.*?</style>)', src, flags=re.S)
     for i in range(0, len(parts), 2):
-        seg = parts[i]
+        seg = bilingual(parts[i])
         def tnode(m):
             raw = m.group(1); t = html.unescape(raw).strip()
             if t in T and T[t]:
@@ -34,6 +41,26 @@ def translate(src, T):
         seg = re.sub(r'\s(alt|placeholder|aria-label|title|content)="([^"]*)"', attr, seg)
         parts[i] = seg
     return ''.join(parts)
+
+def ld_json(s, T, page):
+    """translate JSON-LD string values that match the page dictionary (FAQ, breadcrumbs, names)"""
+    left = []
+    def walk(v):
+        if isinstance(v, dict): return {k: walk(x) for k, x in v.items()}
+        if isinstance(v, list): return [walk(x) for x in v]
+        if isinstance(v, str) and re.search('[ऀ-ॿ]', v):
+            t = v.strip()
+            if t in T and T[t]: return T[t]
+            left.append(t)
+        return v
+    def one(m):
+        if not re.search('[ऀ-ॿ]', m.group(2)): return m.group(0)
+        try: d = json.loads(m.group(2))
+        except Exception: return m.group(0)
+        return m.group(1) + '\n' + json.dumps(walk(d), ensure_ascii=False, indent=2) + '\n' + m.group(3)
+    s = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', one, s, flags=re.S)
+    if left: print(f'  JSON-LD strings still Hindi: {len(left)}'); [print('    ', x[:100]) for x in left[:8]]
+    return s
 
 def inline_scripts(s, page):
     """translate Devanagari string literals of inline scripts with tools/en/sampurna/inline-<page>.json"""
@@ -75,8 +102,11 @@ SAMPLES_EN = '''<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-a
       </div>
     </div>
   </section>'''
+NM_NO_TOGGLE = [(r'<div class="nm-lang" role="group".*?</div>', ''), (r'<p class="nm-small" data-en="This language switch[^>]*>.*?</p>', '')]
 POST = {
-    'kundali-form.html': [('"name": "मुफ़्त जन्म कुंडली"', '"name": "Free birth chart (kundali)"'), (re.escape('"name": "सम्पूर्ण कुंडली (35+ पेज PDF)"'), '"name": "Full Kundali Report (35+ page PDF)"'), (re.escape('"name": "हस्तनिर्मित कुंडली (ज्योतिषी द्वारा)"'), '"name": "Hand-written kundali (by the astrologer)"'), (r'<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Download our sample.*?</section>', SAMPLES_EN)],
+    'tarot.html': [(r'<div class="tt-langrow">.*?</div>\s*</div>', '')],
+    'numerology.html': NM_NO_TOGGLE, 'mobile-number-numerology.html': NM_NO_TOGGLE,
+    'kundali-form.html': [(r'<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Download our sample.*?</section>', SAMPLES_EN)],
 }
 
 def make(page):
@@ -84,9 +114,10 @@ def make(page):
     src = open(os.path.join(ROOT, page), encoding='utf-8').read()
     s = translate(src, T)
     s = inline_scripts(s, page)
+    s = ld_json(s, T, page)
     for a, b in POST.get(page, []):
         s, n = re.subn(a, lambda m: b, s, count=1, flags=re.S)
-        if not n: print('  POST did not match:', a[:60])
+        if not n and not a.startswith('<p class="nm-small"'): print('  POST did not match:', a[:60])
     # "Time of birth (<span> — Optional</span>)" -> "Time of birth <span>(optional)</span>"
     s = re.sub(r' ?\(<span class="jt-opt"> — Optional</span>\)', '<span class="jt-opt"> (optional)</span>', s)
     s = re.sub(r'<html lang="[^"]*"', '<html lang="en" data-site="en"', s, count=1)
@@ -102,6 +133,8 @@ def make(page):
     for hp, ep in EN_PAGES.items():
         s = re.sub(r'href="' + re.escape(hp) + r'([#?"])', lambda m: f'href="{ep}{m.group(1)}', s)
     s = s.replace('href="https://jyotishtark.in/"', 'href="en/"')
+    # English sample pictures
+    s = s.replace('images/nm-sample-hi-', 'images/nm-sample-en-').replace('images/mobile-report-sample.jpg', 'images/mobile-report-sample-en.jpg')
     # site search: same bar as the Hindi page, English words (jt-search.js switches to English on /en/)
     s = re.sub(r'(<button type="button" class="jts-bar"[^>]*aria-label=")[^"]*(")', r'\1Search the website — chalisa, aarti, panchang, kundali\2', s)
     s = s.replace('<span>खोजें — चालीसा, आरती, पंचांग…</span>', '<span>Search — chalisa, aarti, panchang…</span>')

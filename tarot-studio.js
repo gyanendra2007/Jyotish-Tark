@@ -80,7 +80,7 @@
   };
 
   // ---------- state ----------
-  const S = { lang: "hi", mode: "yesno", deck: [], picked: [], phase: "idle", sound: true, busy: false };
+  const S = { lang: /\/en\//.test(location.pathname) ? "en" : "hi", mode: "yesno", deck: [], picked: [], phase: "idle", sound: true, busy: false };
   let D; // engine data
 
   // ---------- sound ----------
@@ -341,7 +341,7 @@
         <div>
           <span class="tt-kicker">${esc(topic)}</span>
           ${q ? `<p class="tt-q">“${esc(q)}”</p>` : ""}
-          <h2 id="ttVerdictH">${name ? `<span>${esc(name)}</span>, ` : ""}${esc(head)}</h2>
+          <h2 id="ttVerdictH">${name ? `<span>${esc(name)}</span>, ` : ""}${esc(name && !hi && !/^I\b/.test(head) ? head.charAt(0).toLowerCase() + head.slice(1) : head)}</h2>
           <div class="tt-minis" aria-label="${esc(t.synth)}">${S.picked.map((p, i) => `<figure><div class="tt-mini" data-mini="${i}"></div><figcaption>${esc(shortName(p.card, S.lang))}${p.reversed ? ` <small>(${esc(t.rev)})</small>` : ""}</figcaption></figure>`).join("")}</div>
         </div>
         <div class="tt-meter">

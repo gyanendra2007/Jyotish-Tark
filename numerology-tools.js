@@ -7,7 +7,11 @@
   "use strict";
   let LANG = "hi";
   try { const v = localStorage.getItem("nmLang"); if (v === "en" || v === "hi") LANG = v; } catch (e) { /* private mode */ }
+  if (/\/en\//.test(location.pathname)) LANG = "en"; // English pages are always in English
   const hi = () => LANG === "hi";
+  // mantras: in English also give how to say them
+  const MEN = { "ॐ घृणि सूर्याय नमः": "Om Ghrini Suryaya Namah", "ॐ सों सोमाय नमः": "Om Som Somaya Namah", "ॐ बृं बृहस्पतये नमः": "Om Brim Brihaspataye Namah", "ॐ रां राहवे नमः": "Om Ram Rahave Namah", "ॐ बुं बुधाय नमः": "Om Bum Budhaya Namah", "ॐ शुं शुक्राय नमः": "Om Shum Shukraya Namah", "ॐ कें केतवे नमः": "Om Kem Ketave Namah", "ॐ शं शनैश्चराय नमः": "Om Sham Shanaishcharaya Namah", "ॐ अं अंगारकाय नमः": "Om Am Angarakaya Namah" };
+  const MT = (m) => (hi() || !MEN[m] ? m : `${MEN[m]} (${m})`);
   const L = (h, e) => (hi() ? h : e);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const track = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* ignore */ } };
@@ -208,7 +212,7 @@
         <p class="nm-small">${L("ये विकल्प केवल गणना के आधार पर हैं। नाम की स्पेलिंग बदलने से पहले ज्योतिषी से सलाह लें। सरकारी दस्तावेज़ बदलना ज़रूरी नहीं — लोग अक्सर नई स्पेलिंग हस्ताक्षर, सोशल मीडिया या व्यवसाय में उपयोग करते हैं। इससे किसी परिणाम की गारंटी नहीं है।", "These options are based on calculation only. Consult an astrologer before changing your spelling. You don't need to change official documents — people often use the new spelling in signatures, social media or business. No result is guaranteed.")}</p>` : (ok ? "" : `<p class="nm-small">${L("इस नाम के लिए आसान स्पेलिंग विकल्प नहीं मिला — ज्योतिषी से व्यक्तिगत सलाह लें।", "No simple spelling option was found for this name — ask the astrologer for personal advice.")}</p>`)}`]);
     }
     // lucky
-    S.push([L("आपके लिए शुभ", "Lucky for you"), `<div class="nm-kv"><div><small>${L("शुभ अंक", "Numbers")}</small><b>${LUCKY[p.mulank].join(", ")}</b></div><div><small>${L("शुभ रंग", "Colours")}</small><b>${H2(COLORS[p.mulank])}</b></div><div><small>${L("शुभ दिन", "Days")}</small><b>${H2(DAYS[p.mulank])}</b></div><div><small>${L("रुद्राक्ष", "Rudraksha")}</small><b><a href="https://jyotishtark.in/rudraksha.html#${RUDRA[p.mulank][2]}">${H2(RUDRA[p.mulank])}</a></b></div><div><small>${L("मंत्र", "Mantra")}</small><b>${C2.LS ? C2.LS[p.mulank].mantra : ""}</b></div></div>`]);
+    S.push([L("आपके लिए शुभ", "Lucky for you"), `<div class="nm-kv"><div><small>${L("शुभ अंक", "Numbers")}</small><b>${LUCKY[p.mulank].join(", ")}</b></div><div><small>${L("शुभ रंग", "Colours")}</small><b>${H2(COLORS[p.mulank])}</b></div><div><small>${L("शुभ दिन", "Days")}</small><b>${H2(DAYS[p.mulank])}</b></div><div><small>${L("रुद्राक्ष", "Rudraksha")}</small><b><a href="https://jyotishtark.in/rudraksha.html#${RUDRA[p.mulank][2]}">${H2(RUDRA[p.mulank])}</a></b></div><div><small>${L("मंत्र", "Mantra")}</small><b>${C2.LS ? MT(C2.LS[p.mulank].mantra) : ""}</b></div></div>`]);
     // year + months
     S.push([L(`${Y} आपके लिए — व्यक्तिगत वर्ष ${py}`, `${Y} for you — personal year ${py}`), `<p>${NK ? JL.NUM.PY[NK][py][LI] : C2.PY2 ? H2(C2.PY2[py]) : ""}</p>`]);
     S.push([L("अगले 12 महीने — महीनेवार फल", "The next 12 months, month by month"), `<div class="nm-months">${M.months.map((mo, i) => { const t = NK ? JL.NUM.PM[NK][mo.pm][LI] : C2.PM2 ? C2.PM2[mo.pm][hi() ? 0 : 1] : ["", "", ""]; return `<div class="nm-mo${i === 0 ? " on" : ""}"><h5>${MON[LANG][mo.m - 1]} ${mo.y} <span>${mo.pm} · ${PM[mo.pm][hi() ? 0 : 1]}</span></h5><p>${t[0]}</p><p class="nm-small">${t[1]}<br>${t[2]}</p><p class="nm-lucky">${L("शुभ तारीख़ें", "Lucky dates")}: <b>${mo.lucky.join(", ")}</b></p></div>`; }).join("")}</div><p class="nm-small">${L("शुभ तारीख़ें आपके मूलांक और उस दिन के व्यक्तिगत अंक से निकाली गई हैं — नया काम, मीटिंग या ज़रूरी बातचीत के लिए इन्हें चुनें।", "Lucky dates are worked out from your birth number and each day's personal number — use them for new work, meetings or important talks.")}</p>`]);
@@ -224,7 +228,7 @@
       ${done.length ? `<p><b>${L("पूरे तल", "Complete planes")}:</b></p><ul>${done.map((x) => `<li><b>${hi() ? x[1] : x[2]}</b> — ${hi() ? x[3] : x[4]}</li>`).join("")}</ul>` : `<p>${L("ग्रिड में कोई पूरा तल नहीं है — आपकी ताक़त अलग-अलग अंकों में बँटी है।", "No complete plane — your strengths are spread across numbers.")}</p>`}
       ${strong.length ? `<p><b>${L("आपके मज़बूत अंक", "Your strong numbers")}:</b> ${strong.map((n) => `${n} (${pl(n)} — ${kw(n)})`).join(", ")}. ${L("इन गुणों को अपने काम और फ़ैसलों में खुलकर उपयोग करें।", "Use these qualities openly in your work and decisions.")}</p>` : ""}
       </div></div>
-      ${miss.length ? `<h5 class="nm-subh">${L("जो अंक नहीं हैं — उनके उपाय", "Missing numbers — remedies")}</h5><div class="nm-rem">${miss.map((n) => { const R = C2.LS[n]; return `<div><h6>${n} · ${pl(n)}</h6><p>${H2([R.hi[0], R.en[0]])}</p><ul><li><b>${L("आदत", "Habit")}:</b> ${H2([R.hi[1], R.en[1]])}</li><li><b>${L("वास्तु", "Vastu")}:</b> ${H2(R.item)} (${L("दिशा", "direction")}: ${H2(R.dir)})</li><li><b>${L("मंत्र", "Mantra")}:</b> ${R.mantra} — ${L("108 बार", "108 times")}, ${H2(R.day)}</li></ul></div>`; }).join("")}</div>` : `<p>${L("आपके ग्रिड में 1 से 9 तक सभी अंक हैं — यह संतुलित और दुर्लभ स्थिति है।", "All numbers 1 to 9 are present — a rare, balanced chart.")}</p>`}
+      ${miss.length ? `<h5 class="nm-subh">${L("जो अंक नहीं हैं — उनके उपाय", "Missing numbers — remedies")}</h5><div class="nm-rem">${miss.map((n) => { const R = C2.LS[n]; return `<div><h6>${n} · ${pl(n)}</h6><p>${H2([R.hi[0], R.en[0]])}</p><ul><li><b>${L("आदत", "Habit")}:</b> ${H2([R.hi[1], R.en[1]])}</li><li><b>${L("वास्तु", "Vastu")}:</b> ${H2(R.item)} (${L("दिशा", "direction")}: ${H2(R.dir)})</li><li><b>${L("मंत्र", "Mantra")}:</b> ${MT(R.mantra)} — ${L("108 बार", "108 times")}, ${H2(R.day)}</li></ul></div>`; }).join("")}</div>` : `<p>${L("आपके ग्रिड में 1 से 9 तक सभी अंक हैं — यह संतुलित और दुर्लभ स्थिति है।", "All numbers 1 to 9 are present — a rare, balanced chart.")}</p>`}
       ${exc.length ? `<h5 class="nm-subh">${L("जो अंक बहुत बार हैं — संतुलन", "Repeated numbers — balance")}</h5><ul>${exc.map((n) => `<li>${H2(C2.EXC[n])}</li>`).join("")}</ul>` : ""}
       ${planeMiss.length ? `<h5 class="nm-subh">${L("अधूरे तल", "Incomplete planes")}</h5><ul>${planeMiss.map(([, t]) => `<li>${H2(t)}</li>`).join("")}</ul>` : ""}
       <p class="nm-small">${L("वास्तु दिशाएँ पारंपरिक लो शू वर्ग के अनुसार हैं। उपाय श्रद्धा और नियमितता से करें — ये सामान्य मार्गदर्शन हैं, गारंटी नहीं।", "Vastu directions follow the traditional Lo Shu square. Do remedies with faith and regularity — general guidance, not a guarantee.")}</p>`]);
@@ -535,7 +539,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
   // shared with numerology-pro.js (the ₹299 detailed report)
   window.JT_NM = {
     withLang(l, fn) { const o = LANG; LANG = l === "en" ? "en" : "hi"; try { return fn(); } finally { LANG = o; } },
-    lang: () => LANG, model, sections, nameSuggestions, nameNum, match, root, master, sumDigits, reduceSteps, compound, cName, cText,
+    lang: () => LANG, MT, model, sections, nameSuggestions, nameNum, match, root, master, sumDigits, reduceSteps, compound, cName, cText,
     pl, rel, esc, L, LUCKY, COLORS, DAYS, RUDRA, PM, MON, CHALD, LOSHU, PLANES, stampSvg, mandalaSvg, MOBILE: () => MOBILE, numCalc, fromDob, pairKind, PURPOSE,
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

@@ -6,7 +6,9 @@ import re, sys, html, json, os
 DEV = re.compile(r'[ऀ-ॿ]')
 
 def strings(src):
-    body = re.sub(r'<script.*?</script>|<style.*?</style>', '', src, flags=re.S)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('mk', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'make_en.py')); mk = importlib.util.module_from_spec(spec); spec.loader.exec_module(mk)
+    body = mk.bilingual(re.sub(r'<script.*?</script>|<style.*?</style>', '', src, flags=re.S))
     out = []
     for m in re.finditer(r'>([^<]+)<', body):
         t = html.unescape(m.group(1)).strip()
