@@ -465,17 +465,21 @@ html.jt-ad-open, html.jt-ad-open body { overflow: hidden; }
 @media (min-width: 1241px){.jt-header .jt-wrap{max-width:1380px}.jt-nav a{padding:0 8px}.jts-bar{flex:1 1 300px;max-width:340px;min-width:170px}}
 
 /* English header: the English menu words are longer, so the full menu needs more room.
-   1440px and wider: tighter menu and a smaller search box. Below 1440px: menu button (like mobile),
-   search on its own row — nothing spills out of the page. */
+   1440px and wider: tighter menu and a smaller search box. 1241-1439px: smaller text, tighter gaps,
+   compact search — still one row, nothing spills out. */
 @media (min-width: 1440px) {
-  html[data-site="en"] .jt-nav a { padding: 0 6px; font-size: 15.5px; }
-  html[data-site="en"] .jts-bar { flex: 0 1 190px; min-width: 120px; }
-  html[data-site="en"] .jt-header-row { gap: 12px; }
+  html[data-site="en"] .jt-nav a { padding: 0 6px; font-size: 15px; }
+  html[data-site="en"] .jts-bar { flex: 0 1 190px; min-width: 150px; }
+  html[data-site="en"] .jt-header-row { gap: 8px; }
 }
 @media (min-width: 1241px) and (max-width: 1439px) {
-  html[data-site="en"] .jt-nav { display: none; }
-  html[data-site="en"] .jt-menu-btn { display: inline-flex; }
-  html[data-site="en"] .jt-mobile-nav:not(.hidden) { display: flex !important; }
-  html[data-site="en"] .jt-header-row { flex-wrap: wrap; row-gap: 0; min-height: 0; padding-top: 10px; }
-  html[data-site="en"] .jts-bar { order: 3; flex: 1 1 100%; max-width: none; min-width: 0; margin: 2px 0 12px; height: 48px; font-size: 16px; }
+  html[data-site="en"] .jt-header-row { gap: 8px; padding-left: 14px; padding-right: 14px; }
+  html[data-site="en"] .jt-nav { gap: 0; }
+  html[data-site="en"] .jt-nav a { padding: 0 4px; font-size: 14px; }
+  html[data-site="en"] .jt-brand { gap: 8px; }
+  html[data-site="en"] .jt-brand img { width: 40px; height: 40px; }
+  html[data-site="en"] .jt-brand-hi { font-size: 20px; }
+  html[data-site="en"] .jt-brand-en { font-size: 10px; }
+  html[data-site="en"] .jts-bar { flex: 0 1 150px; min-width: 96px; height: 40px; padding: 0 11px; margin-left: 2px; font-size: 13px; }
 }
+
