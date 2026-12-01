@@ -1,26 +1,56 @@
 # Jyotish Tark (ज्योतिष तर्क)
 
-> Hindi-first Vedic astrology and Hindu panchang website by astrologer Gyanendra Singh Tomar, Lucknow, India. All panchang, muhurat and Ekadashi parana times are calculated by our own engine (astronomy-engine positions, Lahiri ayanamsa, local sunrise) for each city and time zone — not copied from other sites. Content is guidance, never a guarantee.
+> Vedic astrology, numerology, tarot and Hindu panchang website by astrologer Gyanendra Singh Tomar, Lucknow (Uttar Pradesh, India), working since 2020. The site is in Hindi, with English versions of the main tools and pages under /en/. Free tools: kundali (birth chart), kundali matching, numerology, mobile number numerology, tarot, daily/weekly/monthly/yearly horoscope and city-wise panchang. Paid: phone/video consultation (the first 5 minutes of the call are free) and detailed PDF reports. All kundali, panchang and transit numbers are calculated by our own engine (astronomy-engine positions, Lahiri ayanamsa, local sunrise and time zone) — not copied from other sites. Content is guidance, never a guarantee; no medical, legal or financial advice.
 
-## Panchang & muhurat
+## Contact
+- Astrologer: Gyanendra Singh Tomar, Lucknow, India — meetings by appointment only
+- WhatsApp / phone: +91 92364 91389 (https://wa.me/919236491389)
+- Email: jyotishtark@gmail.com
+- Languages: Hindi and English
+
+## Consultation (talk to the astrologer)
+- [Consultation](https://jyotishtark.in/consultation.html) · [English](https://jyotishtark.in/en/consultation.html): the first 5 minutes of the call are free; after that payment is taken first, online (UPI)
+- Audio call: ₹301 (15 min), ₹501 (30 min), ₹901 (1 hour)
+- Video call: ₹1,101 (30 min), ₹2,101 (1 hour)
+- Audio call + Full Kundali Report: ₹1,301 (15 min), ₹1,501 (30 min)
+- Remedies by message only: ₹199
+- In person in Lucknow: ₹11,000 · astrologer at your place: ₹21,000
+
+## Free kundali and reports
+- [Free kundali](https://jyotishtark.in/kundali-form.html) · [English](https://jyotishtark.in/en/kundali-form.html): lagna, Chandra and navamsa charts, planet positions, panchang at birth, yogas, Vimshottari dasha — with a free PDF
+- [Full Kundali Report, ₹1,101](https://jyotishtark.in/sampurna-kundali.html) · [English](https://jyotishtark.in/en/sampurna-kundali.html): 35+ page PDF, 17 chapters (career, money, marriage, children, health, dasha and the next years, yogas, doshas, Varshphal, remedies). English samples: [free kundali sample PDF](https://jyotishtark.in/en/sample-kundali-free.pdf), [full report sample PDF](https://jyotishtark.in/en/sample-kundali-full.pdf)
+- [Kundali milan](https://jyotishtark.in/kundali-milan.html) · [English guna milan calculator](https://jyotishtark.in/en/guna-milan-calculator.html): 36-guna Ashtakoot matching, manglik and nadi dosha
+- [KP astrology](https://jyotishtark.in/kp-astrology.html) (Hindi)
+
+## Numerology and tarot
+- [Numerology calculator](https://jyotishtark.in/numerology.html) · [English](https://jyotishtark.in/en/numerology.html): birth number (Mulank), life path (Bhagyank), Chaldean name number, Lo Shu grid, birth number matching, number horoscope 2027; detailed report ₹299
+- [Mobile number numerology](https://jyotishtark.in/mobile-number-numerology.html) · [English](https://jyotishtark.in/en/mobile-number-numerology.html): total, planet and match score of a mobile number; report with simple remedies ₹199
+- [Numerology explained](https://jyotishtark.in/ank-jyotish.html) · [English](https://jyotishtark.in/en/ank-jyotish.html)
+- [Free tarot reading](https://jyotishtark.in/tarot.html) · [English](https://jyotishtark.in/en/tarot.html): 78 cards, yes/no, love, career; each card linked to a planet and element
+
+## Horoscope (rashifal)
+- [Today's horoscope](https://jyotishtark.in/rashifal.html) · [English](https://jyotishtark.in/en/rashifal.html)
+- [Weekly](https://jyotishtark.in/weekly-rashifal.html) · [English](https://jyotishtark.in/en/weekly-rashifal.html)
+- [Monthly — December 2026](https://jyotishtark.in/masik-rashifal-december-2026.html) · [English](https://jyotishtark.in/en/masik-rashifal-december-2026.html)
+- [Rashifal 2027](https://jyotishtark.in/rashifal-2027.html) · [English horoscope 2027](https://jyotishtark.in/en/rashifal-2027.html): yearly horoscope for all 12 moon signs from real 2027 transits (Jupiter, Saturn, Rahu-Ketu, Sade Sati), e.g. [Aries 2027](https://jyotishtark.in/en/mesh-rashifal-2027.html)
+- [Your 2027 — free personal year card](https://jyotishtark.in/mera-2027.html) · [English](https://jyotishtark.in/en/mera-2027.html)
+
+## Panchang and muhurat
 - [Aaj ka Panchang (Lucknow)](https://jyotishtark.in/panchang.html): daily tithi, nakshatra, yoga, karana, Rahu Kaal, Abhijit, Choghadiya
-- [City panchang — Delhi](https://jyotishtark.in/aaj-ka-panchang-delhi.html): 65 Indian cities, 5 Nepal cities (Kathmandu, Pokhara…) and 35 cities abroad (USA, Canada, UK, Gulf, Australia, Mauritius, Fiji, Trinidad…) in local time with 2027 Ekadashi dates and parana times
+- [City panchang — Delhi](https://jyotishtark.in/aaj-ka-panchang-delhi.html): 65 Indian cities, 5 Nepal cities and 35 cities abroad (USA, Canada, UK, Gulf, Australia, Mauritius, Fiji, Trinidad…) in local time, with 2027 Ekadashi dates and parana times
 - [How we calculate the panchang](https://jyotishtark.in/panchang-method.html): full method, formulas and rules
+- [Shubh muhurat 2027](https://jyotishtark.in/shubh-muhurat-2027.html)
 - [Ekadashi list 2026–27](https://jyotishtark.in/ekadashi-list.html)
-- [Festivals 2027](https://jyotishtark.in/tyohar-2027.html): Lohri, Makar Sankranti, Vasant Panchami, Mahashivratri, Holi with Lucknow muhurat
-- [Festivals 2026](https://jyotishtark.in/tyohar-2026.html)
+- [Festivals 2027](https://jyotishtark.in/tyohar-2027.html), [Festivals 2026](https://jyotishtark.in/tyohar-2026.html)
 
-## Vrat katha & bhakti
-- [Ekadashi vrat katha](https://jyotishtark.in/ekadashi-vrat-katha.html): full kathas of all 24 Ekadashis, retold in simple Hindi from the Padma / Bhavishyottara Purana
+## Vrat katha, bhakti and remedies
+- [Ekadashi vrat katha](https://jyotishtark.in/ekadashi-vrat-katha.html): all 24 Ekadashi kathas in simple Hindi from the Padma / Bhavishyottara Purana
 - [Satyanarayan vrat katha](https://jyotishtark.in/satyanarayan-vrat-katha.html): all five adhyay
 - [Bhakti sangrah](https://jyotishtark.in/bhakti-sangrah.html): aarti, chalisa, stotra with meaning
-
-## Rashifal & tools
-- [Rashifal 2027](https://jyotishtark.in/rashifal-2027.html): yearly horoscope for all 12 rashis from real 2027 transits
-- [Aapka 2027 — free personal year card](https://jyotishtark.in/mera-2027.html)
-- [Free kundali](https://jyotishtark.in/kundali-form.html), [Kundali milan](https://jyotishtark.in/kundali-milan.html), [Numerology calculator](https://jyotishtark.in/numerology.html), [Mobile number numerology](https://jyotishtark.in/mobile-number-numerology.html)
-
-## Services
 - [Mantra jaap and online puja](https://jyotishtark.in/mantra-jaap.html)
-- [Consultation](https://jyotishtark.in/consultation.html)
-- [About the astrologer](https://jyotishtark.in/about.html)
+- [Rudraksha](https://jyotishtark.in/rudraksha.html): Nepali rudraksha, with an option of a lab certificate
+- [Articles](https://jyotishtark.in/blog.html)
+
+## About
+- [About the astrologer](https://jyotishtark.in/about.html) · [English](https://jyotishtark.in/en/about.html)
+- [English home](https://jyotishtark.in/en/)
