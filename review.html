@@ -1,0 +1,789 @@
+<!-- review.html — share link for customers: https://jyotishtark.in/review -->
+<!DOCTYPE html>
+<html lang="hi"> 
+<head>
+    <meta charset="UTF-8" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VC4FKQ0TT4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-VC4FKQ0TT4');
+</script>
+<script src="jt-analytics.js?v=3" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>रिव्यू दें — Write a Review | Jyotish Tark</title>
+  <link rel="canonical" href="https://jyotishtark.in/review.html" />
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="Jyotish Tark के साथ अपना अनुभव Google पर या वेबसाइट पर लिखें। Share your experience with Jyotish Tark.">
+        <meta name="author" content="Jyotish Tark">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <style>
+        :root {
+            --primary: #7e22ce;
+            --primary-light: #a855f7;
+            --primary-dark: #6b21a8;
+            --secondary: #f59e0b;
+            --accent: #ec4899;
+            --dark: #1f2937;
+            --light: #f9fafb;
+        }
+        
+        body {
+            font-family: 'Inter', 'Hind', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f3f4f6;
+            background-attachment: fixed;
+        }
+        
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+        
+        .hindi {
+            font-family: 'Hind', sans-serif;
+        }
+        
+        .cosmic-bg {
+            background: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80') center/cover no-repeat;
+            position: relative;
+        }
+        
+        .cosmic-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(126, 34, 206, 0.85) 0%, rgba(30, 41, 59, 0.9) 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+        }
+        
+        .service-card {
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-bottom-color: var(--secondary);
+            box-shadow: 0 15px 30px -5px rgba(245, 158, 11, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border-radius: 50%;
+            font-size: 32px;
+            box-shadow: 0 5px 15px rgba(126, 34, 206, 0.4);
+        }
+        
+        .testimonial-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            box-shadow: 0 5px 15px rgba(126, 34, 206, 0.4);
+        }
+        
+        .primary-button {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(126, 34, 206, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .primary-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .primary-button:hover::before {
+            left: 100%;
+        }
+        
+        .primary-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(126, 34, 206, 0.5);
+        }
+        
+        .secondary-button {
+            background: transparent;
+            color: white;
+            border: 2px solid var(--secondary);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .secondary-button:hover {
+            background: var(--secondary);
+            color: var(--dark);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        }
+        
+        .star-rating {
+            color: var(--secondary);
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 0;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .zodiac-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .glow {
+            box-shadow: 0 0 20px rgba(126, 34, 206, 0.5);
+        }
+        
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+        
+        .planet-1 {
+            position: absolute;
+            top: 20%;
+            left: 5%;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309);
+            box-shadow: 0 0 50px #f59e0b;
+            opacity: 0.7;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        .planet-2 {
+            position: absolute;
+            bottom: 15%;
+            right: 8%;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ec4899, #be185d);
+            box-shadow: 0 0 40px #ec4899;
+            opacity: 0.7;
+            animation: float 10s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+        
+        .astrological-symbol {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+        
+        .blog-card {
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border-radius: 16px;
+        }
+        
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .blog-image {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .blog-card:hover .blog-image {
+            transform: scale(1.05);
+        }
+        
+        .footer-links a {
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary);
+            padding-left: 5px;
+        }
+        
+        .count-up {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+}
+
+.nav-link {
+    position: relative;
+    padding: 0.5rem 0;
+    transition: all 0.3s ease;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--secondary, #f59e0b);
+    transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+    width: 100%;
+}
+
+.astrological-symbol {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+}
+
+/* Dropdown Styles */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: rgba(30, 41, 59, 0.98);
+    backdrop-filter: blur(20px);
+    min-width: 220px;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    margin-top: 10px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+/* Keep dropdown visible when hovering over it */
+.dropdown-content:hover,
+.dropdown:hover .dropdown-content {
+    display: block !important;
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+/* Create invisible gap area for better hover */
+.dropdown::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    z-index: 999;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.dropdown-content a {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-weight: 500;
+}
+
+.dropdown-content a:last-child {
+    border-bottom: none;
+}
+
+.dropdown-content a:hover {
+    background: linear-gradient(135deg, rgba(126, 34, 206, 0.3), rgba(236, 72, 153, 0.2));
+    padding-left: 24px;
+    transform: translateX(5px);
+}
+
+.dropdown-content i {
+    margin-right: 12px;
+    width: 20px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.dropdown-arrow {
+    transition: transform 0.3s ease;
+    margin-left: 6px;
+    font-size: 0.8rem;
+}
+
+.dropdown:hover .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* Mobile Dropdown Styles */
+.mobile-dropdown-content {
+    display: none;
+    padding-left: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-left: 3px solid var(--primary, #7e22ce);
+}
+
+.mobile-dropdown-content a {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mobile-dropdown-content a:last-child {
+    border-bottom: none;
+}
+
+.mobile-dropdown-content a:hover {
+    background: rgba(126, 34, 206, 0.2);
+    padding-left: 20px;
+}
+
+.mobile-dropdown.active .mobile-dropdown-content {
+    display: block;
+    animation: slideDown 0.3s ease;
+}
+
+.mobile-dropdown-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    cursor: pointer;
+}
+
+.mobile-dropdown-toggle i:last-child {
+    transition: transform 0.3s ease;
+}
+
+.mobile-dropdown.active .mobile-dropdown-toggle i:last-child {
+    transform: rotate(180deg);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* WhatsApp Styles */
+.whatsapp-float {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    bottom: 40px;
+    right: 40px;
+    background-color: #25d366;
+    color: #FFF;
+    border-radius: 50px;
+    text-align: center;
+    font-size: 30px;
+    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    border: 3px solid white;
+}
+
+.whatsapp-float:hover {
+    background-color: #128C7E;
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 12px 30px rgba(37, 211, 102, 0.6);
+}
+
+
+@keyframes popupSlide {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+
+
+
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .whatsapp-float {
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        right: 20px;
+        font-size: 24px;
+    }
+    
+    
+    .dropdown-content {
+        position: static;
+        margin-top: 0;
+        box-shadow: none;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+}
+
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .whatsapp-float:hover {
+            background-color: #128C7E;
+            transform: scale(1.1);
+        }
+        
+        
+        
+        
+        
+        
+        
+        
+        @media (max-width: 768px) {
+            .planet-1, .planet-2 {
+                display: none;
+            }
+            
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 24px;
+            }
+            
+        }
+
+        input, textarea {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.3);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        label {
+            color: var(--secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+    </style>
+  <link rel="stylesheet" href="tailwind.css?v=1">
+  <link rel="stylesheet" href="jt-theme.css?v=10">
+  <script src="jt-site.js?v=31" defer></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+</head>
+<body class="min-h-screen">
+    <header class="jt-header no-print">
+    <div class="jt-wrap jt-header-row">
+      <a class="jt-brand" href="https://jyotishtark.in/" aria-label="Jyotish Tark — होम">
+        <img src="logo.png" alt="" width="46" height="46">
+        <span class="jt-brand-text"><span class="jt-brand-hi">ज्योतिष तर्क</span><span class="jt-brand-en">JYOTISH TARK · LUCKNOW</span></span>
+      </a>
+      <nav class="jt-nav" aria-label="मुख्य मेनू">
+        <a href="kundali-form.html">मुफ़्त कुंडली</a>
+        <a href="consultation.html">परामर्श</a>
+        <a href="rashifal.html">राशिफल</a>
+        <a href="panchang.html">पंचांग</a>
+        <a href="numerology.html">अंक ज्योतिष</a>
+        <a href="kp-astrology.html">KP ज्योतिष</a>
+        <a href="tarot.html">टैरो</a>
+        <a href="bhakti-sangrah.html">भक्ति</a>
+        <a href="rudraksha.html">रुद्राक्ष</a>
+        <a href="blog.html">लेख</a>
+        <a href="about.html">हमारे बारे में</a>
+        <a href="contact.html">संपर्क</a>
+      </nav>
+      <button type="button" class="jts-bar" data-jts-open aria-label="वेबसाइट पर खोजें — चालीसा, आरती, पंचांग, कुंडली"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>खोजें — चालीसा, आरती, पंचांग…</span></button>
+      <button id="menuToggle" class="jt-menu-btn" type="button" aria-label="मेनू खोलें" aria-controls="mobileNav" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+    <nav id="mobileNav" class="jt-mobile-nav hidden" aria-label="मोबाइल मेनू">
+      <a href="https://jyotishtark.in/">होम</a>
+      <a href="kundali-form.html">मुफ़्त कुंडली</a>
+        <a href="consultation.html">परामर्श</a>
+        <a href="rashifal.html">राशिफल</a>
+        <a href="panchang.html">पंचांग</a>
+        <a href="numerology.html">अंक ज्योतिष</a>
+        <a href="kp-astrology.html">KP ज्योतिष</a>
+        <a href="tarot.html">टैरो</a>
+        <a href="bhakti-sangrah.html">भक्ति</a>
+        <a href="rudraksha.html">रुद्राक्ष</a>
+        <a href="blog.html">लेख</a>
+        <a href="about.html">हमारे बारे में</a>
+        <a href="contact.html">संपर्क</a>
+      <a class="jt-cta" href="https://wa.me/919236491389" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp पर बात करें</a>
+    </nav>
+  </header>
+    <main id="main">
+    <section class="jt-rv-page">
+      <p class="jt-rv-kick">॥ धन्यवाद · THANK YOU ॥</p>
+      <h1>अपना अनुभव लिखें</h1>
+      <p class="jt-rv-en">Share your experience</p>
+      <p class="jt-rv-lead">आपके दो शब्द दूसरों को सही मार्गदर्शन चुनने में मदद करते हैं। जो सच में महसूस किया, वही लिखिए — छोटा भी चलेगा। 🙏<br><span>A few honest lines help others choose the right guidance — even one sentence is enough.</span></p>
+      <div class="jt-rv-choices">
+        <a class="jt-rv-card g" id="jtRvGoogle" href="https://g.page/r/CZT7zaDR-9K8EAI/review" target="_blank" rel="noopener">
+          <b><i class="fab fa-google"></i> Google पर रिव्यू दें</b>
+          <span>Review on Google — सबसे ज़्यादा मदद करता है, सबको दिखता है</span>
+        </a>
+        <a class="jt-rv-card w" href="#" data-jtr-open>
+          <b><i class="fas fa-pen"></i> वेबसाइट पर रिव्यू दें</b>
+          <span>Review on our website — Google से साइन इन करके</span>
+        </a>
+      </div>
+      <p class="jt-rv-note">आपका ईमेल कहीं नहीं दिखाया जाता। रिव्यू जैसा लिखा गया, वैसा ही दिखता है। · Your email is never shown; reviews appear as written.</p>
+    </section>
+    <div id="jt-reviews" data-limit="3"></div>
+    </main>
+    <style>
+      .jt-rv-page{max-width:720px;margin:0 auto;padding:48px 16px 24px;text-align:center}
+      .jt-rv-kick{letter-spacing:.18em;font-size:13px;color:#9a3412;font-weight:700;margin:0 0 8px}
+      .jt-rv-page h1{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(30px,6vw,44px);color:#7A1F1F;margin:0}
+      .jt-rv-en{margin:4px 0 14px;color:#6b4f3a;font-size:18px}
+      .jt-rv-lead{color:#3f2a1d;font-size:17px;line-height:1.7;margin:0 auto 26px;max-width:560px}
+      .jt-rv-lead span{color:#6b4f3a;font-size:15px}
+      .jt-rv-choices{display:grid;gap:14px;grid-template-columns:1fr 1fr;text-align:left}
+      @media (max-width:640px){.jt-rv-choices{grid-template-columns:1fr}}
+      .jt-rv-card{display:block;padding:20px 22px;border-radius:16px;text-decoration:none;border:1px solid #E7D3B0;background:#fff;box-shadow:0 6px 18px rgba(122,31,31,.08);transition:transform .15s,box-shadow .15s}
+      .jt-rv-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(122,31,31,.14)}
+      .jt-rv-card b{display:block;font-size:19px;color:#7A1F1F;margin-bottom:6px}
+      .jt-rv-card span{color:#5b4636;font-size:14.5px;line-height:1.5}
+      .jt-rv-card.g{border:2px solid #E9C46A;background:#FFFBF0}
+      .jt-rv-note{margin:18px 0 0;color:#7c6a5b;font-size:13.5px}
+    </style>
+    <footer class="jt-footer no-print">
+    <div class="jt-footer-cta">
+      <div class="jt-wrap">
+        <div>
+          <p class="jt-big">कोई प्रश्न है? सीधे बात करें।</p>
+          <p class="jt-small">WhatsApp या फ़ोन: +91 92364 91389 · मिलना केवल अपॉइंटमेंट से</p>
+        </div>
+        <a href="https://wa.me/919236491389?text=Namaste%2C%20I%20would%20like%20to%20book%20a%20consultation" target="_blank" rel="noopener">परामर्श बुक करें</a>
+      </div>
+    </div>
+    <div class="jt-wrap jt-footer-grid">
+      <div>
+        <p class="jt-foot-brand">ज्योतिष तर्क</p>
+        <p>वैदिक ज्योतिष, सरल भाषा में। हर परामर्श ज्योतिषी ज्ञानेंद्र सिंह तोमर स्वयं देते हैं।</p>
+        <div class="jt-social">
+          <a href="https://www.facebook.com/jyotishtark" target="_blank" rel="noopener" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.4-.8 1-.8z"></path></svg></a>
+          <a href="https://www.instagram.com/jyotishtark/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle></svg></a>
+          <a href="https://www.youtube.com/@jyotishtark" target="_blank" rel="noopener" aria-label="YouTube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.4 3.1-5.4 3.1z"></path></svg></a>
+          <a href="https://wa.me/919236491389" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg></a>
+        </div>
+      </div>
+      <div>
+        <h2>सेवाएं</h2>
+        <ul>
+          <li><a href="kundali-form.html">मुफ़्त जन्म कुंडली</a></li>
+          <li><a href="sampurna-kundali.html">सम्पूर्ण कुंडली · ₹1,101</a></li><li><a href="consultation.html">परामर्श · पहली कॉल मुफ़्त</a></li>
+          <li><a href="rashifal.html">राशिफल</a></li>
+          <li><a href="weekly-rashifal.html">साप्ताहिक राशिफल</a></li><li><a href="masik-rashifal-december-2026.html">मासिक राशिफल</a></li><li><a href="gochar-2027.html">गोचर 2027</a></li><li><a href="kundali-se-poochho.html">कुंडली से पूछो</a></li><li><a href="my-report.html">मेरी रिपोर्ट दोबारा पाएँ</a></li><li><a href="partner.html">पार्टनर बनें</a></li><li><a href="mantra-jaap.html">मंत्र जाप सेवा</a></li><li><a href="aaj-ka-panchang-delhi.html">शहर का पंचांग</a></li><li><a href="rashi-jodi.html">राशि जोड़ी</a></li><li><a href="grah-bhav-phal.html">ग्रह-भाव फल</a></li><li><a href="nakshatra-list.html">27 नक्षत्र</a></li><li><a href="rashi.html">12 राशियां</a></li><li><a href="tyohar-2026.html">त्योहार 2026</a></li><li><a href="tyohar-2027.html">त्योहार 2027</a></li><li><a href="vivah-muhurat-2026.html">विवाह मुहूर्त 2026</a></li><li><a href="vivah-muhurat-2027.html">विवाह मुहूर्त 2027</a></li><li><a href="griha-pravesh-muhurat-2027.html">गृह प्रवेश मुहूर्त 2027</a></li><li><a href="shubh-muhurat-2027.html">शुभ मुहूर्त 2027</a></li><li><a href="bhakti-sangrah.html">भक्ति संग्रह</a></li>
+          <li><a href="panchang.html">पंचांग व मुहूर्त</a></li>
+          <li><a href="numerology.html">अंक ज्योतिष</a></li>
+          <li><a href="mobile-number-numerology.html">मोबाइल नंबर अंक ज्योतिष</a></li>
+          <li><a href="kp-astrology.html">KP ज्योतिष</a></li>
+          <li><a href="tarot.html">टैरो रीडिंग</a></li>
+          <li><a href="rudraksha.html">प्रामाणिक रुद्राक्ष</a></li>
+          <li><a href="jyotish-calculators.html">मुफ़्त ज्योतिष कैलकुलेटर</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>जानकारी</h2>
+        <ul>
+          <li><a href="about.html">हमारे बारे में</a></li>
+          <li><a href="blog.html">ज्योतिष लेख</a></li>
+          <li><a href="durga-saptashati-hindi-pdf.html">दुर्गा सप्तशती PDF</a></li>
+          <li><a href="disclaimer.html">अस्वीकरण</a></li>
+          <li><a href="privacy-policy.html">गोपनीयता नीति</a></li>
+          <li><a href="terms-of-service.html">नियम व शर्तें</a></li>
+          <li><a href="shipping-and-delivery.html">शिपिंग व डिलीवरी</a></li>
+          <li><a href="cancellation.html">रद्दीकरण</a> · <a href="refund.html">रिफ़ंड</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>संपर्क</h2>
+        <p><a href="tel:+919236491389">+91 92364 91389</a></p>
+        <p><a href="mailto:jyotishtark@gmail.com">jyotishtark@gmail.com</a></p>
+        <p>37, शमशेर पुरम कॉलोनी, गौरी बाज़ार, सरोजिनी नगर, लखनऊ, उत्तर प्रदेश 226008</p>
+        <p>मिलना केवल अपॉइंटमेंट से</p>
+      </div>
+    </div>
+    <div class="jt-footer-bottom">
+      <div class="jt-wrap">
+        <span>© 2026 Jyotish Tark · सर्वाधिकार सुरक्षित</span>
+        <span>ज्योतिष मार्गदर्शन है — चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं।</span>
+      </div>
+    </div>
+  </footer>
+    <script src="reviews-data.js?v=4"></script>
+    <script src="jt-reviews.js?v=4" defer></script>
+    <script>
+      // review.html?site (or #site) opens the website review form directly
+      window.addEventListener("load", function () {
+        if (/[?#&]site\b/.test(location.search + location.hash) && window.JTReviews) window.JTReviews.open();
+      });
+    </script>
+</body>
+</html>
