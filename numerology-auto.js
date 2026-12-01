@@ -6,7 +6,7 @@
   "use strict";
   const q = new URLSearchParams(location.search);
   if (q.get("jtpaid") !== "nm") return;
-  const WA = "918318513814", KEY = "jt-nm-order";
+  const WA = "919236491389", KEY = "jt-nm-order";
   let order = null;
   try { order = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { order = null; }
   if (order && Date.now() - (order.ts || 0) > 30 * 864e5) order = null;

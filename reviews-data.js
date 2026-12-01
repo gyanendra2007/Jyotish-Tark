@@ -5,7 +5,7 @@
 
 window.JT_CONFIG = {
   // WhatsApp number (country code, no +) — used when email sending is not set up.
-  whatsapp: "918318513814",
+  whatsapp: "919236491389",
 
   // Google Business Profile.
   // googleReviewUrl: from Business Profile → "Ask for reviews" → copy link

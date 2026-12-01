@@ -8,7 +8,7 @@
    - ?jtpaid=vp&order_id=…          → verifies payment and opens the report */
 (function () {
   "use strict";
-  const PRICE = 299, WA = "918318513814", KEY = "jt-vp-order", YEAR = 2027;
+  const PRICE = 299, WA = "919236491389", KEY = "jt-vp-order", YEAR = 2027;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* ignore */ } };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
@@ -172,7 +172,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
     pages.push(`<div class="pg"><h2>6. Simple remedies for you</h2><p>These remedies are chosen for your running dasha${remLords.includes("Saturn") && md !== "Saturn" ? " and Saturn’s position" : ""}. Do them with faith — they keep the mind calm and the routine disciplined; no result is guaranteed.</p>
       ${remLords.map((p) => `<div class="box"><b>For ${PN[p]}</b><ul>${REM[p].map((t) => `<li>${t}</li>`).join("")}</ul></div>`).join("")}
       <h3>For the whole year</h3><ul><li>Donate a little food on every Ekadashi or Purnima.</li><li>10 minutes of meditation or pranayama in the morning.</li><li>Take big decisions in the good months and dates above; avoid haste in the months to be careful.</li></ul>
-      <div class="box"><b>Further guidance:</b> for a specific question (job, marriage, business), WhatsApp: <b>+91 83185 13814</b> · Daily panchang: jyotishtark.in/panchang.html</div>
+      <div class="box"><b>Further guidance:</b> for a specific question (job, marriage, business), WhatsApp: <b>+91 92364 91389</b> · Daily panchang: jyotishtark.in/panchang.html</div>
       <p class="sm" style="margin-top:14px">Disclaimer: this report is guidance based on the general rules and calculations of Vedic astrology, not a guarantee. For health, legal or financial decisions, take advice from the relevant expert. Report made: ${dmy(new Date())} · Order: ${esc(o.oid || "—")}</p></div>`);
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Varshphal ${YEAR} — ${nm}</title><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet"><style>${RCSS}</style></head><body>${pages.join("")}</body></html>`;
   }
@@ -243,7 +243,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
         if (!(window.JTKP && window.Astronomy && window.BirthChartCalculator)) { if (++tries < 80) setTimeout(wait, 150); return; }
         let html;
         try { if (!o.dob || !o.time || isNaN(o.lat)) throw new Error("data"); html = build(o); }
-        catch (e) { alert("The report could not be made automatically. Your payment is safe — please WhatsApp: 83185 13814 (order " + oid + ")"); return; }
+        catch (e) { alert("The report could not be made automatically. Your payment is safe — please WhatsApp: 92364 91389 (order " + oid + ")"); return; }
         viewer(html, o);
         if (!(saved && saved.oid === oid)) { ls.set(KEY, JSON.stringify(Object.assign({}, o, { ts: Date.now() }))); ga("purchase", { value: Number(so.amount) || PRICE, currency: "INR", transaction_id: oid, items: [{ item_name: "Varshphal 2027" }] }); }
       })();

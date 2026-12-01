@@ -8,7 +8,7 @@
    remedies are simple (colour, mantra, small daan, habits). */
 (function () {
   "use strict";
-  const PRICE = 199, WA = "918318513814", KEY = "jt-mob-order";
+  const PRICE = 199, WA = "919236491389", KEY = "jt-mob-order";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* ignore */ } };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
@@ -195,7 +195,7 @@
   <div class="box"><b>${L("इस रिपोर्ट को कैसे पढ़ें", "How to read this report")}</b><p>${L("अध्याय 1 पूरी रिपोर्ट का सार है। अध्याय 6 के उपाय सबसे काम के हैं — इन्हें आज से शुरू कर सकते हैं।", "Chapter 1 is the summary of the whole report. The remedies in chapter 6 are the most useful — you can start them today.")}</p></div>
   <p class="sm">${L("यह रिपोर्ट कैल्डियन अंक पद्धति, लो शू ग्रिड और पारंपरिक ग्रह-मैत्री पर आधारित है — वही गणना जो हमारी साइट के मुफ़्त टूल में है, पर पूरे विस्तार से।", "This report uses the Chaldean number system, the Lo Shu grid and traditional planetary friendship — the same calculation as our free tool, in full detail.")}</p></section>
 ${body}
-<section class="close">${N.stampSvg(100)}<div><p><b>${L("ज्योतिष तर्क, लखनऊ", "Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 83185 13814</p>
+<section class="close">${N.stampSvg(100)}<div><p><b>${L("ज्योतिष तर्क, लखनऊ", "Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 92364 91389</p>
 <p class="sm">${L("यह रिपोर्ट अंक ज्योतिष पर आधारित सामान्य मार्गदर्शन है। यह किसी परिणाम की गारंटी नहीं है और चिकित्सा, क़ानूनी या वित्तीय सलाह की जगह नहीं लेती।", "This report is general guidance based on numerology. It does not guarantee any result and is not a substitute for medical, legal or financial advice.")}</p></div></section>
 </div></body></html>`;
   }
@@ -335,7 +335,7 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.6pt}ta
         if (!(window.JT_NM && window.JT_NM.numCalc && window.NM_CONTENT)) { if (++tries < 60) setTimeout(wait, 150); return; }
         let html;
         try { html = build(o); } catch (e) {
-          alert(o.lang === "en" ? "The report could not be made automatically. Your payment is safe — please WhatsApp +91 83185 13814." : "रिपोर्ट अपने-आप नहीं बन सकी। आपका भुगतान सुरक्षित है — कृपया WhatsApp करें: 83185 13814");
+          alert(o.lang === "en" ? "The report could not be made automatically. Your payment is safe — please WhatsApp +91 92364 91389." : "रिपोर्ट अपने-आप नहीं बन सकी। आपका भुगतान सुरक्षित है — कृपया WhatsApp करें: 92364 91389");
           return;
         }
         viewer(html, o);

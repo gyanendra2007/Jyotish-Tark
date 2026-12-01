@@ -142,7 +142,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
   }
   try { langAuto(); } catch (e) { /* */ }
 
-  var WA = "918318513814";
+  var WA = "919236491389";
   // ---------- simple UPI box (consultation, handmade kundali, dakshina, any old payment-form link) ----------
   // o: {amount (0 = customer chooses), title, msg (WhatsApp text sent after paying)}
   var UPI_FORMS = { audiocall15: [301, "ऑडियो कॉल · 15 मिनट"], audiocall30: [501, "ऑडियो कॉल · 30 मिनट"], audiocall60: [901, "ऑडियो कॉल · 1 घंटा"], videocall30: [1101, "वीडियो कॉल · 30 मिनट"], videocall60: [2101, "वीडियो कॉल · 1 घंटा"], call15kundali: [1301, "15 मिनट कॉल + सम्पूर्ण कुंडली"], call30kundali: [1501, "30 मिनट कॉल + सम्पूर्ण कुंडली"], remedy: [199, "उपाय (WhatsApp संदेश)"], personalmeeting: [11000, "व्यक्तिगत भेंट"], homevisit: [0, "ज्योतिषी आपके स्थान पर"], handmadekundali: [2100, "हस्तनिर्मित कुंडली"], jyotishtarkdakshina: [0, "गुरु दक्षिणा"], jyotishtarkkp: [299, "KP रिपोर्ट"], jyotishtarknumerology: [299, "अंक ज्योतिष रिपोर्ट"], sampurnakundali: [1101, "सम्पूर्ण कुंडली"], jyotishtarkprashna: [101, "एक प्रश्न"] };
@@ -165,7 +165,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
       var h;
       if (!U.id) {
         h = "<h3 style='margin:0 0 6px;color:#7A1F1F;font-size:21px'>" + esc(title) + (amt ? " — ₹" + amt : "") + "</h3><p style='font-size:15px;line-height:1.55;color:#4A3628'>भुगतान का तरीका जानने के लिए WhatsApp करें।</p>" +
-          "<a href='" + waT + encodeURIComponent("नमस्ते, मुझे भुगतान करना है — " + title + (amt ? " (₹" + amt + ")" : "")) + "' target='_blank' rel='noopener' style='" + btn + "background:#1f8f4e;color:#fff'>WhatsApp: 83185 13814</a>";
+          "<a href='" + waT + encodeURIComponent("नमस्ते, मुझे भुगतान करना है — " + title + (amt ? " (₹" + amt + ")" : "")) + "' target='_blank' rel='noopener' style='" + btn + "background:#1f8f4e;color:#fff'>WhatsApp: 92364 91389</a>";
       } else {
         var uri = "upi://pay?pa=" + String(U.id).replace(/[^A-Za-z0-9.\-_@]/g, "") + "&pn=" + encodeURIComponent(U.name || "Jyotish Tark") + (amt ? "&am=" + amt.toFixed(2) : "") + "&cu=INR&tn=" + encodeURIComponent((o.note || "Jyotish Tark").replace(/[^ -~]/g, "").slice(0, 40) || "Jyotish Tark");
         h = "<h3 style='margin:0 0 2px;color:#7A1F1F;font-size:21px'>" + esc(title) + "</h3>" +

@@ -132,7 +132,7 @@
   const CT = () => window.NM_CONTENT || {};
   const LOSHU = [4, 9, 2, 3, 5, 7, 8, 1, 6];
   const PLANES = [[[4, 9, 2], "मानसिक तल", "Mental plane", "तेज़ बुद्धि और अच्छी याददाश्त।", "Sharp mind and good memory."], [[3, 5, 7], "भावनात्मक तल", "Emotional plane", "भावनाओं में संतुलन।", "Emotional balance."], [[8, 1, 6], "व्यावहारिक तल", "Practical plane", "मेहनत और व्यावहारिक सफलता।", "Hard work and practical success."], [[4, 3, 8], "विचार तल", "Thought plane", "अच्छी योजना बनाने की क्षमता।", "Good at planning."], [[9, 5, 1], "इच्छाशक्ति तल", "Will plane", "जो ठानें, उसे पूरा करने की ताक़त।", "The will to finish what you start."], [[2, 7, 6], "कर्म तल", "Action plane", "विचारों को काम में बदलने की क्षमता।", "Turns ideas into action."], [[4, 5, 6], "स्वर्ण योग", "Golden plane", "सफलता और समृद्धि का शुभ संकेत।", "A lucky sign of success and prosperity."], [[2, 5, 8], "संपत्ति योग", "Property plane", "घर और संपत्ति बनाने का संकेत।", "A sign of building home and property."]];
-  const WA_NUM = "918318513814";
+  const WA_NUM = "919236491389";
   const H2 = (pair) => (hi() ? pair[0] : pair[1]);
 
   // spelling suggestions for the name (adds or doubles one letter, keeps surname)
@@ -372,7 +372,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
   <div class="hd"><span>${L("ज्योतिष तर्क · अंक ज्योतिष रिपोर्ट", "Jyotish Tark · Numerology Report")}</span><span>${esc(M.name || "")} · ${p.d}-${p.mo}-${p.y}</span></div>
   <div class="summary"><div><small>${L("मूलांक", "Birth number")}</small><b>${p.mulank}</b>${pl(p.mulank)}</div><div><small>${L("भाग्यांक", "Life path")}</small><b>${p.lp}</b>${pl(p.bhagyank)}</div><div><small>${L("नामांक", "Name number")}</small><b>${nn ? nn.root : "—"}</b>${nn ? pl(nn.root) : ""}</div><div><small>${L("व्यक्तिगत वर्ष", "Personal year")}</small><b>${py}</b>${PM[py][hi() ? 0 : 1]}</div></div>
   ${S.map(([t, h]) => `<div class="sec"><h2>${t}</h2>${h}</div>`).join("")}
-  <div class="close">${stampSvg(110)}<div><p><b>${L("ज्योतिष तर्क, लखनऊ", "Jyotish Tark, Lucknow")}</b><br>${L("विस्तृत परामर्श, नाम सुधार और कुंडली के लिए", "For detailed consultation, name correction and Kundali")}: jyotishtark.in · WhatsApp +91 83185 13814</p><p class="nm-small">${L("यह रिपोर्ट अंक ज्योतिष के सामान्य सिद्धांतों पर आधारित है — मार्गदर्शन के लिए, गारंटी के लिए नहीं।", "This report is based on general numerology principles — for guidance, not as a guarantee.")}</p></div></div>
+  <div class="close">${stampSvg(110)}<div><p><b>${L("ज्योतिष तर्क, लखनऊ", "Jyotish Tark, Lucknow")}</b><br>${L("विस्तृत परामर्श, नाम सुधार और कुंडली के लिए", "For detailed consultation, name correction and Kundali")}: jyotishtark.in · WhatsApp +91 92364 91389</p><p class="nm-small">${L("यह रिपोर्ट अंक ज्योतिष के सामान्य सिद्धांतों पर आधारित है — मार्गदर्शन के लिए, गारंटी के लिए नहीं।", "This report is based on general numerology principles — for guidance, not as a guarantee.")}</p></div></div>
 </div>
 <script>document.fonts&&document.fonts.ready.then(function(){setTimeout(function(){try{window.print()}catch(e){}},500)});</script>
 </body></html>`;

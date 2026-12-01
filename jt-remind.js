@@ -36,8 +36,8 @@
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j.ok) throw 0;
-          f.innerHTML = '<p class="jr-ok">✅ धन्यवाद! रिमाइंडर के लिए आपका नंबर जुड़ गया।</p><p class="jr-small">संदेश पाने के लिए हमारा नंबर <b>+91 83185 13814</b> अपने फ़ोन में सेव कर लें।</p>' +
-            '<a class="jr-btn" href="https://wa.me/918318513814?text=' + encodeURIComponent('नमस्ते, मुझे व्रत-त्योहार रिमाइंडर चाहिए।') + '" target="_blank" rel="noopener">WhatsApp पर "नमस्ते" भेजें</a>';
+          f.innerHTML = '<p class="jr-ok">✅ धन्यवाद! रिमाइंडर के लिए आपका नंबर जुड़ गया।</p><p class="jr-small">संदेश पाने के लिए हमारा नंबर <b>+91 92364 91389</b> अपने फ़ोन में सेव कर लें।</p>' +
+            '<a class="jr-btn" href="https://wa.me/919236491389?text=' + encodeURIComponent('नमस्ते, मुझे व्रत-त्योहार रिमाइंडर चाहिए।') + '" target="_blank" rel="noopener">WhatsApp पर "नमस्ते" भेजें</a>';
           try { if (window.gtag) gtag('event', 'remind_signup', { page: page }); } catch (e) {}
         })
         .catch(function () { btn.disabled = false; btn.textContent = 'फिर से कोशिश करें'; });

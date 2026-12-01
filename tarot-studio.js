@@ -14,7 +14,7 @@
   const T_ = (ms) => (reduceMotion ? 1 : ms);
 
   const FAN_SIZE = 22;
-  const WA = "918318513814";
+  const WA = "919236491389";
 
   // ---------- words ----------
   const MODES = {

@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, 'en'); os.makedirs(OUT, exist_ok=True)
 SITE = 'https://jyotishtark.in/'
 JH_CSS = open(os.path.join(ROOT, 'tools/home/new-top.css'), encoding='utf-8').read().replace('../../images/', '../images/')
-WA = 'https://wa.me/918318513814?text='
+WA = 'https://wa.me/919236491389?text='
 def wa(msg): return WA + urllib.parse.quote(msg)
 
 NAV = [('index.html', 'Home', './'), ('kundali', 'Free Kundali', 'kundali-form.html'), ('sampurna-kundali.html', 'Full Kundali Report', 'sampurna-kundali.html'), ('milan', 'Kundali Matching', 'guna-milan-calculator.html'), ('rashifal', 'Horoscope', 'rashifal.html'),
@@ -328,7 +328,7 @@ hindi_only('bhakti-sangrah.html', 'Bhakti', 'CHALISA · AARTI · STOTRA · VRAT 
 hindi_only('rudraksha.html', 'Rudraksha', 'GENUINE NEPALI RUDRAKSHA',
   'Genuine Nepali rudraksha beads, with the option of a lab certificate. Delivery within India only.',
   ['2 to 9 mukhi beads and Gauri Shankar, with prices', 'Rudraksha combos', 'Which rudraksha suits your need or sign (by tradition)', 'Order on WhatsApp — you can write in English'],
-  '<p style="margin-top:10px">To order in English, message us on WhatsApp: <a href="https://wa.me/918318513814?text=Hello%2C%20I%20would%20like%20to%20order%20a%20rudraksha." target="_blank" rel="noopener">+91 83185 13814</a>.</p>')
+  '<p style="margin-top:10px">To order in English, message us on WhatsApp: <a href="https://wa.me/919236491389?text=Hello%2C%20I%20would%20like%20to%20order%20a%20rudraksha." target="_blank" rel="noopener">+91 92364 91389</a>.</p>')
 hindi_only('blog.html', 'Articles', 'ARTICLES',
   'Articles on astrology, planets and houses, doshas and remedies, nakshatras, muhurats and festivals.',
   ['Planets in each house and sign', 'Manglik, Kaal Sarp, Pitra dosha and their real meaning', 'All 27 nakshatras', 'Muhurats for marriage, griha pravesh and vehicles', 'Festival dates and vrat details'])

@@ -17,7 +17,7 @@ window.JTRef = (function () {
     sampurna: { link: "https://payments.cashfree.com/forms/sampurnakundaliref", price: 991, full: 1101, name: "सम्पूर्ण कुंडली" }
   };
   const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html" };
-  const WA = "918318513814";
+  const WA = "919236491389";
   const RX = /^JT[A-HJ-NP-Z2-9]{5}$/;
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
   function mine() {

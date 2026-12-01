@@ -13,7 +13,7 @@
 window.JTR_PAY = Object.assign({
   cashfreeReady: true,
   base: "https://payments.cashfree.com/forms/",
-  whatsapp: "918318513814",
+  whatsapp: "919236491389",
   forms: {
     "5": "jtr-5mukhi", "5-c": "jtr-5mukhi-cert",
     "4": "jtr-4mukhi", "4-c": "jtr-4mukhi-cert",
@@ -218,7 +218,7 @@ window.JTR_PAY = Object.assign({
         btn.disabled = false; btn.innerHTML = `आगे बढ़ें <span class="rd-buyamt" id="rdTot2">₹${inr(o.amt)}</span>`;
         if ((r && r.ok && r.cod) || o.pay === "cod") { showCod(o); return; }
         if (r && r.error === "unknown product" && formUrl(id, o.cert)) { o.amt = o.list; store.set("jtr_last", o); showPay(o); return; }  // backend not updated yet → old fixed-price form  // COD still works through WhatsApp if the server is unreachable
-        $("#rdErr").textContent = r && r.error === "phone" ? "मोबाइल नंबर सही नहीं है।" : "ऑर्डर शुरू नहीं हो सका — दोबारा कोशिश करें, या कैश ऑन डिलीवरी चुनें / WhatsApp करें: 83185 13814";
+        $("#rdErr").textContent = r && r.error === "phone" ? "मोबाइल नंबर सही नहीं है।" : "ऑर्डर शुरू नहीं हो सका — दोबारा कोशिश करें, या कैश ऑन डिलीवरी चुनें / WhatsApp करें: 92364 91389";
         return;
       }
       if (o.pay === "online") showPay(o); else showCod(o);
@@ -238,7 +238,7 @@ window.JTR_PAY = Object.assign({
         <li><b>भुगतान के बाद पता WhatsApp पर भेजें</b> ताकि डिलीवरी तुरंत शुरू हो सके।<br>
           <a class="rd-btn rd-btn-p rd-wa" style="margin-top:.6rem" href="${esc(waLink(o))}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> ऑर्डर विवरण भेजें</a></li>
       </ol>
-      <p class="rd-note">भुगतान में कोई दिक्कत हो तो WhatsApp करें: +91 83185 13814। आप कैश ऑन डिलीवरी भी चुन सकते हैं।</p></div>`;
+      <p class="rd-note">भुगतान में कोई दिक्कत हो तो WhatsApp करें: +91 92364 91389। आप कैश ऑन डिलीवरी भी चुन सकते हैं।</p></div>`;
     $("#rdPayBtn").addEventListener("click", () => track("rudraksha_pay_click", { item: o.id, value: o.amt }));
   }
 
@@ -249,7 +249,7 @@ window.JTR_PAY = Object.assign({
       <p>ऑर्डर नंबर <span class="rd-oid">${esc(o.oid)}</span> — ${esc(it.name)}${o.cert ? " (सर्टिफिकेट सहित)" : ""}, ₹${inr(o.amt)}</p>
       <p><b>आख़िरी कदम:</b> नीचे के बटन से ऑर्डर WhatsApp पर भेजें। हम कॉल या संदेश से पुष्टि करके दाना भेज देंगे; भुगतान डिलीवरी के समय करें।</p>
       <a class="rd-btn rd-btn-p rd-wa" href="${esc(waLink(o))}" target="_blank" rel="noopener" id="rdCodBtn"><i class="fab fa-whatsapp"></i> WhatsApp पर ऑर्डर भेजें</a>
-      <p class="rd-note">WhatsApp न हो तो इसी नंबर पर कॉल करें: +91 83185 13814 और ऑर्डर नंबर बताएँ।</p></div>`;
+      <p class="rd-note">WhatsApp न हो तो इसी नंबर पर कॉल करें: +91 92364 91389 और ऑर्डर नंबर बताएँ।</p></div>`;
     $("#rdCodBtn").addEventListener("click", () => track("rudraksha_cod_sent", { item: o.id, value: o.amt }));
   }
 

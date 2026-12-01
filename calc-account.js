@@ -16,12 +16,12 @@
       e.preventDefault();
       const oid = $("#mrO").value.trim().toUpperCase(), ph = $("#mrP").value.trim(), er = $("#mrE");
       if (!oid || ph.replace(/\D/g, "").length < 8) { er.textContent = "कृपया ऑर्डर नंबर और मोबाइल नंबर भरें।"; er.hidden = false; return; }
-      if (off) { er.innerHTML = `यह सुविधा जल्द शुरू हो रही है। अभी अपनी रिपोर्ट के लिए <a href="https://wa.me/918318513814?text=${encodeURIComponent("नमस्ते, मुझे अपनी रिपोर्ट दोबारा चाहिए। ऑर्डर: " + oid)}">WhatsApp करें</a>।`; er.hidden = false; return; }
+      if (off) { er.innerHTML = `यह सुविधा जल्द शुरू हो रही है। अभी अपनी रिपोर्ट के लिए <a href="https://wa.me/919236491389?text=${encodeURIComponent("नमस्ते, मुझे अपनी रिपोर्ट दोबारा चाहिए। ऑर्डर: " + oid)}">WhatsApp करें</a>।`; er.hidden = false; return; }
       er.hidden = true; e.submitter && (e.submitter.disabled = true);
       try {
         const r = await CO.lookup(oid, ph);
         if (r && r.ok && r.paid && PAGE[r.order.product]) { location.href = `${PAGE[r.order.product]}?jtpaid=${r.order.product}&order_id=${encodeURIComponent(oid)}`; return; }
-        er.textContent = r && r.error === "phone" ? "यह मोबाइल नंबर इस ऑर्डर से मेल नहीं खाता।" : r && r.error === "not found" ? "यह ऑर्डर नंबर नहीं मिला — दोबारा जाँचें।" : "इस ऑर्डर का भुगतान पूरा नहीं दिखता। मदद के लिए WhatsApp करें: 83185 13814";
+        er.textContent = r && r.error === "phone" ? "यह मोबाइल नंबर इस ऑर्डर से मेल नहीं खाता।" : r && r.error === "not found" ? "यह ऑर्डर नंबर नहीं मिला — दोबारा जाँचें।" : "इस ऑर्डर का भुगतान पूरा नहीं दिखता। मदद के लिए WhatsApp करें: 92364 91389";
       } catch (x) { er.textContent = "इंटरनेट की समस्या — दोबारा कोशिश करें।"; }
       er.hidden = false; e.submitter && (e.submitter.disabled = false);
     });

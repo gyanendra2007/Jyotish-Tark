@@ -224,7 +224,7 @@
   <div class="box"><b>${L("इस रिपोर्ट को कैसे पढ़ें", "How to read this report")}</b><p>${L("पहले अध्याय 1 की तालिका देखें — यह पूरी रिपोर्ट का सार है। फिर अपने स्वभाव, करियर और वर्षफल के अध्याय पढ़ें। उपाय अध्याय के अंत में दिए हैं; उन्हें श्रद्धा और नियमितता से करें।", "Start with the table in chapter 1 — it is the summary of the whole report. Then read the chapters on your nature, career and year ahead. Remedies are at the end; follow them with faith and regularity.")}</p></div>
   <p class="sm">${L("यह रिपोर्ट कैल्डियन अंक पद्धति, लो शू ग्रिड और पारंपरिक ग्रह-मैत्री पर आधारित है।", "This report is based on the Chaldean number system, the Lo Shu grid and traditional planetary friendships.")}</p></section>
 ${body}
-<section class="close">${N.stampSvg(104)}<div><p><b>${L("ज्योतिष तर्क, लखनऊ", "Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 83185 13814</p>
+<section class="close">${N.stampSvg(104)}<div><p><b>${L("ज्योतिष तर्क, लखनऊ", "Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 92364 91389</p>
 <p class="sm">${L("यह रिपोर्ट अंक ज्योतिष पर आधारित सामान्य मार्गदर्शन है। यह किसी परिणाम की गारंटी नहीं है और चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।", "This report is general guidance based on numerology. It does not guarantee any result and is not a substitute for medical, legal or financial advice.")}</p></div></section>
 </div></body></html>`;
   }

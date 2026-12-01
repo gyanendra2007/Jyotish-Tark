@@ -686,14 +686,14 @@
   <div class="cvc">${d1}<p>${L("जन्म लग्न कुण्डली", "Birth chart")}</p></div>
   <p class="nm">${esc(o.name)}</p>
   <table class="cvd"><tbody><tr><td>${L("जन्म तिथि", "Date of birth")}<b>${dobTxt}</b></td><td>${L("जन्म समय", "Time of birth")}<b>${tobTxt}</b></td><td>${L("जन्म स्थान", "Place of birth")}<b>${esc(place)}</b></td></tr><tr><td>${L("लग्न", "Ascendant")}<b>${sn(lagS)}</b></td><td>${L("चंद्र राशि", "Moon sign")}<b>${sn(moonS)}</b></td><td>${L("जन्म नक्षत्र", "Birth star")}<b>${nk(P.Moon.nak)} (${L("चरण", "pada")} ${num(P.Moon.pada)})</b></td></tr></tbody></table>
-  <p class="cft">jyotishtark.in · WhatsApp +91 83185 13814 · ${L("क्रमांक", "No.")} ${esc(rno)} · ${dfull(now)}</p>
+  <p class="cft">jyotishtark.in · WhatsApp +91 92364 91389 · ${L("क्रमांक", "No.")} ${esc(rno)} · ${dfull(now)}</p>
 </section>
 <section class="toc"><h2>${L("विषय-सूची", "Contents")}</h2>
   <div class="tocg">${tocCol(CH.slice(0, half), 0)}${tocCol(CH.slice(half), half)}</div>
   ${noteBox(L("पढ़ने का क्रम", "Suggested reading order"), `<p>${L("पहले जन्म विवरण, कुण्डली चक्र और ग्रह-बल सारणी देखें; फिर ग्रह-विश्लेषण में हर ग्रह को पाँचों कुण्डलियों में पढ़ें; उसके बाद जीवन के विषय और दशा-क्रम। हर निष्कर्ष के साथ उसका ज्योतिषीय आधार छोटे बक्से में दिया गया है, ताकि आप या कोई दूसरा ज्योतिषी उसे जाँच सके।", "Start with the birth details, charts and the planet strength table; then read each planet across the five charts; then the life areas and the dasha sequence. Each conclusion shows its astrological basis in a small box, so you or another astrologer can check it.")}</p>`)}
 </section>
 ${body}
-<section class="close">${stampSvg(96)}<div><p><b>${L("ज्योतिषी ज्ञानेंद्र सिंह तोमर · ज्योतिष तर्क, लखनऊ", "Astrologer Gyanendra Singh Tomar · Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 83185 13814 · ${L("तैयार", "Prepared")}: ${dfull(now)}</p>
+<section class="close">${stampSvg(96)}<div><p><b>${L("ज्योतिषी ज्ञानेंद्र सिंह तोमर · ज्योतिष तर्क, लखनऊ", "Astrologer Gyanendra Singh Tomar · Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 92364 91389 · ${L("तैयार", "Prepared")}: ${dfull(now)}</p>
 <p class="sm">${L("यह रिपोर्ट ज्योतिषीय गणना पर आधारित सामान्य मार्गदर्शन है। यह किसी परिणाम की गारंटी नहीं है और चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।", "This report is general guidance based on astrological calculation. It does not guarantee any result and is not a substitute for medical, legal or financial advice.")}</p></div></section>
 </body></html>`;
       return hi ? out : out.replace(/।/g, ".");

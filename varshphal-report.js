@@ -7,7 +7,7 @@
    - ?jtpaid=vp&order_id=…          → verifies payment and opens the report */
 (function () {
   "use strict";
-  const PRICE = 299, WA = "918318513814", KEY = "jt-vp-order", YEAR = 2027;
+  const PRICE = 299, WA = "919236491389", KEY = "jt-vp-order", YEAR = 2027;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* ignore */ } };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
@@ -171,7 +171,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
     pages.push(`<div class="pg"><h2>6. आपके लिए सरल उपाय</h2><p>ये उपाय आपकी चल रही दशा${remLords.includes("Saturn") && md !== "Saturn" ? " और शनि की स्थिति" : ""} के अनुसार चुने गए हैं। इन्हें श्रद्धा से करें — ये मन को शांत और दिनचर्या को अनुशासित रखते हैं; किसी परिणाम की गारंटी नहीं।</p>
       ${remLords.map((p) => `<div class="box"><b>${PN[p]} के लिए</b><ul>${REM[p].map((t) => `<li>${t}</li>`).join("")}</ul></div>`).join("")}
       <h3>पूरे साल के लिए</h3><ul><li>हर एकादशी या पूर्णिमा को थोड़ा अन्न-दान करें।</li><li>सुबह 10 मिनट ध्यान या प्राणायाम।</li><li>बड़े फ़ैसले ऊपर दिए अच्छे महीनों और तारीखों में लें; सावधानी वाले महीनों में जल्दबाज़ी से बचें।</li></ul>
-      <div class="box"><b>आगे का मार्गदर्शन:</b> किसी ख़ास प्रश्न (नौकरी, विवाह, व्यापार) पर विस्तार से जानने के लिए WhatsApp करें: <b>+91 83185 13814</b> · रोज़ का पंचांग: jyotishtark.in/panchang.html</div>
+      <div class="box"><b>आगे का मार्गदर्शन:</b> किसी ख़ास प्रश्न (नौकरी, विवाह, व्यापार) पर विस्तार से जानने के लिए WhatsApp करें: <b>+91 92364 91389</b> · रोज़ का पंचांग: jyotishtark.in/panchang.html</div>
       <p class="sm" style="margin-top:14px">अस्वीकरण: यह रिपोर्ट वैदिक ज्योतिष के सामान्य नियमों और गणना पर आधारित मार्गदर्शन है, कोई गारंटी नहीं। स्वास्थ्य, क़ानूनी या वित्तीय निर्णय के लिए संबंधित विशेषज्ञ की सलाह लें। रिपोर्ट बनी: ${dmy(new Date())} · ऑर्डर: ${esc(o.oid || "—")}</p></div>`);
     return `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>वर्षफल ${YEAR} — ${nm}</title><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet"><style>${RCSS}</style></head><body>${pages.join("")}</body></html>`;
   }
@@ -242,7 +242,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
         if (!(window.JTKP && window.Astronomy && window.BirthChartCalculator)) { if (++tries < 80) setTimeout(wait, 150); return; }
         let html;
         try { if (!o.dob || !o.time || isNaN(o.lat)) throw new Error("data"); html = build(o); }
-        catch (e) { alert("रिपोर्ट अपने-आप नहीं बन सकी। आपका भुगतान सुरक्षित है — कृपया WhatsApp करें: 83185 13814 (ऑर्डर " + oid + ")"); return; }
+        catch (e) { alert("रिपोर्ट अपने-आप नहीं बन सकी। आपका भुगतान सुरक्षित है — कृपया WhatsApp करें: 92364 91389 (ऑर्डर " + oid + ")"); return; }
         viewer(html, o);
         if (!(saved && saved.oid === oid)) { ls.set(KEY, JSON.stringify(Object.assign({}, o, { ts: Date.now() }))); ga("purchase", { value: Number(so.amount) || PRICE, currency: "INR", transaction_id: oid, items: [{ item_name: "Varshphal 2027" }] }); }
       })();

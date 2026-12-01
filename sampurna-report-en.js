@@ -358,7 +358,7 @@
       <div class="blk"><h3>Important information</h3><ul>
         <li>This kundali is based on the birth details you gave. If the birth time is wrong, the ascendant, houses and dasha dates can change.</li>
         <li>Astrology is guidance, not a guarantee. For decisions about health, law or money, always take the advice of the relevant expert.</li>
-        <li>For any questions: WhatsApp / call <b>+91 83185 13814</b> · jyotishtark@gmail.com · jyotishtark.in</li></ul></div>
+        <li>For any questions: WhatsApp / call <b>+91 92364 91389</b> · jyotishtark@gmail.com · jyotishtark.in</li></ul></div>
       <div class="sign">${stampSvg(150)}<p>Jyotish Tark, Lucknow<br>${today}</p></div></section>`;
 
     const NAME = esc(ctx.name).replace(/"/g, "");

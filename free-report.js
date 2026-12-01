@@ -210,8 +210,8 @@
   const DEFAULTS = {
     qrSrc: "qr-code.png?v=2",
     logoSrc: "logo.png",
-    phone: "+91 8318513814",
-    waNumber: "918318513814",
+    phone: "+91 9236491389",
+    waNumber: "919236491389",
     site: "jyotishtark.in",
     email: "jyotishtark@gmail.com",
     acharyaHi: "आचार्य ज्ञानेन्द्र सिंह तोमर",

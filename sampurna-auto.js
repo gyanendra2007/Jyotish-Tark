@@ -6,7 +6,7 @@
   "use strict";
   const q = new URLSearchParams(location.search);
   if (q.get("jtpaid") !== "sampurna" || q.has("jtadmin")) return;
-  const WA = "918318513814";
+  const WA = "919236491389";
   const KEY = "jt-sampurna-order";
   const EN = document.documentElement.lang === "en", T = (h, e) => (EN ? e : h);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

@@ -10,7 +10,7 @@
  * - 5 Viral Spread Modes: Yes/No + Timing, Partner's Secret Feelings,
  *   Career/Money Breakthrough, Aura/Evil Eye Scan, & Past-Present-Future
  * - Vedic Graha + Chaldean Name + DOB Mulank/Bhagyank Synthesis
- * - Built-in Conversion Funnel to kundali-form.html & WhatsApp (+91 8318513814)
+ * - Built-in Conversion Funnel to kundali-form.html & WhatsApp (+91 9236491389)
  * ============================================================================
  */
 
@@ -1140,7 +1140,7 @@
       `• Probability Score: ${prob}%\n` +
       `I want to book my ₹1,101 Sampurna Kundali to understand these planetary blocks.`
     );
-    const waUrl = `https://wa.me/918318513814?text=${waText}`;
+    const waUrl = `https://wa.me/919236491389?text=${waText}`;
 
     if (lang === "hi") {
       hookBox.innerHTML = `

@@ -357,7 +357,7 @@
       <div class="blk"><h3>आवश्यक सूचना</h3><ul>
         <li>यह कुंडली आपके दिए जन्म विवरण पर आधारित है। जन्म समय ग़लत होने पर लग्न, भाव और दशा की तारीखें बदल सकती हैं।</li>
         <li>ज्योतिष मार्गदर्शन है, गारंटी नहीं। स्वास्थ्य, क़ानून या धन से जुड़े फ़ैसलों में संबंधित विशेषज्ञ की सलाह अवश्य लें।</li>
-        <li>किसी भी प्रश्न के लिए: WhatsApp / कॉल <b>+91 83185 13814</b> · jyotishtark@gmail.com · jyotishtark.in</li></ul></div>
+        <li>किसी भी प्रश्न के लिए: WhatsApp / कॉल <b>+91 92364 91389</b> · jyotishtark@gmail.com · jyotishtark.in</li></ul></div>
       <div class="sign">${stampSvg(150)}<p>ज्योतिष तर्क, लखनऊ<br>${today}</p></div></section>`;
 
     const NAME = esc(ctx.name).replace(/"/g, "");

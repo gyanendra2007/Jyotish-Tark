@@ -23,7 +23,7 @@ if (!C.CHATUR[YEAR]) { console.error("Add chaturmas dates for", YEAR, "in muhura
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const today = new Date(Date.now() + C.IST).toISOString().slice(0, 10);
 const todayHi = `${Number(today.slice(8))} ${MON[Number(today.slice(5, 7)) - 1]} ${today.slice(0, 4)}`;
-const WA = (msg) => "https://wa.me/918318513814?text=" + encodeURIComponent(msg);
+const WA = (msg) => "https://wa.me/919236491389?text=" + encodeURIComponent(msg);
 const nakNames = (ids) => ids.map((i) => NAK[i]).join(", ");
 const TI_NAMES = ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "पूर्णिमा"];
 
@@ -45,7 +45,7 @@ function shell({ slug, title, h1, desc, crumb, faq, waMsg }) {
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`)
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${URL}">`)
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
-  tail = tail.replace(/https:\/\/wa\.me\/918318513814\?text=[^"]*/, WA(waMsg));
+  tail = tail.replace(/https:\/\/wa\.me\/919236491389\?text=[^"]*/, WA(waMsg));
   return (main) => head + main + tail;
 }
 

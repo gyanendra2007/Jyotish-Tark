@@ -10,7 +10,7 @@ window.JT_PAY = Object.assign({
   amount: 2100,
   product: "हस्तनिर्मित कुंडली",
   delivery: "भुगतान मिलने के बाद ज्योतिषी ज्ञानेंद्र सिंह तोमर स्वयं आपकी कुंडली तैयार करके 5–7 दिन में WhatsApp व ईमेल पर भेजेंगे।",
-  whatsapp: "918318513814",
+  whatsapp: "919236491389",
   // Cashfree payment form for the default product (an order may carry its own payLink)
   onlinePayLink: "https://payments.cashfree.com/forms/handmadekundali"
 }, window.JT_PAY || {});

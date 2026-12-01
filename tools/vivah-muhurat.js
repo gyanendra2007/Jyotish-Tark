@@ -249,8 +249,8 @@ head = head
   .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(DESC)}">`)
   .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${URL}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
-const WA = "https://wa.me/918318513814?text=" + encodeURIComponent(`नमस्ते, मुझे विवाह मुहूर्त ${YEAR} के लिए वर-वधू की कुंडली के अनुसार तारीख निकलवानी है।`);
-tail = tail.replace(/https:\/\/wa\.me\/918318513814\?text=[^"]*/, WA);
+const WA = "https://wa.me/919236491389?text=" + encodeURIComponent(`नमस्ते, मुझे विवाह मुहूर्त ${YEAR} के लिए वर-वधू की कुंडली के अनुसार तारीख निकलवानी है।`);
+tail = tail.replace(/https:\/\/wa\.me\/919236491389\?text=[^"]*/, WA);
 
 const main = `<main id="main" class="rs-page fx-page">
     <nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/">होम</a> / <a href="panchang.html">पंचांग</a> / <span>विवाह मुहूर्त ${YEAR}</span></nav>

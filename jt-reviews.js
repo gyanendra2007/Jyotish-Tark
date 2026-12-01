@@ -12,7 +12,7 @@
   "use strict";
 
   const CFG = Object.assign({
-    whatsapp: "918318513814",
+    whatsapp: "919236491389",
     googleReviewUrl: "",
     googleProfileUrl: "",
     googleRating: null,

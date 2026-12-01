@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const PAY = "https://payments.cashfree.com/forms/jyotishtarkkp";
-  const WA = "918318513814", KEY = "jt-kp-order";
+  const WA = "919236491389", KEY = "jt-kp-order";
   // SHA-256 of the owner's promo code (the code itself is not stored in the page)
   const PROMO_HASH = "f0bc24ddac32c6f318381a0fec3ae4e09d23557a0ef3049d0f7b9bb2835da189";
   const $ = (id) => document.getElementById(id);
