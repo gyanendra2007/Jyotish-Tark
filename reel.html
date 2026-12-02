@@ -136,13 +136,13 @@ function data(){
 function slides(D){
   var S=[];
   if(mode==='rashi'){
-    S.push({d:3.6,hook:true,draw:function(k){hook(k,D);}});
+    S.push({d:3,hook:true,draw:function(k){cover(D,k*3);}});
     D.rows.forEach(function(x,n){S.push({d:4.2,draw:function(k){rashiSlide(k,x,D,(n+1)+' / 12');}});});
     S.push({d:3.2,draw:function(k){share(k,D,D.top.map(function(x){return x.z[1];}));}});
     S.push({d:4,draw:function(k){outro(k,D);}});
   }else if(mode==='one'){
     var x=D.rows[+$('rashi').value],hx=HX[x.h];
-    S.push({d:3,hook:true,draw:function(k){intro(k,x.z[1]+' राशिफल',D.day+', '+D.dmy,x.z[1]+' वालों, आज आपका दिन कैसा रहेगा? 👇',D.r.festivals.length?('🪔 '+D.r.festivals.join(', ')):'');}});
+    S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
     S.push({d:5.5,draw:function(k){rashiSlide(k,x,D,'');}});
     S.push({d:5,draw:function(k){info(k,'💼 करियर और 💰 धन',[['करियर',hx[2]],['धन',hx[3]]],x.z[0]+' '+x.z[1]);}});
     S.push({d:5,draw:function(k){info(k,'❤️ प्रेम और 🩺 सेहत',[['प्रेम व परिवार',hx[4]],['सेहत',hx[5]]],x.z[0]+' '+x.z[1]);}});
@@ -150,7 +150,7 @@ function slides(D){
     S.push({d:3,draw:function(k){share(k,D,[x.z[1]]);}});
     S.push({d:4,draw:function(k){outro(k,D);}});
   }else{
-    S.push({d:3,hook:true,draw:function(k){intro(k,'आज का पंचांग',D.day+', '+D.dmy,'आज क्या शुभ, क्या टालें? 👇 · 📍 '+D.L.hi,clean(D.p.masa).replace(' (पूर्णिमांत)','')+' · '+D.p.paksha);}});
+    S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
     if(D.r.festivals.length)S.push({d:3.4,draw:function(k){info(k,'🪔 आज का व्रत-त्योहार',[[D.r.festivals.join(', '),'']],'');}});
     S.push({d:4.2,draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
     S.push({d:3.6,draw:function(k){info(k,'🌞 सूर्य और चंद्र',[['सूर्योदय',D.p.sunrise],['सूर्यास्त',D.p.sunset],['चंद्र राशि',clean(D.p.moonSign)]],'📍 '+D.L.hi+' के समय');}});
@@ -283,9 +283,9 @@ function frame(S,t){
 
 // ---------- Shorts thumbnail: big, high-contrast, readable at small size ----------
 var tc=document.createElement('canvas');tc.width=W;tc.height=H;
-function thumb(){
-  var D=data(),gg=g;g=tc.getContext('2d');
-  try{
+// the cover = the thumbnail; also the first frame of every reel (t = seconds into the slide; badges pop in)
+function cover(D,t){
+    var pop=function(i){return t==null?1:ease((t-0.15-i*0.22)*4);};
     var gr=g.createRadialGradient(W/2,H*0.42,80,W/2,H*0.42,H*0.75);gr.addColorStop(0,'#9b2a2a');gr.addColorStop(1,'#260808');g.fillStyle=gr;g.fillRect(0,0,W,H);
     g.save();g.translate(W/2,H*0.45);g.strokeStyle='rgba(246,215,122,.13)';g.lineWidth=3;
     for(var r=160;r<=760;r+=75){g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke();}g.restore();
@@ -297,12 +297,13 @@ function thumb(){
     if(mode==='rashi'){
       big('आज का',360,150,'#fff');big('राशिफल',540,190,'#ffe08a');dateP(680);
       big('इन 3 राशियों का दिन शुभ',860,76,'#fff');
-      var xs=[W/2-330,W/2,W/2+330];D.top.forEach(function(x,i){badge(xs[i],1090,135,x.z[0],x.z[1],'',1);});
-      g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.95)';roundRect(140,1480,W-280,120,60);g.fill();
-      g.fillStyle='#7a1f1f';g.font='800 56px Mukta';g.fillText('सभी 12 राशियाँ देखें 👉',W/2,1561);
+      var xs=[W/2-330,W/2,W/2+330];D.top.forEach(function(x,i){var a=pop(i);if(a>0)badge(xs[i],1090,135,x.z[0],x.z[1],'',a);});
+      g.globalAlpha=1;var sc=t==null?1:1+0.03*Math.sin(t*5);g.save();g.translate(W/2,1540);g.scale(sc,sc);g.translate(-W/2,-1540);
+      g.fillStyle='rgba(255,255,255,.95)';roundRect(140,1480,W-280,120,60);g.fill();
+      g.fillStyle='#7a1f1f';g.font='800 56px Mukta';g.fillText('सभी 12 राशियाँ देखें 👉',W/2,1561);g.restore();
     }else if(mode==='one'){
       var x=D.rows[+$('rashi').value];
-      badge(W/2,560,230,x.z[0],'','',1);g.globalAlpha=1;
+      badge(W/2,560,230,x.z[0],'','',Math.max(0.01,pop(0)));g.globalAlpha=1;
       big(x.z[1],1000,190,'#ffe08a');big('राशिफल आज',1170,110,'#fff');dateP(1320);
       g.fillStyle='rgba(255,255,255,.95)';roundRect(110,1430,W-220,130,65);g.fill();
       g.fillStyle='#7a1f1f';g.font='800 60px Mukta';g.fillText(x.f[0]+' '+x.f[1],W/2,1517);
@@ -314,7 +315,10 @@ function thumb(){
       if(D.r.festivals.length){g.fillStyle='rgba(255,255,255,.95)';roundRect(90,1340,W-180,140,70);g.fill();g.fillStyle='#7a1f1f';g.font='800 58px Mukta';wrap('🪔 '+D.r.festivals[0],W/2,1432,W-240,64,1);}
     }
     g.fillStyle='#f6d77a';g.font='800 50px Mukta';g.fillText(SITE,W/2,H-110);
-  }finally{g=gg;}
+}
+function thumb(){
+  var D=data(),gg=g;g=tc.getContext('2d');
+  try{cover(D,null);}finally{g=gg;}
   var name=(mode==='panchang'?'thumb-panchang-':mode==='one'?'thumb-'+RS_TR[+$('rashi').value].toLowerCase()+'-':'thumb-rashifal-')+$('date').value+'.png';
   var url=tc.toDataURL('image/png');$('thumbImg').src=url;$('thumbDl').href=url;$('thumbDl').setAttribute('download',name);
 }
@@ -325,7 +329,7 @@ function run(S,onEnd){
   cancelAnimationFrame(raf);var start=performance.now(),tot=S.reduce(function(s,x){return s+x.d;},0);playing=true;
   (function loop(){var t=(performance.now()-start)/1000;frame(S,Math.min(t,tot));if(t<tot&&playing)raf=requestAnimationFrame(loop);else{playing=false;if(onEnd)onEnd();}})();
 }
-function still(){var S=slides(data());frame(S,mode==='panchang'?3.5:(mode==='rashi'?3.0:4.6));thumb();}
+function still(){var S=slides(data());frame(S,1.8);thumb();}
 function music(dest,ctx,dur,marks){
   // a soft original drone (tanpura-like Sa–Pa) — no copyrighted audio
   var out=ctx.createGain();out.gain.value=0;out.connect(dest);
