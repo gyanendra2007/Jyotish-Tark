@@ -683,10 +683,6 @@
       <p class="jt-rv-en">Share your experience</p>
       <p class="jt-rv-lead">आपके दो शब्द दूसरों को सही मार्गदर्शन चुनने में मदद करते हैं। जो सच में महसूस किया, वही लिखिए — छोटा भी चलेगा। 🙏<br><span>A few honest lines help others choose the right guidance — even one sentence is enough.</span></p>
       <div class="jt-rv-choices">
-        <a class="jt-rv-card g" id="jtRvGoogle" href="https://g.page/r/CZT7zaDR-9K8EAI/review" target="_blank" rel="noopener">
-          <b><i class="fab fa-google"></i> Google पर रिव्यू दें</b>
-          <span>Review on Google — सबसे ज़्यादा मदद करता है, सबको दिखता है</span>
-        </a>
         <a class="jt-rv-card w" href="#" data-jtr-open>
           <b><i class="fas fa-pen"></i> वेबसाइट पर रिव्यू दें</b>
           <span>Review on our website — Google से साइन इन करके</span>
@@ -703,13 +699,15 @@
       .jt-rv-en{margin:4px 0 14px;color:#6b4f3a;font-size:18px}
       .jt-rv-lead{color:#3f2a1d;font-size:17px;line-height:1.7;margin:0 auto 26px;max-width:560px}
       .jt-rv-lead span{color:#6b4f3a;font-size:15px}
-      .jt-rv-choices{display:grid;gap:14px;grid-template-columns:1fr 1fr;text-align:left}
+      .jt-rv-choices{display:grid;gap:14px;grid-template-columns:1fr;max-width:460px;margin:0 auto;text-align:center}
       @media (max-width:640px){.jt-rv-choices{grid-template-columns:1fr}}
       .jt-rv-card{display:block;padding:20px 22px;border-radius:16px;text-decoration:none;border:1px solid #E7D3B0;background:#fff;box-shadow:0 6px 18px rgba(122,31,31,.08);transition:transform .15s,box-shadow .15s}
       .jt-rv-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(122,31,31,.14)}
       .jt-rv-card b{display:block;font-size:19px;color:#7A1F1F;margin-bottom:6px}
       .jt-rv-card span{color:#5b4636;font-size:14.5px;line-height:1.5}
-      .jt-rv-card.g{border:2px solid #E9C46A;background:#FFFBF0}
+      .jt-rv-card.w{border:2px solid #E9C46A;background:#FFFBF0}
+      /* this page collects website reviews only */
+      .jtr-btn-g{display:none!important}
       .jt-rv-note{margin:18px 0 0;color:#7c6a5b;font-size:13.5px}
     </style>
     <footer class="jt-footer no-print">
