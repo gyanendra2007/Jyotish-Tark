@@ -16,8 +16,8 @@ window.JT_CONFIG = {
 
   // Your current Google rating. Leave null until you have at least 5 reviews;
   // update these two numbers once a month from your Business Profile.
-  googleRating: 5.0, // total from Google Business Profile (checked 14 Nov 2026)
-  googleCount: 4,
+  googleRating: 5.0, // total from Google Business Profile (checked 3 Dec 2026)
+  googleCount: 11,
 
   // Email delivery through EmailJS (the same account the kundali order form uses).
   // Create two templates in EmailJS and paste their IDs here. While an ID is
@@ -40,13 +40,29 @@ window.JT_CONFIG = {
    APPROVED REVIEWS — shown on the website, newest first.
    Add only real reviews, copied word for word.
    source: "google"  → copied from your Google Business Profile (shows a Google label + link)
-           "website" → sent through the website review form and approved by you
+           "website" → sent through the old website review form
+   Reviews written with Google sign-in on the website come from the Reviews tab of the
+   orders sheet and show by themselves (type "no" in the Approved column to hide one).
    date:   "YYYY-MM"
    Example:
    { name: "Ramesh Gupta", city: "Kanpur", date: "2026-10", stars: 5, source: "google",
      service: "Kundali", text: "..." },
    -------------------------------------------------------------------------- */
 window.JT_REVIEWS = [
+  { name: "Anshika Yadav", city: "", date: "2026-11", stars: 5, source: "google", service: "",
+    text: "Excellent experience" },
+  { name: "Kabeer Raaz", city: "", date: "2026-11", stars: 5, source: "google", service: "",
+    text: "What he said about me .it was totally correct. I impressed and I fell more motivated about future" },
+  { name: "Anil Yadav", city: "", date: "2026-11", stars: 5, source: "google", service: "",
+    text: "Excellent app with a user-friendly interface and helpful astrology guidance. Highly recommended! 🌟🌟🌟🌟🌟" },
+  { name: "Raju Sahu", city: "", date: "2026-11", stars: 5, source: "google", service: "",
+    text: "Very good and accurate predict my future" },
+  { name: "Aman Yadav", city: "", date: "2026-11", stars: 5, source: "google", service: "",
+    text: "This is very perfect platform to know about my future" },
+  { name: "Suryansh Singh", city: "", date: "2026-11", stars: 5, source: "google", service: "",
+    text: "Nice experience 👍" },
+  { name: "ARN . COM", city: "", date: "2026-11", stars: 5, source: "google", service: "",
+    text: "I have wonderful experience with jyotish tark their prediction is almost correct it changes my life" },
   { name: "Devendra Prajapati", city: "", date: "2026-11", stars: 5, source: "google", service: "",
     text: "I had a wonderful experience with Joytishtark. The website is user-friendly, the service is impressive, and the overall experience was smooth and satisfying. Everything was explained clearly, and I really appreciate the effort and professionalism. Highly recommended to anyone looking for a reliable astrology-related service!" },
   { name: "Saurabh Prajapati", city: "", date: "2026-11", stars: 5, source: "google", service: "",

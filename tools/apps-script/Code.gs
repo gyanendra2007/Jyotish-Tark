@@ -13,7 +13,8 @@
  *   7. utr     : (UPI mode) the customer sends the UPI reference number after paying; you get
  *                an email with a one-tap "mark paid" link, and the report unlocks for the customer.
  *   6. reviews : visitors sign in with Google and write a review; it appears on the
- *                website after you type "yes" in the Approved column of the Reviews tab.
+ *                website straight away. To hide one, type "no" in the Approved column of
+ *                the Reviews tab. Reviews with a web link are held back ("no (link)").
  *
  * Setup (once): see SETUP.md in the same folder.
  * Secrets live in Project Settings → Script properties, never in this file:
@@ -290,16 +291,17 @@ function reviewAdd(b) {
   let buyer = "";
   const o = sheet(SHEET_ORDERS, HEAD).getDataRange().getValues();
   for (let i = 1; i < o.length; i++) if (String(o[i][14]).toLowerCase() === u.email && (o[i][3] === "PAID")) { buyer = "yes"; break; }
-  sh.appendRow([new Date(), "", clip(u.name, 80), u.email, clip(u.picture, 300), stars, text, clip(b.service, 60), clip(b.city, 40), clip(b.page, 200), buyer, "", "R" + Date.now().toString(36).toUpperCase() + rand(3)]);
+  const hasLink = /https?:\/\/|www\./i.test(text);
+  sh.appendRow([new Date(), hasLink ? "no (link)" : "", clip(u.name, 80), u.email, clip(u.picture, 300), stars, text, clip(b.service, 60), clip(b.city, 40), clip(b.page, 200), buyer, "", "R" + Date.now().toString(36).toUpperCase() + rand(3)]);
   CacheService.getScriptCache().remove("reviews");
-  return { ok: true, pending: true, name: u.name };
+  return { ok: true, pending: hasLink, name: u.name, photo: u.picture || "" };
 }
 function reviewList() {
   const c = CacheService.getScriptCache(), hit = c.get("reviews");
   if (hit) return JSON.parse(hit);
   const v = sheet(SHEET_REVIEWS, RHEAD).getDataRange().getValues(), list = [];
   for (let i = 1; i < v.length; i++) {
-    if (String(v[i][1]).trim().toLowerCase() !== "yes") continue;
+    if (/^no/.test(String(v[i][1]).trim().toLowerCase())) continue; // shown unless you type "no"
     const parts = String(v[i][2]).trim().split(/\s+/);
     list.push({ name: parts[0] + (parts.length > 1 ? " " + parts[parts.length - 1].charAt(0) + "." : ""), photo: v[i][4], stars: Number(v[i][5]) || 5, text: String(v[i][6]), service: v[i][7], city: v[i][8], date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "yyyy-MM-dd"), verified: String(v[i][10]).toLowerCase() === "yes", reply: String(v[i][11] || ""), id: v[i][12] });
   }

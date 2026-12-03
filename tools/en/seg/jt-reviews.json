@@ -73,4 +73,14 @@
 "आज आप पहले ही रिव्यू भेज चुके हैं — धन्यवाद!":"You have already sent a review today — thank you!",
 "रिव्यू नहीं भेजा जा सका — थोड़ी देर बाद दोबारा कोशिश करें।":"The review could not be sent — please try again in a little while.",
 "Google से साइन इन":"Signed in with Google",
-"Google साइन इन लोड नहीं हुआ — इंटरनेट जाँचें।":"Google sign-in did not load — check your internet."}
+"Google साइन इन लोड नहीं हुआ — इंटरनेट जाँचें।":"Google sign-in did not load — check your internet.",
+"और पढ़ें":"Read more",
+"${all.length} रिव्यू":"${all.length} reviews",
+"Google पर ${Number(CFG.googleCount)} रिव्यू →":"${Number(CFG.googleCount)} reviews on Google →",
+"रिव्यू छाँटें":"Filter reviews",
+"सभी":"All",
+"वेबसाइट":"Website",
+"आपका अनुभव दूसरों को सही मार्गदर्शन चुनने में मदद करता है। पहला रिव्यू आप लिखिए! 🙏":"Your experience helps others choose the right guidance. Be the first to write a review! 🙏",
+"और रिव्यू देखें (${list.length - st.n} बाकी)":"More reviews (${list.length - st.n} more)",
+"🙏 धन्यवाद! आपका रिव्यू वेबसाइट पर लग गया है।":"🙏 Thank you! Your review is now on the website.",
+"कम दिखाएँ":"Show less"}

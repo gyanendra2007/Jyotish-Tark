@@ -86,6 +86,16 @@
   .jtr-src{margin-top:auto;font-size:.75rem;color:#94a3b8;display:flex;align-items:center;gap:.35rem}
   .jtr-src a{color:#93c5fd;text-decoration:none}
   .jtr-empty{text-align:center;color:#cbd5e1;margin:0 0 1.5rem}
+  .jtr-sum{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+  .jtr-avg{font-size:2.2rem;line-height:1;color:#fbbf24}.jtr-sum .jtr-star{font-size:1.25rem}.jtr-cnt{font-weight:600;opacity:.85}
+  .jtr-chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:-.5rem 0 1.25rem}
+  .jtr-chip{font:inherit;font-weight:600;font-size:.9rem;padding:.4rem .95rem;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:transparent;color:inherit;cursor:pointer;min-height:38px}
+  .jtr-chip span{opacity:.7;margin-left:.2rem}.jtr-chip.on{background:#7a1f1f;color:#fff;border-color:#7a1f1f}
+  .jtr-clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+  .jtr-card.open .jtr-clamp{display:block;-webkit-line-clamp:unset}
+  .jtr-read{align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-weight:700;font-size:.88rem;color:#b45309;cursor:pointer}
+  .jtr-more-row{display:flex;justify-content:center;margin:-.5rem 0 1.5rem}
+  .jtr-more{background:transparent!important;border:1.5px solid #b45309!important;color:inherit!important}
   .jtr-actions{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
   .jtr-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.4rem;border-radius:999px;font-weight:700;text-decoration:none;cursor:pointer;border:0;font-size:1rem;font-family:inherit}
   .jtr-btn-g{background:#fff;color:#1f2937}
@@ -134,30 +144,44 @@
       <div class="jtr-top">${r.photo && /^https:\/\//.test(r.photo) ? `<img class="jtr-ph" src="${esc(r.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="jtr-av" aria-hidden="true">${initial}</div>`}
         <div><div class="jtr-name">${esc(r.name)}${r.verified ? '<span class="jtr-ver">✔ Verified client</span>' : ""}</div><div class="jtr-meta">${meta}</div></div></div>
       <div aria-label="${Number(r.stars) || 5} out of 5 stars">${stars(Number(r.stars) || 5)}</div>
-      <p class="jtr-text" data-no-en>“${esc(r.text)}”</p>
+      <p data-no-en class="jtr-text${String(r.text).length > 230 ? " jtr-clamp" : ""}">“${esc(r.text)}”</p>${String(r.text).length > 230 ? `<button type="button" class="jtr-read" data-jtr-read>Read more</button>` : ""}
       ${r.reply ? `<div class="jtr-reply" data-no-en><b>Reply from Jyotish Tark:</b> ${esc(r.reply)}</div>` : ""}
       <div class="jtr-src">${src}</div>
     </article>`;
   }
 
+  // Same widget everywhere: all reviews (Google + website), newest first, 6 at a time,
+  // filter chips, "read more" for long reviews and a "show more" button.
+  const PAGE = 6;
+  function allReviews() {
+    return LIVE.concat(REVIEWS).filter((r) => r && r.name && r.text)
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (Number(b.stars) || 5) - (Number(a.stars) || 5));
+  }
   function renderWidget(host) {
-    const list = LIVE.concat(REVIEWS).filter((r) => r && r.name && r.text)
-      .sort((a, b) => ((b.source === "google") - (a.source === "google")) || String(b.date || "").localeCompare(String(a.date || "")));
-    const limit = Number(host.getAttribute("data-limit")) || 6;
+    const st = host._jtr || (host._jtr = { f: "all", n: PAGE });
+    const all = allReviews();
+    const nG = all.filter((r) => r.source === "google").length, nS = all.length - nG;
+    const list = st.f === "all" ? all : all.filter((r) => (st.f === "google") === (r.source === "google"));
+    const avg = all.length ? all.reduce((a, r) => a + (Number(r.stars) || 5), 0) / all.length : 0;
     const showBadge = CFG.googleRating && CFG.googleCount >= 1 && CFG.googleProfileUrl;
+    const chip = (k, label, n) => `<button type="button" class="jtr-chip${st.f === k ? " on" : ""}" data-jtr-f="${k}" aria-pressed="${st.f === k}">${label} <span>${n}</span></button>`;
     host.innerHTML = `<div class="jtr-outer"><section class="jtr-wrap" aria-labelledby="jtr-title">
       <div class="jtr-head">
         <h2 id="jtr-title">${esc(host.getAttribute("data-title") || "Client reviews")}</h2>
         <p>What people wrote after their consultation — unedited. Reviews in Hindi are shown as written.</p>
-        ${showBadge ? `<a class="jtr-badge" href="${esc(CFG.googleProfileUrl)}" target="_blank" rel="noopener">${GOOGLE_G} <b>${Number(CFG.googleRating).toFixed(1)} ${"★".repeat(Math.round(Number(CFG.googleRating)))}</b> Google rating • ${Number(CFG.googleCount)} reviews →</a> ` : ""}${LIVE_N >= 3 ? `<span class="jtr-badge"><b>${Number(LIVE_AVG).toFixed(1)} ★</b> ${LIVE_N} reviews on the website</span>` : ""}
+        ${all.length ? `<div class="jtr-sum"><b class="jtr-avg">${avg.toFixed(1)}</b><span>${stars(avg)}</span><span class="jtr-cnt">${all.length} reviews</span></div>` : ""}
+        ${showBadge ? `<a class="jtr-badge" href="${esc(CFG.googleProfileUrl)}" target="_blank" rel="noopener">${GOOGLE_G} <b>${Number(CFG.googleRating).toFixed(1)} ★</b> ${Number(CFG.googleCount)} reviews on Google →</a>` : ""}
       </div>
-      ${list.length ? `<div class="jtr-grid">${list.slice(0, limit).map(card).join("")}</div>` : `<p class="jtr-empty">Your experience helps others choose the right guidance. Be the first to write a review! 🙏</p>`}
+      ${nG && nS ? `<div class="jtr-chips" role="group" aria-label="Filter reviews">${chip("all", "All", all.length)}${chip("google", "Google", nG)}${chip("site", "Website", nS)}</div>` : ""}
+      ${list.length ? `<div class="jtr-grid">${list.slice(0, st.n).map(card).join("")}</div>` : `<p class="jtr-empty">Your experience helps others choose the right guidance. Be the first to write a review! 🙏</p>`}
+      ${list.length > st.n ? `<div class="jtr-more-row"><button type="button" class="jtr-btn jtr-more" data-jtr-more>More reviews (${list.length - st.n} more)</button></div>` : ""}
       <div class="jtr-actions">
         ${googleWriteUrl() ? `<a class="jtr-btn jtr-btn-g" href="${esc(googleWriteUrl())}" target="_blank" rel="noopener">${GOOGLE_G} Review on Google</a>` : ""}
         <button type="button" class="jtr-btn jtr-btn-w" data-jtr-open>✍ Write your experience here</button>
       </div>
     </section></div>`;
   }
+
 
   /* ---------- review form (modal) ---------- */
   let modal = null;
@@ -264,7 +288,13 @@
         let r; try { r = await api({ action: "reviewAdd", credential: cred, stars: rating2, text: f.text.value.trim(), service: f.service.value, city: f.city.value.trim(), page: location.pathname }); } catch (x) { r = { ok: false, error: "net" }; }
         btn.disabled = false;
         if (r && r.ok) {
-          f.innerHTML = `<p class="jtr-msg ok" style="font-size:1rem">🙏 Thank you! Your review has reached us. It will appear on the website after a check.</p>${googleWriteUrl() ? `<p style="margin-top:.8rem;opacity:.8;font-size:.9rem">If you write the same on Google, it will reach more people:</p><a class="jtr-btn jtr-btn-g" href="${esc(googleWriteUrl())}" target="_blank" rel="noopener">${GOOGLE_G} Write on Google too</a>` : ""}<div class="jtr-row" style="margin-top:1rem"><button type="button" class="jtr-btn jtr-x" data-jtr-close>Close</button></div>`;
+          const live = r.pending === false;
+          if (live) {
+            const parts = String(r.name || "").trim().split(/\s+/);
+            LIVE.unshift({ source: "site", name: parts[0] + (parts.length > 1 ? " " + parts[parts.length - 1].charAt(0) + "." : ""), photo: r.photo || "", stars: rating2, text: f.text.value.trim(), service: f.service.value, city: f.city.value.trim(), date: new Date().toISOString().slice(0, 10) });
+            document.querySelectorAll("#jt-reviews, [data-jt-reviews]").forEach((h) => { if (h._jtr) { h._jtr.f = "all"; h._jtr.n = PAGE; } renderWidget(h); });
+          }
+          f.innerHTML = `<p class="jtr-msg ok" style="font-size:1rem">${live ? "🙏 Thank you! Your review is now on the website." : "🙏 Thank you! Your review has reached us. It will appear on the website after a check."}</p>${googleWriteUrl() ? `<p style="margin-top:.8rem;opacity:.8;font-size:.9rem">If you write the same on Google, it will reach more people:</p><a class="jtr-btn jtr-btn-g" href="${esc(googleWriteUrl())}" target="_blank" rel="noopener">${GOOGLE_G} Write on Google too</a>` : ""}<div class="jtr-row" style="margin-top:1rem"><button type="button" class="jtr-btn jtr-x" data-jtr-close>Close</button></div>`;
           try { if (window.gtag) window.gtag("event", "review_submit", { stars: rating2 }); } catch (x) { /* */ }
         } else {
           m.className = "jtr-msg err";
@@ -300,12 +330,18 @@
           if (!d || !d.ok) return;
           LIVE = (d.reviews || []).map((r) => Object.assign({ source: "site" }, r));
           LIVE_AVG = d.avg; LIVE_N = d.count || 0;
-          if (LIVE.length) hosts.forEach(renderWidget);
+          if (LIVE.length) document.querySelectorAll("#jt-reviews, [data-jt-reviews]").forEach(renderWidget);
         }).catch(() => { /* static reviews stay */ });
     }
     document.addEventListener("click", (e) => {
       const t = e.target.closest("[data-jtr-open]");
-      if (t) { e.preventDefault(); open(); }
+      if (t) { e.preventDefault(); open(); return; }
+      const host = e.target.closest("#jt-reviews, [data-jt-reviews]");
+      if (!host || !host._jtr) return;
+      const f = e.target.closest("[data-jtr-f]"), m = e.target.closest("[data-jtr-more]"), rd = e.target.closest("[data-jtr-read]");
+      if (f) { host._jtr.f = f.getAttribute("data-jtr-f"); host._jtr.n = PAGE; renderWidget(host); }
+      else if (m) { host._jtr.n += PAGE; renderWidget(host); }
+      else if (rd) { const c = rd.closest(".jtr-card"); const o = c.classList.toggle("open"); rd.textContent = o ? "Show less" : "Read more"; }
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
