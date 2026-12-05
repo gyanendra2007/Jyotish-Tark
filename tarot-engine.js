@@ -82,10 +82,10 @@
   const SPREAD_MODES = {
     yesno: {
       id: "yesno",
-      titleEn: "⚡ Yes / No + Exact Timing Oracle",
-      titleHi: "⚡ हाँ / ना एवं सटीक समय भविष्यवाणी (Yes/No Oracle)",
-      subtitleEn: "Calculates your cosmic probability score (0–100%), hidden condition, and exact manifestation window.",
-      subtitleHi: "आपके प्रश्न की सफलता का प्रतिशत (0–100%), गुप्त शर्त और कार्य पूर्ण होने का सटीक समय।",
+      titleEn: "⚡ Yes / No + Timing Indication",
+      titleHi: "⚡ हाँ / ना एवं समय का संकेत (Yes/No Oracle)",
+      subtitleEn: "Calculates your cosmic probability score (0–100%), hidden condition, and likely time window.",
+      subtitleHi: "आपके प्रश्न की सफलता का प्रतिशत (0–100%), गुप्त शर्त और कार्य पूर्ण होने के समय का संकेत।",
       positions: [
         { en: "1. Root Energy Behind Your Question",   hi: "1. आपके प्रश्न के पीछे की मूल ऊर्जा" },
         { en: "2. Hidden Karmic Condition / Obstacle", hi: "2. गुप्त शर्त या अनदेखी बाधा" },
@@ -951,7 +951,7 @@
             </p>
             <div class="flex flex-wrap gap-3 pt-1 text-xs">
               <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/40 text-amber-300 font-bold">
-                <i class="fas fa-clock mr-1.5"></i>सटीक समय संकेत: ${timingStr}
+                <i class="fas fa-clock mr-1.5"></i>समय का संकेत: ${timingStr}
               </span>
               <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-purple-400/40 text-purple-200 font-bold">
                 <i class="fas fa-planet-ringed mr-1.5"></i>निर्णायक ग्रह प्रभाव: ${outcomeCard.grahaHi}
@@ -1153,7 +1153,7 @@
               ⚠️ आपके कार्ड्स में <span class="text-amber-300">${grahasHi}</span> का गहरा कर्म-संकेत मिला है!
             </h3>
             <p class="text-gray-200 text-sm md:text-base leading-relaxed">
-              प्रिय <strong>${userName}</strong>, टैरो कार्ड्स आपके <strong>वर्तमान 60–90 दिनों के अवचेतन आभा-मंडल (Aura)</strong> का बिल्कुल सटीक दर्पण दिखाते हैं। ${elemDiagnostic.hi}
+              प्रिय <strong>${userName}</strong>, टैरो कार्ड्स आपके <strong>वर्तमान 60–90 दिनों के अवचेतन आभा-मंडल (Aura)</strong> की झलक दिखाते हैं। ${elemDiagnostic.hi}
             </p>
             <p class="text-amber-200 text-sm md:text-base leading-relaxed font-medium">
               परंतु याद रखिए—टैरो यह बताता है कि <em>"अभी क्या होने वाला है"</em>, जबकि आपकी <strong>जन्म कुंडली (Lagna, Navamsa D9, 337-Bindu Ashtakavarga एवं महादशा-अंतर्दशा)</strong> यह तय करती है कि यह समस्या जड़ से कैसे समाप्त होगी और आपका स्थायी भाग्योदय कब होगा!

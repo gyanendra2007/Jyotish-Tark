@@ -133,5 +133,20 @@
 "\"आपके ब्राउज़र में ऑडियो सपोर्ट उपलब्ध नहीं है।\"": "Audio is not supported in your browser.",
 "`नमस्कार, ज्योतिष तर्क में सुनिए ${dayData.dateHindi} का ${pred.nameHi} राशिफल। आज चंद्रमा आपकी राशि से ${pred.houseFromMoon}वें भाव में गोचर कर रहे हैं। करियर: ${pred.career} आर्थिक स्थिति: ${pred.finance} स्वास्थ्य: ${pred.health} आज का विशेष उपाय: ${pred.remedy} आपका शुभ अंक ${pred.luckyNum} है।`": "Hello, from Jyotish Tark, here is the ${pred.nameEn} horoscope for ${dayData.dateEnglish}. Today the Moon is transiting the ${ord_(pred.houseFromMoon)} house from your sign. Career: ${pred.career} Money: ${pred.finance} Health: ${pred.health} Today’s remedy: ${pred.remedy} Your lucky number is ${pred.luckyNum}.",
 "`अष्टकवर्ग बल: ${pred.score}%`": "Moon in house ${pred.houseFromMoon} from your sign",
-"`${pred.nameHi} (${pred.nameEn}) राशिफल`": "${pred.nameEn} horoscope"
+"`${pred.nameHi} (${pred.nameEn}) राशिफल`": "${pred.nameEn} horoscope",
+"\"प्रथम भाव (Lagna Chandra)\"": "Moon in the 1st house (Lagna Chandra)",
+"\"द्वितीय भाव (Dhana Bhava)\"": "Moon in the 2nd house (Dhana Bhava)",
+"\"तृतीय भाव (Parakrama Bhava)\"": "Moon in the 3rd house (Parakrama Bhava)",
+"\"चतुर्थ भाव (Sukha Bhava)\"": "Moon in the 4th house (Sukha Bhava)",
+"\"पंचम भाव (Putra/Buddhi Bhava)\"": "Moon in the 5th house (Putra/Buddhi Bhava)",
+"\"षष्ठ भाव (Ripu/Roga Vijay Bhava)\"": "Moon in the 6th house (Ripu/Roga Vijay Bhava)",
+"\"सप्तम भाव (Jaya/Vyapara Bhava)\"": "Moon in the 7th house (Jaya/Vyapara Bhava)",
+"\"अष्टम भाव (Chandra Ashtama)\"": "Moon in the 8th house (Chandra Ashtama) — a day to be careful",
+"\"नवम भाव (Bhagya Bhava)\"": "Moon in the 9th house (Bhagya Bhava)",
+"\"दशम भाव (Karma/Rajya Bhava)\"": "Moon in the 10th house (Karma/Rajya Bhava)",
+"\"एकादश भाव (Labha Bhava)\"": "Moon in the 11th house (Labha Bhava)",
+"\"द्वादश भाव (Vyaya/Moksha Bhava)\"": "Moon in the 12th house (Vyaya/Moksha Bhava) — a day to be careful",
+"'शुभ दिन'": "Good day",
+"'मिश्रित दिन'": "Mixed day",
+"'सावधानी का दिन'": "Day to be careful"
 }

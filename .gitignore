@@ -1,3 +1,4 @@
 tools/en/__pycache__/
 tools/en/dict/.batch-*
 tools/en/seg/*.batch.json
+__pycache__/

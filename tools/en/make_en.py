@@ -106,7 +106,7 @@ NM_NO_TOGGLE = [(r'<div class="nm-lang" role="group".*?</div>', ''), (r'<p class
 POST = {
     'tarot.html': [(r'<div class="tt-langrow">.*?</div>\s*</div>', '')],
     'numerology.html': NM_NO_TOGGLE, 'mobile-number-numerology.html': NM_NO_TOGGLE,
-    'kundali-form.html': [(r'<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Download our sample.*?</section>', SAMPLES_EN)],
+    'kundali-form.html': [(r'<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">(?:Download our sample|दोनों नमूने).*?</section>', SAMPLES_EN)],
 }
 
 def make(page):

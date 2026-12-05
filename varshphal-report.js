@@ -191,7 +191,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
       <ul><li>2027 में आपकी <b>महादशा-अंतर्दशा</b> और हर दौर का असर</li><li>गुरु, शनि, राहु का गोचर — <b>लग्न और चंद्र दोनों से</b>; साढ़ेसाती / ढैय्या</li><li><b>12 महीनों का फल</b> — हर महीने की 5 अच्छी तारीखें आपके नक्षत्र से</li><li>करियर, धन, रिश्ते, सेहत, पढ़ाई और दशा के अनुसार सरल उपाय</li></ul>
       <p class="vp-sm" style="margin:0 0 8px">रिपोर्ट के लिए ऊपर फ़ॉर्म में <b>नाम, जन्म समय और जन्म स्थान</b> भरें।</p>
       <p class="vp-err" id="vpErr" aria-live="polite"></p>
-      <div class="vp-row"><span class="vp-price">₹${PRICE}<s>₹699</s></span><button type="button" class="vp-buy" id="vpBuy">₹${PRICE} में रिपोर्ट पाएँ →</button></div><div data-promo></div>
+      <div class="vp-row"><span class="vp-price">₹${PRICE}</span><button type="button" class="vp-buy" id="vpBuy">₹${PRICE} में रिपोर्ट पाएँ →</button></div><div data-promo></div>
       <p class="vp-sm">UPI, कार्ड, नेट बैंकिंग · भुगतान के तुरंत बाद इसी पेज पर रिपोर्ट खुलेगी · बाद में "मेरी रिपोर्ट" पेज से दोबारा पाएँ</p></div>`;
     const old = document.getElementById("vpOffer"); if (old) old.remove();
     host.appendChild(box);
