@@ -118,6 +118,10 @@ def make(page):
     for a, b in POST.get(page, []):
         s, n = re.subn(a, lambda m: b, s, count=1, flags=re.S)
         if not n and not a.startswith('<p class="nm-small"'): print('  POST did not match:', a[:60])
+    if page == 'naam-akshar-calculator.html':  # English name first, Hindi spelling small
+        s = re.sub(r'(<span class="jc-chip" style="font-weight:600">)([^<]+?) <small style="opacity:\.7">([^<]+)</small>', r'\1\3 <small style="opacity:.7" data-no-en>\2</small>', s)
+        s = s.replace('<th>राशि</th>', '<th>Sign</th>')  # "राशि" is also a girl's name, so the dict keeps it as it is
+        s = re.sub(r'<br><small>[A-Za-z]+ \([A-Za-z]+\)</small>', '', s)
     # "Time of birth (<span> — Optional</span>)" -> "Time of birth <span>(optional)</span>"
     s = re.sub(r' ?\(<span class="jt-opt"> — Optional</span>\)', '<span class="jt-opt"> (optional)</span>', s)
     s = re.sub(r'<html lang="[^"]*"', '<html lang="en" data-site="en"', s, count=1)
@@ -142,8 +146,8 @@ def make(page):
     # the paid report modules have English copies (built by tools/en/gen_en_js.js)
     s = re.sub(r'src="(sampurna-analysis|sampurna-report|sampurna-preview)\.js\?v=\d+"', r'src="\1-en.js?v=1"', s)
     # modules with an English copy made by tools/en/segtr.js
-    for m in SEG_EN:
-        s = re.sub(r'src="' + re.escape(m) + r'\.js\?v=(\d+)"', lambda x: f'src="{m}-en.js?v={x.group(1)}"', s)
+    # any module with an English copy (NAME-en.js next to NAME.js) is swapped in
+    s = re.sub(r'src="([a-z0-9-]+)\.js\?v=(\d+)"', lambda x: f'src="{x.group(1)}-en.js?v={x.group(2)}"' if not x.group(1).endswith('-en') and os.path.exists(os.path.join(ROOT, x.group(1) + '-en.js')) else x.group(0), s)
     s = s.replace('</body>', '<script>(function(){try{var q=new URLSearchParams(location.search);if(!q.get("lang")){var r=document.getElementById("reportLang");if(r)r.value="en";}}catch(e){}})();</script>\n</body>', 1)
     out = os.path.join(ROOT, 'en', page); os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(s)

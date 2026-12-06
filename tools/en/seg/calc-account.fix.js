@@ -1,0 +1,2 @@
+// English pages: send the customer back to the English product page where one exists
+module.exports = { replace: [[/const PAGE = \{ kp: "kp-astrology\.html", nm: "numerology\.html", sampurna: "kundali-form\.html",/, 'const PAGE = { kp: "en/kp-astrology.html", nm: "en/numerology.html", sampurna: "en/kundali-form.html",'], [/mobile: "mobile-number-numerology\.html"/, 'mobile: "en/mobile-number-numerology.html"']] };
