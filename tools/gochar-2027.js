@@ -180,7 +180,7 @@ function page(slug, title, desc, keywords, h1, crumb, body, faq) {
     <meta name="keywords" content="${esc(keywords)}">
     <meta name="author" content="Gyanendra Singh Tomar - Jyotish Tark">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="${url}">
+    <link rel="canonical" href="${url}">${slug === "gochar-2027.html" ? `\n    <link rel="alternate" hreflang="hi" href="${url}">\n    <link rel="alternate" hreflang="en" href="https://jyotishtark.in/en/${slug}">\n    <link rel="alternate" hreflang="x-default" href="${url}">` : ""}
     <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:type" content="article"><meta property="og:image" content="https://jyotishtark.in/logo.png">
     <script type="application/ld+json">${JSON.stringify(ld)}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
