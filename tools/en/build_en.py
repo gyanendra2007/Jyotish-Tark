@@ -318,10 +318,6 @@ hindi_only('panchang.html', 'Panchang', 'DAILY PANCHANG · LUCKNOW AND 100+ CITI
   'The daily Hindu calendar — tithi, nakshatra, yoga and karana, sunrise and sunset, Rahu kaal and the good muhurats of the day.',
   ['Today’s tithi, nakshatra, yoga, karana and paksha', 'Sunrise, sunset, moonrise and moonset', 'Rahu kaal, Yamaganda, Gulika and Abhijit muhurat', 'Choghadiya and muhurats for buying a vehicle or gadget', 'Upcoming vrat and festivals', 'Panchang pages for 100+ cities in India and abroad'],
   '<p style="margin-top:10px">Tip: the <a href="./#jhPan">English home page</a> shows a short summary of today’s panchang for Lucknow.</p>')
-hindi_only('kp-astrology.html', 'KP Astrology', 'KRISHNAMURTI PADDHATI',
-  'KP (Krishnamurti Paddhati) charts — cusps, star lords and sub-lords — and the KP detailed report.',
-  ['Free KP chart', 'Detailed KP birth chart (KP report, ₹299)', 'What KP is: star lord, sub-lord, dasha and ruling planets', 'KP compared with traditional astrology'],
-  '<p style="margin-top:10px">Want a KP reading in English? <a href="consultation.html">Book a call with the astrologer</a>.</p>')
 hindi_only('bhakti-sangrah.html', 'Bhakti', 'CHALISA · AARTI · STOTRA · VRAT KATHA',
   'Devotional texts for daily prayer — they are written in the original Hindi and Sanskrit, the way they are recited.',
   ['Chalisas', 'Aartis', 'Mantras', 'Stotras and ashtakams', 'Bhajans of the saints', 'Vrat kathas and path'])

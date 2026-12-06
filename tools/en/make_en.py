@@ -9,7 +9,7 @@ D = os.path.join(ROOT, 'tools/en/dict')
 SITE = 'https://jyotishtark.in/'
 EN_PAGES = {'index.html': 'en/', 'consultation.html': 'en/consultation.html', 'sampurna-kundali.html': 'en/sampurna-kundali.html'}
 # sections that are in Hindi only: their English address is a short page that says so (built by build_en.py)
-HINDI_ONLY = ['panchang.html', 'kp-astrology.html', 'bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
+HINDI_ONLY = ['panchang.html', 'bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
 for f in HINDI_ONLY: EN_PAGES[f] = 'en/' + f
 for f in os.listdir(D):
     if f.endswith('.json') and f != 'common.json': EN_PAGES[f[:-5] + '.html'] = 'en/' + f[:-5] + '.html'
@@ -105,6 +105,7 @@ SAMPLES_EN = '''<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-a
 NM_NO_TOGGLE = [(r'<div class="nm-lang" role="group".*?</div>', ''), (r'<p class="nm-small" data-en="This language switch[^>]*>.*?</p>', '')]
 POST = {
     'tarot.html': [(r'<div class="tt-langrow">.*?</div>\s*</div>', '')],
+    'kp-astrology.html': [(r'<label><input type="radio" name="kpLang" value="hi" checked> Hindi</label><label><input type="radio" name="kpLang" value="en"> English</label>', '<label><input type="radio" name="kpLang" value="en" checked> English</label><label><input type="radio" name="kpLang" value="hi"> Hindi</label>')],
     'numerology.html': NM_NO_TOGGLE, 'mobile-number-numerology.html': NM_NO_TOGGLE,
     'kundali-form.html': [(r'<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">(?:Download our sample|दोनों नमूने).*?</section>', SAMPLES_EN)],
 }

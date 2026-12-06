@@ -44,7 +44,7 @@ for p, mods in SWAP.items():
     f = os.path.join(ROOT, 'en', p); s = open(f, encoding='utf-8').read()
     for mname in mods:
         s, n = re.subn(r'src="' + re.escape(mname) + r'\.js\?v=\d+"', f'src="{mname}-en.js?v=1"', s)
-        assert n == 1, (p, mname)
+        assert n == 1 or f'src="{mname}-en.js' in s, (p, mname)  # make_en swaps -en modules itself now
     open(f, 'w', encoding='utf-8').write(s)
 
 # pages whose main inline <script> writes Hindi text: swap in an English copy of that script
