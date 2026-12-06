@@ -24,7 +24,7 @@ MASA = {'चैत्र': 'Chaitra', 'वैशाख': 'Vaishakh', 'ज्य�
 EKA = {'सफला': 'Saphala', 'पुत्रदा': 'Putrada', 'षटतिला': 'Shattila', 'जया': 'Jaya', 'विजया': 'Vijaya', 'आमलकी': 'Amalaki', 'पापमोचनी': 'Papmochani', 'कामदा': 'Kamada',
        'वरूथिनी': 'Varuthini', 'मोहिनी': 'Mohini', 'अपरा': 'Apara', 'निर्जला': 'Nirjala', 'योगिनी': 'Yogini', 'देवशयनी': 'Devshayani', 'कामिका': 'Kamika', 'अजा': 'Aja',
        'परिवर्तिनी': 'Parivartini', 'इंदिरा': 'Indira', 'पापांकुशा': 'Papankusha', 'रमा': 'Rama', 'देवउठनी': 'Devuthani', 'प्रबोधिनी': 'Prabodhini', 'उत्पन्ना': 'Utpanna',
-       'मोक्षदा': 'Mokshada', 'पद्मिनी': 'Padmini', 'परमा': 'Parama', 'स्मार्त': 'Smarta', 'वैष्णव': 'Vaishnava'}
+       'मोक्षदा': 'Mokshada', 'पद्मिनी': 'Padmini', 'परमा': 'Parama', 'स्मार्त': 'Smarta', 'वैष्णव': 'Vaishnava', 'पितृ': 'Pitru'}
 WORDS = dict(**MON, **VAR, **TITHI, **NAK, **MASA, **EKA)
 T = r'\d{1,2}:\d{2} [AP]M'
 DM = r'\d{1,2} (?:' + '|'.join(MON) + r')'

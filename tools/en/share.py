@@ -9,7 +9,7 @@ pool = {}
 for f in sorted(os.listdir(D)):
     if f.endswith('.json') and not f.startswith('.'):
         for k, v in json.load(open(os.path.join(D, f), encoding='utf-8')).items():
-            if v and k != v: pool.setdefault(k, v)
+            if v and k != v and not k.startswith('"'): pool.setdefault(k, v)  # story fragments in quotes depend on their sentence
 for page in sys.argv[1:]:
     dp = os.path.join(D, page.replace('.html', '.json'))
     have = json.load(open(dp, encoding='utf-8')) if os.path.exists(dp) else {}
