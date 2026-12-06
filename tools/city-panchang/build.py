@@ -97,6 +97,9 @@ def head(c):
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs(c)]}]}
     return f'''<title id="dynamic-title">{E(title)}</title>
     <link rel="canonical" href="{u}" />
+    <link rel="alternate" hreflang="hi" href="{u}">
+    <link rel="alternate" hreflang="en" href="https://jyotishtark.in/en/{fname(c)}">
+    <link rel="alternate" hreflang="x-default" href="{u}">
     <meta name="description" id="dynamic-desc" content="{E(desc)}">
     <meta name="author" content="Gyanendra Singh Tomar - Jyotish Tark">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -135,6 +138,9 @@ def build_city(c):
 
 def build_lucknow():
     t = T.replace('<!--CITYPICK-->', citypick('panchang.html'), 1).replace('<!--CITYSEO-->', '', 1)
+    if 'hreflang="en"' not in t:
+        i = t.index('<link rel="canonical"')
+        t = t[:i] + '<link rel="alternate" hreflang="hi" href="https://jyotishtark.in/panchang.html">\n    <link rel="alternate" hreflang="en" href="https://jyotishtark.in/en/panchang.html">\n    <link rel="alternate" hreflang="x-default" href="https://jyotishtark.in/panchang.html">\n    ' + t[i:]
     open(os.path.join(ROOT, 'panchang.html'), 'w', encoding='utf-8').write(t)
 
 if __name__ == '__main__':

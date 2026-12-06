@@ -9,7 +9,7 @@ D = os.path.join(ROOT, 'tools/en/dict')
 SITE = 'https://jyotishtark.in/'
 EN_PAGES = {'index.html': 'en/', 'consultation.html': 'en/consultation.html', 'sampurna-kundali.html': 'en/sampurna-kundali.html'}
 # sections that are in Hindi only: their English address is a short page that says so (built by build_en.py)
-HINDI_ONLY = ['panchang.html', 'bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
+HINDI_ONLY = ['bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
 for f in HINDI_ONLY: EN_PAGES[f] = 'en/' + f
 for f in os.listdir(D):
     if f.endswith('.json') and f != 'common.json': EN_PAGES[f[:-5] + '.html'] = 'en/' + f[:-5] + '.html'
@@ -105,18 +105,25 @@ SAMPLES_EN = '''<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-a
 NM_NO_TOGGLE = [(r'<div class="nm-lang" role="group".*?</div>', ''), (r'<p class="nm-small" data-en="This language switch[^>]*>.*?</p>', '')]
 POST = {
     'tarot.html': [(r'<div class="tt-langrow">.*?</div>\s*</div>', '')],
+    'panchang.html': [(r"utterance\.lang = 'hi-IN';", "utterance.lang = 'en-IN';")],
     'kp-astrology.html': [(r'<label><input type="radio" name="kpLang" value="hi" checked> Hindi</label><label><input type="radio" name="kpLang" value="en"> English</label>', '<label><input type="radio" name="kpLang" value="en" checked> English</label><label><input type="radio" name="kpLang" value="hi"> Hindi</label>')],
     'numerology.html': NM_NO_TOGGLE, 'mobile-number-numerology.html': NM_NO_TOGGLE,
     'kundali-form.html': [(r'<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">(?:Download our sample|दोनों नमूने).*?</section>', SAMPLES_EN)],
 }
 
-def make(page):
-    T = load(os.path.join(D, 'common.json')); T.update(load(os.path.join(D, page.replace('.html', '.json'))))
-    src = open(os.path.join(ROOT, page), encoding='utf-8').read()
+def alias(page):
+    """pages made from one template share the dictionary, inline-script dictionary and POST rules of their model page"""
+    return 'panchang.html' if page.startswith('aaj-ka-panchang-') else page
+
+def make(page, src_override=None):
+    """src_override: build en/<page> from this HTML instead of the Hindi file (the Hindi file is then left untouched)"""
+    al = alias(page)
+    T = load(os.path.join(D, 'common.json')); T.update(load(os.path.join(D, al.replace('.html', '.json'))))
+    src = src_override if src_override is not None else open(os.path.join(ROOT, page), encoding='utf-8').read()
     s = translate(src, T)
-    s = inline_scripts(s, page)
+    s = inline_scripts(s, al)
     s = ld_json(s, T, page)
-    for a, b in POST.get(page, []):
+    for a, b in POST.get(al, []):
         s, n = re.subn(a, lambda m: b, s, count=1, flags=re.S)
         if not n and not a.startswith('<p class="nm-small"'): print('  POST did not match:', a[:60])
     if page == 'naam-akshar-calculator.html':  # English name first, Hindi spelling small
@@ -138,6 +145,7 @@ def make(page):
     for hp, ep in EN_PAGES.items():
         s = re.sub(r'href="' + re.escape(hp) + r'([#?"])', lambda m: f'href="{ep}{m.group(1)}', s)
     s = s.replace('href="https://jyotishtark.in/"', 'href="en/"')
+    s = re.sub(r'href="(aaj-ka-panchang-[a-z0-9-]+\.html)', r'href="en/\1', s)  # every city panchang has an English copy
     # English sample pictures
     s = s.replace('images/nm-sample-hi-', 'images/nm-sample-en-').replace('images/mobile-report-sample.jpg', 'images/mobile-report-sample-en.jpg')
     # site search: same bar as the Hindi page, English words (jt-search.js switches to English on /en/)
@@ -148,12 +156,12 @@ def make(page):
     s = re.sub(r'src="(sampurna-analysis|sampurna-report|sampurna-preview)\.js\?v=\d+"', r'src="\1-en.js?v=1"', s)
     # modules with an English copy made by tools/en/segtr.js
     # any module with an English copy (NAME-en.js next to NAME.js) is swapped in
-    s = re.sub(r'src="([a-z0-9-]+)\.js\?v=(\d+)"', lambda x: f'src="{x.group(1)}-en.js?v={x.group(2)}"' if not x.group(1).endswith('-en') and os.path.exists(os.path.join(ROOT, x.group(1) + '-en.js')) else x.group(0), s)
+    s = re.sub(r'src="([a-z0-9_-]+)\.js\?v=(\d+)"', lambda x: f'src="{x.group(1)}-en.js?v={x.group(2)}"' if not x.group(1).endswith('-en') and os.path.exists(os.path.join(ROOT, x.group(1) + '-en.js')) else x.group(0), s)
     s = s.replace('</body>', '<script>(function(){try{var q=new URLSearchParams(location.search);if(!q.get("lang")){var r=document.getElementById("reportLang");if(r)r.value="en";}}catch(e){}})();</script>\n</body>', 1)
     out = os.path.join(ROOT, 'en', page); os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(s)
     # hreflang on the Hindi page
-    if 'hreflang="en"' not in src:
+    if src_override is None and 'hreflang="en"' not in src:
         tag = f'<link rel="alternate" hreflang="hi" href="{hi}">\n  <link rel="alternate" hreflang="en" href="{url}">\n  <link rel="alternate" hreflang="x-default" href="{hi}">\n  '
         i = src.index('<link rel="canonical"'); src = src[:i] + tag + src[i:]
         open(os.path.join(ROOT, page), 'w', encoding='utf-8').write(src)

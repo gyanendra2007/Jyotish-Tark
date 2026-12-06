@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=10">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=33" defer></script>
+  <script src="../jt-site.js?v=34" defer></script>
 </head>
 <body>'''
 
@@ -314,10 +314,6 @@ def hindi_only(slug, name, kicker, intro, items, extra=''):
 </main>'''
     page(slug, slug, slug, f'{name} (in Hindi) | Jyotish Tark', f'{name} — this section of Jyotish Tark is in Hindi for now.', main, noindex=True)
 
-hindi_only('panchang.html', 'Panchang', 'DAILY PANCHANG · LUCKNOW AND 100+ CITIES',
-  'The daily Hindu calendar — tithi, nakshatra, yoga and karana, sunrise and sunset, Rahu kaal and the good muhurats of the day.',
-  ['Today’s tithi, nakshatra, yoga, karana and paksha', 'Sunrise, sunset, moonrise and moonset', 'Rahu kaal, Yamaganda, Gulika and Abhijit muhurat', 'Choghadiya and muhurats for buying a vehicle or gadget', 'Upcoming vrat and festivals', 'Panchang pages for 100+ cities in India and abroad'],
-  '<p style="margin-top:10px">Tip: the <a href="./#jhPan">English home page</a> shows a short summary of today’s panchang for Lucknow.</p>')
 hindi_only('bhakti-sangrah.html', 'Bhakti', 'CHALISA · AARTI · STOTRA · VRAT KATHA',
   'Devotional texts for daily prayer — they are written in the original Hindi and Sanskrit, the way they are recited.',
   ['Chalisas', 'Aartis', 'Mantras', 'Stotras and ashtakams', 'Bhajans of the saints', 'Vrat kathas and path'])
