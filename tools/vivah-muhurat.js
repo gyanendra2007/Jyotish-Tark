@@ -244,7 +244,7 @@ const ld = { "@context": "https://schema.org", "@graph": [
 head = head
   .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(TITLE)}</title>`)
   .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(DESC)}">`)
-  .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${URL}">`)
+  .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="alternate" hreflang="hi" href="${URL}">\n  <link rel="alternate" hreflang="en" href="${URL.replace("jyotishtark.in/", "jyotishtark.in/en/")}">\n  <link rel="alternate" hreflang="x-default" href="${URL}">\n  <link rel="canonical" href="${URL}">`) // English copies: tools/en/make_en.py
   .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(H1)}">`)
   .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(DESC)}">`)
   .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${URL}">`)
