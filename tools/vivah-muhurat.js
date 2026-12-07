@@ -269,6 +269,7 @@ const main = `<main id="main" class="rs-page fx-page">
       <p style="margin:0 0 6px;font-size:21px;font-weight:700;color:#7A1F1F" data-en="Marriage Match Report — ₹399">विवाह मिलान रिपोर्ट — ₹399</p>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:#4A3628" data-en="Guna milan, Mangal dosha check for both, marriage in both charts and the 2027 muhurats that suit you both — together in one PDF, Hindi or English.">गुण मिलान, वर-वधू दोनों की मंगल दोष जाँच, दोनों की कुंडली में विवाह योग और 2027 के वे मुहूर्त जो आप दोनों के लिए शुभ हैं — एक साथ, एक PDF में, हिंदी या English।</p>
       <a href="vivah-milan-report.html" style="display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:12px;background:#7A1F1F;color:#fff;font-weight:700;text-decoration:none" data-en="See the report and free summary →">रिपोर्ट और मुफ़्त सारांश देखें →</a>
+          <a href="prem-report.html" style="display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;margin-left:8px;border-radius:12px;border:1.5px solid #7A1F1F;color:#7A1F1F;font-weight:700;text-decoration:none" data-en="Love Life Report ₹299 →">प्रेम जीवन रिपोर्ट ₹299 →</a>
     </aside>
     <nav class="rs-toc" aria-label="इस पेज पर"><strong>इस पेज पर:</strong>${monthsWith.map((i) => `<a href="#${MON_EN[i]}">${MON[i]}</a>`).join("")}<a href="#table">पूरी सूची</a><a href="#kab-nahi">कब शादी नहीं</a><a href="#niyam">मुहूर्त कैसे चुना</a><a href="#faq">प्रश्न-उत्तर</a></nav>
 
