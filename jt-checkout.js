@@ -14,8 +14,8 @@ window.JTCheckout = (function () {
   // ---- UPI (Cashfree closed our account in Nov 2026; customers now pay straight to this UPI ID) ----
   // the UPI ID itself is set once, at the top of jt-site.js (window.JT_UPI)
   const upiCfg = () => window.JT_UPI || { id: "", name: "Jyotish Tark" };
-  const PRICES = { kp: { inr: 299, usd: 19 }, nm: { inr: 299, usd: 19 }, sampurna: { inr: 1101, usd: null }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 199, usd: null }, vp: { inr: 299, usd: null } };
-  const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", rud: "rudraksha.html" };
+  const PRICES = { kp: { inr: 299, usd: 19 }, nm: { inr: 299, usd: 19 }, sampurna: { inr: 1101, usd: null }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 199, usd: null }, vp: { inr: 299, usd: null }, vivah: { inr: 399, usd: null }, prem: { inr: 299, usd: null } };
+  const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", rud: "rudraksha.html", vivah: "vivah-milan-report.html", prem: "prem-report.html" };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
@@ -49,9 +49,9 @@ window.JTCheckout = (function () {
   }
   // a slim strip so a visitor who came through a partner link sees the discount before paying
   // English pages that have their own copy of a product page (the report then comes in English)
-  const EN_PAGE = { kp: "en/kp-astrology.html", sampurna: "en/kundali-form.html", vp: "en/mera-2027.html", nm: "en/numerology.html", mobile: "en/mobile-number-numerology.html" };
+  const EN_PAGE = { kp: "en/kp-astrology.html", sampurna: "en/kundali-form.html", vp: "en/mera-2027.html", nm: "en/numerology.html", mobile: "en/mobile-number-numerology.html", vivah: "en/vivah-milan-report.html", prem: "en/prem-report.html" };
   const pageFor = (product, en) => (en && EN_PAGE[product]) || PAGE[product] || "";
-  const PAGE_PRODUCT = { "kp-astrology.html": "kp", "numerology.html": "nm", "kundali-form.html": "sampurna", "mobile-number-numerology.html": "mobile", "mera-2027.html": "vp", "kundali-se-poochho.html": "prashna" };
+  const PAGE_PRODUCT = { "kp-astrology.html": "kp", "numerology.html": "nm", "kundali-form.html": "sampurna", "mobile-number-numerology.html": "mobile", "mera-2027.html": "vp", "kundali-se-poochho.html": "prashna", "vivah-milan-report.html": "vivah", "prem-report.html": "prem" };
   function banner() {
     const pt = partner();
     if (!pt || !pt.d || document.getElementById("jcoBan") || /rudraksha/.test(location.pathname)) return; // partner discount is for reports only
@@ -173,7 +173,7 @@ window.JTCheckout = (function () {
         ga("checkout_error", { product, e: r && r.error });
         // server problem → still let the customer pay by UPI and send the screenshot on WhatsApp (we send the report)
         if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner)$/.test(String(r.error || "")))) {
-          const nm = { kp: "KP रिपोर्ट", nm: "अंक ज्योतिष रिपोर्ट", sampurna: "सम्पूर्ण कुंडली", prashna: "एक प्रश्न", mobile: "मोबाइल नंबर रिपोर्ट", vp: "वर्षफल 2027 रिपोर्ट" }[product] || product;
+          const nm = { kp: "KP रिपोर्ट", nm: "अंक ज्योतिष रिपोर्ट", sampurna: "सम्पूर्ण कुंडली", prashna: "एक प्रश्न", mobile: "मोबाइल नंबर रिपोर्ट", vp: "वर्षफल 2027 रिपोर्ट", vivah: "विवाह मिलान रिपोर्ट", prem: "प्रेम जीवन रिपोर्ट" }[product] || product;
           const amt = price(product, curOff()).v;
           const msg = `नमस्ते, मैंने ${nm} के लिए ₹${amt} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nनाम: ${d.name || ""}\nजन्म तिथि: ${d.dob || ""}${d.time ? "\nजन्म समय: " + d.time : ""}${d.place ? "\nजन्म स्थान: " + d.place : ""}${q ? "\nप्रश्न: " + q : ""}\nमोबाइल: ${phone}\n(jyotishtark.in से)`;
           ov.remove();
@@ -205,7 +205,7 @@ window.JTCheckout = (function () {
     const rs = amt % 1 ? amt.toFixed(2) : String(amt), paise = amt % 1 ? "." + amt.toFixed(2).split(".")[1] : "";
     const back = `${SITE_ROOT()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(oid)}`;
     const waL = (t) => `https://wa.me/919236491389?text=${encodeURIComponent(t)}`;
-    const NAME = { kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", rud: "Rudraksha" }[product] || product;
+    const NAME = { kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", rud: "Rudraksha", vivah: "Marriage Match Report", prem: "Love Life Report" }[product] || product;
     let tzIndia = true; try { tzIndia = /Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) { /* */ }
     ls.set("jt_upi_last", JSON.stringify({ o: oid, p: product, a: amt, t: Date.now() }));
     ga("upi_shown", { product, value: amt, currency: "INR", abroad: tzIndia ? 0 : 1 });

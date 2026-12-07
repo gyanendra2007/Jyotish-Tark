@@ -7,7 +7,7 @@ import re, sys, os, json, html, subprocess, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = os.path.join(ROOT, 'tools/en/dict')
 SITE = 'https://jyotishtark.in/'
-EN_PAGES = {'index.html': 'en/', 'consultation.html': 'en/consultation.html', 'sampurna-kundali.html': 'en/sampurna-kundali.html'}
+EN_PAGES = {'index.html': 'en/', 'consultation.html': 'en/consultation.html', 'sampurna-kundali.html': 'en/sampurna-kundali.html', 'vivah-milan-report.html': 'en/vivah-milan-report.html', 'prem-report.html': 'en/prem-report.html'}
 # sections that are in Hindi only: their English address is a short page that says so (built by build_en.py)
 HINDI_ONLY = ['bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
 for f in HINDI_ONLY: EN_PAGES[f] = 'en/' + f
