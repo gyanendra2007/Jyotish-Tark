@@ -176,6 +176,30 @@
     const f = FORM(); if (!f) return;
     ["b", "g", "p"].forEach(placeSearch);
     f.addEventListener("submit", (e) => { e.preventDefault(); const o = readForm(); if (o) { ga(PROD() + "_preview"); buildAndShow(o, false); } });
+    const pf = $("rpPromoForm");
+    if (pf) pf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = $("rpPromoMsg"), code = pf.rpPromo.value.trim().toUpperCase().replace(/\s+/g, "");
+      if (!code) { msg.textContent = T("कृपया कोड लिखें।", "Please enter a code."); return; }
+      let off = 0;
+      try { off = window.JTPromo ? await window.JTPromo.check(code) : 0; } catch (er) { off = 0; }
+      if (!off) { msg.textContent = T("यह कोड मान्य नहीं है।", "This code is not valid."); return; }
+      const o = readForm(); if (!o) { msg.textContent = T("कोड सही है — पहले ऊपर का विवरण भरें, फिर दोबारा लागू करें।", "Code accepted — first fill in the details above, then apply again."); return; }
+      ga("promo_apply", { product: PROD(), off });
+      if (off >= 100) {
+        // free code: the report is made at once on this phone; the order is noted for the owner
+        msg.textContent = T("कोड सही है — 100% छूट। रिपोर्ट बन रही है…", "Code accepted — 100% off. Preparing your report…");
+        const oid = "JT" + PROD().toUpperCase() + "-" + Date.now().toString(36).toUpperCase() + "-P";
+        saveOrder(Object.assign({}, o, { promo: code.slice(0, 3) + "***", oid, delivered: Date.now() }));
+        if (CO()) CO().lead("free_code", { name: det(o).name, details: Object.assign(det(o), { product: PROD(), code: code.slice(0, 3) + "***", oid }) });
+        buildAndShow(o, true, oid);
+        return;
+      }
+      msg.textContent = T(`कोड सही है — ${off}% छूट। भुगतान खुल रहा है…`, `Code accepted — ${off}% off. Opening payment…`);
+      saveOrder(o);
+      if (CO()) CO().pay(PROD(), det(o), { promo: code, title: NAME[PROD()][o.lang === "en" ? 1 : 0], lang: PEN ? "en" : "hi" });
+      else startPay();
+    });
     const pay = $("rpPay");
     if (pay) pay.addEventListener("click", (e) => { e.preventDefault(); ga(PROD() + "_pay_click"); startPay(); });
   }

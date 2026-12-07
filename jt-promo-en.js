@@ -13,6 +13,7 @@ window.JTPromo = (function () {
   const CODES = {
     "b251f8f5de603aadf41602d17bdae5808745d0b637d6bc9f3275019d7878ca6a": 100,  // 100% code
     "507efaff3ce065c845ce1e303142f09f325fb7dfa848cfaeb6c93e3107e89fec": 50,   // 50% code
+    "0d360382e593b1b8a39fd2dbcb6f8a4d27c03be5783a2a2e9a4c4f501a0b1dad": 100,  // 100% code for the Vivah Milan / Love Life reports (Dec 2026)
     "f0bc24ddac32c6f318381a0fec3ae4e09d23557a0ef3049d0f7b9bb2835da189": 100   // owner's earlier KP code
   };
   const HALF = {

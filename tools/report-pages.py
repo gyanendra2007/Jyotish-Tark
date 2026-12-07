@@ -171,6 +171,9 @@ def main_html(key, en):
     <p class="kp-price">{price_line}</p>
     <ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>
     <div class="kp-btns"><a href="{me}#rp-form" class="kp-btn gold" onclick="var b=document.getElementById('rpPay');if(b){{event.preventDefault();b.click();}}">💳 {T(f"₹{P['price']} भुगतान करें — UPI", f"Pay ₹{P['price']} — UPI")}</a></div>
+    <div class="kp-promo"><label for="rpPromo" style="display:block;font-weight:700;color:#7A1F1F">🎟️ {T("प्रोमो / फ़्री कोड", "Promo / free code")}</label>
+      <form id="rpPromoForm" novalidate><input id="rpPromo" name="rpPromo" type="text" autocomplete="off" placeholder="{T("कोड लिखें", "Enter code")}"><button type="submit" class="kp-btn">{T("लागू करें", "Apply")}</button></form>
+      <p id="rpPromoMsg" aria-live="polite"></p></div>
     <p style="font-size:14px;color:#6B5444">{T("कूपन कोड हो तो भुगतान वाले बॉक्स में लिखें। भुगतान उसी फ़ोन/ब्राउज़र से करें जिसमें विवरण भरा है। कोई समस्या हो तो WhatsApp +91 92364 91389।", "If you have a coupon code, type it in the payment box. Pay from the same phone/browser where you filled the details. For any problem, WhatsApp +91 92364 91389.")}</p>
   </section>
 
@@ -220,7 +223,7 @@ def build(key, en):
     # scripts
     s = s.replace('  <script src="jt-ref.js?v=3" defer></script>\n', "")
     extra = ('  <script src="jt-calc.js?v=2" defer></script>\n  <script src="vivah-muhurat-2027-data.js?v=1" defer></script>\n  <script src="vivah-report.js?v=1" defer></script>\n' if key == "vivah" else "")
-    s = re.sub(r'  <script src="kp-page(-en)?\.js\?v=\d+" defer></script>\n', extra + '  <script src="report-page.js?v=1" defer></script>\n', s, count=1)
+    s = re.sub(r'  <script src="kp-page(-en)?\.js\?v=\d+" defer></script>\n', extra + '  <script src="report-page.js?v=2" defer></script>\n', s, count=1)
     s = s.replace('<script src="kp-report.js?v=5"', '<script src="kp-report.js?v=6"')
     s = s.replace('</style>\n</head>', '</style>\n' + RP_CSS + '</head>', 1) if '</style>\n</head>' in s else s.replace("</head>", RP_CSS + "</head>", 1)
     # nav: not the KP page
