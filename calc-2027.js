@@ -46,7 +46,7 @@
     }, 30));
   });
 
-  const pos = (d) => window.JTKP.compute({ dob: d, time: "12:00", lat: 26.8467, lng: 80.9462 }).planets;
+  const pos = (d) => window.JTKP.compute({ dob: d, time: "12:00", lat: 26.8467, lng: 80.9462, ayanamsa: "lahiri" }).planets;
   let CACHE = null;
   function year() {
     if (CACHE) return CACHE;
@@ -86,7 +86,7 @@
       <div class="jc-act"><button class="jc-btn" type="button" id="yrShare">📲 मेरा 2027 कार्ड शेयर करें</button><a class="jc-btn l" href="${SLUG[R - 1]}-rashifal-2027.html">${R0} राशिफल 2027 विस्तार से</a></div>
       <div id="vpHost"></div>
       <div class="jc-up"><b>राशि सबकी एक जैसी होती है, कुण्डली नहीं।</b> 2027 में आपकी अपनी दशा कैसी है? — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹299 →</a> · <a href="numerology.html#nm-sample">अंक ज्योतिष रिपोर्ट →</a></div>
-      <p class="jc-note">यह गणना 2027 के वास्तविक ग्रह-गोचर (KP अयनांश) को आपकी चंद्र राशि से देखकर की गई है। यह सामान्य मार्गदर्शन है, गारंटी नहीं।</p>`;
+      <p class="jc-note">यह गणना 2027 के वास्तविक ग्रह-गोचर (लाहिड़ी अयनांश) को आपकी चंद्र राशि से देखकर की गई है। यह सामान्य मार्गदर्शन है, गारंटी नहीं।</p>`;
     $("#yrShare").addEventListener("click", () => C.share({ title: "मेरा 2027 ✨", sub: `${o.name ? o.name + " · " : ""}${R0} राशि`, big: theme.replace(" का वर्ष", ""), bigSize: theme.length > 14 ? 70 : 84, bigSub: "का वर्ष", lines: [`अच्छे महीने: ${best.map((x) => MON[x.i]).join(", ")}`, `सावधानी: ${hard.map((x) => MON[x.i]).join(", ")}`].concat(P0 ? [`पर्सनल ईयर ${py} — ${P0[0]} · रंग: ${P0[2]}`] : []), foot: "आप भी देखें — मुफ़्त “आपका 2027”" }, "mera-2027"));
     if (window.JTVarshphal) window.JTVarshphal.offer($("#vpHost"), () => { const r = C.read("yr", { name: true, time: true, place: true }); return mode === "birth" ? r : { o: {}, miss: ["\"जन्म विवरण\" टैब में नाम", "जन्म समय", "जन्म स्थान"] }; });
     $("#yrRes").scrollIntoView({ behavior: "smooth", block: "start" });

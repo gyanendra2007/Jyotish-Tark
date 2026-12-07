@@ -28,25 +28,25 @@
   const sgn = (lon) => Math.floor(norm(lon) / 30) + 1;
   const hFrom = (fromSign, sign) => ((sign - fromSign + 12) % 12) + 1;
 
-  function bodyLon(body, date) {
-    const A = window.Astronomy, ay = window.JTKP.kpAyanamsa(date);
+  function bodyLon(body, date, type) {
+    const A = window.Astronomy, ay = window.JTKP.ayFor ? window.JTKP.ayFor(date, type) : window.JTKP.kpAyanamsa(date);
     if (body === "Rahu") { const T = (date.getTime() / 864e5 + 2440587.5 - 2451545) / 36525; return norm(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T - ay); }
     return norm(A.Ecliptic(A.GeoVector(A.Body[body], date, true)).elon - ay);
   }
 
   // sign segments of a slow planet between two dates (step in days)
-  function signSegments(body, from, to, step) {
+  function signSegments(body, from, to, step, type) {
     const segs = [];
     for (let t = from.getTime(); t <= to.getTime(); t += (step || 4) * 864e5) {
-      const s = sgn(bodyLon(body, new Date(t)));
+      const s = sgn(bodyLon(body, new Date(t), type));
       const last = segs[segs.length - 1];
       if (!last || last.sign !== s) segs.push({ sign: s, start: new Date(t), end: new Date(t) }); else last.end = new Date(t);
     }
     return segs;
   }
 
-  function sadeSati(moonSign, from, to) {
-    const segs = signSegments("Saturn", from, to, 4);
+  function sadeSati(moonSign, from, to, type) {
+    const segs = signSegments("Saturn", from, to, 4, type);
     const rel = (s) => { const h = hFrom(moonSign, s); return h === 12 ? 1 : h === 1 ? 2 : h === 2 ? 3 : 0; };
     // group continuous stretches where Saturn is in 12th/1st/2nd from Moon
     const eps = []; let cur = null;
@@ -96,7 +96,7 @@
       let t = nm ? nm.date : null;
       if (t && t > birth) t = null;
       if (t) { const nm2 = A.SearchMoonPhase(0, new Date(t.getTime() + 864e5), 32); if (nm2 && nm2.date <= birth) t = nm2.date; }
-      if (t) masa = (sgn(bodyLon("Sun", t)) % 12); // Mesha sun at new moon -> Vaishakha(1); Meena -> Chaitra(0)
+      if (t) masa = (sgn(bodyLon("Sun", t, c.ayanType)) % 12); // Mesha sun at new moon -> Vaishakha(1); Meena -> Chaitra(0)
     } catch (e) { masa = null; }
     const vs = by + (masa != null && bm <= 4 && masa >= 9 ? 56 : 57);
 
@@ -191,7 +191,7 @@
     return {
       panchang: { tithi: [tithiH, tithiE], paksha, tIdx, yoga: [YOGA_H[yIdx], YOGA_E[yIdx]], yIdx, karana: kar, vaar: [VAR_H[vaar], VAR_E[vaar]], vaarIdx: vaar, masa: masa != null ? [MASA_H[masa], MASA_E[masa]] : ["—", "—"], vs, rise: ss.rise, set: ss.set },
       avak, rh, div, lag9, lag10, strength, relSign, aspectsOnSign, aspectsOnPlanet, lordOfH, dign, yogas: Y, manglik, lagS,
-      sadeSati: (from, to) => sadeSati(P.Moon.sign, from, to), signSegments, bodyLon,
+      sadeSati: (from, to) => sadeSati(P.Moon.sign, from, to, c.ayanType), signSegments: (b, f, t, st) => signSegments(b, f, t, st, c.ayanType), bodyLon: (b, d) => bodyLon(b, d, c.ayanType),
     };
   }
 

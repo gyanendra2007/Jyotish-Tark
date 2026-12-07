@@ -87,7 +87,7 @@
       <h3>Simple remedies for this time</h3><ul><li>Hanuman Chalisa on Saturdays, or chanting “Om Sham Shanaishcharaya Namah”.</li><li>A mustard-oil lamp under a peepal tree; help labourers, the elderly and people in need.</li><li>Punctuality, honesty and discipline — Saturn’s biggest remedy.</li><li>Traditionally a 7 mukhi rudraksha is worn to calm Saturn — <a href="rudraksha.html#p-7">see</a>.</li></ul>
       <div class="jc-act"><button class="jc-btn" type="button" id="ssShare">📲 Share result</button><a class="jc-btn l" href="consultation.html">Ask the astrologer</a></div>
       <div class="jc-up"><b>Is Sade Sati good or hard in your kundali?</b> It depends on which houses Saturn rules in your kundali — <a href="kp-astrology.html">KP detailed report ₹299 →</a></div>
-      <p class="jc-note">The result of Sade Sati is different for everyone; if Saturn is a yogakaraka, this time can also bring progress. This calculation uses Saturn’s real transit (KP ayanamsa).</p>`;
+      <p class="jc-note">The result of Sade Sati is different for everyone; if Saturn is a yogakaraka, this time can also bring progress. This calculation uses Saturn’s real transit (Lahiri ayanamsa).</p>`;
     $("#ssShare").addEventListener("click", () => C.share({ title: "Shani Sade Sati", sub: `${o && o.name ? o.name + " · " : ""}${R}`, big: cur ? "running" : "Not now", bigSize: 100, bigSub: cur ? PH[curPh.ph][0] : nxt ? `next: ${nxt.start.getFullYear()}–${nxt.end.getFullYear()}` : "", lines: show2 ? show2.phases.filter((p) => p.end - p.start > 20 * 864e5).map((p) => `${PH[p.ph][0]}: ${C.my(p.start)} – ${C.my(p.end)}`) : [] }, "sade-sati"));
     $("#ssRes").scrollIntoView({ behavior: "smooth", block: "start" });
     C.track("calc_sadesati", { rashi: moonSign, active: !!cur });

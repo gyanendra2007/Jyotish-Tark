@@ -4,7 +4,7 @@
    (Manglik, Sade Sati, Naam akshar, Kaal sarp, Guna milan / compatibility)
    Needs on the page (deferred, in this order): astronomy-engine, birth-chart-calculator.js,
    kp-engine.js, kp-extra.js, then this file.
-   Sidereal positions come from kp-engine (KP ayanamsa, Swiss-Ephemeris-checked).
+   Sidereal positions come from kp-engine with the Lahiri ayanamsa (same as the free kundali).
    ========================================================================== */
 window.JTCalc = (function () {
   "use strict";
@@ -92,7 +92,7 @@ window.JTCalc = (function () {
     })();
   }
   function chart(o) {
-    const c = window.JTKP.compute({ dob: o.dob, time: o.time || "12:00", lat: o.lat, lng: o.lng });
+    const c = window.JTKP.compute({ dob: o.dob, time: o.time || "12:00", lat: o.lat, lng: o.lng, place: o.place, ayanamsa: o.ayanamsa || "lahiri" });
     const X = window.JTKPX.compute(c, { lang: "hi", dob: o.dob, time: o.time || "12:00", lat: o.lat, lng: o.lng });
     return { c, X, P: c.planets };
   }

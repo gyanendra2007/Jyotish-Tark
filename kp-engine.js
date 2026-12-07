@@ -112,26 +112,36 @@
     return null;
   }
 
-  function utcFrom(dob, time, lat, lng, tzZone) {
+  function utcFrom(dob, time, lat, lng, tzZone, place, tzMins) {
     const [y, mo, d] = dob.split("-").map(Number), [hh, mm] = (time || "12:00").split(":").map(Number);
     const B = window.BirthChartCalculator;
-    const tz = B && B.resolveHistoricalTzOffsetMinutes ? B.resolveHistoricalTzOffsetMinutes({ year: y, month: mo, day: d, hour: hh, minute: mm, lat, lng, tzZone, defaultTzMins: 330 }) : { tzMinutes: 330, tzLabel: "IST" };
+    const tz = B && B.resolveHistoricalTzOffsetMinutes ? B.resolveHistoricalTzOffsetMinutes({ year: y, month: mo, day: d, hour: hh, minute: mm, lat, lng, tzZone, place, defaultTzMins: typeof tzMins === "number" ? tzMins : undefined }) : { tzMinutes: 330, tzLabel: "IST" };
     return { date: new Date(Date.UTC(y, mo - 1, d, hh, mm || 0, 0) - tz.tzMinutes * 60000), tz };
   }
 
-  function positions(date) {
+  // "kp" (default) = Krishnamurti ayanamsa for the KP parts; "lahiri" = the same Lahiri (Chitrapaksha)
+  // ayanamsa as the free kundali and the panchang — used for the Parashari parts (rashi chart, D9, D10,
+  // nakshatra, manglik, guna milan, transits) so every page of the site shows the same chart.
+  function ayFor(date, type) {
+    const B = window.BirthChartCalculator;
+    if (type === "lahiri" && B && B._internal && B._internal.lahiriAyanamsa) return B._internal.lahiriAyanamsa(date);
+    return kpAyanamsa(date);
+  }
+
+  function positions(date, type) {
     const B = window.BirthChartCalculator;
     if (!B || !B._internal) throw new Error("engine not loaded");
     const r = B._internal.getTropicalLongitudesSpeedAndRetro(date, "mean");
-    const ay = kpAyanamsa(date), out = {};
+    const ay = ayFor(date, type), out = {};
     PL.forEach((p) => { out[p] = { lon: norm(r.longitudes[p] - ay), retro: !!r.retro[p] }; });
     return { pos: out, ay };
   }
 
   function compute(o) {
     const lat = +o.lat, lng = +o.lng;
-    const { date, tz } = utcFrom(o.dob, o.time, lat, lng, o.tzZone);
-    const { pos, ay } = positions(date);
+    const { date, tz } = utcFrom(o.dob, o.time, lat, lng, o.tzZone, o.place, o.tzMins);
+    const ayanType = o.ayanamsa === "lahiri" ? "lahiri" : "kp";
+    const { pos, ay } = positions(date, ayanType);
     const tc = placidus(date, lat, lng), cusps = [];
     for (let h = 1; h <= 12; h++) cusps[h] = norm(tc[h] - ay);
 
@@ -170,7 +180,7 @@
     }
 
     const tree = dashaTree(planets.Moon.lon, date);
-    return { input: o, birthUTC: date, tz, ayanamsa: ay, planets, cusps: cuspInfo, owns, sig, houseSig, dasha: tree, lat, lng };
+    return { input: o, birthUTC: date, tz, ayanamsa: ay, ayanType, planets, cusps: cuspInfo, owns, sig, houseSig, dasha: tree, lat, lng };
   }
 
   // Ruling planets at a moment for a place
@@ -184,5 +194,5 @@
     return { when, day: DAY[local.getUTCDay()], moonSign: m.signLord, moonStar: m.star, moonSub: m.sub, lagnaSign: a.signLord, lagnaStar: a.star, lagnaSub: a.sub, asc, moon: pos.Moon.lon };
   }
 
-  window.JTKP = { compute, rulingPlanets, currentDasha, lords, placidus, kpAyanamsa, PL, SEQ, YRS, SIGN_LORD, NAK };
+  window.JTKP = { compute, rulingPlanets, currentDasha, lords, placidus, kpAyanamsa, ayFor, PL, SEQ, YRS, SIGN_LORD, NAK };
 })();

@@ -1,5 +1,5 @@
 /* Jyotish Tark — ₹299 personal Varshphal 2027 report (PDF via print).
-   Built from the person's own birth chart (JTKP engine, KP ayanamsa — same as the free "आपका 2027" card):
+   Built from the person's own birth chart (JTKP engine, Lahiri ayanamsa — same as the free "आपका 2027" card):
    Vimshottari dasha periods running in 2027, Jupiter/Saturn/Rahu transits from Lagna and Moon,
    Sade Sati / Dhaiyya status, month-by-month guidance with good dates (Tara bala + Chandra bala),
    simple remedies. Tone: guidance, never guarantees.
@@ -51,9 +51,9 @@
   // ---------- calculation ----------
   function compute(o) {
     const K = window.JTKP, A = window.Astronomy;
-    const c = K.compute({ dob: o.dob, time: o.time, lat: o.lat, lng: o.lng });
+    const c = K.compute({ dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, place: o.place, ayanamsa: "lahiri" });
     const P = c.planets, L = c.cusps[1].sign, M = P.Moon.sign, nak = P.Moon.nak; // nak 1..27
-    const pos = (d) => K.compute({ dob: d, time: "12:00", lat: 26.8467, lng: 80.9462 }).planets;
+    const pos = (d) => K.compute({ dob: d, time: "12:00", lat: 26.8467, lng: 80.9462, ayanamsa: "lahiri" }).planets;
     const months = [...Array(12)].map((_, m) => pos(`${YEAR}-${String(m + 1).padStart(2, "0")}-22`));
     const ev = []; let prev = pos(`${YEAR - 1}-12-31`);
     for (let t = Date.UTC(YEAR, 0, 1); t <= Date.UTC(YEAR, 11, 31); t += 2 * 864e5) {
@@ -156,7 +156,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
       <div class="box"><b>2027 एक नज़र में:</b> सबसे अनुकूल महीने — <b>${bestM}</b>; सावधानी वाले महीने — <b>${hardM}</b>। अंक ज्योतिष में आपका पर्सनल ईयर <b>${py}</b> है।</div>
       <h3>साढ़ेसाती / ढैय्या</h3><ul>${sadeSati(R).map((t) => `<li>${t}</li>`).join("")}</ul>
       <h3>2027 के बड़े ग्रह-परिवर्तन</h3><ul>${evRows}</ul>
-      <p class="sm">यह रिपोर्ट आपकी जन्म तिथि, समय और स्थान से बनी कुंडली (KP अयनांश) और 2027 के वास्तविक ग्रह-गोचर पर आधारित है। गोचर लग्न और चंद्र राशि — दोनों से देखा गया है।</p></div>`);
+      <p class="sm">यह रिपोर्ट आपकी जन्म तिथि, समय और स्थान से बनी कुंडली (लाहिड़ी अयनांश) और 2027 के वास्तविक ग्रह-गोचर पर आधारित है। गोचर लग्न और चंद्र राशि — दोनों से देखा गया है।</p></div>`);
     pages.push(`<div class="pg"><h2>2. 2027 में आपकी दशा</h2><p>विंशोत्तरी दशा बताती है कि जीवन के किस दौर में कौन-सा ग्रह प्रमुख है। 2027 में आपकी ${md ? `<b>${PN[md]} महादशा</b>` : "दशा"} चल रही है — ${md ? DASHA[md] : ""}</p>
       <table><tr><th>महादशा – अंतर्दशा</th><th>अवधि</th><th>इस दौरान</th></tr>${pdRows}</table>
       <h3>करियर और काम</h3><ul>${area(R, [10, 6, 2], "करियर और काम").map((t) => `<li>${t}</li>`).join("")}</ul>

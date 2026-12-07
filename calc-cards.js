@@ -1,5 +1,5 @@
 /* Jyotish Tark — owner tool: 12 daily rashifal story cards (1080x1920) for WhatsApp channel / status / Instagram.
-   Moon sign for the date is computed (KP ayanamsa, Lucknow 6 AM); text follows classical Chandra-gochar house results. */
+   Moon sign for the date is computed (Lahiri ayanamsa, Lucknow 6 AM); text follows classical Chandra-gochar house results. */
 (function () {
   "use strict";
   const C = window.JTCalc, { $, esc } = C;
@@ -35,8 +35,8 @@
     $("#cdRes").innerHTML = "<p>बन रहे हैं…</p>";
     C.ready(async () => {
       try { await document.fonts.load("700 80px Mukta"); } catch (er) { /* */ }
-      const P6 = window.JTKP.compute({ dob: d, time: "06:00", lat: 26.8467, lng: 80.9462 }).planets;
-      const P22 = window.JTKP.compute({ dob: d, time: "22:00", lat: 26.8467, lng: 80.9462 }).planets;
+      const P6 = window.JTKP.compute({ dob: d, time: "06:00", lat: 26.8467, lng: 80.9462, ayanamsa: "lahiri" }).planets;
+      const P22 = window.JTKP.compute({ dob: d, time: "22:00", lat: 26.8467, lng: 80.9462, ayanamsa: "lahiri" }).planets;
       const ms = P6.Moon.sign, ms2 = P22.Moon.sign, dt = new Date(d + "T06:00:00");
       const nakNo = C.moonInfo(P6).nak;
       cards = [];

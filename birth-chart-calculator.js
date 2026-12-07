@@ -355,10 +355,77 @@
   // ==========================================================================
   // 3. HISTORICAL TIMEZONE & IANA OFFSET RESOLVER (Supports India 1942-45 DST)
   // ==========================================================================
-  function resolveHistoricalTzOffsetMinutes({ year, month, day, hour, minute, lat, lng, tzZone, defaultTzMins }) {
+  // IANA time zone for a birth place outside India, from the country in the place name or, failing
+  // that, from the coordinates of the countries most of our visitors are born in. With a zone,
+  // Intl gives the correct historical offset including summer time (DST).
+  const ZONE_BY_NAME = [
+    [/nepal|kathmandu|pokhara|biratnagar/, "Asia/Kathmandu"], [/bangladesh|dhaka|chittagong|chattogram/, "Asia/Dhaka"],
+    [/pakistan|lahore|karachi|islamabad|rawalpindi|faisalabad|peshawar/, "Asia/Karachi"], [/sri lanka|colombo|kandy/, "Asia/Colombo"],
+    [/bhutan|thimphu/, "Asia/Thimphu"], [/myanmar|burma|yangon|rangoon/, "Asia/Yangon"], [/maldives|\bmale\b/, "Indian/Maldives"],
+    [/\buae\b|emirates|dubai|abu dhabi|sharjah|ajman/, "Asia/Dubai"], [/saudi|riyadh|jeddah|dammam|mecca|makkah|medina/, "Asia/Riyadh"],
+    [/qatar|doha/, "Asia/Qatar"], [/kuwait/, "Asia/Kuwait"], [/\boman\b|muscat/, "Asia/Muscat"], [/bahrain|manama/, "Asia/Bahrain"],
+    [/singapore/, "Asia/Singapore"], [/malaysia|kuala lumpur/, "Asia/Kuala_Lumpur"], [/thailand|bangkok/, "Asia/Bangkok"],
+    [/hong kong/, "Asia/Hong_Kong"], [/\bchina\b|beijing|shanghai/, "Asia/Shanghai"], [/japan|tokyo|osaka/, "Asia/Tokyo"], [/korea|seoul/, "Asia/Seoul"],
+    [/indonesia|jakarta/, "Asia/Jakarta"], [/philippines|manila/, "Asia/Manila"], [/afghanistan|kabul/, "Asia/Kabul"], [/\biran\b|tehran/, "Asia/Tehran"],
+    [/\buk\b|united kingdom|england|scotland|wales|britain|london|birmingham|manchester|leicester|glasgow/, "Europe/London"], [/ireland|dublin/, "Europe/Dublin"],
+    [/germany|berlin|munich|frankfurt/, "Europe/Berlin"], [/france|paris/, "Europe/Paris"], [/netherlands|amsterdam/, "Europe/Amsterdam"], [/belgium|brussels/, "Europe/Brussels"],
+    [/italy|\brome\b|\bmilan\b/, "Europe/Rome"], [/spain|madrid|barcelona/, "Europe/Madrid"], [/portugal|lisbon/, "Europe/Lisbon"], [/switzerland|zurich|geneva/, "Europe/Zurich"],
+    [/austria|vienna/, "Europe/Vienna"], [/sweden|stockholm/, "Europe/Stockholm"], [/norway|oslo/, "Europe/Oslo"], [/denmark|copenhagen/, "Europe/Copenhagen"],
+    [/finland|helsinki/, "Europe/Helsinki"], [/poland|warsaw/, "Europe/Warsaw"], [/russia|moscow/, "Europe/Moscow"], [/ukraine|kyiv|kiev/, "Europe/Kyiv"],
+    [/south africa|johannesburg|durban|cape town/, "Africa/Johannesburg"], [/kenya|nairobi/, "Africa/Nairobi"], [/nigeria|lagos/, "Africa/Lagos"],
+    [/tanzania|dar es salaam/, "Africa/Dar_es_Salaam"], [/uganda|kampala/, "Africa/Kampala"], [/mauritius/, "Indian/Mauritius"], [/fiji/, "Pacific/Fiji"],
+    [/new zealand|auckland|wellington/, "Pacific/Auckland"], [/trinidad/, "America/Port_of_Spain"], [/guyana/, "America/Guyana"], [/suriname/, "America/Paramaribo"]
+  ];
+  function usZone(lat, lng) {
+    if (lat < 23 && lng < -150) return "Pacific/Honolulu";
+    if (lat > 51 && lng < -130) return "America/Anchorage";
+    if (lng > -87.5) return "America/New_York";
+    if (lng > -101) return "America/Chicago";
+    if (lat < 37 && lat > 31 && lng > -114.8 && lng < -109) return "America/Phoenix";
+    if (lng > -114) return "America/Denver";
+    return "America/Los_Angeles";
+  }
+  function caZone(lat, lng) {
+    if (lng > -60 && lat > 46.5 && lat < 52) return "America/St_Johns";
+    if (lng > -67) return "America/Halifax";
+    if (lng > -90) return "America/Toronto";
+    if (lng > -102) return "America/Winnipeg";
+    if (lng > -110) return "America/Regina";
+    if (lng > -120) return "America/Edmonton";
+    return "America/Vancouver";
+  }
+  function auZone(lat, lng) {
+    if (lng < 129) return "Australia/Perth";
+    if (lat > -26 && lng < 138) return "Australia/Darwin";
+    if (lng < 141) return "Australia/Adelaide";
+    if (lat > -29) return "Australia/Brisbane";
+    if (lat < -39.5) return "Australia/Hobart";
+    return "Australia/Sydney";
+  }
+  function zoneFor(lat, lng, place) {
+    const t = String(place || "").toLowerCase();
+    if (/\bindia\b|bharat/.test(t)) return "Asia/Kolkata";
+    if (/\busa\b|united states|america\b|\bus\b/.test(t) && typeof lat === "number") return usZone(lat, lng);
+    if (/canada/.test(t) && typeof lat === "number") return caZone(lat, lng);
+    if (/australia/.test(t) && typeof lat === "number") return auZone(lat, lng);
+    for (const [rx, z] of ZONE_BY_NAME) if (rx.test(t)) return z;
+    if (typeof lat !== "number" || typeof lng !== "number") return "";
+    if (lat >= 24.4 && lat <= 49.5 && lng >= -125 && lng <= -66.8) return usZone(lat, lng);
+    if (lat > 49 && lat < 70 && lng >= -141 && lng <= -52) return caZone(lat, lng);
+    if (lat >= -44 && lat <= -10 && lng >= 112 && lng <= 154) return auZone(lat, lng);
+    if (lat >= 49.8 && lat <= 59 && lng >= -8.2 && lng <= 1.8) return "Europe/London";
+    if (lat >= 22.5 && lat <= 26.1 && lng >= 51.5 && lng <= 56.4) return "Asia/Dubai";
+    if (lat >= 1.1 && lat <= 1.5 && lng >= 103.6 && lng <= 104.1) return "Asia/Singapore";
+    if (lat >= -47.5 && lat <= -34 && lng >= 166 && lng <= 179) return "Pacific/Auckland";
+    return "";
+  }
+
+  function resolveHistoricalTzOffsetMinutes({ year, month, day, hour, minute, lat, lng, tzZone, defaultTzMins, place }) {
+    // 0. outside India: find the IANA zone from the place name / coordinates (DST-correct via Intl)
+    if (!tzZone) { const z = zoneFor(lat, lng, place); if (z && z !== "Asia/Kolkata") tzZone = z; else if (z === "Asia/Kolkata") tzZone = z; }
     // 1. Check if inside India geographic bounding box (or Asia/Kolkata)
     const isIndia = (tzZone === "Asia/Kolkata") ||
-      (typeof lat === "number" && typeof lng === "number" && lat >= 6.0 && lat <= 37.5 && lng >= 68.0 && lng <= 97.5);
+      (!tzZone && typeof lat === "number" && typeof lng === "number" && lat >= 6.0 && lat <= 37.5 && lng >= 68.0 && lng <= 97.5);
 
     if (isIndia) {
       // Historical Indian War Time (IST + 1 hour = +06:30 = 390 mins):
@@ -377,12 +444,13 @@
     // 2. If Luxon or Intl.DateTimeFormat with IANA timeZone is available in browser/Node:
     if (tzZone && typeof Intl !== "undefined" && Intl.DateTimeFormat) {
       try {
-        const approxUTC = new Date(Date.UTC(year, month - 1, day, hour || 12, minute || 0, 0));
-        const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: tzZone,
-          timeZoneName: "shortOffset"
-        }).formatToParts(approxUTC);
-        const tzPart = parts.find(p => p.type === "timeZoneName")?.value || "";
+        const fmt = new Intl.DateTimeFormat("en-US", { timeZone: tzZone, timeZoneName: "shortOffset" });
+        const offAt = (d) => { const v = (fmt.formatToParts(d).find(p => p.type === "timeZoneName") || {}).value || ""; const q = v.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/); return q ? (q[1] === "-" ? -1 : 1) * (parseInt(q[2], 10) * 60 + parseInt(q[3] || "0", 10)) : (v === "GMT" ? 0 : null); };
+        const local = Date.UTC(year, month - 1, day, hour == null ? 12 : hour, minute || 0, 0);
+        // the offset at the true instant (local time minus the offset), checked twice around DST changes
+        let off = offAt(new Date(local)); if (off != null) { const o2 = offAt(new Date(local - off * 60000)); if (o2 != null) off = o2; }
+        let tzPart = (fmt.formatToParts(new Date(local - (off || 0) * 60000)).find(p => p.type === "timeZoneName") || {}).value || "";
+        if (tzPart === "GMT") tzPart = "GMT+0";
         // Parses strings like "GMT+5:30", "GMT-4", "GMT+09:00"
         const m = tzPart.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
         if (m) {
@@ -671,7 +739,8 @@
       year, month, day, hour, minute,
       lat: geo.lat, lng: geo.lng,
       tzZone: tzZone || geo.tzZone,
-      defaultTzMins: geo.tz
+      defaultTzMins: geo.tz,
+      place: geo.name || place
     });
 
     const utcMs = Date.UTC(year, month - 1, day, hour, minute, second) - (tzInfo.tzMinutes * 60000);
@@ -880,6 +949,7 @@
     geocodePlace,
     searchPlaces,
     resolveHistoricalTzOffsetMinutes,
+    zoneFor,
     ALL_PLACES_LIST,
     _internal: {
       lahiriAyanamsa,

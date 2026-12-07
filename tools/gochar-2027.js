@@ -18,7 +18,7 @@ const YEAR = Number(process.argv[2] || 2027);
 global.window = global;
 global.document = { readyState: "complete", addEventListener() {}, getElementById() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; }, createElement() { return { style: {}, setAttribute() {}, appendChild() {} }; }, head: { appendChild() {} }, body: { appendChild() {} } };
 vm.runInThisContext(fs.readFileSync(path.join(ROOT, "astronomy.min.js"), "utf8"));
-require(path.join(ROOT, "birth-chart-calculator.js"));
+require(path.join(ROOT, "birth-chart-calculator.js?v=2"));
 const I = window.BirthChartCalculator._internal;
 const sid = (d) => { const r = I.getTropicalLongitudesSpeedAndRetro(d, "mean"), a = I.lahiriAyanamsa(d), o = {}; for (const k in r.longitudes) o[k] = { lon: ((r.longitudes[k] - a) % 360 + 360) % 360, retro: r.retro[k] }; return o; };
 const sign = (l) => Math.floor(l / 30) + 1;

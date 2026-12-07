@@ -151,7 +151,7 @@ def make(page, src_override=None):
     # site search: same bar as the Hindi page, English words (jt-search.js switches to English on /en/)
     s = re.sub(r'(<button type="button" class="jts-bar"[^>]*aria-label=")[^"]*(")', r'\1Search the website — chalisa, aarti, panchang, kundali\2', s)
     s = s.replace('<span>खोजें — चालीसा, आरती, पंचांग…</span>', '<span>Search — chalisa, aarti, panchang…</span>')
-    s = s.replace('</head>', '  <script src="en-runtime.js?v=1" defer></script>\n</head>', 1)
+    s = s.replace('</head>', '  <script src="en-runtime.js?v=2" defer></script>\n</head>', 1)
     # the paid report modules have English copies (built by tools/en/gen_en_js.js)
     s = re.sub(r'src="(sampurna-analysis|sampurna-report|sampurna-preview)\.js\?v=\d+"', r'src="\1-en.js?v=1"', s)
     # modules with an English copy made by tools/en/segtr.js

@@ -143,8 +143,10 @@
     err.hidden = true;
     C.ready(() => {
       try {
-        const r = C.chart(o);
-        K = { c: r.c, X: r.X, P: r.P, o, age: LF ? LF.age(o.dob) : (Date.now() - new Date(o.dob)) / YR, married: $("#akS").value === "married", female: $("#akG").value === "f" };
+        // KP chart (KP ayanamsa) for the cusps and sub-lords; dasha from the Lahiri chart so it matches the free kundali
+        const r = C.chart(Object.assign({}, o, { ayanamsa: "kp" })), rl = C.chart(o);
+        r.c.dasha = rl.c.dasha;
+        K = { c: r.c, X: rl.X, P: r.P, o, age: LF ? LF.age(o.dob) : (Date.now() - new Date(o.dob)) / YR, married: $("#akS").value === "married", female: $("#akG").value === "f" };
         open();
       } catch (er) { err.textContent = "गणना नहीं हो सकी: " + er.message; err.hidden = false; }
     });

@@ -86,7 +86,7 @@
       <h3>इस समय के लिए सरल उपाय</h3><ul><li>शनिवार को हनुमान चालीसा या “ॐ शं शनैश्चराय नमः” का जप।</li><li>पीपल के नीचे सरसों के तेल का दीपक; मज़दूरों, बुज़ुर्गों और ज़रूरतमंदों की मदद।</li><li>समय की पाबंदी, ईमानदारी और अनुशासन — शनि का सबसे बड़ा उपाय।</li><li>परंपरा में सात मुखी रुद्राक्ष शनि की शांति के लिए धारण किया जाता है — <a href="rudraksha.html#p-7">देखें</a>।</li></ul>
       <div class="jc-act"><button class="jc-btn" type="button" id="ssShare">📲 रिज़ल्ट शेयर करें</button><a class="jc-btn l" href="consultation.html">ज्योतिषी से पूछें</a></div>
       <div class="jc-up"><b>साढ़ेसाती आपकी कुण्डली में अच्छी है या कठिन?</b> यह शनि के आपकी कुण्डली में स्वामित्व पर निर्भर है — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹299 →</a></div>
-      <p class="jc-note">साढ़ेसाती का फल हर व्यक्ति के लिए अलग होता है; शनि योगकारक हो तो यह समय उन्नति भी देता है। यह गणना शनि के वास्तविक गोचर (KP अयनांश) से है।</p>`;
+      <p class="jc-note">साढ़ेसाती का फल हर व्यक्ति के लिए अलग होता है; शनि योगकारक हो तो यह समय उन्नति भी देता है। यह गणना शनि के वास्तविक गोचर (लाहिड़ी अयनांश) से है।</p>`;
     $("#ssShare").addEventListener("click", () => C.share({ title: "शनि साढ़ेसाती", sub: `${o && o.name ? o.name + " · " : ""}${R} राशि`, big: cur ? "चालू" : "अभी नहीं", bigSize: 100, bigSub: cur ? PH[curPh.ph][0] : nxt ? `अगली: ${nxt.start.getFullYear()}–${nxt.end.getFullYear()}` : "", lines: show2 ? show2.phases.filter((p) => p.end - p.start > 20 * 864e5).map((p) => `${PH[p.ph][0]}: ${C.my(p.start)} – ${C.my(p.end)}`) : [] }, "sade-sati"));
     $("#ssRes").scrollIntoView({ behavior: "smooth", block: "start" });
     C.track("calc_sadesati", { rashi: moonSign, active: !!cur });

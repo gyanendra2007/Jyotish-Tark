@@ -180,7 +180,7 @@ def main_html(key, en):
   <section class="kp-sec">
     <h2>{T("गणना कैसे होती है", "How it is calculated")}</h2>
     <div class="kp-grid">{howh}</div>
-    <p>{T("ग्रहों की स्थिति के.पी. अयनांश से, स्विस एफ़ेमेरिस से मिलान किए गए इंजन से निकाली जाती है — यही इंजन हमारी <a href=\"{0}kp-astrology.html\" style=\"color:#7A1F1F;font-weight:700\">KP जन्मपत्रिका</a> में है। पूरी गणना आपके फ़ोन पर ही होती है।".format(pre), "Planet positions come from the KP ayanamsa, using an engine checked against the Swiss Ephemeris — the same engine as our <a href=\"{0}kp-astrology.html\" style=\"color:#7A1F1F;font-weight:700\">KP Janmapatri</a>. All the calculation happens on your own phone.".format(pre))}</p>
+    <p>{T("ग्रहों की स्थिति स्विस एफ़ेमेरिस से मिलान किए गए इंजन से निकलती है। राशि कुंडली, नवांश, नक्षत्र, गुण मिलान, मंगल दोष और मुहूर्त <b>लाहिड़ी अयनांश</b> से हैं — बिल्कुल वैसे ही जैसे हमारी <a href=\"{0}kundali-form.html\" style=\"color:#7A1F1F;font-weight:700\">मुफ़्त कुंडली</a> में; जीवनसाथी, विवाह का वादा और समय वाले भाग <a href=\"{0}kp-astrology.html\" style=\"color:#7A1F1F;font-weight:700\">के.पी. पद्धति</a> (के.पी. अयनांश) से। पूरी गणना आपके फ़ोन पर ही होती है।".format(pre), "Planet positions come from an engine checked against the Swiss Ephemeris. The rashi chart, navamsa, nakshatra, guna milan, Mangal dosha and muhurats use the <b>Lahiri ayanamsa</b> — exactly as in our <a href=\"{0}kundali-form.html\" style=\"color:#7A1F1F;font-weight:700\">free kundali</a>; the partner, marriage promise and timing parts use the <a href=\"{0}kp-astrology.html\" style=\"color:#7A1F1F;font-weight:700\">KP method</a> (KP ayanamsa). All the calculation happens on your own phone.".format(pre))}</p>
     <p class="kp-err" style="background:#FFFBF2;border-color:#E8DCC4;color:#4A3628;font-weight:500">{honest}</p>
     <p>{T("यह भी देखें", "See also")}: {relh}</p>
   </section>
@@ -222,9 +222,9 @@ def build(key, en):
     s = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">\n' + json.dumps(ld, ensure_ascii=False, indent=1) + "\n    </script>", s, count=1, flags=re.S)
     # scripts
     s = s.replace('  <script src="jt-ref.js?v=3" defer></script>\n', "")
-    extra = ('  <script src="jt-calc.js?v=2" defer></script>\n  <script src="vivah-muhurat-2027-data.js?v=1" defer></script>\n  <script src="vivah-report.js?v=1" defer></script>\n' if key == "vivah" else "")
+    extra = ('  <script src="jt-calc.js?v=3" defer></script>\n  <script src="vivah-muhurat-2027-data.js?v=1" defer></script>\n  <script src="vivah-report.js?v=2" defer></script>\n' if key == "vivah" else "")
     s = re.sub(r'  <script src="kp-page(-en)?\.js\?v=\d+" defer></script>\n', extra + '  <script src="report-page.js?v=2" defer></script>\n', s, count=1)
-    s = s.replace('<script src="kp-report.js?v=5"', '<script src="kp-report.js?v=6"')
+    s = s.replace('<script src="kp-report.js?v=6"', '<script src="kp-report.js?v=7"')
     s = s.replace('</style>\n</head>', '</style>\n' + RP_CSS + '</head>', 1) if '</style>\n</head>' in s else s.replace("</head>", RP_CSS + "</head>", 1)
     # nav: not the KP page
     s = s.replace(' aria-current="page"', "")

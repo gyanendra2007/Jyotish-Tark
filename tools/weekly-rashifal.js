@@ -21,8 +21,8 @@ global.window = global;
 global.document = { readyState: "complete", addEventListener() {}, getElementById() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; }, createElement() { return { style: {}, setAttribute() {}, appendChild() {} }; }, head: { appendChild() {} }, body: { appendChild() {} } };
 if (process.env.ASTRO_JS) vm.runInThisContext(fs.readFileSync(process.env.ASTRO_JS, "utf8"));
 else global.Astronomy = require("astronomy-engine");
-require(path.join(ROOT, "birth-chart-calculator.js"));
-require(path.join(ROOT, "kp-engine.js"));
+require(path.join(ROOT, "birth-chart-calculator.js?v=2"));
+require(path.join(ROOT, "kp-engine.js?v=2"));
 const K = window.JTKP;
 const LKO = { lat: 26.8467, lng: 80.9462 };
 
