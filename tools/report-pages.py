@@ -224,7 +224,7 @@ def build(key, en):
     s = s.replace('  <script src="jt-ref.js?v=3" defer></script>\n', "")
     extra = ('  <script src="jt-calc.js?v=3" defer></script>\n  <script src="vivah-muhurat-2027-data.js?v=1" defer></script>\n  <script src="vivah-report.js?v=2" defer></script>\n' if key == "vivah" else "")
     s = re.sub(r'  <script src="kp-page(-en)?\.js\?v=\d+" defer></script>\n', extra + '  <script src="report-page.js?v=2" defer></script>\n', s, count=1)
-    s = s.replace('<script src="kp-report.js?v=6"', '<script src="kp-report.js?v=7"')
+    s = s.replace('<script src="kp-report.js?v=7"', '<script src="kp-report.js?v=8"')
     s = s.replace('</style>\n</head>', '</style>\n' + RP_CSS + '</head>', 1) if '</style>\n</head>' in s else s.replace("</head>", RP_CSS + "</head>", 1)
     # nav: not the KP page
     s = s.replace(' aria-current="page"', "")
