@@ -37,15 +37,13 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://jyotishtark.in/en/"}, {"@type": "ListItem", "position": 2, "name": "Panchang", "item": "https://jyotishtark.in/en/panchang.html"}, {"@type": "ListItem", "position": 3, "name": "Washington DC", "item": "https://jyotishtark.in/en/aaj-ka-panchang-washington-dc.html"}]}, {"@type": "WebPage", "@id": "https://jyotishtark.in/en/aaj-ka-panchang-washington-dc.html", "url": "https://jyotishtark.in/en/aaj-ka-panchang-washington-dc.html", "name": "Washington DC Hindu Panchang Today & 2027 — Ekadashi Dates, Parana Time (Local Time) | Jyotish Tark", "description": "Hindu Panchang for Washington DC in local time (New York time): today’s tithi, nakshatra, Rahu Kaal, Choghadiya, live muhurat, 2027 Ekadashi dates with parana time, Purnima, Amavasya and festivals — calculated for Washington DC, not India time.", "inLanguage": "en-IN", "dateModified": "2026-11-20", "about": {"@type": "Place", "name": "Washington DC", "geo": {"@type": "GeoCoordinates", "latitude": 38.9072, "longitude": -77.0369}}, "publisher": {"@type": "Organization", "name": "Jyotish Tark", "url": "https://jyotishtark.in/", "logo": {"@type": "ImageObject", "url": "https://jyotishtark.in/logo.png"}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Ekadashi on the same date in Washington DC as in India?", "acceptedAnswer": {"@type": "Answer", "text": "Not always. Ekadashi is decided by the tithi at local sunrise, so in Washington DC it can fall one day earlier or later than in India. This page is calculated for Washington DC local time."}}, {"@type": "Question", "name": "When is Rahu Kaal today in Washington DC?", "acceptedAnswer": {"@type": "Answer", "text": "The live panchang above shows today’s Rahu Kaal by the sunrise and sunset of Washington DC. Rahu Kaal is one of the eight parts of the day, so it is different in every city."}}, {"@type": "Question", "name": "When should the Ekadashi 2027 parana be done in Washington DC?", "acceptedAnswer": {"@type": "Answer", "text": "The parana time of every Ekadashi is given for Washington DC in the table above. Parana is done on Dwadashi after sunrise, after Hari Vasara has passed and before Dwadashi ends."}}, {"@type": "Question", "name": "Is the panchang of Washington DC different from India?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A tithi or nakshatra changes at the same moment all over the world, but sunrise, Rahu Kaal, muhurats and sometimes the date of a vrat change from city to city."}}]}]}</script>
     
     <!-- html2canvas for 1-Click WhatsApp Status Card Download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="preload" as="style" href="fa.css?v=1" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="fa.css?v=1"></noscript>
     
     <style>
         :root {
@@ -851,9 +849,9 @@
 
     <!-- Load Oct – Dec 2026 Panchang Database with Fallback Engine -->
     <script>window.JT_LOC = {"hi": "Washington DC", "en": "Washington DC", "lat": 38.9072, "lng": -77.0369, "tz": "America/New_York", "tzLabel": "New York time"};</script>
-    <script src="astronomy.min.js?v=1"></script>
-    <script src="panchang-engine-en.js?v=4"></script>
-    <script src="astro_data-en.js?v=3"></script>
+    <script src="astronomy.min.js?v=1" defer></script>
+    <script src="panchang-engine-en.js?v=4" defer></script>
+    <script src="astro_data-en.js?v=3" defer></script>
 
     <!-- Smart Panchang UI Engine -->
     <script>
@@ -980,7 +978,7 @@
         // DOWNLOAD WHATSAPP STATUS CARD AS PNG
         function downloadStatusCard() {
             const cardEl = document.getElementById('whatsapp-card-capture');
-            html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
+            (window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); })).then(() => html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" })).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `Jyotish-Tark-Panchang-${currentDateKey}.png`;
                 link.href = canvas.toDataURL('image/png');

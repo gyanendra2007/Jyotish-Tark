@@ -36,15 +36,13 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://jyotishtark.in/"}, {"@type": "ListItem", "position": 2, "name": "पंचांग", "item": "https://jyotishtark.in/panchang.html"}, {"@type": "ListItem", "position": 3, "name": "ब्रिस्बेन", "item": "https://jyotishtark.in/aaj-ka-panchang-brisbane.html"}]}, {"@type": "WebPage", "@id": "https://jyotishtark.in/aaj-ka-panchang-brisbane.html", "url": "https://jyotishtark.in/aaj-ka-panchang-brisbane.html", "name": "Brisbane Hindu Panchang Today & 2027 — Ekadashi Dates, Parana Time (Local) | आज का पंचांग ब्रिस्बेन", "description": "Hindu Panchang for Brisbane in local time (Brisbane time): today’s tithi, nakshatra, Rahu Kaal, Choghadiya, live muhurat, 2027 Ekadashi dates with parana time, Purnima, Amavasya and festivals — calculated for Brisbane, not India time.", "inLanguage": "hi-IN", "dateModified": "2026-11-20", "about": {"@type": "Place", "name": "Brisbane", "geo": {"@type": "GeoCoordinates", "latitude": -27.4698, "longitude": 153.0251}}, "publisher": {"@type": "Organization", "name": "Jyotish Tark", "url": "https://jyotishtark.in/", "logo": {"@type": "ImageObject", "url": "https://jyotishtark.in/logo.png"}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Ekadashi on the same date in Brisbane as in India?", "acceptedAnswer": {"@type": "Answer", "text": "Not always. Ekadashi is decided by the tithi at local sunrise, so in Brisbane it can fall one day earlier or later than in India. This page is calculated for Brisbane local time."}}, {"@type": "Question", "name": "ब्रिस्बेन में आज राहु काल कब है?", "acceptedAnswer": {"@type": "Answer", "text": "ऊपर लाइव पंचांग में आज का राहु काल ब्रिस्बेन के सूर्योदय-सूर्यास्त के अनुसार दिखाया गया है। राहु काल दिन के आठ भागों में से एक होता है, इसलिए हर शहर में अलग होता है।"}}, {"@type": "Question", "name": "ब्रिस्बेन में एकादशी 2027 का पारण कब करें?", "acceptedAnswer": {"@type": "Answer", "text": "हर एकादशी का पारण समय ऊपर की तालिका में ब्रिस्बेन के लिए दिया गया है। पारण द्वादशी को सूर्योदय के बाद, हरि वासर बीतने पर और द्वादशी समाप्त होने से पहले करना चाहिए।"}}, {"@type": "Question", "name": "क्या ब्रिस्बेन का पंचांग भारत से अलग होता है?", "acceptedAnswer": {"@type": "Answer", "text": "हाँ। तिथि-नक्षत्र का बदलना पूरी दुनिया में एक ही क्षण होता है, पर सूर्योदय, राहु काल, मुहूर्त और कई बार व्रत की तारीख शहर के अनुसार बदल जाती है।"}}]}]}</script>
     
     <!-- html2canvas for 1-Click WhatsApp Status Card Download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="preload" as="style" href="fa.css?v=1" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="fa.css?v=1"></noscript>
     
     <style>
         :root {
@@ -849,9 +847,9 @@
 
     <!-- Load Oct – Dec 2026 Panchang Database with Fallback Engine -->
     <script>window.JT_LOC = {"hi": "ब्रिस्बेन", "en": "Brisbane", "lat": -27.4698, "lng": 153.0251, "tz": "Australia/Brisbane", "tzLabel": "Brisbane time"};</script>
-    <script src="astronomy.min.js?v=1"></script>
-    <script src="panchang-engine.js?v=4"></script>
-    <script src="astro_data.js?v=3"></script>
+    <script src="astronomy.min.js?v=1" defer></script>
+    <script src="panchang-engine.js?v=4" defer></script>
+    <script src="astro_data.js?v=3" defer></script>
 
     <!-- Smart Panchang UI Engine -->
     <script>
@@ -978,7 +976,7 @@
         // DOWNLOAD WHATSAPP STATUS CARD AS PNG
         function downloadStatusCard() {
             const cardEl = document.getElementById('whatsapp-card-capture');
-            html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
+            (window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); })).then(() => html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" })).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `Jyotish-Tark-Panchang-${currentDateKey}.png`;
                 link.href = canvas.toDataURL('image/png');

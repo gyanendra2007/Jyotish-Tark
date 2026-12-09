@@ -129,15 +129,13 @@
     </script>
     
     <!-- html2canvas for 1-Click WhatsApp Status Card Download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="preload" as="style" href="fa.css?v=1" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="fa.css?v=1"></noscript>
     
     <style>
         :root {
@@ -932,9 +930,9 @@
   </footer>
 
     <!-- Load Oct – Dec 2026 Panchang Database with Fallback Engine -->
-    <script src="astronomy.min.js?v=1"></script>
-    <script src="panchang-engine.js?v=4"></script>
-    <script src="astro_data.js?v=3"></script>
+    <script src="astronomy.min.js?v=1" defer></script>
+    <script src="panchang-engine.js?v=4" defer></script>
+    <script src="astro_data.js?v=3" defer></script>
 
     <!-- Smart Panchang UI Engine -->
     <script>
@@ -1061,7 +1059,7 @@
         // DOWNLOAD WHATSAPP STATUS CARD AS PNG
         function downloadStatusCard() {
             const cardEl = document.getElementById('whatsapp-card-capture');
-            html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
+            (window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); })).then(() => html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" })).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `Jyotish-Tark-Panchang-${currentDateKey}.png`;
                 link.href = canvas.toDataURL('image/png');

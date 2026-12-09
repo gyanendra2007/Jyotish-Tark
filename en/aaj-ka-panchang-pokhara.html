@@ -37,15 +37,13 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://jyotishtark.in/en/"}, {"@type": "ListItem", "position": 2, "name": "Panchang", "item": "https://jyotishtark.in/en/panchang.html"}, {"@type": "ListItem", "position": 3, "name": "Pokhara", "item": "https://jyotishtark.in/en/aaj-ka-panchang-pokhara.html"}]}, {"@type": "WebPage", "@id": "https://jyotishtark.in/en/aaj-ka-panchang-pokhara.html", "url": "https://jyotishtark.in/en/aaj-ka-panchang-pokhara.html", "name": "Panchang Today Pokhara — Tithi, Nakshatra, Rahu Kaal, Shubh Muhurat, Choghadiya | Pokhara Panchang 2027 | Jyotish Tark", "description": "Today’s panchang for Pokhara: tithi, nakshatra, yoga, sunrise and sunset, Rahu Kaal, Abhijit, Choghadiya, live muhurat and Tara Bal — worked out from the sunrise of Pokhara. Plus all Ekadashis of 2027 with parana time, Purnima, Amavasya and festivals.", "inLanguage": "en-IN", "dateModified": "2026-11-20", "about": {"@type": "Place", "name": "Pokhara", "geo": {"@type": "GeoCoordinates", "latitude": 28.2096, "longitude": 83.9856}}, "publisher": {"@type": "Organization", "name": "Jyotish Tark", "url": "https://jyotishtark.in/", "logo": {"@type": "ImageObject", "url": "https://jyotishtark.in/logo.png"}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When is Rahu Kaal today in Pokhara?", "acceptedAnswer": {"@type": "Answer", "text": "The live panchang above shows today’s Rahu Kaal by the sunrise and sunset of Pokhara. Rahu Kaal is one of the eight parts of the day, so it is different in every city."}}, {"@type": "Question", "name": "When should the Ekadashi 2027 parana be done in Pokhara?", "acceptedAnswer": {"@type": "Answer", "text": "The parana time of every Ekadashi is given for Pokhara in the table above. Parana is done on Dwadashi after sunrise, after Hari Vasara has passed and before Dwadashi ends."}}, {"@type": "Question", "name": "Is the panchang of Pokhara different from India?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A tithi or nakshatra changes at the same moment all over the world, but sunrise, Rahu Kaal, muhurats and sometimes the date of a vrat change from city to city."}}]}]}</script>
     
     <!-- html2canvas for 1-Click WhatsApp Status Card Download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="preload" as="style" href="fa.css?v=1" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="fa.css?v=1"></noscript>
     
     <style>
         :root {
@@ -855,9 +853,9 @@
 
     <!-- Load Oct – Dec 2026 Panchang Database with Fallback Engine -->
     <script>window.JT_LOC = {"hi": "Pokhara", "en": "Pokhara", "lat": 28.2096, "lng": 83.9856, "tz": "Asia/Kathmandu", "tzLabel": "Nepal time"};</script>
-    <script src="astronomy.min.js?v=1"></script>
-    <script src="panchang-engine-en.js?v=4"></script>
-    <script src="astro_data-en.js?v=3"></script>
+    <script src="astronomy.min.js?v=1" defer></script>
+    <script src="panchang-engine-en.js?v=4" defer></script>
+    <script src="astro_data-en.js?v=3" defer></script>
 
     <!-- Smart Panchang UI Engine -->
     <script>
@@ -984,7 +982,7 @@
         // DOWNLOAD WHATSAPP STATUS CARD AS PNG
         function downloadStatusCard() {
             const cardEl = document.getElementById('whatsapp-card-capture');
-            html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
+            (window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); })).then(() => html2canvas(cardEl, { scale: 2, backgroundColor: "#0f172a" })).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `Jyotish-Tark-Panchang-${currentDateKey}.png`;
                 link.href = canvas.toDataURL('image/png');
