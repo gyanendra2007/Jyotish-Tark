@@ -113,3 +113,11 @@ then opens the report by itself. Every SMS is logged in the "SMS" sheet.
    - Method: POST · Request Body: JSON
    - fields: `action` = `sms` · `key` = your SMS_KEY · `text` = Shortcut Input → **Content**
 4. The phone must be on, online and receiving the bank SMS. If an SMS is missed, type PAID in the order's Status.
+
+## AI helper (website chat)
+1. Open https://aistudio.google.com → sign in → **Get API key** → **Create API key**. Copy it (starts with `AIza…`). It is free; no card needed.
+2. Apps Script → **Project Settings → Script properties → Add script property**: name `GEMINI_KEY`, value = the key. Save. (Never paste the key in chat, email or the website.)
+3. Paste the latest `Code.gs`, then **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The first time, allow the new permission ("connect to an external service").
+4. Optional script properties: `GEMINI_MODEL` (to try another model first), `AI_DAILY_MAX` (questions per 6 hours for the whole site, default 1500).
+5. Questions and answers are saved in a new **AI** tab of the sheet — read it now and then to see what people ask.
+Until the key is added, the chat politely sends people to WhatsApp.

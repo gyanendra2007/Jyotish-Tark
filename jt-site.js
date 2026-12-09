@@ -248,7 +248,10 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     function say(html) { body.innerHTML = html; body.scrollTop = 0; var f = body.querySelector("button,a,input"); if (f) f.focus({ preventScroll: true }); }
     function back() { return '<button type="button" class="jt-bot-back" data-a="home">← मुख्य मेनू</button>'; }
     function home() {
-      say('<p class="jt-bot-msg">नमस्ते 🙏 मैं आपकी कैसे मदद करूँ?</p><div class="jt-bot-opts">' +
+      say('<p class="jt-bot-msg">नमस्ते 🙏 मैं आपकी कैसे मदद करूँ?</p>' +
+        '<form class="jt-bot-ask" style="display:flex;gap:6px;margin:0 0 10px"><input name="q" maxlength="700" autocomplete="off" aria-label="अपना प्रश्न लिखें" placeholder="कुछ भी पूछें — जैसे “आज राहुकाल कब है?”" style="flex:1;min-width:0;min-height:46px;padding:10px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,system-ui,sans-serif;color:#2B1810;background:#fff"><button type="submit" aria-label="पूछें" style="min-width:52px;min-height:46px;border:0;border-radius:12px;background:#7A1F1F;color:#fff;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer">➤</button></form>' +
+        '<div class="jt-bot-opts">' +
+        '<button type="button" data-a="ai">🤖 AI सहायक से पूछें <small style="display:block;font-weight:400;opacity:.8">सेवाएँ, दाम, पंचांग, त्योहार, आपकी कुंडली</small></button>' +
         '<button type="button" data-a="book">📞 परामर्श बुक करें</button>' +
         '<button type="button" data-a="price">💰 परामर्श शुल्क</button>' +
         '<button type="button" data-a="kundali">📜 कुंडली</button>' +
@@ -266,8 +269,15 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
       });
       return out;
     }
+    function ai(q) {
+      say('<p class="jt-bot-msg">AI सहायक खुल रहा है…</p>');
+      loadAI().then(function () { window.JTAI.mount(body, { back: home, q: q }); }).catch(function () {
+        say(back() + '<p class="jt-bot-msg">AI सहायक अभी नहीं खुल पाया। कृपया <a href="' + esc(direct) + '" target="_blank" rel="noopener">WhatsApp पर पूछें</a>।</p>');
+      });
+    }
     var views = {
       home: home,
+      ai: function () { ai(); },
       book: function () { say(back() + '<p class="jt-bot-msg">कौन सा परामर्श चाहिए? <small>पहली 5 मिनट की कॉल मुफ़्त · बाकी का भुगतान पहले (UPI)</small></p>' + priceList(true)); },
       price: function () { say(back() + '<p class="jt-bot-msg">परामर्श शुल्क <small>पहली 5 मिनट की कॉल मुफ़्त</small></p>' + priceList(false) + '<div class="jt-bot-opts"><button type="button" data-a="book">📞 अभी बुक करें</button><a href="consultation.html">पूरी जानकारी देखें →</a></div>'); },
       kundali: function () { say(back() + '<p class="jt-bot-msg">कुंडली</p><div class="jt-bot-opts"><a href="kundali-form.html">मुफ़्त जन्म कुंडली बनाएँ</a><a href="sampurna-kundali.html">सम्पूर्ण कुंडली (35+ पेज) · ₹1,101</a><a href="kundali-form.html">हस्तनिर्मित कुंडली · ₹2,100</a><a href="kundali-milan.html">मुफ़्त कुंडली मिलान</a><button type="button" data-a="plan" data-id="k30">30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली · ₹1,501</button></div>'); },
@@ -317,6 +327,10 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     }
     function close() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-label", "सहायता खोलें"); document.documentElement.classList.remove("jt-bot-open"); btn.focus(); }
     btn.addEventListener("click", function () { panel.hidden ? open() : close(); });
+    panel.addEventListener("submit", function (e) {
+      var f = e.target; if (!f.classList || !f.classList.contains("jt-bot-ask")) return;
+      e.preventDefault(); var q = (f.q.value || "").trim(); if (q) ai(q); else f.q.focus();
+    });
     panel.addEventListener("click", function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return;
       var a = b.dataset.a;
@@ -419,7 +433,21 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     f.parentNode.insertBefore(d, f);
     d.querySelector("[data-chan]").addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "channel_follow_click", { page: location.pathname }); } catch (e) { /* */ } });
   }
+  var aiP = null;
+  function loadAI() {
+    if (window.JTAI) return Promise.resolve();
+    if (aiP) return aiP;
+    aiP = new Promise(function (ok, no) {
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=1"; s.async = true;
+      s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
+      document.head.appendChild(s);
+    });
+    return aiP;
+  }
   function enHelp() {
+    loadAI().then(function () { window.JTAI.floating(); }).catch(enHelpWa);
+  }
+  function enHelpWa() {
     if (document.getElementById("jtEnHelp")) return;
     var a = document.createElement("a");
     a.id = "jtEnHelp"; a.className = "no-print"; a.target = "_blank"; a.rel = "noopener";
