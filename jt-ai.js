@@ -9,8 +9,7 @@
   "use strict";
   if (window.JTAI) return;
   var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
-  var WA = "919236491389";
-  var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase() === "en";
+    var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase() === "en";
   var T = function (h, e) { return EN ? e : h; };
   var ROOT = (window.JT_EN && window.JT_EN.root) || location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
   var BASE = (function () {
@@ -145,19 +144,13 @@
   var root = null, log = null, ta = null, sendBtn = null, busy = false, opts = {};
   function bubble(who, html) { var d = document.createElement("div"); d.className = "jt-ai-m " + (who === "u" ? "jt-ai-u" : "jt-ai-b"); d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   function greet() {
-    return md(T("नमस्ते 🙏 मैं ज्योतिष तर्क का AI सहायक हूँ। सेवाएँ, दाम, आज का पंचांग, आने वाले त्योहार, ज्योतिष के शब्द — कुछ भी पूछिए।" + (S.chart ? "\nआपकी कुंडली जुड़ी है — लग्न, राशि, दशा, मांगलिक या साढ़ेसाती भी पूछ सकते हैं।" : "\nअपनी कुंडली जोड़ें, तो उससे जुड़े आसान सवाल भी पूछ सकते हैं।"),
-      "Namaste 🙏 I'm the Jyotish Tark AI helper. Ask about services, prices, today's panchang, upcoming festivals or any astrology term." + (S.chart ? "\nYour chart is added — you can also ask about your ascendant, Moon sign, dasha, Manglik or sade sati." : "\nAdd your chart and you can ask simple questions about it too.")));
+    return md(T("नमस्ते 🙏 मैं ज्योतिष तर्क का AI सहायक हूँ। अपनी बात या परेशानी लिखिए — मैं बताऊँगा कि आपको क्या करना चाहिए। आज का पंचांग, त्योहार, सेवाएँ और दाम भी पूछ सकते हैं।" + (S.chart ? "\nआपकी कुंडली जुड़ी है — उसी के अनुसार बताऊँगा।" : "\nअपनी बात के लिए नीचे **✨ मेरी कुंडली जोड़ें** दबाएँ, तो आपकी कुंडली देखकर बताऊँगा।"),
+      "Namaste 🙏 I'm the Jyotish Tark AI helper. Tell me what's on your mind and I'll tell you what you can do. You can also ask about today's panchang, festivals, services and prices." + (S.chart ? "\nYour chart is added — I'll answer from it." : "\nFor personal questions, press **✨ Add my chart** below and I'll look at your chart.")));
   }
   function chips() {
-    var c = root.querySelector(".jt-ai-chips"), wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("नमस्ते, jyotishtark.in से संपर्क कर रहा/रही हूँ।", "Hello, I found you on jyotishtark.in."));
-    c.innerHTML = [
-      '<button type="button" data-q="' + esc(T("आज का पंचांग बताइए", "What is today's panchang?")) + '">📅 ' + T("आज का पंचांग", "Today's panchang") + "</button>",
-      '<button type="button" data-q="' + esc(T("अगले कुछ हफ़्तों के व्रत और त्योहार कौन से हैं?", "Which vrats and festivals are coming up?")) + '">🪔 ' + T("आने वाले त्योहार", "Upcoming festivals") + "</button>",
-      '<button type="button" data-q="' + esc(T("मेरे लिए कौन सी रिपोर्ट या परामर्श ठीक रहेगा?", "Which report or consultation suits me?")) + '">📜 ' + T("कौन सी सेवा लूँ?", "Which service?") + "</button>",
-      S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>",
-      (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श", "Consultation") + "</a>"),
-      '<a href="' + esc(wa) + '" target="_blank" rel="noopener">💬 WhatsApp</a>'
-    ].join("");
+    var c = root.querySelector(".jt-ai-chips");
+    c.innerHTML = (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
+      (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</a>");
   }
   function mount(host, o) {
     css(); opts = o || {};
@@ -165,7 +158,7 @@
       '<div class="jt-ai"><div class="jt-ai-log" role="log" aria-live="polite"></div><div class="jt-ai-chips"></div>' +
       '<form class="jt-ai-f" novalidate><label class="sr-only" for="jtAiQ" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + T("आपका प्रश्न", "Your question") + '</label>' +
       '<textarea id="jtAiQ" rows="1" maxlength="700" placeholder="' + esc(T("अपना प्रश्न लिखें…", "Type your question…")) + '"></textarea><button type="submit" aria-label="' + esc(T("भेजें", "Send")) + '">➤</button></form>' +
-      '<p class="jt-ai-note">' + T("AI सहायक से गलती हो सकती है — ज़रूरी फ़ैसलों के लिए ज्योतिषी से बात करें। सुधार के लिए प्रश्न सहेजे जाते हैं; नाम, फ़ोन या कोई निजी बात न लिखें।", "The AI helper can make mistakes — talk to the astrologer before important decisions. Questions are saved to improve answers; don't type your name, phone or anything private.") + "</p></div>";
+      '<p class="jt-ai-note">' + T("AI से गलती हो सकती है; बड़े फ़ैसलों से पहले ज्योतिषी से बात करें। नाम या फ़ोन न लिखें।", "AI can make mistakes; talk to the astrologer before big decisions. Don't type your name or phone.") + "</p></div>";
     root = host.querySelector(".jt-ai"); log = root.querySelector(".jt-ai-log"); ta = root.querySelector("textarea"); sendBtn = root.querySelector(".jt-ai-f button");
     bubble("b", greet());
     S.hist.forEach(function (h) { bubble(h.r === "u" ? "u" : "b", h.r === "u" ? esc(h.t) : md(h.t)); });
@@ -201,9 +194,10 @@
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {
       var m = String(err && err.message || "");
-      wait.innerHTML = md(m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — कृपया थोड़ी देर बाद पूछें, या [WhatsApp पर बात करें](https://wa.me/" + WA + ")।", "You've asked many questions in a short time — please try again a little later, or [chat on WhatsApp](https://wa.me/" + WA + ").")
-        : m === "ai-off" ? T("AI सहायक अभी चालू नहीं है। तब तक [WhatsApp पर पूछें](https://wa.me/" + WA + ") या [सभी टूल देखें](jyotish-calculators.html)।", "The AI helper is not switched on yet. Meanwhile, [ask on WhatsApp](https://wa.me/" + WA + ") or [see all tools](jyotish-calculators.html).")
-          : T("माफ़ कीजिए, अभी उत्तर नहीं मिल पाया। थोड़ी देर बाद फिर पूछें, या [WhatsApp पर पूछें](https://wa.me/" + WA + ")।", "Sorry, I couldn't get an answer just now. Please try again shortly, or [ask on WhatsApp](https://wa.me/" + WA + ")."));
+      wait.innerHTML = md(m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — कृपया थोड़ी देर बाद फिर पूछें।", "You've asked many questions in a short time — please try again a little later.")
+        : m === "busy" ? T("अभी बहुत लोग पूछ रहे हैं — कृपया एक-दो मिनट बाद फिर पूछें।", "Many people are asking right now — please try again in a minute or two.")
+          : m === "ai-off" ? T("AI सहायक अभी चालू हो रहा है — कृपया थोड़ी देर बाद पूछें। तब तक [मुफ़्त कुंडली](kundali-form.html) या [सभी टूल](jyotish-calculators.html) देखें।", "The AI helper is being switched on — please ask again a little later. Meanwhile see the [free kundali](kundali-form.html) or [all tools](jyotish-calculators.html).")
+            : T("माफ़ कीजिए, अभी उत्तर नहीं मिल पाया। कृपया थोड़ी देर बाद फिर पूछें।", "Sorry, I couldn't get an answer just now. Please try again shortly."));
     }).then(function () { busy = false; sendBtn.disabled = false; log.scrollTop = log.scrollHeight; });
   }
 

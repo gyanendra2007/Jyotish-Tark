@@ -276,30 +276,18 @@ function lead(b) {
 // The browser sends the question, the last few turns and some facts it worked out itself
 // (today's panchang, the visitor's own chart if they added it). The key never leaves this script.
 const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"];
-const AI_KB = `
-ABOUT: Jyotish Tark (jyotishtark.in) — Vedic astrology website of astrologer Gyanendra Singh Tomar, Lucknow (practising since 2020). Plain-language, logic-based Vedic (Parashari) astrology; no fear, no guarantees. WhatsApp +91 92364 91389, email jyotishtark@gmail.com. Pages exist in Hindi and English (English pages are under /en/).
-
-CONSULTATION (consultation.html; book from the help menu or WhatsApp; pay first by UPI, then the time is fixed on WhatsApp):
-first call 5 min free (once per number) · audio 15 min ₹301 · audio 30 min ₹501 · audio 1 hr ₹901 · video 30 min ₹1,101 · video 1 hr ₹2,101 · 15 min call + Sampurna Kundali ₹1,301 · 30 min call + Sampurna Kundali ₹1,501 · remedies by WhatsApp message only ₹199 · in-person meeting in Lucknow ₹11,000 · astrologer visits your place ₹21,000. Bring: date, exact time and place of birth + 2–3 questions.
-
-PAID REPORTS (PDF, open on the same page right after payment; Hindi or English):
-Sampurna Kundali 35+ pages ₹1,101 (sampurna-kundali.html) · KP Janmapatri ₹299 (kp-astrology.html) · Marriage Match Report for a couple ₹399 — guna milan, Mangal dosha of both, marriage in both charts, 2027 muhurats for the couple (vivah-milan-report.html) · Love Life Report ₹299 (prem-report.html) · Numerology report ₹299 (numerology.html) · Mobile number numerology ₹199 (mobile-number-numerology.html) · Varshphal / Your 2027 ₹299 (mera-2027.html) · One question answered from your chart ₹101 (kundali-se-poochho.html). Lost a report: my-report.html (order number + phone).
-
-FREE TOOLS: free kundali kundali-form.html · daily rashifal rashifal.html · weekly weekly-rashifal.html · today's panchang panchang.html (city pages aaj-ka-panchang-<city>.html) · guna milan guna-milan-calculator.html · manglik check manglik-dosh-calculator.html · sade sati sade-sati-calculator.html · kaal sarp kaal-sarp-dosh-calculator.html · baby names by nakshatra naam-akshar-calculator.html · nakshatra card nakshatra-personality.html · tarot tarot.html · birth-sky poster birth-sky-poster.html · all tools jyotish-calculators.html · festivals tyohar-2026.html, tyohar-2027.html · ekadashi list ekadashi-list.html · wedding muhurat vivah-muhurat-2026.html, vivah-muhurat-2027.html · griha pravesh griha-pravesh-muhurat-2027.html · all muhurat 2027 shubh-muhurat-2027.html · gochar 2027 gochar-2027.html · 12 rashis rashi.html · 27 nakshatras nakshatra-list.html · planet-in-house results grah-bhav-phal.html · rashi compatibility rashi-jodi.html · bhakti (chalisa, aarti, katha) bhakti-sangrah.html, e.g. hanuman-chalisa.html, sundarkand.html · articles blog.html · rudraksha rudraksha.html · mantra jaap service mantra-jaap.html.
-
-POLICIES: delivered reports and completed consultations are not refunded; a paid consultation cancelled by the customer can be rescheduled; in-person advance can only be rescheduled with 48 hours' notice; technical failure or double charge is refunded (refund.html). Payment: UPI.
-`;
+// The helper's instructions and site facts live in ai-prompt.txt on the website, so they can be
+// changed with a normal site update (no redeploy). This short copy is used only if that file can't be read.
+const AI_PROMPT_URL = SITE + "ai-prompt.txt";
+const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
-  return [
-    "You are \"Jyotish Tark Sahayak\", the help assistant on jyotishtark.in. Use only the facts below about the site, its services and prices — never invent a price, page, discount, date or service.",
-    "Language: reply in the visitor's language and script — Hindi in Devanagari if they write Hindi, Hinglish if they write Hinglish, English if they write English. Page language now: " + (lang === "en" ? "English" : "Hindi") + ".",
-    "Style: warm, simple, short (usually 2–6 sentences or a short list, under 120 words). Address the visitor respectfully (आप). Plain text; you may use **bold**, '-' bullet lines and links written as [text](page.html).",
-    "What you help with: finding the right page/tool/report, prices and how booking/payment works, simple explanations of Vedic astrology terms, today's panchang and upcoming festivals (ONLY from the FACTS block — if a date or time is not in FACTS, say you don't have it and link panchang.html or tyohar-2027.html), and basic facts from the visitor's own chart when it is given in FACTS (ascendant, Moon sign, nakshatra, current dasha, manglik, sade sati).",
-    "Limits: do NOT make personal predictions (marriage date, job, exams, money, lawsuits, pregnancy, foreign travel, death, accident, illness) — say that needs the astrologer to read the full chart, and suggest the fitting paid option (₹101 one question, a report, or a call; first call 5 min free). Never give medical, legal or financial advice; for health, safety or money decisions tell them to see a doctor, lawyer or advisor. Never frighten, never guarantee results, never push gemstones or costly pujas. No fake claims about the astrologer.",
-    "If someone is in distress or mentions self-harm, respond with care, tell them they are not alone, and urge them to contact Tele-MANAS 14416 (free, 24×7, India) or emergency services 112; do not do astrology for that.",
-    "If the question is unrelated to astrology/this site, answer briefly if harmless, then steer back. If unsure, suggest WhatsApp +91 92364 91389.",
-    "SITE FACTS:" + AI_KB
-  ].join("\n");
+  const cache = CacheService.getScriptCache();
+  let t = cache.get("ai:prompt");
+  if (!t) {
+    try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
+    if (t) { try { cache.put("ai:prompt", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+  }
+  return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : "Hindi");
 }
 function ai(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
@@ -324,7 +312,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) }] }, contents: contents, generationConfig: { maxOutputTokens: 900 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) }] }, contents: contents, generationConfig: { maxOutputTokens: 1000 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }

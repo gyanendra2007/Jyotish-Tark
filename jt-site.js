@@ -238,7 +238,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
       '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>' +
       '<span class="jt-bot-btn-t">सहायता</span></button>' +
       '<div class="jt-bot-panel" id="jtBot" role="dialog" aria-modal="false" aria-labelledby="jtBotTitle" hidden>' +
-      '<div class="jt-bot-head"><img src="logo.png" alt="" width="36" height="36"><div><b id="jtBotTitle">ज्योतिष तर्क सहायक</b><small>पहली 5 मिनट की कॉल मुफ़्त</small></div>' +
+      '<div class="jt-bot-head"><img src="logo.png" alt="" width="36" height="36"><div><b id="jtBotTitle">ज्योतिष तर्क सहायक</b><small>AI सहायक · कुछ भी पूछिए</small></div>' +
       '<button type="button" class="jt-bot-x" data-a="close" aria-label="बंद करें">×</button></div>' +
       '<div class="jt-bot-body" aria-live="polite"></div></div>';
     document.body.appendChild(wrap);
@@ -246,20 +246,8 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     var plan = null;
 
     function say(html) { body.innerHTML = html; body.scrollTop = 0; var f = body.querySelector("button,a,input"); if (f) f.focus({ preventScroll: true }); }
-    function back() { return '<button type="button" class="jt-bot-back" data-a="home">← मुख्य मेनू</button>'; }
-    function home() {
-      say('<p class="jt-bot-msg">नमस्ते 🙏 मैं आपकी कैसे मदद करूँ?</p>' +
-        '<form class="jt-bot-ask" style="display:flex;gap:6px;margin:0 0 10px"><input name="q" maxlength="700" autocomplete="off" aria-label="अपना प्रश्न लिखें" placeholder="कुछ भी पूछें — जैसे “आज राहुकाल कब है?”" style="flex:1;min-width:0;min-height:46px;padding:10px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,system-ui,sans-serif;color:#2B1810;background:#fff"><button type="submit" aria-label="पूछें" style="min-width:52px;min-height:46px;border:0;border-radius:12px;background:#7A1F1F;color:#fff;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer">➤</button></form>' +
-        '<div class="jt-bot-opts">' +
-        '<button type="button" data-a="ai">🤖 AI सहायक से पूछें <small style="display:block;font-weight:400;opacity:.8">सेवाएँ, दाम, पंचांग, त्योहार, आपकी कुंडली</small></button>' +
-        '<button type="button" data-a="book">📞 परामर्श बुक करें</button>' +
-        '<button type="button" data-a="price">💰 परामर्श शुल्क</button>' +
-        '<button type="button" data-a="kundali">📜 कुंडली</button>' +
-        '<button type="button" data-a="daily">📅 आज का राशिफल व पंचांग</button>' +
-        '<button type="button" data-a="bhakti">🙏 भक्ति संग्रह</button>' +
-        '<button type="button" data-a="faq">❓ सामान्य प्रश्न</button>' +
-        '<a href="' + esc(direct) + '" target="_blank" rel="noopener">💬 सीधे WhatsApp पर बात करें</a></div>');
-    }
+    function back() { return '<button type="button" class="jt-bot-back" data-a="home">← AI सहायक</button>'; }
+    function home() { ai(); } // the help button opens the AI helper; booking forms below stay for the consultation buttons
     function priceList(pick) {
       var g = { free: "पहली बार", call: "ऑडियो / वीडियो कॉल", msg: "बिना कॉल", meet: "व्यक्तिगत भेंट" }, out = "", last = "";
       PLANS.forEach(function (x) {
@@ -271,8 +259,8 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     }
     function ai(q) {
       say('<p class="jt-bot-msg">AI सहायक खुल रहा है…</p>');
-      loadAI().then(function () { window.JTAI.mount(body, { back: home, q: q }); }).catch(function () {
-        say(back() + '<p class="jt-bot-msg">AI सहायक अभी नहीं खुल पाया। कृपया <a href="' + esc(direct) + '" target="_blank" rel="noopener">WhatsApp पर पूछें</a>।</p>');
+      loadAI().then(function () { window.JTAI.mount(body, { q: q }); }).catch(function () {
+        say('<p class="jt-bot-msg">AI सहायक अभी नहीं खुल पाया — इंटरनेट जाँचकर फिर खोलें।</p><div class="jt-bot-opts"><button type="button" data-a="home">फिर कोशिश करें</button><button type="button" data-a="book">📞 परामर्श बुक करें</button></div>');
       });
     }
     var views = {
@@ -438,7 +426,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=1"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=2"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -450,9 +438,9 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
   function enHelpWa() {
     if (document.getElementById("jtEnHelp")) return;
     var a = document.createElement("a");
-    a.id = "jtEnHelp"; a.className = "no-print"; a.target = "_blank"; a.rel = "noopener";
-    a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hello, I found you on jyotishtark.in and would like to ask about a consultation.");
-    a.setAttribute("aria-label", "Chat on WhatsApp");
+    a.id = "jtEnHelp"; a.className = "no-print";
+    a.href = siteRoot() + "en/consultation.html";
+    a.setAttribute("aria-label", "Help and consultation");
     a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Help</span>';
     a.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:999px;background:#1f8f4e;color:#fff;font:700 16px Mukta,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.25)";
     document.body.appendChild(a);
