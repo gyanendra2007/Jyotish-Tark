@@ -121,3 +121,9 @@ then opens the report by itself. Every SMS is logged in the "SMS" sheet.
 4. Optional script properties: `GEMINI_MODEL` (to try another model first), `AI_DAILY_MAX` (questions per 6 hours for the whole site, default 1500).
 5. Questions and answers are saved in a new **AI** tab of the sheet — read it now and then to see what people ask.
 Until the key is added, the chat politely sends people to WhatsApp.
+
+## AI weekly email + WhatsApp
+- **Weekly email:** in the Apps Script editor choose the function `setupAiWeekly` → **Run** once (allow the permissions).
+  Every Monday ~9 am you get an email: how many questions, the most asked ones, common topics. Forward it to Claude to turn
+  repeated questions into new pages.
+- **WhatsApp AI:** see `tools/whatsapp-worker/SETUP.md` (needs Script property `WA_SHARED`).

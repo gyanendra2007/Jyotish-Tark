@@ -12,6 +12,7 @@
  *                amount matches to the paise is marked PAID and the customer's report opens by itself.
  *   7. utr     : (UPI mode) the customer sends the UPI reference number after paying; you get
  *                an email with a one-tap "mark paid" link, and the report unlocks for the customer.
+ *  10. waai    : WhatsApp AI replies (called by tools/whatsapp-worker; needs WA_SHARED). setupAiWeekly(): weekly email of AI questions.
  *   9. ai      : the website's AI helper (Google Gemini). Needs GEMINI_KEY in Script properties
  *                (free key from aistudio.google.com → Get API key). Optional: GEMINI_MODEL, AI_DAILY_MAX.
  *   6. reviews : visitors sign in with Google and write a review; it appears on the
@@ -125,7 +126,9 @@ function doPost(e) {
     if (b.action === "partnerCheck") return out(partnerCheck(String(b.code || "")));
     if (b.action === "reviewAdd") return out(reviewAdd(b));
     if (b.action === "reviews") return out(reviewList());
-    if (b.action === "ai") return out(ai(b));
+    if (b.action === "ai") return out(ai(Object.assign({}, b, { channel: "" })));
+    if (b.action === "waai") return out(waAi(b));
+    if (b.action === "waecho") return out(waEcho(b));
     return out({ ok: false, error: "unknown action" });
   } catch (x) {
     return out({ ok: false, error: String(x && x.message || x) });
@@ -298,7 +301,7 @@ function ai(b) {
   // limits: 25 questions per visitor per hour, and a daily cap for the whole site
   const cache = CacheService.getScriptCache(), day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd");
   const per = Number(cache.get("ai:s:" + sid) || 0), all = Number(cache.get("ai:d:" + day) || 0), cap = Number(pr.getProperty("AI_DAILY_MAX") || 1500);
-  if (per >= 25) return { ok: false, error: "slow-down" };
+  if (per >= (b.channel === "wa" ? 40 : 25)) return { ok: false, error: "slow-down" };
   if (all >= cap) return { ok: false, error: "busy" };
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
   const lang = b.lang === "en" ? "en" : "hi";
@@ -306,7 +309,9 @@ function ai(b) {
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-8).map(function (h) {
     return { role: h && h.r === "a" ? "model" : "user", parts: [{ text: String((h && h.t) || "").slice(0, 900) }] };
   }).filter(function (h) { return h.parts[0].text; });
-  const contents = hist.concat([{ role: "user", parts: [{ text: (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q }] }]);
+  const wa = b.channel === "wa";
+  const note = wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "";
+  const contents = hist.concat([{ role: "user", parts: [{ text: note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q }] }]);
   const models = String(pr.getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
   let text = "", err = "";
   for (let i = 0; i < models.length && !text; i++) {
@@ -325,6 +330,61 @@ function ai(b) {
   if (!text) return { ok: false, error: err || "no answer" };
   try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 1500)]); } catch (x) { /* log is optional */ }
   return { ok: true, text: text.slice(0, 4000) };
+}
+
+// ------------------------------------------------------------------ WhatsApp AI (via the small Cloudflare worker)
+// The worker (tools/whatsapp-worker) receives WhatsApp messages from Meta, asks here, and sends the reply.
+// Script property WA_SHARED = the same secret word as the worker's APPS_SCRIPT_KEY.
+// The bot keeps quiet for 12 hours in a chat where you replied yourself from the WhatsApp Business app,
+// and for 24 hours after the customer writes CONSULT / STOP.
+function waKey(from) { return "wa:" + sha256("jt" + String(from || "")).slice(0, 20); }
+function waOk(b) { const k = PropertiesService.getScriptProperties().getProperty("WA_SHARED"); return !!k && String(b.key || "") === k; }
+function waEcho(b) { // you wrote to this customer from the app
+  if (!waOk(b)) return { ok: false, error: "key" };
+  CacheService.getScriptCache().put(waKey(b.to) + ":quiet", "1", 21600); // 6 h is the cache limit; the worker re-sends on every echo
+  return { ok: true };
+}
+function waAi(b) {
+  if (!waOk(b)) return { ok: false, error: "key" };
+  const c = CacheService.getScriptCache(), k = waKey(b.from), text = String(b.text || "").trim();
+  if (c.get(k + ":quiet")) return { ok: true, quiet: true };
+  if (b.kind && b.kind !== "text") return { ok: true, reply: "🙏 कृपया अपना प्रश्न लिखकर भेजें — मैं AI सहायक हूँ, आवाज़ या फ़ोटो अभी नहीं समझ पाता।\nPlease type your question — I'm the AI helper and can't read voice notes or photos yet." };
+  if (/^\s*(consult|consultation|stop|astrologer|human|परामर्श|ज्योतिषी|बात करनी है)\s*$/i.test(text)) {
+    c.put(k + ":quiet", "1", 21600);
+    sheet(SHEET_LEADS, LHEAD).appendRow([new Date(), "whatsapp-consult", "", clip(b.from, 20), "Customer asked for the astrologer on WhatsApp", "WhatsApp"]);
+    return { ok: true, reply: "🙏 ठीक है — ज्योतिषी जी स्वयं आपको यहीं उत्तर देंगे। बुकिंग और शुल्क: https://jyotishtark.in/consultation.html (पहली 5 मिनट की कॉल मुफ़्त)\nThe astrologer will reply to you here himself." };
+  }
+  let hist = []; try { hist = JSON.parse(c.get(k + ":h") || "[]"); } catch (x) { hist = []; }
+  const r = ai({ q: text, hist: hist, lang: /[ऀ-ॿ]/.test(text) ? "hi" : "en", page: "WhatsApp", sid: k.replace(/[^A-Za-z0-9]/g, ""), channel: "wa" });
+  if (!r.ok) return { ok: true, reply: r.error === "slow-down" || r.error === "busy" ? "🙏 अभी बहुत संदेश आ रहे हैं — कृपया थोड़ी देर बाद फिर पूछें।" : r.error === "ai-off" ? "" : "🙏 माफ़ कीजिए, अभी उत्तर नहीं बन पाया। कृपया थोड़ी देर बाद फिर लिखें।" };
+  const reply = r.text.replace(/\*\*([^*]+)\*\*/g, "*$1*").replace(/\[([^\]]+)\]\((?:https:\/\/jyotishtark\.in\/)?([a-z0-9-]+\.html)\)/gi, "$1: https://jyotishtark.in/$2").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1: $2");
+  hist = hist.concat([{ r: "u", t: text.slice(0, 600) }, { r: "a", t: reply.slice(0, 900) }]).slice(-8);
+  try { c.put(k + ":h", JSON.stringify(hist), 21600); } catch (x) { /* */ }
+  return { ok: true, reply: reply.slice(0, 3500) };
+}
+
+// ------------------------------------------------------------------ weekly AI summary (email to you)
+// Run setupAiWeekly() once from the editor: every Monday ~9 am you get an email with what people asked.
+function setupAiWeekly() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "aiWeekly") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("aiWeekly").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(9).inTimezone("Asia/Kolkata").create();
+  aiWeekly();
+}
+function aiWeekly() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("AI"); if (!sh || sh.getLastRow() < 2) return;
+  const since = Date.now() - 7 * 864e5, rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().filter(function (r) { return new Date(r[0]).getTime() >= since; });
+  if (!rows.length) return;
+  const STOP = /^(the|a|an|is|are|of|to|in|for|my|me|i|and|what|how|when|kya|hai|ka|ki|ke|ko|se|me|mein|mera|meri|mere|aaj|kab|kaise|kaun|का|की|के|को|से|में|है|हैं|क्या|मेरा|मेरी|मेरे|मुझे|आज|कब|कैसे|कौन|और|या|तो|भी|इस|यह|ये|पर|हो|कर|करें|बताइए|बताओ|बताएं|please)$/i;
+  const qs = {}, words = {}, pages = {};
+  rows.forEach(function (r) {
+    const q = String(r[3] || "").toLowerCase().replace(/[?।!.,"'“”]+/g, " ").replace(/\s+/g, " ").trim(); if (!q) return;
+    qs[q] = (qs[q] || 0) + 1; pages[r[2] || "-"] = (pages[r[2] || "-"] || 0) + 1;
+    q.split(" ").forEach(function (w) { if (w.length > 2 && !STOP.test(w)) words[w] = (words[w] || 0) + 1; });
+  });
+  const top = function (o, n) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, n).map(function (k) { return "  " + o[k] + " × " + k; }).join("\n"); };
+  const body = "AI helper — last 7 days: " + rows.length + " questions\n\nMost asked (same wording):\n" + top(qs, 15) + "\n\nMost common words (topics):\n" + top(words, 25) +
+    "\n\nWhere people asked from:\n" + top(pages, 10) + "\n\nTip: forward this email to Claude — topics asked again and again can become new pages or reports.\nFull list: the AI tab of your sheet.";
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Jyotish Tark — what people asked the AI this week (" + rows.length + ")", body);
 }
 
 // ------------------------------------------------------------------ reviews

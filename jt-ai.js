@@ -148,8 +148,8 @@
       "Namaste 🙏 I'm the Jyotish Tark AI helper. Tell me what's on your mind and I'll tell you what you can do. You can also ask about today's panchang, festivals, services and prices." + (S.chart ? "\nYour chart is added — I'll answer from it." : "\nFor personal questions, press **✨ Add my chart** below and I'll look at your chart.")));
   }
   function chips() {
-    var c = root.querySelector(".jt-ai-chips");
-    c.innerHTML = (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
+    var c = root.querySelector(".jt-ai-chips"), sug = !S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : [];
+    c.innerHTML = sug.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
       (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</a>");
   }
   function mount(host, o) {
@@ -190,7 +190,7 @@
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || "no answer");
       wait.innerHTML = md(j.text);
-      S.hist.push({ r: "u", t: q }, { r: "a", t: j.text }); persist();
+      S.hist.push({ r: "u", t: q }, { r: "a", t: j.text }); persist(); chips();
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {
       var m = String(err && err.message || "");
@@ -243,7 +243,8 @@
     p.innerHTML = '<div class="jt-aif-h"><img src="' + esc(BASE + "logo.png") + '" alt="" width="32" height="32" style="border-radius:50%;background:#fff"><b>' + T("ज्योतिष तर्क सहायक", "Jyotish Tark assistant") + '</b><button type="button" aria-label="' + T("बंद करें", "Close") + '">×</button></div><div class="jt-aif-b"></div>';
     document.body.appendChild(p); document.body.appendChild(btn);
     var body = p.querySelector(".jt-aif-b"), mounted = false;
-    function open() { p.hidden = false; btn.setAttribute("aria-expanded", "true"); if (!mounted) { mounted = true; mount(body, {}); } else try { ta.focus(); } catch (e) { /* */ } }
+    function open(q) { p.hidden = false; btn.setAttribute("aria-expanded", "true"); if (!mounted) { mounted = true; mount(body, { q: q }); } else if (q) ask(q); else try { ta.focus(); } catch (e) { /* */ } }
+    window.JTAI.openFloating = open;
     function close() { p.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); }
     btn.addEventListener("click", function () { p.hidden ? open() : close(); });
     p.querySelector(".jt-aif-h button").addEventListener("click", close);

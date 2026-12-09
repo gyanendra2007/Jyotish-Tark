@@ -226,6 +226,45 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
   ];
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
+  /* ---------- AI helper: a first question that fits the page ---------- */
+  var AI_SUG = [
+    [/^(kundali-form|sampurna-kundali|kp-astrology|grah-bhav-phal|[a-z]+-(pratham|dwitiya|tritiya|chaturth|pancham|shashth|saptam|ashtam|navam|dasham|ekadash|dwadash)-bhav)/, ["मेरी कुंडली समझ नहीं आई — आसान भाषा में समझाइए", "कुंडली में सबसे पहले क्या देखें?"], ["I don't understand my kundali — explain it simply", "What should I look at first in a kundali?"]],
+    [/^(panchang|aaj-ka-panchang)/, ["आज कौन-सा काम करना शुभ है?", "आज राहुकाल कब है?"], ["What is auspicious to do today?", "When is Rahu kaal today?"]],
+    [/rashifal/, ["मेरी राशि के लिए आज क्या करें?", "राशिफल चंद्र राशि से क्यों देखते हैं?"], ["What should I do today for my sign?", "Why is horoscope read from the Moon sign?"]],
+    [/^(guna-milan|kundali-milan|vivah-milan|vivah-muhurat|rashi-jodi|[a-z]+-[a-z]+-rashi-jodi)/, ["कम गुण मिले तो क्या करें?", "शादी के लिए कुंडली मिलान में क्या-क्या देखें?"], ["What if the gunas are low?", "What should be checked in kundali matching?"]],
+    [/^manglik/, ["मांगलिक हूँ तो क्या करें?", "मंगल दोष कब कम हो जाता है?"], ["I'm Manglik — what should I do?", "When does Mangal dosha get cancelled?"]],
+    [/^sade-sati/, ["साढ़ेसाती में क्या करें, क्या न करें?", "क्या साढ़ेसाती हमेशा बुरी होती है?"], ["What to do and avoid in sade sati?", "Is sade sati always bad?"]],
+    [/^kaal-sarp/, ["काल सर्प दोष है तो क्या करें?"], ["What to do if there is Kaal Sarp dosha?"]],
+    [/^(naam-akshar|nakshatra)/, ["नक्षत्र से बच्चे का नाम कैसे चुनें?", "मेरे नक्षत्र का स्वभाव क्या है?"], ["How to choose a baby name from the nakshatra?", "What is my nakshatra's nature?"]],
+    [/(tyohar|ekadashi|vrat|muhurat|purnima|amavasya|gochar)/, ["अगला व्रत या त्योहार कब है?", "इस काम के लिए शुभ मुहूर्त कैसे चुनें?"], ["When is the next vrat or festival?", "How do I pick an auspicious muhurat?"]],
+    [/(chalisa|aarti|stotra|stotram|katha|sundarkand|mantra|bhakti|path|suktam|kavach|ashtak)/, ["इसका पाठ कब और कैसे करें?", "मेरी परेशानी के लिए कौन-सा पाठ ठीक है?"], ["When and how should I recite this?", "Which prayer suits my problem?"]],
+    [/^(numerology|mobile-number|ank-jyotish)/, ["मेरा मूलांक और भाग्यांक क्या बताता है?"], ["What do my birth number and life path say?"]],
+    [/^(prem-report|consultation|my-report|mera-2027|kundali-se-poochho)/, ["मेरे लिए कौन-सी रिपोर्ट या परामर्श ठीक रहेगा?"], ["Which report or consultation suits me?"]]
+  ];
+  function aiSuggest() {
+    var f = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
+    for (var i = 0; i < AI_SUG.length; i++) if (AI_SUG[i][0].test(f)) return EN ? AI_SUG[i][2] : AI_SUG[i][1];
+    return EN ? ["Where should I start — what should I do?", "Which free tool is right for me?"] : ["मुझे क्या करना चाहिए — कहाँ से शुरू करूँ?", "मेरे लिए कौन-सा मुफ़्त टूल ठीक है?"];
+  }
+  window.JT_AI_SUGGEST = aiSuggest;
+  // a small bubble above the help button, once per visit, a few seconds after the page opens
+  function aiNudge(anchor, openWith) {
+    try { if (sessionStorage.getItem("jt-ai-nudge")) return; } catch (e) { return; }
+    setTimeout(function () {
+      if (!anchor || anchor.getAttribute("aria-expanded") === "true" || document.querySelector(".jt-ai-nudge")) return;
+      try { sessionStorage.setItem("jt-ai-nudge", "1"); } catch (e) { /* */ }
+      var q = aiSuggest()[0], n = document.createElement("div");
+      n.className = "jt-ai-nudge no-print";
+      n.style.cssText = "position:fixed;right:16px;bottom:84px;z-index:9002;max-width:min(300px,calc(100vw - 32px));display:flex;align-items:flex-start;gap:6px;padding:10px 10px 10px 14px;background:#fff;border:1.5px solid #B8892B;border-radius:16px 16px 4px 16px;box-shadow:0 10px 30px rgba(43,24,16,.22);font:600 15px/1.4 Mukta,system-ui,sans-serif;color:#2B1810";
+      n.innerHTML = '<button type="button" style="all:unset;cursor:pointer;flex:1">' + (EN ? "🤖 Ask the AI: " : "🤖 AI से पूछें: ") + "<b style=\"color:#7A1F1F\">“" + esc(q) + "”</b></button>" +
+        '<button type="button" aria-label="' + (EN ? "Close" : "बंद करें") + '" style="all:unset;cursor:pointer;width:28px;height:28px;text-align:center;font-size:18px;line-height:28px;color:#7A6656">×</button>';
+      n.firstChild.addEventListener("click", function () { n.remove(); openWith(q); });
+      n.lastChild.addEventListener("click", function () { n.remove(); });
+      document.body.appendChild(n);
+      setTimeout(function () { if (n.parentNode) n.remove(); }, 20000);
+    }, 7000);
+  }
+
   function helpBot() {
     if (document.getElementById("jtBot")) return;
     var old = document.querySelector(".whatsapp-float");
@@ -334,6 +373,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
       else open(id);
     });
     window.jtBotOpen = open;
+    aiNudge(btn, function (q) { panel.hidden = false; btn.setAttribute("aria-expanded", "true"); document.documentElement.classList.add("jt-bot-open"); hideOffer(false); ai(q); });
   }
 
   /* ---------- Welcome ad: opens shortly after a page loads, once per browser session; × / Esc / backdrop closes ---------- */
@@ -426,14 +466,14 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=2"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=3"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
     return aiP;
   }
   function enHelp() {
-    loadAI().then(function () { window.JTAI.floating(); }).catch(enHelpWa);
+    loadAI().then(function () { window.JTAI.floating(); var b = document.getElementById("jtAifBtn"); aiNudge(b, function (q) { window.JTAI.openFloating(q); }); }).catch(enHelpWa);
   }
   function enHelpWa() {
     if (document.getElementById("jtEnHelp")) return;
