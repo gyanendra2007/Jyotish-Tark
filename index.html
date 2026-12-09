@@ -588,7 +588,9 @@
             }
         }
     </style>
-  <link rel="stylesheet" href="tailwind.css?v=1">
+  <link rel="preload" as="image" href="images/ui/hero-mobile.webp" media="(max-width:760px)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/ui/hero-desktop.webp" media="(min-width:761px)" fetchpriority="high">
+    <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=10">
   <link rel="stylesheet" href="rashi.css?v=5">
   <script src="jt-site.js?v=38" defer></script>
@@ -693,6 +695,11 @@
 
 /* hero B: astrologer first */
 .jhB{position:relative;background:var(--iv) url(images/ui/hero-desktop.webp) center/cover no-repeat}
+/* speed: lighter hero image on phones, hero text visible at once (it is the LCP), and
+   off-screen sections are laid out only when they come near the screen */
+@media (max-width:760px){.jhB{background-image:url(images/ui/hero-mobile.webp)}}
+@keyframes jhUpT{from{transform:translateY(14px)}to{transform:none}}
+main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-visibility:auto;contain-intrinsic-size:auto 1000px}
 .jhB:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(251,246,236,.86),rgba(251,246,236,.94))}
 .jhB .jh-wrap{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;padding-top:48px;padding-bottom:40px}
 .jh-arch{position:relative;justify-self:center;width:min(360px,100%)}
@@ -805,7 +812,7 @@
 .jhB .jh-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .jhB .jh-sky i{position:absolute;width:4px;height:4px;border-radius:50%;background:#E9C27A;box-shadow:0 0 8px 2px rgba(233,194,122,.6);opacity:.3}
 @media (prefers-reduced-motion:no-preference){
-  .jh-hero-t>*{animation:jhUp .7s cubic-bezier(.2,.7,.2,1) both}
+  .jh-hero-t>*{animation:jhUpT .7s cubic-bezier(.2,.7,.2,1) both}
   .jh-hero-t>*:nth-child(2){animation-delay:.08s}.jh-hero-t>*:nth-child(3){animation-delay:.16s}
   .jh-hero-t>*:nth-child(4){animation-delay:.24s}.jh-hero-t>*:nth-child(5){animation-delay:.32s}
   .jh-arch .fr{animation:jhRise .9s .12s cubic-bezier(.2,.7,.2,1) both}
