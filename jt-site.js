@@ -426,6 +426,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
       else open(id);
     });
     window.jtBotOpen = open;
+    window.JT_ASK = function (q) { sh.open(); hideOffer(false); cur = "home"; if (window.JTAI && body.querySelector(".jt-ai")) window.JTAI.ask(q); else ai(q); };
     aiNudge(btn, function (q) { sh.open(); hideOffer(false); cur = "home"; if (window.JTAI && body.querySelector(".jt-ai")) window.JTAI.ask(q); else ai(q); });
   }
 
@@ -536,7 +537,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
       }).catch(function () { sh.body.innerHTML = '<p class="jt-bot-msg">Jyotish AI could not open — check the connection and try again, or <a href="' + siteRoot() + 'en/consultation.html">book a consultation</a>.</p>'; });
     }
     sh = aiShell({ btnId: "jtAiEnBtn", panelId: "jtAiEn", onOpen: function () { go(); }, onNew: function () { go("", true); } });
-    window.JTAI_OPEN = go;
+    window.JTAI_OPEN = go; window.JT_ASK = function (q) { go(q); };
     aiNudge(sh.fab, function (q) { go(q); });
   }
   function enHelpWa() {

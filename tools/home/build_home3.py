@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Home page v3 (Dec 2026): one design, shorter page, things that bring people back.
+
+usage:  python3 tools/home/build_home3.py      -> rewrites index.html (<main>) and en/index.html (new blocks), writes jt-bhava.js
+Order (Hindi): hero with AI ask box · trust bar · "आपका आज" (panchang + your rashi today) · services ·
+reports · free tools · rashi 2027 · founder + reviews · festivals · articles · FAQ · everything else (collapsed).
+"""
+import os, re, sys, json
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import build_home as v2  # noqa: E402  (services, rashi grid, founder, trust, form, CSS)
+
+def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
+def wr(p, s): open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(s)
+
+# ---------- jt-bhava.js: the daily Moon-transit texts, taken from rashifal.html so both pages say the same ----------
+def bhava_js():
+    s = rd('rashifal.html')
+    a = s.index('const BHAVA_GOCHAR_MATRIX = ') + len('const BHAVA_GOCHAR_MATRIX = ')
+    d = 0
+    for i in range(a, len(s)):
+        if s[i] == '{': d += 1
+        elif s[i] == '}':
+            d -= 1
+            if d == 0: b = i + 1; break
+    wr('jt-bhava.js', '/* Daily Moon-transit meanings by house from the Moon sign. Generated from rashifal.html by tools/home/build_home3.py — edit there. */\nwindow.JT_BHAVA = ' + s[a:b] + ';\n')
+
+CSS3 = r'''
+/* ===== home v3 additions ===== */
+.jh-ask{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;max-width:580px;background:#fff;border:1.5px solid var(--gd2);border-radius:18px;box-shadow:0 14px 34px rgba(74,15,18,.14)}
+.jh-ask:focus-within{border-color:var(--gd);box-shadow:0 0 0 4px rgba(233,194,122,.35),0 14px 34px rgba(74,15,18,.14)}
+.jh-ask .o{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 36% 30%,#FFF3C4,#E9B949 40%,#B8892B 70%,#5A1430);color:#fff;font-size:16px}
+.jh-ask input{flex:1;min-width:0;min-height:48px;border:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--ink)}
+.jh-ask button{flex:none;min-height:48px;padding:0 20px;border:0;border-radius:13px;background:linear-gradient(120deg,#4A1230,#7A1F1F);color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
+.jh-askx{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 18px;font-size:14px;color:var(--mu)}
+.jh-askx button{border:1px solid var(--ln);background:rgba(255,255,255,.85);border-radius:999px;padding:5px 12px;font:600 14px inherit;font-family:inherit;color:var(--mr2);cursor:pointer}
+.jh-askx button:hover{border-color:var(--gd)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.jh-today{background:linear-gradient(180deg,#F6ECDA,var(--iv))}
+.jt2{display:grid;grid-template-columns:.95fr 1.05fr;gap:20px;align-items:stretch}
+.jt-pan{position:relative;overflow:hidden;border-radius:24px;padding:24px;color:#F6E7C8;background:radial-gradient(circle at 85% 0,rgba(233,194,122,.25),transparent 45%),linear-gradient(150deg,#1E0B16,#3B0F26 55%,#5A1430);box-shadow:0 22px 50px rgba(30,11,22,.3)}
+.jt-pan:before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;background-image:radial-gradient(1.3px 1.3px at 24px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 80px,#F1D99A 50%,transparent 51%),radial-gradient(1.2px 1.2px at 200px 24px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70px 140px,#fff 50%,transparent 51%);background-size:260px 170px}
+.jt-pan>*{position:relative}
+.jt-pan .k{color:var(--gd2);font-weight:700;font-size:13px;letter-spacing:.08em}
+.jt-pan h3{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:28px;color:#fff;margin:4px 0 14px}
+.jt-pan dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 16px;font-size:16px}
+.jt-pan dt{color:var(--gd2);font-weight:600}.jt-pan dd{margin:0;color:#fff}
+.jt-fest{margin:0 0 16px;padding:10px 12px;border-radius:12px;background:rgba(233,194,122,.16);border:1px solid rgba(233,194,122,.4);color:#FFF3D6;font-weight:600}
+.jt-pan .jh-btn.s{background:transparent;color:#fff;border-color:rgba(241,217,154,.7);min-height:44px}
+.jt-sk{display:block;height:14px;margin:6px 0;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.2),rgba(255,255,255,.08));background-size:200% 100%;animation:jtSk 1.3s infinite}
+@keyframes jtSk{to{background-position:-200% 0}}
+.jt-me{background:#fff;border:1px solid var(--ln);border-radius:24px;padding:22px;box-shadow:0 14px 34px rgba(74,15,18,.08)}
+.jt-me h3{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:26px;color:var(--mr2);margin:0}
+.jt-me .sm{margin:2px 0 12px;color:var(--mu);font-size:14px}.jt-me .sm a{color:var(--mr);font-weight:600}
+.jt-rp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.jt-rp button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1.5px solid transparent;border-radius:14px;background:var(--iv);cursor:pointer;font:600 13.5px inherit;font-family:inherit;color:var(--mr2);transition:border-color .15s,transform .15s}
+.jt-rp button img{width:44px;height:44px;border-radius:50%}
+.jt-rp button:hover{transform:translateY(-2px)}.jt-rp button[aria-pressed=true]{border-color:var(--gd);background:#FFF4DC;box-shadow:0 6px 16px rgba(184,137,43,.25)}
+.jt-out{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--iv);border:1px dashed var(--ln);min-height:120px;font-size:15.5px;line-height:1.6;color:#4A3628}
+.jt-out.on{border-style:solid;background:linear-gradient(180deg,#FFFBF2,#FFF5E2)}
+.jt-out .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.jt-out .hd img{width:46px;height:46px;border-radius:50%}
+.jt-out .hd b{display:block;font-size:18px;color:var(--mr2)}.jt-out .hd small{color:var(--mu);font-size:13.5px}
+.jt-meter{height:8px;border-radius:99px;background:#EADFC9;overflow:hidden;margin:4px 0 2px}.jt-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#B8892B,#22A06B)}
+.jt-out .lv{font-size:13.5px;font-weight:700;color:var(--mr)}
+.jt-out p{margin:8px 0 0}
+.jt-out .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.jt-out .row .jh-btn{min-height:44px;font-size:15px;padding:0 16px}
+.jt-out .row button.jh-btn{cursor:pointer;font-family:inherit}
+
+.jh-rep{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.jh-rp{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:22px;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.jh-rp:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(74,15,18,.14)}
+.jh-rp.best{border:2px solid var(--gd);background:linear-gradient(180deg,#FFFBF1,#fff)}
+.jh-rp .tag{position:absolute;top:-12px;left:22px;background:var(--mr);color:#fff;font-size:12.5px;font-weight:700;padding:3px 12px;border-radius:99px}
+.jh-rp .ic{font-size:30px}.jh-rp h3{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:25px;color:var(--mr2);margin:6px 0 2px}
+.jh-rp .pr{font-size:28px;font-weight:800;color:var(--mr)}.jh-rp .pr small{font-size:14px;font-weight:600;color:var(--mu);margin-left:6px}
+.jh-rp ul{margin:12px 0 16px;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:#4A3628}
+.jh-rp li:before{content:"✓";color:#15803D;font-weight:800;margin-right:8px}
+.jh-rp .go{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--mr);color:#fff;font-weight:700}
+.jh-note{text-align:center;margin:16px 0 0;color:var(--mu);font-size:14.5px}.jh-note a{color:var(--mr);font-weight:700}
+
+.jh-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.jh-tl{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--ln);color:var(--ink);transition:transform .15s,border-color .15s}
+.jh-tl:hover{transform:translateY(-2px);border-color:var(--gd)}
+.jh-tl i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:22px;background:var(--iv2)}
+.jh-tl b{display:block;font-size:16px;color:var(--mr2)}.jh-tl small{display:block;font-size:13px;color:var(--mu);line-height:1.35}
+
+.jh-art{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.jh-art a{display:flex;flex-direction:column;background:#fff;border:1px solid var(--ln);border-radius:20px;overflow:hidden;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.jh-art a:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(74,15,18,.12)}
+.jh-art img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--iv2)}
+.jh-art .bd{padding:14px 16px 16px}.jh-art .t{font-size:12.5px;font-weight:700;color:var(--gd)}.jh-art h3{margin:4px 0 6px;font-size:18px;line-height:1.4;color:var(--mr2)}.jh-art p{margin:0;font-size:14.5px;color:var(--mu);line-height:1.5}
+
+.jh-faq details{background:#fff;border:1px solid var(--ln);border-radius:16px;margin-bottom:10px;padding:0 18px}
+.jh-faq summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;position:relative;font-weight:700;font-size:17px;color:var(--mr2)}
+.jh-faq summary::-webkit-details-marker{display:none}
+.jh-faq summary:after{content:"+";position:absolute;right:0;top:12px;font-size:24px;color:var(--gd)}
+.jh-faq details[open] summary:after{content:"–"}
+.jh-faq details p{margin:0 0 16px;font-size:16px;line-height:1.65;color:#4A3628}.jh-faq a{color:var(--mr);font-weight:600}
+
+.jh-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;max-width:520px;min-height:56px;border-radius:16px;background:#fff;border:1.5px solid var(--gd2);font-weight:700;font-size:17px;color:var(--mr2)}
+.jh-more>summary::-webkit-details-marker{display:none}.jh-more[open]>summary{margin-bottom:10px}
+.jh-more .rs-others{margin-top:28px!important}
+
+.jh-sec .jh-st h2{margin-top:4px}
+@media (max-width:980px){.jt2{grid-template-columns:1fr}.jh-rep{grid-template-columns:1fr;max-width:560px;margin:0 auto}.jh-tools{grid-template-columns:repeat(2,1fr)}.jh-art{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.jh-ask{padding-left:10px}.jh-ask input{font-size:16px}.jh-ask button{padding:0 14px}
+  .jt-rp{grid-template-columns:repeat(4,1fr)}.jt-pan h3{font-size:24px}.jh-tools{grid-template-columns:1fr 1fr;gap:8px}.jh-tl{padding:10px;gap:8px}.jh-tl i{width:36px;height:36px;font-size:18px}.jh-tl b{font-size:14.5px}.jh-tl small{display:none}
+  .jh-art{grid-template-columns:1fr}.jh-art a{flex-direction:row}.jh-art img{width:120px;aspect-ratio:1;flex:none}.jh-art p{display:none}.jh-art h3{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.jt-sk{animation:none}}
+.jh-svc4 .jh-grid{grid-template-columns:repeat(4,1fr)}
+.jh .jt-fest-strip{max-width:none!important;padding:0!important;margin:0 0 40px!important}.jh .jt-fest-strip h2{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;color:var(--mr2)}
+@media (max-width:980px){.jh-svc4 .jh-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.jh .jt-fest-strip .fx-days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;scrollbar-width:thin}
+  .jh .jt-fest-strip .fx-days>a{flex:0 0 72%;scroll-snap-align:start}
+  #jt-reviews .jtr-grid>.jtr-card:nth-child(n+4){display:none}
+  .jh-rep{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;max-width:none;padding:14px 2px 8px;margin:0 -16px;padding-left:16px;padding-right:16px}.jh-rep>a{flex:0 0 84%;scroll-snap-align:center}}
+'''
+
+# ---------------- text per language ----------------
+L = {
+ 'hi': dict(
+   pre='', ex=['मेरी शादी कब होगी?', 'नौकरी में बदलाव करूँ या नहीं?', 'आज राहुकाल कब है?'],
+   ph=['अपनी परेशानी लिखिए — जैसे: मेरी शादी कब होगी?', 'जैसे: नौकरी कब लगेगी?', 'जैसे: साढ़ेसाती में क्या करें?', 'जैसे: आज कौन-सा काम शुभ है?'],
+   ask_lbl='ज्योतिष AI से पूछें', ask_btn='पूछें', ex_lbl='लोग पूछते हैं:',
+   today_k='आज · लखनऊ', today_h='आपका आज', today_p='आज का पंचांग और आपकी राशि पर चंद्रमा का गोचर — रोज़ बदलता है।',
+   pan_k='आज का पंचांग', full_pan='पूरा पंचांग देखें →', pan_href='panchang.html',
+   pick_h='आपकी राशि का आज', pick_sm='अपनी चंद्र राशि चुनें — याद रखी जाएगी। राशि नहीं पता? <a href="kundali-form.html">मुफ़्त कुंडली से जानें</a>',
+   pick_ph='👆 अपनी राशि चुनें — आज का संकेत यहाँ दिखेगा।',
+   names=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'],
+ ),
+ 'en': dict(
+   pre='../', ex=['When will I get married?', 'Should I change my job?', 'When is Rahu kaal today?'],
+   ph=['Type your worry — e.g. When will I get married?', 'e.g. When will I get a job?', 'e.g. What to do in sade sati?', 'e.g. What is good to do today?'],
+   ask_lbl='Ask Jyotish AI', ask_btn='Ask', ex_lbl='People ask:',
+   today_k='TODAY · LUCKNOW', today_h='Your day today', today_p="Today's panchang and the Moon's transit over your sign — changes every day.",
+   pan_k="TODAY'S PANCHANG", full_pan='Full panchang →', pan_href='panchang.html',
+   pick_h='Your sign today', pick_sm='Pick your Moon sign — we\'ll remember it. Don\'t know it? <a href="kundali-form.html">Find it with the free kundali</a>',
+   pick_ph='👆 Pick your sign — today\'s reading shows here.',
+   names=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
+ )}
+KEYS = [k for k, _ in v2.RASHI]
+
+def ask_html(lg):
+    t = L[lg]
+    return (f'<form class="jh-ask" id="jhAsk" role="search"><span class="o" aria-hidden="true">✦</span><label class="sr" for="jhAskQ">{t["ask_lbl"]}</label>'
+            f'<input id="jhAskQ" type="text" maxlength="300" autocomplete="off" placeholder="{t["ph"][0]}"><button type="submit">✨ {t["ask_btn"]}</button></form>'
+            f'<p class="jh-askx">{t["ex_lbl"]} ' + ''.join(f'<button type="button" data-ask="{q}">{q}</button>' for q in t['ex']) + '</p>')
+
+def today_html(lg):
+    t, pre = L[lg], L[lg]['pre']
+    sk = '<dd><span class="jt-sk" style="width:70%"></span></dd>'
+    return (f'<section class="jh-sec jh-today" id="jhToday" data-lang="{lg}"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">{t["today_k"]}</span><h2 class="jh-h">{t["today_h"]}</h2><p>{t["today_p"]}</p></div>'
+            f'<div class="jt2"><div class="jt-pan"><span class="k">{t["pan_k"]}</span><h3 id="jtD">&nbsp;</h3><dl id="jtP">' + ('<dt>&nbsp;</dt>' + sk) * 5 + '</dl>'
+            f'<p class="jt-fest" id="jtF" hidden></p><a class="jh-btn s" href="{t["pan_href"]}">{t["full_pan"]}</a></div>'
+            f'<div class="jt-me"><h3>{t["pick_h"]}</h3><p class="sm">{t["pick_sm"]}</p><div class="jt-rp" id="jtRp">' +
+            ''.join(f'<button type="button" data-r="{i}" aria-pressed="false"><img src="{pre}images/ui/rashi-{k}.webp" alt="" width="44" height="44" loading="lazy">{t["names"][i]}</button>' for i, k in enumerate(KEYS)) +
+            f'</div><div class="jt-out" id="jtOut" aria-live="polite">{t["pick_ph"]}</div></div></div></div></section>')
+
+# English one-liners for the Moon's house from your sign (same scores as the Hindi texts)
+EN_HOUSE = {1: ("Moon in your own sign", "Confidence and clear decisions; a good day to start things yourself.", "Wear a white or saffron tilak when you leave home."),
+ 2: ("2nd house — money & speech", "Pending payments and family matters move; speak gently.", "Keep a small silver coin in your wallet."),
+ 3: ("3rd house — courage", "New initiatives, calls and short trips go well.", "Feed birds or help a younger sibling."),
+ 4: ("4th house — home", "Slow down; finish pending home and paperwork instead of risky moves.", "Take your mother's blessings."),
+ 5: ("5th house — ideas", "Good for study, creative work and planning.", "Offer yellow flowers or sweets at a temple."),
+ 6: ("6th house — overcoming", "Problems, competition and debts are easier to handle today.", "Feed a dog or help someone in need."),
+ 7: ("7th house — partners", "Good for meetings, deals and time with your partner.", "Offer water to the Sun in the morning."),
+ 8: ("8th house — Chandrashtama", "A day for caution: avoid big decisions, arguments and risky money moves.", "Chant 'Om Namah Shivaya' 11 times."),
+ 9: ("9th house — fortune", "Luck and the help of elders are with you.", "Touch an elder's feet or visit a temple."),
+ 10: ("10th house — career", "Strong for work; your effort gets noticed.", "Light a lamp before starting work."),
+ 11: ("11th house — gains", "One of the best days: gains, wishes and friends' support.", "Share sweets with friends or colleagues."),
+ 12: ("12th house — expenses", "Watch expenses and rest well; good for prayer and charity.", "Donate something white, like rice or milk.")}
+
+def today_js(lg):
+    t, pre = L[lg], L[lg]['pre']
+    en_house = json.dumps({k: list(v) for k, v in EN_HOUSE.items()}, ensure_ascii=False)
+    return '<script>(function(){var LG="%s",PRE="%s",N=%s,K=%s,EH=%s,PH=%s;' % (lg, pre, json.dumps(t['names'], ensure_ascii=False), json.dumps(KEYS), en_house, json.dumps(t['ph'], ensure_ascii=False)) + r'''
+var HI=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"],ORD=["पहले","दूसरे","तीसरे","चौथे","पाँचवें","छठे","सातवें","आठवें","नौवें","दसवें","ग्यारहवें","बारहवें"],OE=["1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th","11th","12th"];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function load(s){return new Promise(function(ok,no){var x=document.createElement("script");x.src=PRE+s;x.onload=ok;x.onerror=no;document.head.appendChild(x);});}
+function ask(q){var n=0;(function t(){if(window.JT_ASK)return window.JT_ASK(q);if(++n<40)setTimeout(t,150);})();try{if(window.gtag)gtag("event","home_ask",{q:q.slice(0,80)});}catch(e){}}
+/* ask box */
+var f=document.getElementById("jhAsk");if(f){var inp=f.querySelector("input");
+ f.addEventListener("submit",function(e){e.preventDefault();var q=inp.value.trim();if(!q){inp.focus();return;}inp.value="";ask(q);});
+ document.querySelectorAll("[data-ask]").forEach(function(b){b.addEventListener("click",function(){ask(b.getAttribute("data-ask"));});});
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var i=0;setInterval(function(){if(document.activeElement===inp||inp.value)return;i=(i+1)%PH.length;inp.placeholder=PH[i];},3500);}}
+/* today */
+var sec=document.getElementById("jhToday");if(!sec)return;var day=null,mi=-1,bh=null;
+function first(v){return String(v||"").split(",")[0];}
+function moonIdx(ms){ms=String(ms||"");for(var i=0;i<12;i++)if(ms.indexOf(HI[i])===0)return i;return -1;}
+function pan(){var J=window.JTP,t=J.todayIn("Asia/Kolkata");day=J.day(t[0],t[1],t[2]);var p=day.p;mi=moonIdx(p.moonSign);
+ var en=LG==="en",row=function(a,b){return"<dt>"+a+"</dt><dd>"+esc(b)+"</dd>";};
+ document.getElementById("jtD").textContent=en?day.dateEnglish:day.dateHindi;
+ document.getElementById("jtP").innerHTML=en?row("Moon in",(String(p.moonSign).match(/\(([^)]+)\)/)||[0,p.moonSign])[1])+row("Sunrise · sunset",p.sunrise+" · "+p.sunset)+row("Rahu kaal",p.rahuKaal)+row("Abhijit",p.abhijitMuhurat)+row("Brahma muhurat",p.brahmaMuhurat)
+  :row("तिथि",first(p.tithi))+row("नक्षत्र",first(p.nakshatra))+row("योग",first(p.yoga))+row("सूर्योदय · सूर्यास्त",p.sunrise+" · "+p.sunset)+row("राहुकाल",p.rahuKaal)+row("अभिजित मुहूर्त",p.abhijitMuhurat);
+ if(day.hasFestival&&day.festivals.length){var fe=document.getElementById("jtF");fe.hidden=false;fe.textContent="🎉 "+(en?"Today: ":"आज: ")+day.festivals.join(", ");}
+}
+function show(r){var out=document.getElementById("jtOut");if(mi<0||r<0)return;
+ document.querySelectorAll("#jtRp button").forEach(function(b){b.setAttribute("aria-pressed",String(+b.getAttribute("data-r")===r));});
+ var h=((mi-r+12)%12)+1,img='<img src="'+PRE+"images/ui/rashi-"+K[r]+'.webp" alt="" width="46" height="46">';
+ if(LG==="en"){var e=EH[h],sc=bh?bh[h].score:null;
+  out.innerHTML='<div class="hd">'+img+"<div><b>"+N[r]+" · today</b><small>The Moon is in the "+OE[h-1]+" house from your sign — "+esc(e[0])+"</small></div></div>"+meter(sc,true)+"<p>"+esc(e[1])+"</p><p><b>🙏 Simple remedy:</b> "+esc(e[2])+'</p><div class="row"><a class="jh-btn p" href="rashifal.html">Full horoscope</a><button type="button" class="jh-btn s" data-q="What should I keep in mind today as a '+N[r]+' Moon sign?">✨ Ask Jyotish AI</button></div>';}
+ else{var b=bh[h],s1=function(x){return String(x||"").split("।")[0]+"।";};
+  out.innerHTML='<div class="hd">'+img+"<div><b>"+N[r]+" राशि · आज</b><small>चंद्रमा आपकी राशि से "+ORD[h-1]+" भाव में — "+esc(b.tag)+"</small></div></div>"+meter(b.score)+"<p><b>💼 काम:</b> "+esc(s1(b.career))+"</p><p><b>❤️ परिवार:</b> "+esc(s1(b.love))+"</p><p><b>🙏 उपाय:</b> "+esc(b.remedy)+'</p><div class="row"><a class="jh-btn p" href="rashifal.html">पूरा राशिफल पढ़ें</a><button type="button" class="jh-btn s" data-q="आज '+N[r]+' राशि वालों को किन बातों का ध्यान रखना चाहिए?">✨ AI से पूछें</button></div>';}
+ out.classList.add("on");var qb=out.querySelector("[data-q]");if(qb)qb.addEventListener("click",function(){ask(qb.getAttribute("data-q"));});
+}
+function meter(sc,en){if(sc==null)return"";var lv=sc>=75?(en?"Favourable":"अनुकूल दिन"):sc>=55?(en?"Mixed":"मिला-जुला दिन"):(en?"Take care":"सावधानी का दिन");return'<div class="jt-meter"><i style="width:'+sc+'%"></i></div><span class="lv">'+lv+"</span>";}
+function saved(){try{var v=localStorage.getItem("jt_pinned_rashi");return v==null||v===""?-1:+v;}catch(e){return -1;}}
+document.getElementById("jtRp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var r=+b.getAttribute("data-r");try{localStorage.setItem("jt_pinned_rashi",r);}catch(x){}ready.then(function(){show(r);});try{if(window.gtag)gtag("event","home_rashi",{r:K[r]});}catch(x){}});
+var ready=null;function go(){ready=(window.JTP?Promise.resolve():load("astronomy.min.js?v=1").then(function(){return load("panchang-engine.js?v=4");})).then(pan).then(function(){return window.JT_BHAVA?0:load("jt-bhava.js?v=1");}).then(function(){bh=window.JT_BHAVA;var s=saved();if(s>=0)show(s);}).catch(function(){});return ready;}
+ready=new Promise(function(ok){var st=function(){go().then(ok);};if("IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();st();}},{rootMargin:"400px"});io.observe(sec);}else st();});
+})();</script>'''
+
+# ---------- Hindi-only blocks ----------
+REPORTS_HI = '''<section class="jh-sec" style="background:#fff"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">विस्तृत रिपोर्ट</span><h2 class="jh-h">भुगतान के तुरंत बाद PDF</h2><p>आपकी जन्म तिथि, समय और स्थान से बनी — हिंदी या English में, मोबाइल पर पढ़ने लायक।</p></div><div class="jh-rep">
+<a class="jh-rp" href="prem-report.html"><span class="ic">💗</span><h3>प्रेम जीवन रिपोर्ट</h3><div class="pr">₹299<small>15–20 पेज</small></div><ul><li>लव या अरेंज्ड — कुंडली के संकेत</li><li>प्रेम और विवाह का अनुकूल समय</li><li>नवांश से जीवनसाथी का स्वभाव</li><li>सरल उपाय</li></ul><span class="go">रिपोर्ट देखें →</span></a>
+<a class="jh-rp best" href="sampurna-kundali.html"><span class="tag">सबसे ज़्यादा चुनी जाती है</span><span class="ic">📜</span><h3>सम्पूर्ण कुंडली</h3><div class="pr">₹1,101<small>35+ पेज</small></div><ul><li>लग्न, नवांश, ग्रह और भाव</li><li>करियर, धन, विवाह और स्वास्थ्य के संकेत</li><li>महादशा-अंतर्दशा का समय</li><li>दोष जाँच और उपाय</li></ul><span class="go">रिपोर्ट देखें →</span></a>
+<a class="jh-rp" href="vivah-milan-report.html"><span class="ic">💍</span><h3>विवाह मिलान रिपोर्ट</h3><div class="pr">₹399<small>15–20 पेज</small></div><ul><li>36 गुण अष्टकूट मिलान</li><li>दोनों का मंगल दोष</li><li>दोनों की दशा का मेल</li><li>आप दोनों के लिए 2027 के मुहूर्त</li></ul><span class="go">रिपोर्ट देखें →</span></a>
+</div><p class="jh-note">ज्योतिषी जी स्वयं लिखें, ऐसी <a href="kundali-form.html">हस्तनिर्मित कुंडली ₹2,100</a> (5–7 दिन) · सीधी बात के लिए <a href="consultation.html">परामर्श ₹301 से</a> — पहली 5 मिनट मुफ़्त</p></div></section>'''
+
+TOOLS = [('🔮','कुंडली से पूछो','नौकरी, शादी, विदेश — टैप करें','kundali-se-poochho.html'),('❤️','गुण मिलान','36 गुण + पार्टनर को लिंक','guna-milan-calculator.html'),
+ ('🔥','मंगल दोष','क्या मैं मांगलिक हूँ?','manglik-dosh-calculator.html'),('🪐','साढ़ेसाती','कब है, कौन सा चरण','sade-sati-calculator.html'),
+ ('✨','आपका 2027','अच्छे महीने + 2027 कार्ड','mera-2027.html'),('🌟','आपका नक्षत्र','स्वभाव, करियर, प्यार','nakshatra-personality.html'),
+ ('👶','नाम अक्षर','1,200+ बच्चों के नाम','naam-akshar-calculator.html'),('🐍','काल सर्प','है या नहीं, कौन सा प्रकार','kaal-sarp-dosh-calculator.html'),
+ ('🔢','अंक ज्योतिष','मूलांक, भाग्यांक, नाम अंक','numerology.html'),('📱','मोबाइल नंबर','आपके नंबर का अंक','mobile-number-numerology.html'),
+ ('🃏','टैरो','आज का कार्ड','tarot.html'),('🌌','जन्म-आकाश पोस्टर','प्रिंट वाला पोस्टर','birth-sky-poster.html')]
+TOOLS_HI = ('<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">मुफ़्त टूल</span><h2 class="jh-h">एक मिनट में जानिए</h2><p>बिना लॉगिन, बिना भुगतान — सब कुछ आपके फ़ोन पर गणना होता है।</p></div><div class="jh-tools">' +
+            ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span></a>' for e, t, s, h in TOOLS) +
+            '</div><div class="jh-links"><a class="jh-btn s" href="jyotish-calculators.html">सभी 40+ टूल देखें →</a></div></div></section>')
+
+ART = [('durga-saptashati-hindi-pdf.html','images/durga-saptashati-hero.jpg','मुफ़्त PDF','श्रीदुर्गासप्तशती — सम्पूर्ण 13 अध्याय, शुद्ध हिंदी PDF','कवच, अर्गला, कीलक सहित।'),
+       ('dasharath-krit-shani-stotra.html','images/shani-hero.jpg','वैदिक स्तोत्र','दशरथ कृत शनि स्तोत्र: साढ़ेसाती व ढैय्या में पाठ','अर्थ और पाठ की विधि।'),
+       ('rashifal-2027.html','images/rashifal-2027-hero.jpg','राशिफल 2027','राशिफल 2027: सभी 12 राशियों का वार्षिक भविष्यफल','गुरु, शनि और राहु-केतु के गोचर पर आधारित।')]
+ART_HI = ('<section class="jh-sec" style="background:#fff"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">पढ़ें</span><h2 class="jh-h">लोकप्रिय लेख और पाठ</h2></div><div class="jh-art">' +
+          ''.join(f'<a href="{h}"><img src="{i}" alt="" loading="lazy" width="640" height="360"><div class="bd"><span class="t">{t}</span><h3>{h3}</h3><p>{p}</p></div></a>' for h, i, t, h3, p in ART) +
+          '</div><div class="jh-links"><a class="jh-btn s" href="blog.html">सभी लेख</a><a class="jh-btn s" href="bhakti-sangrah.html">भक्ति संग्रह</a></div></div></section>')
+
+EXTRA = [('aditya-hridaya-stotra','☀️ आदित्य हृदय स्तोत्र'),('annapurna-stotra','🌾 अन्नपूर्णा स्तोत्र'),('hanuman-bhakti-sangrah','🚩 हनुमान चालीसा व बाण'),('lakshmi-bhakti-sangrah','🪙 महालक्ष्मी भक्ति संग्रह'),
+ ('medha-suktam','🧠 मेधा सूक्त'),('narayan-kavach','🐚 श्री नारायण कवच'),('navagraha-stotra','🪐 नवग्रह स्तोत्र'),('shiv-kavach','🛡️ अमोघ शिव कवच'),('shiv-tandav-stotram','🔱 शिव तांडव स्तोत्र'),
+ ('mangal-dosha-nivaran','🔥 मंगल दोष निवारण'),('kaalsarp-dosha-remedies','🐍 कालसर्प दोष उपाय'),('ketu-dosha-remedies','☄️ केतु दोष उपाय'),('nadi-dosha-blood-group','🩸 नाड़ी दोष क्या है?'),('pitra-dosha-epigenetics','🕯️ पितृ दोष'),('evil-eye-science-aura','🧿 बुरी नज़र (नज़र दोष)')]
+EXTRA_HI = ('<section class="rs-others jt-pop" style="max-width:1120px;margin:40px auto 0;padding:0 16px"><h2 style="margin:0;font-size:28px">स्तोत्र, कवच और दोष उपाय</h2><div class="jt-pop-g"><p>' +
+            ''.join(f'<a href="{h}.html">{t}</a>' for h, t in EXTRA) + '</p></div></section>')
+
+FAQ_HI = [
+ ('क्या कुंडली सच में मुफ़्त है?', 'हाँ। <a href="kundali-form.html">मुफ़्त कुंडली</a> में लग्न चार्ट, नवांश, ग्रह, दशा और 12 अध्याय का विश्लेषण मिलता है, जिसे आप PDF के रूप में सेव कर सकते हैं। भुगतान वाली सेवाएँ अलग हैं: रिपोर्ट और परामर्श।'),
+ ('भुगतान वाली रिपोर्ट कब मिलती है?', 'प्रेम जीवन (₹299), विवाह मिलान (₹399) और सम्पूर्ण कुंडली (₹1,101) भुगतान के तुरंत बाद इसी वेबसाइट पर बनती है और PDF डाउनलोड हो जाती है। ज्योतिषी जी द्वारा लिखी हस्तनिर्मित कुंडली (₹2,100) 5–7 दिन में मिलती है।'),
+ ('ज्योतिषी से बात कैसे करें?', 'पहली बार बात करने वालों के लिए पहली 5 मिनट की कॉल मुफ़्त है (एक नंबर पर एक बार)। उसके बाद ऑडियो कॉल ₹301 से। <a href="consultation.html">परामर्श पेज</a> पर समय और शुल्क देखें।'),
+ ('ज्योतिष AI क्या है? क्या उस पर भरोसा करें?', 'ज्योतिष AI सामान्य प्रश्नों, पंचांग और आपकी कुंडली के आधार पर दिशा देता है — मुफ़्त और बिना लॉगिन। AI से गलती हो सकती है, इसलिए बड़े फ़ैसलों से पहले ज्योतिषी से बात करें।'),
+ ('क्या मेरी जानकारी सुरक्षित है?', 'मुफ़्त कुंडली और टूल की गणना आपके फ़ोन/ब्राउज़र में होती है। AI को आपका नाम या जन्म विवरण नहीं भेजा जाता, केवल गणना का सार। <a href="privacy-policy.html">गोपनीयता नीति</a> देखें।'),
+ ('क्या ज्योतिष परिणाम की गारंटी देता है?', 'नहीं। ज्योतिष मार्गदर्शन है, गारंटी नहीं। स्वास्थ्य, क़ानूनी या आर्थिक फ़ैसलों के लिए योग्य डॉक्टर, वकील या सलाहकार से मिलें।')]
+def faq_html(items, k, h):
+    return (f'<section class="jh-sec jh-faq"><div class="jh-wrap" style="max-width:860px"><div class="jh-st"><span class="jh-k">{k}</span><h2 class="jh-h">{h}</h2></div>' +
+            ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items) + '</div></section>')
+def faq_ld(items):
+    strip = lambda s: re.sub(r'<[^>]+>', '', s)
+    return json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in items]}, ensure_ascii=False)
+
+FOUNDER_HI = v2.FOUNDER.replace('<div class="jh-cta" style="margin-top:18px">', '<div class="jh-cta" style="margin-top:18px">').replace(
+    '<a class="jh-btn s" href="about.html">पूरा परिचय</a>', '<a class="jh-btn s" href="about.html">पूरा परिचय</a><a class="jh-btn s" href="https://www.youtube.com/@jyotishtark" target="_blank" rel="noopener">YouTube</a>')
+
+def services_hi():
+    keep = ['href="kundali-form.html"', 'href="kundali-milan.html"', 'href="consultation.html"', 'href="rudraksha.html"']
+    cards = re.findall(r'<a class="jh-card".*?</a>', v2.SERVICES, flags=re.S)
+    head = v2.SERVICES[:v2.SERVICES.index('<a class="jh-card"')]
+    return head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(c for c in cards if any(k in c[:80] for k in keep)) + '</div></div></section>'
+
+def hero_hi():
+    h = v2.HERO_B.replace('<div class="jh-cta">', ask_html('hi') + '<div class="jh-cta">', 1)
+    return h
+
+def build_hi():
+    src = rd('index.html')
+    a = src.index('<main id="main">') + len('<main id="main">'); b = src.index('</main>')
+    old = src[a:b]
+    def grab(start, end):
+        i = old.index(start); j = old.index(end, i) + len(end); return old[i:j]
+    # existing sections kept inside "everything else": festivals, bhakti, popular links, rashi wheel, consultation strip
+    fest = grab('<section class="rs-others jt-fest-strip"', '</section>')
+    bhakti = grab('<section class="rs-others" aria-labelledby="jtBhaktiHome"', '</section>')
+    pop = grab('<section class="rs-others jt-pop"', '</section>')
+    wheel = grab('<section class="rs-others" aria-labelledby="rsAllHome"', '</section>')
+    quick = grab('<!-- Direct Crawl Hub Links', '</div>\n')  if '<!-- Direct Crawl Hub Links' in old else ''
+    css = v2.CSS + CSS3
+    main = f'''
+<!-- JH3:START (tools/home/build_home3.py — edit there, not here) -->
+<style>{css}</style>
+<div class="jh">
+{hero_hi()}
+{v2.TRUST}
+{today_html('hi')}
+{services_hi()}
+{REPORTS_HI}
+{TOOLS_HI}
+{v2.RASHI_SEC}
+{FOUNDER_HI}
+<div id="jt-reviews"></div>
+<div class="jh-wrap">{fest}</div>
+{ART_HI}
+{faq_html(FAQ_HI, 'प्रश्न', 'अक्सर पूछे जाने वाले प्रश्न')}
+<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><details class="jh-more"><summary>📚 पूरी वेबसाइट एक नज़र में — पाठ, आरती, व्रत कथा, राशियाँ</summary>
+{bhakti}
+{pop}
+{wheel}
+{EXTRA_HI}
+</details></div></section>
+</div>
+{today_js('hi')}
+<!-- JH3:END -->
+'''
+    src = src[:a] + main + src[b:]
+    # FAQ structured data now matches the visible FAQ
+    src = re.sub(r'<script type="application/ld\+json">\s*\{[^<]*?"@type":\s*"FAQPage".*?</script>', lambda m: '<script type="application/ld+json">' + faq_ld(FAQ_HI) + '</script>', src, count=1, flags=re.S)
+    # the old count-up / dead menu code in the page footer script is harmless; keep launchKundaliFromHome
+    wr('index.html', src)
+
+# ---------- English: add ask box, "Your day today", reports, tools; keep the rest ----------
+REPORTS_EN = '''<section class="jh-sec" style="background:#fff"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">DETAILED REPORTS</span><h2 class="jh-h">PDF right after payment</h2><p>Made from your date, time and place of birth — in English or Hindi, easy to read on a phone.</p></div><div class="jh-rep">
+<a class="jh-rp" href="prem-report.html"><span class="ic">💗</span><h3>Love Life Report</h3><div class="pr">₹299<small>15–20 pages</small></div><ul><li>Love or arranged — what the chart shows</li><li>Good periods for love and marriage</li><li>Your partner's nature from the navamsa</li><li>Simple remedies</li></ul><span class="go">See the report →</span></a>
+<a class="jh-rp best" href="sampurna-kundali.html"><span class="tag">Most chosen</span><span class="ic">📜</span><h3>Full Kundali Report</h3><div class="pr">₹1,101<small>35+ pages</small></div><ul><li>Ascendant, navamsa, planets and houses</li><li>Career, money, marriage and health signs</li><li>Mahadasha–antardasha timing</li><li>Dosha checks and remedies</li></ul><span class="go">See the report →</span></a>
+<a class="jh-rp" href="vivah-milan-report.html"><span class="ic">💍</span><h3>Marriage Match Report</h3><div class="pr">₹399<small>15–20 pages</small></div><ul><li>36-point ashtakoot matching</li><li>Mangal dosha for both</li><li>How both dashas line up</li><li>2027 muhurats for the two of you</li></ul><span class="go">See the report →</span></a>
+</div><p class="jh-note">Want to talk instead? <a href="consultation.html">Consultations from ₹301</a> — the first 5 minutes are free.</p></div></section>'''
+
+def build_en():
+    src = rd('en/index.html')
+    src = re.sub(r'<!-- JH3EN:START -->.*?<!-- JH3EN:END -->\n?', '', src, flags=re.S)
+    src = re.sub(r'<form class="jh-ask".*?</p>(?=<div class="jh-cta">)', '', src, flags=re.S)
+    src = src.replace('<div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a>', ask_html('en') + '<div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a>', 1)
+    if '/* ===== home v3 additions' not in src:
+        src = src.replace('</style>\n<div class="jh">', CSS3 + '</style>\n<div class="jh">', 1)
+    # replace the old panchang banner with "Your day today" + reports
+    a = src.index('<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><div class="jh-pan" id="jhPan">') if 'id="jhPan"' in src else -1
+    if a >= 0:
+        b = src.index('</section>', src.index('</script>', a)) + len('</section>')
+        src = src[:a] + src[b:]
+    marker = '<section class="jh-sec" style="background:#fff"><div class="jh-wrap jh-me">'
+    src = src.replace(marker, '<!-- JH3EN:START -->\n' + today_html('en') + '\n' + REPORTS_EN + '\n' + today_js('en') + '\n<!-- JH3EN:END -->\n' + marker, 1)
+    # move "Your day" right after the trust bar: services stay first on English? keep services first, today second
+    src = src.replace('The 35+ page Full Kundali Report PDF is currently in Hindi.', 'The paid reports (Full Kundali, Love Life, Marriage Match) also come in English when you order from the English pages.')
+    wr('en/index.html', src)
+
+if __name__ == '__main__':
+    bhava_js(); build_hi(); build_en(); print('home v3 written')
