@@ -283,7 +283,7 @@ const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6
 // The helper's instructions and site facts live in ai-prompt.txt on the website, so they can be
 // changed with a normal site update (no redeploy). This short copy is used only if that file can't be read.
 const AI_PROMPT_URL = SITE + "ai-prompt.txt";
-const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
+const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
   let t = cache.get("ai:prompt");
