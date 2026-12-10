@@ -165,6 +165,8 @@
       '<ol class="ja-how"><li>' + T("राशि चुनकर ऊपर का बटन दबाइए — WhatsApp खुलेगा", "Pick an amount and tap the button — WhatsApp opens") + "</li><li>" + T("वहाँ भुगतान का विवरण मिलेगा, पैसे भेज दीजिए", "You get the payment details there; send the money") + "</li><li>" + T("पैसे मिलते ही बैलेंस जुड़ जाएगा (आमतौर पर उसी दिन) — फिर रिपोर्ट खरीदिए", "The balance is added once the money arrives (usually the same day) — then buy your report") + "</li></ol>" +
       '<p class="mu" style="margin:10px 0 0"><button type="button" class="ja-btn" data-a="link">📱 ' + T("WhatsApp से जोड़ें", "Link WhatsApp") + "</button> " + T("— फिर WhatsApp पर “बैलेंस” लिखकर कभी भी देखें।", "— then type “balance” on WhatsApp any time.") + "</p>" +
       '<details><summary>' + T("लेन-देन", "Transactions") + '</summary><div class="ja-list" id="jaH" style="margin-top:8px"></div></details></div>' +
+      '<div class="ja-card"><h2>📅 ' + T("मेरी बुकिंग", "My bookings") + '</h2><p class="mu">' + T("परामर्श का समय। 4 घंटे पहले तक रद्द करने पर पूरा पैसा वॉलेट में वापस।", "Your consultation times. Cancel up to 4 hours before for a full refund to the wallet.") + '</p><div class="ja-list" id="jaBk"><div class="ja-sk"></div></div>' +
+      '<p style="margin:10px 0 0"><a class="ja-btn p" href="' + ROOT + (EN ? "en/" : "") + 'consultation.html">' + T("+ नया समय बुक करें", "+ Book a new time") + "</a></p></div>" +
       '<div class="ja-card"><h2>📜 ' + T("मेरी रिपोर्ट", "My reports") + '</h2><p class="mu">' + T("इस ईमेल से खरीदी गई रिपोर्ट, और जो ऑर्डर आपने जोड़े।", "Reports bought with this email, plus orders you added.") + '</p><div class="ja-list" id="jaO"><div class="ja-sk"></div></div>' +
       "<details><summary>" + T("+ पुराना ऑर्डर जोड़ें (दूसरे ईमेल या बिना ईमेल वाला)", "+ Add an older order (other email or none)") + '</summary><form class="ja-f" id="jaAt" novalidate><label>' + T("ऑर्डर नंबर", "Order number") + '<input name="o" placeholder="JT…" autocomplete="off"></label><label>' + T("भुगतान वाला मोबाइल नंबर", "Mobile number used to pay") + '<input name="p" type="tel" placeholder="98XXXXXXXX"></label><div class="full"><button class="ja-btn p" type="submit">' + T("जोड़ें", "Add") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
       '<div class="ja-card"><h2>👨‍👩‍👧 ' + T("मेरी कुंडलियाँ", "My charts") + '</h2><p class="mu">' + T("जन्म विवरण सहेजिए — फिर ज्योतिष AI से एक टैप में पूछिए।", "Save birth details — then ask Jyotish AI in one tap.") + '</p><div class="ja-list" id="jaC"></div>' +
@@ -174,7 +176,27 @@
       '<div class="full"><button class="ja-btn p" type="submit">' + T("सहेजें", "Save") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
       '<div class="ja-card"><h2>♈ ' + T("मेरी राशि", "My sign") + '</h2><p class="mu">' + T("होम पेज पर “आपका आज” इसी राशि से दिखेगा — हर फ़ोन पर।", "“Your day today” on the home page uses this sign — on every device.") + '</p><div class="ja-rp" id="jaR"></div></div>' +
       '<p class="ja-del">' + T("खाता बंद करना है? ", "Want to close your account? ") + '<button type="button" data-a="del">' + T("खाता और सहेजा डेटा हटाएँ", "Delete my account and saved data") + '</button><span id="jaDel"></span></p>';
-    charts_(); rashi_(); orders_(); attach_(); add_(); wallet_();
+    charts_(); rashi_(); orders_(); attach_(); add_(); wallet_(); bookings_();
+    function bookings_() {
+      var box = host.querySelector("#jaBk"); if (!box) return;
+      call("bookings").then(function (r) {
+        var l = r && r.ok ? r.bookings : [];
+        box.innerHTML = l.length ? l.map(function (x) {
+          var live = x.status === "BOOKED", late = x.start - Date.now() < 4 * 3600000;
+          return '<div class="ja-it"><span class="ic">' + (live ? "📞" : "✗") + '</span><div class="tx"><b>' + esc(EN ? x.label_en : x.label_hi) + " (IST)</b><small>" + esc(EN ? x.title_en : x.title_hi) + " · " + esc(x.id) + (live ? "" : " · " + T("रद्द", "cancelled")) + "</small></div>" +
+            (live && !late ? '<div class="ac"><button type="button" class="ja-btn" data-a="bkc" data-id="' + esc(x.id) + '">' + T("रद्द करें", "Cancel") + "</button></div>" : "") + "</div>";
+        }).join("") : '<p class="ja-empty">' + T("अभी कोई बुकिंग नहीं।", "No bookings yet.") + "</p>";
+      }).catch(function () { box.innerHTML = '<p class="ja-empty">' + T("बुकिंग नहीं खुल सकी।", "Couldn't load bookings.") + "</p>"; });
+    }
+    if (!host.jtBkc) host.jtBkc = 1, host.addEventListener("click", function (e) {
+      var b = e.target.closest('[data-a="bkc"]'); if (!b) return;
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = T("पक्का? दोबारा दबाएँ", "Sure? Tap again"); return; }
+      b.disabled = true;
+      call("bcancel", { id: b.dataset.id }).then(function (r) {
+        if (r && r.ok) { bookings_(); wallet_(); }
+        else { b.disabled = false; b.textContent = r && r.error === "late" ? T("4 घंटे से कम बचे", "Under 4 hours left") : T("नहीं हुआ", "Failed"); }
+      });
+    });
     host.onclick = function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return;
       var k = b.dataset.a;

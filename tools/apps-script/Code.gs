@@ -371,6 +371,7 @@ function waAi(b) {
       : "✅ Your WhatsApp is now linked to your account (" + walletId(email) + ").\nBalance: ₹" + bl.INR + (bl.USD ? " · $" + bl.USD : "") + "\nType “balance” any time to check.") };
   }
   const acc = waAccount(b.from);
+  const bk = waBook(b, acc, hi); if (bk) return { ok: true, reply: bk };
   let ctx = "";
   if (acc) {
     const v = wRows(), em = String(acc.v[0]).toLowerCase(), bl = wBal(em, v), hs = wHistory(em, v).slice(0, 6);
@@ -495,11 +496,194 @@ function acct(b) {
     return { ok: true, orders: acOrders(r, acClean(d)) };
   }
   if (op === "wallet") return Object.assign({ ok: true }, wInfo(r.v[0]));
+  if (op === "slots") { const t = String(b.type || ""); if (!CONSULT[t]) return { ok: false, error: "type" }; return { ok: true, slots: bkSlots(t, 60).map(function (x) { return { t: x, hi: bkLabel(x, false), en: bkLabel(x, true) }; }), free_used: t === "f5" ? bkFreeUsed(String(r.v[0]).toLowerCase(), r.v[9]) : false, balance: wBal(r.v[0]).INR, wallet_id: walletId(r.v[0]) }; }
+  if (op === "book") return bkBook({ email: String(r.v[0]).toLowerCase(), name: clip(b.name, 80) || r.v[1], phone: String(b.phone || r.v[9] || ""), type: String(b.type || ""), start: b.start, details: clip(b.details, 1500), channel: "website" });
+  if (op === "bookings") return { ok: true, bookings: bkMine(String(r.v[0]).toLowerCase(), "") };
+  if (op === "bcancel") return bkCancel(b.id, "customer", String(r.v[0]).toLowerCase(), "");
   if (op === "wreq") return wRequest(r, b);
   if (op === "walink") return { ok: true, code: waLinkCode(r), wallet_id: walletId(r.v[0]) };
   if (op === "logout") { r.sh.getRange(r.row, 6).setValue(JSON.stringify(acSess(r.v[5]).filter(function (x) { return x[0] !== r.h; }))); return { ok: true }; }
   if (op === "delete") { r.sh.deleteRow(r.row); return { ok: true }; }
   return { ok: false, error: "op" };
+}
+
+
+// ------------------------------------------------------------------ consultation booking (website + WhatsApp)
+// Free time: every day 07:00–23:00 IST, at least BK_NOTICE_H hours ahead, up to BK_DAYS days ahead,
+// minus anything busy in the owner's Google Calendar and other bookings (+15 min gap after each).
+// Paid from the wallet at booking. Customer may cancel up to BK_NOTICE_H hours before (money back to the wallet).
+// The owner can move or cancel a booking from wallet-admin.html. Run setupBooking() once to allow Calendar + email.
+const SHEET_BOOK = "Bookings";
+const BHEAD = ["Created", "Booking ID", "Email", "Name", "WhatsApp", "Type", "Minutes", "Start (IST)", "End (IST)", "Amount", "Currency", "Status", "Calendar event", "Details", "Channel"];
+const BK_OPEN = 7, BK_CLOSE = 23, BK_NOTICE_H = 4, BK_DAYS = 7, BK_GAP = 15, BK_STEP = 30, IST = 330 * 60000;
+const CONSULT = {
+  f5:  { hi: "पहली कॉल · 5 मिनट (मुफ़्त, एक बार)", en: "First call · 5 min (free, once)", min: 5,  inr: 0 },
+  a15: { hi: "ऑडियो कॉल · 15 मिनट", en: "Audio call · 15 min", min: 15, inr: 301 },
+  a30: { hi: "ऑडियो कॉल · 30 मिनट", en: "Audio call · 30 min", min: 30, inr: 501 },
+  a60: { hi: "ऑडियो कॉल · 1 घंटा", en: "Audio call · 1 hour", min: 60, inr: 901 },
+  v30: { hi: "वीडियो कॉल · 30 मिनट", en: "Video call · 30 min", min: 30, inr: 1101 },
+  v60: { hi: "वीडियो कॉल · 1 घंटा", en: "Video call · 1 hour", min: 60, inr: 2101 },
+  k15: { hi: "15 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "15 min audio call + full kundali", min: 15, inr: 1301 },
+  k30: { hi: "30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "30 min audio call + full kundali", min: 30, inr: 1501 }
+};
+function setupBooking() { CalendarApp.getDefaultCalendar().getName(); MailApp.getRemainingDailyQuota(); Logger.log("Booking is ready: Calendar and email are allowed."); }
+function istParts(ms) { const d = new Date(ms + IST); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: d.getUTCDay() }; }
+function istMs(y, m, d, h, mi) { return Date.UTC(y, m, d, h, mi) - IST; }
+const DAY_HI = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"], DAY_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function bkLabel(ms, en) {
+  const p = istParts(ms), h12 = ((p.h + 11) % 12) + 1, t = h12 + ":" + ("0" + p.mi).slice(-2) + (p.h < 12 ? " AM" : " PM");
+  return en ? DAY_EN[p.dow] + " " + p.d + " " + MON_EN[p.m] + ", " + t : DAY_HI[p.dow] + "वार " + p.d + "/" + (p.m + 1) + ", " + t;
+}
+function bkRows() { return sheet(SHEET_BOOK, BHEAD).getDataRange().getValues(); }
+function bkBusy(from, to) {
+  const busy = [];
+  try { CalendarApp.getDefaultCalendar().getEvents(new Date(from), new Date(to)).forEach(function (e) { if (e.isAllDayEvent && e.isAllDayEvent() && /free|available/i.test(e.getTitle())) return; busy.push([e.getStartTime().getTime(), e.getEndTime().getTime()]); }); } catch (x) { /* calendar not allowed yet: bookings sheet still counts */ }
+  const v = bkRows(), ids = {};
+  for (let i = 1; i < v.length; i++) if (v[i][11] === "BOOKED") {
+    const a = new Date(v[i][7]).getTime(), z = new Date(v[i][8]).getTime();
+    if (z > from && a < to) busy.push([a, z]);
+  }
+  return busy;
+}
+function bkSlots(type, n) {
+  const C = CONSULT[type]; if (!C) return [];
+  const now = Date.now(), from = now + BK_NOTICE_H * 3600000, to = now + BK_DAYS * 864e5, busy = bkBusy(from - 3 * 3600000, to + 3 * 3600000), out = [];
+  const p0 = istParts(from);
+  for (let day = 0; day <= BK_DAYS && out.length < (n || 60); day++) {
+    for (let h = BK_OPEN; h < BK_CLOSE; h++) for (let mi = 0; mi < 60; mi += BK_STEP) {
+      const st = istMs(p0.y, p0.m, p0.d + day, h, mi), en = st + C.min * 60000;
+      if (st < from || st > to) continue;
+      const close = istMs(p0.y, p0.m, p0.d + day, BK_CLOSE, 0); if (en > close) continue;
+      const clash = busy.some(function (b) { return st < b[1] + BK_GAP * 60000 && en + BK_GAP * 60000 > b[0]; });
+      if (!clash) out.push(st);
+      if (out.length >= (n || 60)) break;
+    }
+  }
+  return out;
+}
+function bkFreeUsed(email, phone) {
+  const v = bkRows(), ph = String(phone || "").replace(/\D/g, "").slice(-10);
+  for (let i = 1; i < v.length; i++) if (v[i][5] === "f5" && v[i][11] !== "CANCELLED" && (String(v[i][2]).toLowerCase() === email || (ph && String(v[i][4]).replace(/\D/g, "").slice(-10) === ph))) return true;
+  return false;
+}
+// o: {email, name, phone, type, start(ms), details, channel}
+function bkBook(o) {
+  const C = CONSULT[o.type]; if (!C) return { ok: false, error: "type" };
+  const start = Number(o.start), email = String(o.email || "").toLowerCase();
+  if (!email) return { ok: false, error: "account" };
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    if (!bkSlots(o.type, 400).some(function (x) { return x === start; })) return { ok: false, error: "slot" };
+    if (o.type === "f5" && bkFreeUsed(email, o.phone)) return { ok: false, error: "free used" };
+    const amt = C.inr, bal = wBal(email).INR;
+    if (amt && bal < amt) return { ok: false, error: "balance", need: amt, balance: bal, currency: "INR", wallet_id: walletId(email) };
+    const id = "JTB" + Utilities.formatDate(new Date(), "Asia/Kolkata", "MMdd") + rand(4);
+    if (amt) wAdd(email, "INR", -amt, "purchase", id + " · " + C.en + " · " + bkLabel(start, true));
+    let ev = "";
+    try {
+      const e = CalendarApp.getDefaultCalendar().createEvent("🔮 " + C.hi + " — " + clip(o.name, 40), new Date(start), new Date(start + C.min * 60000),
+        { description: "Booking " + id + "\nWhatsApp: +" + String(o.phone || "").replace(/\D/g, "") + "\nEmail: " + email + "\n" + clip(o.details, 900) + "\n\nMove or cancel: https://jyotishtark.in/wallet-admin.html" });
+      e.addPopupReminder(30); ev = e.getId();
+    } catch (x) { ev = ""; }
+    sheet(SHEET_BOOK, BHEAD).appendRow([new Date(), id, email, clip(o.name, 80), "'" + String(o.phone || "").replace(/\D/g, ""), o.type, C.min, new Date(start), new Date(start + C.min * 60000), amt, "INR", "BOOKED", ev, clip(o.details, 1500), clip(o.channel, 20)]);
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "📅 New booking " + id + " — " + bkLabel(start, true), C.en + "\n" + bkLabel(start, true) + " IST\n" + clip(o.name, 80) + " · WhatsApp +" + String(o.phone || "").replace(/\D/g, "") + " · " + email + "\nPaid from wallet: ₹" + amt + "\n\n" + clip(o.details, 1500) + "\n\nMove or cancel: https://jyotishtark.in/wallet-admin.html"); } catch (x) { /* */ }
+    return { ok: true, id: id, start: start, label_hi: bkLabel(start, false), label_en: bkLabel(start, true), title_hi: C.hi, title_en: C.en, amount: amt, balance: wBal(email).INR };
+  } finally { lock.releaseLock(); }
+}
+function bkFind(id) { const v = bkRows(); for (let i = 1; i < v.length; i++) if (String(v[i][1]) === id) return { row: i + 1, v: v[i] }; return null; }
+function bkOut(v) { const C = CONSULT[v[5]] || {}; const st = new Date(v[7]).getTime(); return { id: v[1], type: v[5], title_hi: C.hi, title_en: C.en, start: st, label_hi: bkLabel(st, false), label_en: bkLabel(st, true), amount: Number(v[9]) || 0, status: v[11], name: v[3], wa: String(v[4] || ""), email: v[2] }; }
+function bkMine(email, phone) {
+  const v = bkRows(), ph = String(phone || "").replace(/\D/g, "").slice(-10), out = [], now = Date.now();
+  for (let i = v.length - 1; i >= 1 && out.length < 20; i--) {
+    const mine = (email && String(v[i][2]).toLowerCase() === email) || (ph && String(v[i][4]).replace(/\D/g, "").slice(-10) === ph);
+    if (mine && new Date(v[i][8]).getTime() > now - 864e5) out.push(bkOut(v[i]));
+  }
+  return out;
+}
+// by: "customer" (needs BK_NOTICE_H hours) or "owner"
+function bkCancel(id, by, email, phone) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const f = bkFind(String(id || "").trim().toUpperCase()); if (!f || f.v[11] !== "BOOKED") return { ok: false, error: "not found" };
+    if (by === "customer") {
+      const ph = String(phone || "").replace(/\D/g, "").slice(-10);
+      const mine = (email && String(f.v[2]).toLowerCase() === email) || (ph && String(f.v[4]).replace(/\D/g, "").slice(-10) === ph);
+      if (!mine) return { ok: false, error: "not found" };
+      if (new Date(f.v[7]).getTime() - Date.now() < BK_NOTICE_H * 3600000) return { ok: false, error: "late" };
+    }
+    const sh = sheet(SHEET_BOOK, BHEAD); sh.getRange(f.row, 12).setValue("CANCELLED by " + by);
+    const amt = Number(f.v[9]) || 0; if (amt) wAdd(f.v[2], "INR", amt, "refund", f.v[1] + " · booking cancelled by " + by);
+    try { if (f.v[12]) { const e = CalendarApp.getDefaultCalendar().getEventById(f.v[12]); if (e) e.deleteEvent(); } } catch (x) { /* */ }
+    return { ok: true, refunded: amt, booking: bkOut(sh.getRange(f.row, 1, 1, BHEAD.length).getValues()[0]) };
+  } finally { lock.releaseLock(); }
+}
+function bkMove(id, start) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const f = bkFind(String(id || "").trim().toUpperCase()); if (!f || f.v[11] !== "BOOKED") return { ok: false, error: "not found" };
+    const C = CONSULT[f.v[5]] || { min: Number(f.v[6]) || 30 }; start = Number(start);
+    if (!(start > Date.now())) return { ok: false, error: "time" };
+    const sh = sheet(SHEET_BOOK, BHEAD);
+    sh.getRange(f.row, 8, 1, 2).setValues([[new Date(start), new Date(start + C.min * 60000)]]);
+    try { if (f.v[12]) { const e = CalendarApp.getDefaultCalendar().getEventById(f.v[12]); if (e) e.setTime(new Date(start), new Date(start + C.min * 60000)); } } catch (x) { /* */ }
+    const b = bkOut(sh.getRange(f.row, 1, 1, BHEAD.length).getValues()[0]);
+    const msg = "🙏 नमस्ते " + String(b.name).split(" ")[0] + " जी, आपकी बुकिंग " + b.id + " (" + b.title_hi + ") का समय बदलकर अब " + b.label_hi + " (IST) है। असुविधा के लिए क्षमा। — ज्योतिष तर्क";
+    return { ok: true, booking: b, wa: b.wa ? "https://wa.me/" + String(b.wa).replace(/\D/g, "") + "?text=" + encodeURIComponent(msg) : "" };
+  } finally { lock.releaseLock(); }
+}
+function bkTypesText(hi) {
+  return Object.keys(CONSULT).map(function (k, i) { const C = CONSULT[k]; return (i + 1) + ") " + (hi ? C.hi : C.en) + " — " + (C.inr ? "₹" + C.inr : (hi ? "मुफ़्त" : "free")); }).join("\n");
+}
+// WhatsApp step-by-step booking. Returns a reply, or null when the message is not part of booking.
+function waBook(b, acc, hi) {
+  const c = CacheService.getScriptCache(), k = waKey(b.from) + ":bk", text = String(b.text || "").trim(), keys = Object.keys(CONSULT);
+  let st = null; try { st = JSON.parse(c.get(k) || "null"); } catch (x) { st = null; }
+  if (st && typeof st.hi === "boolean") hi = st.hi;  // keep the language the booking started in ("3" has no Hindi letters)
+  const save = function (o) { o.hi = hi; c.put(k, JSON.stringify(o), 1800); }, done = function () { c.remove(k); };
+  const T = function (h, e) { return hi ? h : e; };
+  if (/^\s*(cancel|रद्द)\s+(JTB\w+)\s*$/i.test(text)) {
+    const id = /(JTB\w+)/i.exec(text)[1].toUpperCase();
+    const r = bkCancel(id, "customer", acc ? String(acc.v[0]).toLowerCase() : "", b.from);
+    done();
+    if (r.ok) return T("✅ बुकिंग " + id + " रद्द हो गई।" + (r.refunded ? " ₹" + r.refunded + " आपके वॉलेट में वापस जोड़ दिए गए।" : ""), "✅ Booking " + id + " is cancelled." + (r.refunded ? " ₹" + r.refunded + " is back in your wallet." : ""));
+    return r.error === "late" ? T("🙏 कॉल में " + BK_NOTICE_H + " घंटे से कम बचे हैं, इसलिए अब रद्द नहीं हो सकती। समय बदलना हो तो “CONSULT” लिखिए — ज्योतिषी जी स्वयं बात करेंगे।", "🙏 Less than " + BK_NOTICE_H + " hours are left, so it can't be cancelled now. To change the time, type “CONSULT” and the astrologer will reply himself.")
+      : T("🙏 यह बुकिंग नहीं मिली। “मेरी बुकिंग” लिखकर देखें।", "🙏 Booking not found. Type “my bookings” to see yours.");
+  }
+  if (/^\s*(my bookings?|मेरी बुकिंग|बुकिंग देखें)\s*$/i.test(text)) {
+    const list = bkMine(acc ? String(acc.v[0]).toLowerCase() : "", b.from).filter(function (x) { return x.status === "BOOKED"; });
+    return list.length ? T("📅 आपकी बुकिंग:\n", "📅 Your bookings:\n") + list.map(function (x) { return "• " + x.id + " — " + (hi ? x.title_hi + ", " + x.label_hi : x.title_en + ", " + x.label_en); }).join("\n") + T("\n\nरद्द करने के लिए लिखें: रद्द " + list[0].id, "\n\nTo cancel, type: cancel " + list[0].id) : T("अभी कोई बुकिंग नहीं है। “बुक” लिखकर समय चुनिए।", "No bookings yet. Type “book” to pick a time.");
+  }
+  const start = /^\s*(book|booking|बुक|बुकिंग|समय बुक|appointment|अपॉइंटमेंट|slot)(?=$|[\s?!.,।])/i.test(text) || /(बुक कर|book a (call|consultation)|call book)/i.test(text);
+  if (start) { save({ s: "type" }); return T("📅 परामर्श बुक करें — नंबर लिखिए:\n", "📅 Book a consultation — reply with a number:\n") + bkTypesText(hi) + T("\n\n(बंद करने के लिए “रुको” लिखें)", "\n\n(type “exit” to quit)"); }
+  if (!st) return null;
+  if (/^\s*(रुको|बंद|exit|quit|cancel)\s*$/i.test(text)) { done(); return T("ठीक है 🙏 बुकिंग बंद की। कभी भी “बुक” लिखकर फिर शुरू करें।", "OK 🙏 Booking stopped. Type “book” any time to start again."); }
+  const num = parseInt(text.replace(/[^\d]/g, ""), 10);
+  if (st.s === "type") {
+    const t = keys[num - 1]; if (!t) return T("कृपया 1 से " + keys.length + " तक का नंबर लिखें।", "Please reply with a number from 1 to " + keys.length + ".");
+    if (!acc) { done(); return T("बुकिंग का भुगतान वॉलेट से होता है, इसलिए पहले अपना WhatsApp खाते से जोड़िए: jyotishtark.in/account.html → Google से लॉगिन → “WhatsApp से जोड़ें” → यहाँ LINK कोड भेजें। फिर “बुक” लिखें।", "Bookings are paid from your wallet, so first link this WhatsApp to your account: jyotishtark.in/en/account.html → sign in with Google → “Link WhatsApp” → send the LINK code here. Then type “book”."); }
+    const em = String(acc.v[0]).toLowerCase();
+    if (t === "f5" && bkFreeUsed(em, b.from)) return T("🙏 मुफ़्त 5 मिनट की कॉल इस खाते/नंबर पर पहले ली जा चुकी है। कोई दूसरा नंबर चुनें।", "🙏 The free 5-minute call was already used on this account/number. Pick another number.");
+    const bal = wBal(em).INR;
+    if (CONSULT[t].inr > bal) { done(); return T("💰 इसके लिए ₹" + CONSULT[t].inr + " चाहिए, आपका बैलेंस ₹" + bal + " है। पहले बैलेंस जोड़िए (वॉलेट ID " + walletId(em) + ") — फिर “बुक” लिखें।", "💰 This needs ₹" + CONSULT[t].inr + "; your balance is ₹" + bal + ". Add balance first (wallet ID " + walletId(em) + "), then type “book”."); }
+    const sl = bkSlots(t, 8); if (!sl.length) { done(); return T("🙏 अगले " + BK_DAYS + " दिनों में खाली समय नहीं मिला। “CONSULT” लिखें — ज्योतिषी जी समय तय करेंगे।", "🙏 No free time in the next " + BK_DAYS + " days. Type “CONSULT” and the astrologer will fix a time."); }
+    save({ s: "slot", t: t, sl: sl });
+    return T("🕐 खाली समय (भारतीय समय) — नंबर लिखिए:\n", "🕐 Free times (India time) — reply with a number:\n") + sl.map(function (x, i) { return (i + 1) + ") " + bkLabel(x, !hi); }).join("\n") + T("\n9) और समय दिखाएँ", "\n9) Show more times");
+  }
+  if (st.s === "slot") {
+    if (num === 9) { const more = bkSlots(st.t, 60).filter(function (x) { return x > st.sl[st.sl.length - 1]; }).filter(function (x, i) { return i % 3 === 0; }).slice(0, 8); if (!more.length) return T("और खाली समय नहीं है। ऊपर से कोई नंबर चुनें।", "No more free times. Pick a number above."); st.sl = more; save(st); return more.map(function (x, i) { return (i + 1) + ") " + bkLabel(x, !hi); }).join("\n") + T("\n9) और समय", "\n9) More"); }
+    const s0 = st.sl[num - 1]; if (!s0) return T("कृपया सूची से नंबर लिखें।", "Please reply with a number from the list.");
+    st.s = "confirm"; st.start = s0; save(st);
+    const C = CONSULT[st.t];
+    return T("✅ पक्का करें:\n" + C.hi + "\n" + bkLabel(s0, false) + " (IST)\n" + (C.inr ? "वॉलेट से ₹" + C.inr + " कटेंगे।" : "मुफ़्त।") + "\n\n“हाँ” लिखें, या समस्या/प्रश्न एक लाइन में लिखकर “हाँ” के साथ भेजें।", "✅ Confirm:\n" + C.en + "\n" + bkLabel(s0, true) + " (IST)\n" + (C.inr ? "₹" + C.inr + " will be taken from your wallet." : "Free.") + "\n\nReply “yes” (you can add your question in the same message).");
+  }
+  if (st.s === "confirm") {
+    if (!/^\s*(yes|y|ok|हाँ|हां|ha|haan|han|जी)(?=$|[\s?!.,।])/i.test(text)) { done(); return T("बुकिंग नहीं हुई। फिर से “बुक” लिखें।", "Not booked. Type “book” to start again."); }
+    const r = bkBook({ email: String(acc.v[0]).toLowerCase(), name: acc.v[1], phone: b.from, type: st.t, start: st.start, details: "Question: " + text.replace(/^\s*(yes|y|ok|हाँ|हां|ha|haan|han|जी)(?=$|[\s?!.,।])[\s,.।-]*/i, ""), channel: "WhatsApp" });
+    done();
+    if (r.ok) return T("🎉 बुकिंग पक्की! " + r.id + "\n" + r.title_hi + "\n" + r.label_hi + " (IST)\nज्योतिषी जी इसी नंबर पर कॉल करेंगे।" + (r.amount ? "\nबचा बैलेंस: ₹" + r.balance : "") + "\n\nरद्द करना हो (" + BK_NOTICE_H + " घंटे पहले तक, पूरा पैसा वॉलेट में): रद्द " + r.id, "🎉 Booked! " + r.id + "\n" + r.title_en + "\n" + r.label_en + " (IST)\nThe astrologer will call this number." + (r.amount ? "\nBalance left: ₹" + r.balance : "") + "\n\nTo cancel (up to " + BK_NOTICE_H + " hours before, full refund to the wallet): cancel " + r.id);
+    return r.error === "slot" ? T("🙏 यह समय अभी-अभी भर गया। “बुक” लिखकर दूसरा समय चुनें।", "🙏 That time was just taken. Type “book” to pick another.") : r.error === "balance" ? T("💰 बैलेंस कम है (₹" + r.balance + ")।", "💰 Not enough balance (₹" + r.balance + ").") : T("🙏 बुकिंग नहीं हो सकी। “CONSULT” लिखें।", "🙏 Couldn't book. Type “CONSULT”.");
+  }
+  done(); return null;
 }
 
 // ------------------------------------------------------------------ wallet (₹ and $ balance, closed loop: used only for our own reports, never paid out)
@@ -579,6 +763,9 @@ function wAdmin(b) {
       return { ok: true, balance: bal, currency: cur };
     } finally { lock.releaseLock(); }
   }
+  if (op === "bookings") { const bv = bkRows(), now = Date.now(), list = []; for (let i = 1; i < bv.length; i++) if (bv[i][11] === "BOOKED" && new Date(bv[i][8]).getTime() > now - 6 * 3600000) list.push(bkOut(bv[i])); list.sort(function (x, y) { return x.start - y.start; }); return { ok: true, bookings: list }; }
+  if (op === "bmove") return bkMove(b.id, b.start);
+  if (op === "bcancel") return bkCancel(b.id, "owner", "", "");
   if (op === "cancel") { const rr = Number(b.row), sh = sheet(SHEET_WALLET, WHEAD); if (rr > 1 && rr <= sh.getLastRow() && sh.getRange(rr, 6).getValue() === "request") sh.getRange(rr, 9).setValue("cancelled"); return { ok: true }; }
   return { ok: false, error: "op" };
 }

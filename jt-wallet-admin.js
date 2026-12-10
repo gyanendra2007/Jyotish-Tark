@@ -26,6 +26,7 @@
   function main() {
     if (!key()) return login();
     host.innerHTML = '<div class="r"><h2 style="flex:1;margin:0">💰 वॉलेट</h2><button class="l" data-a="re">↻ ताज़ा</button><button class="l" data-a="out">लॉग आउट</button></div>' +
+      '<h2>📅 आने वाली बुकिंग</h2><div id="bk"><p class="e">…</p></div>' +
       '<h2>⏳ बैलेंस जोड़ने के अनुरोध</h2><p style="margin:0 0 8px;color:#7A6656">पैसे आपके खाते में आ जाएँ, तभी “✓ जोड़ें” दबाइए।</p><div id="rq"><p class="e">लोड हो रहा है…</p></div>' +
       '<h2>➕ किसी को भी बैलेंस दें</h2><div class="c"><form id="f"><input name="q" placeholder="ईमेल, वॉलेट ID (JTW-…) या WhatsApp नंबर" autocomplete="off"><div id="fr"></div></form></div>' +
       '<h2>🧾 हाल के लेन-देन</h2><div class="c" id="rc"><p class="e">…</p></div>';
@@ -34,7 +35,31 @@
     var t = null; host.querySelector("#f").q.oninput = function () { var v = this.value; clearTimeout(t); t = setTimeout(function () { find(v); }, 500); };
     load();
   }
+  function istInput(ms) { var d = new Date(ms + 330 * 60000); return d.toISOString().slice(0, 16); }
+  function fromIst(v) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(v || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 330 * 60000 : NaN; }
+  function loadBk() {
+    var box = host.querySelector("#bk");
+    call("bookings").then(function (r) {
+      if (!r || !r.ok) { box.innerHTML = '<p class="er">बुकिंग लोड नहीं हुई।</p>'; return; }
+      box.innerHTML = r.bookings.length ? r.bookings.map(function (x) {
+        return '<div class="c"><div class="r"><div class="t"><b>' + esc(x.label_hi) + "</b><small>" + esc(x.title_hi) + " · " + esc(x.name) + " · WA +" + esc(x.wa) + " · " + esc(x.id) + (x.amount ? " · ₹" + x.amount : " · मुफ़्त") + "</small></div>" +
+          (x.wa ? '<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/' + esc(String(x.wa).replace(/\D/g, "")) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + "</div>" +
+          '<form class="g" novalidate data-id="' + esc(x.id) + '" style="margin-top:8px"><input type="datetime-local" name="t" value="' + istInput(x.start) + '"><button type="submit" class="l">🕐 समय बदलें</button>' +
+          '<button type="button" class="l" data-a="bc" data-id="' + esc(x.id) + '" style="grid-column:1/-1">✗ रद्द करें (पैसा ग्राहक के वॉलेट में वापस)</button><p class="ok" style="grid-column:1/-1;margin:0"></p></form></div>';
+      }).join("") : '<p class="e">कोई आने वाली बुकिंग नहीं।</p>';
+      box.querySelectorAll("form[data-id]").forEach(function (f) {
+        f.onsubmit = function (e) {
+          e.preventDefault(); var t = fromIst(f.t.value), out = f.querySelector(".ok"); if (!(t > Date.now())) { out.textContent = "आगे का समय चुनें"; return; }
+          call("bmove", { id: f.dataset.id, start: t }).then(function (r) {
+            if (r && r.ok) { out.innerHTML = "✓ समय बदला — " + esc(r.booking.label_hi) + (r.wa ? ' · <a href="' + esc(r.wa) + '" target="_blank" rel="noopener">ग्राहक को WhatsApp पर बताएँ →</a>' : ""); }
+            else out.textContent = "✗ " + (r && r.error);
+          });
+        };
+      });
+    }).catch(function () { box.innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
+  }
   function load() {
+    loadBk();
     call("requests").then(function (r) {
       if (!r || !r.ok) { if (r && r.error === "key") { key(""); return login("यह key सही नहीं है।"); } host.querySelector("#rq").innerHTML = '<p class="er">लोड नहीं हुआ: ' + esc(r && r.error) + "</p>"; return; }
       host.querySelector("#rq").innerHTML = r.requests.length ? r.requests.map(function (x) {
@@ -79,6 +104,9 @@
       call("credit", { email: b.dataset.email, currency: b.dataset.cur, amount: Number(b.dataset.amt), row: Number(b.dataset.row), note: "top-up request" }).then(function (r) {
         if (r && r.ok) { b.textContent = "✓ जुड़ गया (शेष " + money(r.currency, r.balance) + ")"; setTimeout(load, 1200); } else { b.disabled = false; b.textContent = "✗ " + (r && r.error); }
       }).catch(function () { b.disabled = false; b.textContent = "✗ इंटरनेट"; });
+    } else if (a === "bc") {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "पक्का? दोबारा दबाएँ"; return; }
+      b.disabled = true; call("bcancel", { id: b.dataset.id }).then(function (r) { b.textContent = r && r.ok ? "✓ रद्द — ₹" + (r.refunded || 0) + " वॉलेट में वापस" : "✗ " + (r && r.error); setTimeout(loadBk, 1500); });
     } else if (a === "no") { b.disabled = true; call("cancel", { row: Number(b.dataset.row) }).then(load); }
   }
   main();

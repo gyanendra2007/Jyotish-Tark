@@ -141,3 +141,13 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - To add balance: open **jyotishtark.in/wallet-admin.html** on your phone, type your `SMS_KEY` once, tap "✓ जोड़ें" on a request after the money reaches you. Or search any customer and add any amount (tick "बोनस" for free credit).
 - Script property `WALLET_PAY_INFO` (optional): the payment details the WhatsApp AI gives customers (e.g. your bank / international transfer details). Type it yourself in Script properties — never in chat.
 - USD prices live in `PRODUCTS` (usd:) in Code.gs and `PRICES` in jt-checkout.js — change both together.
+
+## Consultation booking (website + WhatsApp) — added Dec 2026
+- Free times: every day 07:00–23:00 India time, at least 4 hours ahead, up to 7 days ahead, 15 min gap after each call.
+  Anything busy in **your Google Calendar** (the account that owns this script) is skipped automatically.
+- Paid from the wallet at booking (first 5-minute call free, once per account / number).
+- Each booking: an event in your Google Calendar (30-min reminder) + an email to you. A **Bookings** tab is created by itself.
+- **Once:** in the Apps Script editor pick `setupBooking` → Run → allow Calendar and Gmail. Then Deploy → Manage deployments → Edit → New version → Deploy.
+- Move or cancel: jyotishtark.in/wallet-admin.html → "आने वाली बुकिंग". Cancel gives the money back to the customer's wallet. After moving, tap "ग्राहक को WhatsApp पर बताएँ" to send them the new time.
+- Customers: website "परामर्श बुक करें"; WhatsApp "बुक", "मेरी बुकिंग", "रद्द JTB…" (up to 4 hours before, full refund to the wallet).
+- To block time (travel, puja, sleep-in), just add an event in your Google Calendar.
