@@ -127,3 +127,10 @@ Until the key is added, the chat politely sends people to WhatsApp.
   Every Monday ~9 am you get an email: how many questions, the most asked ones, common topics. Forward it to Claude to turn
   repeated questions into new pages.
 - **WhatsApp AI:** see `tools/whatsapp-worker/SETUP.md` (needs Script property `WA_SHARED`).
+
+## Accounts ("Continue with Google") — added Dec 2026
+- Uses the same `GOOGLE_CLIENT_ID` Script property as review sign-in. Nothing new to add.
+- After pasting the new Code.gs: **Deploy → Manage deployments → Edit → New version → Deploy** (same URL).
+- A **Users** tab is created by itself on the first sign-in: email, name, photo, sessions (only hashed), saved data (charts, moon sign, linked orders).
+- "My reports" lists PAID/FREE orders whose Email column matches the Google email, plus orders the person linked with order number + phone.
+- To remove someone by hand, delete their row in Users. People can also delete their own account from account.html.

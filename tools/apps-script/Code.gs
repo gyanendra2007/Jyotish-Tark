@@ -126,6 +126,7 @@ function doPost(e) {
     if (b.action === "partnerCheck") return out(partnerCheck(String(b.code || "")));
     if (b.action === "reviewAdd") return out(reviewAdd(b));
     if (b.action === "reviews") return out(reviewList());
+    if (b.action === "acct") return out(acct(b));
     if (b.action === "ai") return out(ai(Object.assign({}, b, { channel: "" })));
     if (b.action === "waai") return out(waAi(b));
     if (b.action === "waecho") return out(waEcho(b));
@@ -385,6 +386,93 @@ function aiWeekly() {
   const body = "AI helper — last 7 days: " + rows.length + " questions\n\nMost asked (same wording):\n" + top(qs, 15) + "\n\nMost common words (topics):\n" + top(words, 25) +
     "\n\nWhere people asked from:\n" + top(pages, 10) + "\n\nTip: forward this email to Claude — topics asked again and again can become new pages or reports.\nFull list: the AI tab of your sheet.";
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Jyotish Tark — what people asked the AI this week (" + rows.length + ")", body);
+}
+
+
+// ------------------------------------------------------------------ accounts (optional "Continue with Google")
+// No passwords: Google confirms the email, then the site gets its own 90-day session token.
+// Only a SHA-256 hash of that token is kept. "Data" holds what the person chose to save (charts, rashi, linked orders).
+const SHEET_USERS = "Users";
+const UHEAD = ["Email", "Name", "Photo", "Created", "Last seen", "Sessions (hash, expiry)", "Last login", "Data (JSON)", "Logins"];
+function acRow(email) {
+  const sh = sheet(SHEET_USERS, UHEAD), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (String(v[i][0]).toLowerCase() === email) return { sh: sh, row: i + 1, v: v[i] };
+  return { sh: sh, row: 0, v: null };
+}
+function acBySession(token) {
+  token = String(token || ""); if (token.length < 30) return null;
+  const h = sha256(token), sh = sheet(SHEET_USERS, UHEAD), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (String(v[i][5]).indexOf(h) >= 0) {
+    const ok = acSess(v[i][5]).some(function (x) { return x[0] === h && x[1] > Date.now(); });
+    return ok ? { sh: sh, row: i + 1, v: v[i], h: h } : null;
+  }
+  return null;
+}
+function acSess(cell) { try { const a = JSON.parse(String(cell || "[]")); return Array.isArray(a) ? a.filter(function (x) { return x && x[1] > Date.now(); }) : []; } catch (x) { return []; } }
+function acData(r) { try { return JSON.parse(String(r.v[7] || "{}")) || {}; } catch (x) { return {}; } }
+function acClean(d) {
+  d = d || {}; const o = {};
+  if (Array.isArray(d.charts)) o.charts = d.charts.slice(0, 12).map(function (c) {
+    return { id: clip(c.id, 20), name: clip(c.name, 60), rel: clip(c.rel, 30), dob: clip(c.dob, 10), time: clip(c.time, 5), place: clip(c.place, 120),
+      lat: Number(c.lat) || 0, lng: Number(c.lng) || 0, gender: clip(c.gender, 1) };
+  }).filter(function (c) { return /^\d{4}-\d{2}-\d{2}$/.test(c.dob); });
+  if (d.rashi !== undefined && d.rashi !== null && d.rashi !== "") { const r = Math.round(Number(d.rashi)); if (r >= 0 && r < 12) o.rashi = r; }
+  if (Array.isArray(d.orders)) o.orders = d.orders.slice(0, 50).map(function (x) { return clip(x, 40).toUpperCase(); }).filter(Boolean);
+  return o;
+}
+function acUserOut(r) { return { email: r.v[0], name: r.v[1], photo: r.v[2] }; }
+function acOrders(r, data) {
+  const email = String(r.v[0]).toLowerCase(), extra = {}, list = [];
+  (data.orders || []).forEach(function (x) { extra[x] = 1; });
+  const v = sheet(SHEET_ORDERS, HEAD).getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) {
+    const st = v[i][3]; if (st !== "PAID" && st !== "FREE") continue;
+    const id = String(v[i][1]);
+    if (String(v[i][14]).toLowerCase() !== email && !extra[id]) continue;
+    const p = PRODUCTS[v[i][2]] || {};
+    list.push({ id: id, product: v[i][2], title: p.name || v[i][2], page: p.page || "", name: String(v[i][12] || ""), date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "yyyy-MM-dd"), lang: String(v[i][22] || "") });
+    if (list.length >= 50) break;
+  }
+  return list;
+}
+function acct(b) {
+  const op = String(b.op || "");
+  if (op === "login") {
+    const u = googleUser(String(b.credential || ""));
+    if (!u) return { ok: false, error: "signin" };
+    const lock = LockService.getScriptLock(); lock.waitLock(10000);
+    try {
+      const r = acRow(u.email), token = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "");
+      const now = new Date(), sess = JSON.stringify((r.row ? acSess(r.v[5]) : []).slice(-4).concat([[sha256(token), Date.now() + 90 * 864e5]]));
+      if (!r.row) r.sh.appendRow([u.email, clip(u.name, 80), clip(u.picture, 300), now, now, sess, now, "{}", 1]);
+      else r.sh.getRange(r.row, 2, 1, 8).setValues([[clip(u.name, 80) || r.v[1], clip(u.picture, 300) || r.v[2], r.v[3], now, sess, now, r.v[7] || "{}", (Number(r.v[8]) || 0) + 1]]);
+      const rr = acRow(u.email);
+      return { ok: true, token: token, user: acUserOut(rr), data: acData(rr) };
+    } finally { lock.releaseLock(); }
+  }
+  const r = acBySession(b.token);
+  if (!r) return { ok: false, error: "session" };
+  if (op === "me") { r.sh.getRange(r.row, 5).setValue(new Date()); return { ok: true, user: acUserOut(r), data: acData(r) }; }
+  if (op === "save") {
+    const cur = acData(r), patch = acClean(b.data || {});
+    Object.keys(patch).forEach(function (k) { cur[k] = patch[k]; });
+    if (b.data && b.data.rashi === null) delete cur.rashi;
+    const txt = JSON.stringify(acClean(cur));
+    if (txt.length > 40000) return { ok: false, error: "too big" };
+    r.sh.getRange(r.row, 8).setValue(txt);
+    return { ok: true, data: JSON.parse(txt) };
+  }
+  if (op === "orders") return { ok: true, orders: acOrders(r, acData(r)) };
+  if (op === "attach") {
+    const oid = String(b.order_id || "").trim().toUpperCase(), lk = lookup(oid, String(b.phone || ""));
+    if (!lk.ok || !lk.paid) return { ok: false, error: lk.error || "unpaid" };
+    const d = acData(r); d.orders = (d.orders || []).filter(function (x) { return x !== oid; }); d.orders.unshift(oid);
+    r.sh.getRange(r.row, 8).setValue(JSON.stringify(acClean(d)));
+    return { ok: true, orders: acOrders(r, acClean(d)) };
+  }
+  if (op === "logout") { r.sh.getRange(r.row, 6).setValue(JSON.stringify(acSess(r.v[5]).filter(function (x) { return x[0] !== r.h; }))); return { ok: true }; }
+  if (op === "delete") { r.sh.deleteRow(r.row); return { ok: true }; }
+  return { ok: false, error: "op" };
 }
 
 // ------------------------------------------------------------------ reviews

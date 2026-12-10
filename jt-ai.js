@@ -257,6 +257,12 @@
     }).then(function () { busy = false; sendBtn.disabled = false; log.scrollTop = log.scrollHeight; });
   }
 
+  function useChart(o) {
+    return chartReady().then(function () {
+      S.chart = { sum: summary({ dob: o.dob, time: o.time || "12:00", lat: +o.lat, lng: +o.lng, place: o.place }) + (o.time ? "" : "\n(Birth time not given — 12:00 noon used, so the ascendant and houses may be wrong.)"), label: o.name || "" };
+      persist(); if (root && root.isConnected) chips();
+    });
+  }
   function chartForm() {
     var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपनी कुंडली जोड़ें", "Add your chart") + "</b>" +
       '<div class="row"><label>' + T("जन्म तिथि", "Date of birth") + '<input type="date" name="d" min="1900-01-01" max="2100-12-31" required></label><label>' + T("जन्म समय", "Time of birth") + '<input type="time" name="t"></label></div>' +
@@ -264,6 +270,14 @@
       '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("जोड़ें", "Add") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + "</button></div>" +
       "<small style=\"font-size:12px;color:#7A6656\">" + T("गणना आपके फ़ोन पर होती है। AI को केवल गणना का सार (लग्न, राशि, दशा…) जाता है — नाम या जन्म विवरण नहीं।", "It is worked out on your phone. Only the summary (ascendant, sign, dasha…) goes to the AI — not your name or birth details.") + "</small></form>");
     var f = box.querySelector("form"), inp = f.p, pl = f.querySelector(".jt-ai-pl"), err = f.querySelector(".jt-ai-err"), items = [];
+    var ACC = window.JTACC && window.JTACC.signedIn() ? window.JTACC : null, saved = ACC ? ACC.charts() : [];
+    if (saved.length) {
+      var sv = document.createElement("div"); sv.className = "jt-ai-chips"; sv.style.margin = "4px 0 6px";
+      sv.innerHTML = '<span style="font-size:13px;color:#7A6656;width:100%">' + T("आपकी सहेजी कुंडलियाँ:", "Your saved charts:") + "</span>" + saved.slice(0, 6).map(function (c, i) { return '<button type="button" data-sv="' + i + '">👤 ' + esc(c.name || c.dob) + "</button>"; }).join("");
+      f.insertBefore(sv, f.children[1]);
+      sv.addEventListener("click", function (e) { var b = e.target.closest("[data-sv]"); if (!b) return; useChart(saved[+b.dataset.sv]).then(done).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again.");  }); });
+    }
+    if (ACC) { var lab = document.createElement("label"); lab.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13.5px"; lab.innerHTML = '<input type="checkbox" name="sv" checked style="width:auto;min-height:0"> ' + T("मेरे खाते में सहेजें", "Save to my account"); f.insertBefore(lab, err); }
     var ready = chartReady();
     inp.addEventListener("input", function () {
       delete inp.dataset.lat; var q = inp.value.trim();
@@ -279,15 +293,16 @@
       e.preventDefault(); err.textContent = "";
       if (!f.d.value) { err.textContent = T("जन्म तिथि भरें।", "Please enter the date of birth."); f.d.focus(); return; }
       if (!inp.dataset.lat) { err.textContent = T("जन्म स्थान सूची से चुनें।", "Please pick the place from the list."); inp.focus(); return; }
-      var o = { dob: f.d.value, time: f.t.value || "12:00", lat: +inp.dataset.lat, lng: +inp.dataset.lng, place: inp.value };
-      ready.then(function () {
-        S.chart = { sum: summary(o) + (f.t.value ? "" : "\n(Birth time not given — 12:00 noon used, so the ascendant and houses may be wrong.)") }; persist();
+      var o = { dob: f.d.value, time: f.t.value, lat: +inp.dataset.lat, lng: +inp.dataset.lng, place: inp.value };
+      if (ACC && f.sv && f.sv.checked) ACC.addChart({ name: T("मेरी कुंडली", "My chart"), rel: T("स्वयं", "Me"), dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng });
+      useChart(o).then(done).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again.");  });
+    });
+    function done() {
         box.remove(); chips();
         var addc = log.querySelector(".jt-ai-addc"); if (addc) addc.remove();
         if (pendingQ) { var pq = pendingQ; pendingQ = ""; bubble("b", md(T("✅ आपकी कुंडली जुड़ गई।", "✅ Your chart is added."))); return ask(pq); }
         bubble("b", md(T("✅ आपकी कुंडली जुड़ गई। अब पूछिए — जैसे “मेरा लग्न और राशि क्या है?” या “अभी कौन सी दशा चल रही है?”", "✅ Your chart is added. Now ask — e.g. “What are my ascendant and Moon sign?” or “Which dasha is running now?”")));
-      }).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again."); });
-    });
+    }
     setTimeout(function () { try { f.d.focus(); } catch (e) { /* */ } }, 30);
   }
 
@@ -309,5 +324,5 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !p.hidden) close(); });
   }
 
-  window.JTAI = { mount: mount, reset: reset, ask: function (q) { if (root && root.isConnected) ask(q); }, floating: floating, _summary: summary, _md: md, _context: context };
+  window.JTAI = { mount: mount, reset: reset, useChart: useChart, ask: function (q) { if (root && root.isConnected) ask(q); }, floating: floating, _summary: summary, _md: md, _context: context };
 })();
