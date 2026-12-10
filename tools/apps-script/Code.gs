@@ -427,7 +427,7 @@ function waPay(b, hi) {
 
 
 // ---- WhatsApp inbox: every message is kept in the "WhatsApp" sheet so the owner can read chats and reply from wallet-admin.html
-// (the number now runs only on the bot, there is no WhatsApp app on it). Script property WA_WORKER_URL = the worker address.
+// (useful only if the number ever moves fully onto the bot; Dec 2026 the number stays a normal WhatsApp for consultations and payment screenshots). Script property WA_WORKER_URL = the worker address.
 const SHEET_WACHAT = "WhatsApp";
 const WCHEAD = ["Time", "Number", "Name", "From", "Kind", "Text"];
 function waLog(b, r) {
@@ -871,7 +871,7 @@ function waBook(b, acc, hi) {
     if (!/^\s*(yes|y|ok|हाँ|हां|ha|haan|han|जी)(?=$|[\s?!.,।])/i.test(text)) { done(); return T("बुकिंग नहीं हुई। फिर से “बुक” लिखें।", "Not booked. Type “book” to start again."); }
     const r = bkBook({ email: String(acc.v[0]).toLowerCase(), name: acc.v[1], phone: b.from, type: st.t, start: st.start, details: "Question: " + text.replace(/^\s*(yes|y|ok|हाँ|हां|ha|haan|han|जी)(?=$|[\s?!.,।])[\s,.।-]*/i, ""), channel: "WhatsApp" });
     done();
-    if (r.ok) return T("🎉 बुकिंग पक्की! " + r.id + "\n" + r.title_hi + "\n" + r.label_hi + " (IST)" + (/^v/.test(st.t) ? "\n🎥 वीडियो कॉल Google Meet पर होगी — लिंक समय से पहले यहीं भेजा जाएगा।" : "\nज्योतिषी जी इसी नंबर पर कॉल करेंगे।") + (r.amount ? "\nबचा बैलेंस: ₹" + r.balance : "") + "\n\nरद्द करना हो (" + BK_NOTICE_H + " घंटे पहले तक, पूरा पैसा वॉलेट में): रद्द " + r.id, "🎉 Booked! " + r.id + "\n" + r.title_en + "\n" + r.label_en + " (IST)" + (/^v/.test(st.t) ? "\n🎥 The video call is on Google Meet — the link comes here before the time." : "\nThe astrologer will call this number.") + (r.amount ? "\nBalance left: ₹" + r.balance : "") + "\n\nTo cancel (up to " + BK_NOTICE_H + " hours before, full refund to the wallet): cancel " + r.id);
+    if (r.ok) return T("🎉 बुकिंग पक्की! " + r.id + "\n" + r.title_hi + "\n" + r.label_hi + " (IST)" + (/^v/.test(st.t) ? "\n🎥 ज्योतिषी जी इसी नंबर पर WhatsApp वीडियो कॉल करेंगे।" : "\nज्योतिषी जी इसी नंबर पर कॉल करेंगे।") + (r.amount ? "\nबचा बैलेंस: ₹" + r.balance : "") + "\n\nरद्द करना हो (" + BK_NOTICE_H + " घंटे पहले तक, पूरा पैसा वॉलेट में): रद्द " + r.id, "🎉 Booked! " + r.id + "\n" + r.title_en + "\n" + r.label_en + " (IST)" + (/^v/.test(st.t) ? "\n🎥 The astrologer will WhatsApp video call this number." : "\nThe astrologer will call this number.") + (r.amount ? "\nBalance left: ₹" + r.balance : "") + "\n\nTo cancel (up to " + BK_NOTICE_H + " hours before, full refund to the wallet): cancel " + r.id);
     return r.error === "slot" ? T("🙏 यह समय अभी-अभी भर गया। “बुक” लिखकर दूसरा समय चुनें।", "🙏 That time was just taken. Type “book” to pick another.") : r.error === "balance" ? T("💰 बैलेंस कम है (₹" + r.balance + ")।", "💰 Not enough balance (₹" + r.balance + ").") : T("🙏 बुकिंग नहीं हो सकी। “CONSULT” लिखें।", "🙏 Couldn't book. Type “CONSULT”.");
   }
   done(); return null;

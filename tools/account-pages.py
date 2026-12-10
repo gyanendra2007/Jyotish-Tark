@@ -26,7 +26,7 @@ for lg, t in TXT.items():
     s = re.sub(r'\s*<script src="(https://cdn\.jsdelivr\.net/npm/astronomy-engine[^"]*|(\.\./)?(birth-chart-calculator|kp-engine|kp-extra|jt-calc(-en)?|jt-checkout|calc-account(-en)?)\.js[^"]*)" defer></script>', '', s)
     pre = ''  # en pages carry <base href="../">
     s = re.sub(r'<script>\(function\(\)\{try\{var q=new URLSearchParams\(location.search\);if\(!q.get\("lang"\)\).*?</script>\n?', '', s, flags=re.S)
-    s = s.replace('</head>', '    <script src="' + pre + ('jt-wallet-admin.js?v=1' if lg == 'admin' else 'jt-account.js?v=3') + '" defer></script>\n</head>', 1)
+    s = s.replace('</head>', '    <script src="' + pre + ('jt-wallet-admin.js?v=1' if lg == 'admin' else 'jt-account.js?v=4') + '" defer></script>\n</head>', 1)
     a = s.index('<main id="main"'); a = s.index('>', a) + 1; b = s.index('</main>')
     css = ('<style>.ja-top{max-width:880px;margin:0 auto;padding:22px 16px 6px;font-family:Mukta,system-ui,sans-serif}.ja-top nav{font-size:14px;color:#7A6656;margin-bottom:6px}.ja-top nav a{color:#7A1F1F}'
            '.ja-top h1{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:clamp(30px,5vw,42px);color:#5A1430;margin:0 0 6px}.ja-top p{margin:0;color:#5B4636;font-size:16.5px;line-height:1.6}'

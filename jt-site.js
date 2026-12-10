@@ -178,7 +178,7 @@ window.JT_UPI_OFF = true;
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
-  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=3"; s.defer = true; document.head.appendChild(s); } }
+  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=4"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
   // ---------- simple UPI box (consultation, handmade kundali, dakshina, any old payment-form link) ----------
@@ -405,7 +405,7 @@ window.JT_UPI_OFF = true;
     var SLOT = { f5: 1, a15: 1, a30: 1, a60: 1, v30: 1, v60: 1, k15: 1, k30: 1 };
     function needAcc() {
       if (window.JTACC) return Promise.resolve(window.JTACC);
-      return new Promise(function (ok, no) { var x = document.createElement("script"); x.src = siteRoot() + "jt-account.js?v=3"; x.onload = function () { window.JTACC ? ok(window.JTACC) : no(); }; x.onerror = no; document.head.appendChild(x); });
+      return new Promise(function (ok, no) { var x = document.createElement("script"); x.src = siteRoot() + "jt-account.js?v=4"; x.onload = function () { window.JTACC ? ok(window.JTACC) : no(); }; x.onerror = no; document.head.appendChild(x); });
     }
     function form() {
       var meet = plan.g === "meet", slot = !!SLOT[plan.id];
@@ -477,7 +477,7 @@ window.JT_UPI_OFF = true;
         A.call("book", { type: plan.id, start: start, name: info.name, phone: info.phone, details: info.details }).then(function (b) {
           if (b && b.ok) {
             try { if (window.gtag) window.gtag("event", "purchase", { transaction_id: b.id, value: b.amount, currency: "INR", items: [{ item_name: plan.id }], method: "wallet" }); } catch (err) { /* */ }
-            return say('<p class="jt-bot-msg">🎉 <b>बुकिंग पक्की!</b> ' + esc(b.id) + "<small>" + esc(b.title_hi) + " · " + esc(b.label_hi) + " (IST)" + (b.video ? "<br>🎥 वीडियो कॉल Google Meet पर होगी — लिंक WhatsApp (" + esc(info.phone) + ") पर भेजा जाएगा।" : "<br>ज्योतिषी जी " + esc(info.phone) + " पर कॉल करेंगे।") + (b.amount ? "<br>बचा बैलेंस: " + money(b.balance) : "") + '</small></p><div class="jt-bot-opts"><a href="' + siteRoot() + 'account.html">मेरी बुकिंग देखें</a><button type="button" data-a="home">← ज्योतिष AI</button></div>');
+            return say('<p class="jt-bot-msg">🎉 <b>बुकिंग पक्की!</b> ' + esc(b.id) + "<small>" + esc(b.title_hi) + " · " + esc(b.label_hi) + " (IST)" + (b.video ? "<br>🎥 ज्योतिषी जी " + esc(info.phone) + " पर WhatsApp वीडियो कॉल करेंगे।" : "<br>ज्योतिषी जी " + esc(info.phone) + " पर कॉल करेंगे।") + (b.amount ? "<br>बचा बैलेंस: " + money(b.balance) : "") + '</small></p><div class="jt-bot-opts"><a href="' + siteRoot() + 'account.html">मेरी बुकिंग देखें</a><button type="button" data-a="home">← ज्योतिष AI</button></div>');
           }
           if (b && b.error === "slot") return pickTime(info);
           if (b && b.error === "balance") { r.balance = b.balance; return confirmTime(A, info, start, lab, r, "बैलेंस कम है।"); }
@@ -605,7 +605,7 @@ window.JT_UPI_OFF = true;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=9"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=10"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });

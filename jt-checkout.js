@@ -124,7 +124,7 @@ window.JTCheckout = (function () {
   const SITE_BASE = () => location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
   function needAcc() {
     if (window.JTACC) return Promise.resolve(window.JTACC);
-    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=3"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
+    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=4"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
   }
   const mny = (c, v) => (c === "USD" ? "$" + (v % 1 ? Number(v).toFixed(2) : v) : "₹" + Number(v).toLocaleString("en-IN"));
   function walletPay(product, d, opts) {

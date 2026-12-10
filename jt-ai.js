@@ -219,7 +219,7 @@
     var c = root.querySelector(".jt-ai-chips"), sug = !S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : [];
     c.innerHTML = sug.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + (acctToken() ? '<button type="button" data-q="' + esc(T("मेरा बैलेंस कितना है और बैलेंस कैसे जोड़ूँ?", "What is my balance and how do I add more?")) + '">💰 ' + T("मेरा बैलेंस", "My balance") + "</button>" : '<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '">💰 ' + T("भुगतान कैसे करें", "How to pay") + "</button>") + (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
       (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</a>") +
-      '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 (jyotishtark.in से)", "Namaste 🙏 (from jyotishtark.in)")) + '" target="_blank" rel="noopener">💬 ' + T("WhatsApp पर बात करें", "Chat on WhatsApp") + "</a>";
+      '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 परामर्श / भुगतान के बारे में (jyotishtark.in से)", "Namaste 🙏 about a consultation / payment (from jyotishtark.in)")) + '" target="_blank" rel="noopener">💬 ' + T("WhatsApp: परामर्श व भुगतान", "WhatsApp: consultation & payment") + "</a>";
   }
   var hostEl = null;
   function mount(host, o) {
