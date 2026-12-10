@@ -313,7 +313,7 @@ function ai(b) {
     return { role: h && h.r === "a" ? "model" : "user", parts: [{ text: String((h && h.t) || "").slice(0, 900) }] };
   }).filter(function (h) { return h.parts[0].text; });
   const wa = b.channel === "wa";
-  const note = wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "";
+  const note = wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here; today's panchang IS in FACTS — answer panchang, muhurat and festival questions directly from it, then add the panchang link only as “more”). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "";
   const contents = hist.concat([{ role: "user", parts: [{ text: note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q }] }]);
   const models = String(pr.getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
   let text = "", err = "";
@@ -376,7 +376,8 @@ function waAi(b) {
     const v = wRows(), em = String(acc.v[0]).toLowerCase(), bl = wBal(em, v), hs = wHistory(em, v).slice(0, 6);
     if (/^\s*(balance|बैलेंस|बैलेन्स|wallet|वॉलेट)\s*\??\s*$/i.test(text)) return { ok: true, reply: (hi ? "💰 आपका बैलेंस (" + walletId(em) + "): ₹" + bl.INR + (bl.USD ? " · $" + bl.USD : "") : "💰 Your balance (" + walletId(em) + "): ₹" + bl.INR + (bl.USD ? " · $" + bl.USD : "")) + (hs.filter(function (x) { return x.type === "request"; }).length ? (hi ? "\n⏳ बैलेंस जोड़ने का अनुरोध प्रतीक्षा में है — पैसे मिलते ही जुड़ जाएगा।" : "\n⏳ A top-up request is waiting — it is added once the money arrives.") : "") };
   }
-  const ctx = payCtx(acc ? String(acc.v[0]).toLowerCase() : "", acc ? acc.v[1] : "", "wa");
+  const pf = panchangFacts();
+  const ctx = payCtx(acc ? String(acc.v[0]).toLowerCase() : "", acc ? acc.v[1] : "", "wa") + (pf ? "\n" + pf : "");
   let hist = []; try { hist = JSON.parse(c.get(k + ":h") || "[]"); } catch (x) { hist = []; }
   const r = ai({ q: text, hist: hist, ctx: ctx, lang: hi ? "hi" : "en", page: "WhatsApp", sid: k.replace(/[^A-Za-z0-9]/g, ""), channel: "wa" });
   if (!r.ok) return { ok: true, reply: r.error === "slow-down" || r.error === "busy" ? "🙏 अभी बहुत संदेश आ रहे हैं — कृपया थोड़ी देर बाद फिर पूछें।" : r.error === "ai-off" ? "" : "🙏 माफ़ कीजिए, अभी उत्तर नहीं बन पाया। कृपया थोड़ी देर बाद फिर लिखें।" };
@@ -386,6 +387,30 @@ function waAi(b) {
   return { ok: true, reply: reply.slice(0, 3500) };
 }
 
+
+
+// Today's panchang for the WhatsApp AI: runs the website's own engine (astronomy.min.js + panchang-engine.js) here,
+// so WhatsApp gives the same tithi, nakshatra, Rahu kaal and festivals as the website. Cached for 6 hours.
+function panchangFacts() {
+  const c = CacheService.getScriptCache(), key = "pf2:" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+  const hit = c.get(key); if (hit) return hit;
+  try {
+    const src = ["astronomy.min.js?v=1", "panchang-engine.js?v=4"].map(function (f) { return UrlFetchApp.fetch(SITE + f).getContentText(); }).join("\n;\n");
+    const w = {}, J = new Function("window", "self", "global", "exports", "module", "define", src + "\n;return window.JTP;")(w, w, w);
+    const ist = function (off) { const d = new Date(Date.now() + IST + off * 864e5); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]; };
+    const one = function (t) {
+      const x = J.day(t[0], t[1], t[2]), p = x.p;
+      return x.dateEnglish + " (" + String(x.dateHindi).split(",")[0] + ", Lucknow): tithi " + p.tithi + "; nakshatra " + p.nakshatra + "; yoga " + p.yoga + "; karana " + p.karana + "; " + p.paksha + "; " + p.masa +
+        "; sunrise " + p.sunrise + ", sunset " + p.sunset + "; Moon in " + p.moonSign + "; Rahu kaal " + p.rahuKaal + "; Yamaganda " + p.yamaganda + "; Gulika " + p.gulikaKaal +
+        "; Abhijit " + p.abhijitMuhurat + "; Brahma muhurat " + p.brahmaMuhurat + (x.hasFestival ? "; festivals: " + x.festivals.join(", ") : "");
+    };
+    const fest = [];
+    for (let i = 2; i <= 30; i++) { const t = ist(i), x = J.day(t[0], t[1], t[2]); if (x.hasFestival) fest.push(x.dateEnglish + ": " + x.festivals.join(", ")); }
+    const txt = "PANCHANG (worked out by the website's own engine, India time; use these exactly, never guess):\nTODAY: " + one(ist(0)) + "\nTOMORROW: " + one(ist(1)) + (fest.length ? "\nCOMING FESTIVALS: " + fest.join(" | ") : "");
+    c.put(key, txt, 21600);
+    return txt;
+  } catch (x) { return ""; }
+}
 
 // What both AIs (website + WhatsApp) know about money: this person's wallet, bookings and how to pay. Built on our server only.
 function payCtx(email, name, channel) {
