@@ -84,8 +84,22 @@
     return (fest = out);
   }
   var FEST_RX = /त्योहार|त्यौहार|व्रत|एकादशी|पूर्णिमा|अमावस्या|संक्रांति|चतुर्थी|प्रदोष|शिवरात्रि|कब है|कब\b|festival|vrat|ekadashi|purnima|amavas|sankranti|chaturthi|pradosh|shivratri|when is|holi|diwali|lohri|navratri|pongal/i;
+
+  // ---------- quick tarot: 3 cards drawn for every question; the AI uses them only for light questions ----------
+  var MAJ = ["The Fool", "The Magician", "The High Priestess", "The Empress", "The Emperor", "The Hierophant", "The Lovers", "The Chariot", "Strength", "The Hermit", "Wheel of Fortune", "Justice", "The Hanged Man", "Death", "Temperance", "The Devil", "The Tower", "The Star", "The Moon", "The Sun", "Judgement", "The World"];
+  var RANKS = ["Ace", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Page", "Knight", "Queen", "King"], SUITS = ["Wands", "Cups", "Swords", "Pentacles"];
+  var DECK = MAJ.concat([].concat.apply([], SUITS.map(function (su) { return RANKS.map(function (r) { return r + " of " + su; }); })));
+  function rnd(n) { try { var a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } }
+  function drawTarot() {
+    var pool = DECK.slice(), out = [];
+    for (var i = 0; i < 3; i++) out.push({ c: pool.splice(rnd(pool.length), 1)[0], rev: rnd(100) < 30 });
+    return out;
+  }
+  var lastDraw = null;
   function context(q) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
+    lastDraw = drawTarot();
+    parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
     if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
     return panchangReady().then(function () {
       var J = window.JTP, t = J.todayIn("Asia/Kolkata"), tm = new Date(Date.UTC(t[0], t[1] - 1, t[2] + 1));
@@ -134,6 +148,8 @@
     ".jt-ai-card input{min-height:42px;padding:8px 10px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff;color:#2B1810}.jt-ai-card .row{display:flex;gap:6px}.jt-ai-card .row>*{flex:1}" +
     ".jt-ai-pl{list-style:none;margin:0;padding:0;border:1px solid #E8DCC4;border-radius:10px;background:#fff;max-height:170px;overflow:auto}.jt-ai-pl li{padding:8px 10px;cursor:pointer;font-size:14px}.jt-ai-pl li:hover,.jt-ai-pl li[aria-selected=true]{background:#FFF3D6}" +
     ".jt-ai-err{color:#9B1C1C;font-size:13.5px;margin:0}" +
+    ".jt-ai-tarot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}.jt-ai-tarot span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border-radius:10px;background:linear-gradient(160deg,#3B0F26,#5A1430);color:#fff}" +
+    ".jt-ai-tarot i{font-style:normal;font-size:20px}.jt-ai-tarot b{font-size:12.5px;line-height:1.25}.jt-ai-tarot small{font-size:11px;color:#F1D99A}" +
     ".jt-aif-btn{position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:#7A1F1F;color:#fff;font:700 16px Mukta,system-ui,sans-serif;box-shadow:0 8px 24px rgba(74,15,18,.3);cursor:pointer}" +
     ".jt-aif{position:fixed;right:16px;bottom:80px;z-index:9001;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 100px);display:flex;flex-direction:column;background:#fff;border:2px solid #B8892B;border-radius:18px;box-shadow:0 18px 50px rgba(43,24,16,.3);overflow:hidden}" +
     ".jt-aif-h{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#7A1F1F;color:#fff}.jt-aif-h b{flex:1;font:700 16px Mukta,system-ui,sans-serif}.jt-aif-h button{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}" +
@@ -154,7 +170,7 @@
     ["💰", "धन व व्यापार", "Money & business", "धन और व्यापार में बढ़त के लिए मुझे क्या करना चाहिए?", "What should I do to grow my money and business?", 1],
     ["🪐", "दशा व साढ़ेसाती", "Dasha & sade sati", "अभी मेरी कौन-सी दशा चल रही है और क्या साढ़ेसाती है?", "Which dasha am I running now, and is sade sati on?", 1],
     ["🌅", "आज का दिन", "Today", "आज कौन-सा काम शुभ है और राहुकाल कब है?", "What is good to do today, and when is Rahu kaal?", 0],
-    ["🙏", "सरल उपाय", "Simple remedies", "मेरी कुंडली के अनुसार मेरे लिए सरल उपाय क्या हैं?", "Going by my chart, what simple remedies suit me?", 1]
+    ["🃏", "टैरो: रिश्ता लौटेगा?", "Tarot: will they return?", "टैरो से बताइए — क्या मेरा पुराना रिश्ता वापस आएगा?", "Tell me with tarot — will my past relationship come back?", 0]
   ];
   var WHEEL = (function () {
     var t = "";
@@ -246,7 +262,9 @@
       return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID }) });
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || "no answer");
-      wait.innerHTML = md(j.text);
+      var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
+      wait.innerHTML = (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
+        (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
       S.hist.push({ r: "u", t: q }, { r: "a", t: j.text }); persist(); chips();
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {

@@ -437,16 +437,21 @@ window.JT_UPI_OFF = true;
       });
     }
     function money(v) { return "₹" + Number(v).toLocaleString("en-IN"); }
+    // old server (no booking yet) or sign-in not working: fall back to a WhatsApp message, the one case where WhatsApp is needed
+    function waFallback(info, note) {
+      var msg = "नमस्ते, मुझे " + plan.t + " (" + plan.p + ") बुक करना है।\nनाम: " + info.name + "\nWhatsApp: " + info.phone + "\n" + info.details + "\n(jyotishtark.in से)";
+      say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg">' + esc(note || "ऑनलाइन बुकिंग अभी शुरू हो रही है।") + '<small>तब तक अपना विवरण WhatsApp पर भेजिए — ज्योतिषी जी समय तय करेंगे।</small></p><div class="jt-bot-opts"><a href="https://wa.me/' + WA + "?text=" + encodeURIComponent(msg) + '" target="_blank" rel="noopener">WhatsApp पर भेजें</a></div>');
+    }
     function pickTime(info, msg) {
       say('<p class="jt-bot-msg">⏳ खाली समय देख रहे हैं…</p>');
       needAcc().then(function (A) {
         if (!A.signedIn()) {
           say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg"><b>पहले Google से लॉगिन कीजिए</b><small>बुकिंग आपके खाते और वॉलेट से जुड़ती है — एक टैप, कोई पासवर्ड नहीं।</small></p><div id="jtBkG" style="display:flex;justify-content:center;min-height:48px;margin:8px 0"></div><p class="jt-bot-err" role="alert">' + esc(msg || "") + "</p>");
-          A.gsiButton(body.querySelector("#jtBkG"), function (err) { err ? pickTime(info, "लॉगिन नहीं हो सका — दोबारा कोशिश करें।") : pickTime(info); }).catch(function () { body.querySelector("#jtBkG").textContent = "Google बटन नहीं खुल सका — इंटरनेट जाँचें।"; });
+          A.gsiButton(body.querySelector("#jtBkG"), function (err) { if (!err) return pickTime(info); info.tries = (info.tries || 0) + 1; info.tries > 1 ? waFallback(info, "लॉगिन नहीं हो पा रहा।") : pickTime(info, "लॉगिन नहीं हो सका — दोबारा कोशिश करें।"); }).catch(function () { body.querySelector("#jtBkG").textContent = "Google बटन नहीं खुल सका — इंटरनेट जाँचें।"; });
           return;
         }
         A.call("slots", { type: plan.id }).then(function (r) {
-          if (!r || !r.ok) { if (r && r.error === "session") return pickTime(info, "सत्र समाप्त — दोबारा लॉगिन करें।"); throw new Error("x"); }
+          if (!r || !r.ok) { if (r && r.error === "session") return pickTime(info, "सत्र समाप्त — दोबारा लॉगिन करें।"); if (r && (r.error === "op" || r.error === "unknown action")) return waFallback(info); throw new Error("x"); }
           if (r.free_used) return say('<button type="button" class="jt-bot-back" data-a="book">← दूसरा विकल्प चुनें</button><p class="jt-bot-msg">🙏 मुफ़्त 5 मिनट की कॉल इस खाते पर पहले ली जा चुकी है। कोई दूसरा विकल्प चुनिए।</p>');
           if (!r.slots.length) return say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg">🙏 अगले 7 दिनों में खाली समय नहीं मिला। WhatsApp करें: 92364 91389</p>');
           var days = {}, order = [];
@@ -600,7 +605,7 @@ window.JT_UPI_OFF = true;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=7"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=8"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });

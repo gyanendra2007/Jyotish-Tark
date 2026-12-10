@@ -107,8 +107,19 @@ window.JTCheckout = (function () {
      details: {name, dob, time, place, lat, lng, gender, marital, lang, extra}
      opts: {promo, title, question(true = ask for a question), lang} */
   function pay(product, d, opts) {
-    if (WALLET_ONLY && product !== "rud") return walletPay(product, d, opts || {});
-    return payDirect(product, d, opts);
+    if (!WALLET_ONLY || product === "rud") return payDirect(product, d, opts);
+    // the wallet needs the new Code.gs; if the live server is still the old one, keep selling the old way
+    return walletReady().then((ok) => (ok ? walletPay(product, d, opts || {}) : payDirect(product, d, opts)));
+  }
+  let walletProbe = null;
+  function walletReady() {
+    try { const v = sessionStorage.getItem("jt-wallet-srv"); if (v) return Promise.resolve(v === "1"); } catch (e) { /* */ }
+    if (!walletProbe) walletProbe = post("wadmin", { op: "ping", key: "" }).then((r) => {
+      const ok = !(r && r.error === "unknown action");
+      try { sessionStorage.setItem("jt-wallet-srv", ok ? "1" : "0"); } catch (e) { /* */ }
+      return ok;
+    }).catch(() => true);
+    return walletProbe;
   }
   const SITE_BASE = () => location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
   function needAcc() {
@@ -479,5 +490,5 @@ window.JTCheckout = (function () {
     try { const cf = (await loadSdk())({ mode: r.mode === "sandbox" ? "sandbox" : "production" }); cf.checkout({ paymentSessionId: r.payment_session_id, redirectTarget: "_self" }); return Object.assign({ redirect: true }, r); }
     catch (e) { return { ok: false, error: "sdk" }; }
   }
-  return { API, enabled, pay, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
+  return { API, enabled, pay, walletReady, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
 })();
