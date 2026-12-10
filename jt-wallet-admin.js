@@ -67,8 +67,11 @@
           '<button data-a="ok" data-row="' + x.row + '" data-email="' + esc(x.email) + '" data-cur="' + x.cur + '" data-amt="' + x.amt + '">✓ ' + money(x.cur, x.amt) + ' जोड़ें</button><button class="l" data-a="no" data-row="' + x.row + '">✗</button></div></div>';
       }).join("") : '<p class="e">कोई अनुरोध प्रतीक्षा में नहीं। 🙏</p>';
       host.querySelector("#rc").innerHTML = r.recent.length ? "<table>" + r.recent.map(function (x) {
-        var L = { credit: "जोड़ा", bonus: "बोनस", purchase: "खरीद", refund: "वापसी" };
-        return "<tr><td>" + esc(x.date) + "</td><td>" + esc(x.email) + "<br><small>" + esc(L[x.type] || x.type) + (x.note ? " · " + esc(x.note) : "") + '</small></td><td style="text-align:right;white-space:nowrap"><b>' + (x.amt > 0 ? "+" : "") + money(x.cur, x.amt) + "</b><br><small>शेष " + money(x.cur, x.bal) + "</small></td></tr>";
+        var L = { credit: "जोड़ा", bonus: "बोनस", purchase: "खरीद", refund: "वापसी", topup: "स्क्रीनशॉट से अपने-आप", reversal: "वापस लिया" };
+        var canRev = /^(topup|credit|bonus)$/.test(x.type) && x.amt > 0 && x.status !== "reversed";
+        return "<tr" + (x.type === "topup" && x.status !== "reversed" ? ' style="background:#FFF8E6"' : "") + "><td>" + esc(x.date) + "</td><td>" + esc(x.email) + "<br><small>" + esc(L[x.type] || x.type) + (x.note ? " · " + esc(x.note) : "") + (x.status === "reversed" ? " · <b>↩ वापस लिया</b>" : "") + "</small>" +
+          (canRev ? '<br><button class="l" data-a="rev" data-row="' + x.row + '" style="margin-top:4px;min-height:34px;padding:0 10px;font-size:13px">↩ वापस लें</button>' : "") +
+          '</td><td style="text-align:right;white-space:nowrap"><b>' + (x.amt > 0 ? "+" : "") + money(x.cur, x.amt) + "</b><br><small>शेष " + money(x.cur, x.bal) + "</small></td></tr>";
       }).join("") + "</table>" : '<p class="e">अभी कुछ नहीं।</p>';
     }).catch(function () { host.querySelector("#rq").innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
   }
@@ -104,6 +107,9 @@
       call("credit", { email: b.dataset.email, currency: b.dataset.cur, amount: Number(b.dataset.amt), row: Number(b.dataset.row), note: "top-up request" }).then(function (r) {
         if (r && r.ok) { b.textContent = "✓ जुड़ गया (शेष " + money(r.currency, r.balance) + ")"; setTimeout(load, 1200); } else { b.disabled = false; b.textContent = "✗ " + (r && r.error); }
       }).catch(function () { b.disabled = false; b.textContent = "✗ इंटरनेट"; });
+    } else if (a === "rev") {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "पक्का? पैसा बैंक में नहीं आया — दोबारा दबाएँ"; return; }
+      b.disabled = true; call("reverse", { row: b.dataset.row }).then(function (r) { b.textContent = r && r.ok ? "✓ वापस लिया (शेष " + r.balance + ")" : "✗ " + (r && r.error); setTimeout(load, 1500); });
     } else if (a === "bc") {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "पक्का? दोबारा दबाएँ"; return; }
       b.disabled = true; call("bcancel", { id: b.dataset.id }).then(function (r) { b.textContent = r && r.ok ? "✓ रद्द — ₹" + (r.refunded || 0) + " वॉलेट में वापस" : "✗ " + (r && r.error); setTimeout(loadBk, 1500); });

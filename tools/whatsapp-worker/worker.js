@@ -36,11 +36,15 @@ async function handle(body, env) {
       if (!m.from || !m.id || await seen(m.id)) continue;
       const kind = m.type === "text" ? "text" : m.type;
       console.log("STEP 1 OK: message from …" + String(m.from).slice(-4) + " (" + kind + ")");
-      const r = await script(env, { action: "waai", from: m.from, text: m.text ? m.text.body : "", kind });
+      // a photo or PDF (payment screenshot): fetch it from Meta and pass it on, so the server can read it
+      const mediaId = (m.image && m.image.id) || (m.document && /^(image\/|application\/pdf)/.test(m.document.mime_type || "") && m.document.id) || "";
+      const media = mediaId ? await getMedia(env, mediaId) : null;
+      const r = await script(env, { action: "waai", from: m.from, text: m.text ? m.text.body : (m.image && m.image.caption) || "", kind, media });
       if (!r) { console.log("STEP 2 FAILED: Apps Script did not answer — check APPS_SCRIPT_URL and that Code.gs is deployed (New version)"); continue; }
       if (!r.ok) { console.log("STEP 2 FAILED: Apps Script said " + JSON.stringify(r).slice(0, 200) + (r.error === "key" ? " — WA_SHARED (Apps Script) must equal APPS_SCRIPT_KEY (Cloudflare)" : r.error === "unknown action" ? " — the old Code.gs is still deployed: Deploy → Manage deployments → Edit → New version" : "")); continue; }
       if (r.quiet) { console.log("STEP 2 OK: bot is quiet in this chat (you replied yourself or they asked for the astrologer)"); continue; }
       console.log("STEP 2 OK: reply ready");
+      if (r.image) await sendImage(env, m.from, r.image, r.caption || "");
       if (r.reply) await send(env, m.from, r.reply, m.id);
     }
   }
@@ -60,6 +64,30 @@ async function send(env, to, text, replyTo) {
   });
   if (!r.ok) console.log("STEP 3 FAILED: WhatsApp send " + r.status + " " + (await r.text()).slice(0, 300) + " — check WA_TOKEN, WA_PHONE_ID, and that your number is in the test recipients list");
   else console.log("STEP 3 OK: reply sent");
+}
+
+async function sendImage(env, to, link, caption) {
+  const v = env.GRAPH_VERSION || "v23.0";
+  const r = await fetch(`https://graph.facebook.com/${v}/${env.WA_PHONE_ID}/messages`, {
+    method: "POST", headers: { authorization: "Bearer " + env.WA_TOKEN, "content-type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", to, type: "image", image: { link, caption: String(caption).slice(0, 900) } })
+  });
+  if (!r.ok) console.log("QR image not sent " + r.status + " " + (await r.text()).slice(0, 200));
+}
+
+// Download a customer's photo (max 5 MB) from Meta: GET /{media-id} gives a short-lived URL that needs the token too
+async function getMedia(env, id) {
+  try {
+    const v = env.GRAPH_VERSION || "v23.0", h = { authorization: "Bearer " + env.WA_TOKEN };
+    const meta = await (await fetch(`https://graph.facebook.com/${v}/${id}`, { headers: h })).json();
+    if (!meta || !meta.url || Number(meta.file_size) > 5e6) { console.log("media: no url or too big"); return null; }
+    const res = await fetch(meta.url, { headers: h });
+    if (!res.ok) { console.log("media download " + res.status); return null; }
+    const buf = new Uint8Array(await res.arrayBuffer());
+    let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    console.log("media OK " + meta.mime_type + " " + buf.length + " bytes");
+    return { mime: meta.mime_type || "image/jpeg", b64: btoa(bin) };
+  } catch (e) { console.log("media error " + (e && e.message)); return null; }
 }
 
 // Meta signs every POST with the app secret (X-Hub-Signature-256: sha256=<hex>)

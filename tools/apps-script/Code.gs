@@ -351,7 +351,7 @@ function waAi(b) {
   if (!waOk(b)) return { ok: false, error: "key" };
   const c = CacheService.getScriptCache(), k = waKey(b.from), text = String(b.text || "").trim();
   if (c.get(k + ":quiet")) return { ok: true, quiet: true };
-  const pay = waPay(b, /[ऀ-ॿ]/.test(text)); if (pay) return { ok: true, reply: pay };
+  const pay = waPay(b, /[ऀ-ॿ]/.test(text)); if (pay) return typeof pay === "string" ? { ok: true, reply: pay } : { ok: true, reply: pay.text, image: pay.image || "", caption: pay.caption || "" };
   if (b.kind && b.kind !== "text") return { ok: true, reply: "🙏 कृपया अपना प्रश्न लिखकर भेजें — मैं AI सहायक हूँ, आवाज़ या फ़ोटो अभी नहीं समझ पाता।\nPlease type your question — I'm the AI helper and can't read voice notes or photos yet." };
   if (/^\s*(consult|consultation|stop|astrologer|human|परामर्श|ज्योतिषी|बात करनी है)\s*$/i.test(text)) {
     c.put(k + ":quiet", "1", 21600);
@@ -402,21 +402,94 @@ function waPay(b, hi) {
     c.put(k, JSON.stringify({ w: wid, a: amt, u: usd, h: hi }), 172800);
     const pi = wPayInfo();
     try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "💰 Top-up asked on WhatsApp — " + wid + (amt ? " · " + (usd ? "$" : "₹") + amt : ""), "WhatsApp +" + String(b.from).replace(/\D/g, "") + " wants to add " + (amt ? (usd ? "$" : "₹") + amt : "an amount") + " to wallet " + wid + ".\nWhen the money is in your bank: https://jyotishtark.in/wallet-admin.html → ✓ जोड़ें."); } catch (x) { /* */ }
-    return T("🙏 धन्यवाद! " + (amt ? (usd ? "$" : "₹") + amt + " " : "") + "जोड़ने के लिए भुगतान यहाँ करें:\n\n", "🙏 Thank you! To add " + (amt ? (usd ? "$" : "₹") + amt : "the amount") + ", please pay here:\n\n") +
-      (pi || T("भुगतान का विवरण ज्योतिषी जी थोड़ी देर में यहीं भेजेंगे।", "The astrologer will send the payment details here shortly.")) +
-      T("\n\n✅ भुगतान के *नोट/रिमार्क* में अपना वॉलेट ID *" + wid + "* ज़रूर लिखें।\n📸 भुगतान के बाद उसका स्क्रीनशॉट यहीं भेज दें — पैसे बैंक में आते ही (आमतौर पर उसी दिन) बैलेंस जुड़ जाएगा और वेबसाइट के “मेरा खाता” में दिखेगा।",
-        "\n\n✅ Write your wallet ID *" + wid + "* in the payment *note/reference*.\n📸 After paying, send the screenshot here — the balance is added once the money reaches the bank (usually the same day; 2–5 days from abroad) and shows in “My account” on the website.");
+    const qr = !usd ? upiQr(amt, wid) : "";
+    const txt = T("🙏 धन्यवाद! " + (amt ? (usd ? "$" : "₹") + amt + " " : "") + "जोड़ने के लिए भुगतान यहाँ करें:\n\n", "🙏 Thank you! To add " + (amt ? (usd ? "$" : "₹") + amt : "the amount") + ", please pay here:\n\n") +
+      (pi || (qr ? T("UPI: " + upiId() + " (" + upiName() + ")", "UPI: " + upiId() + " (" + upiName() + ")") : T("भुगतान का विवरण ज्योतिषी जी थोड़ी देर में यहीं भेजेंगे।", "The astrologer will send the payment details here shortly."))) +
+      T("\n\n✅ भुगतान के *नोट/रिमार्क* में अपना वॉलेट ID *" + wid + "* ज़रूर लिखें।\n📸 भुगतान के बाद उसका *स्क्रीनशॉट यहीं भेजें* — UPI भुगतान का बैलेंस तुरंत अपने-आप जुड़ जाता है और वेबसाइट के “मेरा खाता” में दिखेगा।",
+        "\n\n✅ Write your wallet ID *" + wid + "* in the payment *note/reference*.\n📸 After paying, *send the screenshot here* — UPI payments are added to your balance at once (bank transfers from abroad are added by hand, 2–5 days) and show in “My account” on the website.");
+    return { text: (qr ? T("👆 ऊपर का QR किसी भी UPI ऐप से स्कैन करें — राशि और वॉलेट ID पहले से भरे हैं।\n\n", "👆 Scan the QR above with any UPI app — the amount and wallet ID are filled in.\n\n") : "") + txt, image: qr, caption: qr ? (amt ? "₹" + amt + " · " : "") + wid + " · " + upiId() : "" };
   }
   if (b.kind === "image" || b.kind === "document") {
     let p = null; try { p = JSON.parse(c.get(k) || "null"); } catch (x) { p = null; }
     if (p && typeof p.h === "boolean") hi = p.h;  // a photo has no text: answer in the language of the top-up message
     const acc = p ? null : waAccount(b.from), wid2 = p ? p.w : acc ? walletId(String(acc.v[0]).toLowerCase()) : "";
     if (!wid2) return null;  // not a payment chat → the usual "please type" answer
+    const auto = b.media && b.media.b64 ? waAutoTopup(b, wid2, p, hi) : null;
+    if (auto) return auto;
     try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "📸 Payment screenshot — " + wid2 + (p && p.a ? " · " + (p.u ? "$" : "₹") + p.a : ""), "WhatsApp +" + String(b.from).replace(/\D/g, "") + " sent a " + b.kind + " for wallet " + wid2 + (p && p.a ? " (" + (p.u ? "$" : "₹") + p.a + ")" : "") + ".\nCheck that the money is really in your bank (never trust a screenshot alone), then: https://jyotishtark.in/wallet-admin.html → ✓ जोड़ें."); } catch (x) { /* */ }
     return T("📸 धन्यवाद, आपका भुगतान का स्क्रीनशॉट मिल गया (वॉलेट " + wid2 + ")। ज्योतिषी जी बैंक में पैसे देखते ही बैलेंस जोड़ देंगे — आमतौर पर उसी दिन। बैलेंस वेबसाइट के “मेरा खाता” में दिखेगा।",
       "📸 Thank you, your payment screenshot is received (wallet " + wid2 + "). The astrologer adds the balance as soon as the money shows in the bank — usually the same day. It will show in “My account” on the website.");
   }
   return null;
+}
+
+
+// ---- auto top-up from a payment screenshot (owner's choice: no bank-SMS check; the owner can reverse it) ----
+// Safety: Gemini reads the screenshot; added only if it is a SUCCESSFUL payment to the owner's UPI / name, in ₹,
+// within 3 days, up to AUTO_TOPUP_MAX (default ₹5,000), with a UTR never used before. Every auto top-up emails the owner.
+function upiId() { return String(PropertiesService.getScriptProperties().getProperty("UPI_ID") || "8318513814@ptsbi").trim(); }
+function upiName() { return String(PropertiesService.getScriptProperties().getProperty("UPI_NAME") || "Gyanendra Singh Tomar").trim(); }
+function upiQr(amt, wid) {
+  const link = "upi://pay?pa=" + encodeURIComponent(upiId()) + "&pn=" + encodeURIComponent(upiName()) + (amt ? "&am=" + encodeURIComponent(amt) : "") + "&cu=INR&tn=" + encodeURIComponent(wid);
+  return "https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&data=" + encodeURIComponent(link);
+}
+function emailOfWallet(wid) {
+  const v = sheet(SHEET_USERS, UHEAD).getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (walletId(v[i][0]) === wid) return String(v[i][0]).toLowerCase();
+  return "";
+}
+function readReceipt(media) {
+  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"); if (!key) return null;
+  const ask = "This image should be a UPI / bank payment confirmation screenshot from India (PhonePe, Google Pay, Paytm, BHIM, a bank app…). Read it and answer ONLY with JSON: " +
+    '{"receipt": true/false (is it a payment confirmation at all), "status": "success" | "failed" | "pending" | "unknown", "amount": number or null (rupees paid), "currency": "INR" or "USD" or null, ' +
+    '"utr": string or null (the 12-digit UPI reference / UTR / transaction ID, digits only if it is numeric), "payee_upi": string or null (the UPI ID it was paid TO), "payee_name": string or null (the name it was paid TO), "date": "YYYY-MM-DD" or null, "edited_or_suspicious": true/false}. Never guess a value you cannot read; use null.';
+  const models = String(PropertiesService.getScriptProperties().getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
+  for (let i = 0; i < models.length; i++) {
+    const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
+      method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+      payload: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: String(media.mime || "image/jpeg"), data: media.b64 } }, { text: ask }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 400 } })
+    });
+    const code = r.getResponseCode();
+    if (code === 404 || code === 400 && /model/i.test(r.getContentText())) continue;
+    if (code !== 200) return null;
+    try { const j = JSON.parse(r.getContentText()), t = ((j.candidates || [])[0].content.parts || []).map(function (x) { return x.text || ""; }).join(""); return JSON.parse(t.replace(/^```json|```$/g, "").trim()); } catch (x) { return null; }
+  }
+  return null;
+}
+function utrUsed(utr) {
+  const v = wRows(); for (let i = 1; i < v.length; i++) if (String(v[i][6]).indexOf("UTR " + utr) >= 0) return true;  // reversed ones too: a reversed (fake) UTR must never work again
+  return false;
+}
+function waAutoTopup(b, wid, p, hi) {
+  const T = function (h, e) { return hi ? h : e; }, owner = Session.getEffectiveUser().getEmail(), phone = "+" + String(b.from).replace(/\D/g, "");
+  const manual = function (why) {
+    try { MailApp.sendEmail(owner, "📸 Check by hand — " + wid + " · " + why, "WhatsApp " + phone + " sent a payment screenshot for wallet " + wid + ", but it was NOT added automatically: " + why + ".\nCheck your bank; if the money is there: https://jyotishtark.in/wallet-admin.html → find " + wid + " → add."); } catch (x) { /* */ }
+    return T("📸 धन्यवाद, स्क्रीनशॉट मिल गया (वॉलेट " + wid + ")। इसे अपने-आप पक्का नहीं कर सके, इसलिए ज्योतिषी जी देखकर बैलेंस जोड़ देंगे — आमतौर पर उसी दिन।", "📸 Thank you, screenshot received (wallet " + wid + "). We couldn't confirm it automatically, so the astrologer will check and add the balance — usually the same day.");
+  };
+  const email = emailOfWallet(wid); if (!email) return manual("wallet ID not found");
+  const rc = readReceipt(b.media); if (!rc) return manual("the screenshot could not be read");
+  if (!rc.receipt) return manual("it doesn't look like a payment screenshot");
+  if (rc.status !== "success") return manual("payment status is " + rc.status);
+  if (rc.edited_or_suspicious) return manual("the screenshot looks edited");
+  if (rc.currency && rc.currency !== "INR") return manual("currency " + rc.currency);
+  const amt = round2(Number(rc.amount)), utr = String(rc.utr || "").replace(/\s/g, "").toUpperCase(), max = Number(PropertiesService.getScriptProperties().getProperty("AUTO_TOPUP_MAX")) || 5000;
+  if (!(amt > 0)) return manual("amount not readable");
+  if (amt > max) return manual("₹" + amt + " is above the auto limit ₹" + max);
+  if (!/^[A-Z0-9]{8,30}$/.test(utr)) return manual("UTR not readable");
+  const payee = (String(rc.payee_upi || "") + " " + String(rc.payee_name || "")).toLowerCase(), id = upiId().toLowerCase(), digits = id.split("@")[0].replace(/\D/g, "");
+  const toOwner = payee.trim() && (payee.indexOf(id) >= 0 || (digits.length >= 8 && payee.replace(/\D/g, "").indexOf(digits) >= 0) || upiName().toLowerCase().split(/\s+/).filter(function (w) { return w.length > 3 && payee.indexOf(w) >= 0; }).length >= 1 || /jyotish\s*tark/.test(payee));
+  if (!toOwner) return manual("payee not shown as " + upiId() + " / " + upiName() + " (read: " + (payee.trim() || "nothing") + ")");
+  if (rc.date) { const d = new Date(rc.date + "T12:00:00+05:30").getTime(); if (isNaN(d) || d < Date.now() - 3.5 * 864e5 || d > Date.now() + 864e5) return manual("payment date " + rc.date + " is not within 3 days"); }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let bal;
+  try {
+    if (utrUsed(utr)) { try { MailApp.sendEmail(owner, "⚠️ Same UTR sent again — " + wid, "WhatsApp " + phone + " sent a screenshot with UTR " + utr + ", which was already used. Nothing was added."); } catch (x) { /* */ } return T("⚠️ यह भुगतान (UTR " + utr + ") पहले ही जोड़ा जा चुका है, इसलिए दोबारा नहीं जुड़ेगा। कोई गलती लगे तो यहीं लिखें — ज्योतिषी जी देखेंगे।", "⚠️ This payment (UTR " + utr + ") was already added, so it won't be added again. If something is wrong, write here and the astrologer will check."); }
+    bal = wAdd(email, "INR", amt, "topup", "WhatsApp screenshot · UTR " + utr + " · auto · " + phone, "auto");
+    const v = wRows(); let closed = false;
+    for (let i = v.length - 1; i >= 1 && !closed; i--) if (String(v[i][1]).toLowerCase() === email && v[i][5] === "request" && v[i][8] === "open" && v[i][3] === "INR") { sheet(SHEET_WALLET, WHEAD).getRange(i + 1, 9).setValue("done (auto " + utr + ")"); closed = true; }
+  } finally { lock.releaseLock(); }
+  try { MailApp.sendEmail(owner, "✅ Auto top-up ₹" + amt + " — " + wid, "Added ₹" + amt + " to " + email + " (" + wid + ") from a WhatsApp screenshot.\nUTR " + utr + " · paid to: " + payee.trim() + (rc.date ? " · " + rc.date : "") + " · from " + phone + "\nNew balance ₹" + bal + ".\n\nPlease check your bank. If the money did NOT come: https://jyotishtark.in/wallet-admin.html → recent entries → “↩ वापस लें”."); } catch (x) { /* */ }
+  return T("✅ ₹" + amt + " आपके वॉलेट (" + wid + ") में जुड़ गए! UTR " + utr + "\nनया बैलेंस: ₹" + bal + "\n\nअब वेबसाइट पर रिपोर्ट ले सकते हैं या कॉल बुक कर सकते हैं 🙏", "✅ ₹" + amt + " is added to your wallet (" + wid + ")! UTR " + utr + "\nNew balance: ₹" + bal + "\n\nYou can now get a report or book a call on the website 🙏");
 }
 
 // Today's panchang for the WhatsApp AI: runs the website's own engine (astronomy.min.js + panchang-engine.js) here,
@@ -821,7 +894,7 @@ function wAdmin(b) {
     const reqs = [], recent = [];
     for (let i = v.length - 1; i >= 1; i--) {
       if (v[i][5] === "request" && v[i][8] === "open") reqs.push({ row: i + 1, date: fmt(v[i][0]), email: v[i][1], wid: v[i][2], cur: v[i][3], amt: Number(v[i][4]) });
-      else if (v[i][5] !== "request" && recent.length < 25) recent.push({ date: fmt(v[i][0]), email: v[i][1], cur: v[i][3], amt: Number(v[i][4]), type: v[i][5], note: String(v[i][6] || ""), bal: v[i][7] });
+      else if (v[i][5] !== "request" && recent.length < 40) recent.push({ row: i + 1, date: fmt(v[i][0]), email: v[i][1], wid: v[i][2], cur: v[i][3], amt: Number(v[i][4]), type: v[i][5], note: String(v[i][6] || ""), bal: v[i][7], status: String(v[i][8] || "") });
     }
     return { ok: true, requests: reqs.slice(0, 50), recent: recent };
   }
@@ -844,6 +917,17 @@ function wAdmin(b) {
   if (op === "bookings") { const bv = bkRows(), now = Date.now(), list = []; for (let i = 1; i < bv.length; i++) if (bv[i][11] === "BOOKED" && new Date(bv[i][8]).getTime() > now - 6 * 3600000) list.push(bkOut(bv[i])); list.sort(function (x, y) { return x.start - y.start; }); return { ok: true, bookings: list }; }
   if (op === "bmove") return bkMove(b.id, b.start);
   if (op === "bcancel") return bkCancel(b.id, "owner", "", "");
+  if (op === "reverse") {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const rr = Number(b.row), sh = sheet(SHEET_WALLET, WHEAD); if (!(rr > 1 && rr <= sh.getLastRow())) return { ok: false, error: "row" };
+      const x = sh.getRange(rr, 1, 1, WHEAD.length).getValues()[0];
+      if (!/^(topup|credit|bonus)$/.test(x[5]) || x[8] === "reversed" || !(Number(x[4]) > 0)) return { ok: false, error: "not reversible" };
+      const bal = wAdd(x[1], x[3], -Number(x[4]), "reversal", "reversed: " + String(x[6]).slice(0, 150));
+      sh.getRange(rr, 9).setValue("reversed");
+      return { ok: true, balance: bal };
+    } finally { lock.releaseLock(); }
+  }
   if (op === "cancel") { const rr = Number(b.row), sh = sheet(SHEET_WALLET, WHEAD); if (rr > 1 && rr <= sh.getLastRow() && sh.getRange(rr, 6).getValue() === "request") sh.getRange(rr, 9).setValue("cancelled"); return { ok: true }; }
   return { ok: false, error: "op" };
 }

@@ -151,3 +151,12 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - Move or cancel: jyotishtark.in/wallet-admin.html → "आने वाली बुकिंग". Cancel gives the money back to the customer's wallet. After moving, tap "ग्राहक को WhatsApp पर बताएँ" to send them the new time.
 - Customers: website "परामर्श बुक करें"; WhatsApp "बुक", "मेरी बुकिंग", "रद्द JTB…" (up to 4 hours before, full refund to the wallet).
 - To block time (travel, puja, sleep-in), just add an event in your Google Calendar.
+
+## Auto top-up from WhatsApp screenshots — added Dec 2026 (owner's choice: no bank-SMS check)
+- When someone taps "बैलेंस जोड़ें", WhatsApp gets a UPI QR (amount + wallet ID filled in) and the payment details.
+- When they send the payment screenshot, Gemini reads it. The balance is added at once only if ALL hold:
+  successful UPI payment · paid to UPI_ID / UPI_NAME · in ₹ · within 3 days · up to AUTO_TOPUP_MAX (default ₹5,000) · UTR never seen before · not edited.
+  Otherwise you get an email "Check by hand" with the reason, and add it yourself on wallet-admin.html.
+- Every auto top-up emails you. If the money is not in your bank: wallet-admin.html → recent entries (yellow) → "↩ वापस लें". That UTR can never be used again.
+- Optional Script properties: UPI_ID (default 8318513814@ptsbi), UPI_NAME (default Gyanendra Singh Tomar), AUTO_TOPUP_MAX (default 5000).
+- $ (abroad) payments are always added by hand.
