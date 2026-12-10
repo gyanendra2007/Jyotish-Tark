@@ -342,24 +342,47 @@ REPORTS_EN = '''<section class="jh-sec" style="background:#fff"><div class="jh-w
 <a class="jh-rp" href="vivah-milan-report.html"><span class="ic">💍</span><h3>Marriage Match Report</h3><div class="pr">₹399<small>15–20 pages</small></div><ul><li>36-point ashtakoot matching</li><li>Mangal dosha for both</li><li>How both dashas line up</li><li>2027 muhurats for the two of you</li></ul><span class="go">See the report →</span></a>
 </div><p class="jh-note">Want to talk instead? <a href="consultation.html">Consultations from ₹301</a> — the first 5 minutes are free.</p></div></section>'''
 
+TOOLS_EN = [('🔮','Ask your kundali','Job, marriage, abroad — tap a question','../kundali-se-poochho.html'),('❤️','Guna milan','36 gunas + a link for your partner','guna-milan-calculator.html'),
+ ('🔥','Mangal dosha','Am I manglik?','manglik-dosh-calculator.html'),('🪐','Sade sati','When it runs, which phase','sade-sati-calculator.html'),
+ ('✨','Your 2027','Good months + a 2027 card','mera-2027.html'),('🌟','Your nakshatra','Nature, career, love','nakshatra-personality.html'),
+ ('👶','Name letters','Baby names by nakshatra','naam-akshar-calculator.html'),('🐍','Kaal sarp','Is it there, which type','kaal-sarp-dosh-calculator.html'),
+ ('🔢','Numerology','Birth, life path, name number','numerology.html'),('📱','Mobile number','The number of your phone','mobile-number-numerology.html'),
+ ('🃏','Tarot','Today\'s card','tarot.html'),('🌌','Birth-sky poster','A printable poster (Hindi)','../birth-sky-poster.html')]
+TOOLS_ENH = ('<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">FREE TOOLS</span><h2 class="jh-h">Know in a minute</h2><p>No login, no payment — everything is worked out on your phone.</p></div><div class="jh-tools">' +
+            ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span></a>' for e, t, s, h in TOOLS_EN) +
+            '</div><div class="jh-links"><a class="jh-btn s" href="jyotish-calculators.html">See all 40+ tools →</a></div></div></section>')
+
 def build_en():
     src = rd('en/index.html')
-    src = re.sub(r'<!-- JH3EN:START -->.*?<!-- JH3EN:END -->\n?', '', src, flags=re.S)
-    src = re.sub(r'<form class="jh-ask".*?</p>(?=<div class="jh-cta">)', '', src, flags=re.S)
-    src = src.replace('<div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a>', ask_html('en') + '<div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a>', 1)
+    a = src.index('<div class="jh">', src.index('<main')) + len('<div class="jh">'); b = src.index('</main>')
+    m = src[a:b]
+    secs = re.findall(r'<section\b.*?</section>', m, flags=re.S)
+    def pick(test):
+        for x in secs:
+            if test(x): return x
+        raise SystemExit('EN block not found')
+    hero = m[m.index('<section class="jhB"'):m.index('</ul></div>', m.index('<div class="jh-trust">')) + len('</ul></div>')]
+    services = pick(lambda x: 'class="jh-card"' in x)
+    keep = ['href="kundali-form.html"', 'href="guna-milan-calculator.html"', 'href="consultation.html"', 'rudraksha.html"']
+    cards = re.findall(r'<a class="jh-card".*?</a>', services, flags=re.S)
+    head = services[:services.index('<a class="jh-card"')]
+    services = head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(c for c in cards if any(k in c[:90] for k in keep)) + '</div></div></section>'
+    rashi = pick(lambda x: 'jh-rashi' in x[:60])
+    founder = pick(lambda x: 'jh-me' in x[:120])
+    faq = pick(lambda x: 'rs-faq' in x)
+    faq = faq.replace('<section class="jh-sec">', '<section class="jh-sec jh-faq">', 1).replace('<div class="rs-faq">', '<div>', 1)
+    faq = faq.replace('The 35+ page Full Kundali Report PDF is currently in Hindi.', 'The paid reports (Full Kundali, Love Life, Marriage Match) also come in English when you order from the English pages.')
+    hero = re.sub(r'<form class="jh-ask".*?</p>(?=<div class="jh-cta">)', '', hero, flags=re.S)
+    hero = hero.replace('<div class="jh-cta">', ask_html('en') + '<div class="jh-cta">', 1)
+    main = ('\n' + hero + '\n' + today_html('en') + '\n' + services + '\n' + REPORTS_EN + '\n' + TOOLS_ENH + '\n' + rashi + '\n' + founder +
+            '\n<div id="jt-reviews"></div>\n' + faq + '\n' + today_js('en') + '\n</div>\n')
+    src = src[:a] + main + src[b:]
     if '/* ===== home v3 additions' in src:
         i = src.index('\n/* ===== home v3 additions'); j = src.index('</style>\n<div class="jh">', i)
         src = src[:i] + src[j:]
     src = src.replace('</style>\n<div class="jh">', CSS3 + '</style>\n<div class="jh">', 1)
-    # replace the old panchang banner with "Your day today" + reports
-    a = src.index('<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><div class="jh-pan" id="jhPan">') if 'id="jhPan"' in src else -1
-    if a >= 0:
-        b = src.index('</section>', src.index('</script>', a)) + len('</section>')
-        src = src[:a] + src[b:]
-    marker = '<section class="jh-sec" style="background:#fff"><div class="jh-wrap jh-me">'
-    src = src.replace(marker, '<!-- JH3EN:START -->\n' + today_html('en') + '\n' + REPORTS_EN + '\n' + today_js('en') + '\n<!-- JH3EN:END -->\n' + marker, 1)
-    # move "Your day" right after the trust bar: services stay first on English? keep services first, today second
-    src = src.replace('The 35+ page Full Kundali Report PDF is currently in Hindi.', 'The paid reports (Full Kundali, Love Life, Marriage Match) also come in English when you order from the English pages.')
+    if 'jt-reviews-en.js' not in src:
+        src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=5" defer></script>\n</head>', 1)
     wr('en/index.html', src)
 
 if __name__ == '__main__':
