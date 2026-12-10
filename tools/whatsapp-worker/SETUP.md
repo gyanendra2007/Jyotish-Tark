@@ -4,7 +4,7 @@ How it works: customer writes on WhatsApp → Meta sends it to a small **Cloudfl
 **Apps Script** (the same AI as the website) → the reply goes back on WhatsApp.
 Apps Script can't receive Meta's messages directly (its web address always redirects), so the worker sits in between.
 
-The bot stays quiet for 12 hours in a chat where **you** reply yourself from the WhatsApp Business app, and for a day
+The bot stays quiet for 12 hours in a chat where **you** reply yourself from the WhatsApp Business app, and for 6 hours
 after a customer writes **CONSULT** (they are told the astrologer will reply). Voice notes / photos get a "please type" reply.
 
 ---------------------------------------------------------------------------------------------------------------
@@ -34,6 +34,7 @@ after a customer writes **CONSULT** (they are told the astrologer will reply). V
 6. App → **WhatsApp → Configuration → Webhook → Edit**: Callback URL = the worker address, Verify token = your `WA_VERIFY` word →
    **Verify and save**. Then under **Webhook fields** subscribe to **messages** (and **smb_message_echoes** if you use your existing number — step 8).
 7. **Test**: from your own mobile send "आज का पंचांग?" to the test number. The AI should reply within ~10 seconds.
+   Also try "बुक" (booking steps) and, after linking on the website, "बैलेंस".
    Nothing? Worker → **Logs** (live) shows what happened.
 8. **Your real number** (WhatsApp → API Setup → **Add phone number**):
    - **Keep using +91 92364 91389 in the WhatsApp Business app (Coexistence):** if Meta offers
