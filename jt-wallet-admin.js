@@ -1,0 +1,85 @@
+/* Jyotish Tark — owner page for the wallet: see top-up requests, add balance after the money arrives.
+   Works with the SMS_KEY Script property (asked once, kept only on this phone). */
+(function () {
+  "use strict";
+  var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
+  var host = document.getElementById("jtWAdmin"); if (!host) return;
+  var KEY = "jt-wadmin-key";
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function key(v) { try { if (v !== undefined) { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+  function money(c, v) { v = Number(v) || 0; return (c === "USD" ? "$" : "₹") + (c === "USD" ? (v % 1 ? v.toFixed(2) : v) : v.toLocaleString("en-IN")); }
+  function call(op, extra) { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: "wadmin", key: key(), op: op }, extra || {})) }).then(function (r) { return r.json(); }); }
+  var st = document.createElement("style");
+  st.textContent = ".wa{max-width:760px;margin:0 auto;padding:16px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}.wa h2{font-size:22px;color:#5A1430;margin:18px 0 8px}" +
+    ".wa .c{background:#fff;border:1px solid #E8DCC4;border-radius:16px;padding:14px;margin-bottom:10px}.wa .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wa .r .t{flex:1;min-width:180px}" +
+    ".wa b.m{font-size:22px;color:#7A1F1F}.wa small{color:#7A6656;display:block;overflow-wrap:anywhere}.wa button,.wa .btn{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid #7A1F1F;background:#7A1F1F;color:#fff;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".wa button.l{background:#fff;color:#7A1F1F}.wa input,.wa select{font:inherit;font-size:16px;min-height:46px;border:1.5px solid #D9C6A0;border-radius:10px;padding:0 12px;width:100%;box-sizing:border-box}" +
+    ".wa .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wa .ok{color:#15803D;font-weight:700}.wa .er{color:#B42318;font-weight:700}.wa .e{color:#7A6656;padding:10px}" +
+    ".wa table{width:100%;border-collapse:collapse;font-size:14px}.wa td{padding:6px 4px;border-bottom:1px solid #F0E6D2;vertical-align:top}";
+  document.head.appendChild(st);
+  host.className = "wa";
+  function login(msg) {
+    host.innerHTML = '<div class="c"><h2 style="margin-top:0">🔐 वॉलेट — मालिक पेज</h2><p>अपना <b>SMS_KEY</b> डालिए (Apps Script → Project Settings → Script properties में जो लिखा है)। यह सिर्फ़ इसी फ़ोन में रहेगा।</p>' +
+      '<form id="k"><input type="password" name="k" autocomplete="current-password" placeholder="SMS_KEY"><p class="er">' + esc(msg || "") + '</p><button type="submit">खोलें</button></form></div>';
+    host.querySelector("#k").onsubmit = function (e) { e.preventDefault(); key(this.k.value.trim()); main(); };
+  }
+  function main() {
+    if (!key()) return login();
+    host.innerHTML = '<div class="r"><h2 style="flex:1;margin:0">💰 वॉलेट</h2><button class="l" data-a="re">↻ ताज़ा</button><button class="l" data-a="out">लॉग आउट</button></div>' +
+      '<h2>⏳ बैलेंस जोड़ने के अनुरोध</h2><p style="margin:0 0 8px;color:#7A6656">पैसे आपके खाते में आ जाएँ, तभी “✓ जोड़ें” दबाइए।</p><div id="rq"><p class="e">लोड हो रहा है…</p></div>' +
+      '<h2>➕ किसी को भी बैलेंस दें</h2><div class="c"><form id="f"><input name="q" placeholder="ईमेल, वॉलेट ID (JTW-…) या WhatsApp नंबर" autocomplete="off"><div id="fr"></div></form></div>' +
+      '<h2>🧾 हाल के लेन-देन</h2><div class="c" id="rc"><p class="e">…</p></div>';
+    host.onclick = click;
+    host.querySelector("#f").onsubmit = function (e) { e.preventDefault(); find(this.q.value); };
+    var t = null; host.querySelector("#f").q.oninput = function () { var v = this.value; clearTimeout(t); t = setTimeout(function () { find(v); }, 500); };
+    load();
+  }
+  function load() {
+    call("requests").then(function (r) {
+      if (!r || !r.ok) { if (r && r.error === "key") { key(""); return login("यह key सही नहीं है।"); } host.querySelector("#rq").innerHTML = '<p class="er">लोड नहीं हुआ: ' + esc(r && r.error) + "</p>"; return; }
+      host.querySelector("#rq").innerHTML = r.requests.length ? r.requests.map(function (x) {
+        return '<div class="c"><div class="r"><div class="t"><b class="m">' + money(x.cur, x.amt) + "</b><small>" + esc(x.email) + " · " + esc(x.wid) + " · " + esc(x.date) + "</small></div>" +
+          '<button data-a="ok" data-row="' + x.row + '" data-email="' + esc(x.email) + '" data-cur="' + x.cur + '" data-amt="' + x.amt + '">✓ ' + money(x.cur, x.amt) + ' जोड़ें</button><button class="l" data-a="no" data-row="' + x.row + '">✗</button></div></div>';
+      }).join("") : '<p class="e">कोई अनुरोध प्रतीक्षा में नहीं। 🙏</p>';
+      host.querySelector("#rc").innerHTML = r.recent.length ? "<table>" + r.recent.map(function (x) {
+        var L = { credit: "जोड़ा", bonus: "बोनस", purchase: "खरीद", refund: "वापसी" };
+        return "<tr><td>" + esc(x.date) + "</td><td>" + esc(x.email) + "<br><small>" + esc(L[x.type] || x.type) + (x.note ? " · " + esc(x.note) : "") + '</small></td><td style="text-align:right;white-space:nowrap"><b>' + (x.amt > 0 ? "+" : "") + money(x.cur, x.amt) + "</b><br><small>शेष " + money(x.cur, x.bal) + "</small></td></tr>";
+      }).join("") + "</table>" : '<p class="e">अभी कुछ नहीं।</p>';
+    }).catch(function () { host.querySelector("#rq").innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
+  }
+  function find(q) {
+    var box = host.querySelector("#fr"); q = String(q || "").trim(); if (q.length < 3) { box.innerHTML = ""; return; }
+    box.innerHTML = '<p class="e">खोज रहे हैं…</p>';
+    call("find", { q: q }).then(function (r) {
+      if (!r || !r.ok) { box.innerHTML = '<p class="er">' + esc(r && r.error) + "</p>"; return; }
+      box.innerHTML = r.users.length ? r.users.map(function (u) {
+        return '<div class="c" style="margin-top:8px"><b>' + esc(u.name || u.email) + "</b><small>" + esc(u.email) + " · " + esc(u.wid) + (u.wa ? " · WA " + esc(u.wa) : "") + "<br>बैलेंस: " + money("INR", u.balance.INR) + " · " + money("USD", u.balance.USD) + "</small>" +
+          '<form class="g" data-email="' + esc(u.email) + '" style="margin-top:8px"><input name="a" type="number" min="1" step="any" placeholder="राशि"><select name="c"><option value="INR">₹ रुपये</option><option value="USD">$ डॉलर</option></select>' +
+          '<input name="n" placeholder="नोट (जैसे: बैंक से मिला)" style="grid-column:1/-1"><label style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><input type="checkbox" name="b" style="width:auto;min-height:0"> बोनस है (मुफ़्त दिया)</label><button type="submit" style="grid-column:1/-1">बैलेंस जोड़ें</button><p class="ok" style="grid-column:1/-1;margin:0"></p></form></div>';
+      }).join("") : '<p class="e">कोई खाता नहीं मिला। ग्राहक को पहले वेबसाइट पर Google से लॉगिन करना होगा।</p>';
+      box.querySelectorAll("form[data-email]").forEach(function (f) {
+        f.onsubmit = function (e) {
+          e.preventDefault(); var a = Number(f.a.value), out = f.querySelector(".ok");
+          if (!(a > 0)) { out.textContent = "राशि लिखें"; return; }
+          var btn = f.querySelector("button"); btn.disabled = true;
+          call("credit", { email: f.dataset.email, currency: f.c.value, amount: a, note: f.n.value || "added by owner", bonus: f.b.checked }).then(function (r) {
+            btn.disabled = false; out.textContent = r && r.ok ? "✓ जुड़ गया — नया बैलेंस " + money(r.currency, r.balance) : "✗ " + (r && r.error); if (r && r.ok) { f.reset(); load(); }
+          }).catch(function () { btn.disabled = false; out.textContent = "✗ इंटरनेट"; });
+        };
+      });
+    });
+  }
+  function click(e) {
+    var b = e.target.closest("[data-a]"); if (!b) return;
+    var a = b.dataset.a;
+    if (a === "out") { key(""); login(); }
+    else if (a === "re") load();
+    else if (a === "ok") {
+      b.disabled = true; b.textContent = "…";
+      call("credit", { email: b.dataset.email, currency: b.dataset.cur, amount: Number(b.dataset.amt), row: Number(b.dataset.row), note: "top-up request" }).then(function (r) {
+        if (r && r.ok) { b.textContent = "✓ जुड़ गया (शेष " + money(r.currency, r.balance) + ")"; setTimeout(load, 1200); } else { b.disabled = false; b.textContent = "✗ " + (r && r.error); }
+      }).catch(function () { b.disabled = false; b.textContent = "✗ इंटरनेट"; });
+    } else if (a === "no") { b.disabled = true; call("cancel", { row: Number(b.dataset.row) }).then(load); }
+  }
+  main();
+})();

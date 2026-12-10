@@ -84,7 +84,7 @@ def main_html(key, en):
       {person_fields("g", T("वधू (लड़की)", "Bride"), en)}
       {lang_radio(en)}
       <p id="rpErr" class="kp-err" role="alert" hidden style="grid-column:1/-1"></p>
-      <div class="kp-btns" style="grid-column:1/-1"><button type="submit" class="kp-btn">{T("मुफ़्त सारांश देखें", "See the free summary")}</button><a id="rpPay" href="{me}#rp-form" class="kp-btn gold">💳 {T("पूरी रिपोर्ट ₹399 — UPI", "Full report ₹399 — UPI")}</a></div>
+      <div class="kp-btns" style="grid-column:1/-1"><button type="submit" class="kp-btn">{T("मुफ़्त सारांश देखें", "See the free summary")}</button><a id="rpPay" href="{me}#rp-form" class="kp-btn gold">💳 {T("पूरी रिपोर्ट ₹399 — वॉलेट से", "Full report ₹399 — from wallet")}</a></div>
     </form>'''
         items = [
           T("<b>अष्टकूट गुण मिलान</b> — आठों कूट (वर्ण से नाड़ी तक) की पूरी सारणी, कुल गुण, हर दोष का अर्थ और शास्त्रीय परिहार", "<b>Ashtakoot guna milan</b> — the full table of all eight kootas (Varna to Nadi), the total, what each dosha means and its classical cancellations"),
@@ -107,7 +107,7 @@ def main_html(key, en):
           (T("मुफ़्त कुंडली मिलान और इस रिपोर्ट में क्या अंतर है?", "How is this different from the free kundali milan?"), T("मुफ़्त टूल केवल चंद्रमा से 36 गुण बताता है। यह रिपोर्ट दोनों की पूरी कुंडली देखती है — मंगल दोष का संतुलन, दोनों में विवाह का वादा, दोनों की दशा और आपके लिए छाँटे गए मुहूर्त।", "The free tool gives the 36 gunas from the Moon only. This report reads both full charts — Mangal dosha balance, the promise of marriage in both, both dashas and muhurats picked for you.")),
           (T("कम गुण आएँ तो क्या विवाह नहीं करना चाहिए?", "If the gunas are low, should we not marry?"), T("नहीं, केवल गुणों से निर्णय नहीं होता। रिपोर्ट हर दोष का परिहार और पूरी कुंडली का मिलान बताती है। जहाँ गंभीर विचार ज़रूरी हो, वहाँ हम साफ़ लिखते हैं और व्यक्तिगत परामर्श की सलाह देते हैं।", "No — gunas alone do not decide. The report shows each dosha’s cancellations and the match of the full charts. Where serious thought is needed, we say so plainly and suggest a personal consultation.")),
           (T("मुहूर्त किस शहर के लिए हैं?", "Which city are the muhurat times for?"), T("समय लखनऊ के सूर्योदय के अनुसार हैं। उत्तर भारत के दूसरे शहरों में कुछ मिनट का अंतर हो सकता है। फेरों का सटीक लग्न अपने पंडित जी से निकलवाएँ।", "Times are for Lucknow sunrise. Other cities of north India may differ by a few minutes. Have your pandit fix the exact lagna for the pheras.")),
-          (T("रिपोर्ट कब और कैसे मिलेगी?", "When and how do I get the report?"), T("UPI से भुगतान की पुष्टि होते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।", "As soon as the UPI payment is confirmed, the report opens on this page and you can download the PDF. For any problem, send your order number on WhatsApp +91 92364 91389.")),
+          (T("रिपोर्ट कब और कैसे मिलेगी?", "When and how do I get the report?"), T("लॉगिन करके अपने वॉलेट बैलेंस से खरीदते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।", "Sign in and buy from your wallet balance — the report opens on this page right away and you can download the PDF. For any problem, send your order number on WhatsApp +91 92364 91389.")),
         ]
         related = [("kundali-milan.html", T("मुफ़्त कुंडली मिलान", "Free kundali milan")), ("vivah-muhurat-2027.html", T("विवाह मुहूर्त 2027 (सभी तिथियाँ)", "Wedding muhurat 2027 (all dates)")), ("manglik-dosh-calculator.html", T("मांगलिक दोष कैलकुलेटर", "Manglik dosha calculator")), ("prem-report.html", T("प्रेम जीवन रिपोर्ट ₹299", "Love Life Report ₹299"))]
     else:
@@ -118,7 +118,7 @@ def main_html(key, en):
       <label>{T("वैवाहिक स्थिति", "Marital status")}<select id="pStatus"><option value="single">{T("अविवाहित", "Single")}</option><option value="married">{T("विवाहित", "Married")}</option></select><small>{T("विवाह के समय वाला भाग इसी से तय होता है", "This decides the marriage-timing part")}</small></label>
       {lang_radio(en)}
       <p id="rpErr" class="kp-err" role="alert" hidden style="grid-column:1/-1"></p>
-      <div class="kp-btns" style="grid-column:1/-1"><button type="submit" class="kp-btn">{T("मुफ़्त नमूना देखें", "See a free preview")}</button><a id="rpPay" href="{me}#rp-form" class="kp-btn gold">💳 {T("पूरी रिपोर्ट ₹299 — UPI", "Full report ₹299 — UPI")}</a></div>
+      <div class="kp-btns" style="grid-column:1/-1"><button type="submit" class="kp-btn">{T("मुफ़्त नमूना देखें", "See a free preview")}</button><a id="rpPay" href="{me}#rp-form" class="kp-btn gold">💳 {T("पूरी रिपोर्ट ₹299 — वॉलेट से", "Full report ₹299 — from wallet")}</a></div>
     </form>'''
         items = [
           T("<b>आप प्रेम कैसे करते हैं</b> — चंद्रमा (मन की ज़रूरत), शुक्र (प्रेम का ग्रह) और 5वें भाव से", "<b>How you love</b> — from the Moon (what your mind needs), Venus (the planet of love) and the 5th house"),
@@ -141,7 +141,7 @@ def main_html(key, en):
           (T("क्या रिपोर्ट बताएगी कि मेरी लव मैरिज पक्की होगी?", "Will the report tell me my love marriage is certain?"), T("नहीं — कोई भी ईमानदार ज्योतिषी पक्का वादा नहीं करता। रिपोर्ट बताती है कि आपकी कुंडली में कितने योग हैं और कौन-सा समय अधिक अनुकूल है। निर्णय और प्रयास आपके हैं।", "No — no honest astrologer promises certainty. The report shows how many indications your chart has and which times are more favourable. The choices and effort are yours.")),
           (T("अपने पार्टनर से मेल देखना हो तो?", "What if I want to check the match with my partner?"), T("दो लोगों के मिलान के लिए <a href=\"{0}vivah-milan-report.html\">विवाह मिलान रिपोर्ट (₹399)</a> लें — उसमें गुण मिलान, दोनों का मंगल दोष और आप दोनों के लिए मुहूर्त हैं।".format(pre), "For two people, take the <a href=\"{0}vivah-milan-report.html\">Marriage Match Report (₹399)</a> — it has guna milan, Mangal dosha for both and muhurats for you both.".format(pre))),
           (T("जन्म समय पक्का न हो तो?", "What if my birth time is not exact?"), T("चंद्र और शुक्र से जुड़े भाग ठीक रहेंगे, पर भाव-आधारित भाग (के.पी.) बदल सकते हैं। ऐसे में पहले WhatsApp पर बात कर लें।", "The Moon and Venus parts stay valid, but the house-based (KP) parts can change. In that case, talk to us on WhatsApp first.")),
-          (T("रिपोर्ट कब और कैसे मिलेगी?", "When and how do I get the report?"), T("UPI से भुगतान की पुष्टि होते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।", "As soon as the UPI payment is confirmed, the report opens on this page and you can download the PDF. For any problem, send your order number on WhatsApp +91 92364 91389.")),
+          (T("रिपोर्ट कब और कैसे मिलेगी?", "When and how do I get the report?"), T("लॉगिन करके अपने वॉलेट बैलेंस से खरीदते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।", "Sign in and buy from your wallet balance — the report opens on this page right away and you can download the PDF. For any problem, send your order number on WhatsApp +91 92364 91389.")),
         ]
         related = [("vivah-milan-report.html", T("विवाह मिलान रिपोर्ट ₹399", "Marriage Match Report ₹399")), ("kundali-milan.html", T("मुफ़्त कुंडली मिलान", "Free kundali milan")), ("manglik-dosh-calculator.html", T("मांगलिक दोष कैलकुलेटर", "Manglik dosha calculator")), ("kp-astrology.html", T("पूरी KP जन्मपत्रिका ₹299", "Full KP Janmapatri ₹299"))]
 
@@ -170,7 +170,7 @@ def main_html(key, en):
     <h2>{T("पूरी रिपोर्ट में क्या मिलेगा", "What the full report contains")}</h2>
     <p class="kp-price">{price_line}</p>
     <ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>
-    <div class="kp-btns"><a href="{me}#rp-form" class="kp-btn gold" onclick="var b=document.getElementById('rpPay');if(b){{event.preventDefault();b.click();}}">💳 {T(f"₹{P['price']} भुगतान करें — UPI", f"Pay ₹{P['price']} — UPI")}</a></div>
+    <div class="kp-btns"><a href="{me}#rp-form" class="kp-btn gold" onclick="var b=document.getElementById('rpPay');if(b){{event.preventDefault();b.click();}}">💳 {T(f"₹{P['price']} — वॉलेट से खरीदें", f"₹{P['price']} — buy from wallet")}</a></div>
     <div class="kp-promo"><label for="rpPromo" style="display:block;font-weight:700;color:#7A1F1F">🎟️ {T("प्रोमो / फ़्री कोड", "Promo / free code")}</label>
       <form id="rpPromoForm" novalidate><input id="rpPromo" name="rpPromo" type="text" autocomplete="off" placeholder="{T("कोड लिखें", "Enter code")}"><button type="submit" class="kp-btn">{T("लागू करें", "Apply")}</button></form>
       <p id="rpPromoMsg" aria-live="polite"></p></div>

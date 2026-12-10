@@ -52,12 +52,12 @@ const SITE = "https://jyotishtark.in/";
 const PRODUCTS = {
   kp:       { name: "KP report",          page: "kp-astrology.html",       inr: 299,  usd: 19 },
   nm:       { name: "Numerology report",  page: "numerology.html",         inr: 299,  usd: 19 },
-  sampurna: { name: "Sampurna Kundali",   page: "kundali-form.html",       inr: 1101, usd: null },
+  sampurna: { name: "Sampurna Kundali",   page: "kundali-form.html",       inr: 1101, usd: 49 },
   prashna:  { name: "One question",       page: "kundali-se-poochho.html", inr: 101,  usd: 9 },
-  mobile:   { name: "Mobile number report", page: "mobile-number-numerology.html", inr: 199, usd: null },
-  vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 299, usd: null },
-  vivah:    { name: "Marriage match report", page: "vivah-milan-report.html", inr: 399, usd: null },
-  prem:     { name: "Love life report",   page: "prem-report.html",        inr: 299,  usd: null },
+  mobile:   { name: "Mobile number report", page: "mobile-number-numerology.html", inr: 199, usd: 12 },
+  vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 299, usd: 19 },
+  vivah:    { name: "Marriage match report", page: "vivah-milan-report.html", inr: 399, usd: 24 },
+  prem:     { name: "Love life report",   page: "prem-report.html",        inr: 299,  usd: 19 },
   rud:      { name: "Rudraksha",          page: "rudraksha.html",          inr: 0,    usd: null },  // price per item from RUD
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
@@ -127,6 +127,7 @@ function doPost(e) {
     if (b.action === "reviewAdd") return out(reviewAdd(b));
     if (b.action === "reviews") return out(reviewList());
     if (b.action === "acct") return out(acct(b));
+    if (b.action === "wadmin") return out(wAdmin(b));
     if (b.action === "ai") return out(ai(Object.assign({}, b, { channel: "" })));
     if (b.action === "waai") return out(waAi(b));
     if (b.action === "waecho") return out(waEcho(b));
@@ -145,7 +146,7 @@ function create(b) {
   const isRud = b.product === "rud", ex = b.extra && typeof b.extra === "object" ? b.extra : {};
   if (isRud) { const it = RUD[String(ex.item || "")]; if (!it) return { ok: false, error: "item" }; list = it[0] + (ex.cert ? it[1] : 0); }
   const phone = cleanPhone(b.phone);
-  if (!phone) return { ok: false, error: "phone" };
+  if (!phone && !b.wallet) return { ok: false, error: "phone" };
   const name = clip(b.name, 100);
   if (name.length < 2) return { ok: false, error: "name" };
 
@@ -166,6 +167,7 @@ function create(b) {
 
   if (isRud && b.cod) { row[3] = "COD"; sheet(SHEET_ORDERS, HEAD).appendRow(row); return { ok: true, cod: true, order_id: oid, amount: amount, list: list }; }  // mark PAID by hand once the cash is received
   if (off >= 100) { row[3] = "FREE"; row[24] = new Date(); sheet(SHEET_ORDERS, HEAD).appendRow(row); return { ok: true, free: true, order_id: oid }; }
+  if (b.wallet && !isRud) return walletBuy(b, row, cur, amount, oid);
 
   let PM = payMode();
   const keyId = PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID") || "";
@@ -355,8 +357,30 @@ function waAi(b) {
     sheet(SHEET_LEADS, LHEAD).appendRow([new Date(), "whatsapp-consult", "", clip(b.from, 20), "Customer asked for the astrologer on WhatsApp", "WhatsApp"]);
     return { ok: true, reply: "🙏 ठीक है — ज्योतिषी जी स्वयं आपको यहीं उत्तर देंगे। बुकिंग और शुल्क: https://jyotishtark.in/consultation.html (पहली 5 मिनट की कॉल मुफ़्त)\nThe astrologer will reply to you here himself." };
   }
+  const hi = /[ऀ-ॿ]/.test(text);
+  const lk = /^\s*link\s*(\d{6})\s*$/i.exec(text);
+  if (lk) {
+    const email = c.get("walink:" + lk[1]);
+    if (!email) return { ok: true, reply: hi ? "🙏 यह कोड पुराना या गलत है। वेबसाइट पर “मेरा खाता” खोलकर “WhatsApp से जोड़ें” दोबारा दबाइए।" : "🙏 This code is old or wrong. Open “My account” on the website and tap “Link WhatsApp” again." };
+    c.remove("walink:" + lk[1]);
+    const ex = waAccount(b.from); if (ex) ex.sh.getRange(ex.row, 10).setValue("");
+    const r0 = acRow(email); if (!r0.row) return { ok: true, reply: "🙏 Account not found." };
+    r0.sh.getRange(r0.row, 10).setValue("'" + String(b.from).replace(/\D/g, ""));
+    const bl = wBal(email);
+    return { ok: true, reply: (hi ? "✅ आपका WhatsApp आपके खाते (" + walletId(email) + ") से जुड़ गया।\nबैलेंस: ₹" + bl.INR + (bl.USD ? " · $" + bl.USD : "") + "\nअब “बैलेंस” लिखकर कभी भी देख सकते हैं।"
+      : "✅ Your WhatsApp is now linked to your account (" + walletId(email) + ").\nBalance: ₹" + bl.INR + (bl.USD ? " · $" + bl.USD : "") + "\nType “balance” any time to check.") };
+  }
+  const acc = waAccount(b.from);
+  let ctx = "";
+  if (acc) {
+    const v = wRows(), em = String(acc.v[0]).toLowerCase(), bl = wBal(em, v), hs = wHistory(em, v).slice(0, 6);
+    if (/^\s*(balance|बैलेंस|बैलेन्स|wallet|वॉलेट)\s*\??\s*$/i.test(text)) return { ok: true, reply: (hi ? "💰 आपका बैलेंस (" + walletId(em) + "): ₹" + bl.INR + (bl.USD ? " · $" + bl.USD : "") : "💰 Your balance (" + walletId(em) + "): ₹" + bl.INR + (bl.USD ? " · $" + bl.USD : "")) + (hs.filter(function (x) { return x.type === "request"; }).length ? (hi ? "\n⏳ बैलेंस जोड़ने का अनुरोध प्रतीक्षा में है — पैसे मिलते ही जुड़ जाएगा।" : "\n⏳ A top-up request is waiting — it is added once the money arrives.") : "") };
+    ctx = "THIS WHATSAPP NUMBER IS LINKED to the website account of " + clip(acc.v[1], 40) + " (wallet ID " + walletId(em) + "). Wallet balance now: Rs " + bl.INR + ", USD " + bl.USD + ".\nLast wallet entries: " + hs.map(function (x) { return x.date + " " + x.type + " " + x.cur + " " + x.amt + (x.status ? " (" + x.status + ")" : ""); }).join("; ");
+  } else ctx = "This WhatsApp number is NOT linked to a website account. To check balance here the customer opens https://jyotishtark.in/account.html, signs in, and taps “WhatsApp से जोड़ें / Link WhatsApp”.";
+  const pi = wPayInfo();
+  ctx += "\nHOW TO ADD WALLET BALANCE: sign in at https://jyotishtark.in/account.html → “बैलेंस जोड़ें / Add balance” → choose ₹ or $ and the amount → send the money as below, with the wallet ID in the note → the astrologer adds it after the money arrives (usually the same day). " + (pi ? "PAYMENT DETAILS (give exactly these, never invent others): " + pi : "PAYMENT DETAILS are not set yet: say the astrologer will send them on this chat shortly, and do not invent any account number.");
   let hist = []; try { hist = JSON.parse(c.get(k + ":h") || "[]"); } catch (x) { hist = []; }
-  const r = ai({ q: text, hist: hist, lang: /[ऀ-ॿ]/.test(text) ? "hi" : "en", page: "WhatsApp", sid: k.replace(/[^A-Za-z0-9]/g, ""), channel: "wa" });
+  const r = ai({ q: text, hist: hist, ctx: ctx, lang: hi ? "hi" : "en", page: "WhatsApp", sid: k.replace(/[^A-Za-z0-9]/g, ""), channel: "wa" });
   if (!r.ok) return { ok: true, reply: r.error === "slow-down" || r.error === "busy" ? "🙏 अभी बहुत संदेश आ रहे हैं — कृपया थोड़ी देर बाद फिर पूछें।" : r.error === "ai-off" ? "" : "🙏 माफ़ कीजिए, अभी उत्तर नहीं बन पाया। कृपया थोड़ी देर बाद फिर लिखें।" };
   const reply = r.text.replace(/\*\*([^*]+)\*\*/g, "*$1*").replace(/\[([^\]]+)\]\((?:https:\/\/jyotishtark\.in\/)?([a-z0-9-]+\.html)\)/gi, "$1: https://jyotishtark.in/$2").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1: $2");
   hist = hist.concat([{ r: "u", t: text.slice(0, 600) }, { r: "a", t: reply.slice(0, 900) }]).slice(-8);
@@ -393,7 +417,7 @@ function aiWeekly() {
 // No passwords: Google confirms the email, then the site gets its own 90-day session token.
 // Only a SHA-256 hash of that token is kept. "Data" holds what the person chose to save (charts, rashi, linked orders).
 const SHEET_USERS = "Users";
-const UHEAD = ["Email", "Name", "Photo", "Created", "Last seen", "Sessions (hash, expiry)", "Last login", "Data (JSON)", "Logins"];
+const UHEAD = ["Email", "Name", "Photo", "Created", "Last seen", "Sessions (hash, expiry)", "Last login", "Data (JSON)", "Logins", "WhatsApp"];
 function acRow(email) {
   const sh = sheet(SHEET_USERS, UHEAD), v = sh.getDataRange().getValues();
   for (let i = 1; i < v.length; i++) if (String(v[i][0]).toLowerCase() === email) return { sh: sh, row: i + 1, v: v[i] };
@@ -470,9 +494,101 @@ function acct(b) {
     r.sh.getRange(r.row, 8).setValue(JSON.stringify(acClean(d)));
     return { ok: true, orders: acOrders(r, acClean(d)) };
   }
+  if (op === "wallet") return Object.assign({ ok: true }, wInfo(r.v[0]));
+  if (op === "wreq") return wRequest(r, b);
+  if (op === "walink") return { ok: true, code: waLinkCode(r), wallet_id: walletId(r.v[0]) };
   if (op === "logout") { r.sh.getRange(r.row, 6).setValue(JSON.stringify(acSess(r.v[5]).filter(function (x) { return x[0] !== r.h; }))); return { ok: true }; }
   if (op === "delete") { r.sh.deleteRow(r.row); return { ok: true }; }
   return { ok: false, error: "op" };
+}
+
+// ------------------------------------------------------------------ wallet (₹ and $ balance, closed loop: used only for our own reports, never paid out)
+// You add money by hand after it reaches your account: wallet-admin.html (or a row in the Wallet tab with Type "credit").
+const SHEET_WALLET = "Wallet";
+const WHEAD = ["Time", "Email", "Wallet ID", "Currency", "Amount", "Type", "Order / note", "Balance after", "Status"];
+function walletId(email) { const h = sha256("jtw:" + String(email).toLowerCase()), A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += A[parseInt(h.substr(i * 2, 2), 16) % 32]; return "JTW-" + s; }
+function wRows() { return sheet(SHEET_WALLET, WHEAD).getDataRange().getValues(); }
+function wBal(email, v) {
+  email = String(email).toLowerCase(); v = v || wRows(); const b = { INR: 0, USD: 0 };
+  for (let i = 1; i < v.length; i++) if (String(v[i][1]).toLowerCase() === email && v[i][5] !== "request" && (v[i][3] === "INR" || v[i][3] === "USD")) b[v[i][3]] = round2(b[v[i][3]] + (Number(v[i][4]) || 0));
+  return b;
+}
+function wAdd(email, cur, amt, type, note, status) {
+  const sh = sheet(SHEET_WALLET, WHEAD), bal = type === "request" ? "" : round2(wBal(email)[cur] + amt);
+  sh.appendRow([new Date(), String(email).toLowerCase(), walletId(email), cur, amt, type, clip(note, 200), bal, status || ""]);
+  return bal;
+}
+function walletBuy(b, row, cur, amount, oid) {
+  const r = acBySession(b.token); if (!r) return { ok: false, error: "session" };
+  const email = String(r.v[0]).toLowerCase();
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const bal = wBal(email)[cur];
+    if (bal < amount) return { ok: false, error: "balance", need: amount, balance: bal, currency: cur, wallet_id: walletId(email) };
+    const left = wAdd(email, cur, -amount, "purchase", oid + " · " + (PRODUCTS[row[2]] || {}).name);
+    row[3] = "PAID"; row[14] = email; row[24] = new Date(); row[25] = "WALLET";
+    sheet(SHEET_ORDERS, HEAD).appendRow(row);
+    return { ok: true, paid: true, wallet: true, order_id: oid, amount: amount, currency: cur, balance: left };
+  } finally { lock.releaseLock(); }
+}
+function wHistory(email, v) {
+  email = String(email).toLowerCase(); const list = [];
+  for (let i = v.length - 1; i >= 1 && list.length < 30; i--) if (String(v[i][1]).toLowerCase() === email && (v[i][5] !== "request" || v[i][8] === "open"))
+    list.push({ date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "yyyy-MM-dd"), cur: v[i][3], amt: Number(v[i][4]) || 0, type: v[i][5], note: String(v[i][6] || ""), status: String(v[i][8] || "") });
+  return list;
+}
+function wPayInfo() { return String(PropertiesService.getScriptProperties().getProperty("WALLET_PAY_INFO") || "").slice(0, 800); }
+function wInfo(email) { const v = wRows(); return { wallet_id: walletId(email), balance: wBal(email, v), history: wHistory(email, v) }; }
+function wRequest(r, b) {
+  const cur = b.currency === "USD" ? "USD" : "INR", amt = round2(Number(b.amount));
+  const min = cur === "USD" ? 5 : 100, max = cur === "USD" ? 2000 : 100000;
+  if (!(amt >= min && amt <= max)) return { ok: false, error: "amount", min: min, max: max };
+  const email = String(r.v[0]).toLowerCase(), v = wRows();
+  let open = 0; for (let i = 1; i < v.length; i++) if (String(v[i][1]).toLowerCase() === email && v[i][5] === "request" && v[i][8] === "open") open++;
+  if (open >= 3) return { ok: false, error: "too many" };
+  wAdd(email, cur, amt, "request", "asked on the website", "open");
+  return { ok: true, wallet_id: walletId(email), currency: cur, amount: amt };
+}
+// owner tools — key = your SMS_KEY Script property (the same one the payment-SMS shortcut uses)
+function wAdmin(b) {
+  if (!ownerOk(b)) return { ok: false, error: "key" };
+  const op = String(b.op || ""), v = wRows();
+  const users = function () { return sheet(SHEET_USERS, UHEAD).getDataRange().getValues().slice(1).map(function (x) { return { email: String(x[0]).toLowerCase(), name: x[1], wa: String(x[9] || "") }; }); };
+  const fmt = function (d) { return Utilities.formatDate(new Date(d), "Asia/Kolkata", "dd-MM HH:mm"); };
+  if (op === "requests") {
+    const reqs = [], recent = [];
+    for (let i = v.length - 1; i >= 1; i--) {
+      if (v[i][5] === "request" && v[i][8] === "open") reqs.push({ row: i + 1, date: fmt(v[i][0]), email: v[i][1], wid: v[i][2], cur: v[i][3], amt: Number(v[i][4]) });
+      else if (v[i][5] !== "request" && recent.length < 25) recent.push({ date: fmt(v[i][0]), email: v[i][1], cur: v[i][3], amt: Number(v[i][4]), type: v[i][5], note: String(v[i][6] || ""), bal: v[i][7] });
+    }
+    return { ok: true, requests: reqs.slice(0, 50), recent: recent };
+  }
+  if (op === "find") {
+    const q = String(b.q || "").trim().toLowerCase(), qd = q.replace(/\D/g, ""); if (q.length < 3) return { ok: true, users: [] };
+    const found = users().filter(function (x) { return x.email.indexOf(q) >= 0 || walletId(x.email).toLowerCase().indexOf(q) >= 0 || (qd.length >= 6 && x.wa.replace(/\D/g, "").indexOf(qd) >= 0); }).slice(0, 10);
+    return { ok: true, users: found.map(function (x) { return { email: x.email, name: x.name, wid: walletId(x.email), wa: x.wa, balance: wBal(x.email, v) }; }) };
+  }
+  if (op === "credit") {
+    const email = String(b.email || "").trim().toLowerCase(), cur = b.currency === "USD" ? "USD" : "INR", amt = round2(Number(b.amount));
+    if (!users().some(function (x) { return x.email === email; })) return { ok: false, error: "no such account" };
+    if (!(amt > 0 && amt <= 200000)) return { ok: false, error: "amount" };
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const bal = wAdd(email, cur, amt, b.bonus ? "bonus" : "credit", String(b.note || "added by owner"));
+      if (b.row) { const rr = Number(b.row), sh = sheet(SHEET_WALLET, WHEAD); if (rr > 1 && rr <= sh.getLastRow() && sh.getRange(rr, 6).getValue() === "request") sh.getRange(rr, 9).setValue("done " + fmt(new Date())); }
+      return { ok: true, balance: bal, currency: cur };
+    } finally { lock.releaseLock(); }
+  }
+  if (op === "cancel") { const rr = Number(b.row), sh = sheet(SHEET_WALLET, WHEAD); if (rr > 1 && rr <= sh.getLastRow() && sh.getRange(rr, 6).getValue() === "request") sh.getRange(rr, 9).setValue("cancelled"); return { ok: true }; }
+  return { ok: false, error: "op" };
+}
+// WhatsApp: the account page shows a 6-digit code; sending "LINK 123456" on WhatsApp joins that number to the account
+function waLinkCode(r) { const code = String(100000 + Math.floor(Math.random() * 900000)); CacheService.getScriptCache().put("walink:" + code, String(r.v[0]).toLowerCase(), 1800); return code; }
+function waAccount(from) {
+  const ph = String(from || "").replace(/\D/g, ""); if (ph.length < 8) return null;
+  const sh = sheet(SHEET_USERS, UHEAD), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (String(v[i][9] || "").replace(/\D/g, "") === ph) return { sh: sh, row: i + 1, v: v[i] };
+  return null;
 }
 
 // ------------------------------------------------------------------ reviews

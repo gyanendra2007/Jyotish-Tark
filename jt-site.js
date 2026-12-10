@@ -3,6 +3,8 @@
 // base folder of the site (pages in /en/ load scripts from the parent folder)
 window.JT_BASE = (function () { try { var c = document.currentScript; return c && c.src ? c.src.replace(/jt-site\.js[^\/]*$/, "") : ""; } catch (e) { return ""; } })();
 window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Singh Tomar" };
+// Dec 2026: no UPI QR anywhere — payments are arranged on WhatsApp and reports are bought from the account wallet. Set false to show the UPI QR again.
+window.JT_UPI_OFF = true;
 (function () {
   "use strict";
   function menu() {
@@ -176,7 +178,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
-  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=1"; s.defer = true; document.head.appendChild(s); } }
+  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=2"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
   // ---------- simple UPI box (consultation, handmade kundali, dakshina, any old payment-form link) ----------
@@ -188,7 +190,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
   }
   function upiBox(o) {
     o = o || {};
-    var U = window.JT_UPI || {}, amt = Math.round(Number(o.amount) || 0), title = o.title || "भुगतान";
+    var U = window.JT_UPI_OFF ? {} : (window.JT_UPI || {}), amt = Math.round(Number(o.amount) || 0), title = o.title || "भुगतान";
     var msg = o.msg || ("नमस्ते, मैंने " + (amt ? "₹" + amt + " " : "") + "UPI से भेजे हैं — " + title + "। स्क्रीनशॉट भेज रहा/रही हूँ।");
     var waT = "https://wa.me/" + WA + "?text=";
     try { if (window.gtag) window.gtag("event", "upi_shown", { item_name: title, value: amt, currency: "INR" }); } catch (e) { /* ignore */ }
@@ -200,7 +202,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
       var btn = "display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;margin:8px 0 4px;";
       var h;
       if (!U.id) {
-        h = "<h3 style='margin:0 0 6px;color:#7A1F1F;font-size:21px'>" + esc(title) + (amt ? " — ₹" + amt : "") + "</h3><p style='font-size:15px;line-height:1.55;color:#4A3628'>भुगतान का तरीका जानने के लिए WhatsApp करें।</p>" +
+        h = "<h3 style='margin:0 0 6px;color:#7A1F1F;font-size:21px'>" + esc(title) + (amt ? " — ₹" + amt : "") + "</h3><p style='font-size:15px;line-height:1.55;color:#4A3628'>समय और भुगतान का तरीका WhatsApp पर तय होगा — नीचे दबाइए।</p>" +
           "<a href='" + waT + encodeURIComponent("नमस्ते, मुझे भुगतान करना है — " + title + (amt ? " (₹" + amt + ")" : "")) + "' target='_blank' rel='noopener' style='" + btn + "background:#1f8f4e;color:#fff'>WhatsApp: 92364 91389</a>";
       } else {
         var uri = "upi://pay?pa=" + String(U.id).replace(/[^A-Za-z0-9.\-_@]/g, "") + "&pn=" + encodeURIComponent(U.name || "Jyotish Tark") + (amt ? "&am=" + amt.toFixed(2) : "") + "&cu=INR&tn=" + encodeURIComponent((o.note || "Jyotish Tark").replace(/[^ -~]/g, "").slice(0, 40) || "Jyotish Tark");

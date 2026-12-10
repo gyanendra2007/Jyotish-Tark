@@ -31,7 +31,8 @@ CSS3 = r'''
 .jh-ask{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;max-width:580px;background:#fff;border:1.5px solid var(--gd2);border-radius:18px;box-shadow:0 14px 34px rgba(74,15,18,.14)}
 .jh-ask:focus-within{border-color:var(--gd);box-shadow:0 0 0 4px rgba(233,194,122,.35),0 14px 34px rgba(74,15,18,.14)}
 .jh-ask .o{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 36% 30%,#FFF3C4,#E9B949 40%,#B8892B 70%,#5A1430);color:#fff;font-size:16px}
-.jh-ask input{flex:1;min-width:0;min-height:48px;border:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--ink)}
+.jh-ask input,html body .jh-ask input#jhAskQ{flex:1;min-width:0;min-height:48px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0 8px 0 4px!important;border-radius:0;font:inherit;font-size:17px;color:var(--ink)}
+.jh-ask input#jhAskQ:focus{box-shadow:none!important;outline:0!important}
 .jh-ask button{flex:none;min-height:48px;padding:0 20px;border:0;border-radius:13px;background:linear-gradient(120deg,#4A1230,#7A1F1F);color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
 .jh-askx{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 18px;font-size:14px;color:var(--mu)}
 .jh-askx button{border:1px solid var(--ln);background:rgba(255,255,255,.85);border-radius:999px;padding:5px 12px;font:600 14px inherit;font-family:inherit;color:var(--mr2);cursor:pointer}
@@ -369,7 +370,7 @@ def build_en():
     services = head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(c for c in cards if any(k in c[:90] for k in keep)) + '</div></div></section>'
     rashi = pick(lambda x: 'jh-rashi' in x[:60])
     founder = pick(lambda x: 'jh-me' in x[:120])
-    faq = pick(lambda x: 'rs-faq' in x)
+    faq = pick(lambda x: '<details>' in x and 'jh-k">FAQ' in x)
     faq = faq.replace('<section class="jh-sec">', '<section class="jh-sec jh-faq">', 1).replace('<div class="rs-faq">', '<div>', 1)
     faq = faq.replace('The 35+ page Full Kundali Report PDF is currently in Hindi.', 'The paid reports (Full Kundali, Love Life, Marriage Match) also come in English when you order from the English pages.')
     hero = re.sub(r'<form class="jh-ask".*?</p>(?=<div class="jh-cta">)', '', hero, flags=re.S)

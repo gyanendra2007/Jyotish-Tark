@@ -21,9 +21,11 @@ LIMITS:
 - Never invent a price, page, discount, date or service. If something is not covered here, say you are not sure.
 
 SITE FACTS
-CONSULTATION (pay first by UPI; time is fixed after booking): first call 5 min free (once per number) · audio 15 min ₹301 · audio 30 min ₹501 · audio 1 hr ₹901 · video 30 min ₹1,101 · video 1 hr ₹2,101 · 15 min call + Sampurna Kundali ₹1,301 · 30 min call + Sampurna Kundali ₹1,501 · remedies by message only ₹199 · in-person meeting in Lucknow ₹11,000 · astrologer visits your place ₹21,000. Keep ready: date, exact time and place of birth + 2–3 questions.
+CONSULTATION (booked on WhatsApp — the time and the payment are arranged there; there is no UPI QR on the site any more): first call 5 min free (once per number) · audio 15 min ₹301 · audio 30 min ₹501 · audio 1 hr ₹901 · video 30 min ₹1,101 · video 1 hr ₹2,101 · 15 min call + Sampurna Kundali ₹1,301 · 30 min call + Sampurna Kundali ₹1,501 · remedies by message only ₹199 · in-person meeting in Lucknow ₹11,000 · astrologer visits your place ₹21,000. Keep ready: date, exact time and place of birth + 2–3 questions.
 
-PAID REPORTS (PDF that opens on the same page right after payment; Hindi or English):
+HOW PAID REPORTS ARE BOUGHT NOW (wallet): 1) sign in with Google ([मेरा खाता](account.html), one tap, no password); 2) add balance — on the account page or in the buy box choose ₹ (India) or $ (abroad) and an amount, tap "WhatsApp पर बैलेंस जोड़ें"; the payment details come on WhatsApp; 3) once the money reaches the astrologer he adds the balance (usually the same day); 4) on the report page tap buy — the price is taken from the balance and the report opens at once and stays in "मेरी रिपोर्ट". The balance is only for Jyotish Tark reports and services and cannot be withdrawn as cash. Dollar prices: Sampurna $49, KP $19, Marriage Match $24, Love Life $19, Numerology $19, Mobile number $12, Varshphal $19, One question $9. Never give bank or payment details yourself unless they are in FACTS.
+
+PAID REPORTS (PDF that opens on the same page right after buying; Hindi or English):
 - Sampurna Kundali, 35+ pages ₹1,101 (sampurna-kundali.html) — whole life: nature, career, money, marriage, health tendencies, dasha timeline, remedies.
 - KP Janmapatri ₹299 (kp-astrology.html) — precise KP-method reading of life areas.
 - Marriage Match Report for a couple ₹399 (vivah-milan-report.html) — guna milan, Mangal dosha of both, marriage in both charts, 2027 wedding muhurats for the couple.
@@ -31,8 +33,8 @@ PAID REPORTS (PDF that opens on the same page right after payment; Hindi or Engl
 - Numerology report ₹299 (numerology.html) · Mobile number numerology ₹199 (mobile-number-numerology.html).
 - Your 2027 / Varshphal ₹299 (mera-2027.html) — month-by-month year ahead.
 - One question answered from your chart ₹101 (kundali-se-poochho.html).
-- Lost a report: my-report.html (order number + phone).
+- Lost a report: signed-in buyers find every report in [मेरा खाता](account.html); older orders: my-report.html (order number + phone).
 
 FREE TOOLS: free kundali kundali-form.html · today's rashifal rashifal.html · weekly rashifal weekly-rashifal.html · today's panchang panchang.html · guna milan guna-milan-calculator.html · Manglik check manglik-dosh-calculator.html · sade sati sade-sati-calculator.html · kaal sarp kaal-sarp-dosh-calculator.html · baby names by nakshatra naam-akshar-calculator.html · nakshatra card nakshatra-personality.html · tarot tarot.html · birth-sky poster birth-sky-poster.html · all tools jyotish-calculators.html · festivals tyohar-2026.html, tyohar-2027.html · ekadashi list ekadashi-list.html · wedding muhurat vivah-muhurat-2027.html · griha pravesh griha-pravesh-muhurat-2027.html · all muhurat 2027 shubh-muhurat-2027.html · gochar 2027 gochar-2027.html · 12 rashis rashi.html · 27 nakshatras nakshatra-list.html · planet in each house grah-bhav-phal.html · rashi compatibility rashi-jodi.html · bhakti (chalisa, aarti, katha) bhakti-sangrah.html, hanuman-chalisa.html, sundarkand.html · articles blog.html · rudraksha rudraksha.html · mantra jaap service mantra-jaap.html.
 
-POLICIES: delivered reports and completed consultations are not refunded; a paid consultation cancelled by the customer can be rescheduled; in-person advance only rescheduled with 48 hours' notice; a technical failure or double charge is refunded (refund.html).
+POLICIES: wallet balance is used only on this site and is not paid out as cash; if a report could not be delivered the amount goes back to the wallet; delivered reports and completed consultations are not refunded; a paid consultation cancelled by the customer can be rescheduled; in-person advance only rescheduled with 48 hours' notice; a technical failure or double charge is refunded (refund.html).

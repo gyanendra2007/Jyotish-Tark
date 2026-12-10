@@ -118,7 +118,7 @@
      "name": "रिपोर्ट कब और कैसे मिलेगी?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "UPI से भुगतान की पुष्टि होते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।"
+      "text": "लॉगिन करके अपने वॉलेट बैलेंस से खरीदते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।"
      }
     }
    ]
@@ -338,7 +338,7 @@
     </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=10">
-  <script src="jt-site.js?v=45" defer></script>
+  <script src="jt-site.js?v=46" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js" defer></script>
   <script src="birth-chart-calculator.js?v=2" defer></script>
   <script src="kp-engine.js?v=3" defer></script>
@@ -347,7 +347,7 @@
   <script src="jt-life.js?v=1" defer></script>
   <script src="kp-report.js?v=8" defer></script>
   <script src="jt-promo.js?v=7" defer></script>
-  <script src="jt-checkout.js?v=25" defer></script>
+  <script src="jt-checkout.js?v=26" defer></script>
   <script src="report-page.js?v=2" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -465,7 +465,7 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
       <label>वैवाहिक स्थिति<select id="pStatus"><option value="single">अविवाहित</option><option value="married">विवाहित</option></select><small>विवाह के समय वाला भाग इसी से तय होता है</small></label>
       <fieldset class="kp-lang" style="grid-column:1/-1"><legend>रिपोर्ट की भाषा:</legend><label><input type="radio" name="rpLang" value="hi" checked> हिंदी</label><label><input type="radio" name="rpLang" value="en"> English</label></fieldset>
       <p id="rpErr" class="kp-err" role="alert" hidden style="grid-column:1/-1"></p>
-      <div class="kp-btns" style="grid-column:1/-1"><button type="submit" class="kp-btn">मुफ़्त नमूना देखें</button><a id="rpPay" href="prem-report.html#rp-form" class="kp-btn gold">💳 पूरी रिपोर्ट ₹299 — UPI</a></div>
+      <div class="kp-btns" style="grid-column:1/-1"><button type="submit" class="kp-btn">मुफ़्त नमूना देखें</button><a id="rpPay" href="prem-report.html#rp-form" class="kp-btn gold">💳 पूरी रिपोर्ट ₹299 — वॉलेट से</a></div>
     </form>
   </section>
 
@@ -473,7 +473,7 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
     <h2>पूरी रिपोर्ट में क्या मिलेगा</h2>
     <p class="kp-price">₹299 <small>· लगभग 15–20 पेज PDF · हिंदी या English · भुगतान की पुष्टि होते ही</small></p>
     <ul><li><b>आप प्रेम कैसे करते हैं</b> — चंद्रमा (मन की ज़रूरत), शुक्र (प्रेम का ग्रह) और 5वें भाव से</li><li><b>लव मैरिज या अरेंज्ड?</b> — पाँच योगों की जाँच-सारणी (5वें-7वें भाव का संबंध, शुक्र, राहु) और साफ़ निष्कर्ष</li><li><b>प्रेम और रिश्तों के अनुकूल समय</b> — अगले 6 वर्षों की दशा से</li><li><b>किस राशि से मेल अच्छा</b> — भकूट नियम से अनुकूल चंद्र राशियाँ और नाड़ी दोष वाले नक्षत्र</li><li><b>जीवनसाथी का स्वरूप</b>, <b>विवाह का वादा और समय</b>, <b>मंगल दोष</b> — के.पी. पद्धति से</li><li>व्यक्तित्व, मन, सावधानियाँ और आपकी कुंडली के अनुसार उपाय</li></ul>
-    <div class="kp-btns"><a href="prem-report.html#rp-form" class="kp-btn gold" onclick="var b=document.getElementById('rpPay');if(b){event.preventDefault();b.click();}">💳 ₹299 भुगतान करें — UPI</a></div>
+    <div class="kp-btns"><a href="prem-report.html#rp-form" class="kp-btn gold" onclick="var b=document.getElementById('rpPay');if(b){event.preventDefault();b.click();}">💳 ₹299 — वॉलेट से खरीदें</a></div>
     <div class="kp-promo"><label for="rpPromo" style="display:block;font-weight:700;color:#7A1F1F">🎟️ प्रोमो / फ़्री कोड</label>
       <form id="rpPromoForm" novalidate><input id="rpPromo" name="rpPromo" type="text" autocomplete="off" placeholder="कोड लिखें"><button type="submit" class="kp-btn">लागू करें</button></form>
       <p id="rpPromoMsg" aria-live="polite"></p></div>
@@ -490,7 +490,7 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
 
   <section class="kp-sec kp-faq">
     <h2>अक्सर पूछे जाने वाले प्रश्न</h2>
-      <details><summary>₹299 की प्रेम जीवन रिपोर्ट में क्या है?</summary><div class="in"><p>आप प्रेम कैसे करते हैं, लव मैरिज या अरेंज्ड के योग, प्रेम के अनुकूल समय, किस राशि से मेल अच्छा, जीवनसाथी का स्वरूप, विवाह का वादा और समय, मंगल दोष, व्यक्तित्व और उपाय — लगभग 15–20 पेज PDF।</p></div></details><details><summary>क्या रिपोर्ट बताएगी कि मेरी लव मैरिज पक्की होगी?</summary><div class="in"><p>नहीं — कोई भी ईमानदार ज्योतिषी पक्का वादा नहीं करता। रिपोर्ट बताती है कि आपकी कुंडली में कितने योग हैं और कौन-सा समय अधिक अनुकूल है। निर्णय और प्रयास आपके हैं।</p></div></details><details><summary>अपने पार्टनर से मेल देखना हो तो?</summary><div class="in"><p>दो लोगों के मिलान के लिए <a href="vivah-milan-report.html">विवाह मिलान रिपोर्ट (₹399)</a> लें — उसमें गुण मिलान, दोनों का मंगल दोष और आप दोनों के लिए मुहूर्त हैं।</p></div></details><details><summary>जन्म समय पक्का न हो तो?</summary><div class="in"><p>चंद्र और शुक्र से जुड़े भाग ठीक रहेंगे, पर भाव-आधारित भाग (के.पी.) बदल सकते हैं। ऐसे में पहले WhatsApp पर बात कर लें।</p></div></details><details><summary>रिपोर्ट कब और कैसे मिलेगी?</summary><div class="in"><p>UPI से भुगतान की पुष्टि होते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।</p></div></details>
+      <details><summary>₹299 की प्रेम जीवन रिपोर्ट में क्या है?</summary><div class="in"><p>आप प्रेम कैसे करते हैं, लव मैरिज या अरेंज्ड के योग, प्रेम के अनुकूल समय, किस राशि से मेल अच्छा, जीवनसाथी का स्वरूप, विवाह का वादा और समय, मंगल दोष, व्यक्तित्व और उपाय — लगभग 15–20 पेज PDF।</p></div></details><details><summary>क्या रिपोर्ट बताएगी कि मेरी लव मैरिज पक्की होगी?</summary><div class="in"><p>नहीं — कोई भी ईमानदार ज्योतिषी पक्का वादा नहीं करता। रिपोर्ट बताती है कि आपकी कुंडली में कितने योग हैं और कौन-सा समय अधिक अनुकूल है। निर्णय और प्रयास आपके हैं।</p></div></details><details><summary>अपने पार्टनर से मेल देखना हो तो?</summary><div class="in"><p>दो लोगों के मिलान के लिए <a href="vivah-milan-report.html">विवाह मिलान रिपोर्ट (₹399)</a> लें — उसमें गुण मिलान, दोनों का मंगल दोष और आप दोनों के लिए मुहूर्त हैं।</p></div></details><details><summary>जन्म समय पक्का न हो तो?</summary><div class="in"><p>चंद्र और शुक्र से जुड़े भाग ठीक रहेंगे, पर भाव-आधारित भाग (के.पी.) बदल सकते हैं। ऐसे में पहले WhatsApp पर बात कर लें।</p></div></details><details><summary>रिपोर्ट कब और कैसे मिलेगी?</summary><div class="in"><p>लॉगिन करके अपने वॉलेट बैलेंस से खरीदते ही रिपोर्ट इसी पेज पर खुलती है और आप PDF डाउनलोड कर सकते हैं। कोई समस्या हो तो WhatsApp +91 92364 91389 पर ऑर्डर नंबर भेजें।</p></div></details>
   </section>
 </div>
     </main>

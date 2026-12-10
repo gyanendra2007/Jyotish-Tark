@@ -54,6 +54,36 @@
       return r;
     });
   }
+  var WA = "919236491389";
+  function gsiButton(el, done) {
+    return loadGsi().then(function () {
+      google.accounts.id.initialize({ client_id: CLIENT_ID, ux_mode: "popup", callback: function (resp) {
+        el.innerHTML = '<span style="font-size:14px">' + T("जुड़ रहे हैं…", "Signing in…") + "</span>";
+        login(resp.credential).then(function (r) { done(r && r.ok ? null : "signin"); }).catch(function () { done("network"); });
+      } });
+      el.innerHTML = "";
+      google.accounts.id.renderButton(el, { theme: "filled_blue", size: "large", text: "continue_with", shape: "pill", locale: EN ? "en" : "hi", width: 280 });
+    });
+  }
+  function wallet() { return call("wallet"); }
+  function money(cur, v) { v = Number(v) || 0; return cur === "USD" ? "$" + (v % 1 ? v.toFixed(2) : v) : "₹" + v.toLocaleString("en-IN"); }
+  function topup(cur, amt) {
+    return call("wreq", { currency: cur, amount: amt }).then(function (r) {
+      if (!r || !r.ok) return r || { ok: false };
+      var a = get(), em = a && a.user ? a.user.email : "";
+      var msg = T("नमस्ते 🙏 मुझे अपने ज्योतिष तर्क वॉलेट में " + money(r.currency, r.amount) + " जोड़ने हैं।\nवॉलेट ID: " + r.wallet_id + "\nईमेल: " + em + "\nकृपया भुगतान का विवरण भेजें।",
+        "Namaste 🙏 I want to add " + money(r.currency, r.amount) + " to my Jyotish Tark wallet.\nWallet ID: " + r.wallet_id + "\nEmail: " + em + "\nPlease send the payment details.");
+      r.wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
+      try { window.open(r.wa, "_blank", "noopener"); } catch (e) { /* */ }
+      return r;
+    });
+  }
+  function linkWa() {
+    return call("walink").then(function (r) {
+      if (r && r.ok) { r.wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent("LINK " + r.code); try { window.open(r.wa, "_blank", "noopener"); } catch (e) { /* */ } }
+      return r;
+    });
+  }
   function logout() { var p = call("logout"); set(null); return p.catch(function () { /* */ }); }
   function signedIn() { var a = get(); return !!(a && a.token); }
   // refresh the profile quietly once a day
@@ -84,7 +114,13 @@
     ".ja-empty{padding:14px;border:1px dashed #E0CFAF;border-radius:14px;color:#7A6656;font-size:15px;background:#FFFCF6}" +
     ".ja-sk{height:58px;border-radius:16px;background:linear-gradient(90deg,#F3E8D2,#FBF5EA,#F3E8D2);background-size:200% 100%;animation:jaSk 1.2s infinite}@keyframes jaSk{to{background-position:-200% 0}}" +
     ".ja details summary{cursor:pointer;font-weight:700;color:#7A1F1F;margin-top:12px}.ja-del{font-size:14px;color:#7A6656}.ja-del button{background:none;border:0;color:#B42318;text-decoration:underline;cursor:pointer;font:inherit}" +
-    "@media (max-width:640px){.ja-ben{grid-template-columns:1fr}.ja-f{grid-template-columns:1fr}.ja-rp{grid-template-columns:repeat(4,1fr)}.ja-it{flex-wrap:wrap}.ja-it .ac{width:100%;justify-content:flex-start}.ja-me{flex-wrap:wrap}}";
+    ".ja-bal{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}.ja-bt{flex:1 1 140px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#3B0F26,#7A1F1F);color:#fff}.ja-bt small{display:block;color:#F1D99A;font-size:13.5px;font-weight:600}.ja-bt b{font-size:30px;line-height:1.2}" +
+    ".ja-wait{flex-basis:100%;margin:0;color:#9A3412;font-size:14.5px;font-weight:600}.ja-wid{margin:0 0 12px;font-size:14px;color:#7A6656}.ja-wid code{font-size:15px;font-weight:700;color:#5A1430;background:#FBF1DC;padding:2px 8px;border-radius:6px;user-select:all}" +
+    ".ja-cur{display:flex;gap:8px;margin-bottom:8px}.ja-cur button,.ja-amts button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid #E2CFA6;background:#fff;color:#5A1430;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".ja-cur button[aria-pressed=true],.ja-amts button[aria-pressed=true]{border-color:#7A1F1F;background:#FFF4DC}.ja-amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}" +
+    ".ja-own{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:14px;font-weight:600;color:#5B4636}.ja-own input{font:inherit;font-size:16px;min-height:46px;border:1.5px solid #D9C6A0;border-radius:10px;padding:0 12px}" +
+    ".ja-how{margin:12px 0 0;padding-left:20px;color:#5B4636;font-size:14.5px;line-height:1.6}" +
+    "@media (max-width:640px){.ja-amts{grid-template-columns:repeat(2,1fr)}.ja-ben{grid-template-columns:1fr}.ja-f{grid-template-columns:1fr}.ja-rp{grid-template-columns:repeat(4,1fr)}.ja-it{flex-wrap:wrap}.ja-it .ac{width:100%;justify-content:flex-start}.ja-me{flex-wrap:wrap}}";
   var RN = EN ? ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"] : ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
   var RK = ["mesh", "vrishabh", "mithun", "kark", "singh", "kanya", "tula", "vrishchik", "dhanu", "makar", "kumbh", "meen"];
   var REL = EN ? ["Me", "Husband / wife", "Son", "Daughter", "Mother", "Father", "Brother / sister", "Friend", "Other"] : ["स्वयं", "पति / पत्नी", "बेटा", "बेटी", "माता", "पिता", "भाई / बहन", "मित्र", "अन्य"];
@@ -121,6 +157,14 @@
     var u = a.user || {}, first = (u.name || u.email || "?").trim();
     host.innerHTML = '<div class="ja-card"><div class="ja-me">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="" referrerpolicy="no-referrer">' : '<span class="av">' + esc(first.charAt(0)) + "</span>") +
       "<div><b>" + T("नमस्ते, ", "Namaste, ") + esc(first.split(" ")[0]) + " 🙏</b><small>" + esc(u.email || "") + '</small></div><span class="sp"></span><button type="button" class="ja-btn" data-a="out">' + T("लॉग आउट", "Log out") + "</button></div></div>" +
+      '<div class="ja-card" id="jaWal"><h2>💰 ' + T("मेरा वॉलेट", "My wallet") + '</h2><p class="mu">' + T("पेड रिपोर्ट इसी बैलेंस से खरीदी जाती हैं। बैलेंस केवल ज्योतिष तर्क की रिपोर्ट और सेवाओं के लिए है — नकद वापस नहीं निकलता।", "Paid reports are bought from this balance. It can be used only for Jyotish Tark reports and services — it can't be withdrawn as cash.") + "</p>" +
+      '<div class="ja-bal" id="jaB"><div class="ja-sk"></div></div><p class="ja-wid">' + T("वॉलेट ID", "Wallet ID") + ': <code id="jaW">…</code></p>' +
+      '<form id="jaTop" novalidate><div class="ja-cur" role="radiogroup" aria-label="' + T("मुद्रा", "Currency") + '"><button type="button" data-c="INR" aria-pressed="' + !EN + '">₹ ' + T("रुपये (भारत)", "Rupees (India)") + '</button><button type="button" data-c="USD" aria-pressed="' + EN + '">$ ' + T("डॉलर (विदेश)", "Dollars (abroad)") + "</button></div>" +
+      '<div class="ja-amts" id="jaAm"></div><label class="ja-own">' + T("या अपनी राशि", "Or your amount") + '<input name="a" type="number" inputmode="decimal" min="1" step="1" placeholder="' + T("राशि", "Amount") + '"></label>' +
+      '<button class="ja-btn p" type="submit" style="width:100%;margin-top:10px">📲 ' + T("WhatsApp पर बैलेंस जोड़ें", "Add balance on WhatsApp") + '</button><p class="ja-err" role="alert"></p></form>' +
+      '<ol class="ja-how"><li>' + T("राशि चुनकर ऊपर का बटन दबाइए — WhatsApp खुलेगा", "Pick an amount and tap the button — WhatsApp opens") + "</li><li>" + T("वहाँ भुगतान का विवरण मिलेगा, पैसे भेज दीजिए", "You get the payment details there; send the money") + "</li><li>" + T("पैसे मिलते ही बैलेंस जुड़ जाएगा (आमतौर पर उसी दिन) — फिर रिपोर्ट खरीदिए", "The balance is added once the money arrives (usually the same day) — then buy your report") + "</li></ol>" +
+      '<p class="mu" style="margin:10px 0 0"><button type="button" class="ja-btn" data-a="link">📱 ' + T("WhatsApp से जोड़ें", "Link WhatsApp") + "</button> " + T("— फिर WhatsApp पर “बैलेंस” लिखकर कभी भी देखें।", "— then type “balance” on WhatsApp any time.") + "</p>" +
+      '<details><summary>' + T("लेन-देन", "Transactions") + '</summary><div class="ja-list" id="jaH" style="margin-top:8px"></div></details></div>' +
       '<div class="ja-card"><h2>📜 ' + T("मेरी रिपोर्ट", "My reports") + '</h2><p class="mu">' + T("इस ईमेल से खरीदी गई रिपोर्ट, और जो ऑर्डर आपने जोड़े।", "Reports bought with this email, plus orders you added.") + '</p><div class="ja-list" id="jaO"><div class="ja-sk"></div></div>' +
       "<details><summary>" + T("+ पुराना ऑर्डर जोड़ें (दूसरे ईमेल या बिना ईमेल वाला)", "+ Add an older order (other email or none)") + '</summary><form class="ja-f" id="jaAt" novalidate><label>' + T("ऑर्डर नंबर", "Order number") + '<input name="o" placeholder="JT…" autocomplete="off"></label><label>' + T("भुगतान वाला मोबाइल नंबर", "Mobile number used to pay") + '<input name="p" type="tel" placeholder="98XXXXXXXX"></label><div class="full"><button class="ja-btn p" type="submit">' + T("जोड़ें", "Add") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
       '<div class="ja-card"><h2>👨‍👩‍👧 ' + T("मेरी कुंडलियाँ", "My charts") + '</h2><p class="mu">' + T("जन्म विवरण सहेजिए — फिर ज्योतिष AI से एक टैप में पूछिए।", "Save birth details — then ask Jyotish AI in one tap.") + '</p><div class="ja-list" id="jaC"></div>' +
@@ -130,7 +174,7 @@
       '<div class="full"><button class="ja-btn p" type="submit">' + T("सहेजें", "Save") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
       '<div class="ja-card"><h2>♈ ' + T("मेरी राशि", "My sign") + '</h2><p class="mu">' + T("होम पेज पर “आपका आज” इसी राशि से दिखेगा — हर फ़ोन पर।", "“Your day today” on the home page uses this sign — on every device.") + '</p><div class="ja-rp" id="jaR"></div></div>' +
       '<p class="ja-del">' + T("खाता बंद करना है? ", "Want to close your account? ") + '<button type="button" data-a="del">' + T("खाता और सहेजा डेटा हटाएँ", "Delete my account and saved data") + '</button><span id="jaDel"></span></p>';
-    charts_(); rashi_(); orders_(); attach_(); add_();
+    charts_(); rashi_(); orders_(); attach_(); add_(); wallet_();
     host.onclick = function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return;
       var k = b.dataset.a;
@@ -139,8 +183,50 @@
       else if (k === "del2") call("delete").then(function () { set(null); rashiLocal(null); signin(host, T("आपका खाता और सहेजा डेटा हटा दिया गया।", "Your account and saved data were deleted.")); });
       else if (k === "rm") removeChart(b.dataset.id).then(charts_), charts_();
       else if (k === "ai") { var c = charts().filter(function (x) { return x.id === b.dataset.id; })[0]; if (c) askChart(c); }
+      else if (k === "link") linkWa().then(function (r) { if (!r || !r.ok) alertBox(T("अभी नहीं हो सका — दोबारा कोशिश करें।", "Couldn't do it now — try again.")); });
       else if (k === "r") { var r = +b.dataset.r; rashiLocal(r); save({ rashi: r }); rashi_(); }
     };
+    function alertBox(t) { var e = host.querySelector("#jaTop .ja-err"); if (e) e.textContent = t; }
+    function wallet_() {
+      var cur = EN ? "USD" : "INR", f = host.querySelector("#jaTop"), am = host.querySelector("#jaAm"), er = f.querySelector(".ja-err");
+      var AM = { INR: [500, 1100, 2100, 5100], USD: [10, 25, 50, 100] }, pickA = 0;
+      var drawAm = function () {
+        f.querySelectorAll("[data-c]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.c === cur)); });
+        am.innerHTML = AM[cur].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === pickA) + '">' + money(cur, v) + "</button>"; }).join("");
+      };
+      f.addEventListener("click", function (e) {
+        var c = e.target.closest("[data-c]"), v = e.target.closest("[data-v]");
+        if (c) { cur = c.dataset.c; pickA = 0; drawAm(); }
+        if (v) { pickA = +v.dataset.v; f.a.value = ""; drawAm(); }
+      });
+      f.a.addEventListener("input", function () { pickA = 0; drawAm(); });
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); er.textContent = "";
+        var a = Number(f.a.value) || pickA, min = cur === "USD" ? 5 : 100;
+        if (!(a >= min)) { er.textContent = T("कम से कम " + money(cur, min) + " चुनें।", "Choose at least " + money(cur, min) + "."); return; }
+        var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+        topup(cur, a).then(function (r) {
+          btn.disabled = false;
+          if (r && r.ok) { load(); er.innerHTML = '<span style="color:#15803D">✓ ' + T("अनुरोध भेजा गया। WhatsApp नहीं खुला? ", "Request sent. WhatsApp didn't open? ") + '<a href="' + esc(r.wa) + '" target="_blank" rel="noopener">' + T("यहाँ दबाएँ", "Tap here") + "</a></span>"; }
+          else er.textContent = r && r.error === "too many" ? T("आपके 3 अनुरोध पहले से प्रतीक्षा में हैं — पैसे भेजने के बाद बैलेंस जुड़ जाएगा।", "You already have 3 requests waiting — the balance is added once the money arrives.") : T("अनुरोध नहीं भेजा जा सका — दोबारा कोशिश करें।", "Couldn't send the request — try again.");
+        }).catch(function () { btn.disabled = false; er.textContent = T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again."); });
+      });
+      drawAm();
+      function load() {
+        wallet().then(function (r) {
+          if (!r || !r.ok) { host.querySelector("#jaB").innerHTML = '<p class="ja-empty">' + T("बैलेंस अभी नहीं खुल सका।", "Couldn't load the balance.") + "</p>"; return; }
+          var b = r.balance || {}, wait = (r.history || []).filter(function (x) { return x.type === "request"; });
+          host.querySelector("#jaW").textContent = r.wallet_id;
+          host.querySelector("#jaB").innerHTML = '<div class="ja-bt"><small>' + T("रुपये", "Rupees") + "</small><b>" + money("INR", b.INR) + "</b></div>" + (b.USD || EN ? '<div class="ja-bt"><small>' + T("डॉलर", "Dollars") + "</small><b>" + money("USD", b.USD) + "</b></div>" : "") +
+            (wait.length ? '<p class="ja-wait">⏳ ' + wait.map(function (x) { return money(x.cur, x.amt); }).join(", ") + T(" जोड़ने का अनुरोध — भुगतान मिलने की प्रतीक्षा।", " requested — waiting for the payment.") + "</p>" : "");
+          var L = { credit: T("बैलेंस जुड़ा", "Added"), bonus: T("बोनस", "Bonus"), purchase: T("रिपोर्ट खरीदी", "Report bought"), refund: T("वापस जुड़ा", "Refunded"), request: T("अनुरोध", "Requested") };
+          host.querySelector("#jaH").innerHTML = (r.history || []).length ? r.history.map(function (x) {
+            return '<div class="ja-it"><div class="tx"><b>' + (L[x.type] || esc(x.type)) + " · " + (x.amt > 0 && x.type !== "request" ? "+" : "") + money(x.cur, x.amt) + "</b><small>" + esc(fmtDate(x.date)) + (x.note && x.type === "purchase" ? " · " + esc(x.note.split(" · ")[1] || "") : "") + "</small></div></div>";
+          }).join("") : '<p class="ja-empty">' + T("अभी कोई लेन-देन नहीं।", "No transactions yet.") + "</p>";
+        }).catch(function () { /* */ });
+      }
+      load();
+    }
     function charts_() {
       var list = charts(), box = host.querySelector("#jaC");
       box.innerHTML = list.length ? list.map(function (c) {
@@ -210,6 +296,6 @@
     })();
   }
 
-  window.JTACC = { get: get, signedIn: signedIn, call: call, save: save, charts: charts, addChart: addChart, removeChart: removeChart, login: login, logout: logout, page: page, askChart: askChart };
+  window.JTACC = { gsiButton: gsiButton, wallet: wallet, topup: topup, linkWa: linkWa, money: money, get: get, signedIn: signedIn, call: call, save: save, charts: charts, addChart: addChart, removeChart: removeChart, login: login, logout: logout, page: page, askChart: askChart };
   var h = document.getElementById("jtAccount"); if (h) page(h);
 })();

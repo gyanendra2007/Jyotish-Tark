@@ -11,6 +11,8 @@ TXT = {
  'en': dict(src='en/my-report.html', out='en/account.html', title='My account — Jyotish Tark', desc='Sign in with Google in one tap: reopen the reports you bought, save family charts and ask Jyotish AI.',
    crumb='<a href="en/index.html">Home</a> / My account', h1='My account', lead='Reports, charts and your sign — in one place, on every phone. An account is optional: all free tools work without signing in.',
    note='Astrology is guidance, not a guarantee. Your data is never sold.', url='en/account.html'),
+ 'admin': dict(src='my-report.html', out='wallet-admin.html', title='वॉलेट — मालिक पेज', desc='Owner page', crumb='<a href="index.html">होम</a> / वॉलेट (मालिक)', h1='वॉलेट — मालिक पेज',
+   lead='ग्राहकों के बैलेंस-अनुरोध देखें और पैसे मिलने के बाद बैलेंस जोड़ें।', note='यह पेज सिर्फ़ आपके लिए है — SMS_KEY किसी को न बताएँ।', url='wallet-admin.html'),
 }
 for lg, t in TXT.items():
     s = rd(t['src'])
@@ -24,13 +26,13 @@ for lg, t in TXT.items():
     s = re.sub(r'\s*<script src="(https://cdn\.jsdelivr\.net/npm/astronomy-engine[^"]*|(\.\./)?(birth-chart-calculator|kp-engine|kp-extra|jt-calc(-en)?|jt-checkout|calc-account(-en)?)\.js[^"]*)" defer></script>', '', s)
     pre = ''  # en pages carry <base href="../">
     s = re.sub(r'<script>\(function\(\)\{try\{var q=new URLSearchParams\(location.search\);if\(!q.get\("lang"\)\).*?</script>\n?', '', s, flags=re.S)
-    s = s.replace('</head>', '    <script src="' + pre + 'jt-account.js?v=1" defer></script>\n</head>', 1)
+    s = s.replace('</head>', '    <script src="' + pre + ('jt-wallet-admin.js?v=1' if lg == 'admin' else 'jt-account.js?v=2') + '" defer></script>\n</head>', 1)
     a = s.index('<main id="main"'); a = s.index('>', a) + 1; b = s.index('</main>')
     css = ('<style>.ja-top{max-width:880px;margin:0 auto;padding:22px 16px 6px;font-family:Mukta,system-ui,sans-serif}.ja-top nav{font-size:14px;color:#7A6656;margin-bottom:6px}.ja-top nav a{color:#7A1F1F}'
            '.ja-top h1{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:clamp(30px,5vw,42px);color:#5A1430;margin:0 0 6px}.ja-top p{margin:0;color:#5B4636;font-size:16.5px;line-height:1.6}'
            '.ja-foot{max-width:880px;margin:0 auto 28px;padding:0 16px;color:#7A6656;font-size:14px}</style>')
     main = ('\n  <section class="jc-hero"><div class="jc-wrap"><nav class="jc-crumb" aria-label="Breadcrumb">' + t['crumb'] + '</nav><h1>' + t['h1'] + '</h1><p>' + t['lead'] + '</p></div></section>\n'
-            '  <div id="jtAccount" style="margin-top:18px"><p style="text-align:center;padding:30px">…</p></div>\n'
+            '  <div id="' + ('jtWAdmin' if lg == 'admin' else 'jtAccount') + '" style="margin-top:18px"><p style="text-align:center;padding:30px">…</p></div>\n'
             '  <p class="ja-foot">' + t['note'] + '</p>\n')
     main = css + main.replace('<section class="jc-hero"><div class="jc-wrap"><nav class="jc-crumb" aria-label="Breadcrumb">', '<section class="ja-top"><nav aria-label="Breadcrumb">').replace('</p></div></section>', '</p></section>', 1)
     s = s[:a] + main + s[b:]

@@ -134,3 +134,10 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - A **Users** tab is created by itself on the first sign-in: email, name, photo, sessions (only hashed), saved data (charts, moon sign, linked orders).
 - "My reports" lists PAID/FREE orders whose Email column matches the Google email, plus orders the person linked with order number + phone.
 - To remove someone by hand, delete their row in Users. People can also delete their own account from account.html.
+
+## Wallet (₹ and $ balance) — added Dec 2026
+- Paid reports are bought only from the wallet (sign in + balance). Switch: `WALLET_ONLY` at the top of jt-checkout.js (set false to go back to direct payment later, e.g. when Razorpay is on).
+- **Wallet** tab is created by itself: every top-up request, credit, bonus and purchase is one row. Balance = sum of the Amount column for that email and currency (requests don't count).
+- To add balance: open **jyotishtark.in/wallet-admin.html** on your phone, type your `SMS_KEY` once, tap "✓ जोड़ें" on a request after the money reaches you. Or search any customer and add any amount (tick "बोनस" for free credit).
+- Script property `WALLET_PAY_INFO` (optional): the payment details the WhatsApp AI gives customers (e.g. your bank / international transfer details). Type it yourself in Script properties — never in chat.
+- USD prices live in `PRODUCTS` (usd:) in Code.gs and `PRICES` in jt-checkout.js — change both together.
