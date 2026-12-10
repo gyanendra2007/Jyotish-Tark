@@ -43,12 +43,24 @@ CSS3 = r'''
 .jt-pan{position:relative;overflow:hidden;border-radius:24px;padding:24px;color:#F6E7C8;background:radial-gradient(circle at 85% 0,rgba(233,194,122,.25),transparent 45%),linear-gradient(150deg,#1E0B16,#3B0F26 55%,#5A1430);box-shadow:0 22px 50px rgba(30,11,22,.3)}
 .jt-pan:before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;background-image:radial-gradient(1.3px 1.3px at 24px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 80px,#F1D99A 50%,transparent 51%),radial-gradient(1.2px 1.2px at 200px 24px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70px 140px,#fff 50%,transparent 51%);background-size:260px 170px}
 .jt-pan>*{position:relative}
-.jt-pan .k{color:var(--gd2);font-weight:700;font-size:13px;letter-spacing:.08em}
-.jt-pan h3{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:28px;color:#fff;margin:4px 0 14px}
-.jt-pan dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 16px;font-size:16px}
-.jt-pan dt{color:var(--gd2);font-weight:600}.jt-pan dd{margin:0;color:#fff}
-.jt-fest{margin:0 0 16px;padding:10px 12px;border-radius:12px;background:rgba(233,194,122,.16);border:1px solid rgba(233,194,122,.4);color:#FFF3D6;font-weight:600}
-.jt-pan .jh-btn.s{background:transparent;color:#fff;border-color:rgba(241,217,154,.7);min-height:44px}
+.jt-pan{display:flex;flex-direction:column;padding:26px 26px 24px}
+.jt-pan .k{color:var(--gd2);font-weight:700;font-size:14px;letter-spacing:.08em}
+.jt-pan h3{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:34px;line-height:1.2;color:#fff;margin:4px 0 2px}
+.jt-pan .sub{margin:0 0 16px;color:#F1D99A;font-size:17px;font-weight:600;min-height:1.4em}
+.jt-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.jt-tile{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(241,217,154,.22)}
+.jt-tile .l{display:block;font-size:14px;font-weight:600;color:var(--gd2)}
+.jt-tile b{display:block;font-size:21px;line-height:1.3;color:#fff;font-weight:700}
+.jt-tile small{display:block;font-size:13.5px;color:#E9D8B8;line-height:1.35;margin-top:2px}
+.jt-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.jt-tm{padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08)}
+.jt-tm h4{margin:0 0 6px;font-size:15px;font-weight:700}.jt-tm.g h4{color:#86EFAC}.jt-tm.r h4{color:#FCA5A5}
+.jt-tm p{display:flex;flex-direction:column;margin:8px 0 0;font-size:13.5px;color:#E9D8B8;line-height:1.3}.jt-tm p span{color:#fff;font-size:17px;font-weight:600;white-space:nowrap}
+.jt-sun{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px 16px;margin:0 0 16px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);font-size:16px;color:#fff}
+.jt-sun span{white-space:nowrap}.jt-sun i{font-style:normal;color:var(--gd2);font-size:14px;margin-right:4px}
+.jt-pan .go{align-self:center;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 34px;border-radius:16px;background:linear-gradient(135deg,#F1D99A,#D4A64A);color:#3B0F26;font-size:19px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.3);transition:transform .15s}
+.jt-pan .go:hover{transform:translateY(-2px)}
+@media (max-width:420px){.jt-tiles,.jt-times{grid-template-columns:1fr 1fr;gap:8px}.jt-tile,.jt-tm{padding:10px}.jt-tile b{font-size:18px}.jt-tm p span{font-size:15px;white-space:normal}.jt-pan{padding:20px 16px}.jt-pan .go{width:100%}}
 .jt-sk{display:block;height:14px;margin:6px 0;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.2),rgba(255,255,255,.08));background-size:200% 100%;animation:jtSk 1.3s infinite}
 @keyframes jtSk{to{background-position:-200% 0}}
 .jt-me{background:#fff;border:1px solid var(--ln);border-radius:24px;padding:22px;box-shadow:0 14px 34px rgba(74,15,18,.08)}
@@ -106,7 +118,7 @@ CSS3 = r'''
 .jh-sec .jh-st h2{margin-top:4px}
 @media (max-width:980px){.jt2{grid-template-columns:1fr}.jh-rep{grid-template-columns:1fr;max-width:560px;margin:0 auto}.jh-tools{grid-template-columns:repeat(2,1fr)}.jh-art{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.jh-ask{padding-left:10px}.jh-ask input{font-size:16px}.jh-ask button{padding:0 14px}
-  .jt-rp{grid-template-columns:repeat(4,1fr)}.jt-pan h3{font-size:24px}.jh-tools{grid-template-columns:1fr 1fr;gap:8px}.jh-tl{padding:10px;gap:8px}.jh-tl i{width:36px;height:36px;font-size:18px}.jh-tl b{font-size:14.5px}.jh-tl small{display:none}
+  .jt-rp{grid-template-columns:repeat(4,1fr)}.jt-pan h3{font-size:28px}.jh-tools{grid-template-columns:1fr 1fr;gap:8px}.jh-tl{padding:10px;gap:8px}.jh-tl i{width:36px;height:36px;font-size:18px}.jh-tl b{font-size:14.5px}.jh-tl small{display:none}
   .jh-art{grid-template-columns:1fr}.jh-art a{flex-direction:row}.jh-art img{width:120px;aspect-ratio:1;flex:none}.jh-art p{display:none}.jh-art h3{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.jt-sk{animation:none}}
 .jh-svc4 .jh-grid{grid-template-columns:repeat(4,1fr)}
@@ -125,7 +137,7 @@ L = {
    ph=['अपनी परेशानी लिखिए — जैसे: मेरी शादी कब होगी?', 'जैसे: नौकरी कब लगेगी?', 'जैसे: साढ़ेसाती में क्या करें?', 'जैसे: आज कौन-सा काम शुभ है?'],
    ask_lbl='ज्योतिष AI से पूछें', ask_btn='पूछें', ex_lbl='लोग पूछते हैं:',
    today_k='आज · लखनऊ', today_h='आपका आज', today_p='आज का पंचांग और आपकी राशि पर चंद्रमा का गोचर — रोज़ बदलता है।',
-   pan_k='आज का पंचांग', full_pan='पूरा पंचांग देखें →', pan_href='panchang.html',
+   pan_k='आज का पंचांग', full_pan='पूरा पंचांग देखें', pan_href='panchang.html',
    pick_h='आपकी राशि का आज', pick_sm='अपनी चंद्र राशि चुनें — याद रखी जाएगी। राशि नहीं पता? <a href="kundali-form.html">मुफ़्त कुंडली से जानें</a>',
    pick_ph='👆 अपनी राशि चुनें — आज का संकेत यहाँ दिखेगा।',
    names=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'],
@@ -135,7 +147,7 @@ L = {
    ph=['Type your worry — e.g. When will I get married?', 'e.g. When will I get a job?', 'e.g. What to do in sade sati?', 'e.g. What is good to do today?'],
    ask_lbl='Ask Jyotish AI', ask_btn='Ask', ex_lbl='People ask:',
    today_k='TODAY · LUCKNOW', today_h='Your day today', today_p="Today's panchang and the Moon's transit over your sign — changes every day.",
-   pan_k="TODAY'S PANCHANG", full_pan='Full panchang →', pan_href='panchang.html',
+   pan_k="TODAY'S PANCHANG", full_pan='See the full panchang', pan_href='panchang.html',
    pick_h='Your sign today', pick_sm='Pick your Moon sign — we\'ll remember it. Don\'t know it? <a href="kundali-form.html">Find it with the free kundali</a>',
    pick_ph='👆 Pick your sign — today\'s reading shows here.',
    names=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
@@ -152,8 +164,8 @@ def today_html(lg):
     t, pre = L[lg], L[lg]['pre']
     sk = '<dd><span class="jt-sk" style="width:70%"></span></dd>'
     return (f'<section class="jh-sec jh-today" id="jhToday" data-lang="{lg}"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">{t["today_k"]}</span><h2 class="jh-h">{t["today_h"]}</h2><p>{t["today_p"]}</p></div>'
-            f'<div class="jt2"><div class="jt-pan"><span class="k">{t["pan_k"]}</span><h3 id="jtD">&nbsp;</h3><dl id="jtP">' + ('<dt>&nbsp;</dt>' + sk) * 5 + '</dl>'
-            f'<p class="jt-fest" id="jtF" hidden></p><a class="jh-btn s" href="{t["pan_href"]}">{t["full_pan"]}</a></div>'
+            f'<div class="jt2"><div class="jt-pan"><span class="k">{t["pan_k"]}</span><h3 id="jtD">&nbsp;</h3><p class="sub" id="jtM"></p><div class="jt-tiles" id="jtP">' + '<div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div>' * 4 + '</div>'
+            f'<div class="jt-times" id="jtT"></div><div class="jt-sun" id="jtS"></div><p class="jt-fest" id="jtF" hidden></p><a class="go" href="{t["pan_href"]}">📅 {t["full_pan"]}</a></div>'
             f'<div class="jt-me"><h3>{t["pick_h"]}</h3><p class="sm">{t["pick_sm"]}</p><div class="jt-rp" id="jtRp">' +
             ''.join(f'<button type="button" data-r="{i}" aria-pressed="false"><img src="{pre}images/ui/rashi-{k}.webp" alt="" width="44" height="44" loading="lazy">{t["names"][i]}</button>' for i, k in enumerate(KEYS)) +
             f'</div><div class="jt-out" id="jtOut" aria-live="polite">{t["pick_ph"]}</div></div></div></div></section>')
@@ -191,9 +203,18 @@ function first(v){return String(v||"").split(",")[0];}
 function moonIdx(ms){ms=String(ms||"");for(var i=0;i<12;i++)if(ms.indexOf(HI[i])===0)return i;return -1;}
 function pan(){var J=window.JTP,t=J.todayIn("Asia/Kolkata");day=J.day(t[0],t[1],t[2]);var p=day.p;mi=moonIdx(p.moonSign);
  var en=LG==="en",row=function(a,b){return"<dt>"+a+"</dt><dd>"+esc(b)+"</dd>";};
+ var sp=function(v){var m=/^(.*?)\s*\(([^)]*)\)(?:,\s*उपरांत\s*(.*))?$/.exec(String(v||""));return m?{m:m[1],s:m[2]+(m[3]?(en?"":" · फिर "+m[3]):"")}:{m:String(v||""),s:""};};
+ var en2=function(v){return (String(v).match(/\(([^)]+)\)/)||[0,v])[1];};
+ var tile=function(l,v){var x=typeof v==="string"?{m:v,s:""}:v;return'<div class="jt-tile"><span class="l">'+l+"</span><b>"+esc(x.m)+"</b>"+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</div>";};
+ var tm=function(l,v){return"<p>"+l+"<span>"+esc(v)+"</span></p>";};
  document.getElementById("jtD").textContent=en?day.dateEnglish:day.dateHindi;
- document.getElementById("jtP").innerHTML=en?row("Moon in",(String(p.moonSign).match(/\(([^)]+)\)/)||[0,p.moonSign])[1])+row("Sunrise · sunset",p.sunrise+" · "+p.sunset)+row("Rahu kaal",p.rahuKaal)+row("Abhijit",p.abhijitMuhurat)+row("Brahma muhurat",p.brahmaMuhurat)
-  :row("तिथि",first(p.tithi))+row("नक्षत्र",first(p.nakshatra))+row("योग",first(p.yoga))+row("सूर्योदय · सूर्यास्त",p.sunrise+" · "+p.sunset)+row("राहुकाल",p.rahuKaal)+row("अभिजित मुहूर्त",p.abhijitMuhurat);
+ document.getElementById("jtM").textContent=en?"Lucknow · times in IST":p.masa+" · "+p.paksha;
+ document.getElementById("jtP").innerHTML=en?tile("🌙 Moon sign",en2(p.moonSign))+tile("☀️ Sun sign",en2(p.sunSign))+tile("🌅 Sunrise",p.sunrise)+tile("🌇 Sunset",p.sunset)
+  :tile("📿 तिथि",sp(p.tithi))+tile("⭐ नक्षत्र",sp(p.nakshatra))+tile("🧘 योग",sp(p.yoga))+tile("🔸 करण",sp(p.karana))+tile("🌙 चंद्र राशि",String(p.moonSign).split(" (")[0])+tile("☀️ सूर्य राशि",String(p.sunSign).split(" (")[0]);
+ document.getElementById("jtT").innerHTML='<div class="jt-tm g"><h4>✅ '+(en?"Good times":"शुभ समय")+"</h4>"+tm(en?"Brahma muhurat":"ब्रह्म मुहूर्त",p.brahmaMuhurat)+tm(en?"Abhijit":"अभिजित",p.abhijitMuhurat)+tm(en?"Godhuli":"गोधूलि",p.godhuliMuhurat)+"</div>"+
+  '<div class="jt-tm r"><h4>⛔ '+(en?"Avoid starting new work":"नए काम से बचें")+"</h4>"+tm(en?"Rahu kaal":"राहुकाल",p.rahuKaal)+tm(en?"Yamaganda":"यमगंड",p.yamaganda)+tm(en?"Gulika":"गुलिक काल",p.gulikaKaal)+"</div>";
+ document.getElementById("jtS").innerHTML=en?"<span><i>🌙 Moonrise</i>"+esc(p.moonrise)+"</span><span><i>Moonset</i>"+esc(p.moonset)+"</span>"
+  :"<span><i>🌅 सूर्योदय</i>"+esc(p.sunrise)+"</span><span><i>🌇 सूर्यास्त</i>"+esc(p.sunset)+"</span><span><i>🌙 चंद्रोदय</i>"+esc(p.moonrise)+"</span><span><i>चंद्रास्त</i>"+esc(p.moonset)+"</span>";
  if(day.hasFestival&&day.festivals.length){var fe=document.getElementById("jtF");fe.hidden=false;fe.textContent="🎉 "+(en?"Today: ":"आज: ")+day.festivals.join(", ");}
 }
 function show(r){var out=document.getElementById("jtOut");if(mi<0||r<0)return;
@@ -326,8 +347,10 @@ def build_en():
     src = re.sub(r'<!-- JH3EN:START -->.*?<!-- JH3EN:END -->\n?', '', src, flags=re.S)
     src = re.sub(r'<form class="jh-ask".*?</p>(?=<div class="jh-cta">)', '', src, flags=re.S)
     src = src.replace('<div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a>', ask_html('en') + '<div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a>', 1)
-    if '/* ===== home v3 additions' not in src:
-        src = src.replace('</style>\n<div class="jh">', CSS3 + '</style>\n<div class="jh">', 1)
+    if '/* ===== home v3 additions' in src:
+        i = src.index('\n/* ===== home v3 additions'); j = src.index('</style>\n<div class="jh">', i)
+        src = src[:i] + src[j:]
+    src = src.replace('</style>\n<div class="jh">', CSS3 + '</style>\n<div class="jh">', 1)
     # replace the old panchang banner with "Your day today" + reports
     a = src.index('<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><div class="jh-pan" id="jhPan">') if 'id="jhPan"' in src else -1
     if a >= 0:
