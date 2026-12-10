@@ -351,6 +351,7 @@ function waAi(b) {
   if (!waOk(b)) return { ok: false, error: "key" };
   const c = CacheService.getScriptCache(), k = waKey(b.from), text = String(b.text || "").trim();
   if (c.get(k + ":quiet")) return { ok: true, quiet: true };
+  const pay = waPay(b, /[ऀ-ॿ]/.test(text)); if (pay) return { ok: true, reply: pay };
   if (b.kind && b.kind !== "text") return { ok: true, reply: "🙏 कृपया अपना प्रश्न लिखकर भेजें — मैं AI सहायक हूँ, आवाज़ या फ़ोटो अभी नहीं समझ पाता।\nPlease type your question — I'm the AI helper and can't read voice notes or photos yet." };
   if (/^\s*(consult|consultation|stop|astrologer|human|परामर्श|ज्योतिषी|बात करनी है)\s*$/i.test(text)) {
     c.put(k + ":quiet", "1", 21600);
@@ -388,6 +389,35 @@ function waAi(b) {
 }
 
 
+
+
+// Payments on WhatsApp: (1) the top-up message the website pre-fills → payment details at once;
+// (2) a photo / PDF after that (or from a linked number) → "received", and an email to the owner to check the bank.
+function waPay(b, hi) {
+  const c = CacheService.getScriptCache(), k = waKey(b.from) + ":pay", text = String(b.text || ""), T = function (h, e) { return hi ? h : e; };  // T reads hi when called
+  const wid = (/JTW-[A-Z0-9]{6}/i.exec(text) || [""])[0].toUpperCase();
+  if (wid && /(जोड़ने|जोड़ना|add|top.?up|recharge|रिचार्ज|बैलेंस)/i.test(text)) {
+    const am = /(₹|\$|rs\.?|inr|usd)\s*([\d,]+(?:\.\d+)?)/i.exec(text) || /([\d,]+(?:\.\d+)?)\s*(₹|\$|rs|inr|usd|रुपये)/i.exec(text);
+    const amt = am ? (am[2] && /\d/.test(am[2]) ? am[2] : am[1]).replace(/,/g, "") : "", usd = /(\$|usd)/i.test(text);
+    c.put(k, JSON.stringify({ w: wid, a: amt, u: usd, h: hi }), 172800);
+    const pi = wPayInfo();
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "💰 Top-up asked on WhatsApp — " + wid + (amt ? " · " + (usd ? "$" : "₹") + amt : ""), "WhatsApp +" + String(b.from).replace(/\D/g, "") + " wants to add " + (amt ? (usd ? "$" : "₹") + amt : "an amount") + " to wallet " + wid + ".\nWhen the money is in your bank: https://jyotishtark.in/wallet-admin.html → ✓ जोड़ें."); } catch (x) { /* */ }
+    return T("🙏 धन्यवाद! " + (amt ? (usd ? "$" : "₹") + amt + " " : "") + "जोड़ने के लिए भुगतान यहाँ करें:\n\n", "🙏 Thank you! To add " + (amt ? (usd ? "$" : "₹") + amt : "the amount") + ", please pay here:\n\n") +
+      (pi || T("भुगतान का विवरण ज्योतिषी जी थोड़ी देर में यहीं भेजेंगे।", "The astrologer will send the payment details here shortly.")) +
+      T("\n\n✅ भुगतान के *नोट/रिमार्क* में अपना वॉलेट ID *" + wid + "* ज़रूर लिखें।\n📸 भुगतान के बाद उसका स्क्रीनशॉट यहीं भेज दें — पैसे बैंक में आते ही (आमतौर पर उसी दिन) बैलेंस जुड़ जाएगा और वेबसाइट के “मेरा खाता” में दिखेगा।",
+        "\n\n✅ Write your wallet ID *" + wid + "* in the payment *note/reference*.\n📸 After paying, send the screenshot here — the balance is added once the money reaches the bank (usually the same day; 2–5 days from abroad) and shows in “My account” on the website.");
+  }
+  if (b.kind === "image" || b.kind === "document") {
+    let p = null; try { p = JSON.parse(c.get(k) || "null"); } catch (x) { p = null; }
+    if (p && typeof p.h === "boolean") hi = p.h;  // a photo has no text: answer in the language of the top-up message
+    const acc = p ? null : waAccount(b.from), wid2 = p ? p.w : acc ? walletId(String(acc.v[0]).toLowerCase()) : "";
+    if (!wid2) return null;  // not a payment chat → the usual "please type" answer
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "📸 Payment screenshot — " + wid2 + (p && p.a ? " · " + (p.u ? "$" : "₹") + p.a : ""), "WhatsApp +" + String(b.from).replace(/\D/g, "") + " sent a " + b.kind + " for wallet " + wid2 + (p && p.a ? " (" + (p.u ? "$" : "₹") + p.a + ")" : "") + ".\nCheck that the money is really in your bank (never trust a screenshot alone), then: https://jyotishtark.in/wallet-admin.html → ✓ जोड़ें."); } catch (x) { /* */ }
+    return T("📸 धन्यवाद, आपका भुगतान का स्क्रीनशॉट मिल गया (वॉलेट " + wid2 + ")। ज्योतिषी जी बैंक में पैसे देखते ही बैलेंस जोड़ देंगे — आमतौर पर उसी दिन। बैलेंस वेबसाइट के “मेरा खाता” में दिखेगा।",
+      "📸 Thank you, your payment screenshot is received (wallet " + wid2 + "). The astrologer adds the balance as soon as the money shows in the bank — usually the same day. It will show in “My account” on the website.");
+  }
+  return null;
+}
 
 // Today's panchang for the WhatsApp AI: runs the website's own engine (astronomy.min.js + panchang-engine.js) here,
 // so WhatsApp gives the same tithi, nakshatra, Rahu kaal and festivals as the website. Cached for 6 hours.
@@ -778,7 +808,8 @@ function wRequest(r, b) {
   let open = 0; for (let i = 1; i < v.length; i++) if (String(v[i][1]).toLowerCase() === email && v[i][5] === "request" && v[i][8] === "open") open++;
   if (open >= 3) return { ok: false, error: "too many" };
   wAdd(email, cur, amt, "request", "asked on the website", "open");
-  return { ok: true, wallet_id: walletId(email), currency: cur, amount: amt };
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "💰 Top-up request — " + walletId(email) + " · " + (cur === "USD" ? "$" : "₹") + amt, clip(r.v[1], 60) + " (" + email + ") asked to add " + (cur === "USD" ? "$" : "₹") + amt + " on the website. They get the payment details on WhatsApp.\nWhen the money is in your bank: https://jyotishtark.in/wallet-admin.html → ✓ जोड़ें."); } catch (x) { /* */ }
+  return { ok: true, wallet_id: walletId(email), currency: cur, amount: amt, pay_info: wPayInfo() };
 }
 // owner tools — key = your SMS_KEY Script property (the same one the payment-SMS shortcut uses)
 function wAdmin(b) {
