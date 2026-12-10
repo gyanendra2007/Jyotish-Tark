@@ -477,7 +477,7 @@ window.JT_UPI_OFF = true;
         A.call("book", { type: plan.id, start: start, name: info.name, phone: info.phone, details: info.details }).then(function (b) {
           if (b && b.ok) {
             try { if (window.gtag) window.gtag("event", "purchase", { transaction_id: b.id, value: b.amount, currency: "INR", items: [{ item_name: plan.id }], method: "wallet" }); } catch (err) { /* */ }
-            return say('<p class="jt-bot-msg">🎉 <b>बुकिंग पक्की!</b> ' + esc(b.id) + "<small>" + esc(b.title_hi) + " · " + esc(b.label_hi) + " (IST)<br>ज्योतिषी जी " + esc(info.phone) + " पर कॉल करेंगे।" + (b.amount ? "<br>बचा बैलेंस: " + money(b.balance) : "") + '</small></p><div class="jt-bot-opts"><a href="' + siteRoot() + 'account.html">मेरी बुकिंग देखें</a><button type="button" data-a="home">← ज्योतिष AI</button></div>');
+            return say('<p class="jt-bot-msg">🎉 <b>बुकिंग पक्की!</b> ' + esc(b.id) + "<small>" + esc(b.title_hi) + " · " + esc(b.label_hi) + " (IST)" + (b.video ? "<br>🎥 वीडियो कॉल Google Meet पर होगी — लिंक WhatsApp (" + esc(info.phone) + ") पर भेजा जाएगा।" : "<br>ज्योतिषी जी " + esc(info.phone) + " पर कॉल करेंगे।") + (b.amount ? "<br>बचा बैलेंस: " + money(b.balance) : "") + '</small></p><div class="jt-bot-opts"><a href="' + siteRoot() + 'account.html">मेरी बुकिंग देखें</a><button type="button" data-a="home">← ज्योतिष AI</button></div>');
           }
           if (b && b.error === "slot") return pickTime(info);
           if (b && b.error === "balance") { r.balance = b.balance; return confirmTime(A, info, start, lab, r, "बैलेंस कम है।"); }

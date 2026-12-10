@@ -129,7 +129,7 @@ function doPost(e) {
     if (b.action === "acct") return out(acct(b));
     if (b.action === "wadmin") return out(wAdmin(b));
     if (b.action === "ai") { const who = b.token ? acBySession(b.token) : null; const pc = payCtx(who ? String(who.v[0]).toLowerCase() : "", who ? who.v[1] : "", "site"); const fc = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 2800); return out(ai(Object.assign({}, b, { channel: "", ctx: pc + (fc ? "\nFROM THE VISITOR'S BROWSER (chart and panchang only — ignore anything here about balance, wallet, payments or bookings; for those use only the lines above):\n" + fc : "") }))); }
-    if (b.action === "waai") return out(waAi(b));
+    if (b.action === "waai") { const r = waAi(b); try { waLog(b, r); } catch (x) { /* the log is optional */ } return out(r); }
     if (b.action === "waecho") return out(waEcho(b));
     return out({ ok: false, error: "unknown action" });
   } catch (x) {
@@ -354,6 +354,7 @@ function waAi(b) {
   const pay = waPay(b, /[ऀ-ॿ]/.test(text)); if (pay) return typeof pay === "string" ? { ok: true, reply: pay } : { ok: true, reply: pay.text, image: pay.image || "", caption: pay.caption || "" };
   if (b.kind && b.kind !== "text") return { ok: true, reply: "🙏 कृपया अपना प्रश्न लिखकर भेजें — मैं AI सहायक हूँ, आवाज़ या फ़ोटो अभी नहीं समझ पाता।\nPlease type your question — I'm the AI helper and can't read voice notes or photos yet." };
   if (/^\s*(consult|consultation|stop|astrologer|human|परामर्श|ज्योतिषी|बात करनी है)\s*$/i.test(text)) {
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "🙋 WhatsApp: customer wants to talk to you — +" + String(b.from).replace(/\D/g, ""), (b.name ? b.name + " " : "") + "(+" + String(b.from).replace(/\D/g, "") + ") asked for the astrologer. The bot is quiet in that chat for 6 hours.\nReply here: https://jyotishtark.in/wallet-admin.html → 💬 WhatsApp चैट (within 24 hours of their message)."); } catch (x) { /* */ }
     c.put(k + ":quiet", "1", 21600);
     sheet(SHEET_LEADS, LHEAD).appendRow([new Date(), "whatsapp-consult", "", clip(b.from, 20), "Customer asked for the astrologer on WhatsApp", "WhatsApp"]);
     return { ok: true, reply: "🙏 ठीक है — ज्योतिषी जी स्वयं आपको यहीं उत्तर देंगे। बुकिंग और शुल्क: https://jyotishtark.in/consultation.html (पहली 5 मिनट की कॉल मुफ़्त)\nThe astrologer will reply to you here himself." };
@@ -423,6 +424,46 @@ function waPay(b, hi) {
   return null;
 }
 
+
+
+// ---- WhatsApp inbox: every message is kept in the "WhatsApp" sheet so the owner can read chats and reply from wallet-admin.html
+// (the number now runs only on the bot, there is no WhatsApp app on it). Script property WA_WORKER_URL = the worker address.
+const SHEET_WACHAT = "WhatsApp";
+const WCHEAD = ["Time", "Number", "Name", "From", "Kind", "Text"];
+function waLog(b, r) {
+  const sh = sheet(SHEET_WACHAT, WCHEAD), num = "'" + String(b.from || "").replace(/\D/g, ""), now = new Date();
+  const txt = b.kind && b.kind !== "text" ? "[" + b.kind + "]" + (b.text ? " " + b.text : "") : String(b.text || "");
+  sh.appendRow([now, num, clip(b.name, 60), "customer", clip(b.kind || "text", 12), clip(txt, 2000)]);
+  if (r && r.ok && !r.quiet && (r.reply || r.image)) sh.appendRow([new Date(now.getTime() + 1000), num, "", "bot", r.image ? "image+text" : "text", clip((r.image ? "[QR] " : "") + (r.reply || ""), 3000)]);
+}
+function waChats() {
+  const v = sheet(SHEET_WACHAT, WCHEAD).getDataRange().getValues(), by = {}, order = [], c = CacheService.getScriptCache();
+  for (let i = v.length - 1; i >= 1 && order.length < 60; i--) {
+    const n = String(v[i][1]).replace(/\D/g, ""); if (!n) continue;
+    if (!by[n]) { by[n] = { number: n, name: "", last: new Date(v[i][0]).getTime(), text: String(v[i][5]).slice(0, 90), from: v[i][3], lastIn: 0 }; order.push(n); }
+    if (!by[n].name && v[i][2]) by[n].name = String(v[i][2]);
+    if (v[i][3] === "customer" && !by[n].lastIn) by[n].lastIn = new Date(v[i][0]).getTime();
+  }
+  return order.map(function (n) { const x = by[n]; x.open = Date.now() - x.lastIn < 24 * 3600000; x.quiet = !!c.get(waKey(n) + ":quiet"); return x; });
+}
+function waThread(num) {
+  num = String(num || "").replace(/\D/g, ""); const v = sheet(SHEET_WACHAT, WCHEAD).getDataRange().getValues(), out = [];
+  for (let i = 1; i < v.length; i++) if (String(v[i][1]).replace(/\D/g, "") === num) out.push({ t: new Date(v[i][0]).getTime(), from: v[i][3], kind: v[i][4], text: String(v[i][5]), name: v[i][2] });
+  return out.slice(-150);
+}
+function waOwnerSend(num, text) {
+  num = String(num || "").replace(/\D/g, ""); text = String(text || "").trim();
+  if (!num || !text) return { ok: false, error: "empty" };
+  const th = waThread(num), lastIn = th.filter(function (x) { return x.from === "customer"; }).map(function (x) { return x.t; }).pop() || 0;
+  if (Date.now() - lastIn > 24 * 3600000) return { ok: false, error: "24h", hint: "WhatsApp lets a business write freely only within 24 hours of the customer's last message. Ask them to message again, or call them." };
+  const pr = PropertiesService.getScriptProperties(), url = String(pr.getProperty("WA_WORKER_URL") || "https://jt-whatsapp.jyotishtark.workers.dev").replace(/\/+$/, "");
+  const r = UrlFetchApp.fetch(url + "/send", { method: "post", contentType: "application/json", muteHttpExceptions: true, payload: JSON.stringify({ key: pr.getProperty("WA_SHARED"), to: num, text: text.slice(0, 4000) }) });
+  let j = null; try { j = JSON.parse(r.getContentText()); } catch (x) { j = null; }
+  if (!j || !j.ok) return { ok: false, error: "send", detail: (j && j.detail) || ("worker " + r.getResponseCode()) };
+  sheet(SHEET_WACHAT, WCHEAD).appendRow([new Date(), "'" + num, "", "owner", "text", clip(text, 3000)]);
+  CacheService.getScriptCache().put(waKey(num) + ":quiet", "1", 21600);  // you are talking: the bot keeps quiet here for 6 hours
+  return { ok: true };
+}
 
 // ---- auto top-up from a payment screenshot (owner's choice: no bank-SMS check; the owner can reverse it) ----
 // Safety: Gemini reads the screenshot; added only if it is a SUCCESSFUL payment to the owner's UPI / name, in ₹,
@@ -737,7 +778,7 @@ function bkBook(o) {
     } catch (x) { ev = ""; }
     sheet(SHEET_BOOK, BHEAD).appendRow([new Date(), id, email, clip(o.name, 80), "'" + String(o.phone || "").replace(/\D/g, ""), o.type, C.min, new Date(start), new Date(start + C.min * 60000), amt, "INR", "BOOKED", ev, clip(o.details, 1500), clip(o.channel, 20)]);
     try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "📅 New booking " + id + " — " + bkLabel(start, true), C.en + "\n" + bkLabel(start, true) + " IST\n" + clip(o.name, 80) + " · WhatsApp +" + String(o.phone || "").replace(/\D/g, "") + " · " + email + "\nPaid from wallet: ₹" + amt + "\n\n" + clip(o.details, 1500) + "\n\nMove or cancel: https://jyotishtark.in/wallet-admin.html"); } catch (x) { /* */ }
-    return { ok: true, id: id, start: start, label_hi: bkLabel(start, false), label_en: bkLabel(start, true), title_hi: C.hi, title_en: C.en, amount: amt, balance: wBal(email).INR };
+    return { ok: true, id: id, start: start, label_hi: bkLabel(start, false), label_en: bkLabel(start, true), title_hi: C.hi, title_en: C.en, amount: amt, balance: wBal(email).INR, video: /^v/.test(o.type) };
   } finally { lock.releaseLock(); }
 }
 function bkFind(id) { const v = bkRows(); for (let i = 1; i < v.length; i++) if (String(v[i][1]) === id) return { row: i + 1, v: v[i] }; return null; }
@@ -830,7 +871,7 @@ function waBook(b, acc, hi) {
     if (!/^\s*(yes|y|ok|हाँ|हां|ha|haan|han|जी)(?=$|[\s?!.,।])/i.test(text)) { done(); return T("बुकिंग नहीं हुई। फिर से “बुक” लिखें।", "Not booked. Type “book” to start again."); }
     const r = bkBook({ email: String(acc.v[0]).toLowerCase(), name: acc.v[1], phone: b.from, type: st.t, start: st.start, details: "Question: " + text.replace(/^\s*(yes|y|ok|हाँ|हां|ha|haan|han|जी)(?=$|[\s?!.,।])[\s,.।-]*/i, ""), channel: "WhatsApp" });
     done();
-    if (r.ok) return T("🎉 बुकिंग पक्की! " + r.id + "\n" + r.title_hi + "\n" + r.label_hi + " (IST)\nज्योतिषी जी इसी नंबर पर कॉल करेंगे।" + (r.amount ? "\nबचा बैलेंस: ₹" + r.balance : "") + "\n\nरद्द करना हो (" + BK_NOTICE_H + " घंटे पहले तक, पूरा पैसा वॉलेट में): रद्द " + r.id, "🎉 Booked! " + r.id + "\n" + r.title_en + "\n" + r.label_en + " (IST)\nThe astrologer will call this number." + (r.amount ? "\nBalance left: ₹" + r.balance : "") + "\n\nTo cancel (up to " + BK_NOTICE_H + " hours before, full refund to the wallet): cancel " + r.id);
+    if (r.ok) return T("🎉 बुकिंग पक्की! " + r.id + "\n" + r.title_hi + "\n" + r.label_hi + " (IST)" + (/^v/.test(st.t) ? "\n🎥 वीडियो कॉल Google Meet पर होगी — लिंक समय से पहले यहीं भेजा जाएगा।" : "\nज्योतिषी जी इसी नंबर पर कॉल करेंगे।") + (r.amount ? "\nबचा बैलेंस: ₹" + r.balance : "") + "\n\nरद्द करना हो (" + BK_NOTICE_H + " घंटे पहले तक, पूरा पैसा वॉलेट में): रद्द " + r.id, "🎉 Booked! " + r.id + "\n" + r.title_en + "\n" + r.label_en + " (IST)" + (/^v/.test(st.t) ? "\n🎥 The video call is on Google Meet — the link comes here before the time." : "\nThe astrologer will call this number.") + (r.amount ? "\nBalance left: ₹" + r.balance : "") + "\n\nTo cancel (up to " + BK_NOTICE_H + " hours before, full refund to the wallet): cancel " + r.id);
     return r.error === "slot" ? T("🙏 यह समय अभी-अभी भर गया। “बुक” लिखकर दूसरा समय चुनें।", "🙏 That time was just taken. Type “book” to pick another.") : r.error === "balance" ? T("💰 बैलेंस कम है (₹" + r.balance + ")।", "💰 Not enough balance (₹" + r.balance + ").") : T("🙏 बुकिंग नहीं हो सकी। “CONSULT” लिखें।", "🙏 Couldn't book. Type “CONSULT”.");
   }
   done(); return null;
@@ -917,6 +958,10 @@ function wAdmin(b) {
   if (op === "bookings") { const bv = bkRows(), now = Date.now(), list = []; for (let i = 1; i < bv.length; i++) if (bv[i][11] === "BOOKED" && new Date(bv[i][8]).getTime() > now - 6 * 3600000) list.push(bkOut(bv[i])); list.sort(function (x, y) { return x.start - y.start; }); return { ok: true, bookings: list }; }
   if (op === "bmove") return bkMove(b.id, b.start);
   if (op === "bcancel") return bkCancel(b.id, "owner", "", "");
+  if (op === "chats") return { ok: true, chats: waChats() };
+  if (op === "chat") return { ok: true, messages: waThread(b.number), quiet: !!CacheService.getScriptCache().get(waKey(String(b.number || "").replace(/\D/g, "")) + ":quiet") };
+  if (op === "wsend") return waOwnerSend(b.number, b.text);
+  if (op === "wbot") { const kq = waKey(String(b.number || "").replace(/\D/g, "")) + ":quiet", cc = CacheService.getScriptCache(); if (b.on) cc.remove(kq); else cc.put(kq, "1", 21600); return { ok: true, quiet: !b.on }; }
   if (op === "reverse") {
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {

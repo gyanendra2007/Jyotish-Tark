@@ -11,7 +11,7 @@
   function call(op, extra) { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: "wadmin", key: key(), op: op }, extra || {})) }).then(function (r) { return r.json(); }); }
   var st = document.createElement("style");
   st.textContent = ".wa{max-width:760px;margin:0 auto;padding:16px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}.wa h2{font-size:22px;color:#5A1430;margin:18px 0 8px}" +
-    ".wa .c{background:#fff;border:1px solid #E8DCC4;border-radius:16px;padding:14px;margin-bottom:10px}.wa .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wa .r .t{flex:1;min-width:180px}" +
+    ".jtx-fab,.jt-ai-nudge{display:none!important}" + ".wa .c{background:#fff;border:1px solid #E8DCC4;border-radius:16px;padding:14px;margin-bottom:10px}.wa .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wa .r .t{flex:1;min-width:180px}" +
     ".wa b.m{font-size:22px;color:#7A1F1F}.wa small{color:#7A6656;display:block;overflow-wrap:anywhere}.wa button,.wa .btn{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid #7A1F1F;background:#7A1F1F;color:#fff;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer}" +
     ".wa button.l{background:#fff;color:#7A1F1F}.wa input,.wa select{font:inherit;font-size:16px;min-height:46px;border:1.5px solid #D9C6A0;border-radius:10px;padding:0 12px;width:100%;box-sizing:border-box}" +
     ".wa .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wa .ok{color:#15803D;font-weight:700}.wa .er{color:#B42318;font-weight:700}.wa .e{color:#7A6656;padding:10px}" +
@@ -26,6 +26,7 @@
   function main() {
     if (!key()) return login();
     host.innerHTML = '<div class="r"><h2 style="flex:1;margin:0">💰 वॉलेट</h2><button class="l" data-a="re">↻ ताज़ा</button><button class="l" data-a="out">लॉग आउट</button></div>' +
+      '<h2>💬 WhatsApp चैट</h2><div id="ch"><p class="e">…</p></div>' +
       '<h2>📅 आने वाली बुकिंग</h2><div id="bk"><p class="e">…</p></div>' +
       '<h2>⏳ बैलेंस जोड़ने के अनुरोध</h2><p style="margin:0 0 8px;color:#7A6656">पैसे आपके खाते में आ जाएँ, तभी “✓ जोड़ें” दबाइए।</p><div id="rq"><p class="e">लोड हो रहा है…</p></div>' +
       '<h2>➕ किसी को भी बैलेंस दें</h2><div class="c"><form id="f"><input name="q" placeholder="ईमेल, वॉलेट ID (JTW-…) या WhatsApp नंबर" autocomplete="off"><div id="fr"></div></form></div>' +
@@ -58,8 +59,45 @@
       });
     }).catch(function () { box.innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
   }
+  function when(t) { var d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); }
+  function loadChats() {
+    var box = host.querySelector("#ch");
+    call("chats").then(function (r) {
+      if (!r || !r.ok) { box.innerHTML = '<p class="er">चैट लोड नहीं हुई (नया Code.gs deploy किया?)</p>'; return; }
+      box.innerHTML = r.chats.length ? r.chats.slice(0, 25).map(function (x) {
+        return '<div class="c" data-a="open" data-n="' + esc(x.number) + '" style="cursor:pointer"><div class="r"><div class="t"><b>' + esc(x.name || ("+" + x.number)) + (x.quiet ? " · 🤐 बॉट चुप" : "") + (x.from === "customer" ? ' <span style="color:#B42318">●</span>' : "") + "</b><small>" + esc(when(x.last)) + " · " + esc(x.from === "customer" ? "" : x.from === "bot" ? "🤖 " : "आप: ") + esc(x.text) + "</small></div></div></div>";
+      }).join("") : '<p class="e">अभी कोई चैट नहीं।</p>';
+    }).catch(function () { box.innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
+  }
+  function openChat(n) {
+    var box = host.querySelector("#ch");
+    box.innerHTML = '<p class="e">…</p>';
+    call("chat", { number: n }).then(function (r) {
+      if (!r || !r.ok) { box.innerHTML = '<p class="er">चैट नहीं खुली।</p>'; return; }
+      var name = (r.messages.filter(function (m) { return m.name; })[0] || {}).name || ("+" + n);
+      box.innerHTML = '<div class="c"><div class="r"><button class="l" data-a="back">←</button><div class="t"><b>' + esc(name) + "</b><small>+" + esc(n) + "</small></div>" +
+        '<button class="l" data-a="bot" data-n="' + esc(n) + '" data-on="' + (r.quiet ? "1" : "0") + '">' + (r.quiet ? "🤖 बॉट फिर चालू करें" : "🤐 बॉट चुप करें") + "</button></div>" +
+        '<div id="th" style="max-height:60vh;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:6px">' + r.messages.map(function (m) {
+          var me = m.from !== "customer";
+          return '<div style="align-self:' + (me ? "flex-end" : "flex-start") + ';max-width:85%;padding:8px 10px;border-radius:12px;white-space:pre-wrap;font-size:15px;background:' + (m.from === "owner" ? "#DCF8C6" : m.from === "bot" ? "#F3E8D2" : "#fff") + ';border:1px solid #E8DCC4">' +
+            '<small style="display:block;color:#7A6656;font-size:12px">' + (m.from === "bot" ? "🤖 बॉट" : m.from === "owner" ? "आप" : esc(name)) + " · " + esc(when(m.t)) + "</small>" + esc(m.text) + "</div>";
+        }).join("") + "</div>" +
+        '<form class="g" id="rp"><textarea name="t" rows="3" placeholder="जवाब लिखें… (भेजते ही बॉट इस चैट में 6 घंटे चुप रहेगा)" style="grid-column:1/-1;font:inherit;font-size:16px;padding:10px;border:1.5px solid #D9C6A0;border-radius:10px"></textarea><button type="submit" style="grid-column:1/-1">भेजें</button><p class="ok" style="grid-column:1/-1;margin:0"></p></form></div>';
+      var th = box.querySelector("#th"); th.scrollTop = th.scrollHeight;
+      var f = box.querySelector("#rp");
+      f.onsubmit = function (e) {
+        e.preventDefault(); var t = f.t.value.trim(), o = f.querySelector(".ok"); if (!t) return;
+        f.querySelector("button").disabled = true;
+        call("wsend", { number: n, text: t }).then(function (x) {
+          f.querySelector("button").disabled = false;
+          if (x && x.ok) { openChat(n); return; }
+          o.textContent = x && x.error === "24h" ? "⏰ ग्राहक का आख़िरी संदेश 24 घंटे से पुराना है — WhatsApp नियम से अब नहीं भेज सकते। उन्हें फ़ोन करें, या उनके दोबारा संदेश भेजने का इंतज़ार करें।" : "✗ नहीं गया: " + ((x && (x.detail || x.error)) || "");
+        }).catch(function () { f.querySelector("button").disabled = false; o.textContent = "इंटरनेट की समस्या।"; });
+      };
+    });
+  }
   function load() {
-    loadBk();
+    loadBk(); loadChats();
     call("requests").then(function (r) {
       if (!r || !r.ok) { if (r && r.error === "key") { key(""); return login("यह key सही नहीं है।"); } host.querySelector("#rq").innerHTML = '<p class="er">लोड नहीं हुआ: ' + esc(r && r.error) + "</p>"; return; }
       host.querySelector("#rq").innerHTML = r.requests.length ? r.requests.map(function (x) {
@@ -107,6 +145,9 @@
       call("credit", { email: b.dataset.email, currency: b.dataset.cur, amount: Number(b.dataset.amt), row: Number(b.dataset.row), note: "top-up request" }).then(function (r) {
         if (r && r.ok) { b.textContent = "✓ जुड़ गया (शेष " + money(r.currency, r.balance) + ")"; setTimeout(load, 1200); } else { b.disabled = false; b.textContent = "✗ " + (r && r.error); }
       }).catch(function () { b.disabled = false; b.textContent = "✗ इंटरनेट"; });
+    } else if (a === "open") { openChat(b.dataset.n);
+    } else if (a === "back") { loadChats();
+    } else if (a === "bot") { var on = b.dataset.on === "1"; call("wbot", { number: b.dataset.n, on: on }).then(function () { openChat(b.dataset.n); });
     } else if (a === "rev") {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "पक्का? पैसा बैंक में नहीं आया — दोबारा दबाएँ"; return; }
       b.disabled = true; call("reverse", { row: b.dataset.row }).then(function (r) { b.textContent = r && r.ok ? "✓ वापस लिया (शेष " + r.balance + ")" : "✗ " + (r && r.error); setTimeout(load, 1500); });

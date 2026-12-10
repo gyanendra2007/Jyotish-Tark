@@ -19,6 +19,13 @@ export default {
       return new Response("ok", { status: 200 });
     }
     if (req.method !== "POST") return new Response("method", { status: 405 });
+    // the owner's reply from wallet-admin.html (via Apps Script) — only with the shared secret
+    if (url.pathname === "/send") {
+      let j = {}; try { j = await req.json(); } catch (e) { /* */ }
+      if (!env.APPS_SCRIPT_KEY || j.key !== env.APPS_SCRIPT_KEY) return new Response(JSON.stringify({ ok: false, error: "key" }), { status: 403 });
+      const r = await send(env, String(j.to || "").replace(/\D/g, ""), String(j.text || ""), null);
+      return new Response(JSON.stringify(r), { headers: { "content-type": "application/json" } });
+    }
     const raw = await req.text();
     if (!(await signed(raw, req.headers.get("x-hub-signature-256") || "", env.WA_APP_SECRET))) { console.log("STEP 1 FAILED: bad signature — check WA_APP_SECRET (Meta → App settings → Basic → App secret)"); return new Response("bad signature", { status: 401 }); }
     let body; try { body = JSON.parse(raw); } catch (e) { return new Response("bad json", { status: 400 }); }
@@ -39,7 +46,8 @@ async function handle(body, env) {
       // a photo or PDF (payment screenshot): fetch it from Meta and pass it on, so the server can read it
       const mediaId = (m.image && m.image.id) || (m.document && /^(image\/|application\/pdf)/.test(m.document.mime_type || "") && m.document.id) || "";
       const media = mediaId ? await getMedia(env, mediaId) : null;
-      const r = await script(env, { action: "waai", from: m.from, text: m.text ? m.text.body : (m.image && m.image.caption) || "", kind, media });
+      const who = (v.contacts || []).filter((c) => c.wa_id === m.from)[0];
+      const r = await script(env, { action: "waai", from: m.from, name: who && who.profile ? who.profile.name : "", text: m.text ? m.text.body : (m.image && m.image.caption) || "", kind, media });
       if (!r) { console.log("STEP 2 FAILED: Apps Script did not answer — check APPS_SCRIPT_URL and that Code.gs is deployed (New version)"); continue; }
       if (!r.ok) { console.log("STEP 2 FAILED: Apps Script said " + JSON.stringify(r).slice(0, 200) + (r.error === "key" ? " — WA_SHARED (Apps Script) must equal APPS_SCRIPT_KEY (Cloudflare)" : r.error === "unknown action" ? " — the old Code.gs is still deployed: Deploy → Manage deployments → Edit → New version" : "")); continue; }
       if (r.quiet) { console.log("STEP 2 OK: bot is quiet in this chat (you replied yourself or they asked for the astrologer)"); continue; }
@@ -62,8 +70,8 @@ async function send(env, to, text, replyTo) {
     method: "POST", headers: { authorization: "Bearer " + env.WA_TOKEN, "content-type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: text.slice(0, 4000), preview_url: true }, context: replyTo ? { message_id: replyTo } : undefined })
   });
-  if (!r.ok) console.log("STEP 3 FAILED: WhatsApp send " + r.status + " " + (await r.text()).slice(0, 300) + " — check WA_TOKEN, WA_PHONE_ID, and that your number is in the test recipients list");
-  else console.log("STEP 3 OK: reply sent");
+  if (!r.ok) { const t = (await r.text()).slice(0, 300); console.log("STEP 3 FAILED: WhatsApp send " + r.status + " " + t + " — check WA_TOKEN, WA_PHONE_ID, and that your number is in the test recipients list"); return { ok: false, detail: r.status + " " + t }; }
+  console.log("STEP 3 OK: reply sent"); return { ok: true };
 }
 
 async function sendImage(env, to, link, caption) {

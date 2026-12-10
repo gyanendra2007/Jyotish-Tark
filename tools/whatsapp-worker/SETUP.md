@@ -58,3 +58,18 @@ after a customer writes **CONSULT** (they are told the astrologer will reply). V
 - To talk to someone yourself: just reply from the WhatsApp Business app — the bot goes quiet in that chat.
 - Every WhatsApp question is also saved in the **AI** tab (Page = WhatsApp), and "CONSULT" requests in **Leads**.
 - To pause the bot completely: Worker → Settings → change `APPS_SCRIPT_KEY` to anything else (or remove the webhook in Meta).
+
+## Moving 92364 91389 fully to the bot (chosen Dec 2026)
+After this the number has no WhatsApp app: the bot answers, and you read/answer chats at
+**jyotishtark.in/wallet-admin.html → 💬 WhatsApp चैट** (within 24 hours of the customer's last message — WhatsApp's rule).
+WhatsApp voice/video calls to this number stop; normal phone calls still work. Video consultations: Google Meet link.
+1. (Optional) back up chats you need: WhatsApp Business → chat → ⋮ → More → Export chat.
+2. WhatsApp Business app → Settings → Account → **Delete my account** (number 9236491389). Wait ~5 minutes.
+3. Meta → WhatsApp → API Setup (or WhatsApp Manager → Phone numbers) → **Add phone number** → display name "Jyotish Tark",
+   category, description → +91 9236491389 → verify with the SMS/voice code.
+4. Production setup → **Register your WhatsApp phone number** (set a 6-digit PIN; keep it safe).
+5. Copy the NEW Phone number ID → Cloudflare → WA_PHONE_ID (replace the test one).
+6. If the number went into a different WhatsApp account than the test one: Business settings → System users → jt-whatsapp-bot →
+   Assign assets → that WhatsApp account (Full control); and Graph API Explorer → POST `<that WABA ID>/subscribed_apps`.
+7. WhatsApp Manager → Phone numbers → the number → **Profile**: logo, About, address, email, website (https://jyotishtark.in).
+8. Send "आज का पंचांग?" from another phone. Check Cloudflare Observability if there is no reply.
