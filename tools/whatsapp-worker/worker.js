@@ -20,7 +20,7 @@ export default {
     }
     if (req.method !== "POST") return new Response("method", { status: 405 });
     const raw = await req.text();
-    if (!(await signed(raw, req.headers.get("x-hub-signature-256") || "", env.WA_APP_SECRET))) return new Response("bad signature", { status: 401 });
+    if (!(await signed(raw, req.headers.get("x-hub-signature-256") || "", env.WA_APP_SECRET))) { console.log("STEP 1 FAILED: bad signature — check WA_APP_SECRET (Meta → App settings → Basic → App secret)"); return new Response("bad signature", { status: 401 }); }
     let body; try { body = JSON.parse(raw); } catch (e) { return new Response("bad json", { status: 400 }); }
     ctx.waitUntil(handle(body, env).catch((e) => console.log("handle error", e && e.message)));
     return new Response("EVENT_RECEIVED", { status: 200 }); // answer Meta at once; the reply is sent in the background
@@ -35,15 +35,21 @@ async function handle(body, env) {
     for (const m of v.messages || []) {
       if (!m.from || !m.id || await seen(m.id)) continue;
       const kind = m.type === "text" ? "text" : m.type;
+      console.log("STEP 1 OK: message from …" + String(m.from).slice(-4) + " (" + kind + ")");
       const r = await script(env, { action: "waai", from: m.from, text: m.text ? m.text.body : "", kind });
-      if (r && r.ok && r.reply && !r.quiet) await send(env, m.from, r.reply, m.id);
+      if (!r) { console.log("STEP 2 FAILED: Apps Script did not answer — check APPS_SCRIPT_URL and that Code.gs is deployed (New version)"); continue; }
+      if (!r.ok) { console.log("STEP 2 FAILED: Apps Script said " + JSON.stringify(r).slice(0, 200) + (r.error === "key" ? " — WA_SHARED (Apps Script) must equal APPS_SCRIPT_KEY (Cloudflare)" : r.error === "unknown action" ? " — the old Code.gs is still deployed: Deploy → Manage deployments → Edit → New version" : "")); continue; }
+      if (r.quiet) { console.log("STEP 2 OK: bot is quiet in this chat (you replied yourself or they asked for the astrologer)"); continue; }
+      console.log("STEP 2 OK: reply ready");
+      if (r.reply) await send(env, m.from, r.reply, m.id);
     }
   }
 }
 
 async function script(env, data) {
   const res = await fetch(env.APPS_SCRIPT_URL, { method: "POST", redirect: "follow", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ key: env.APPS_SCRIPT_KEY }, data)) });
-  try { return await res.json(); } catch (e) { return null; }
+  const txt = await res.text().catch(() => "");
+  try { return JSON.parse(txt); } catch (e) { console.log("Apps Script HTTP " + res.status + ", not JSON (first 120 chars): " + txt.slice(0, 120)); return null; }
 }
 
 async function send(env, to, text, replyTo) {
@@ -52,7 +58,8 @@ async function send(env, to, text, replyTo) {
     method: "POST", headers: { authorization: "Bearer " + env.WA_TOKEN, "content-type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: text.slice(0, 4000), preview_url: true }, context: replyTo ? { message_id: replyTo } : undefined })
   });
-  if (!r.ok) console.log("send failed", r.status, await r.text());
+  if (!r.ok) console.log("STEP 3 FAILED: WhatsApp send " + r.status + " " + (await r.text()).slice(0, 300) + " — check WA_TOKEN, WA_PHONE_ID, and that your number is in the test recipients list");
+  else console.log("STEP 3 OK: reply sent");
 }
 
 // Meta signs every POST with the app secret (X-Hub-Signature-256: sha256=<hex>)
