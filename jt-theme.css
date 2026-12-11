@@ -490,3 +490,17 @@ html.jt-ad-open, html.jt-ad-open body { overflow: hidden; }
 html body main .text-xs { font-size: 13.5px !important; line-height: 1.5; }
 html body main .text-sm { font-size: 15px !important; line-height: 1.55; }
 html body main p:not([class*="text-"]) { font-size: max(1em, 15.5px); }
+
+/* ---------- header fit (Dec 2026): on laptops (1101–1700px) the 13 menu links + search + EN + login
+   were wider than the row, so the login button slid off the right edge. Compact search, icon-only login. */
+@media (min-width: 1101px) {
+  html body .jt-header-row { gap: 10px; }
+  html body .jt-header-row > .jt-acc { padding: 0 4px; margin-left: 4px; }
+  html body .jt-header-row > .jt-acc span { display: none; }
+  html body .jts-bar { flex: 1 1 160px; min-width: 46px; padding: 0 12px; }
+}
+@media (min-width: 1101px) and (max-width: 1380px) {
+  html body .jt-nav a { padding: 0 5px; font-size: 15px; }
+  html body .jts-bar span { display: none; }
+  html body .jts-bar { flex: 0 0 46px; justify-content: center; padding: 0; }
+}

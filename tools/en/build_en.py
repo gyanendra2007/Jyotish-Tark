@@ -48,7 +48,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../tailwind.css?v=1">
-  <link rel="stylesheet" href="../jt-theme.css?v=11">
+  <link rel="stylesheet" href="../jt-theme.css?v=12">
   <link rel="stylesheet" href="../rashi.css?v=5">
   <script src="../jt-site.js?v=52" defer></script>
 </head>

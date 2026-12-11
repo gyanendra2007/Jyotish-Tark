@@ -27,6 +27,20 @@ def bhava_js():
     wr('jt-bhava.js', '/* Daily Moon-transit meanings by house from the Moon sign. Generated from rashifal.html by tools/home/build_home3.py — edit there. */\nwindow.JT_BHAVA = ' + s[a:b] + ';\n')
 
 CSS3 = r'''
+.jt-tile{padding:10px 12px;border-radius:14px}
+.jt-tile b{font-size:18px;line-height:1.25}
+.jt-tile .l{font-size:13px}
+.jt-tile small{font-size:12.5px}
+@media(min-width:900px){.jt-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.jt-wk{margin-top:16px;padding-top:14px;border-top:1px dashed #E2CFA6}
+.jt-wk h4{margin:0 0 10px;font:600 17px var(--jt-serif,serif);color:#5A1414}
+.jt-wk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.jt-wk li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:#fff;border:1px solid #EADBC0;font-size:13px;color:#4A3628}
+.jt-wk li b{font-weight:600;font-size:12.5px}.jt-wk li span{font:600 18px Mukta,sans-serif;color:#2B1810}
+.jt-wk li i,.jt-wk .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9B48C}
+.jt-wk .g{}.jt-wk li.g{background:#EEF7EF;border-color:#BFE0C6}.jt-wk li.c{background:#FDF0EE;border-color:#F0C9C2}.jt-wk li.m{background:#FFF8E8;border-color:#EBD9A8}
+.jt-wk li.g i,.jt-wk .lg i.g{background:#2E8B4E}.jt-wk li.m i,.jt-wk .lg i.m{background:#D4A017}.jt-wk li.c i,.jt-wk .lg i.c{background:#C0392B}
+.jt-wk .lg{margin:10px 0 0;font-size:13.5px;color:#6B5444;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
 @media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
 .jt2>*{min-width:0}
@@ -208,7 +222,7 @@ function first(v){return String(v||"").split(",")[0];}
 function moonIdx(ms){ms=String(ms||"");for(var i=0;i<12;i++)if(ms.indexOf(HI[i])===0)return i;return -1;}
 function pan(){var J=window.JTP,t=J.todayIn("Asia/Kolkata");day=J.day(t[0],t[1],t[2]);var p=day.p;mi=moonIdx(p.moonSign);
  var en=LG==="en",row=function(a,b){return"<dt>"+a+"</dt><dd>"+esc(b)+"</dd>";};
- var sp=function(v){var m=/^(.*?)\s*\(([^)]*)\)(?:,\s*उपरांत\s*(.*))?$/.exec(String(v||""));return m?{m:m[1],s:m[2]+(m[3]?(en?"":" · फिर "+m[3]):"")}:{m:String(v||""),s:""};};
+ var sp=function(v){var m=/^(.*?)\s*\((.*)\)(?:,\s*उपरांत\s*(.*))?$/.exec(String(v||""));return m?{m:m[1],s:m[2]+(m[3]?(en?"":" · फिर "+m[3]):"")}:{m:String(v||""),s:""};};
  var en2=function(v){return (String(v).match(/\(([^)]+)\)/)||[0,v])[1];};
  var tile=function(l,v){var x=typeof v==="string"?{m:v,s:""}:v;return'<div class="jt-tile"><span class="l">'+l+"</span><b>"+esc(x.m)+"</b>"+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</div>";};
  var tm=function(l,v){return"<p>"+l+"<span>"+esc(v)+"</span></p>";};
@@ -229,8 +243,18 @@ function show(r){var out=document.getElementById("jtOut");if(mi<0||r<0)return;
   out.innerHTML='<div class="hd">'+img+"<div><b>"+N[r]+" · today</b><small>The Moon is in the "+OE[h-1]+" house from your sign — "+esc(e[0])+"</small></div></div>"+meter(sc,true)+"<p>"+esc(e[1])+"</p><p><b>🙏 Simple remedy:</b> "+esc(e[2])+'</p><div class="row"><a class="jh-btn p" href="rashifal.html">Full horoscope</a><button type="button" class="jh-btn s" data-q="What should I keep in mind today as a '+N[r]+' Moon sign?">✨ Ask Jyotish AI</button></div>';}
  else{var b=bh[h],s1=function(x){return String(x||"").split("।")[0]+"।";};
   out.innerHTML='<div class="hd">'+img+"<div><b>"+N[r]+" राशि · आज</b><small>चंद्रमा आपकी राशि से "+ORD[h-1]+" भाव में — "+esc(b.tag)+"</small></div></div>"+meter(b.score)+"<p><b>💼 काम:</b> "+esc(s1(b.career))+"</p><p><b>❤️ परिवार:</b> "+esc(s1(b.love))+"</p><p><b>🙏 उपाय:</b> "+esc(b.remedy)+'</p><div class="row"><a class="jh-btn p" href="rashifal.html">पूरा राशिफल पढ़ें</a><button type="button" class="jh-btn s" data-q="आज '+N[r]+' राशि वालों को किन बातों का ध्यान रखना चाहिए?">✨ AI से पूछें</button></div>';}
+ out.insertAdjacentHTML("beforeend",'<div class="jt-wk" id="jtWk" aria-live="polite"></div>');
  out.classList.add("on");var qb=out.querySelector("[data-q]");if(qb)qb.addEventListener("click",function(){ask(qb.getAttribute("data-q"));});
+ setTimeout(function(){week(r);},30);
 }
+// next 7 days for this Moon sign: the same house-from-Moon rules as the rashifal page, from the real Moon sign each day
+function week(r){var el=document.getElementById("jtWk"),J=window.JTP;if(!el||!J||!bh)return;var en=LG==="en",t=J.todayIn("Asia/Kolkata"),b0=Date.UTC(t[0],t[1]-1,t[2]),h="",best=null;
+ var WD=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
+ for(var i=1;i<=7;i++){var d=new Date(b0+i*864e5),x;try{x=J.day(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}catch(e){continue;}
+  var mm=moonIdx(x.p.moonSign);if(mm<0)continue;var hh=((mm-r+12)%12)+1,sc=bh[hh].score,c=sc>=75?"g":sc>=55?"m":"c";
+  if(c==="g"&&!best)best=WD[x.dow]+" "+d.getUTCDate();
+  h+='<li class="'+c+'" title="'+esc(en?OE[hh-1]+" house":bh[hh].tag)+'"><b>'+WD[x.dow]+"</b><span>"+d.getUTCDate()+"</span><i></i></li>";}
+ el.innerHTML="<h4>"+(en?"Your next 7 days":"आपके अगले 7 दिन")+"</h4><ul>"+h+'</ul><p class="lg"><i class="g"></i>'+(en?"favourable":"अनुकूल")+' <i class="m"></i>'+(en?"mixed":"मिला-जुला")+' <i class="c"></i>'+(en?"take care":"सावधानी")+(best?" · <b>"+(en?"Next good day: ":"अगला अच्छा दिन: ")+esc(best)+"</b>":"")+"</p>";}
 function meter(sc,en){if(sc==null)return"";var lv=sc>=75?(en?"Favourable":"अनुकूल दिन"):sc>=55?(en?"Mixed":"मिला-जुला दिन"):(en?"Take care":"सावधानी का दिन");return'<div class="jt-meter"><i style="width:'+sc+'%"></i></div><span class="lv">'+lv+"</span>";}
 function saved(){try{var v=localStorage.getItem("jt_pinned_rashi");return v==null||v===""?-1:+v;}catch(e){return -1;}}
 document.getElementById("jtRp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var r=+b.getAttribute("data-r");try{localStorage.setItem("jt_pinned_rashi",r);}catch(x){}try{if(window.JTACC&&JTACC.signedIn())JTACC.save({rashi:r});}catch(x){}ready.then(function(){show(r);});try{if(window.gtag)gtag("event","home_rashi",{r:K[r]});}catch(x){}});
@@ -388,6 +412,8 @@ def build_en():
     src = src.replace('</style>\n<div class="jh">', CSS3 + '</style>\n<div class="jh">', 1)
     if 'jt-reviews-en.js' not in src:
         src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=5" defer></script>\n</head>', 1)
+    # a link to a Hindi page that now has an English copy goes to the English copy
+    src = re.sub(r'href="\.\./([a-z0-9-]+\.html)"', lambda mm: 'href="' + mm.group(1) + '"' if os.path.exists(os.path.join(ROOT, 'en', mm.group(1))) else mm.group(0), src)
     wr('en/index.html', src)
 
 if __name__ == '__main__':
