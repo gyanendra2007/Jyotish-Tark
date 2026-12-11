@@ -234,9 +234,18 @@
 "in"
 ],
 [
+"new-york",
+"न्यूयॉर्क",
+"New York",
+40.7128,
+-74.006,
+"America/New_York",
+"nri"
+],
+[
 "new-jersey",
-"न्यू जर्सी / न्यूयॉर्क",
-"New Jersey / New York",
+"न्यू जर्सी",
+"New Jersey",
 40.7357,
 -74.1724,
 "America/New_York",
