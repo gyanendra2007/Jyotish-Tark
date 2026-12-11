@@ -146,7 +146,7 @@ window.JTCalc = (function () {
   .jc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 30px}.jc-more a{display:block;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;text-decoration:none!important;color:var(--ink)!important}.jc-more a b{color:var(--mr);display:block}.jc-more a:hover{border-color:var(--gd)}
   .jc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.jc-tab{border:1.5px solid #D9C6A0;background:#fff;border-radius:999px;padding:.45rem 1rem;font:inherit;font-weight:700;color:var(--bd);cursor:pointer}.jc-tab[aria-pressed=true]{background:var(--mr);border-color:var(--mr);color:#fff}
   @media (max-width:700px){.jc-f{grid-template-columns:1fr}.jc-more{grid-template-columns:1fr}.jc-card{padding:16px}}`;
-  function css() { if (document.getElementById("jc-css")) return; const s = document.createElement("style"); s.id = "jc-css"; s.textContent = CSS; document.head.appendChild(s); }
+  function css() { if (document.getElementById("jc-css") || document.querySelector('link[href*="jt-calc.css"]')) return; const s = document.createElement("style"); s.id = "jc-css"; s.textContent = CSS; document.head.appendChild(s); }
 
   // fields: name (optional), dob, time, place. p = id prefix
   function fields(p, o) {

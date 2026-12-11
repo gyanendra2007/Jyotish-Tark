@@ -1,0 +1,42 @@
+/* Calculator pages (jt-calc.js) — same CSS that jt-calc.js used to inject at run time; loaded in <head> so the page does not jump (CLS). Keep in step with CSS in jt-calc.js. */
+
+  .jc{--mr:#7A1F1F;--mrd:#5A1414;--sf:#C2410C;--gd:#B8892B;--ln:#E8DCC4;--iv:#FBF6EC;--ink:#2B1810;--bd:#4A3628;--mu:#6B5444;color:var(--ink);font-family:'Mukta',system-ui,sans-serif;font-size:17px;line-height:1.6}
+  .jc *{box-sizing:border-box}
+  .jc-wrap{max-width:980px;margin:0 auto;padding:0 16px}
+  .jc-hero{background:radial-gradient(900px 400px at 85% 10%,#F6DFB8 0,transparent 60%),linear-gradient(180deg,#FBF6EC,#F5EBD8);border-bottom:1px solid var(--ln);padding:26px 0 30px}
+  .jc-crumb{font-size:14px;color:var(--mu)}.jc-crumb a{color:var(--mr)}
+  .jc-hero h1{font-size:clamp(1.8rem,4.2vw,2.8rem);line-height:1.2;margin:.4rem 0 .6rem;color:var(--mrd)!important}
+  .jc-hero p{margin:0;color:var(--bd);max-width:720px;font-size:1.06rem}
+  .jc-card{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:20px;margin:22px 0;box-shadow:0 10px 30px rgba(90,20,20,.06)}
+  .jc-card h2{font-size:1.45rem;margin:0 0 .6rem;color:var(--mrd)}
+  .jc-f{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .jc-f label{display:flex;flex-direction:column;font-weight:600;font-size:15px;color:var(--bd);position:relative}
+  .jc-f input,.jc-f select{font:inherit;font-weight:400;border:1.5px solid #D9C6A0;border-radius:10px;padding:.6rem .75rem;margin-top:.25rem;background:#fff;color:var(--ink);min-height:48px;width:100%}
+  .jc-f input:focus,.jc-f select:focus{border-color:var(--mr);outline:none;box-shadow:0 0 0 3px rgba(122,31,31,.12)}
+  .jc-full{grid-column:1/-1}
+  .jc-pl{position:absolute;top:100%;left:0;right:0;z-index:20;list-style:none;margin:2px 0 0;padding:4px;background:#fff;border:1px solid #D9C6A0;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.12);max-height:240px;overflow:auto}
+  .jc-pl li{padding:.5rem .6rem;border-radius:8px;cursor:pointer;font-weight:400}.jc-pl li[aria-selected=true],.jc-pl li:hover{background:#FBF0DC}
+  .jc-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:12px;background:var(--mr);color:#fff!important;font:inherit;font-weight:700;padding:.75rem 1.4rem;min-height:48px;cursor:pointer;text-decoration:none!important}
+  .jc-btn:hover{background:var(--mrd)}.jc-btn.g{background:#15803D}.jc-btn.l{background:#fff;color:var(--mr)!important;border:1.5px solid var(--mr)}
+  .jc-err{color:#B91C1C;font-weight:600;margin:.5rem 0 0}
+  .jc-note{font-size:14px;color:var(--mu);margin:.5rem 0 0}
+  .jc-res{margin-top:18px}
+  .jc-res h3{font-family:'Tiro Devanagari Hindi',serif;font-size:1.2rem;color:var(--mr);margin:1.1rem 0 .4rem;font-weight:400}
+  .jc ul{list-style:disc;padding-left:1.3rem;margin:.4rem 0}.jc ol{list-style:decimal;padding-left:1.3rem}.jc li{margin:.25rem 0}
+  .jc-res .jc-tbl{margin-top:4px}.jc a:not(.jc-btn){color:var(--mr);text-decoration:underline}.jc-up a,.jc-more a{text-decoration:none!important}.jc-up a{color:#F1D99A!important}
+  .jc-big{display:flex;flex-wrap:wrap;gap:16px;align-items:center;border-radius:16px;padding:18px;background:linear-gradient(135deg,#FFF7E6,#FDEBD0);border:2px solid var(--gd)}
+  .jc-big .v{font-size:2.2rem;font-weight:800;color:var(--mr);line-height:1.1}.jc-big .t{flex:1 1 260px}.jc-big .t b{font-size:1.25rem}
+  .jc-big.ok{background:linear-gradient(135deg,#F0FAF2,#E3F4E7);border-color:#4F9D63}.jc-big.ok .v{color:#15803D}
+  .jc-tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:15.5px}
+  .jc-tbl th{background:var(--mr);color:#fff!important;text-align:left;padding:.55rem .7rem;font-weight:600}
+  .jc-tbl td{border-bottom:1px solid var(--ln);padding:.55rem .7rem;vertical-align:top}.jc-tbl tr:nth-child(even) td{background:#FDFAF3}
+  .jc-tw{overflow-x:auto}
+  .jc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.jc-chip{background:#FBF0DC;border:1px solid #E6C98A;border-radius:999px;padding:.25rem .8rem;font-weight:700;color:var(--mrd)}
+  .jc-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .jc-up{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--mr);color:#FBF6EC}.jc-up b{color:#fff}.jc-up a{color:#F1D99A;font-weight:700}
+  .jc-sec h2{font-size:1.5rem;color:var(--mrd);margin:1.6rem 0 .5rem}.jc-sec h3{font-size:1.15rem;margin:1rem 0 .3rem;color:var(--mr)}
+  .jc-sec p,.jc-sec li{color:var(--bd)}
+  .jc-faq details{background:#fff;border:1px solid var(--ln);border-radius:12px;margin:0 0 8px;padding:0 14px}.jc-faq summary{cursor:pointer;font-weight:700;padding:12px 0}.jc-faq p{margin:0 0 12px}
+  .jc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 30px}.jc-more a{display:block;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;text-decoration:none!important;color:var(--ink)!important}.jc-more a b{color:var(--mr);display:block}.jc-more a:hover{border-color:var(--gd)}
+  .jc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.jc-tab{border:1.5px solid #D9C6A0;background:#fff;border-radius:999px;padding:.45rem 1rem;font:inherit;font-weight:700;color:var(--bd);cursor:pointer}.jc-tab[aria-pressed=true]{background:var(--mr);border-color:var(--mr);color:#fff}
+  @media (max-width:700px){.jc-f{grid-template-columns:1fr}.jc-more{grid-template-columns:1fr}.jc-card{padding:16px}}

@@ -74,7 +74,7 @@
   .jtr-head h2{font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:700;color:#fff;margin:0 0 .4rem}
   .jtr-head p{color:#cbd5e1;margin:0}
   .jtr-badge{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;padding:.5rem 1rem;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(251,191,36,.35);color:#fff;text-decoration:none;font-weight:600}
-  .jtr-badge b{color:#fbbf24;font-size:1.1rem}
+  .jtr-badge b{color:#7A1F1F;font-size:1.1rem}
   .jtr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem;margin:0 0 1.75rem}
   .jtr-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:1rem;padding:1.25rem 1.35rem;display:flex;flex-direction:column;gap:.65rem}
   .jtr-top{display:flex;align-items:center;gap:.75rem}
@@ -84,10 +84,10 @@
   .jtr-star{color:#475569;font-size:1rem;letter-spacing:1px}.jtr-star.on{color:#fbbf24}
   .jtr-text{color:#e2e8f0;line-height:1.6;margin:0;font-size:.95rem}
   .jtr-src{margin-top:auto;font-size:.75rem;color:#94a3b8;display:flex;align-items:center;gap:.35rem}
-  .jtr-src a{color:#93c5fd;text-decoration:none}
+  .jtr-src a{color:#7A1F1F;text-decoration:underline;display:inline-block;padding:4px 0}
   .jtr-empty{text-align:center;color:#cbd5e1;margin:0 0 1.5rem}
   .jtr-sum{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
-  .jtr-avg{font-size:2.2rem;line-height:1;color:#fbbf24}.jtr-sum .jtr-star{font-size:1.25rem}.jtr-cnt{font-weight:600;opacity:.85}
+  .jtr-avg{font-size:2.2rem;line-height:1;color:#7A1F1F}.jtr-sum .jtr-star{font-size:1.25rem}.jtr-cnt{font-weight:600;opacity:.85}
   .jtr-chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:-.5rem 0 1.25rem}
   .jtr-chip{font:inherit;font-weight:600;font-size:.9rem;padding:.4rem .95rem;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:transparent;color:inherit;cursor:pointer;min-height:38px}
   .jtr-chip span{opacity:.7;margin-left:.2rem}.jtr-chip.on{background:#7a1f1f;color:#fff;border-color:#7a1f1f}

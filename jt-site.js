@@ -89,7 +89,9 @@ window.JT_UPI_OFF = true;
         var nx = h1.nextElementSibling;
         if (nx && nx.getBoundingClientRect().height < 160 && !nx.querySelector("h2,img,article")) anchor = nx;
       }
-      anchor.insertAdjacentElement("afterend", bar("top"));
+      // only when it can't push visible content down (PageSpeed CLS): before the first paint, or below the screen
+      var painted = false; try { painted = performance.getEntriesByType("paint").length > 0; } catch (e) { painted = true; }
+      if (!painted || anchor.getBoundingClientRect().bottom > window.innerHeight) anchor.insertAdjacentElement("afterend", bar("top"));
     }
     if (main.tagName === "MAIN") main.appendChild(bar("end"));
   }
@@ -203,7 +205,7 @@ window.JT_UPI_OFF = true;
       var h;
       if (!U.id) {
         h = "<h3 style='margin:0 0 6px;color:#7A1F1F;font-size:21px'>" + esc(title) + (amt ? " — ₹" + amt : "") + "</h3><p style='font-size:15px;line-height:1.55;color:#4A3628'>समय और भुगतान का तरीका WhatsApp पर तय होगा — नीचे दबाइए।</p>" +
-          "<a href='" + waT + encodeURIComponent("नमस्ते, मुझे भुगतान करना है — " + title + (amt ? " (₹" + amt + ")" : "")) + "' target='_blank' rel='noopener' style='" + btn + "background:#1f8f4e;color:#fff'>WhatsApp: 92364 91389</a>";
+          "<a href='" + waT + encodeURIComponent("नमस्ते, मुझे भुगतान करना है — " + title + (amt ? " (₹" + amt + ")" : "")) + "' target='_blank' rel='noopener' style='" + btn + "background:#177a41;color:#fff'>WhatsApp: 92364 91389</a>";
       } else {
         var uri = "upi://pay?pa=" + String(U.id).replace(/[^A-Za-z0-9.\-_@]/g, "") + "&pn=" + encodeURIComponent(U.name || "Jyotish Tark") + (amt ? "&am=" + amt.toFixed(2) : "") + "&cu=INR&tn=" + encodeURIComponent((o.note || "Jyotish Tark").replace(/[^ -~]/g, "").slice(0, 40) || "Jyotish Tark");
         h = "<h3 style='margin:0 0 2px;color:#7A1F1F;font-size:21px'>" + esc(title) + "</h3>" +
@@ -213,7 +215,7 @@ window.JT_UPI_OFF = true;
           "<p style='margin:0 0 6px;font-size:13px;color:#6B5444'>" + (mobile ? "दूसरे फ़ोन से स्कैन करें, या स्क्रीनशॉट लेकर UPI ऐप में गैलरी से स्कैन करें।" : "फ़ोन के किसी भी UPI ऐप से स्कैन करें।") + "</p>" +
           "<p style='margin:0;font-size:15px'>UPI ID: <b style='user-select:all'>" + esc(U.id) + "</b></p>" +
           "<p style='margin:12px 0 0;padding-top:10px;border-top:1px dashed #D9C6A0;font-size:15px;line-height:1.5;color:#4A3628;text-align:left'><b>भुगतान के बाद:</b> नीचे दबाकर WhatsApp पर भुगतान का स्क्रीनशॉट भेजें — पुष्टि के बाद आगे की बात होगी।</p>" +
-          "<a href='" + waT + encodeURIComponent(msg) + "' target='_blank' rel='noopener' data-sent style='" + btn + "background:#1f8f4e;color:#fff'>भुगतान हो गया — WhatsApp पर भेजें</a>" +
+          "<a href='" + waT + encodeURIComponent(msg) + "' target='_blank' rel='noopener' data-sent style='" + btn + "background:#177a41;color:#fff'>भुगतान हो गया — WhatsApp पर भेजें</a>" +
           "<p style='margin:12px 0 0;padding-top:10px;border-top:1px dashed #D9C6A0;font-size:14px;line-height:1.5;color:#4A3628'><b>भारत के बाहर हैं, या भारतीय UPI नहीं है?</b> <a href='" + waT + encodeURIComponent("नमस्ते, मैं भारत के बाहर से हूँ / मेरे पास UPI नहीं है। " + title + (amt ? " (₹" + amt + ")" : "") + " के भुगतान के लिए खाते का विवरण भेजें।") + "' target='_blank' rel='noopener' style='color:#15803D;font-weight:700'>WhatsApp पर खाते का विवरण माँगें</a></p>";
       }
       ov.innerHTML = "<div style='width:100%;max-width:420px;max-height:92vh;overflow:auto;background:#FBF6EC;border:3px double #B8892B;border-radius:16px;padding:20px;color:#2B1810;text-align:center'>" + h +
@@ -596,7 +598,7 @@ window.JT_UPI_OFF = true;
     d.style.cssText = "max-width:880px;margin:24px auto 0;padding:0 16px;font-family:Mukta,system-ui,sans-serif";
     d.innerHTML = "<div style='display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;background:#E8F6EC;border:1px solid #9AD3AB;border-radius:12px;padding:14px 16px'>" +
       (EN ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>Daily panchang, horoscope and festivals — on WhatsApp</b><br><span style='font-size:14.5px;color:#3F5F49'>Follow the Jyotish Tark WhatsApp channel. Free, no spam (mostly in Hindi).</span></div>" : "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>रोज़ का पंचांग, राशिफल और व्रत-त्योहार — WhatsApp पर</b><br><span style='font-size:14.5px;color:#3F5F49'>ज्योतिष तर्क का WhatsApp चैनल फ़ॉलो करें। मुफ़्त, कोई स्पैम नहीं।</span></div>") +
-      "<a href='" + CHANNEL + "' target='_blank' rel='noopener' data-chan style='flex:0 0 auto;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:800;text-decoration:none'>" + (EN ? "Follow channel" : "चैनल फ़ॉलो करें") + "</a></div>";
+      "<a href='" + CHANNEL + "' target='_blank' rel='noopener' data-chan style='flex:0 0 auto;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#177a41;color:#fff;font-weight:800;text-decoration:none'>" + (EN ? "Follow channel" : "चैनल फ़ॉलो करें") + "</a></div>";
     f.parentNode.insertBefore(d, f);
     d.querySelector("[data-chan]").addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "channel_follow_click", { page: location.pathname }); } catch (e) { /* */ } });
   }
@@ -632,7 +634,7 @@ window.JT_UPI_OFF = true;
     a.href = siteRoot() + "en/consultation.html";
     a.setAttribute("aria-label", "Help and consultation");
     a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Help</span>';
-    a.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:999px;background:#1f8f4e;color:#fff;font:700 16px Mukta,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.25)";
+    a.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:999px;background:#177a41;color:#fff;font:700 16px Mukta,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.25)";
     document.body.appendChild(a);
   }
   // on English pages, a link to a Hindi-only page first shows the English "this page is in Hindi" note

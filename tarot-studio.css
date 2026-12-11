@@ -254,3 +254,15 @@
 .tt-minis .tt-mini { --w: 84px; --h: 139px; position: relative; width: var(--w); height: var(--h); }
 .tt-minis .tt-mini .tt-card { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; }
 @media (max-width: 560px) { .tt-minis .tt-mini { --w: 76px; --h: 125px; } }
+
+/* CLS fix (Dec 2026): topics + questions are filled by tarot-studio.js after load; keep their space ready
+   so the name box and button below don't jump (PageSpeed CLS was 0.5 on mobile). Heights measured per width. */
+#ttTopics { min-height: 144px; } #ttQs { min-height: 392px; }
+@media (min-width: 481px) { #ttTopics { min-height: 93px; } #ttQs { min-height: 221px; } }
+@media (min-width: 1001px) { #ttTopics { min-height: 43px; } #ttQs { min-height: 106px; } }
+html[lang="en"] #ttTopics { min-height: 194px; } html[lang="en"] #ttQs { min-height: 392px; }
+@media (max-width: 380px) { html[lang="en"] #ttTopics { min-height: 295px; } html[lang="en"] #ttQs { min-height: 439px; } }
+@media (min-width: 481px) { html[lang="en"] #ttTopics { min-height: 93px; } html[lang="en"] #ttQs { min-height: 244px; } }
+@media (min-width: 1001px) { html[lang="en"] #ttQs { min-height: 153px; } }
+/* touch targets: radios/checkboxes at least 24px (PageSpeed accessibility) */
+.tt-panel input[type="radio"], .tt-panel input[type="checkbox"], .tt-page input[type="radio"], .tt-page input[type="checkbox"] { width: 24px; height: 24px; margin: 1px; flex: 0 0 auto; }

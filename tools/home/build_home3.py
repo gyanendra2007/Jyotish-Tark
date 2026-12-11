@@ -27,6 +27,8 @@ def bhava_js():
     wr('jt-bhava.js', '/* Daily Moon-transit meanings by house from the Moon sign. Generated from rashifal.html by tools/home/build_home3.py — edit there. */\nwindow.JT_BHAVA = ' + s[a:b] + ';\n')
 
 CSS3 = r'''
+.jh-k,.jh-art .t{color:#8A5A12!important}
+.jhB-form .alt a{display:inline-block;padding:8px 0;min-height:24px}
 .jht [hidden]{display:none!important}
 .jht{max-width:980px;margin:0 auto;background:#fff;border:1px solid #E8DCC4;border-radius:22px;box-shadow:0 14px 34px rgba(74,15,18,.08);overflow:hidden}
 .jht-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #EFE3CB;background:#FFFBF3;padding:0 8px}
@@ -449,7 +451,7 @@ def build_en():
         src = src[:i] + src[j:]
     src = src.replace('</style>\n<div class="jh">', CSS3 + '</style>\n<div class="jh">', 1)
     if 'jt-reviews-en.js' not in src:
-        src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=5" defer></script>\n</head>', 1)
+        src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=6" defer></script>\n</head>', 1)
     # a link to a Hindi page that now has an English copy goes to the English copy
     src = re.sub(r'href="\.\./([a-z0-9-]+\.html)"', lambda mm: 'href="' + mm.group(1) + '"' if os.path.exists(os.path.join(ROOT, 'en', mm.group(1))) else mm.group(0), src)
     src = tools_box(src, 'en')

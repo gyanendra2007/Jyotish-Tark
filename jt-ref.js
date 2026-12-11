@@ -49,7 +49,7 @@ window.JTRef = (function () {
   .jtref h4{margin:0 0 4px;font-size:18px;color:#7A1F1F}.jtref p{margin:4px 0;font-size:15px;line-height:1.45}
   .jtref .c{display:inline-block;font-weight:800;letter-spacing:1px;background:#7A1F1F;color:#fff;border-radius:8px;padding:2px 10px}
   .jtref .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.jtref .a a,.jtref .a button{flex:1 1 130px;min-height:44px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:6px 10px}
-  .jtref .w{background:#1F8F4E;color:#fff}.jtref .k{background:#F1E6CF;color:#5A1414}.jtref .x{position:absolute;top:6px;right:10px;background:none;border:0;font-size:22px;cursor:pointer;color:#7A1F1F}`;
+  .jtref .w{background:#177A41;color:#fff}.jtref .k{background:#F1E6CF;color:#5A1414}.jtref .x{position:absolute;top:6px;right:10px;background:none;border:0;font-size:22px;cursor:pointer;color:#7A1F1F}`;
   function css() { if (!document.getElementById("jtref-css")) { const s = document.createElement("style"); s.id = "jtref-css"; s.textContent = CSS; document.head.appendChild(s); } }
   // Called after a paid report has been delivered.
   function after(p, lang) {
