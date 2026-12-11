@@ -43,6 +43,30 @@
   <link rel="stylesheet" href="jt-theme.css?v=12">
   <link rel="stylesheet" href="rashi.css?v=5">
   <script src="jt-site.js?v=53" defer></script>
+
+<style id="cpx-css">
+.cpx{position:relative}.cpx-badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#FBE7B5;color:#7A3B0C;font-weight:700;font-size:14px;margin-bottom:8px}
+.cpx-sub{margin:-4px 0 16px;color:#6B5444}
+.cpx-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+.cpx-steps{display:grid;gap:16px}.cpx-card{background:#fff;border:1px solid #E8DCC4;border-radius:20px;padding:18px 18px 20px}
+.cpx-card h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:19px}
+.cpx-card h3 i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2B1810;color:#F5D08A;font-style:normal;font-size:15px;flex:0 0 auto}
+.cpx-os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cpx-o{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px;border:1.5px solid #E8DCC4;border-radius:14px;background:#FFFCF6;cursor:pointer;font:inherit;color:#2B1810;min-height:74px}
+.cpx-o b{font-size:15.5px;font-weight:700}.cpx-o small{font-size:13.5px;color:#6B5444;line-height:1.35}
+.cpx-o em{font-style:normal;font:700 19px Mukta,sans-serif;color:#B4530A}
+.cpx-o:hover{border-color:#C9A15A}.cpx-o[aria-pressed=true]{border-color:#C9961F;background:#FFF5D9;box-shadow:0 0 0 2px rgba(201,150,31,.25)}
+.cpx-3 p{margin:0;color:#4A3628;font-size:15.5px;line-height:1.6}
+.cpx-sum{position:sticky;top:96px;background:#1E1712;color:#F3E6CF;border-radius:20px;padding:20px 20px 18px;box-shadow:0 18px 40px rgba(30,23,18,.25)}
+.cpx-sum h3{margin:0 0 10px;color:#F5C451;font-size:20px}
+.cpx-sum dl{display:grid;grid-template-columns:auto 1fr;margin:0}.cpx-sum dt,.cpx-sum dd{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);margin:0;font-size:14.5px}
+.cpx-sum dt{color:#CDBB9C}.cpx-sum dd{text-align:right;font-weight:700;color:#fff}.cpx-sum dd.cpx-g{color:#7EE2A1}
+.cpx-tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0}.cpx-tot span{font-size:17px}.cpx-tot b{font:700 26px Mukta,sans-serif;color:#F5C451}
+.cpx-go{width:100%;min-height:52px;border:0;border-radius:14px;background:#E8B10E;color:#1E1712;font:800 17px Mukta,sans-serif;cursor:pointer}.cpx-go:hover{background:#F5C451}
+.cpx-note{margin:10px 0 0;font-size:13px;color:#CDBB9C;text-align:center}
+@media(max-width:900px){.cpx-grid{grid-template-columns:1fr}.cpx-sum{position:static}.cpx-os{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.cpx-os{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <header class="jt-header no-print">
@@ -95,11 +119,15 @@
       <div>
         <p class="rs-kicker">॥ ज्योतिषी ज्ञानेंद्र सिंह तोमर से सीधी बात ॥</p>
         <h1>ज्योतिष परामर्श — <span>पहली 5 मिनट की कॉल मुफ़्त</span></h1>
-        <p class="rs-lead">अपनी कुंडली, करियर, विवाह, संतान, व्यापार या किसी भी उलझन पर लखनऊ के ज्योतिषी ज्ञानेंद्र सिंह तोमर से ऑडियो या वीडियो कॉल पर बात करें। <strong>पहली 5 मिनट की कॉल मुफ़्त</strong> है; बाकी कॉल का भुगतान <strong>पहले, सुरक्षित ऑनलाइन भुगतान पेज पर</strong> होता है और फिर WhatsApp पर समय तय होता है।</p>
-        <div class="cp-points"><span>✓ पहली 5 मिनट की कॉल मुफ़्त</span><span>✓ सुरक्षित ऑनलाइन भुगतान</span><span>✓ हिंदी में सरल बात</span></div>
+        <p class="rs-lead">अपनी कुंडली, करियर, विवाह, संतान, व्यापार या किसी भी उलझन पर लखनऊ के ज्योतिषी ज्ञानेंद्र सिंह तोमर से ऑडियो या वीडियो कॉल पर बात करें। <strong>पहली 5 मिनट की कॉल मुफ़्त</strong> है; बाकी कॉल के लिए आप <strong>खाली समय खुद चुनते हैं</strong> और भुगतान आपके <strong>वॉलेट बैलेंस</strong> से होता है — कॉल WhatsApp पर आती है।</p>
+        <div class="cp-points"><span>✓ पहली 5 मिनट की कॉल मुफ़्त</span><span>✓ समय आप खुद चुनें</span><span>✓ हिंदी में सरल बात</span></div>
       </div>
     </section>
 
+<!-- cpx:start -->
+<section class="rs-sec cpx" id="plan" data-lang="hi"><span class="cpx-badge">पहली 5 मिनट निःशुल्क</span><h2>3 आसान चरणों में परामर्श बुक करें</h2><p class="cpx-sub">बिना डर, बिना महँगे रत्न के दबाव — आपकी कुंडली पर साफ़ और व्यावहारिक बात।</p><div class="cpx-grid"><div class="cpx-steps"><div class="cpx-card"><h3><i>1</i>अपना मुख्य विषय चुनें</h3><div class="cpx-os cpx-t"><button type="button" class="cpx-o" data-topic="career" aria-pressed="false"><b>💼 करियर, नौकरी व धन</b><small>नौकरी, प्रमोशन, व्यापार, विदेश योग</small></button><button type="button" class="cpx-o" data-topic="marriage" aria-pressed="false"><b>💍 विवाह व रिश्ते</b><small>विवाह का समय, मिलान, मंगल दोष</small></button><button type="button" class="cpx-o" data-topic="study" aria-pressed="false"><b>🎓 शिक्षा व परीक्षा</b><small>विषय चुनना, प्रतियोगी परीक्षा का समय</small></button><button type="button" class="cpx-o" data-topic="mind" aria-pressed="false"><b>🌿 स्वास्थ्य व मन</b><small>तनाव, दशा का असर, सरल उपाय</small></button><button type="button" class="cpx-o" data-topic="full" aria-pressed="false"><b>🪐 पूरी कुंडली समीक्षा</b><small>महादशा, साढ़ेसाती, व्यावहारिक उपाय</small></button><button type="button" class="cpx-o" data-topic="other" aria-pressed="false"><b>✍️ कुछ और</b><small>बुकिंग में अपना प्रश्न लिखें</small></button></div></div><div class="cpx-card"><h3><i>2</i>कॉल की अवधि और माध्यम चुनें</h3><div class="cpx-os cpx-ps"><button type="button" class="cpx-o cpx-p" data-plan="f5" data-price="0" data-name="पहली कॉल · 5 मिनट" aria-pressed="false"><b>पहली कॉल · 5 मिनट</b><em>मुफ़्त</em><small>पहली बार बात करने वालों के लिए</small></button><button type="button" class="cpx-o cpx-p" data-plan="a15" data-price="301" data-name="ऑडियो · 15 मिनट" aria-pressed="true"><b>ऑडियो · 15 मिनट</b><em>₹301</em><small>1–2 मुख्य प्रश्न</small></button><button type="button" class="cpx-o cpx-p" data-plan="a30" data-price="501" data-name="ऑडियो · 30 मिनट" aria-pressed="false"><b>ऑडियो · 30 मिनट</b><em>₹501</em><small>2–3 विषय</small></button><button type="button" class="cpx-o cpx-p" data-plan="a60" data-price="901" data-name="ऑडियो · 1 घंटा" aria-pressed="false"><b>ऑडियो · 1 घंटा</b><em>₹901</em><small>पूरी कुंडली पर विस्तार से</small></button><button type="button" class="cpx-o cpx-p" data-plan="v30" data-price="1101" data-name="वीडियो · 30 मिनट" aria-pressed="false"><b>वीडियो · 30 मिनट</b><em>₹1,101</em><small>स्क्रीन पर चार्ट दिखाकर</small></button><button type="button" class="cpx-o cpx-p" data-plan="v60" data-price="2101" data-name="वीडियो · 1 घंटा" aria-pressed="false"><b>वीडियो · 1 घंटा</b><em>₹2,101</em><small>कुंडली, दशा, उपाय विस्तार से</small></button><button type="button" class="cpx-o cpx-p" data-plan="k15" data-price="1301" data-name="15 मिनट + सम्पूर्ण कुंडली" aria-pressed="false"><b>15 मिनट + सम्पूर्ण कुंडली</b><em>₹1,301</em><small>35+ पेज की रिपोर्ट के साथ</small></button><button type="button" class="cpx-o cpx-p" data-plan="k30" data-price="1501" data-name="30 मिनट + सम्पूर्ण कुंडली" aria-pressed="false"><b>30 मिनट + सम्पूर्ण कुंडली</b><em>₹1,501</em><small>रिपोर्ट की हर बात समझें</small></button><button type="button" class="cpx-o cpx-p" data-plan="rem" data-price="199" data-name="उपाय — केवल संदेश" aria-pressed="false"><b>उपाय — केवल संदेश</b><em>₹199</em><small>WhatsApp पर लिखित उपाय, कॉल नहीं</small></button></div></div><div class="cpx-card cpx-3"><h3><i>3</i>विवरण और समय</h3><p>अगले बॉक्स में नाम, WhatsApp नंबर और जन्म विवरण भरें, फिर खाली समय चुनें (सुबह 7 से रात 11 बजे, कम से कम 4 घंटे बाद, 7 दिन तक)। भुगतान वॉलेट बैलेंस से होता है; 4 घंटे पहले तक रद्द करने पर पूरा पैसा वॉलेट में वापस।</p></div></div><aside class="cpx-sum" aria-live="polite"><h3>बुकिंग सारांश</h3><dl><dt>ज्योतिषी</dt><dd>ज्ञानेंद्र सिंह तोमर</dd><dt>विषय</dt><dd id="cpxT">—</dd><dt>पैकेज</dt><dd id="cpxP">ऑडियो · 15 मिनट</dd><dt>बोनस</dt><dd class="cpx-g">पहली बार: 5 मिनट मुफ़्त</dd></dl><p class="cpx-tot"><span>कुल शुल्क</span><b id="cpxR">₹301</b></p><button type="button" class="cpx-go" id="cpxGo" data-jt-bot="plan:a15">समय चुनें और बुक करें →</button><p class="cpx-note">100% गोपनीय · कॉल से पहले आपकी कुंडली तैयार रखी जाती है।</p></aside></div></section>
+<script src="jt-consult-plan.js?v=1" defer></script>
+<!-- cpx:end -->
     <section class="rs-sec" id="call">
       <h2>ऑडियो और वीडियो कॉल</h2>
       <div class="cp-grid">
@@ -127,15 +155,15 @@
       <h2>बुकिंग कैसे होती है</h2>
       <ol class="fx-steps">
         <li><strong>विकल्प चुनें:</strong> ऊपर से कोई भी परामर्श चुनें और "बुक करें" दबाएँ।</li>
-        <li><strong>विवरण भरें:</strong> नाम, जन्म तिथि, जन्म समय और जन्म स्थान।</li>
-        <li><strong>भुगतान करें:</strong> सुरक्षित भुगतान पेज खुलेगा। (पहली 5 मिनट की कॉल मुफ़्त है — उसमें भुगतान नहीं।)</li>
-        <li><strong>WhatsApp भेजें:</strong> भुगतान के बाद WhatsApp पर तैयार संदेश खुलेगा — उसे भेज दें, कॉल का समय वहीं तय होगा।</li>
+        <li><strong>विवरण भरें:</strong> नाम, WhatsApp नंबर, जन्म तिथि, जन्म समय और जन्म स्थान।</li>
+        <li><strong>समय चुनें:</strong> Google से एक टैप में लॉगिन करके खाली समय चुनें — सुबह 7 से रात 11 बजे, कम से कम 4 घंटे बाद, अगले 7 दिन तक।</li>
+        <li><strong>वॉलेट से भुगतान:</strong> शुल्क आपके वॉलेट बैलेंस से कटता है (पहली 5 मिनट की कॉल मुफ़्त)। बैलेंस कम हो तो वहीं "बैलेंस जोड़ें" दबाएँ — भुगतान का विवरण WhatsApp पर मिलेगा।</li><li><strong>कॉल:</strong> तय समय पर ज्योतिषी जी आपके नंबर पर WhatsApp कॉल करेंगे। 4 घंटे पहले तक रद्द करने पर पूरा पैसा वॉलेट में वापस — "मेरा खाता" में।</li>
       </ol>
     </section>
 
     <section class="rs-sec" id="pay">
-      <h2>ऑनलाइन भुगतान</h2>
-      <p>अगर आपसे WhatsApp पर बात हो चुकी है, तो अपने परामर्श का भुगतान सीधे यहाँ से भी कर सकते हैं। सुरक्षित भुगतान पेज खुलेगा — UPI से भुगतान करें, फिर WhatsApp पर स्क्रीनशॉट भेजें।</p>
+      <h2>WhatsApp पर तय परामर्श का भुगतान</h2>
+      <p>अगर WhatsApp पर आपसे बात और समय तय हो चुका है, तो नीचे अपना परामर्श चुनें — भुगतान का विवरण WhatsApp पर मिलेगा; भुगतान के बाद स्क्रीनशॉट वहीं भेज दें।</p>
       <div class="fx-days"><a href="https://payments.cashfree.com/forms/audiocall15" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>ऑडियो कॉल · 15 मिनट</b><small>₹301</small></a><a href="https://payments.cashfree.com/forms/audiocall30" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>ऑडियो कॉल · 30 मिनट</b><small>₹501</small></a><a href="https://payments.cashfree.com/forms/audiocall60" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>ऑडियो कॉल · 1 घंटा</b><small>₹901</small></a><a href="https://payments.cashfree.com/forms/videocall30" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>वीडियो कॉल · 30 मिनट</b><small>₹1,101</small></a><a href="https://payments.cashfree.com/forms/videocall60" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>वीडियो कॉल · 1 घंटा</b><small>₹2,101</small></a><a href="https://payments.cashfree.com/forms/call15kundali" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>15 मिनट कॉल + सम्पूर्ण कुंडली</b><small>₹1,301</small></a><a href="https://payments.cashfree.com/forms/call30kundali" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>30 मिनट कॉल + सम्पूर्ण कुंडली</b><small>₹1,501</small></a><a href="https://payments.cashfree.com/forms/remedy" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>उपाय (WhatsApp संदेश)</b><small>₹199</small></a><a href="https://payments.cashfree.com/forms/personalmeeting" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>व्यक्तिगत भेंट — लखनऊ</b><small>₹11,000</small></a><a href="https://payments.cashfree.com/forms/homevisit" target="_blank" rel="noopener"><span class="fx-d">भुगतान करें</span><b>ज्योतिषी आपके स्थान पर</b><small>₹21,000</small></a></div>
     </section>
 
