@@ -27,6 +27,43 @@ def bhava_js():
     wr('jt-bhava.js', '/* Daily Moon-transit meanings by house from the Moon sign. Generated from rashifal.html by tools/home/build_home3.py — edit there. */\nwindow.JT_BHAVA = ' + s[a:b] + ';\n')
 
 CSS3 = r'''
+.jht [hidden]{display:none!important}
+.jht{max-width:980px;margin:0 auto;background:#fff;border:1px solid #E8DCC4;border-radius:22px;box-shadow:0 14px 34px rgba(74,15,18,.08);overflow:hidden}
+.jht-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #EFE3CB;background:#FFFBF3;padding:0 8px}
+.jht-tabs::-webkit-scrollbar{display:none}
+.jht-tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 14px;border:0;background:none;font:600 15.5px Mukta,sans-serif;color:#5A4636;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.jht-tabs button i{font-style:normal}
+.jht-tabs button[aria-selected=true]{color:#7A1F1F;border-bottom-color:#C2410C;background:#fff}
+.jhB-form .jht .jh-form{box-shadow:none;border:0;border-radius:0;max-width:none;margin:0}
+.jht-x{padding:22px 24px 24px}
+.jht-f h2,.jht-w h2{margin:0 0 4px;font:400 24px 'Tiro Devanagari Hindi',serif;color:#2B1810}
+.jht-f .sm,.jht-w .sm{margin:0 0 14px;color:#6B5444;font-size:15px}
+.jht-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.jht-1{display:grid;gap:14px}
+.jht-fs{border:1px solid #E8DCC4;border-radius:16px;padding:10px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jht-1 .jht-fs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jht-fs legend{font-weight:700;color:#7A1F1F;padding:0 6px}
+.jht-fs label{display:grid;gap:4px;font-size:14px;font-weight:600;color:#5A1414;position:relative}
+.jht-fs input{min-height:46px;padding:8px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,sans-serif;color:#2B1810;background:#fff;width:100%;box-sizing:border-box}
+.jht-fs input[aria-invalid=true]{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
+.jht-ac{position:absolute;top:100%;left:0;right:0;z-index:30;list-style:none;margin:4px 0 0;padding:4px;background:#fff;border:1px solid #E2CFA6;border-radius:12px;box-shadow:0 12px 30px rgba(43,24,16,.14);max-height:220px;overflow:auto}
+.jht-ac li{padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:#2B1810}.jht-ac li:hover{background:#FBF1DC}
+.jht-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.jht-err{margin:0;color:#A32020;font-size:14.5px}
+.jht-steps{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:0;counter-reset:s}
+.jht-steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#F6EEDD;color:#7A6656;font-size:14px;font-weight:600}
+.jht-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#7A1F1F;border:1.5px solid #E2CFA6;flex:0 0 auto}
+.jht-steps li.on{background:#7A1F1F;color:#fff}.jht-steps li.on b{border-color:#fff}.jht-steps li.d{background:#E6F2E8;color:#1F6B3A}
+.jht-wy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.jht-wy button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;padding:12px 8px;border:1.5px solid #E8DCC4;border-radius:16px;background:#FFFCF6;font:600 15px Mukta,sans-serif;color:#2B1810;cursor:pointer;text-align:center}
+.jht-wy button:hover{border-color:#B8892B;background:#FFF6E4}.jht-wy i{font-style:normal;font-size:28px}
+.jht-back{border:0;background:none;color:#7A1F1F;font:600 14.5px Mukta,sans-serif;cursor:pointer;padding:4px 0;margin:0 0 4px}
+.jht-wait{display:flex;align-items:center;gap:10px;padding:18px 0;color:#6B5444}
+.jht-spin{width:22px;height:22px;border-radius:50%;border:3px solid #EADBC0;border-top-color:#7A1F1F;animation:jhtS 1s linear infinite}@keyframes jhtS{to{transform:rotate(360deg)}}
+.jht-ins{margin:0 0 14px;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.6;color:#2B1810}
+.jht-lock{border:1.5px dashed #D9B977;background:#FFF8E8;border-radius:16px;padding:14px 16px}
+.jht-lock p{margin:4px 0 10px;color:#5A4636;font-size:15px}.jht-cta{display:flex;flex-wrap:wrap;gap:8px}
+.jht-ai{margin-top:10px;border:0;background:none;color:#7A1F1F;font:700 15px Mukta,sans-serif;cursor:pointer;text-decoration:underline;padding:4px 0}
+@media(max-width:760px){.jht-2{grid-template-columns:1fr}.jht-1 .jht-fs,.jht-fs{grid-template-columns:1fr 1fr}.jht-wy{grid-template-columns:repeat(2,minmax(0,1fr))}.jht-x{padding:16px}.jht-steps li{font-size:12.5px;padding:6px}.jht-tabs button{padding:0 11px;font-size:14.5px}}
+@media(max-width:400px){.jht-fs{grid-template-columns:1fr!important}}
 .jt-tile{padding:10px 12px;border-radius:14px}
 .jt-tile b{font-size:18px;line-height:1.25}
 .jt-tile .l{font-size:13px}
@@ -362,6 +399,7 @@ def build_hi():
     # FAQ structured data now matches the visible FAQ
     src = re.sub(r'<script type="application/ld\+json">\s*\{[^<]*?"@type":\s*"FAQPage".*?</script>', lambda m: '<script type="application/ld+json">' + faq_ld(FAQ_HI) + '</script>', src, count=1, flags=re.S)
     # the old count-up / dead menu code in the page footer script is harmless; keep launchKundaliFromHome
+    src = tools_box(src, 'hi')
     wr('index.html', src)
 
 # ---------- English: add ask box, "Your day today", reports, tools; keep the rest ----------
@@ -414,7 +452,26 @@ def build_en():
         src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=5" defer></script>\n</head>', 1)
     # a link to a Hindi page that now has an English copy goes to the English copy
     src = re.sub(r'href="\.\./([a-z0-9-]+\.html)"', lambda mm: 'href="' + mm.group(1) + '"' if os.path.exists(os.path.join(ROOT, 'en', mm.group(1))) else mm.group(0), src)
+    src = tools_box(src, 'en')
     wr('en/index.html', src)
+
+def tools_box(html, lg):
+    """Wrap the hero's quick-kundali form in a tab box: Kundali · Gun Milan · KP · Numerology · My worry (jt-home-tools.js)."""
+    a = html.find('<form class="jh-form" id="homeQuickKundaliForm"')
+    if a < 0:
+        a = html.find('<form class="jh-form" id="enQuick"')
+    if a < 0 or 'id="jht"' in html:
+        return html
+    b = html.index('</form>', a) + len('</form>')
+    tabs = [('k', '🪐', 'मुफ़्त कुंडली', 'Free Kundali'), ('m', '❤️', 'गुण मिलान', 'Gun Milan'), ('kp', '🎯', 'KP कुंडली', 'KP chart'),
+            ('n', '🔢', 'अंक ज्योतिष', 'Numerology'), ('w', '🧭', 'मेरी चिंता', 'My worry')]
+    bar = '<div class="jht-tabs" role="tablist" aria-label="%s">' % ('Free tools' if lg == 'en' else 'मुफ़्त टूल') + ''.join(
+        '<button type="button" role="tab" data-t="%s" aria-selected="%s" tabindex="%s"><i aria-hidden="true">%s</i>%s</button>' % (t, 'true' if t == 'k' else 'false', '0' if t == 'k' else '-1', ic, en if lg == 'en' else hi)
+        for t, ic, hi, en in tabs) + '</div>'
+    form = html[a:b].replace('<form class="jh-form" id=', '<form class="jh-form jht-k" data-p="k" id=', 1)
+    pre = '../' if lg == 'en' else ''
+    box = '<div class="jht" id="jht" data-lang="%s">%s%s<div class="jht-x" hidden></div></div><script src="%sjt-home-tools.js?v=1" defer></script>' % (lg, bar, form, pre)
+    return html[:a] + box + html[b:]
 
 if __name__ == '__main__':
     bhava_js(); build_hi(); build_en(); print('home v3 written')

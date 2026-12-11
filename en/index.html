@@ -272,6 +272,61 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
 @media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
 .jt2>*{min-width:0}
 @media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
+.jht [hidden]{display:none!important}
+.jht{max-width:980px;margin:0 auto;background:#fff;border:1px solid #E8DCC4;border-radius:22px;box-shadow:0 14px 34px rgba(74,15,18,.08);overflow:hidden}
+.jht-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #EFE3CB;background:#FFFBF3;padding:0 8px}
+.jht-tabs::-webkit-scrollbar{display:none}
+.jht-tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 14px;border:0;background:none;font:600 15.5px Mukta,sans-serif;color:#5A4636;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.jht-tabs button i{font-style:normal}
+.jht-tabs button[aria-selected=true]{color:#7A1F1F;border-bottom-color:#C2410C;background:#fff}
+.jhB-form .jht .jh-form{box-shadow:none;border:0;border-radius:0;max-width:none;margin:0}
+.jht-x{padding:22px 24px 24px}
+.jht-f h2,.jht-w h2{margin:0 0 4px;font:400 24px 'Tiro Devanagari Hindi',serif;color:#2B1810}
+.jht-f .sm,.jht-w .sm{margin:0 0 14px;color:#6B5444;font-size:15px}
+.jht-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.jht-1{display:grid;gap:14px}
+.jht-fs{border:1px solid #E8DCC4;border-radius:16px;padding:10px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jht-1 .jht-fs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jht-fs legend{font-weight:700;color:#7A1F1F;padding:0 6px}
+.jht-fs label{display:grid;gap:4px;font-size:14px;font-weight:600;color:#5A1414;position:relative}
+.jht-fs input{min-height:46px;padding:8px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,sans-serif;color:#2B1810;background:#fff;width:100%;box-sizing:border-box}
+.jht-fs input[aria-invalid=true]{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
+.jht-ac{position:absolute;top:100%;left:0;right:0;z-index:30;list-style:none;margin:4px 0 0;padding:4px;background:#fff;border:1px solid #E2CFA6;border-radius:12px;box-shadow:0 12px 30px rgba(43,24,16,.14);max-height:220px;overflow:auto}
+.jht-ac li{padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:#2B1810}.jht-ac li:hover{background:#FBF1DC}
+.jht-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.jht-err{margin:0;color:#A32020;font-size:14.5px}
+.jht-steps{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:0;counter-reset:s}
+.jht-steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#F6EEDD;color:#7A6656;font-size:14px;font-weight:600}
+.jht-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#7A1F1F;border:1.5px solid #E2CFA6;flex:0 0 auto}
+.jht-steps li.on{background:#7A1F1F;color:#fff}.jht-steps li.on b{border-color:#fff}.jht-steps li.d{background:#E6F2E8;color:#1F6B3A}
+.jht-wy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.jht-wy button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;padding:12px 8px;border:1.5px solid #E8DCC4;border-radius:16px;background:#FFFCF6;font:600 15px Mukta,sans-serif;color:#2B1810;cursor:pointer;text-align:center}
+.jht-wy button:hover{border-color:#B8892B;background:#FFF6E4}.jht-wy i{font-style:normal;font-size:28px}
+.jht-back{border:0;background:none;color:#7A1F1F;font:600 14.5px Mukta,sans-serif;cursor:pointer;padding:4px 0;margin:0 0 4px}
+.jht-wait{display:flex;align-items:center;gap:10px;padding:18px 0;color:#6B5444}
+.jht-spin{width:22px;height:22px;border-radius:50%;border:3px solid #EADBC0;border-top-color:#7A1F1F;animation:jhtS 1s linear infinite}@keyframes jhtS{to{transform:rotate(360deg)}}
+.jht-ins{margin:0 0 14px;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.6;color:#2B1810}
+.jht-lock{border:1.5px dashed #D9B977;background:#FFF8E8;border-radius:16px;padding:14px 16px}
+.jht-lock p{margin:4px 0 10px;color:#5A4636;font-size:15px}.jht-cta{display:flex;flex-wrap:wrap;gap:8px}
+.jht-ai{margin-top:10px;border:0;background:none;color:#7A1F1F;font:700 15px Mukta,sans-serif;cursor:pointer;text-decoration:underline;padding:4px 0}
+@media(max-width:760px){.jht-2{grid-template-columns:1fr}.jht-1 .jht-fs,.jht-fs{grid-template-columns:1fr 1fr}.jht-wy{grid-template-columns:repeat(2,minmax(0,1fr))}.jht-x{padding:16px}.jht-steps li{font-size:12.5px;padding:6px}.jht-tabs button{padding:0 11px;font-size:14.5px}}
+@media(max-width:400px){.jht-fs{grid-template-columns:1fr!important}}
+.jt-tile{padding:10px 12px;border-radius:14px}
+.jt-tile b{font-size:18px;line-height:1.25}
+.jt-tile .l{font-size:13px}
+.jt-tile small{font-size:12.5px}
+@media(min-width:900px){.jt-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.jt-wk{margin-top:16px;padding-top:14px;border-top:1px dashed #E2CFA6}
+.jt-wk h4{margin:0 0 10px;font:600 17px var(--jt-serif,serif);color:#5A1414}
+.jt-wk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.jt-wk li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:#fff;border:1px solid #EADBC0;font-size:13px;color:#4A3628}
+.jt-wk li b{font-weight:600;font-size:12.5px}.jt-wk li span{font:600 18px Mukta,sans-serif;color:#2B1810}
+.jt-wk li i,.jt-wk .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9B48C}
+.jt-wk .g{}.jt-wk li.g{background:#EEF7EF;border-color:#BFE0C6}.jt-wk li.c{background:#FDF0EE;border-color:#F0C9C2}.jt-wk li.m{background:#FFF8E8;border-color:#EBD9A8}
+.jt-wk li.g i,.jt-wk .lg i.g{background:#2E8B4E}.jt-wk li.m i,.jt-wk .lg i.m{background:#D4A017}.jt-wk li.c i,.jt-wk .lg i.c{background:#C0392B}
+.jt-wk .lg{margin:10px 0 0;font-size:13.5px;color:#6B5444;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
+@media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
+.jt2>*{min-width:0}
+@media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
 /* ===== home v3 additions ===== */
 .jh-ask{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;max-width:580px;background:#fff;border:1.5px solid var(--gd2);border-radius:18px;box-shadow:0 14px 34px rgba(74,15,18,.14)}
 .jh-ask:focus-within{border-color:var(--gd);box-shadow:0 0 0 4px rgba(233,194,122,.35),0 14px 34px rgba(74,15,18,.14)}
@@ -388,7 +443,7 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
   <div class="jh-arch"><div class="fr"><picture><source srcset="../images/ui/gyanendra-namaste.webp" type="image/webp"><img src="../images/ui/gyanendra-namaste.jpg" alt="Astrologer Gyanendra Singh Tomar" width="720" height="720" fetchpriority="high"></picture></div>
   <div class="nm"><b>Gyanendra Singh Tomar</b><small>Vedic astrologer, Lucknow</small></div></div></div>
 </section>
-<div class="jhB-form"><div class="jh-wrap"><form class="jh-form" id="enQuick">
+<div class="jhB-form"><div class="jh-wrap"><div class="jht" id="jht" data-lang="en"><div class="jht-tabs" role="tablist" aria-label="Free tools"><button type="button" role="tab" data-t="k" aria-selected="true" tabindex="0"><i aria-hidden="true">🪐</i>Free Kundali</button><button type="button" role="tab" data-t="m" aria-selected="false" tabindex="-1"><i aria-hidden="true">❤️</i>Gun Milan</button><button type="button" role="tab" data-t="kp" aria-selected="false" tabindex="-1"><i aria-hidden="true">🎯</i>KP chart</button><button type="button" role="tab" data-t="n" aria-selected="false" tabindex="-1"><i aria-hidden="true">🔢</i>Numerology</button><button type="button" role="tab" data-t="w" aria-selected="false" tabindex="-1"><i aria-hidden="true">🧭</i>My worry</button></div><form class="jh-form jht-k" data-p="k" id="enQuick">
   <h2>Free birth chart</h2>
   <p class="sm">Enter your name and date of birth — a 12-chapter reading opens at once, with a mobile PDF.</p>
   <div class="f-name"><label for="enName">Your full name</label><input type="text" id="enName" placeholder="e.g. Aditya Singh" autocomplete="name" required></div>
@@ -396,7 +451,7 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
   <div><label for="enLang">Report language</label><select id="enLang"><option value="en">English</option><option value="hi">हिंदी</option></select></div></div>
   <button type="submit" class="jh-btn p">See my kundali →</button>
   <div class="alt"><a href="kundali-form.html">Full chart with birth time &amp; place</a><a href="sampurna-kundali.html">Full report ₹1,101</a></div>
-</form>
+</form><div class="jht-x" hidden></div></div><script src="../jt-home-tools.js?v=1" defer></script>
 <script>document.getElementById('enQuick').addEventListener('submit',function(e){e.preventDefault();var n=document.getElementById('enName').value.trim(),d=document.getElementById('enDob').value,l=document.getElementById('enLang').value;if(!n||!d)return;
 try{localStorage.setItem('jt_prefill_dossier',JSON.stringify({name:n,dob:d,lang:l,autoRun:true}));}catch(x){}
 location.href='kundali-form.html?name='+encodeURIComponent(n)+'&dob='+encodeURIComponent(d)+'&lang='+l+'&autorun=1';});</script></div></div>

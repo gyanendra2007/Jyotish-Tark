@@ -723,3 +723,31 @@ window.JT_UPI_OFF = true;
     else setTimeout(start, 60);
   } catch (e) {}
 })();
+
+/* ---------- details sent from the home page's tool box (jt-home-tools.js): fill this page's form and run it ---------- */
+(function () {
+  var raw = null, d = null;
+  try { raw = sessionStorage.getItem("jt_pf"); } catch (e) { return; }
+  if (!raw) return;
+  try { d = JSON.parse(raw); } catch (e) { return; }
+  if (!d || !d.to || !Array.isArray(d.f) || Date.now() - (d.t || 0) > 10 * 60000) { try { sessionStorage.removeItem("jt_pf"); } catch (e) { /* */ } return; }
+  if (location.pathname.slice(-(d.to.length + 1)) !== "/" + d.to) return; // another page (e.g. a language redirect on the way)
+  try { sessionStorage.removeItem("jt_pf"); } catch (e) { /* */ }
+  var n = 0;
+  (function wait() {
+    var ok = d.f.every(function (x) { return document.querySelector(x[0]); }) && document.querySelector(d.s);
+    if (!ok) { if (++n < 100) setTimeout(wait, 150); return; }
+    d.f.forEach(function (x) {
+      var el = document.querySelector(x[0]); if (!el) return;
+      el.value = x[1] == null ? "" : x[1];
+      if (x.length > 2) { el.dataset.lat = x[2]; el.dataset.lng = x[3]; } // a place picked from the list: keep its coordinates
+      else el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    var f = document.querySelector(d.s);
+    try { f.scrollIntoView({ block: "start" }); } catch (e) { /* */ }
+    setTimeout(function () {
+      if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      setTimeout(function () { var r = document.querySelector("#gmRes,#nmMainOut"); if (r && r.innerHTML) try { r.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* */ } }, 700);
+    }, 500);
+  })();
+})();
