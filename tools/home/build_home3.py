@@ -27,6 +27,10 @@ def bhava_js():
     wr('jt-bhava.js', '/* Daily Moon-transit meanings by house from the Moon sign. Generated from rashifal.html by tools/home/build_home3.py — edit there. */\nwindow.JT_BHAVA = ' + s[a:b] + ';\n')
 
 CSS3 = r'''
+.jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
+@media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
+.jt2>*{min-width:0}
+@media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
 /* ===== home v3 additions ===== */
 .jh-ask{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 14px;max-width:580px;background:#fff;border:1.5px solid var(--gd2);border-radius:18px;box-shadow:0 14px 34px rgba(74,15,18,.14)}
 .jh-ask:focus-within{border-color:var(--gd);box-shadow:0 0 0 4px rgba(233,194,122,.35),0 14px 34px rgba(74,15,18,.14)}
@@ -230,7 +234,7 @@ function show(r){var out=document.getElementById("jtOut");if(mi<0||r<0)return;
 function meter(sc,en){if(sc==null)return"";var lv=sc>=75?(en?"Favourable":"अनुकूल दिन"):sc>=55?(en?"Mixed":"मिला-जुला दिन"):(en?"Take care":"सावधानी का दिन");return'<div class="jt-meter"><i style="width:'+sc+'%"></i></div><span class="lv">'+lv+"</span>";}
 function saved(){try{var v=localStorage.getItem("jt_pinned_rashi");return v==null||v===""?-1:+v;}catch(e){return -1;}}
 document.getElementById("jtRp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var r=+b.getAttribute("data-r");try{localStorage.setItem("jt_pinned_rashi",r);}catch(x){}try{if(window.JTACC&&JTACC.signedIn())JTACC.save({rashi:r});}catch(x){}ready.then(function(){show(r);});try{if(window.gtag)gtag("event","home_rashi",{r:K[r]});}catch(x){}});
-var ready=null;function go(){ready=(window.JTP?Promise.resolve():load("astronomy.min.js?v=1").then(function(){return load("panchang-engine.js?v=4");})).then(pan).then(function(){return window.JT_BHAVA?0:load("jt-bhava.js?v=1");}).then(function(){bh=window.JT_BHAVA;var s=saved();if(s>=0)show(s);}).catch(function(){});return ready;}
+var ready=null;function go(){ready=(window.JTP?Promise.resolve():load("astronomy.min.js?v=1").then(function(){return load("panchang-engine.js?v=5");})).then(pan).then(function(){return window.JT_BHAVA?0:load("jt-bhava.js?v=1");}).then(function(){bh=window.JT_BHAVA;var s=saved();if(s>=0)show(s);}).catch(function(){});return ready;}
 ready=new Promise(function(ok){var st=function(){go().then(ok);};if("IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();st();}},{rootMargin:"400px"});io.observe(sec);}else st();});
 })();</script>'''
 

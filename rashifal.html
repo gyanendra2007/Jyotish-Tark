@@ -150,7 +150,7 @@
         }
         
         body {
-            font-family: 'Inter', 'Hind', sans-serif;
+            font-family: 'Mukta', sans-serif;
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: #f3f4f6;
             background-attachment: fixed;
@@ -158,12 +158,12 @@
         }
         
         h1, h2, h3, h4 {
-            font-family: 'Playfair Display', 'Hind', serif;
+            font-family: 'Tiro Devanagari Hindi', serif;
             font-weight: 700;
         }
 
         .hindi {
-            font-family: 'Hind', sans-serif;
+            font-family: 'Mukta', sans-serif;
         }
         
         /* Zero-Latency Pure CSS Nebula Hero Background */
@@ -374,7 +374,7 @@
         }
     </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
-  <link rel="stylesheet" href="jt-theme.css?v=10">
+  <link rel="stylesheet" href="jt-theme.css?v=11">
   <link rel="stylesheet" href="rashi.css?v=5">
   <script src="jt-site.js?v=52" defer></script>
 
@@ -660,8 +660,8 @@
 
     <!-- Load Oct – Dec 2026 Panchang Database with Fallback Engine -->
     <script src="astronomy.min.js?v=1" defer></script>
-    <script src="panchang-engine.js?v=4" defer></script>
-    <script src="astro_data.js?v=3" defer></script>
+    <script src="panchang-engine.js?v=5" defer></script>
+    <script src="astro_data.js?v=4" defer></script>
 
     <!-- Dynamic Vedic Gochar (Moon transit) Rashifal Engine -->
     <script>
@@ -898,7 +898,7 @@
             document.getElementById('dynamic-title').innerText = `आज का राशिफल (Aaj Ka Rashifal) ${dayData.dateEnglish} — सभी 12 राशियाँ | Jyotish Tark`;
             document.getElementById('hero-date-subtitle').innerText = `${dayData.dateHindi}`;
             document.getElementById('snapshot-heading').innerText = `गोचर सारांश: चंद्रमा ${p.moonSign} में • नक्षत्र: ${p.nakshatra}`;
-            document.getElementById('snapshot-sub').innerText = `पर्व: ${dayData.festival} | तिथि: ${p.tithi} | शुभ अमृत काल: ${p.amritKaal}`;
+            document.getElementById('snapshot-sub').innerText = `पर्व: ${dayData.festival} | तिथि: ${p.tithi} | शुभ चौघड़िया: ${p.amritKaal}`;
 
             // Sort Rashis so Pinned Rashi appears first
             const orderedZodiacs = [...ZODIAC_META].sort((a, b) => {

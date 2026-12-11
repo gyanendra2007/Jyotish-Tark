@@ -106,7 +106,7 @@ function buildComputedDay(dateKey, r) {
         panchang: Object.assign({}, p, { dishaShool: wMeta.disha }),
         liveWindows: {
             abhijit: { start: r.w.abhijit[0], end: r.w.abhijit[1], label: "अभिजीत मुहूर्त (Best for Important Work)" },
-            amrit: { start: r.w.amrit[0], end: r.w.amrit[1], label: "अमृत चौघड़िया (Shubh Spiritual & Business Window)" },
+            amrit: { start: r.w.amrit[0], end: r.w.amrit[1], label: "शुभ चौघड़िया (Shubh Spiritual & Business Window)" },
             rahu: { start: r.w.rahu[0], end: r.w.rahu[1], label: "राहु काल (Avoid Starting New Work)" },
             yamaganda: { start: r.w.yama[0], end: r.w.yama[1], label: "यमगंड (Avoid Financial Risk)" }
         },
@@ -115,7 +115,7 @@ function buildComputedDay(dateKey, r) {
                 status: statusType,
                 score: `${Math.min(98, baseScore + 4)}%`,
                 title: r.caution ? "सावधानी रखें (Check Muhurat)" : "वाहन/गैजेट खरीद हेतु अनुकूल",
-                desc: `आज ${nakName} नक्षत्र और ${wMeta.hi} का संयोग है। राहु काल (${p.rahuKaal}) को छोड़कर अमृत चौघड़िया (${p.amritKaal.replace(' (अमृत चौघड़िया)', '')}) या अभिजीत मुहूर्त में खरीदारी करें।`
+                desc: `आज ${nakName} नक्षत्र और ${wMeta.hi} का संयोग है। राहु काल (${p.rahuKaal}) को छोड़कर ${p.amritKaal} या अभिजीत मुहूर्त में खरीदारी करें।`
             },
             finance: {
                 status: r.dow === 2 || r.caution ? "caution" : "good",
@@ -155,7 +155,7 @@ function buildComputedDay(dateKey, r) {
         guidance: [
             { icon: "🕉️", title: r.festival, text: `${festivalLine} आज चंद्रमा ${moonSignName} राशि और ${nakName} नक्षत्र में गोचर कर रहे हैं।` },
             { icon: "🪐", title: `${wMeta.hi} एवं ग्रह प्रभाव`, text: `आज का दिन ${wMeta.planet} द्वारा शासित है। चंद्रमा के ${moonSignName} में होने से कर्म और भावनाओं में संतुलन रखें। उपाय: ${wMeta.remedy}` },
-            { icon: "⏳", title: "राहु काल एवं मुहूर्त", text: `आज राहु काल ${p.rahuKaal} है। इस अवधि में नया शुभ कार्य शुरू न करें। श्रेष्ठ समय: अभिजीत ${p.abhijitMuhurat}, अमृत चौघड़िया ${p.amritKaal.replace(' (अमृत चौघड़िया)', '')}।` }
+            { icon: "⏳", title: "राहु काल एवं मुहूर्त", text: `आज राहु काल ${p.rahuKaal} है। इस अवधि में नया शुभ कार्य शुरू न करें। श्रेष्ठ समय: अभिजीत ${p.abhijitMuhurat}, ${p.amritKaal}।` }
         ]
     };
 }

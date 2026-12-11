@@ -107,7 +107,7 @@ function buildComputedDay(dateKey, r) {
         panchang: Object.assign({}, p, { dishaShool: wMeta.disha }),
         liveWindows: {
             abhijit: { start: r.w.abhijit[0], end: r.w.abhijit[1], label: "Abhijit muhurat (best for important work)" },
-            amrit: { start: r.w.amrit[0], end: r.w.amrit[1], label: "Amrit choghadiya (shubh window for spiritual work and business)" },
+            amrit: { start: r.w.amrit[0], end: r.w.amrit[1], label: "Auspicious choghadiya (shubh window for spiritual work and business)" },
             rahu: { start: r.w.rahu[0], end: r.w.rahu[1], label: "Rahu Kaal (avoid starting new work)" },
             yamaganda: { start: r.w.yama[0], end: r.w.yama[1], label: "Yamaganda (avoid financial risk)" }
         },
@@ -116,7 +116,7 @@ function buildComputedDay(dateKey, r) {
                 status: statusType,
                 score: `${Math.min(98, baseScore + 4)}%`,
                 title: r.caution ? "Take care (check the muhurat)" : "Good for buying a vehicle/gadget",
-                desc: `Today has the combination of ${nakName} nakshatra and ${wMeta.hi}. Leaving out Rahu Kaal (${p.rahuKaal}), shop in Amrit choghadiya (${p.amritKaal.replace(' (Amrit choghadiya)', '')}) or Abhijit muhurat.`
+                desc: `Today has the combination of ${nakName} nakshatra and ${wMeta.hi}. Leaving out Rahu Kaal (${p.rahuKaal}), shop in ${p.amritKaal} or Abhijit muhurat.`
             },
             finance: {
                 status: r.dow === 2 || r.caution ? "caution" : "good",
@@ -156,7 +156,7 @@ function buildComputedDay(dateKey, r) {
         guidance: [
             { icon: "🕉️", title: r.festival, text: `${festivalLine} Today the Moon is transiting ${moonSignName} and ${nakName} nakshatra.` },
             { icon: "🪐", title: `${wMeta.hi} and planetary influence`, text: `Today is ruled by ${wMeta.planet}. With the Moon in ${moonSignName}, keep a balance between work and feelings. Remedy: ${wMeta.remedy}` },
-            { icon: "⏳", title: "Rahu Kaal and muhurat", text: `Today Rahu Kaal is ${p.rahuKaal}. Do not start new auspicious work in this period. Best time: Abhijit ${p.abhijitMuhurat}, Amrit choghadiya ${p.amritKaal.replace(' (Amrit choghadiya)', '')}.` }
+            { icon: "⏳", title: "Rahu Kaal and muhurat", text: `Today Rahu Kaal is ${p.rahuKaal}. Do not start new auspicious work in this period. Best time: Abhijit ${p.abhijitMuhurat}, ${p.amritKaal}.` }
         ]
     };
 }

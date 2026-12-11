@@ -159,7 +159,13 @@
     var brahma = [new Date(s.rise.getTime() - 96 * 60000), new Date(s.rise.getTime() - 48 * 60000)];
     var godh = [new Date(s.set.getTime() - 12 * 60000), new Date(s.set.getTime() + 12 * 60000)];
     var span = function (a) { return hm12(a[0]) + ' - ' + hm12(a[1]); };
-    var amrit = chog.filter(function (x) { return x.name === 'Amrit'; })[0];
+    // best day chaughadiya: Amrit first, then Shubh, then Labh — but never one that falls in Rahu kaal, Yamaganda or Gulika
+    // (e.g. on Thursdays the Amrit chaughadiya is exactly Rahu kaal, which reads as a contradiction).
+    var avoid = [seg(RAHU[dow]), seg(YAMA[dow]), seg(GULI[dow])];
+    var clash = function (x) { return avoid.some(function (a) { return x.s < a[1] && x.e > a[0]; }); };
+    var amrit = null;
+    ['Amrit', 'Shubha', 'Labh'].some(function (nm) { amrit = chog.filter(function (x) { return x.name === nm && !clash(x); })[0] || null; return !!amrit; });
+    if (!amrit) amrit = chog.filter(function (x) { return x.name === 'Amrit'; })[0];
     var bad = chog.filter(function (x) { return x.name === 'Rog' || x.name === 'Kaal'; }).map(function (x) { return x.name + ' ' + hm12(x.s) + ' - ' + hm12(x.e); }).join(', ');
     var ugra = [1, 9, 10, 19, 24, 5, 8, 17, 18];
     var fest = festivals(y, m, d, loc, c);
@@ -183,7 +189,7 @@
         moonSign: moonSign, sunSign: RASHI[c.sunRashi],
         brahmaMuhurat: span(brahma),
         abhijitMuhurat: dow === 3 ? 'Abhijit is not used on Wednesday (' + span(abh) + ')' : span(abh),
-        amritKaal: hm12(amrit.s) + ' - ' + hm12(amrit.e) + ' (Amrit choghadiya)',
+        amritKaal: hm12(amrit.s) + ' - ' + hm12(amrit.e) + ' (' + amrit.name + ' choghadiya)',
         godhuliMuhurat: span(godh),
         rahuKaal: span(seg(RAHU[dow])), yamaganda: span(seg(YAMA[dow])), gulikaKaal: span(seg(GULI[dow])),
         varjyam: bad

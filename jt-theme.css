@@ -483,3 +483,10 @@ html.jt-ad-open, html.jt-ad-open body { overflow: hidden; }
   html[data-site="en"] .jts-bar { flex: 0 1 150px; min-width: 96px; height: 40px; padding: 0 11px; margin-left: 2px; font-size: 13px; }
 }
 
+
+/* ---------- Phase 2 (Dec 2026): readable small text everywhere ----------
+   Many older pages used Tailwind text-xs (12px) / text-sm (14px) for notes and buttons;
+   bump them a little so Hindi stays easy to read on phones. */
+html body main .text-xs { font-size: 13.5px !important; line-height: 1.5; }
+html body main .text-sm { font-size: 15px !important; line-height: 1.55; }
+html body main p:not([class*="text-"]) { font-size: max(1em, 15.5px); }

@@ -74,7 +74,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
   </div>
 </main>
 <script src="astronomy.min.js?v=1" defer></script>
-<script src="panchang-engine.js?v=4" defer></script>
+<script src="panchang-engine.js?v=5" defer></script>
 <script>
 (function(){
 "use strict";
@@ -146,7 +146,7 @@ function slides(D){
     S.push({d:5.5,draw:function(k){rashiSlide(k,x,D,'');}});
     S.push({d:5,draw:function(k){info(k,'💼 करियर और 💰 धन',[['करियर',hx[2]],['धन',hx[3]]],x.z[0]+' '+x.z[1]);}});
     S.push({d:5,draw:function(k){info(k,'❤️ प्रेम और 🩺 सेहत',[['प्रेम व परिवार',hx[4]],['सेहत',hx[5]]],x.z[0]+' '+x.z[1]);}});
-    S.push({d:5,draw:function(k){info(k,'⏰ आज का समय',[['✅ शुभ समय (अभिजित)',D.p.abhijitMuhurat],['✅ अमृत चौघड़िया',D.p.amritKaal.replace(' (अमृत चौघड़िया)','')],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
+    S.push({d:5,draw:function(k){info(k,'⏰ आज का समय',[['✅ शुभ समय (अभिजित)',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
     S.push({d:3,draw:function(k){share(k,D,[x.z[1]]);}});
     S.push({d:4,draw:function(k){outro(k,D);}});
   }else{
@@ -154,7 +154,7 @@ function slides(D){
     if(D.r.festivals.length)S.push({d:3.4,draw:function(k){info(k,'🪔 आज का व्रत-त्योहार',[[D.r.festivals.join(', '),'']],'');}});
     S.push({d:4.2,draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
     S.push({d:3.6,draw:function(k){info(k,'🌞 सूर्य और चंद्र',[['सूर्योदय',D.p.sunrise],['सूर्यास्त',D.p.sunset],['चंद्र राशि',clean(D.p.moonSign)]],'📍 '+D.L.hi+' के समय');}});
-    S.push({d:4,draw:function(k){info(k,'⏰ आज के मुहूर्त',[['✅ अभिजित',D.p.abhijitMuhurat],['✅ अमृत चौघड़िया',D.p.amritKaal.replace(' (अमृत चौघड़िया)','')],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
+    S.push({d:4,draw:function(k){info(k,'⏰ आज के मुहूर्त',[['✅ अभिजित',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
     S.push({d:3.6,draw:function(k){outro(k,D);}});
   }
   return S;

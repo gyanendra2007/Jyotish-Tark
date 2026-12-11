@@ -48,7 +48,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../tailwind.css?v=1">
-  <link rel="stylesheet" href="../jt-theme.css?v=10">
+  <link rel="stylesheet" href="../jt-theme.css?v=11">
   <link rel="stylesheet" href="../rashi.css?v=5">
   <script src="../jt-site.js?v=52" defer></script>
 </head>
@@ -155,7 +155,7 @@ HOME = f'''<main id="main"><style>{JH_CSS}
 <script>(function(){{var el=document.getElementById('jhPan');if(!el)return;function load(s,cb){{var x=document.createElement('script');x.src=s;x.onload=cb;document.head.appendChild(x);}}
 function fill(){{try{{var t=JTP.todayIn('Asia/Kolkata'),d=JTP.day(t[0],t[1],t[2]);document.getElementById('jhPanDate').textContent=d.dateEnglish;
 document.getElementById('jhPanT').innerHTML='<b>Tithi:</b> '+d.p.tithi.split(',')[0]+'<br><b>Nakshatra:</b> '+d.p.nakshatra.split(',')[0]+'<br><b>Rahu Kaal:</b> '+d.p.rahuKaal+'<br><b>Sunrise:</b> '+d.p.sunrise+' · <b>Sunset:</b> '+d.p.sunset+'<br><small>Times for Lucknow (IST).</small>';}}catch(e){{}}}}
-function go(){{if(window.JTP)return fill();load('../astronomy.min.js?v=1',function(){{load('../panchang-engine.js?v=4',fill);}});}}
+function go(){{if(window.JTP)return fill();load('../astronomy.min.js?v=1',function(){{load('../panchang-engine.js?v=5',fill);}});}}
 if('IntersectionObserver' in window){{var io=new IntersectionObserver(function(e){{if(e[0].isIntersecting){{io.disconnect();go();}}}},{{rootMargin:'300px'}});io.observe(el);}}else go();}})();</script>
 </section>
 

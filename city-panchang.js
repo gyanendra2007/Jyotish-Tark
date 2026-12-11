@@ -22,7 +22,7 @@
       row('तिथि', p.tithi) + row('नक्षत्र', p.nakshatra) + row('योग', p.yoga) + row('करण', p.karana) +
       row('मास', p.masa + ' · ' + p.paksha) + row('सूर्योदय / सूर्यास्त', p.sunrise + ' / ' + p.sunset) +
       row('चंद्रोदय / चंद्रास्त', p.moonrise + ' / ' + p.moonset) + row('चंद्र राशि', p.moonSign) +
-      row('अभिजित मुहूर्त', p.abhijitMuhurat, true) + row('अमृत चौघड़िया', p.amritKaal.replace(' (अमृत चौघड़िया)', ''), true) +
+      row('अभिजित मुहूर्त', p.abhijitMuhurat, true) + row('शुभ चौघड़िया', p.amritKaal, true) +
       row('ब्रह्म मुहूर्त', p.brahmaMuhurat) + row('राहु काल', p.rahuKaal) + row('यमगंड', p.yamaganda) + row('गुलिक काल', p.gulikaKaal) +
       (par ? row('एकादशी पारण (अगले दिन)', par, true) : '') +
       '</dl><p class="fx-note">समय ' + esc(L.hi) + ' (' + esc(L.tzLabel) + ') के लिए, लाहिड़ी अयनांश से गणना।</p>';

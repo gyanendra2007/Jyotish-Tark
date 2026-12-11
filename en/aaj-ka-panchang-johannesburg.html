@@ -57,7 +57,7 @@
         }
         
         body {
-            font-family: 'Inter', 'Hind', sans-serif;
+            font-family: 'Mukta', sans-serif;
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: #f3f4f6;
             background-attachment: fixed;
@@ -65,12 +65,12 @@
         }
         
         h1, h2, h3, h4 {
-            font-family: 'Playfair Display', 'Hind', serif;
+            font-family: 'Tiro Devanagari Hindi', serif;
             font-weight: 700;
         }
 
         .hindi {
-            font-family: 'Hind', sans-serif;
+            font-family: 'Mukta', sans-serif;
         }
         
         /* Zero-Latency Pure CSS Nebula Hero Background */
@@ -296,7 +296,7 @@
     </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="rashi.css?v=5">
-  <link rel="stylesheet" href="jt-theme.css?v=10">
+  <link rel="stylesheet" href="jt-theme.css?v=11">
   <script src="jt-site.js?v=52" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -662,7 +662,7 @@
                     <span class="panchang-value auspicious font-bold" id="abhijit-muhurat">--</span>
                 </div>
                 <div class="panchang-item">
-                    <span class="panchang-label">Amrit choghadiya</span>
+                    <span class="panchang-label">Auspicious choghadiya</span>
                     <span class="panchang-value auspicious font-bold" id="amrit-kaal">--</span>
                 </div>
                 <div class="panchang-item">
@@ -739,7 +739,7 @@
                     <div id="card-nak" class="font-bold text-amber-300 mt-0.5">--</div>
                 </div>
                 <div class="bg-emerald-950/60 p-3 rounded-xl border border-emerald-500/40">
-                    <div class="text-xs text-emerald-300">🟢 Shubh Amrit Kaal</div>
+                    <div class="text-xs text-emerald-300">🟢 Auspicious choghadiya</div>
                     <div id="card-shubh" class="font-bold text-white mt-0.5">--</div>
                 </div>
                 <div class="bg-red-950/60 p-3 rounded-xl border border-red-500/40">
@@ -850,8 +850,8 @@
     <!-- Load Oct – Dec 2026 Panchang Database with Fallback Engine -->
     <script>window.JT_LOC = {"hi": "Johannesburg", "en": "Johannesburg", "lat": -26.2041, "lng": 28.0473, "tz": "Africa/Johannesburg", "tzLabel": "Johannesburg time"};</script>
     <script src="astronomy.min.js?v=1" defer></script>
-    <script src="panchang-engine-en.js?v=4" defer></script>
-    <script src="astro_data-en.js?v=3" defer></script>
+    <script src="panchang-engine-en.js?v=5" defer></script>
+    <script src="astro_data-en.js?v=4" defer></script>
 
     <!-- Smart Panchang UI Engine -->
     <script>
@@ -995,7 +995,7 @@
             window.speechSynthesis.cancel();
             const dayData = window.ASTRO_DATABASE[currentDateKey];
             const p = dayData.panchang;
-            const script = `Namaskar, welcome to the daily panchang of Jyotish Tark. Today is ${dayData.dateHindi}. Today’s special festival is ${dayData.festival}. Today’s tithi is ${p.tithi}, and the nakshatra is ${p.nakshatra}. Today the Moon is transiting ${p.moonSign}. Today’s Shubh Amrit Kaal is ${p.amritKaal}, and Rahu Kaal is ${p.rahuKaal}. Do not start new work during Rahu Kaal. Have a blessed day!`;
+            const script = `Namaskar, welcome to the daily panchang of Jyotish Tark. Today is ${dayData.dateHindi}. Today’s special festival is ${dayData.festival}. Today’s tithi is ${p.tithi}, and the nakshatra is ${p.nakshatra}. Today the Moon is transiting ${p.moonSign}. Today’s auspicious choghadiya is ${p.amritKaal}, and Rahu Kaal is ${p.rahuKaal}. Do not start new work during Rahu Kaal. Have a blessed day!`;
             
             const utterance = new SpeechSynthesisUtterance(script);
             utterance.lang = 'en-IN';
@@ -1031,7 +1031,7 @@
             if (goodChandraHouses.includes(houseFromMoon)) {
                 score += 30;
                 chandraSummary = `🟢 <strong>Chandra bal good (house ${houseFromMoon}):</strong> today the Moon is transiting the <strong>house ${houseFromMoon}</strong> from your sign. This supports mental clarity, money gains and success in work.`;
-                remedyText = `💡 <strong>Personal muhurat advice:</strong> start your important work in <strong>${dayData.panchang.amritKaal}</strong> (Amrit Kaal).`;
+                remedyText = `💡 <strong>Personal muhurat advice:</strong> start your important work in <strong>${dayData.panchang.amritKaal}</strong>.`;
             } else if (ashtamaOrBadHouses.includes(houseFromMoon)) {
                 score -= 20;
                 chandraSummary = `🔴 <strong>Chandra bal weak (house ${houseFromMoon}):</strong> today the Moon is in the <strong>house ${houseFromMoon}</strong> from your sign. Because of a 4th, 8th or 12th Moon, avoid big financial risks and arguments today.`;

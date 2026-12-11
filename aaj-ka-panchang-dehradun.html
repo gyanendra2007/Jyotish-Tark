@@ -56,7 +56,7 @@
         }
         
         body {
-            font-family: 'Inter', 'Hind', sans-serif;
+            font-family: 'Mukta', sans-serif;
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: #f3f4f6;
             background-attachment: fixed;
@@ -64,12 +64,12 @@
         }
         
         h1, h2, h3, h4 {
-            font-family: 'Playfair Display', 'Hind', serif;
+            font-family: 'Tiro Devanagari Hindi', serif;
             font-weight: 700;
         }
 
         .hindi {
-            font-family: 'Hind', sans-serif;
+            font-family: 'Mukta', sans-serif;
         }
         
         /* Zero-Latency Pure CSS Nebula Hero Background */
@@ -295,7 +295,7 @@
     </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="rashi.css?v=5">
-  <link rel="stylesheet" href="jt-theme.css?v=10">
+  <link rel="stylesheet" href="jt-theme.css?v=11">
   <script src="jt-site.js?v=52" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -660,7 +660,7 @@
                     <span class="panchang-value auspicious font-bold" id="abhijit-muhurat">--</span>
                 </div>
                 <div class="panchang-item">
-                    <span class="panchang-label">अमृत चौघड़िया</span>
+                    <span class="panchang-label">शुभ चौघड़िया</span>
                     <span class="panchang-value auspicious font-bold" id="amrit-kaal">--</span>
                 </div>
                 <div class="panchang-item">
@@ -741,7 +741,7 @@
                     <div id="card-nak" class="font-bold text-amber-300 mt-0.5">--</div>
                 </div>
                 <div class="bg-emerald-950/60 p-3 rounded-xl border border-emerald-500/40">
-                    <div class="text-xs text-emerald-300">🟢 शुभ अमृत काल</div>
+                    <div class="text-xs text-emerald-300">🟢 शुभ चौघड़िया</div>
                     <div id="card-shubh" class="font-bold text-white mt-0.5">--</div>
                 </div>
                 <div class="bg-red-950/60 p-3 rounded-xl border border-red-500/40">
@@ -852,8 +852,8 @@
     <!-- Load Oct – Dec 2026 Panchang Database with Fallback Engine -->
     <script>window.JT_LOC = {"hi": "देहरादून", "en": "Dehradun", "lat": 30.3165, "lng": 78.0322, "tz": "Asia/Kolkata", "tzLabel": "IST"};</script>
     <script src="astronomy.min.js?v=1" defer></script>
-    <script src="panchang-engine.js?v=4" defer></script>
-    <script src="astro_data.js?v=3" defer></script>
+    <script src="panchang-engine.js?v=5" defer></script>
+    <script src="astro_data.js?v=4" defer></script>
 
     <!-- Smart Panchang UI Engine -->
     <script>
@@ -997,7 +997,7 @@
             window.speechSynthesis.cancel();
             const dayData = window.ASTRO_DATABASE[currentDateKey];
             const p = dayData.panchang;
-            const script = `नमस्कार, ज्योतिष तर्क के दैनिक पंचांग में आपका स्वागत है। आज ${dayData.dateHindi} है। आज का विशेष पर्व ${dayData.festival} है। आज की तिथि ${p.tithi} है, तथा नक्षत्र ${p.nakshatra} है। आज चंद्रमा ${p.moonSign} राशि में गोचर कर रहे हैं। आज का शुभ अमृत काल ${p.amritKaal} तक रहेगा, और राहु काल ${p.rahuKaal} तक रहेगा। राहु काल में नए कार्य प्रारंभ न करें। आपका दिन मंगलमय हो!`;
+            const script = `नमस्कार, ज्योतिष तर्क के दैनिक पंचांग में आपका स्वागत है। आज ${dayData.dateHindi} है। आज का विशेष पर्व ${dayData.festival} है। आज की तिथि ${p.tithi} है, तथा नक्षत्र ${p.nakshatra} है। आज चंद्रमा ${p.moonSign} राशि में गोचर कर रहे हैं। आज का शुभ चौघड़िया ${p.amritKaal} रहेगा, और राहु काल ${p.rahuKaal} तक रहेगा। राहु काल में नए कार्य प्रारंभ न करें। आपका दिन मंगलमय हो!`;
             
             const utterance = new SpeechSynthesisUtterance(script);
             utterance.lang = 'hi-IN';
@@ -1033,7 +1033,7 @@
             if (goodChandraHouses.includes(houseFromMoon)) {
                 score += 30;
                 chandraSummary = `🟢 <strong>चंद्र बल शुभ (${houseFromMoon}वां भाव):</strong> आज चंद्रमा आपकी राशि से <strong>${houseFromMoon}वें भाव</strong> में गोचर कर रहे हैं। यह मानसिक स्पष्टता, धन लाभ और कार्यों में सफलता प्रदान करेगा।`;
-                remedyText = `💡 <strong>व्यक्तिगत मुहूर्त सलाह:</strong> अपने महत्वपूर्ण कार्य <strong>${dayData.panchang.amritKaal}</strong> (अमृत काल) में प्रारंभ करें।`;
+                remedyText = `💡 <strong>व्यक्तिगत मुहूर्त सलाह:</strong> अपने महत्वपूर्ण कार्य <strong>${dayData.panchang.amritKaal}</strong> में प्रारंभ करें।`;
             } else if (ashtamaOrBadHouses.includes(houseFromMoon)) {
                 score -= 20;
                 chandraSummary = `🔴 <strong>चंद्र बल कमजोर (${houseFromMoon}वां भाव):</strong> आज चंद्रमा आपकी राशि से <strong>${houseFromMoon}वें भाव</strong> में हैं। अष्टम/द्वादश या चतुर्थ चंद्रमा के कारण आज बड़े वित्तीय जोखिम और विवाद से बचें।`;

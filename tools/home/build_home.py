@@ -71,7 +71,7 @@ PANCHANG = '''<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"
 <script>(function(){var el=document.getElementById('jhPan');if(!el)return;function load(s,cb){var x=document.createElement('script');x.src=s;x.onload=cb;x.onerror=function(){};document.head.appendChild(x);}
 function fill(){try{var t=JTP.todayIn('Asia/Kolkata'),d=JTP.day(t[0],t[1],t[2]);document.getElementById('jhPanDate').textContent=d.dateHindi;
 document.getElementById('jhPanT').innerHTML='<b>तिथि:</b> '+d.p.tithi.split(',')[0]+'<br><b>नक्षत्र:</b> '+d.p.nakshatra.split(',')[0]+'<br><b>राहुकाल:</b> '+d.p.rahuKaal+'<br><b>सूर्योदय:</b> '+d.p.sunrise+' · <b>सूर्यास्त:</b> '+d.p.sunset+(d.hasFestival?'<br><b>आज:</b> '+d.festivals.join(', '):'');}catch(e){}}
-function go(){if(window.JTP)return fill();load('astronomy.min.js?v=1',function(){load('panchang-engine.js?v=4',fill);});}
+function go(){if(window.JTP)return fill();load('astronomy.min.js?v=1',function(){load('panchang-engine.js?v=5',fill);});}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go();}},{rootMargin:'300px'});io.observe(el);}else go();})();</script>
 </section>'''
 
