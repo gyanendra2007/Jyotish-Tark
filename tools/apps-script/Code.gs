@@ -64,25 +64,34 @@ const PRODUCTS = {
 // rudraksha (product "rud"): the price comes from this table — keep it the same as rudraksha.html
 // id: [price, certificate extra, name]
 const RUD = {
-  "5": [499, 500, "5 Mukhi Rudraksha"],
-  "4": [999, 500, "4 Mukhi Rudraksha"],
-  "3": [1499, 500, "3 Mukhi Rudraksha"],
-  "6": [1499, 500, "6 Mukhi Rudraksha"],
-  "7": [1999, 500, "7 Mukhi Rudraksha"],
+  "5": [151, 500, "5 Mukhi Rudraksha"],
+  "4": [201, 500, "4 Mukhi Rudraksha"],
+  "3": [1100, 500, "3 Mukhi Rudraksha"],
+  "6": [201, 500, "6 Mukhi Rudraksha"],
+  "7": [1100, 500, "7 Mukhi Rudraksha"],
   "8": [3999, 500, "8 Mukhi Rudraksha"],
-  "9": [4999, 500, "9 Mukhi Rudraksha"],
-  "2": [9999, 500, "2 Mukhi Rudraksha"],
-  "gs": [15499, 500, "Gauri Shankar Rudraksha"],
-  "vidya": [2199, 1000, "4 मुखी + 6 मुखी"],
-  "dhan": [5299, 1000, "7 मुखी + 8 मुखी"],
-  "shakti": [5799, 1000, "3 मुखी + 9 मुखी"],
-  "vivah": [22999, 1000, "2 मुखी + गौरी शंकर"],
-  "saraswati": [3099, 1500, "4 मुखी + 4 मुखी + 6 मुखी"],
-  "business": [6999, 1500, "7 मुखी + 7 मुखी + 8 मुखी"],
-  "swasthya": [3999, 2500, "3 + 3 + 5 + 5 + 5 मुखी"],
-  "water": [1299, 1500, "3 पंचमुखी दाने"]
+  "9": [5100, 500, "9 Mukhi Rudraksha"],
+  "2": [10001, 500, "2 Mukhi Rudraksha"],
+  "gs": [15000, 500, "Gauri Shankar Rudraksha"],
+  "vidya": [402, 1000, "4 मुखी + 6 मुखी"],
+  "dhan": [5099, 1000, "7 मुखी + 8 मुखी"],
+  "shakti": [6200, 1000, "3 मुखी + 9 मुखी"],
+  "vivah": [25001, 1000, "2 मुखी + गौरी शंकर"],
+  "saraswati": [603, 1500, "4 मुखी + 4 मुखी + 6 मुखी"],
+  "business": [6199, 1500, "7 मुखी + 7 मुखी + 8 मुखी"],
+  "swasthya": [2653, 2500, "3 + 3 + 5 + 5 + 5 मुखी"],
+  "water": [453, 1500, "3 पंचमुखी दाने"]
 };
-const RUD_PARTNER_OFF = 10;   // % off on rudraksha with any partner code
+const RUD_PARTNER_OFF = 0;    // no discount on rudraksha (the partner still gets the commission below)
+// Live prices: rudraksha-prices.json on the website ({id: [price, certificate extra]}), cached 10 min.
+// So a price change on the site needs no redeploy here; the table above is only the fallback.
+function rudItem(id) {
+  const base = RUD[id]; if (!base) return null;
+  const c = CacheService.getScriptCache(); let t = c.get("rudprices");
+  if (!t) { try { const r = UrlFetchApp.fetch(SITE + "rudraksha-prices.json?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) { t = r.getContentText(); c.put("rudprices", t, 600); } } catch (x) { /* use the fallback */ } }
+  try { const j = JSON.parse(t || "{}")[id]; if (j && j[0] > 0) return [Number(j[0]), Number(j[1]) || base[1], base[2]]; } catch (x) { /* fallback */ }
+  return base;
+}
 const RUD_PARTNER_COMM = 15;  // partner commission % on rudraksha
 // promo codes: SHA-256 of the UPPER-CASE code → % off (same list as jt-promo.js)
 const PROMO = {
@@ -144,7 +153,7 @@ function create(b) {
   const cur = b.currency === "USD" && P.usd ? "USD" : "INR";
   let list = cur === "USD" ? P.usd : P.inr;
   const isRud = b.product === "rud", ex = b.extra && typeof b.extra === "object" ? b.extra : {};
-  if (isRud) { const it = RUD[String(ex.item || "")]; if (!it) return { ok: false, error: "item" }; list = it[0] + (ex.cert ? it[1] : 0); }
+  if (isRud) { const it = rudItem(String(ex.item || "")); if (!it) return { ok: false, error: "item" }; list = it[0] + (ex.cert ? it[1] : 0); }
   const phone = cleanPhone(b.phone);
   if (!phone && !b.wallet) return { ok: false, error: "phone" };
   const name = clip(b.name, 100);
@@ -205,7 +214,7 @@ function create(b) {
     order_id: oid, order_amount: amount, order_currency: cur,
     customer_details: { customer_id: "c" + phone.replace(/\D/g, "").slice(-12), customer_phone: phone, customer_name: name.length >= 3 ? name : name + " ji", customer_email: validEmail(b.email) ? b.email : undefined },
     order_meta: { return_url: ret },
-    order_note: P.name + (isRud ? " " + RUD[String(ex.item)][2] + (ex.cert ? " + certificate" : "") : "") + (code ? " | " + ctype + " " + code : ""),
+    order_note: P.name + (isRud ? " " + (RUD[String(ex.item)] || ["", "", ""])[2] + (ex.cert ? " + certificate" : "") : "") + (code ? " | " + ctype + " " + code : ""),
     order_tags: { product: b.product, code_type: ctype || "none", code: code || "none" }
   };
   const r = cf("post", "/pg/orders", body);

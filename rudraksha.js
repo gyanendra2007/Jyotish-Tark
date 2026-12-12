@@ -11,7 +11,7 @@
      https://jyotishtark.in/rudraksha.html?jtpaid=rud
    ========================================================================== */
 window.JTR_PAY = Object.assign({
-  cashfreeReady: true,
+  cashfreeReady: false,  // the fixed-amount Cashfree forms still carry the old (Dec 2026) prices — keep off unless they are updated
   base: "https://payments.cashfree.com/forms/",
   whatsapp: "919236491389",
   forms: {
@@ -47,12 +47,12 @@ window.JTR_PAY = Object.assign({
 
   const total = (id, cert) => D.items[id].price + (cert ? D.items[id].cert : 0);
   // partner code: 10% off on rudraksha (commission 15% — worked out on the server)
-  const RUD_OFF = 10, CO = window.JTCheckout;
+  const CO = window.JTCheckout;  // no discounts on rudraksha (a partner code is still recorded for the partner's commission)
   const online = () => !!(CO && CO.enabled && CO.enabled());
   let PT = null; // {c, n} once the code is confirmed by the server
   try { const p0 = CO && CO.partner(); if (p0 && p0.d != null) PT = p0; } catch (e) { /* ignore */ }
-  const pay = (id, cert) => PT ? Math.round(total(id, cert) * (100 - RUD_OFF) / 100) : total(id, cert);
-  const amtHtml = (id, cert) => PT ? `<s style="opacity:.6;font-weight:500">₹${inr(total(id, cert))}</s> ₹${inr(pay(id, cert))}` : `₹${inr(total(id, cert))}`;
+  const pay = (id, cert) => total(id, cert);
+  const amtHtml = (id, cert) => `₹${inr(total(id, cert))}`;
   function refreshCards() { $$(".rd-card").forEach((card) => { const id = card.dataset.id, el = $(".rd-buyamt", card); if (el && D.items[id]) el.innerHTML = amtHtml(id, certOf(id)); }); strip(); }
   function strip() {
     let b = $("#rdPt");
@@ -62,7 +62,7 @@ window.JTR_PAY = Object.assign({
       b.style.cssText = "position:relative;z-index:60;padding:9px 14px;background:linear-gradient(90deg,#14532D,#15803D);color:#fff;font:600 15px/1.4 Mukta,system-ui,sans-serif;text-align:center";
       document.body.insertBefore(b, document.body.firstChild);
     }
-    b.innerHTML = `🎁 ${PT.n ? esc(PT.n) + " जी के लिंक से — " : `पार्टनर कोड ${esc(PT.c)} — `}सभी रुद्राक्ष पर <b style="color:#FDE68A">${RUD_OFF}% छूट</b> · ऑर्डर में अपने-आप लगेगी`;
+    b.innerHTML = `🎁 ${PT.n ? esc(PT.n) + " जी के लिंक से — " : `पार्टनर कोड ${esc(PT.c)} — `}आपका पार्टनर कोड ऑर्डर में अपने-आप जुड़ जाएगा`;
   }
   async function usePartner(code) {
     code = String(code || "").trim().toUpperCase();
@@ -146,7 +146,7 @@ window.JTR_PAY = Object.assign({
       `Order ID: ${o.oid}`,
       `📿 ${it.name}${it.sub ? ` (${it.sub})` : ""}`,
       `सर्टिफिकेट: ${o.cert ? "हाँ, लैब सर्टिफिकेट सहित" : "नहीं"}`,
-      `कुल राशि: ₹${inr(o.amt)}${o.partner && o.list && o.list !== o.amt ? ` (मूल ₹${inr(o.list)} — ${RUD_OFF}% छूट)` : ""}`,
+      `कुल राशि: ₹${inr(o.amt)}`,
       `भुगतान: ${o.pay === "cod" ? "कैश ऑन डिलीवरी" : o.paid ? "ऑनलाइन — भुगतान हो चुका ✅" : "ऑनलाइन (UPI)"}`,
       o.partner ? `पार्टनर कोड: ${o.partner}` : "",
       ``,
@@ -186,7 +186,7 @@ window.JTR_PAY = Object.assign({
       const c = curCert(), a = "₹" + inr(pay(id, c));
       $("#rdTot").innerHTML = amtHtml(id, c); $("#rdTot2").textContent = a;
       $$("[data-p]", body).forEach((b) => { b.textContent = "₹" + inr(pay(id, b.dataset.p === "1")); });
-      const m = $("#rdPcM", body); if (m) m.textContent = PT ? `✓ ${PT.n ? esc(PT.n) + " जी का " : ""}कोड लागू — ${RUD_OFF}% छूट` : "";
+      const m = $("#rdPcM", body); if (m) m.textContent = PT ? `✓ ${PT.n ? esc(PT.n) + " जी का " : ""}कोड लागू` : "";
       const on = $('input[name="pay"][value="online"]', body), ok = online() || !!formUrl(id, c);
       on.disabled = !ok; if (!ok && on.checked) $('input[name="pay"][value="cod"]', body).checked = true;
       on.nextElementSibling.querySelector("small").textContent = ok ? "UPI · कार्ड · नेट-बैंकिंग" : "जल्द उपलब्ध";
@@ -212,11 +212,16 @@ window.JTR_PAY = Object.assign({
         // verified checkout: the server sets the price (and the partner discount/commission) and records the order
         const btn = $(".rd-buy", body); btn.disabled = true; btn.textContent = "कृपया रुकें…";
         const r = await CO.start("rud", { name: o.name, phone: o.phone, partner: o.partner || "", cod: o.pay === "cod", lang: "hi",
-          extra: { item: id, cert: o.cert, address: o.addr, city: o.city, pin: o.pin, state: o.state, local: o.oid } });
-        if (r && r.ok && r.order_id) { o.oid = r.order_id; o.amt = r.amount != null ? r.amount : o.amt; store.set("jtr_last", o); }
+          expect: o.amt, extra: { item: id, cert: o.cert, address: o.addr, city: o.city, pin: o.pin, state: o.state, local: o.oid } });
+        if (r && r.ok && r.order_id) { o.oid = r.order_id; store.set("jtr_last", o); }  // the amount is always the page price
         if (r && r.redirect) return; // Cashfree is opening
         btn.disabled = false; btn.innerHTML = `आगे बढ़ें <span class="rd-buyamt" id="rdTot2">₹${inr(o.amt)}</span>`;
         if ((r && r.ok && r.cod) || o.pay === "cod") { showCod(o); return; }
+        if (r && r.error === "price" && window.JTUPIBox) {  // server still has old prices → never charge a different amount; pay the page price by UPI
+          const it = D.items[id];
+          window.JTUPIBox({ amount: o.amt, title: it.name, note: "JT " + o.oid, msg: `नमस्ते, मैंने ${it.name}${o.cert ? " (सर्टिफिकेट सहित)" : ""} के लिए ₹${inr(o.amt)} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nऑर्डर: ${o.oid}\nनाम: ${o.name}\nमोबाइल: ${o.phone}\nपता: ${o.addr}, ${o.city}, ${o.state} ${o.pin}\n(jyotishtark.in से)` });
+          return;
+        }
         if (r && r.error === "unknown product" && formUrl(id, o.cert)) { o.amt = o.list; store.set("jtr_last", o); showPay(o); return; }  // backend not updated yet → old fixed-price form  // COD still works through WhatsApp if the server is unreachable
         $("#rdErr").textContent = r && r.error === "phone" ? "मोबाइल नंबर सही नहीं है।" : "ऑर्डर शुरू नहीं हो सका — दोबारा कोशिश करें, या कैश ऑन डिलीवरी चुनें / WhatsApp करें: 92364 91389";
         return;

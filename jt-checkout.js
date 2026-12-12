@@ -484,6 +484,7 @@ window.JTCheckout = (function () {
     let r;
     try { r = await post("create", Object.assign({ product, currency: "INR" }, b)); } catch (e) { r = { ok: false, error: "network" }; }
     if (!r || !r.ok || r.cod || r.free) return r;
+    if (b && b.expect != null && Math.round(Number(r.amount)) !== Math.round(Number(b.expect))) return { ok: false, error: "price", amount: r.amount, order_id: r.order_id };
     ga("begin_checkout", { value: r.amount || 0, currency: "INR", items: [{ item_name: product }] });
     if (r.razorpay) { const ok = await openRazorpay(r, product, b && b.lang === "en", () => { /* closed */ }); return ok ? Object.assign({ redirect: true }, r) : { ok: false, error: "sdk" }; }
     if (r.upi) { css(); const ov = document.createElement("div"); ov.className = "jco"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); document.body.appendChild(ov); upiScreen(ov, r, product, b && b.lang === "en"); return Object.assign({ redirect: true }, r); }
