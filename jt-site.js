@@ -23,6 +23,25 @@ window.JT_UPI_OFF = true;
     });
   }
 
+  // "Tools" mega menu in the header: click / Enter opens, hover opens on a mouse, Esc or a click outside closes
+  function mega() {
+    var box = document.querySelector(".jt-mega"); if (!box || box.dataset.jtReady) return; box.dataset.jtReady = "1";
+    var btn = box.querySelector(".jt-mega-btn"), pan = box.querySelector(".jt-mega-panel"), t = 0;
+    function set(open) {
+      clearTimeout(t); btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { pan.hidden = false; requestAnimationFrame(function () { pan.classList.add("on"); }); }
+      else { pan.classList.remove("on"); pan.hidden = true; }
+    }
+    btn.addEventListener("click", function () { set(pan.hidden); });
+    document.addEventListener("click", function (e) { if (!pan.hidden && !box.contains(e.target)) set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden) { set(false); btn.focus(); } });
+    box.addEventListener("focusout", function (e) { if (!box.contains(e.relatedTarget)) set(false); });
+    if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      box.addEventListener("mouseenter", function () { clearTimeout(t); t = setTimeout(function () { set(true); }, 120); });
+      box.addEventListener("mouseleave", function () { clearTimeout(t); t = setTimeout(function () { set(false); }, 250); });
+    }
+  }
+
   var ICON = {
     share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/>',
     wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
@@ -649,7 +668,7 @@ window.JT_UPI_OFF = true;
       e.preventDefault(); location.href = enFor(file);
     });
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { mega(); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

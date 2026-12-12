@@ -534,3 +534,53 @@ html, body { overflow-x: clip; max-width: 100%; }
 /* panchang: which place is shown */
 .jt-locnote{margin:0 0 10px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .jt-locnote button,.jt-locnote select{min-height:34px;border-radius:999px;border:1px solid #c9a14a;background:#fff8e6;color:#6b3f00;font:inherit;font-size:14px;padding:3px 12px;cursor:pointer}
+
+/* ---------- menu v3 (Dec 2026): few top links with space, "Tools" opens a card panel, card grid on mobile ---------- */
+@media (min-width: 1024px) {
+  html body .jt-header .jt-nav { display: flex; gap: 6px; margin-left: auto; position: relative; }
+  html body .jt-header .jt-menu-btn { display: none; }
+  html body .jt-mobile-nav { display: none !important; }
+  html body .jt-header .jt-brand { margin-right: 0; }
+  html body .jt-header .jts-bar { margin-left: 10px; }
+}
+html body .jt-nav > a, html body .jt-mega-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 14px !important; border-radius: 999px; font: 500 16px/1 inherit; font-family: inherit; color: var(--jt-ink) !important; background: transparent; border: 1px solid transparent; cursor: pointer; white-space: nowrap; box-shadow: none; transition: background-color .2s, border-color .2s, color .2s; }
+html body .jt-nav > a:hover, html body .jt-mega-btn:hover, html body .jt-mega-btn[aria-expanded="true"] { background: #fff; border-color: #EADBC0; color: var(--jt-maroon) !important; }
+html body .jt-nav > a[aria-current="page"], html body .jt-mega.is-cur > .jt-mega-btn { background: #FFF6E4; border-color: #E2CFA6; color: var(--jt-maroon) !important; box-shadow: none; border-radius: 999px; }
+html body .jt-nav > a.jt-nav-cta { background: var(--jt-maroon); border-color: var(--jt-maroon); color: #fff !important; margin-left: 6px; }
+html body .jt-nav > a.jt-nav-cta:hover, html body .jt-nav > a.jt-nav-cta[aria-current="page"] { background: #5A1414; color: #fff !important; }
+.jt-chev { transition: transform .2s; }
+.jt-mega-btn[aria-expanded="true"] .jt-chev { transform: rotate(180deg); }
+.jt-mega-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; width: min(720px, calc(100vw - 32px)); background: #FFFCF6; border: 1px solid #E8DCC4; border-radius: 18px; box-shadow: 0 18px 40px rgba(74, 15, 18, .14); padding: 14px; opacity: 0; transition: opacity .18s ease; }
+.jt-mega-panel.on { opacity: 1; }
+.jt-mega-panel[hidden] { display: none; }
+.jt-mega-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.jt-mc { display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #EFE3CC; color: var(--jt-ink) !important; text-decoration: none !important; transition: border-color .2s, background-color .2s; }
+.jt-mc:hover, .jt-mc[aria-current="page"] { border-color: #C9A14A; background: #FFF8EA; }
+.jt-mc i { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 10px; background: #FBF1DD; display: grid; place-items: center; font-style: normal; font-size: 19px; }
+.jt-mc b { font-weight: 600; font-size: 15.5px; color: var(--jt-maroon); line-height: 1.25; }
+.jt-mc small { font-size: 12.5px; color: #7A6252; line-height: 1.3; }
+.jt-mega-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; padding: 10px 6px 2px; border-top: 1px dashed #E2CFA6; font-size: 14.5px; }
+.jt-mega-foot a { color: #6B4A3A !important; text-decoration: none; }
+.jt-mega-foot a:last-child { margin-left: auto; color: var(--jt-maroon) !important; font-weight: 600; }
+@media (min-width: 1024px) and (max-width: 1180px) { html body .jt-nav > a, html body .jt-mega-btn { padding: 0 10px !important; font-size: 15px; } html body .jt-header .jt-nav { gap: 2px; } }
+/* mobile menu: cards */
+html body .jt-mobile-nav { padding: 12px 16px 18px; gap: 10px; }
+html body .jt-mobile-nav a.jt-mhome { min-height: 40px; font-size: 15px; color: #6B4A3A !important; }
+.jt-mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html body .jt-mobile-nav a.jt-mt { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 12px; background: #fff; border: 1px solid #EFE3CC; border-radius: 14px; font-size: 16px; line-height: 1.2; }
+html body .jt-mobile-nav a.jt-mt i { font-style: normal; font-size: 20px; width: 32px; height: 32px; border-radius: 9px; background: #FBF1DD; display: grid; place-items: center; flex: 0 0 32px; }
+html body .jt-mobile-nav a.jt-mt[aria-current="page"] { border-color: #C9A14A; background: #FFF6E4; }
+html body .jt-mobile-nav a.jt-mt-c { background: var(--jt-maroon); border-color: var(--jt-maroon); color: #fff !important; }
+html body .jt-mobile-nav a.jt-mt-c i { background: rgba(255, 255, 255, .15); }
+.jt-mh { margin: 6px 2px 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: #8A6A55; }
+.jt-mlinks { display: flex; gap: 6px 18px; padding: 2px 4px; }
+html body .jt-mobile-nav .jt-mlinks a { min-height: 40px; padding: 0 4px; font-size: 15px; color: #6B4A3A !important; }
+@media (max-width: 360px) { html body .jt-mobile-nav a.jt-mt { font-size: 15px; padding: 8px; gap: 8px; } }
+html body .jt-header .jt-nav a.jt-mc { display: grid !important; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; min-height: 0; padding: 12px !important; border-radius: 14px; font-size: 15px; white-space: normal; box-shadow: none; }
+html body .jt-header .jt-nav a.jt-mc b { grid-column: 2; align-self: end; }
+html body .jt-header .jt-nav a.jt-mc small { grid-column: 2; align-self: start; }
+html body .jt-header .jt-nav a.jt-mc i { grid-column: 1; grid-row: 1 / 3; }
+html body .jt-header .jt-nav .jt-mega-foot a { display: inline; min-height: 0; padding: 0 !important; font-size: 14.5px; box-shadow: none; }
+.jt-mega-panel { width: min(780px, calc(100vw - 32px)); }
+@media (max-width: 1180px) { .jt-mega-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.jt-mgrid > a.jt-mt-c:nth-child(odd):last-child { grid-column: 1 / -1; justify-content: center; }

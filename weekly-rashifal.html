@@ -27,8 +27,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
-    <link rel="stylesheet" href="jt-theme.css?v=15">
-    <script src="jt-site.js?v=54" defer></script>
+    <link rel="stylesheet" href="jt-theme.css?v=16">
+    <script src="jt-site.js?v=55" defer></script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -68,17 +68,12 @@
       </a>
       <nav class="jt-nav" aria-label="मुख्य मेनू">
         <a href="kundali-form.html">मुफ़्त कुंडली</a>
-        <a href="consultation.html">परामर्श</a>
-        <a href="rashifal.html">राशिफल</a>
+        <a href="rashifal.html" aria-current="page">राशिफल</a>
         <a href="panchang.html">पंचांग</a>
-        <a href="numerology.html">अंक ज्योतिष</a>
-        <a href="kp-astrology.html">KP ज्योतिष</a>
-        <a href="tarot.html">टैरो</a>
+        <div class="jt-mega"><button type="button" class="jt-mega-btn" aria-expanded="false" aria-controls="jtMega">टूल्स<svg class="jt-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="jt-mega-panel" id="jtMega" hidden><div class="jt-mega-grid"><a class="jt-mc" href="guna-milan-calculator.html"><i aria-hidden="true">💞</i><b>गुण मिलान</b><small>शादी के लिए मिलान</small></a><a class="jt-mc" href="numerology.html"><i aria-hidden="true">🔢</i><b>अंक ज्योतिष</b><small>मूलांक और भाग्यांक</small></a><a class="jt-mc" href="kp-astrology.html"><i aria-hidden="true">🎯</i><b>KP ज्योतिष</b><small>सटीक प्रश्न और समय</small></a><a class="jt-mc" href="tarot.html"><i aria-hidden="true">🃏</i><b>टैरो</b><small>हाँ/ना, 3 और 7 कार्ड</small></a><a class="jt-mc" href="manglik-dosh-calculator.html"><i aria-hidden="true">🔥</i><b>मांगलिक जाँच</b><small>मंगल दोष है या नहीं</small></a><a class="jt-mc" href="sade-sati-calculator.html"><i aria-hidden="true">🪐</i><b>साढ़ेसाती</b><small>शनि का समय जानें</small></a><a class="jt-mc" href="naam-akshar-calculator.html"><i aria-hidden="true">🔤</i><b>नाम अक्षर</b><small>नाम से राशि, शुभ अक्षर</small></a><a class="jt-mc" href="rudraksha.html"><i aria-hidden="true">📿</i><b>रुद्राक्ष</b><small>नेपाली दाने, ₹151 से</small></a></div><div class="jt-mega-foot"><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a><a href="consultation.html">ज्योतिषी से बात करें →</a></div></div></div>
         <a href="bhakti-sangrah.html">भक्ति</a>
-        <a href="rudraksha.html">रुद्राक्ष</a>
         <a href="blog.html">लेख</a>
-        <a href="about.html">हमारे बारे में</a>
-        <a href="contact.html">संपर्क</a>
+        <a class="jt-nav-cta" href="consultation.html">परामर्श</a>
       </nav>
       <button type="button" class="jts-bar" data-jts-open aria-label="वेबसाइट पर खोजें — चालीसा, आरती, पंचांग, कुंडली"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>खोजें — चालीसा, आरती, पंचांग…</span></button>
       <button id="menuToggle" class="jt-menu-btn" type="button" aria-label="मेनू खोलें" aria-controls="mobileNav" aria-expanded="false">
@@ -86,19 +81,10 @@
       </button>
     </div>
     <nav id="mobileNav" class="jt-mobile-nav hidden" aria-label="मोबाइल मेनू">
-      <a href="https://jyotishtark.in/">होम</a>
-      <a href="kundali-form.html">मुफ़्त कुंडली</a>
-        <a href="consultation.html">परामर्श</a>
-        <a href="rashifal.html">राशिफल</a>
-        <a href="panchang.html">पंचांग</a>
-        <a href="numerology.html">अंक ज्योतिष</a>
-        <a href="kp-astrology.html">KP ज्योतिष</a>
-        <a href="tarot.html">टैरो</a>
-        <a href="bhakti-sangrah.html">भक्ति</a>
-        <a href="rudraksha.html">रुद्राक्ष</a>
-        <a href="blog.html">लेख</a>
-        <a href="about.html">हमारे बारे में</a>
-        <a href="contact.html">संपर्क</a>
+      <a class="jt-mhome" href="https://jyotishtark.in/">होम</a>
+      <div class="jt-mgrid"><a class="jt-mt" href="kundali-form.html"><i aria-hidden="true">🪐</i>मुफ़्त कुंडली</a><a class="jt-mt" href="rashifal.html" aria-current="page"><i aria-hidden="true">♈</i>राशिफल</a><a class="jt-mt" href="panchang.html"><i aria-hidden="true">📅</i>पंचांग</a><a class="jt-mt" href="bhakti-sangrah.html"><i aria-hidden="true">🪔</i>भक्ति</a><a class="jt-mt" href="blog.html"><i aria-hidden="true">📰</i>लेख</a><a class="jt-mt jt-mt-c" href="consultation.html"><i aria-hidden="true">📞</i>परामर्श</a></div>
+      <p class="jt-mh">मुफ़्त टूल</p><div class="jt-mgrid"><a class="jt-mt" href="guna-milan-calculator.html"><i aria-hidden="true">💞</i>गुण मिलान</a><a class="jt-mt" href="numerology.html"><i aria-hidden="true">🔢</i>अंक ज्योतिष</a><a class="jt-mt" href="kp-astrology.html"><i aria-hidden="true">🎯</i>KP ज्योतिष</a><a class="jt-mt" href="tarot.html"><i aria-hidden="true">🃏</i>टैरो</a><a class="jt-mt" href="manglik-dosh-calculator.html"><i aria-hidden="true">🔥</i>मांगलिक जाँच</a><a class="jt-mt" href="sade-sati-calculator.html"><i aria-hidden="true">🪐</i>साढ़ेसाती</a><a class="jt-mt" href="naam-akshar-calculator.html"><i aria-hidden="true">🔤</i>नाम अक्षर</a><a class="jt-mt" href="rudraksha.html"><i aria-hidden="true">📿</i>रुद्राक्ष</a></div>
+      <div class="jt-mlinks"><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a></div>
       <a class="jt-cta" href="https://wa.me/919236491389" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp पर बात करें</a>
     </nav>
   </header>
