@@ -9,7 +9,7 @@ D = os.path.join(ROOT, 'tools/en/dict')
 SITE = 'https://jyotishtark.in/'
 EN_PAGES = {'index.html': 'en/', 'consultation.html': 'en/consultation.html', 'sampurna-kundali.html': 'en/sampurna-kundali.html', 'vivah-milan-report.html': 'en/vivah-milan-report.html', 'prem-report.html': 'en/prem-report.html'}
 # sections that are in Hindi only: their English address is a short page that says so (built by build_en.py)
-HINDI_ONLY = ['bhakti-sangrah.html', 'rudraksha.html', 'blog.html']
+HINDI_ONLY = ['bhakti-sangrah.html', 'rudraksha.html']  # blog.html has a full English copy (Dec 2026)
 for f in HINDI_ONLY: EN_PAGES[f] = 'en/' + f
 for f in os.listdir(D):
     if f.endswith('.json') and f != 'common.json': EN_PAGES[f[:-5] + '.html'] = 'en/' + f[:-5] + '.html'
@@ -105,6 +105,7 @@ SAMPLES_EN = '''<p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-a
 NM_NO_TOGGLE = [(r'<div class="nm-lang" role="group".*?</div>', ''), (r'<p class="nm-small" data-en="This language switch[^>]*>.*?</p>', '')]
 POST = {
     'tarot.html': [(r'<div class="tt-langrow">.*?</div>\s*</div>', '')],
+    'blog.html': [(r'encodeURIComponent\(`नमस्ते ज्योतिष तर्क!.*?`\)', 'encodeURIComponent(`Namaste Jyotish Tark! My name/sign is (${userVal}). Please add me to your new astrology articles and free PDF updates.`)')],
     'panchang.html': [(r"utterance\.lang = 'hi-IN';", "utterance.lang = 'en-IN';")],
     'kp-astrology.html': [(r'<label><input type="radio" name="kpLang" value="hi" checked> Hindi</label><label><input type="radio" name="kpLang" value="en"> English</label>', '<label><input type="radio" name="kpLang" value="en" checked> English</label><label><input type="radio" name="kpLang" value="hi"> Hindi</label>')],
     'numerology.html': NM_NO_TOGGLE, 'mobile-number-numerology.html': NM_NO_TOGGLE,

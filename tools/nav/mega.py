@@ -38,7 +38,7 @@ def build(f, s):
             top.append(f'<div class="jt-mega{" is-cur" if cur_tool else ""}"><button type="button" class="jt-mega-btn" aria-expanded="false" aria-controls="jtMega">{label}{CHEV}</button>'
                        f'<div class="jt-mega-panel" id="jtMega" hidden><div class="jt-mega-grid">{cards}</div>{foot}</div></div>')
         elif p == "@blog":
-            top.append(f'<a href="{root}blog.html">{label}</a>')
+            top.append(f'<a href="{href("blog")}"{cur("blog")}>{label}</a>')
         else:
             top.append(f'<a href="{href(p)}"{cur(p)}>{label}</a>')
     top.append(f'<a class="jt-nav-cta" href="{href("consultation")}"{cur("consultation")}>{L("परामर्श", "Consultation")}</a>')
@@ -52,7 +52,7 @@ def build(f, s):
         tiles = []
         for p, label in (TOP_EN if en else TOP_HI):
             if p == "@tools": continue
-            h = f"{root}blog.html" if p == "@blog" else href(p)
+            h = href("blog") if p == "@blog" else href(p)
             tiles.append(f'<a class="jt-mt" href="{h}"{"" if p.startswith("@") else cur(p)}><i aria-hidden="true">{MOB_ICON.get(p, "✨")}</i>{label}</a>')
         tiles.append(f'<a class="jt-mt jt-mt-c" href="{href("consultation")}"{cur("consultation")}><i aria-hidden="true">📞</i>{L("परामर्श", "Consultation")}</a>')
         tools = "".join(f'<a class="jt-mt" href="{href(t[0], t[6])}"{cur(t[0])}><i aria-hidden="true">{t[1]}</i>{L(t[2], t[4])}</a>' for t in TOOLS)
