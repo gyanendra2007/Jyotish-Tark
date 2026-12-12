@@ -307,10 +307,10 @@ window.JT_UPI_OFF = true;
   /* ---------- Jyotish AI shell: launcher + panel (half page on desktop, full screen on phones) ---------- */
   var JTX_CSS = ".jtx-fab{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;align-items:center;gap:10px;padding:6px 20px 6px 6px;border:0;border-radius:999px;background:linear-gradient(120deg,#1E0B16,#4A1230 55%,#7A1F1F);color:#fff;cursor:pointer;font-family:Mukta,system-ui,sans-serif;box-shadow:0 12px 30px rgba(74,15,18,.4),inset 0 0 0 1.5px rgba(241,217,154,.55);transition:transform .2s,opacity .2s}" +
     ".jtx-fab:hover{transform:translateY(-2px)}.jtx-fab:focus-visible,.jtx-hb:focus-visible{outline:3px solid #E9C46A;outline-offset:3px}" +
-    ".jtx-fab::before{content:'';position:absolute;inset:-6px;border-radius:999px;border:2px solid rgba(233,185,73,.55);animation:jtxPulse 2.6s ease-out infinite;pointer-events:none}" +
+    ".jtx-fab::before{content:'';position:absolute;inset:-6px;border-radius:999px;border:2px solid rgba(233,185,73,.55);pointer-events:none}" +
     "@keyframes jtxPulse{0%{opacity:.9;transform:scale(.96)}70%,100%{opacity:0;transform:scale(1.12)}}" +
     ".jtx-orb{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFF3C4,#E9B949 38%,#B8892B 62%,#5A1430);box-shadow:0 0 18px rgba(233,185,73,.6)}" +
-    ".jtx-orb::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px dashed rgba(241,217,154,.85);animation:jtxSpin 16s linear infinite}@keyframes jtxSpin{to{transform:rotate(360deg)}}" +
+    ".jtx-orb::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px dashed rgba(241,217,154,.85);}@keyframes jtxSpin{to{transform:rotate(360deg)}}" +
     ".jtx-orb svg{position:absolute;inset:0;margin:auto}.jtx-dot{position:absolute;right:-1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:#22C55E;border:2px solid #fff}" +
     ".jtx-fab-t{text-align:left}.jtx-fab-t b{display:block;font-size:17px;line-height:1.15}.jtx-fab-t small{display:block;font-size:12.5px;color:#F1D99A;line-height:1.2}" +
     ".jtx-back{position:fixed;inset:0;z-index:9000;background:rgba(20,8,12,.38);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}" +
@@ -607,7 +607,7 @@ window.JT_UPI_OFF = true;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=11"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=12"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -666,7 +666,7 @@ window.JT_UPI_OFF = true;
     var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
     if ((mq && mq.matches) || !("IntersectionObserver" in window)) return;
     var st = document.createElement("style");
-    st.textContent = ".jt-rv{opacity:0;transform:translateY(22px);transition:opacity .75s cubic-bezier(.2,.7,.2,1),transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:var(--jtd,0s)}" +
+    st.textContent = ".jt-rv{opacity:0;transition:opacity .6s ease;transition-delay:var(--jtd,0s)}" + // a soft fade, no sliding (sliding read as the page moving)
       ".jt-rv.jt-in{opacity:1;transform:none}" +
       "#jtProg{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#7A1F1F,#B8892B,#E9C27A);z-index:10001;pointer-events:none}" +
       "@media print{.jt-rv{opacity:1!important;transform:none!important}#jtProg{display:none}}";
@@ -692,7 +692,7 @@ window.JT_UPI_OFF = true;
       }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
       picked.forEach(function (el) {
         var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
-        el.style.setProperty("--jtd", (Math.min(sib, 6) * 0.07).toFixed(2) + "s");
+        el.style.setProperty("--jtd", (Math.min(sib, 4) * 0.05).toFixed(2) + "s");
         el.classList.add("jt-rv"); io.observe(el);
       });
       // safety: anything still hidden after 6 s while in view gets shown
@@ -751,5 +751,13 @@ window.JT_UPI_OFF = true;
       if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
       setTimeout(function () { var r = document.querySelector("#gmRes,#nmMainOut"); if (r && r.innerHTML) try { r.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* */ } }, 700);
     }, 500);
+  })();
+
+  // Remember the city a visitor picks on any panchang page, so the home card and panchang.html use it next time.
+  (function () {
+    function slugOf(h) { h = String(h || "").split("/").pop().replace(/\.html.*$/, ""); return h === "panchang" ? "lucknow" : h.indexOf("aaj-ka-panchang-") === 0 ? h.slice(16) : ""; }
+    function keep(h) { var s = slugOf(h); if (s) try { localStorage.setItem("jt_city", s); } catch (e) {} }
+    document.addEventListener("change", function (e) { if (e.target && e.target.id === "cityPick") keep(e.target.value); }, true);
+    document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest(".jcp-l a"); if (a) keep(a.getAttribute("href")); }, true);
   })();
 })();

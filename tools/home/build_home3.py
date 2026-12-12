@@ -12,7 +12,17 @@ sys.path.insert(0, HERE)
 import build_home as v2  # noqa: E402  (services, rashi grid, founder, trust, form, CSS)
 
 def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
-def wr(p, s): open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(s)
+CALM = [  # entrance effects fade in place; nothing slides, scales or loops
+    ('@keyframes jhUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}', '@keyframes jhUp{from{opacity:0}to{opacity:1}'),
+    ('@keyframes jhRise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}', '@keyframes jhRise{from{opacity:0}to{opacity:1}'),
+    ('@keyframes jhUpT{from{transform:translateY(14px)}to{transform:none}', '@keyframes jhUpT{from{opacity:.4}to{opacity:1}'),
+    ('@keyframes jhPop{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.9)}100%{opacity:1;transform:translateX(-50%)}}', '@keyframes jhPop{0%{opacity:0;transform:translateX(-50%)}100%{opacity:1;transform:translateX(-50%)}}'),
+]
+def wr(p, s):
+    if p in ('index.html', 'en/index.html'):
+        for x, y in CALM: s = s.replace(x, y)
+        s = re.sub(r'\n\s*\.(jh-arch:before|jh-btn\.p:after|jhB \.jh-sky i|jh-r:hover img)\{animation:jh(Spin|Shine|Twinkle|Float)[^}]*\}', '', s)
+    open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(s)
 
 # ---------- jt-bhava.js: the daily Moon-transit texts, taken from rashifal.html so both pages say the same ----------
 def bhava_js():
@@ -27,6 +37,7 @@ def bhava_js():
     wr('jt-bhava.js', '/* Daily Moon-transit meanings by house from the Moon sign. Generated from rashifal.html by tools/home/build_home3.py — edit there. */\nwindow.JT_BHAVA = ' + s[a:b] + ';\n')
 
 CSS3 = r'''
+/* ===== home v3 start */
 .jh-k,.jh-art .t{color:#8A5A12!important}
 .jhB-form .alt a{display:inline-block;padding:8px 0;min-height:24px}
 .jht [hidden]{display:none!important}
@@ -104,7 +115,8 @@ CSS3 = r'''
 .jt-pan{display:flex;flex-direction:column;padding:26px 26px 24px}
 .jt-pan .k{color:var(--gd2);font-weight:700;font-size:14px;letter-spacing:.08em}
 .jt-pan h3{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:34px;line-height:1.2;color:#fff;margin:4px 0 2px}
-.jt-pan .sub{margin:0 0 16px;color:#F1D99A;font-size:17px;font-weight:600;min-height:1.4em}
+.jt-pan .sub{margin:0 0 6px;color:#F1D99A;font-size:17px;font-weight:600;min-height:1.4em}
+.jt-loc{margin:0 0 14px;min-height:34px;color:#E9DDC0;font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jt-loc button,.jt-loc select{min-height:32px;border-radius:999px;border:1px solid rgba(241,217,154,.5);background:rgba(255,255,255,.08);color:#F1D99A;font:inherit;font-size:14px;padding:3px 12px;cursor:pointer}.jt-loc select option,.jt-loc select optgroup{color:#222;background:#fff}
 .jt-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .jt-tile{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(241,217,154,.22)}
 .jt-tile .l{display:block;font-size:14px;font-weight:600;color:var(--gd2)}
@@ -194,7 +206,7 @@ L = {
    pre='', ex=['मेरी शादी कब होगी?', 'नौकरी में बदलाव करूँ या नहीं?', 'आज राहुकाल कब है?'],
    ph=['अपनी परेशानी लिखिए — जैसे: मेरी शादी कब होगी?', 'जैसे: नौकरी कब लगेगी?', 'जैसे: साढ़ेसाती में क्या करें?', 'जैसे: आज कौन-सा काम शुभ है?'],
    ask_lbl='ज्योतिष AI से पूछें', ask_btn='पूछें', ex_lbl='लोग पूछते हैं:',
-   today_k='आज · लखनऊ', today_h='आपका आज', today_p='आज का पंचांग और आपकी राशि पर चंद्रमा का गोचर — रोज़ बदलता है।',
+   today_k='आज · <span id="jtCity">लखनऊ</span>', today_h='आपका आज', today_p='आज का पंचांग और आपकी राशि पर चंद्रमा का गोचर — रोज़ बदलता है।',
    pan_k='आज का पंचांग', full_pan='पूरा पंचांग देखें', pan_href='panchang.html',
    pick_h='आपकी राशि का आज', pick_sm='अपनी चंद्र राशि चुनें — याद रखी जाएगी। राशि नहीं पता? <a href="kundali-form.html">मुफ़्त कुंडली से जानें</a>',
    pick_ph='👆 अपनी राशि चुनें — आज का संकेत यहाँ दिखेगा।',
@@ -204,7 +216,7 @@ L = {
    pre='../', ex=['When will I get married?', 'Should I change my job?', 'When is Rahu kaal today?'],
    ph=['Type your worry — e.g. When will I get married?', 'e.g. When will I get a job?', 'e.g. What to do in sade sati?', 'e.g. What is good to do today?'],
    ask_lbl='Ask Jyotish AI', ask_btn='Ask', ex_lbl='People ask:',
-   today_k='TODAY · LUCKNOW', today_h='Your day today', today_p="Today's panchang and the Moon's transit over your sign — changes every day.",
+   today_k='TODAY · <span id="jtCity">LUCKNOW</span>', today_h='Your day today', today_p="Today's panchang and the Moon's transit over your sign — changes every day.",
    pan_k="TODAY'S PANCHANG", full_pan='See the full panchang', pan_href='panchang.html',
    pick_h='Your sign today', pick_sm='Pick your Moon sign — we\'ll remember it. Don\'t know it? <a href="kundali-form.html">Find it with the free kundali</a>',
    pick_ph='👆 Pick your sign — today\'s reading shows here.',
@@ -222,7 +234,7 @@ def today_html(lg):
     t, pre = L[lg], L[lg]['pre']
     sk = '<dd><span class="jt-sk" style="width:70%"></span></dd>'
     return (f'<section class="jh-sec jh-today" id="jhToday" data-lang="{lg}"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">{t["today_k"]}</span><h2 class="jh-h">{t["today_h"]}</h2><p>{t["today_p"]}</p></div>'
-            f'<div class="jt2"><div class="jt-pan"><span class="k">{t["pan_k"]}</span><h3 id="jtD">&nbsp;</h3><p class="sub" id="jtM"></p><div class="jt-tiles" id="jtP">' + '<div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div>' * 4 + '</div>'
+            f'<div class="jt2"><div class="jt-pan"><span class="k">{t["pan_k"]}</span><h3 id="jtD">&nbsp;</h3><p class="sub" id="jtM"></p><p class="jt-loc" id="jtL"></p><div class="jt-tiles" id="jtP">' + '<div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div>' * 4 + '</div>'
             f'<div class="jt-times" id="jtT"></div><div class="jt-sun" id="jtS"></div><p class="jt-fest" id="jtF" hidden></p><a class="go" href="{t["pan_href"]}">📅 {t["full_pan"]}</a></div>'
             f'<div class="jt-me"><h3>{t["pick_h"]}</h3><p class="sm">{t["pick_sm"]}</p><div class="jt-rp" id="jtRp">' +
             ''.join(f'<button type="button" data-r="{i}" aria-pressed="false"><img src="{pre}images/ui/rashi-{k}.webp" alt="" width="44" height="44" loading="lazy">{t["names"][i]}</button>' for i, k in enumerate(KEYS)) +
@@ -259,14 +271,18 @@ var f=document.getElementById("jhAsk");if(f){var inp=f.querySelector("input");
 var sec=document.getElementById("jhToday");if(!sec)return;var day=null,mi=-1,bh=null;
 function first(v){return String(v||"").split(",")[0];}
 function moonIdx(ms){ms=String(ms||"");for(var i=0;i<12;i++)if(ms.indexOf(HI[i])===0)return i;return -1;}
-function pan(){var J=window.JTP,t=J.todayIn("Asia/Kolkata");day=J.day(t[0],t[1],t[2]);var p=day.p;mi=moonIdx(p.moonSign);
+var LOC=null;function locNow(){try{LOC=window.JTLOC?JTLOC.get():null;}catch(e){LOC=null;}return LOC;}
+function locUI(){var el=document.getElementById("jtL"),en=LG==="en";if(!el||!LOC||!window.JTLOC)return;var nm=en?LOC.en:LOC.hi;var c=document.getElementById("jtCity");if(c)c.textContent=en?nm.toUpperCase():nm;
+ el.innerHTML="📍 <b>"+esc(nm)+"</b> "+(en?"· times in "+esc(LOC.tzLabel)+" ":"के समय से ")+(LOC.auto&&LOC.slug==="lucknow"&&!/Kolkata|Calcutta/.test((Intl.DateTimeFormat().resolvedOptions().timeZone)||"Asia/Kolkata")?(en?"(your city isn’t listed — use Change → my location) ":"(आपका शहर सूची में नहीं — बदलें → मेरी लोकेशन) "):"")+'<button type="button">'+(en?"Change":"बदलें")+"</button>";
+ el.querySelector("button").addEventListener("click",function(){var s=JTLOC.picker(en,LOC,function(){pan();var r=saved();if(r>=0&&bh)show(r);});el.replaceChild(s,el.querySelector("button"));s.focus();});}
+function pan(){var J=window.JTP;locNow();var t=J.todayIn(LOC?LOC.tz:"Asia/Kolkata");day=J.day(t[0],t[1],t[2],LOC||undefined);locUI();var p=day.p;mi=moonIdx(p.moonSign);
  var en=LG==="en",row=function(a,b){return"<dt>"+a+"</dt><dd>"+esc(b)+"</dd>";};
  var sp=function(v){var m=/^(.*?)\s*\((.*)\)(?:,\s*उपरांत\s*(.*))?$/.exec(String(v||""));return m?{m:m[1],s:m[2]+(m[3]?(en?"":" · फिर "+m[3]):"")}:{m:String(v||""),s:""};};
  var en2=function(v){return (String(v).match(/\(([^)]+)\)/)||[0,v])[1];};
  var tile=function(l,v){var x=typeof v==="string"?{m:v,s:""}:v;return'<div class="jt-tile"><span class="l">'+l+"</span><b>"+esc(x.m)+"</b>"+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</div>";};
  var tm=function(l,v){return"<p>"+l+"<span>"+esc(v)+"</span></p>";};
  document.getElementById("jtD").textContent=en?day.dateEnglish:day.dateHindi;
- document.getElementById("jtM").textContent=en?"Lucknow · times in IST":p.masa+" · "+p.paksha;
+ document.getElementById("jtM").textContent=en?"Vedic panchang · Lahiri ayanamsa":p.masa+" · "+p.paksha;
  document.getElementById("jtP").innerHTML=en?tile("🌙 Moon sign",en2(p.moonSign))+tile("☀️ Sun sign",en2(p.sunSign))+tile("🌅 Sunrise",p.sunrise)+tile("🌇 Sunset",p.sunset)
   :tile("📿 तिथि",sp(p.tithi))+tile("⭐ नक्षत्र",sp(p.nakshatra))+tile("🧘 योग",sp(p.yoga))+tile("🔸 करण",sp(p.karana))+tile("🌙 चंद्र राशि",String(p.moonSign).split(" (")[0])+tile("☀️ सूर्य राशि",String(p.sunSign).split(" (")[0]);
  document.getElementById("jtT").innerHTML='<div class="jt-tm g"><h4>✅ '+(en?"Good times":"शुभ समय")+"</h4>"+tm(en?"Brahma muhurat":"ब्रह्म मुहूर्त",p.brahmaMuhurat)+tm(en?"Abhijit":"अभिजित",p.abhijitMuhurat)+tm(en?"Godhuli":"गोधूलि",p.godhuliMuhurat)+"</div>"+
@@ -287,9 +303,9 @@ function show(r){var out=document.getElementById("jtOut");if(mi<0||r<0)return;
  setTimeout(function(){week(r);},30);
 }
 // next 7 days for this Moon sign: the same house-from-Moon rules as the rashifal page, from the real Moon sign each day
-function week(r){var el=document.getElementById("jtWk"),J=window.JTP;if(!el||!J||!bh)return;var en=LG==="en",t=J.todayIn("Asia/Kolkata"),b0=Date.UTC(t[0],t[1]-1,t[2]),h="",best=null;
+function week(r){var el=document.getElementById("jtWk"),J=window.JTP;if(!el||!J||!bh)return;var en=LG==="en",t=J.todayIn(LOC?LOC.tz:"Asia/Kolkata"),b0=Date.UTC(t[0],t[1]-1,t[2]),h="",best=null;
  var WD=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
- for(var i=1;i<=7;i++){var d=new Date(b0+i*864e5),x;try{x=J.day(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}catch(e){continue;}
+ for(var i=1;i<=7;i++){var d=new Date(b0+i*864e5),x;try{x=J.day(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),LOC||undefined);}catch(e){continue;}
   var mm=moonIdx(x.p.moonSign);if(mm<0)continue;var hh=((mm-r+12)%12)+1,sc=bh[hh].score,c=sc>=75?"g":sc>=55?"m":"c";
   if(c==="g"&&!best)best=WD[x.dow]+" "+d.getUTCDate();
   h+='<li class="'+c+'" title="'+esc(en?OE[hh-1]+" house":bh[hh].tag)+'"><b>'+WD[x.dow]+"</b><span>"+d.getUTCDate()+"</span><i></i></li>";}
@@ -297,7 +313,7 @@ function week(r){var el=document.getElementById("jtWk"),J=window.JTP;if(!el||!J|
 function meter(sc,en){if(sc==null)return"";var lv=sc>=75?(en?"Favourable":"अनुकूल दिन"):sc>=55?(en?"Mixed":"मिला-जुला दिन"):(en?"Take care":"सावधानी का दिन");return'<div class="jt-meter"><i style="width:'+sc+'%"></i></div><span class="lv">'+lv+"</span>";}
 function saved(){try{var v=localStorage.getItem("jt_pinned_rashi");return v==null||v===""?-1:+v;}catch(e){return -1;}}
 document.getElementById("jtRp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var r=+b.getAttribute("data-r");try{localStorage.setItem("jt_pinned_rashi",r);}catch(x){}try{if(window.JTACC&&JTACC.signedIn())JTACC.save({rashi:r});}catch(x){}ready.then(function(){show(r);});try{if(window.gtag)gtag("event","home_rashi",{r:K[r]});}catch(x){}});
-var ready=null;function go(){ready=(window.JTP?Promise.resolve():load("astronomy.min.js?v=1").then(function(){return load("panchang-engine.js?v=5");})).then(pan).then(function(){return window.JT_BHAVA?0:load("jt-bhava.js?v=1");}).then(function(){bh=window.JT_BHAVA;var s=saved();if(s>=0)show(s);}).catch(function(){});return ready;}
+var ready=null;function go(){ready=(window.JTP?Promise.resolve():load("astronomy.min.js?v=1").then(function(){return load("panchang-engine.js?v=5");})).then(function(){return window.JTLOC?0:load("jt-cities.js?v=1").catch(function(){});}).then(pan).then(function(){return window.JT_BHAVA?0:load("jt-bhava.js?v=1");}).then(function(){bh=window.JT_BHAVA;var s=saved();if(s>=0)show(s);}).catch(function(){});return ready;}
 ready=new Promise(function(ok){var st=function(){go().then(ok);};if("IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();st();}},{rootMargin:"400px"});io.observe(sec);}else st();});
 })();</script>'''
 
@@ -446,10 +462,19 @@ def build_en():
     main = ('\n' + hero + '\n' + today_html('en') + '\n' + services + '\n' + REPORTS_EN + '\n' + TOOLS_ENH + '\n' + rashi + '\n' + founder +
             '\n<div id="jt-reviews"></div>\n' + faq + '\n' + today_js('en') + '\n</div>\n')
     src = src[:a] + main + src[b:]
-    if '/* ===== home v3 additions' in src:
-        i = src.index('\n/* ===== home v3 additions'); j = src.index('</style>\n<div class="jh">', i)
+    # cut every earlier copy of the v3 CSS: from the first marker of any version up to the end of the style block
+    pos = [src.index(mk) for mk in ('/* ===== home v3 start */', '/* ===== home v3 additions') if mk in src]
+    if pos:
+        i = min(pos); j = src.index('</style>\n<div class="jh">', i)
         src = src[:i] + src[j:]
     src = src.replace('</style>\n<div class="jh">', CSS3 + '</style>\n<div class="jh">', 1)
+    # older builds left repeated copies of the same rules above the v3 CSS; drop lines that the v3 CSS already has
+    i = src.index('/* ===== home v3 start */'); k = src.rfind('@media (min-width:981px){.jh-hero-t h1{font-size:44px}}', 0, i)
+    if k > 0:
+        k = src.index('\n', k) + 1; have = set(x.strip() for x in CSS3.split('\n') if x.strip())
+        src = src[:k] + ''.join(x + '\n' for x in src[k:i].split('\n')[:-1] if x.strip() and x.strip() not in have) + src[i:]
+    # no looping motion on the home page (it read as the page moving, and the turning halo made iPad re-zoom)
+    src = re.sub(r'\n\s*\.(jh-arch:before|jh-btn\.p:after|jhB \.jh-sky i|jh-r:hover img)\{animation:jh(Spin|Shine|Twinkle|Float)[^}]*\}', '', src)
     if 'jt-reviews-en.js' not in src:
         src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=6" defer></script>\n</head>', 1)
     # a link to a Hindi page that now has an English copy goes to the English copy

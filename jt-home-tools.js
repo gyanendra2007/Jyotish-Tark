@@ -195,7 +195,7 @@
       ga("home_worry_result", { worry: worry });
       box.querySelector(".jht-ai").addEventListener("click", function () {
         var q = { career: T("मेरी कुंडली के अनुसार करियर में आगे क्या करूँ?", "Going by my chart, what should I do next in my career?"), marriage: T("मेरी कुंडली विवाह के बारे में क्या कहती है?", "What does my chart say about marriage?"), money: T("धन बढ़ाने के लिए मेरी कुंडली क्या कहती है?", "What does my chart say about growing money?"), health: T("मेरी कुंडली के अनुसार स्वास्थ्य व मन के लिए क्या ध्यान रखूँ?", "Going by my chart, what should I keep in mind for health and mind?"), shani: T("शनि और राहु का मेरी कुंडली पर अभी क्या असर है?", "What are Saturn and Rahu doing in my chart now?") }[worry];
-        script("jt-ai.js?v=11").then(function () { return window.JTAI.useChart(o); }).then(function () { if (window.JT_ASK) window.JT_ASK(q); }).catch(function () { if (window.JT_ASK) window.JT_ASK(q); });
+        script("jt-ai.js?v=12").then(function () { return window.JTAI.useChart(o); }).then(function () { if (window.JT_ASK) window.JT_ASK(q); }).catch(function () { if (window.JT_ASK) window.JT_ASK(q); });
       });
     }).catch(function () { box.innerHTML = dots(3) + '<p class="jht-err">' + T("कुंडली नहीं बन सकी — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Couldn’t make the chart — check the internet and try again.") + "</p>"; });
   }

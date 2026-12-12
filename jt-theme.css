@@ -508,3 +508,29 @@ html body main p:not([class*="text-"]) { font-size: max(1em, 15.5px); }
 /* calculator box: keep the space the form will take (measured per page, written as --hm/--hd on #calcHost) so nothing jumps (CLS) */
 html body #calcHost { min-height: var(--hm, 0); }
 @media (min-width: 900px) { html body #calcHost { min-height: var(--hd, 0); } }
+
+/* ---------- no side-scroll, no page zoom jumps (Dec 2026) ----------
+   iPad browsers re-zoom the whole page when anything sticks out sideways (a spinning decoration did).
+   Nothing may widen the page; decorations stay still (no endless spinning/pulsing). */
+html, body { overflow-x: clip; max-width: 100%; }
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
+
+/* ---------- header, final (Dec 2026) ----------
+   Desktop: search is a small round button like the language and login buttons.
+   Tablet / zoomed (menu button showing): Jyotish Tark · search · menu · language · login, one row.
+   Phones (≤760px) keep the full-width search row. */
+@media (min-width: 761px) {
+  html body .jt-header .jt-header-row { flex-wrap: nowrap; padding-top: 0; min-height: 72px; }
+  html body .jt-header .jts-bar { order: 4; flex: 0 0 46px; width: 46px; min-width: 46px; max-width: 46px; height: 46px; padding: 0; margin: 0 0 0 8px; justify-content: center; font-size: 0; }
+  html body .jt-header .jts-bar span { display: none; }
+  html body .jt-header .jt-menu-btn { order: 5; margin-left: 8px; }
+  html body .jt-header .jt-lang { order: 6; }
+  html body .jt-header .jt-acc { order: 7; }
+}
+@media (min-width: 761px) and (max-width: 1240px) {
+  html body .jt-header .jt-brand { margin-right: auto; }
+  html body .jt-header .jts-bar, html body .jt-header .jt-menu-btn, html body .jt-header .jt-lang, html body .jt-header .jt-acc { margin: 0 0 0 8px; }
+}
+/* panchang: which place is shown */
+.jt-locnote{margin:0 0 10px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.jt-locnote button,.jt-locnote select{min-height:34px;border-radius:999px;border:1px solid #c9a14a;background:#fff8e6;color:#6b3f00;font:inherit;font-size:14px;padding:3px 12px;cursor:pointer}

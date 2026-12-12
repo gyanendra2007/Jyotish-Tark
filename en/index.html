@@ -32,9 +32,9 @@
   <link rel="preload" as="image" href="../images/ui/hero-mobile.webp" media="(max-width:760px)" fetchpriority="high">
     <link rel="preload" as="image" href="../images/ui/hero-desktop.webp" media="(min-width:761px)" fetchpriority="high">
     <link rel="stylesheet" href="../tailwind.css?v=1">
-  <link rel="stylesheet" href="../jt-theme.css?v=11">
+  <link rel="stylesheet" href="../jt-theme.css?v=15">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=53" defer></script>
+  <script src="../jt-site.js?v=54" defer></script>
 <script src="../reviews-data.js?v=5" defer></script>
 <script src="../jt-reviews-en.js?v=5" defer></script>
 </head>
@@ -122,7 +122,7 @@
 /* speed: lighter hero image on phones, hero text visible at once (it is the LCP), and
    off-screen sections are laid out only when they come near the screen */
 @media (max-width:760px){.jhB{background-image:url(../images/ui/hero-mobile.webp)}}
-@keyframes jhUpT{from{transform:translateY(14px)}to{transform:none}}
+@keyframes jhUpT{from{opacity:.4}to{opacity:1}}
 main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-visibility:auto;contain-intrinsic-size:auto 1000px}
 .jhB:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(251,246,236,.86),rgba(251,246,236,.94))}
 .jhB .jh-wrap{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;padding-top:48px;padding-bottom:40px}
@@ -220,9 +220,9 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
 }
 
 /* ===== motion (home): gentle entrance, gold halo, button shine, sky twinkle — off for reduced motion ===== */
-@keyframes jhUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes jhRise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes jhPop{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.9)}100%{opacity:1;transform:translateX(-50%)}}
+@keyframes jhUp{from{opacity:0}to{opacity:1}}
+@keyframes jhRise{from{opacity:0}to{opacity:1}}
+@keyframes jhPop{0%{opacity:0;transform:translateX(-50%)}100%{opacity:1;transform:translateX(-50%)}}
 @keyframes jhSpin{to{transform:rotate(1turn)}}
 @keyframes jhShine{0%,70%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
 @keyframes jhTwinkle{0%,100%{opacity:.25}50%{opacity:.9}}
@@ -241,206 +241,12 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
   .jh-hero-t>*:nth-child(4){animation-delay:.24s}.jh-hero-t>*:nth-child(5){animation-delay:.32s}
   .jh-arch .fr{animation:jhRise .9s .12s cubic-bezier(.2,.7,.2,1) both}
   .jh-arch .nm{animation:jhPop .6s .6s cubic-bezier(.3,1.4,.5,1) both}
-  .jh-arch:before{animation:jhSpin 22s linear infinite}
   .jhB-form .jh-form{animation:jhUp .8s .35s cubic-bezier(.2,.7,.2,1) both}
-  .jh-btn.p:after{animation:jhShine 4.5s 1.5s ease-in-out infinite}
-  .jhB .jh-sky i{animation:jhTwinkle 3.2s ease-in-out infinite}
-  .jh-r:hover img{animation:jhFloat 1.6s ease-in-out infinite}
 }
 @media (hover:hover){.jh-r img{transition:transform .3s cubic-bezier(.2,.7,.2,1),filter .3s}.jh-r:hover img{filter:drop-shadow(0 10px 16px rgba(184,137,43,.45))}}
 
 @media (min-width:981px){.jh-hero-t h1{font-size:44px}}
-.jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
-@media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
-.jt2>*{min-width:0}
-@media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
-.jt-tile{padding:10px 12px;border-radius:14px}
-.jt-tile b{font-size:18px;line-height:1.25}
-.jt-tile .l{font-size:13px}
-.jt-tile small{font-size:12.5px}
-@media(min-width:900px){.jt-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-.jt-wk{margin-top:16px;padding-top:14px;border-top:1px dashed #E2CFA6}
-.jt-wk h4{margin:0 0 10px;font:600 17px var(--jt-serif,serif);color:#5A1414}
-.jt-wk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.jt-wk li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:#fff;border:1px solid #EADBC0;font-size:13px;color:#4A3628}
-.jt-wk li b{font-weight:600;font-size:12.5px}.jt-wk li span{font:600 18px Mukta,sans-serif;color:#2B1810}
-.jt-wk li i,.jt-wk .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9B48C}
-.jt-wk .g{}.jt-wk li.g{background:#EEF7EF;border-color:#BFE0C6}.jt-wk li.c{background:#FDF0EE;border-color:#F0C9C2}.jt-wk li.m{background:#FFF8E8;border-color:#EBD9A8}
-.jt-wk li.g i,.jt-wk .lg i.g{background:#2E8B4E}.jt-wk li.m i,.jt-wk .lg i.m{background:#D4A017}.jt-wk li.c i,.jt-wk .lg i.c{background:#C0392B}
-.jt-wk .lg{margin:10px 0 0;font-size:13.5px;color:#6B5444;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
-@media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
-.jt2>*{min-width:0}
-@media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
-.jht [hidden]{display:none!important}
-.jht{max-width:980px;margin:0 auto;background:#fff;border:1px solid #E8DCC4;border-radius:22px;box-shadow:0 14px 34px rgba(74,15,18,.08);overflow:hidden}
-.jht-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #EFE3CB;background:#FFFBF3;padding:0 8px}
-.jht-tabs::-webkit-scrollbar{display:none}
-.jht-tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 14px;border:0;background:none;font:600 15.5px Mukta,sans-serif;color:#5A4636;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-.jht-tabs button i{font-style:normal}
-.jht-tabs button[aria-selected=true]{color:#7A1F1F;border-bottom-color:#C2410C;background:#fff}
-.jhB-form .jht .jh-form{box-shadow:none;border:0;border-radius:0;max-width:none;margin:0}
-.jht-x{padding:22px 24px 24px}
-.jht-f h2,.jht-w h2{margin:0 0 4px;font:400 24px 'Tiro Devanagari Hindi',serif;color:#2B1810}
-.jht-f .sm,.jht-w .sm{margin:0 0 14px;color:#6B5444;font-size:15px}
-.jht-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.jht-1{display:grid;gap:14px}
-.jht-fs{border:1px solid #E8DCC4;border-radius:16px;padding:10px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.jht-1 .jht-fs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.jht-fs legend{font-weight:700;color:#7A1F1F;padding:0 6px}
-.jht-fs label{display:grid;gap:4px;font-size:14px;font-weight:600;color:#5A1414;position:relative}
-.jht-fs input{min-height:46px;padding:8px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,sans-serif;color:#2B1810;background:#fff;width:100%;box-sizing:border-box}
-.jht-fs input[aria-invalid=true]{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
-.jht-ac{position:absolute;top:100%;left:0;right:0;z-index:30;list-style:none;margin:4px 0 0;padding:4px;background:#fff;border:1px solid #E2CFA6;border-radius:12px;box-shadow:0 12px 30px rgba(43,24,16,.14);max-height:220px;overflow:auto}
-.jht-ac li{padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:#2B1810}.jht-ac li:hover{background:#FBF1DC}
-.jht-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.jht-err{margin:0;color:#A32020;font-size:14.5px}
-.jht-steps{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:0;counter-reset:s}
-.jht-steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#F6EEDD;color:#7A6656;font-size:14px;font-weight:600}
-.jht-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#7A1F1F;border:1.5px solid #E2CFA6;flex:0 0 auto}
-.jht-steps li.on{background:#7A1F1F;color:#fff}.jht-steps li.on b{border-color:#fff}.jht-steps li.d{background:#E6F2E8;color:#1F6B3A}
-.jht-wy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.jht-wy button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;padding:12px 8px;border:1.5px solid #E8DCC4;border-radius:16px;background:#FFFCF6;font:600 15px Mukta,sans-serif;color:#2B1810;cursor:pointer;text-align:center}
-.jht-wy button:hover{border-color:#B8892B;background:#FFF6E4}.jht-wy i{font-style:normal;font-size:28px}
-.jht-back{border:0;background:none;color:#7A1F1F;font:600 14.5px Mukta,sans-serif;cursor:pointer;padding:4px 0;margin:0 0 4px}
-.jht-wait{display:flex;align-items:center;gap:10px;padding:18px 0;color:#6B5444}
-.jht-spin{width:22px;height:22px;border-radius:50%;border:3px solid #EADBC0;border-top-color:#7A1F1F;animation:jhtS 1s linear infinite}@keyframes jhtS{to{transform:rotate(360deg)}}
-.jht-ins{margin:0 0 14px;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.6;color:#2B1810}
-.jht-lock{border:1.5px dashed #D9B977;background:#FFF8E8;border-radius:16px;padding:14px 16px}
-.jht-lock p{margin:4px 0 10px;color:#5A4636;font-size:15px}.jht-cta{display:flex;flex-wrap:wrap;gap:8px}
-.jht-ai{margin-top:10px;border:0;background:none;color:#7A1F1F;font:700 15px Mukta,sans-serif;cursor:pointer;text-decoration:underline;padding:4px 0}
-@media(max-width:760px){.jht-2{grid-template-columns:1fr}.jht-1 .jht-fs,.jht-fs{grid-template-columns:1fr 1fr}.jht-wy{grid-template-columns:repeat(2,minmax(0,1fr))}.jht-x{padding:16px}.jht-steps li{font-size:12.5px;padding:6px}.jht-tabs button{padding:0 11px;font-size:14.5px}}
-@media(max-width:400px){.jht-fs{grid-template-columns:1fr!important}}
-.jt-tile{padding:10px 12px;border-radius:14px}
-.jt-tile b{font-size:18px;line-height:1.25}
-.jt-tile .l{font-size:13px}
-.jt-tile small{font-size:12.5px}
-@media(min-width:900px){.jt-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-.jt-wk{margin-top:16px;padding-top:14px;border-top:1px dashed #E2CFA6}
-.jt-wk h4{margin:0 0 10px;font:600 17px var(--jt-serif,serif);color:#5A1414}
-.jt-wk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.jt-wk li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:#fff;border:1px solid #EADBC0;font-size:13px;color:#4A3628}
-.jt-wk li b{font-weight:600;font-size:12.5px}.jt-wk li span{font:600 18px Mukta,sans-serif;color:#2B1810}
-.jt-wk li i,.jt-wk .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9B48C}
-.jt-wk .g{}.jt-wk li.g{background:#EEF7EF;border-color:#BFE0C6}.jt-wk li.c{background:#FDF0EE;border-color:#F0C9C2}.jt-wk li.m{background:#FFF8E8;border-color:#EBD9A8}
-.jt-wk li.g i,.jt-wk .lg i.g{background:#2E8B4E}.jt-wk li.m i,.jt-wk .lg i.m{background:#D4A017}.jt-wk li.c i,.jt-wk .lg i.c{background:#C0392B}
-.jt-wk .lg{margin:10px 0 0;font-size:13.5px;color:#6B5444;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
-@media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
-.jt2>*{min-width:0}
-@media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
-.jh-k,.jh-art .t{color:#8A5A12!important}
-.jhB-form .alt a{display:inline-block;padding:8px 0;min-height:24px}
-.jht [hidden]{display:none!important}
-.jht{max-width:980px;margin:0 auto;background:#fff;border:1px solid #E8DCC4;border-radius:22px;box-shadow:0 14px 34px rgba(74,15,18,.08);overflow:hidden}
-.jht-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #EFE3CB;background:#FFFBF3;padding:0 8px}
-.jht-tabs::-webkit-scrollbar{display:none}
-.jht-tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 14px;border:0;background:none;font:600 15.5px Mukta,sans-serif;color:#5A4636;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-.jht-tabs button i{font-style:normal}
-.jht-tabs button[aria-selected=true]{color:#7A1F1F;border-bottom-color:#C2410C;background:#fff}
-.jhB-form .jht .jh-form{box-shadow:none;border:0;border-radius:0;max-width:none;margin:0}
-.jht-x{padding:22px 24px 24px}
-.jht-f h2,.jht-w h2{margin:0 0 4px;font:400 24px 'Tiro Devanagari Hindi',serif;color:#2B1810}
-.jht-f .sm,.jht-w .sm{margin:0 0 14px;color:#6B5444;font-size:15px}
-.jht-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.jht-1{display:grid;gap:14px}
-.jht-fs{border:1px solid #E8DCC4;border-radius:16px;padding:10px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.jht-1 .jht-fs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.jht-fs legend{font-weight:700;color:#7A1F1F;padding:0 6px}
-.jht-fs label{display:grid;gap:4px;font-size:14px;font-weight:600;color:#5A1414;position:relative}
-.jht-fs input{min-height:46px;padding:8px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,sans-serif;color:#2B1810;background:#fff;width:100%;box-sizing:border-box}
-.jht-fs input[aria-invalid=true]{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
-.jht-ac{position:absolute;top:100%;left:0;right:0;z-index:30;list-style:none;margin:4px 0 0;padding:4px;background:#fff;border:1px solid #E2CFA6;border-radius:12px;box-shadow:0 12px 30px rgba(43,24,16,.14);max-height:220px;overflow:auto}
-.jht-ac li{padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:#2B1810}.jht-ac li:hover{background:#FBF1DC}
-.jht-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.jht-err{margin:0;color:#A32020;font-size:14.5px}
-.jht-steps{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:0;counter-reset:s}
-.jht-steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#F6EEDD;color:#7A6656;font-size:14px;font-weight:600}
-.jht-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#7A1F1F;border:1.5px solid #E2CFA6;flex:0 0 auto}
-.jht-steps li.on{background:#7A1F1F;color:#fff}.jht-steps li.on b{border-color:#fff}.jht-steps li.d{background:#E6F2E8;color:#1F6B3A}
-.jht-wy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.jht-wy button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;padding:12px 8px;border:1.5px solid #E8DCC4;border-radius:16px;background:#FFFCF6;font:600 15px Mukta,sans-serif;color:#2B1810;cursor:pointer;text-align:center}
-.jht-wy button:hover{border-color:#B8892B;background:#FFF6E4}.jht-wy i{font-style:normal;font-size:28px}
-.jht-back{border:0;background:none;color:#7A1F1F;font:600 14.5px Mukta,sans-serif;cursor:pointer;padding:4px 0;margin:0 0 4px}
-.jht-wait{display:flex;align-items:center;gap:10px;padding:18px 0;color:#6B5444}
-.jht-spin{width:22px;height:22px;border-radius:50%;border:3px solid #EADBC0;border-top-color:#7A1F1F;animation:jhtS 1s linear infinite}@keyframes jhtS{to{transform:rotate(360deg)}}
-.jht-ins{margin:0 0 14px;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.6;color:#2B1810}
-.jht-lock{border:1.5px dashed #D9B977;background:#FFF8E8;border-radius:16px;padding:14px 16px}
-.jht-lock p{margin:4px 0 10px;color:#5A4636;font-size:15px}.jht-cta{display:flex;flex-wrap:wrap;gap:8px}
-.jht-ai{margin-top:10px;border:0;background:none;color:#7A1F1F;font:700 15px Mukta,sans-serif;cursor:pointer;text-decoration:underline;padding:4px 0}
-@media(max-width:760px){.jht-2{grid-template-columns:1fr}.jht-1 .jht-fs,.jht-fs{grid-template-columns:1fr 1fr}.jht-wy{grid-template-columns:repeat(2,minmax(0,1fr))}.jht-x{padding:16px}.jht-steps li{font-size:12.5px;padding:6px}.jht-tabs button{padding:0 11px;font-size:14.5px}}
-@media(max-width:400px){.jht-fs{grid-template-columns:1fr!important}}
-.jt-tile{padding:10px 12px;border-radius:14px}
-.jt-tile b{font-size:18px;line-height:1.25}
-.jt-tile .l{font-size:13px}
-.jt-tile small{font-size:12.5px}
-@media(min-width:900px){.jt-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-.jt-wk{margin-top:16px;padding-top:14px;border-top:1px dashed #E2CFA6}
-.jt-wk h4{margin:0 0 10px;font:600 17px var(--jt-serif,serif);color:#5A1414}
-.jt-wk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.jt-wk li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:#fff;border:1px solid #EADBC0;font-size:13px;color:#4A3628}
-.jt-wk li b{font-weight:600;font-size:12.5px}.jt-wk li span{font:600 18px Mukta,sans-serif;color:#2B1810}
-.jt-wk li i,.jt-wk .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9B48C}
-.jt-wk .g{}.jt-wk li.g{background:#EEF7EF;border-color:#BFE0C6}.jt-wk li.c{background:#FDF0EE;border-color:#F0C9C2}.jt-wk li.m{background:#FFF8E8;border-color:#EBD9A8}
-.jt-wk li.g i,.jt-wk .lg i.g{background:#2E8B4E}.jt-wk li.m i,.jt-wk .lg i.m{background:#D4A017}.jt-wk li.c i,.jt-wk .lg i.c{background:#C0392B}
-.jt-wk .lg{margin:10px 0 0;font-size:13.5px;color:#6B5444;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
-@media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
-.jt2>*{min-width:0}
-@media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
-.jh-k,.jh-art .t{color:#8A5A12!important}
-.jhB-form .alt a{display:inline-block;padding:8px 0;min-height:24px}
-.jht [hidden]{display:none!important}
-.jht{max-width:980px;margin:0 auto;background:#fff;border:1px solid #E8DCC4;border-radius:22px;box-shadow:0 14px 34px rgba(74,15,18,.08);overflow:hidden}
-.jht-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #EFE3CB;background:#FFFBF3;padding:0 8px}
-.jht-tabs::-webkit-scrollbar{display:none}
-.jht-tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 14px;border:0;background:none;font:600 15.5px Mukta,sans-serif;color:#5A4636;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-.jht-tabs button i{font-style:normal}
-.jht-tabs button[aria-selected=true]{color:#7A1F1F;border-bottom-color:#C2410C;background:#fff}
-.jhB-form .jht .jh-form{box-shadow:none;border:0;border-radius:0;max-width:none;margin:0}
-.jht-x{padding:22px 24px 24px}
-.jht-f h2,.jht-w h2{margin:0 0 4px;font:400 24px 'Tiro Devanagari Hindi',serif;color:#2B1810}
-.jht-f .sm,.jht-w .sm{margin:0 0 14px;color:#6B5444;font-size:15px}
-.jht-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.jht-1{display:grid;gap:14px}
-.jht-fs{border:1px solid #E8DCC4;border-radius:16px;padding:10px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.jht-1 .jht-fs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.jht-fs legend{font-weight:700;color:#7A1F1F;padding:0 6px}
-.jht-fs label{display:grid;gap:4px;font-size:14px;font-weight:600;color:#5A1414;position:relative}
-.jht-fs input{min-height:46px;padding:8px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,sans-serif;color:#2B1810;background:#fff;width:100%;box-sizing:border-box}
-.jht-fs input[aria-invalid=true]{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
-.jht-ac{position:absolute;top:100%;left:0;right:0;z-index:30;list-style:none;margin:4px 0 0;padding:4px;background:#fff;border:1px solid #E2CFA6;border-radius:12px;box-shadow:0 12px 30px rgba(43,24,16,.14);max-height:220px;overflow:auto}
-.jht-ac li{padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:500;color:#2B1810}.jht-ac li:hover{background:#FBF1DC}
-.jht-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.jht-err{margin:0;color:#A32020;font-size:14.5px}
-.jht-steps{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:0;counter-reset:s}
-.jht-steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#F6EEDD;color:#7A6656;font-size:14px;font-weight:600}
-.jht-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#7A1F1F;border:1.5px solid #E2CFA6;flex:0 0 auto}
-.jht-steps li.on{background:#7A1F1F;color:#fff}.jht-steps li.on b{border-color:#fff}.jht-steps li.d{background:#E6F2E8;color:#1F6B3A}
-.jht-wy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.jht-wy button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;padding:12px 8px;border:1.5px solid #E8DCC4;border-radius:16px;background:#FFFCF6;font:600 15px Mukta,sans-serif;color:#2B1810;cursor:pointer;text-align:center}
-.jht-wy button:hover{border-color:#B8892B;background:#FFF6E4}.jht-wy i{font-style:normal;font-size:28px}
-.jht-back{border:0;background:none;color:#7A1F1F;font:600 14.5px Mukta,sans-serif;cursor:pointer;padding:4px 0;margin:0 0 4px}
-.jht-wait{display:flex;align-items:center;gap:10px;padding:18px 0;color:#6B5444}
-.jht-spin{width:22px;height:22px;border-radius:50%;border:3px solid #EADBC0;border-top-color:#7A1F1F;animation:jhtS 1s linear infinite}@keyframes jhtS{to{transform:rotate(360deg)}}
-.jht-ins{margin:0 0 14px;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.6;color:#2B1810}
-.jht-lock{border:1.5px dashed #D9B977;background:#FFF8E8;border-radius:16px;padding:14px 16px}
-.jht-lock p{margin:4px 0 10px;color:#5A4636;font-size:15px}.jht-cta{display:flex;flex-wrap:wrap;gap:8px}
-.jht-ai{margin-top:10px;border:0;background:none;color:#7A1F1F;font:700 15px Mukta,sans-serif;cursor:pointer;text-decoration:underline;padding:4px 0}
-@media(max-width:760px){.jht-2{grid-template-columns:1fr}.jht-1 .jht-fs,.jht-fs{grid-template-columns:1fr 1fr}.jht-wy{grid-template-columns:repeat(2,minmax(0,1fr))}.jht-x{padding:16px}.jht-steps li{font-size:12.5px;padding:6px}.jht-tabs button{padding:0 11px;font-size:14.5px}}
-@media(max-width:400px){.jht-fs{grid-template-columns:1fr!important}}
-.jt-tile{padding:10px 12px;border-radius:14px}
-.jt-tile b{font-size:18px;line-height:1.25}
-.jt-tile .l{font-size:13px}
-.jt-tile small{font-size:12.5px}
-@media(min-width:900px){.jt-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-.jt-wk{margin-top:16px;padding-top:14px;border-top:1px dashed #E2CFA6}
-.jt-wk h4{margin:0 0 10px;font:600 17px var(--jt-serif,serif);color:#5A1414}
-.jt-wk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.jt-wk li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:#fff;border:1px solid #EADBC0;font-size:13px;color:#4A3628}
-.jt-wk li b{font-weight:600;font-size:12.5px}.jt-wk li span{font:600 18px Mukta,sans-serif;color:#2B1810}
-.jt-wk li i,.jt-wk .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9B48C}
-.jt-wk .g{}.jt-wk li.g{background:#EEF7EF;border-color:#BFE0C6}.jt-wk li.c{background:#FDF0EE;border-color:#F0C9C2}.jt-wk li.m{background:#FFF8E8;border-color:#EBD9A8}
-.jt-wk li.g i,.jt-wk .lg i.g{background:#2E8B4E}.jt-wk li.m i,.jt-wk .lg i.m{background:#D4A017}.jt-wk li.c i,.jt-wk .lg i.c{background:#C0392B}
-.jt-wk .lg{margin:10px 0 0;font-size:13.5px;color:#6B5444;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.jhB .jh-wrap>*,.jhA .jh-wrap>*{min-width:0}
-@media(max-width:860px){.jhB .jh-wrap,.jhA .jh-wrap{grid-template-columns:minmax(0,1fr)}}
-.jt2>*{min-width:0}
-@media(max-width:860px){.jt2{grid-template-columns:minmax(0,1fr)!important}}
+/* ===== home v3 start */
 .jh-k,.jh-art .t{color:#8A5A12!important}
 .jhB-form .alt a{display:inline-block;padding:8px 0;min-height:24px}
 .jht [hidden]{display:none!important}
@@ -518,7 +324,8 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
 .jt-pan{display:flex;flex-direction:column;padding:26px 26px 24px}
 .jt-pan .k{color:var(--gd2);font-weight:700;font-size:14px;letter-spacing:.08em}
 .jt-pan h3{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:34px;line-height:1.2;color:#fff;margin:4px 0 2px}
-.jt-pan .sub{margin:0 0 16px;color:#F1D99A;font-size:17px;font-weight:600;min-height:1.4em}
+.jt-pan .sub{margin:0 0 6px;color:#F1D99A;font-size:17px;font-weight:600;min-height:1.4em}
+.jt-loc{margin:0 0 14px;min-height:34px;color:#E9DDC0;font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jt-loc button,.jt-loc select{min-height:32px;border-radius:999px;border:1px solid rgba(241,217,154,.5);background:rgba(255,255,255,.08);color:#F1D99A;font:inherit;font-size:14px;padding:3px 12px;cursor:pointer}.jt-loc select option,.jt-loc select optgroup{color:#222;background:#fff}
 .jt-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .jt-tile{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(241,217,154,.22)}
 .jt-tile .l{display:block;font-size:14px;font-weight:600;color:var(--gd2)}
@@ -627,7 +434,7 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
 try{localStorage.setItem('jt_prefill_dossier',JSON.stringify({name:n,dob:d,lang:l,autoRun:true}));}catch(x){}
 location.href='kundali-form.html?name='+encodeURIComponent(n)+'&dob='+encodeURIComponent(d)+'&lang='+l+'&autorun=1';});</script></div></div>
 <div class="jh-trust"><ul><li>Serving since <b>2020</b></li><li><b>100+</b> happy clients</li><li>Consultations on WhatsApp, audio &amp; video</li><li>English &amp; Hindi</li></ul></div>
-<section class="jh-sec jh-today" id="jhToday" data-lang="en"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">TODAY · LUCKNOW</span><h2 class="jh-h">Your day today</h2><p>Today's panchang and the Moon's transit over your sign — changes every day.</p></div><div class="jt2"><div class="jt-pan"><span class="k">TODAY'S PANCHANG</span><h3 id="jtD">&nbsp;</h3><p class="sub" id="jtM"></p><div class="jt-tiles" id="jtP"><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div></div><div class="jt-times" id="jtT"></div><div class="jt-sun" id="jtS"></div><p class="jt-fest" id="jtF" hidden></p><a class="go" href="panchang.html">📅 See the full panchang</a></div><div class="jt-me"><h3>Your sign today</h3><p class="sm">Pick your Moon sign — we'll remember it. Don't know it? <a href="kundali-form.html">Find it with the free kundali</a></p><div class="jt-rp" id="jtRp"><button type="button" data-r="0" aria-pressed="false"><img src="../images/ui/rashi-mesh.webp" alt="" width="44" height="44" loading="lazy">Aries</button><button type="button" data-r="1" aria-pressed="false"><img src="../images/ui/rashi-vrishabh.webp" alt="" width="44" height="44" loading="lazy">Taurus</button><button type="button" data-r="2" aria-pressed="false"><img src="../images/ui/rashi-mithun.webp" alt="" width="44" height="44" loading="lazy">Gemini</button><button type="button" data-r="3" aria-pressed="false"><img src="../images/ui/rashi-kark.webp" alt="" width="44" height="44" loading="lazy">Cancer</button><button type="button" data-r="4" aria-pressed="false"><img src="../images/ui/rashi-singh.webp" alt="" width="44" height="44" loading="lazy">Leo</button><button type="button" data-r="5" aria-pressed="false"><img src="../images/ui/rashi-kanya.webp" alt="" width="44" height="44" loading="lazy">Virgo</button><button type="button" data-r="6" aria-pressed="false"><img src="../images/ui/rashi-tula.webp" alt="" width="44" height="44" loading="lazy">Libra</button><button type="button" data-r="7" aria-pressed="false"><img src="../images/ui/rashi-vrishchik.webp" alt="" width="44" height="44" loading="lazy">Scorpio</button><button type="button" data-r="8" aria-pressed="false"><img src="../images/ui/rashi-dhanu.webp" alt="" width="44" height="44" loading="lazy">Sagittarius</button><button type="button" data-r="9" aria-pressed="false"><img src="../images/ui/rashi-makar.webp" alt="" width="44" height="44" loading="lazy">Capricorn</button><button type="button" data-r="10" aria-pressed="false"><img src="../images/ui/rashi-kumbh.webp" alt="" width="44" height="44" loading="lazy">Aquarius</button><button type="button" data-r="11" aria-pressed="false"><img src="../images/ui/rashi-meen.webp" alt="" width="44" height="44" loading="lazy">Pisces</button></div><div class="jt-out" id="jtOut" aria-live="polite">👆 Pick your sign — today's reading shows here.</div></div></div></div></section>
+<section class="jh-sec jh-today" id="jhToday" data-lang="en"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">TODAY · <span id="jtCity">LUCKNOW</span></span><h2 class="jh-h">Your day today</h2><p>Today's panchang and the Moon's transit over your sign — changes every day.</p></div><div class="jt2"><div class="jt-pan"><span class="k">TODAY'S PANCHANG</span><h3 id="jtD">&nbsp;</h3><p class="sub" id="jtM"></p><p class="jt-loc" id="jtL"></p><div class="jt-tiles" id="jtP"><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div><div class="jt-tile"><span class="jt-sk" style="width:40%"></span><span class="jt-sk" style="width:80%"></span></div></div><div class="jt-times" id="jtT"></div><div class="jt-sun" id="jtS"></div><p class="jt-fest" id="jtF" hidden></p><a class="go" href="panchang.html">📅 See the full panchang</a></div><div class="jt-me"><h3>Your sign today</h3><p class="sm">Pick your Moon sign — we'll remember it. Don't know it? <a href="kundali-form.html">Find it with the free kundali</a></p><div class="jt-rp" id="jtRp"><button type="button" data-r="0" aria-pressed="false"><img src="../images/ui/rashi-mesh.webp" alt="" width="44" height="44" loading="lazy">Aries</button><button type="button" data-r="1" aria-pressed="false"><img src="../images/ui/rashi-vrishabh.webp" alt="" width="44" height="44" loading="lazy">Taurus</button><button type="button" data-r="2" aria-pressed="false"><img src="../images/ui/rashi-mithun.webp" alt="" width="44" height="44" loading="lazy">Gemini</button><button type="button" data-r="3" aria-pressed="false"><img src="../images/ui/rashi-kark.webp" alt="" width="44" height="44" loading="lazy">Cancer</button><button type="button" data-r="4" aria-pressed="false"><img src="../images/ui/rashi-singh.webp" alt="" width="44" height="44" loading="lazy">Leo</button><button type="button" data-r="5" aria-pressed="false"><img src="../images/ui/rashi-kanya.webp" alt="" width="44" height="44" loading="lazy">Virgo</button><button type="button" data-r="6" aria-pressed="false"><img src="../images/ui/rashi-tula.webp" alt="" width="44" height="44" loading="lazy">Libra</button><button type="button" data-r="7" aria-pressed="false"><img src="../images/ui/rashi-vrishchik.webp" alt="" width="44" height="44" loading="lazy">Scorpio</button><button type="button" data-r="8" aria-pressed="false"><img src="../images/ui/rashi-dhanu.webp" alt="" width="44" height="44" loading="lazy">Sagittarius</button><button type="button" data-r="9" aria-pressed="false"><img src="../images/ui/rashi-makar.webp" alt="" width="44" height="44" loading="lazy">Capricorn</button><button type="button" data-r="10" aria-pressed="false"><img src="../images/ui/rashi-kumbh.webp" alt="" width="44" height="44" loading="lazy">Aquarius</button><button type="button" data-r="11" aria-pressed="false"><img src="../images/ui/rashi-meen.webp" alt="" width="44" height="44" loading="lazy">Pisces</button></div><div class="jt-out" id="jtOut" aria-live="polite">👆 Pick your sign — today's reading shows here.</div></div></div></div></section>
 <section class="jh-sec jh-svc4"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">OUR SERVICES</span><h2 class="jh-h">For every question you carry</h2><p>Start with a free tool; go deeper with a detailed report or a direct conversation.</p></div><div class="jh-grid">
 <a class="jh-card" href="kundali-form.html"><div class="im"><picture><source srcset="../images/ui/card-kundali.webp" type="image/webp"><img src="../images/ui/card-kundali.jpg" alt="Birth chart" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Free birth chart</h3><p>Lagna, navamsa, planets, dasha and a 12-chapter reading.</p><div class="ft"><span class="pr">Free</span><span class="go">Open →</span></div></div></a><a class="jh-card" href="guna-milan-calculator.html"><div class="im"><picture><source srcset="../images/ui/card-milan.webp" type="image/webp"><img src="../images/ui/card-milan.jpg" alt="Kundali matching" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Kundali matching</h3><p>36-point guna milan, manglik and nadi dosha — before marriage.</p><div class="ft"><span class="pr">Free</span><span class="go">Open →</span></div></div></a><a class="jh-card" href="consultation.html"><div class="im"><picture><source srcset="../images/ui/gyanendra.webp" type="image/webp"><img src="../images/ui/gyanendra.jpg" alt="Astrologer Gyanendra Singh Tomar" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Talk to the astrologer</h3><p>Audio or video call — the first 5 minutes are free.</p><div class="ft"><span class="pr">From ₹301</span><span class="go">Open →</span></div></div></a><a class="jh-card" href="rudraksha.html"><div class="im"><picture><source srcset="../images/ui/card-rudraksha.webp" type="image/webp"><img src="../images/ui/card-rudraksha.jpg" alt="Rudraksha" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Genuine rudraksha</h3><p>Nepali beads, with an option of a lab certificate. (Page in Hindi)</p><div class="ft"><span class="pr">View store</span><span class="go">Open →</span></div></div></a></div></div></section>
 <section class="jh-sec" style="background:#fff"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">DETAILED REPORTS</span><h2 class="jh-h">PDF right after payment</h2><p>Made from your date, time and place of birth — in English or Hindi, easy to read on a phone.</p></div><div class="jh-rep">
@@ -669,14 +476,18 @@ var f=document.getElementById("jhAsk");if(f){var inp=f.querySelector("input");
 var sec=document.getElementById("jhToday");if(!sec)return;var day=null,mi=-1,bh=null;
 function first(v){return String(v||"").split(",")[0];}
 function moonIdx(ms){ms=String(ms||"");for(var i=0;i<12;i++)if(ms.indexOf(HI[i])===0)return i;return -1;}
-function pan(){var J=window.JTP,t=J.todayIn("Asia/Kolkata");day=J.day(t[0],t[1],t[2]);var p=day.p;mi=moonIdx(p.moonSign);
+var LOC=null;function locNow(){try{LOC=window.JTLOC?JTLOC.get():null;}catch(e){LOC=null;}return LOC;}
+function locUI(){var el=document.getElementById("jtL"),en=LG==="en";if(!el||!LOC||!window.JTLOC)return;var nm=en?LOC.en:LOC.hi;var c=document.getElementById("jtCity");if(c)c.textContent=en?nm.toUpperCase():nm;
+ el.innerHTML="📍 <b>"+esc(nm)+"</b> "+(en?"· times in "+esc(LOC.tzLabel)+" ":"के समय से ")+(LOC.auto&&LOC.slug==="lucknow"&&!/Kolkata|Calcutta/.test((Intl.DateTimeFormat().resolvedOptions().timeZone)||"Asia/Kolkata")?(en?"(your city isn’t listed — use Change → my location) ":"(आपका शहर सूची में नहीं — बदलें → मेरी लोकेशन) "):"")+'<button type="button">'+(en?"Change":"बदलें")+"</button>";
+ el.querySelector("button").addEventListener("click",function(){var s=JTLOC.picker(en,LOC,function(){pan();var r=saved();if(r>=0&&bh)show(r);});el.replaceChild(s,el.querySelector("button"));s.focus();});}
+function pan(){var J=window.JTP;locNow();var t=J.todayIn(LOC?LOC.tz:"Asia/Kolkata");day=J.day(t[0],t[1],t[2],LOC||undefined);locUI();var p=day.p;mi=moonIdx(p.moonSign);
  var en=LG==="en",row=function(a,b){return"<dt>"+a+"</dt><dd>"+esc(b)+"</dd>";};
  var sp=function(v){var m=/^(.*?)\s*\((.*)\)(?:,\s*उपरांत\s*(.*))?$/.exec(String(v||""));return m?{m:m[1],s:m[2]+(m[3]?(en?"":" · फिर "+m[3]):"")}:{m:String(v||""),s:""};};
  var en2=function(v){return (String(v).match(/\(([^)]+)\)/)||[0,v])[1];};
  var tile=function(l,v){var x=typeof v==="string"?{m:v,s:""}:v;return'<div class="jt-tile"><span class="l">'+l+"</span><b>"+esc(x.m)+"</b>"+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</div>";};
  var tm=function(l,v){return"<p>"+l+"<span>"+esc(v)+"</span></p>";};
  document.getElementById("jtD").textContent=en?day.dateEnglish:day.dateHindi;
- document.getElementById("jtM").textContent=en?"Lucknow · times in IST":p.masa+" · "+p.paksha;
+ document.getElementById("jtM").textContent=en?"Vedic panchang · Lahiri ayanamsa":p.masa+" · "+p.paksha;
  document.getElementById("jtP").innerHTML=en?tile("🌙 Moon sign",en2(p.moonSign))+tile("☀️ Sun sign",en2(p.sunSign))+tile("🌅 Sunrise",p.sunrise)+tile("🌇 Sunset",p.sunset)
   :tile("📿 तिथि",sp(p.tithi))+tile("⭐ नक्षत्र",sp(p.nakshatra))+tile("🧘 योग",sp(p.yoga))+tile("🔸 करण",sp(p.karana))+tile("🌙 चंद्र राशि",String(p.moonSign).split(" (")[0])+tile("☀️ सूर्य राशि",String(p.sunSign).split(" (")[0]);
  document.getElementById("jtT").innerHTML='<div class="jt-tm g"><h4>✅ '+(en?"Good times":"शुभ समय")+"</h4>"+tm(en?"Brahma muhurat":"ब्रह्म मुहूर्त",p.brahmaMuhurat)+tm(en?"Abhijit":"अभिजित",p.abhijitMuhurat)+tm(en?"Godhuli":"गोधूलि",p.godhuliMuhurat)+"</div>"+
@@ -697,9 +508,9 @@ function show(r){var out=document.getElementById("jtOut");if(mi<0||r<0)return;
  setTimeout(function(){week(r);},30);
 }
 // next 7 days for this Moon sign: the same house-from-Moon rules as the rashifal page, from the real Moon sign each day
-function week(r){var el=document.getElementById("jtWk"),J=window.JTP;if(!el||!J||!bh)return;var en=LG==="en",t=J.todayIn("Asia/Kolkata"),b0=Date.UTC(t[0],t[1]-1,t[2]),h="",best=null;
+function week(r){var el=document.getElementById("jtWk"),J=window.JTP;if(!el||!J||!bh)return;var en=LG==="en",t=J.todayIn(LOC?LOC.tz:"Asia/Kolkata"),b0=Date.UTC(t[0],t[1]-1,t[2]),h="",best=null;
  var WD=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
- for(var i=1;i<=7;i++){var d=new Date(b0+i*864e5),x;try{x=J.day(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}catch(e){continue;}
+ for(var i=1;i<=7;i++){var d=new Date(b0+i*864e5),x;try{x=J.day(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),LOC||undefined);}catch(e){continue;}
   var mm=moonIdx(x.p.moonSign);if(mm<0)continue;var hh=((mm-r+12)%12)+1,sc=bh[hh].score,c=sc>=75?"g":sc>=55?"m":"c";
   if(c==="g"&&!best)best=WD[x.dow]+" "+d.getUTCDate();
   h+='<li class="'+c+'" title="'+esc(en?OE[hh-1]+" house":bh[hh].tag)+'"><b>'+WD[x.dow]+"</b><span>"+d.getUTCDate()+"</span><i></i></li>";}
@@ -707,7 +518,7 @@ function week(r){var el=document.getElementById("jtWk"),J=window.JTP;if(!el||!J|
 function meter(sc,en){if(sc==null)return"";var lv=sc>=75?(en?"Favourable":"अनुकूल दिन"):sc>=55?(en?"Mixed":"मिला-जुला दिन"):(en?"Take care":"सावधानी का दिन");return'<div class="jt-meter"><i style="width:'+sc+'%"></i></div><span class="lv">'+lv+"</span>";}
 function saved(){try{var v=localStorage.getItem("jt_pinned_rashi");return v==null||v===""?-1:+v;}catch(e){return -1;}}
 document.getElementById("jtRp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var r=+b.getAttribute("data-r");try{localStorage.setItem("jt_pinned_rashi",r);}catch(x){}try{if(window.JTACC&&JTACC.signedIn())JTACC.save({rashi:r});}catch(x){}ready.then(function(){show(r);});try{if(window.gtag)gtag("event","home_rashi",{r:K[r]});}catch(x){}});
-var ready=null;function go(){ready=(window.JTP?Promise.resolve():load("astronomy.min.js?v=1").then(function(){return load("panchang-engine.js?v=5");})).then(pan).then(function(){return window.JT_BHAVA?0:load("jt-bhava.js?v=1");}).then(function(){bh=window.JT_BHAVA;var s=saved();if(s>=0)show(s);}).catch(function(){});return ready;}
+var ready=null;function go(){ready=(window.JTP?Promise.resolve():load("astronomy.min.js?v=1").then(function(){return load("panchang-engine.js?v=5");})).then(function(){return window.JTLOC?0:load("jt-cities.js?v=1").catch(function(){});}).then(pan).then(function(){return window.JT_BHAVA?0:load("jt-bhava.js?v=1");}).then(function(){bh=window.JT_BHAVA;var s=saved();if(s>=0)show(s);}).catch(function(){});return ready;}
 ready=new Promise(function(ok){var st=function(){go().then(ok);};if("IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();st();}},{rootMargin:"400px"});io.observe(sec);}else st();});
 })();</script>
 </div>

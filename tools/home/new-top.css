@@ -132,8 +132,8 @@
 }
 
 /* ===== motion (home): gentle entrance, gold halo, button shine, sky twinkle — off for reduced motion ===== */
-@keyframes jhUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes jhRise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes jhUp{from{opacity:0}to{opacity:1}}
+@keyframes jhRise{from{opacity:0}to{opacity:1}}
 @keyframes jhPop{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.9)}100%{opacity:1;transform:translateX(-50%)}}
 @keyframes jhSpin{to{transform:rotate(1turn)}}
 @keyframes jhShine{0%,70%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
@@ -153,16 +153,12 @@
   .jh-hero-t>*:nth-child(4){animation-delay:.24s}.jh-hero-t>*:nth-child(5){animation-delay:.32s}
   .jh-arch .fr{animation:jhRise .9s .12s cubic-bezier(.2,.7,.2,1) both}
   .jh-arch .nm{animation:jhPop .6s .6s cubic-bezier(.3,1.4,.5,1) both}
-  .jh-arch:before{animation:jhSpin 22s linear infinite}
   .jhB-form .jh-form{animation:jhUp .8s .35s cubic-bezier(.2,.7,.2,1) both}
-  .jh-btn.p:after{animation:jhShine 4.5s 1.5s ease-in-out infinite}
-  .jhB .jh-sky i{animation:jhTwinkle 3.2s ease-in-out infinite}
-  .jh-r:hover img{animation:jhFloat 1.6s ease-in-out infinite}
 }
 @media (hover:hover){.jh-r img{transition:transform .3s cubic-bezier(.2,.7,.2,1),filter .3s}.jh-r:hover img{filter:drop-shadow(0 10px 16px rgba(184,137,43,.45))}}
 
 /* speed: lighter hero image on phones, hero text visible at once (it is the LCP), and
    off-screen sections are laid out only when they come near the screen */
 @media (max-width:760px){.jhB{background-image:url(images/ui/hero-mobile.webp)}}
-@keyframes jhUpT{from{transform:translateY(14px)}to{transform:none}}
+@keyframes jhUpT{from{opacity:.4}to{opacity:1}}
 main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-visibility:auto;contain-intrinsic-size:auto 1000px}
