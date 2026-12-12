@@ -938,5 +938,22 @@
 "यह दैनिक राशिफल कैसे बनता है?": "How is this daily horoscope made?",
 "हर दिन चंद्रमा की वास्तविक स्थिति देखी जाती है और यह देखा जाता है कि वह आपकी चंद्र राशि से किस भाव में गोचर कर रहा है।": "Each day we take the Moon’s real position and see which house it transits from your Moon sign.",
 "उसी भाव के शास्त्रीय गोचर फल से करियर, धन, प्रेम और सेहत का संकेत लिखा जाता है, साथ में लाल किताब का सरल उपाय।": "The classical transit result of that house gives the indications for career, money, love and health, with a simple Lal Kitab remedy.",
-"यह राशि पर आधारित सामान्य फल है — व्यक्तिगत फल आपकी पूरी कुंडली और दशा पर निर्भर करता है।": "It is a general result for the sign — your personal result depends on your full kundali and dasha."
+"यह राशि पर आधारित सामान्य फल है — व्यक्तिगत फल आपकी पूरी कुंडली और दशा पर निर्भर करता है।": "It is a general result for the sign — your personal result depends on your full kundali and dasha.",
+"{N1} {M1} (सुबह) — सूर्य {R1} राशि में प्रवेश करेंगे": "{N1} {M1} (morning) — the Sun enters {R1}",
+"इस सप्ताह {N1} दिन चंद्रमा आपके लिए अनुकूल भावों में है, जबकि मंगलवार ({N2} {M1}) और बुधवार ({N3} {M2}) और गुरुवार ({N4} {M3}) चंद्र {O1} भाव में रहेगा।": "This week the Moon is in favourable houses for you on {N1} days, while on Tuesday ({N2} {M1}), Wednesday ({N3} {M2}) and Thursday ({N4} {M3}) the Moon will be in the {O1} house.",
+"इस सप्ताह {N1} दिन चंद्रमा आपके लिए अनुकूल भावों में है, जबकि शुक्रवार ({N2} {M1}) और शनिवार ({N3} {M2}) चंद्र {O1} भाव में रहेगा।": "This week the Moon is in favourable houses for you on {N1} days, while on Friday ({N2} {M1}) and Saturday ({N3} {M2}) the Moon will be in the {O1} house.",
+"नए काम, मीटिंग या इंटरव्यू के लिए रविवार ({N1} {M1}) अच्छा रहेगा।": "Sunday ({N1} {M1}) will be good for new work, meetings or interviews.",
+"मंगलवार ({N1} {M1}) पैसों से जुड़े काम निपटाएँ।": "Settle money matters on Tuesday ({N1} {M1}).",
+"मंगलवार ({N1} {M1}), बुधवार ({N2} {M2}), गुरुवार ({N3} {M3}) चंद्र {O1} भाव में — मन भारी या थकान हो सकती है;": "Tuesday ({N1} {M1}), Wednesday ({N2} {M2}), Thursday ({N3} {M3}): Moon in the {O1} house — you may feel low or tired;",
+"महत्वपूर्ण बातचीत मंगलवार ({N1} {M1}) को रखें, शुक्रवार ({N2} {M2}) को टालें।": "Keep important conversations for Tuesday ({N1} {M1}); avoid Friday ({N2} {M2}).",
+"महत्वपूर्ण बातचीत रविवार ({N1} {M1}) को रखें, सोमवार ({N2} {M2}) को टालें।": "Keep important conversations for Sunday ({N1} {M1}); avoid Monday ({N2} {M2}).",
+"महत्वपूर्ण बातचीत शुक्रवार ({N1} {M1}) को रखें, रविवार ({N2} {M2}) को टालें।": "Keep important conversations for Friday ({N1} {M1}); avoid Sunday ({N2} {M2}).",
+"लेन-देन के लिए रविवार ({N1} {M1}) बेहतर है।": "Sunday ({N1} {M1}) is better for transactions.",
+"लेन-देन के लिए शुक्रवार ({N1} {M1}) बेहतर है।": "Friday ({N1} {M1}) is better for transactions.",
+"शुक्रवार ({N1} {M1}), शनिवार ({N2} {M2})": "Friday ({N1} {M1}), Saturday ({N2} {M2})",
+"शुक्रवार ({N1} {M1}), शनिवार ({N2} {M2}) चंद्र {O1} भाव में — मन भारी या थकान हो सकती है;": "Friday ({N1} {M1}), Saturday ({N2} {M2}): Moon in the {O1} house — you may feel low or tired;",
+"शुक्रवार ({N1} {M1}), शनिवार ({N2} {M2}), रविवार ({N3} {M3})": "Friday ({N1} {M1}), Saturday ({N2} {M2}), Sunday ({N3} {M3})",
+"साथ समय बिताने के लिए शुक्रवार ({N1} {M1}) अच्छा है।": "Friday ({N1} {M1}) is good for spending time together.",
+"सूर्य — {R1} · मंगल — {R2} · बुध — {R3} · गुरु — {R4} (वक्री) · शुक्र — {R5} · शनि — {R6} · राहु — {R7} · केतु — {R8}": "Sun — {R1} · Mars — {R2} · Mercury — {R3} · Jupiter — {R4} (retrograde) · Venus — {R5} · Saturn — {R6} · Rahu — {R7} · Ketu — {R8}",
+"सोमवार ({N1} {M1}), शुक्रवार ({N2} {M2}), शनिवार ({N3} {M3})": "Monday ({N1} {M1}), Friday ({N2} {M2}), Saturday ({N3} {M3})"
 }
