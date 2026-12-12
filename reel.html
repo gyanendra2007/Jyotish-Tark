@@ -73,8 +73,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
   </div>
 </main>
-<script src="astronomy.min.js?v=1" defer></script>
-<script src="panchang-engine.js?v=5" defer></script>
+<script src="astronomy.min.js?v=1"></script>
+<script src="panchang-engine.js?v=5"></script>
 <script>
 (function(){
 "use strict";
@@ -373,10 +373,10 @@ function texts(){
   if(mode==='rashi'){
     var yt='आज किन 3 राशियों का दिन शुभ? राशिफल '+D.dmy+' | Aaj Ka Rashifal'+(fest.length?' | '+fest[0]:'')+' #shorts';
     if(yt.length>100)yt='आज का राशिफल '+D.dmy+' | Aaj Ka Rashifal | सभी 12 राशियाँ #shorts';
-    var best=D.rows.filter(function(x){return [10,11,1,9].indexOf(x.h)>=0;}).map(function(x){return x.z[1];});
+    var best=D.top.map(function(x){return x.z[1];}); // the same 3 signs the reel shows as best
     var care=D.rows.filter(function(x){return x.h===8||x.h===12;}).map(function(x){return x.z[1];});
     var lines=D.rows.map(function(x){return x.z[0]+' '+x.z[1]+': '+x.f[1]+' — करें: '+HX[x.h][0]+'; न करें: '+HX[x.h][1]+' · उपाय: '+x.f[3];});
-    var hook=(best.length?'आज '+best.join(', ')+' राशि के लिए अच्छा दिन।':'')+(care.length?' '+care.join(', ')+' राशि वाले सावधानी रखें।':'');
+    var hook=(best.length?'आज '+best.join(', ')+' राशि का दिन सबसे शुभ।':'')+(care.length?' '+care.join(', ')+' राशि वाले सावधानी रखें।':'');
     out.push(['YouTube Shorts टाइटल',yt]);
     out.push(['YouTube डिस्क्रिप्शन',['🔮 आज का राशिफल — '+D.day+', '+D.dmy,'🌙 चंद्रमा '+ms+' राशि में · नक्षत्र '+nk+(fest.length?'\n🪔 आज: '+fest.join(', '):''),'',hook.trim(),'',lines.join('\n'),'','🔮 मुफ़्त कुंडली: https://'+SITE+'/kundali-form.html','📅 विस्तार से राशिफल: https://'+SITE+'/rashifal.html','📲 रोज़ का राशिफल WhatsApp पर: '+CHANNEL,'','राशिफल चंद्र राशि से, सूर्योदय के समय के चंद्रमा के अनुसार — सामान्य मार्गदर्शन है, आपकी अपनी कुंडली अलग हो सकती है।','',hBase.concat(['#shorts','#rashifal'+D.a[0]]).concat(festTags).join(' ')].join('\n')]);
     out.push(['Instagram कैप्शन',[hook.trim()||('आज का राशिफल '+D.dmy),'','🔮 आज का राशिफल — '+D.dmy+' · चंद्रमा '+ms+' में','',D.rows.map(function(x){return x.z[0]+' '+x.z[1]+': '+x.f[1];}).join('\n'),'','💬 अपनी राशि कमेंट करें 👇 कल का ख़ास सुझाव रिप्लाई में मिलेगा','❤️ आज '+D.top.map(function(x){return x.z[1];}).join(', ')+' वाले अपनों को भेजें · 💾 सेव करें','📲 रोज़ का राशिफल WhatsApp चैनल पर — लिंक बायो में','','(चंद्र राशि से सामान्य फल, व्यक्तिगत कुंडली अलग हो सकती है)','',hBase.concat(['#reels','#reelsindia','#hindu','#sanatandharma','#astrologyreels']).concat(festTags).join(' ')].join('\n')]);

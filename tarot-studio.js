@@ -13,7 +13,7 @@
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const T_ = (ms) => (reduceMotion ? 1 : ms);
 
-  const FAN_SIZE = 22;
+  const FAN_SIZE = 78; // all 78 cards are laid out to choose from (rows, not a fan)
   const WA = "919236491389";
 
   // ---------- words ----------
@@ -33,8 +33,8 @@
   const UI = {
     hi: {
       shuffling: ["कार्ड फेंटे जा रहे हैं…", "अपने प्रश्न पर मन एकाग्र करें।"],
-      pick: (n, pos) => [`कार्ड ${n} / 3 चुनें`, pos],
-      ready: ["तीनों कार्ड चुन लिए गए", "कार्ड पलटने के लिए नीचे का बटन दबाएं।"],
+      pick: (n, pos) => [`कार्ड ${n} / ${S.n} चुनें`, pos],
+      ready: ["सभी कार्ड चुन लिए गए", "कार्ड पलटने के लिए नीचे का बटन दबाएं।"],
       revealing: ["आपके कार्ड खुल रहे हैं…", "हर कार्ड का संदेश ध्यान से पढ़ें।"],
       done: ["आपका फलादेश तैयार है", "नीचे विस्तार से पढ़ें ↓"],
       reveal: "कार्ड पलटें", auto: "मेरे लिए चुनें", reshuffle: "फिर से फेंटें",
@@ -56,8 +56,8 @@
     },
     en: {
       shuffling: ["Shuffling the cards…", "Keep your question in mind."],
-      pick: (n, pos) => [`Choose card ${n} of 3`, pos],
-      ready: ["All three cards chosen", "Press the button below to turn them over."],
+      pick: (n, pos) => [`Choose card ${n} of ${S.n}`, pos],
+      ready: ["All cards chosen", "Press the button below to turn them over."],
       revealing: ["Turning your cards…", "Read each card's message carefully."],
       done: ["Your reading is ready", "Read the details below ↓"],
       reveal: "Turn the cards", auto: "Pick for me", reshuffle: "Shuffle again",
@@ -80,7 +80,7 @@
   };
 
   // ---------- state ----------
-  const S = { lang: /\/en\//.test(location.pathname) ? "en" : "hi", mode: "yesno", deck: [], picked: [], phase: "idle", sound: true, busy: false };
+  const S = { lang: /\/en\//.test(location.pathname) ? "en" : "hi", mode: "yesno", deck: [], picked: [], phase: "idle", sound: true, busy: false, n: 3 };
   let D; // engine data
 
   // ---------- sound ----------
@@ -160,6 +160,12 @@
   }
   function posLabel(i) { if (window.JT_ASK) return window.JT_ASK.pos(i); const p = D.modes[S.mode].positions[i]; return S.lang === "hi" ? p.hi : p.en; }
   function cleanPos(s) { return String(s).replace(/^\d+\.\s*/, ""); }
+  // build 3 or 7 slots
+  function buildSlots() {
+    const box = $(".tt-slots"); if (!box) return;
+    box.classList.toggle("n7", S.n === 7);
+    box.innerHTML = Array.from({ length: S.n }, (_, i) => `<div class="tt-slot"><div class="tt-slot-label"></div><div class="tt-slot-box">${i + 1}</div></div>`).join("");
+  }
   function updateSlotLabels() {
     $$(".tt-slot").forEach((slot, i) => {
       slot.querySelector(".tt-slot-label").innerHTML = `<b>${i + 1}</b>${esc(cleanPos(posLabel(i)))}`;
@@ -183,10 +189,12 @@
   // ---------- table flow ----------
   async function startTable() {
     S.busy = true; S.phase = "shuffling"; S.picked = []; S.deck = shuffleDeck();
+    if (window.JT_ASK && window.JT_ASK.setN) window.JT_ASK.setN(S.n);
     $("#ttReading").hidden = true;
-    $$(".tt-slot-box").forEach((b, i) => { b.innerHTML = String(i + 1); });
+    buildSlots();
     const fan = $("#ttFan");
     fan.classList.remove("is-fanned");
+    fan.classList.add("is-all"); fan.parentNode.classList.add("is-all");
     fan.innerHTML = "";
     const spread = fanSpread();
     S.deck.forEach((card, i) => {
@@ -203,8 +211,9 @@
     setStatus(L().shuffling);
     updateSlotLabels(); updateTools();
 
-    // riffle shuffle, three passes
-    if (!reduceMotion && fan.animate) {
+    // riffle shuffle, three passes (only for a small fan; all 78 cards are dealt in rows instead)
+    if (FAN_SIZE > 30) riffle();
+    else if (!reduceMotion && fan.animate) {
       const cards = $$(".tt-card", fan);
       for (let pass = 0; pass < 3; pass++) {
         riffle();
@@ -222,7 +231,7 @@
     await wait(T_(120));
     fan.classList.add("is-fanned");
     chime(396, 0.4, 0.035);
-    await wait(T_(650 + FAN_SIZE * 22));
+    await wait(T_(FAN_SIZE > 30 ? 900 : 650 + FAN_SIZE * 22));
     S.phase = "pick"; S.busy = false;
     setStatus(L().pick(1, cleanPos(posLabel(0))));
     updateSlotLabels(); updateTools();
@@ -264,7 +273,7 @@
     const placed = makeCard({ card, reversed });
     box.appendChild(placed);
 
-    if (S.picked.length === 3) {
+    if (S.picked.length === S.n) {
       S.phase = "ready"; S.busy = false;
       setStatus(L().ready);
       $("#ttReveal").classList.add("pulse");
@@ -279,7 +288,7 @@
   async function autoPick() {
     if (S.phase !== "pick") return;
     const free = $$("#ttFan .tt-card:not(.is-taken)").map((c) => +c.dataset.idx);
-    while (S.picked.length < 3 && free.length) {
+    while (S.picked.length < S.n && free.length) {
       const k = free.splice(Math.floor(Math.random() * free.length), 1)[0];
       await pickCard(k);
       await wait(T_(220));
@@ -305,7 +314,7 @@
 
   // ---------- reading ----------
   function score() {
-    const w = [0.25, 0.30, 0.45];
+    const w = S.picked.length === 7 ? [0.08, 0.14, 0.10, 0.14, 0.09, 0.15, 0.30] : [0.25, 0.30, 0.45];
     let t = 0;
     S.picked.forEach((p, i) => {
       let s = p.card.yesNoWeight;
@@ -383,8 +392,8 @@
   function share(names, prob) {
     const hi = S.lang === "hi";
     const msg = hi
-      ? `🃏 मैंने Jyotish Tark पर मुफ़्त टैरो रीडिंग की (${window.JT_ASK ? window.JT_ASK.topicName() : ""})।\nमेरे 3 कार्ड: ${names}\nअनुकूलता संकेत: ${prob}%\n\nआप भी अपना प्रश्न पूछें 👇\nhttps://jyotishtark.in/tarot.html`
-      : `🃏 I did a free tarot reading on Jyotish Tark (${window.JT_ASK ? window.JT_ASK.topicName() : ""}).\nMy 3 cards: ${names}\nFavourability: ${prob}%\n\nAsk your own question 👇\nhttps://jyotishtark.in/tarot.html`;
+      ? `🃏 मैंने Jyotish Tark पर मुफ़्त टैरो रीडिंग की (${window.JT_ASK ? window.JT_ASK.topicName() : ""})।\nमेरे ${S.picked.length} कार्ड: ${names}\nअनुकूलता संकेत: ${prob}%\n\nआप भी अपना प्रश्न पूछें 👇\nhttps://jyotishtark.in/tarot.html`
+      : `🃏 I did a free tarot reading on Jyotish Tark (${window.JT_ASK ? window.JT_ASK.topicName() : ""}).\nMy ${S.picked.length} cards: ${names}\nFavourability: ${prob}%\n\nAsk your own question 👇\nhttps://jyotishtark.in/tarot.html`;
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
     if (window.gtag) { try { window.gtag("event", "share_whatsapp", { page: "tarot" }); } catch (e) {} }
   }
@@ -430,6 +439,7 @@
     if (!D || !$("#ttForm")) return;
 
     $$(".tt-lang button").forEach((b) => b.addEventListener("click", () => { S.lang = b.dataset.lang; applyLang(); }));
+    try { if (new URLSearchParams(location.search).get("n") === "7") { const r7 = $('input[name="ttN"][value="7"]'); if (r7) r7.checked = true; } } catch (e) { /* */ }
     if (window.JT_ASK) window.JT_ASK.onChange = () => {
       if (S.phase !== "idle") { updateSlotLabels(); if (S.phase === "pick") setStatus(L().pick(S.picked.length + 1, cleanPos(posLabel(S.picked.length)))); }
     };
@@ -439,6 +449,7 @@
       const errBox = $("#ttFormErr");
       if (errMsg) { if (errBox) { errBox.textContent = errMsg; errBox.scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
       if (errBox) errBox.textContent = "";
+      const nIn = $('input[name="ttN"]:checked'); S.n = nIn && nIn.value === "7" ? 7 : 3;
       if (window.gtag) { try { window.gtag("event", "tarot_question", { q: window.JT_ASK ? window.JT_ASK.state.q : "", person: window.JT_ASK ? window.JT_ASK.state.person : "" }); } catch (e2) {} }
       ctx();
       const table = $("#ttTable");

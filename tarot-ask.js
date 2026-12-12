@@ -153,7 +153,7 @@
     love: { Cups: ["यहाँ भावनाएँ दिल से जुड़ी हैं — मामला सच्चे एहसास का है।", "The feelings here come from the heart — this is about real emotion."], Swords: ["यहाँ दिल से ज़्यादा दिमाग़ चल रहा है — सोच-विचार और शंका हावी है।", "The head is ruling the heart here — thinking and doubt dominate."], Wands: ["यहाँ आकर्षण और जोश साफ़ दिखता है।", "Attraction and passion are clearly present here."], Pentacles: ["यहाँ व्यावहारिक सोच है — भरोसा, स्थिरता और भविष्य की सुरक्षा देखी जा रही है।", "The thinking here is practical — trust, stability and the future matter."] },
     work: { Cups: ["लोगों से अच्छे संबंध यहाँ सबसे ज़्यादा मदद करेंगे।", "Good relations with people will help most here."], Swords: ["यहाँ फ़ैसले सोच-समझकर और लिखित में लेना ज़रूरी है।", "Decisions here need care and should be in writing."], Wands: ["पहल और ऊर्जा से ही काम आगे बढ़ेगा।", "Initiative and energy will move this forward."], Pentacles: ["पैसा और ठोस परिणाम यहाँ मुख्य विषय हैं।", "Money and concrete results are the main theme here."] }
   };
-  const S = { topic: "love", q: "love_feel", person: null, custom: "" };
+  const S = { topic: "love", q: "love_feel", person: null, custom: "", n: 3 };
   const lang = () => (window.JT_TAROT_LANG === "en" ? "en" : "hi");
   const T = (pair) => (lang() === "hi" ? pair[0] : pair[1]);
   const poss = () => (S.person && PERSON[S.person] ? PERSON[S.person][lang() === "hi" ? 2 : 3] : (lang() === "hi" ? "वे" : "they"));
@@ -161,7 +161,9 @@
   function needsPerson() { return S.q !== "custom" && !!Q[S.q][3]; }
   function type() { return S.q === "custom" ? (S.topic === "nazar" ? "evil" : "yesno") : Q[S.q][1]; }
   function area() { if (S.q === "custom") return { love: "love", marriage: "love", career: "work", money: "work", study: "work", family: "core", life: "core", nazar: "nazar" }[S.topic]; return Q[S.q][2]; }
-  function pos(i) { const p = POS[type()][i]; let t = T(p).replace("{P}", poss()); if (lang() === "en") t = t.charAt(0).toUpperCase() + t.slice(1); return t; }
+  // 7-card horseshoe spread
+  const POS7 = [["अतीत का असर", "What shaped this"], ["अभी की स्थिति", "Where things stand"], ["छुपी बातें", "Hidden factors"], ["रुकावट", "The obstacle"], ["आसपास के लोग", "People around you"], ["क्या करें", "What to do"], ["परिणाम", "The outcome"]];
+  function pos(i) { const p = S.n === 7 ? POS7[i] : POS[type()][i]; let t = T(p).replace("{P}", poss()); if (lang() === "en") t = t.charAt(0).toUpperCase() + t.slice(1); return t; }
   function questionText() {
     if (S.q === "custom") return S.custom;
     return T([Q[S.q][4], Q[S.q][5]]);
@@ -220,6 +222,15 @@
     if (type() === "feel") return p.reversed ? al + " " + T(["पर अभी इसमें कुछ रुकावट है।", "But something is blocking this right now."]) : al;
     return p.reversed ? al + " " + (hi ? "साथ ही, " : "Also, ") + core.charAt(0).toLowerCase() + core.slice(1) : al + " " + core;
   }
+  function posNote7(i, w) {
+    const g = w >= 75, l = w < 40;
+    if (i === 0 || i === 1) return posNote(0, w);
+    if (i === 3) return posNote(1, w);
+    if (i === 6) return posNote(2, w);
+    if (i === 2) return g ? T(["छुपी बातें आपके पक्ष में हैं।", "Hidden factors are working in your favour."]) : (l ? T(["कुछ बातें अभी सामने नहीं आई हैं — जल्दबाज़ी में फ़ैसला न लें।", "Some things have not come out yet — don’t decide in a hurry."]) : T(["कुछ बातें धीरे-धीरे साफ़ होंगी।", "Some things will become clear slowly."]));
+    if (i === 4) return g ? T(["आसपास के लोग साथ देंगे।", "People around you will support you."]) : (l ? T(["किसी के विरोध या दख़ल से सावधान रहें।", "Watch for someone’s opposition or interference."]) : T(["लोगों की राय मिली-जुली रहेगी — अपनी समझ से चलें।", "Opinions around you are mixed — go by your own judgement."]));
+    return g ? T(["यह कदम उठाना ठीक रहेगा।", "Taking this step looks right."]) : (l ? T(["पहले तैयारी पूरी करें, फिर कदम उठाएँ।", "Finish your preparation first, then act."]) : T(["छोटे, सोचे-समझे कदम उठाएँ।", "Take small, considered steps."]));
+  }
   function posNote(i, w) {
     if (i === 0) return w >= 75 ? T(["शुरुआत आपके पक्ष में है।", "The starting point is in your favour."]) : (w < 40 ? T(["शुरुआत में कठिनाई है, इसलिए धैर्य ज़रूरी है।", "The start is difficult, so patience matters."]) : "");
     if (i === 1) return w >= 75 ? T(["यह रुकावट बड़ी नहीं है — थोड़ी समझदारी से पार हो जाएगी।", "This hurdle is small — a little wisdom will get you past it."]) : (w < 40 ? T(["यही इस मामले की सबसे बड़ी चुनौती है — इस पर काम करना ज़रूरी है।", "This is the biggest challenge here — it needs your attention."]) : T(["इस पर ध्यान देंगे तो आगे का रास्ता आसान होगा।", "Deal with this and the road ahead gets easier."]));
@@ -228,22 +239,23 @@
   function body(picked, prob) {
     const hi = lang() === "hi", b = band(prob), w = picked.map((p) => (p.reversed ? (p.card.yesNoWeight > 55 ? Math.max(25, p.card.yesNoWeight - 28) : Math.min(62, p.card.yesNoWeight + 14)) : p.card.yesNoWeight));
     seen = {};
-    const sections = picked.map((p, i) => `<section class="tt-an"><h3><span>${i + 1}</span>${esc(pos(i))}</h3><p>${esc(cardLines(p))} ${esc(posNote(i, w[i]))}</p></section>`).join("");
+    const last = picked.length - 1, seven = picked.length === 7;
+    const sections = picked.map((p, i) => `<section class="tt-an"><h3><span>${i + 1}</span>${esc(pos(i))}</h3><p>${esc(cardLines(p))} ${esc(seven ? posNote7(i, w[i]) : posNote(i, w[i]))}</p></section>`).join("");
     // overall picture
     const ov = [];
-    const d = w[2] - w[0];
+    const d = w[last] - w[0];
     ov.push(d >= 20 ? T(["शुरुआत की मुश्किलें धीरे-धीरे हल होंगी — अंत शुरुआत से बेहतर दिखता है।", "Early difficulties will ease — the end looks better than the start."]) : (d <= -20 ? T(["शुरुआत अच्छी है, पर आगे सावधानी चाहिए — ढिलाई न करें।", "The start is good, but stay careful ahead — don't relax too soon."]) : T(["स्थिति लगभग एक जैसी बनी रहेगी — बदलाव आपके अपने कदम से आएगा।", "Things will stay much the same — change will come from your own steps."])));
     const majors = picked.filter((p) => p.card.arcana === "Major").length;
-    if (majors >= 2) ov.push(T(["यह आपके जीवन का एक अहम मोड़ है — परिणाम केवल आपके हाथ में नहीं, समय भी भूमिका निभाएगा।", "This is an important turning point — timing will play a part, not just you."]));
+    if (majors >= (seven ? 3 : 2)) ov.push(T(["यह आपके जीवन का एक अहम मोड़ है — परिणाम केवल आपके हाथ में नहीं, समय भी भूमिका निभाएगा।", "This is an important turning point — timing will play a part, not just you."]));
     else if (majors === 0) ov.push(T(["यह मामला ज़्यादातर रोज़मर्रा के फ़ैसलों और आपकी मेहनत पर टिका है।", "This depends mostly on everyday choices and your own effort."]));
     const rev = picked.filter((p) => p.reversed).length;
-    if (rev >= 2) ov.push(T(["अभी रुकावटें और देरी ज़्यादा हैं, इसलिए जल्दबाज़ी न करें।", "There are more delays and blocks right now, so don't rush."]));
+    if (rev >= (seven ? 3 : 2)) ov.push(T(["अभी रुकावटें और देरी ज़्यादा हैं, इसलिए जल्दबाज़ी न करें।", "There are more delays and blocks right now, so don't rush."]));
     const suits = {}; picked.forEach((p) => { if (p.card.arcana === "Minor") { const s = p.card.id.split("_")[1]; suits[s] = (suits[s] || 0) + 1; } });
-    const ds = Object.keys(suits).find((k) => suits[k] >= 2); if (ds) ov.push(T(SUIT_TXT[ds]));
+    const ds = Object.keys(suits).find((k) => suits[k] >= (seven ? 3 : 2)); if (ds) ov.push(T(SUIT_TXT[ds]));
     // advice
     const el = {}; picked.forEach((p) => { el[p.card.element] = (el[p.card.element] || 0) + 1; });
     const de = Object.keys(el).sort((a, c) => el[c] - el[a])[0];
-    const out = picked[2].card;
+    const out = picked[last].card;
     const adv = [T(TIPS[S.topic][b]), (hi ? out.adviceHi : out.adviceEn), el[de] >= 2 ? T(EL_TIP[de]) : ""].filter(Boolean);
     const timing = hi ? out.timingHi : out.timingEn;
     const tline = !/\d/.test(timing) ? T([`समय का संकेत: ${timing}।`, `Timing hint: ${timing}.`]) : b === 2 ? T([`लगभग ${timing} बाद स्थिति दोबारा देखें — तब तक रुकावट पर काम करें।`, `Look at this again in about ${timing} — work on the block until then.`]) : T([`इस मामले में हलचल लगभग ${timing} में दिख सकती है।`, `You may see movement on this in about ${timing}.`]);
@@ -257,7 +269,8 @@
   function pick(id) { if (!Q[id]) return; S.topic = Q[id][0]; S.q = id; renderPicker(); notify(); }
   function topicName() { return T(TOPICS[S.topic]); }
 
-  window.JT_ASK = { render: renderPicker, validate, pos, type, isYesNo, questionText, headline, body, pick, topicName, state: S, onChange: null };
+  function setN(n) { S.n = n === 7 ? 7 : 3; }
+  window.JT_ASK = { setN, render: renderPicker, validate, pos, type, isYesNo, questionText, headline, body, pick, topicName, state: S, onChange: null };
   // a link like tarot.html?q=love_return&p=ex (from the tarot topic pages) opens with that question chosen
   function fromUrl() {
     var u = null; try { u = new URLSearchParams(location.search); } catch (e) { return; }
