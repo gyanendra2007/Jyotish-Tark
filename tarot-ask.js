@@ -258,5 +258,12 @@
   function topicName() { return T(TOPICS[S.topic]); }
 
   window.JT_ASK = { render: renderPicker, validate, pos, type, isYesNo, questionText, headline, body, pick, topicName, state: S, onChange: null };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderPicker); else renderPicker();
+  // a link like tarot.html?q=love_return&p=ex (from the tarot topic pages) opens with that question chosen
+  function fromUrl() {
+    var u = null; try { u = new URLSearchParams(location.search); } catch (e) { return; }
+    var q = u && u.get("q"), p = u && u.get("p");
+    if (q && Q[q]) { S.topic = Q[q][0]; S.q = q; if (p && PERSON[p] && Q[q][3] && Q[q][3].indexOf(p) >= 0) S.person = p; }
+  }
+  function start() { fromUrl(); renderPicker(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

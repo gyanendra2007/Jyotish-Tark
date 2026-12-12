@@ -247,6 +247,74 @@
     work: { Wands: ["काम में पहल और मेहनत से आगे बढ़ेंगे।", "Initiative and hard work will move your career."], Cups: ["काम में टीम और लोगों से अच्छा तालमेल लाभ देगा।", "Good relations with people and your team will help."], Swords: ["काम में फ़ैसले सोच-समझकर और लिखित में लें।", "Make work decisions carefully and in writing."], Pentacles: ["पैसा, नौकरी और ठोस परिणाम इस कार्ड का विषय हैं।", "Money, job and tangible results are the theme here."] },
     nazar: { Wands: ["आपकी तरक़्क़ी से कुछ लोग असहज हैं — काम पर ध्यान रखें।", "Some people are uneasy with your progress — stay focused."], Cups: ["अपनी भावनाएँ हर किसी से साझा न करें।", "Don't share your feelings with everyone."], Swords: ["तीखी बातें और अफ़वाहें मन की शांति बिगाड़ रही हैं।", "Sharp words and gossip are disturbing your peace."], Pentacles: ["अपनी आमदनी और योजनाएँ सबको न बताएँ।", "Keep your income and plans private."] }
   };
+  // ---------- per-card love / work / advice for the 56 minor cards (Rider–Waite meanings, plain words) ----------
+  // [loveHi, loveEn, workHi, workEn, adviceHi, adviceEn]; the suit-wide FOCUS lines stay only as a fallback.
+  const MINX = {
+    Wands: {
+      Ace: ["नया आकर्षण या चिंगारी शुरू हो रही है।", "A new spark or attraction is starting.", "नया प्रोजेक्ट या मौक़ा सामने है — शुरुआत कीजिए।", "A new project or opportunity is here — make the start.", "जोश ठंडा पड़ने से पहले शुरुआत कर दें।", "Start before the enthusiasm cools."],
+      Two: ["रिश्ते को आगे ले जाएँ या नहीं — यह तय करने का समय है।", "It is time to decide whether to take the relationship further.", "योजना बनाने और दो रास्तों में से चुनने का समय; दूर या विदेश का काम भी संभव।", "A time to plan and choose between two paths; work far away or abroad is possible.", "पहले योजना लिखिए, फिर चुनिए।", "Write the plan first, then choose."],
+      Three: ["रिश्ता बढ़ रहा है; दूर से कोई ख़बर या मुलाक़ात आ सकती है।", "The relationship is growing; news or a meeting may come from afar.", "पहले की मेहनत का फल आने लगा है — काम का विस्तार होगा।", "Earlier effort is starting to pay off — the work will expand.", "आगे की सोचिए, विकल्प खुले रखिए।", "Look ahead and keep options open."],
+      Four: ["ख़ुशी का मौक़ा, सगाई या घर में मेल-जोल।", "A happy occasion, an engagement or harmony at home.", "एक पड़ाव पूरा हुआ — स्थिर टीम और सम्मान।", "A milestone is reached — a steady team and recognition.", "परिवार के साथ ख़ुशी बाँटिए।", "Share the joy with your family."],
+      Five: ["छोटी बातों पर बहस और अहं का टकराव।", "Arguments over small things and clashing egos.", "काम में प्रतिस्पर्धा और खींचतान है।", "There is competition and friction at work.", "हर बात को लड़ाई न बनाएँ।", "Don’t turn every point into a fight."],
+      Six: ["साथी आप पर गर्व करता है; अच्छी ख़बर।", "Your partner is proud of you; good news.", "सफलता, तारीफ़ या प्रमोशन के योग।", "Signs of success, praise or a promotion.", "तारीफ़ को विनम्रता से स्वीकार करें।", "Accept praise with humility."],
+      Seven: ["बाहरी दख़ल से अपने रिश्ते की रक्षा करनी होगी।", "You may have to protect the relationship from outside interference.", "प्रतिस्पर्धा के बीच अपनी जगह पर डटे रहें।", "Hold your ground amid competition.", "शांत रहकर अपनी बात पर टिके रहें।", "Stay calm and hold your position."],
+      Eight: ["तेज़ी से संदेश आएँगे या अचानक बात आगे बढ़ेगी।", "Messages come fast or things move suddenly.", "काम में तेज़ी, ख़बर या यात्रा।", "Quick progress, news or travel at work.", "मौक़ा आए तो देर न करें।", "Don’t delay when the chance comes."],
+      Nine: ["पुराने दर्द के कारण मन सतर्क है — भरोसा धीरे-धीरे बनेगा।", "Past hurt keeps you on guard — trust will build slowly.", "थकान है, पर मंज़िल पास है — टिके रहें।", "You are tired, but the goal is near — hold on.", "बस एक और कोशिश; अपनी ऊर्जा बचाएँ।", "One more push; save your energy."],
+      Ten: ["रिश्ते का बोझ एक ही व्यक्ति पर है।", "The weight of the relationship rests on one person.", "काम और ज़िम्मेदारियाँ ज़रूरत से ज़्यादा हैं।", "Work and responsibilities are too much.", "बोझ बाँटिए, सब कुछ अकेले न उठाएँ।", "Share the load; don’t carry it all alone."],
+      Page: ["नई रुचि या हल्का-फुल्का प्यारा संदेश।", "A new interest or a light, flirty message.", "नया विचार, सीखने का मौक़ा या कोई ख़बर।", "A new idea, a chance to learn or some news.", "जिज्ञासा के साथ आज़माइए।", "Explore with curiosity."],
+      Knight: ["जोशीला पर जल्दबाज़ साथी; रोमांच भरा समय।", "A passionate but impatient partner; an adventurous time.", "साहसी कदम, यात्रा या काम बदलने का मन।", "A bold step, travel or the urge to change jobs.", "आगे बढ़िए, पर लापरवाही से नहीं।", "Move ahead — but not recklessly."],
+      Queen: ["आत्मविश्वासी, आकर्षक और गर्मजोशी भरा साथी।", "A confident, attractive and warm partner.", "आत्मविश्वास और नेतृत्व से आप सबकी नज़र में आएँगे।", "Confidence and leadership make you stand out.", "आत्मविश्वास और अपनापन दोनों रखें।", "Be both confident and warm."],
+      King: ["परिपक्व, रक्षा करने वाला साथी; पक्का वादा संभव।", "A mature, protective partner; a firm commitment is possible.", "दूरदर्शिता, नेतृत्व और अपना काम शुरू करने के योग।", "Vision, leadership and signs of starting your own venture.", "दूर की सोच के साथ नेतृत्व करें।", "Lead with a long-term vision."]
+    },
+    Cups: {
+      Ace: ["नया प्यार या भावनाओं की नई शुरुआत।", "New love or a fresh start of feelings.", "ऐसा काम जिसमें मन लगे; रचनात्मक शुरुआत।", "Work your heart is in; a creative start.", "अपना दिल खोलिए।", "Open your heart."],
+      Two: ["दोनों तरफ़ से आकर्षण; प्रस्ताव या साझेदारी।", "Attraction from both sides; a proposal or partnership.", "अच्छी साझेदारी या समझौता।", "A good partnership or agreement.", "आधे रास्ते आप भी चलिए।", "Meet the other person halfway."],
+      Three: ["दोस्तों के साथ ख़ुशी के पल (तीसरे व्यक्ति से सावधान)।", "Happy times with friends (watch for a third person).", "टीम में जश्न और नए संपर्क।", "Team celebration and new contacts.", "दोस्तों के साथ ख़ुशी मनाइए।", "Celebrate with friends."],
+      Four: ["रिश्ते में ऊब; जो मिल रहा है उस पर ध्यान नहीं।", "Boredom in the relationship; not noticing what is offered.", "काम से असंतोष; कोई मौक़ा छूट सकता है।", "Dissatisfaction at work; an offer may be missed.", "जो सामने रखा है, उसे एक बार देखिए।", "Take a look at what is being offered."],
+      Five: ["खोई चीज़ का दुख और पछतावा।", "Grief and regret over a loss.", "निराशा या झटका।", "A disappointment or setback.", "जो बचा है उसे देखिए — दो प्याले अभी भी खड़े हैं।", "See what remains — two cups still stand."],
+      Six: ["पुरानी यादें; कोई पुराना साथी लौट सकता है।", "Old memories; someone from the past may return.", "पुरानी जगह या पुराने हुनर की ओर वापसी।", "A return to an old place or old skills.", "अतीत से सीखिए, पर आज में जिएँ।", "Learn from the past, but live today."],
+      Seven: ["उलझन, कई विकल्प और कुछ भ्रम।", "Confusion, many options and some illusion.", "बहुत सारे विकल्प, ख़याली पुलाव।", "Too many choices and daydreaming.", "कल्पना नहीं, जो असली है वह चुनें।", "Choose what is real, not the fantasy."],
+      Eight: ["जो रिश्ता अब संतोष नहीं देता, उससे दूर जाना।", "Walking away from what no longer fulfils you.", "अर्थ की तलाश में काम छोड़ना या बदलना।", "Leaving or changing work in search of meaning.", "आगे बढ़ जाना भी ठीक है।", "It is all right to move on."],
+      Nine: ["मनोकामना पूरी होने का कार्ड; संतोष।", "The wish card; contentment.", "लक्ष्य पूरा, काम से संतोष।", "Goal reached; satisfaction at work.", "आनंद लीजिए और आभार रखिए।", "Enjoy it and stay grateful."],
+      Ten: ["परिवार की ख़ुशी और लंबा सामंजस्य।", "Family happiness and lasting harmony.", "काम और घर में संतुलन।", "Balance between work and home.", "परिवार को महत्व दें।", "Value your family."],
+      Page: ["मीठा संदेश, नई भावनाएँ या शर्मीला प्रशंसक।", "A sweet message, new feelings or a shy admirer.", "रचनात्मक विचार या अंतर्ज्ञान से मिला मौक़ा।", "A creative idea or an intuitive opening.", "अपनी भावनाओं की आवाज़ सुनिए।", "Listen to your feelings."],
+      Knight: ["रोमांटिक प्रस्ताव या आकर्षक पेशकश।", "A romantic proposal or charming offer.", "आकर्षक प्रस्ताव मिल सकता है।", "An attractive offer may come.", "दिल की सुनिए, पर तथ्य जाँच लीजिए।", "Follow your heart, but check the facts."],
+      Queen: ["ख़याल रखने वाला, भावनात्मक रूप से परिपक्व साथी।", "A caring, emotionally mature partner.", "सहानुभूति; परामर्श या देखभाल वाले काम में सफलता।", "Empathy; success in counselling or caring work.", "दयालु रहें, पर सीमा भी रखें।", "Be kind, but keep boundaries."],
+      King: ["शांत, संतुलित और भरोसेमंद साथी।", "A calm, balanced and dependable partner.", "दबाव में भी शांत नेतृत्व।", "Calm leadership under pressure.", "दिल और दिमाग़ में संतुलन रखें।", "Balance heart and head."]
+    },
+    Swords: {
+      Ace: ["रिश्ते के बारे में साफ़ और सच्ची बात।", "Honest talk and clarity about the relationship.", "नया विचार या साफ़ फ़ैसला — बड़ी सफलता की शुरुआत।", "A breakthrough idea or a clear decision.", "सच साफ़ शब्दों में कहिए।", "Say the truth clearly."],
+      Two: ["दुविधा; फ़ैसला टाला जा रहा है।", "A stalemate; a decision is being avoided.", "दो विकल्पों के बीच अटके हैं।", "Stuck between two options.", "आँखों की पट्टी हटाइए और फ़ैसला कीजिए।", "Take off the blindfold and decide."],
+      Three: ["दिल का दर्द, कड़वा सच या दूरी।", "Heartbreak, a painful truth or distance.", "निराशा या चुभने वाली बातें।", "Disappointment or hurtful words.", "ख़ुद को संभलने का समय दीजिए; दर्द को पकड़े न रहें।", "Give yourself time to heal; don’t hold on to the pain."],
+      Four: ["थोड़ी दूरी और आराम की ज़रूरत।", "A need for some space and rest.", "अगले कदम से पहले आराम और तैयारी।", "Rest and recover before the next step.", "थोड़ा विराम लीजिए।", "Take a break."],
+      Five: ["ऐसी बहस जिसमें कोई नहीं जीतता।", "An argument nobody wins.", "टकराव या अनुचित प्रतिस्पर्धा।", "Conflict or unfair competition.", "जीत से ज़्यादा शांति चुनिए।", "Choose peace over winning."],
+      Six: ["कठिन समय से शांत समय की ओर बढ़ना; दूरी भी संभव।", "Moving from hard times to calmer ones; distance is possible.", "बदलाव, स्थान परिवर्तन या यात्रा।", "A transition, a move or travel.", "शांत पानी की ओर बढ़िए।", "Head toward calmer waters."],
+      Seven: ["छुपाव या बेईमानी की संभावना।", "A chance of secrecy or dishonesty.", "धोखे से सावधान; काग़ज़ात ध्यान से देखें।", "Beware of deceit; check documents carefully.", "ईमानदार रहें और अपनी चीज़ों की रक्षा करें।", "Stay honest and protect what is yours."],
+      Eight: ["अपने ही डर में फँसा हुआ महसूस होना।", "Feeling trapped by your own fears.", "काम में बँधा हुआ, सीमित महसूस होना।", "Feeling stuck and limited at work.", "बंधन जितने दिखते हैं, उतने कसे नहीं हैं।", "The ties are looser than they look."],
+      Nine: ["चिंता, ज़्यादा सोचना और नींद की कमी।", "Worry, overthinking and lost sleep.", "तनाव और फ़िक्र।", "Stress and worry.", "अपनी चिंता किसी से बाँटिए — ज़्यादातर डर मन में बड़े होते हैं।", "Share your worry — most fears are bigger in the mind."],
+      Ten: ["दर्दनाक अंत — पर इसके बाद नई सुबह।", "A painful ending — but a new dawn follows.", "एक अध्याय का अंत; इससे बुरा अब नहीं होगा।", "The end of a chapter; it cannot get worse.", "जो ख़त्म हो रहा है उसे जाने दें।", "Let what is ending end."],
+      Page: ["जिज्ञासा; संदेशों पर नज़र — अफ़वाहों से सावधान।", "Curiosity; watching messages — beware of gossip.", "सीखना, नए विचार और सतर्कता।", "Learning, new ideas and alertness.", "सवाल पूछिए, बात की पुष्टि कीजिए।", "Ask questions and verify."],
+      Knight: ["जल्दबाज़ी में बोले गए शब्द; सब कुछ तेज़।", "Hasty words; everything moves fast.", "तेज़ कदम और महत्वाकांक्षा।", "Rapid action and ambition.", "बोलने से पहले सोचिए।", "Think before you speak."],
+      Queen: ["स्वतंत्र, स्पष्ट बोलने वाला साथी।", "An independent, plain-speaking partner.", "साफ़ निर्णय और निष्पक्षता।", "Clear judgement and fairness.", "साफ़ रहें, पर कठोर नहीं।", "Be clear, not cold."],
+      King: ["तर्कशील और न्यायप्रिय साथी।", "A rational and fair partner.", "अधिकार, विशेषज्ञता या क़ानून से जुड़ा काम।", "Authority, expertise or legal matters.", "तर्क और न्याय से फ़ैसला लें।", "Decide with logic and fairness."]
+    },
+    Pentacles: {
+      Ace: ["स्थिर नई शुरुआत; व्यावहारिक वादा।", "A stable new start; a practical commitment.", "नई नौकरी या आय का मौक़ा।", "A new job or income opportunity.", "ठोस बीज बोइए।", "Plant a solid seed."],
+      Two: ["व्यस्त जीवन और रिश्ते के बीच संतुलन।", "Balancing the relationship with a busy life.", "कई काम और पैसे का संतुलन साधना।", "Juggling tasks and money.", "प्राथमिकता तय कीजिए।", "Set your priorities."],
+      Three: ["मिलकर रिश्ता बनाना और उस पर काम करना।", "Building the relationship together and working on it.", "टीमवर्क; आपके हुनर की पहचान।", "Teamwork; your skill is recognised.", "मिलकर काम कीजिए।", "Work together."],
+      Four: ["ज़रूरत से ज़्यादा पकड़ और अधिकार-भाव।", "Holding on too tightly; possessiveness.", "बचत और सुरक्षा, पर कंजूसी नहीं।", "Saving and security — but not stinginess.", "थामिए, पर जकड़िए नहीं।", "Hold, but don’t grip."],
+      Five: ["अकेलापन या साथ मिलकर कठिन समय।", "Feeling left out, or hard times together.", "पैसे की चिंता या नुकसान।", "Money worries or a loss.", "मदद माँगिए — वह पास ही है।", "Ask for help — it is close by."],
+      Six: ["लेन-देन में बराबरी और उदारता।", "Give and take, and generosity.", "उचित भुगतान, मदद या उधार।", "Fair pay, help or a loan.", "बराबरी से दें और लें।", "Give and receive fairly."],
+      Seven: ["धैर्य — रिश्ते को बढ़ने का समय दें।", "Patience — give the relationship time to grow.", "निवेश के फल का इंतज़ार।", "Waiting for an investment to bear fruit.", "धैर्य रखें और समीक्षा करें।", "Be patient and review."],
+      Eight: ["रिश्ते को बेहतर बनाने की लगन।", "Effort to improve the relationship.", "मेहनत और हुनर निखारना।", "Hard work and skill-building.", "अभ्यास और बारीकी पर ध्यान दें।", "Focus on practice and detail."],
+      Nine: ["आत्मनिर्भर और सुखी; अपने आप में पूरा।", "Self-reliant and comfortable; complete in yourself.", "आर्थिक आत्मनिर्भरता; मेहनत का फल।", "Financial independence; the reward of your work.", "जो कमाया है उसका आनंद लें।", "Enjoy what you have earned."],
+      Ten: ["लंबी स्थिरता, परिवार और विवाह।", "Long-term stability, family and marriage.", "स्थायी सफलता और विरासत।", "Lasting success and legacy.", "लंबे समय की सोचिए।", "Think long-term."],
+      Page: ["सच्ची, स्थिर नई रुचि।", "A sincere, steady new interest.", "पढ़ाई, नया हुनर या व्यावहारिक प्रस्ताव।", "Study, a new skill or a practical offer.", "कदम-दर-कदम सीखिए।", "Learn step by step."],
+      Knight: ["भरोसेमंद, धीमा पर स्थिर साथी।", "A reliable partner — slow but steady.", "लगातार मेहनत और नियमित दिनचर्या।", "Steady effort and routine.", "धीरे और लगातार चलिए।", "Slow and steady."],
+      Queen: ["पोषण करने वाला, व्यावहारिक साथी; घर का सुख।", "A nurturing, practical partner; comfort at home.", "संसाधनों का अच्छा प्रबंधन।", "Managing resources well.", "घर और सेहत का ख़याल रखें।", "Look after home and health."],
+      King: ["सुरक्षा देने वाला, ज़िम्मेदार साथी।", "A secure, providing partner.", "धन और व्यापार में सफलता।", "Wealth and business success.", "धन का समझदारी से उपयोग करें।", "Use wealth wisely."]
+    }
+  };
   const verdict = (w) => (w >= 75 ? ["हाँ", "Yes"] : (w >= 50 ? ["हाँ, पर मेहनत से", "Yes, with effort"] : (w >= 35 ? ["अभी साफ़ नहीं", "Not clear yet"] : ["अभी नहीं", "Not now"])));
 
   T.deck.forEach((c) => {
@@ -259,6 +327,8 @@
       const suit = m[1], rank = m[2], d = MIN[suit] && MIN[suit][rank]; if (!d) return;
       Object.assign(c, { nameHi: `${RANK_HI[rank]} ऑफ़ ${SUITS[suit].hi}`, grahaHi: SUITS[suit].g[0], grahaEn: SUITS[suit].g[1], yesNoWeight: d[0], timingHi: TIME[rank][0], timingEn: TIME[rank][1], uprightHi: d[1], uprightEn: d[2], reversedHi: d[3], reversedEn: d[4],
         feelingsHi: FOCUS.love[suit][0], feelingsEn: FOCUS.love[suit][1], careerHi: FOCUS.work[suit][0], careerEn: FOCUS.work[suit][1], evilEyeHi: FOCUS.nazar[suit][0], evilEyeEn: FOCUS.nazar[suit][1], adviceHi: "", adviceEn: "" });
+      const x = MINX[suit] && MINX[suit][rank];
+      if (x) Object.assign(c, { feelingsHi: x[0], feelingsEn: x[1], careerHi: x[2], careerEn: x[3], adviceHi: x[4], adviceEn: x[5] });
     }
     const v = verdict(c.yesNoWeight); c.verdictHi = v[0]; c.verdictEn = v[1];
   });
