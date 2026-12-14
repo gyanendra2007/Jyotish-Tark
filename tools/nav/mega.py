@@ -8,15 +8,15 @@ TOOLS = [
     ("guna-milan-calculator", "💞", "गुण मिलान", "शादी के लिए मिलान", "Gun Milan", "Match two kundalis", 0),
     ("numerology", "🔢", "अंक ज्योतिष", "मूलांक और भाग्यांक", "Numerology", "Life path, name number", 0),
     ("kp-astrology", "🎯", "KP ज्योतिष", "सटीक प्रश्न और समय", "KP Astrology", "Precise timing", 0),
-    ("tarot", "🃏", "टैरो", "हाँ/ना, 3 और 7 कार्ड", "Tarot", "Yes/No, 3 and 7 cards", 0),
+    ("mobile-number-numerology", "📱", "मोबाइल नंबर अंक", "आपका नंबर शुभ है या नहीं", "Mobile number", "Is your number lucky", 0),
     ("manglik-dosh-calculator", "🔥", "मांगलिक जाँच", "मंगल दोष है या नहीं", "Manglik check", "Is Mangal dosha present", 0),
     ("sade-sati-calculator", "🪐", "साढ़ेसाती", "शनि का समय जानें", "Sade Sati", "Your Saturn period", 0),
     ("naam-akshar-calculator", "🔤", "नाम अक्षर", "नाम से राशि, शुभ अक्षर", "Name letters", "Sign from a name", 0),
     ("rudraksha", "📿", "रुद्राक्ष", "नेपाली दाने, ₹151 से", "Rudraksha", "Nepali beads (Hindi page)", 1),
 ]
-TOP_HI = [("kundali-form", "मुफ़्त कुंडली"), ("rashifal", "राशिफल"), ("panchang", "पंचांग"), ("@tools", "टूल्स"), ("bhakti-sangrah", "भक्ति"), ("blog", "लेख")]
-TOP_EN = [("kundali-form", "Free Kundali"), ("rashifal", "Horoscope"), ("panchang", "Panchang"), ("@tools", "Tools"), ("@blog", "Articles")]
-MOB_ICON = {"kundali-form": "🪐", "rashifal": "♈", "panchang": "📅", "bhakti-sangrah": "🪔", "blog": "📰", "@blog": "📰", "consultation": "📞"}
+TOP_HI = [("kundali-form", "मुफ़्त कुंडली"), ("rashifal", "राशिफल"), ("panchang", "पंचांग"), ("tarot", "टैरो"), ("@tools", "टूल्स"), ("bhakti-sangrah", "भक्ति"), ("blog", "लेख")]
+TOP_EN = [("kundali-form", "Free Kundali"), ("rashifal", "Horoscope"), ("panchang", "Panchang"), ("tarot", "Tarot"), ("@tools", "Tools"), ("@blog", "Articles")]
+MOB_ICON = {"kundali-form": "🪐", "rashifal": "♈", "panchang": "📅", "tarot": "🃏", "bhakti-sangrah": "🪔", "blog": "📰", "@blog": "📰", "consultation": "📞"}
 
 def build(f, s):
     en = f.startswith("en/")
@@ -25,9 +25,9 @@ def build(f, s):
     pre = first.group(1) if first else ("en/" if en else "")          # how this page links to its own language
     root = pre[:-3] if pre.endswith("en/") else ("../" if en else pre)  # how it links to the Hindi pages
     page = os.path.basename(f)[:-5]
-    cur_tool = page in [t[0] for t in TOOLS] or page.startswith(("tarot-", "numerology", "kp-"))
+    cur_tool = page in [t[0] for t in TOOLS] or page.startswith(("numerology", "kp-"))
     def href(p, hindi_only=False): return (root if (en and hindi_only) else pre) + p + ".html"
-    def cur(p): return ' aria-current="page"' if p == page or (p == "rashifal" and page.endswith("rashifal")) or (p == "panchang" and page.startswith("aaj-ka-panchang")) else ""
+    def cur(p): return ' aria-current="page"' if p == page or (p == "rashifal" and page.endswith("rashifal")) or (p == "panchang" and page.startswith("aaj-ka-panchang")) or (p == "tarot" and "tarot" in page) else ""
     L = (lambda h, e: e) if en else (lambda h, e: h)
     cards = "".join(f'<a class="jt-mc" href="{href(t[0], t[6])}"{cur(t[0])}><i aria-hidden="true">{t[1]}</i><b>{L(t[2], t[4])}</b><small>{L(t[3], t[5])}</small></a>' for t in TOOLS)
     foot = (f'<div class="jt-mega-foot"><a href="{href("about")}">{L("हमारे बारे में", "About")}</a><a href="{href("contact")}">{L("संपर्क", "Contact")}</a>'

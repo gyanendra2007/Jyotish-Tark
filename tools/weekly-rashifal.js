@@ -190,7 +190,7 @@ const html = `${HEAD_TOP}<title>${esc(title)}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
-    <link rel="stylesheet" href="jt-theme.css?v=17">
+    <link rel="stylesheet" href="jt-theme.css?v=19">
     <script src="jt-site.js?v=57" defer></script>
     ${ICONS}
     <style>
