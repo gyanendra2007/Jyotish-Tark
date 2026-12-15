@@ -137,27 +137,27 @@ function slides(D){
   var S=[];
   if(mode==='rashi'){
     S.push({d:3,hook:true,draw:function(k){cover(D,k*3);}});
+    if(offerLeft(D))S.push({d:4,draw:function(k){offerSlide(k,D);}});  // offer right after the cover, before the rashis
     D.rows.forEach(function(x,n){S.push({d:4.2,draw:function(k){rashiSlide(k,x,D,(n+1)+' / 12');}});});
     S.push({d:3.2,draw:function(k){share(k,D,D.top.map(function(x){return x.z[1];}));}});
-    if(offerLeft(D))S.push({d:4.5,draw:function(k){offerSlide(k,D);}});
     S.push({d:4,draw:function(k){outro(k,D);}});
   }else if(mode==='one'){
     var x=D.rows[+$('rashi').value],hx=HX[x.h];
     S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
+    if(offerLeft(D))S.push({d:4,draw:function(k){offerSlide(k,D);}});  // offer right after the cover, before the rashis
     S.push({d:5.5,draw:function(k){rashiSlide(k,x,D,'');}});
     S.push({d:5,draw:function(k){info(k,'💼 करियर और 💰 धन',[['करियर',hx[2]],['धन',hx[3]]],x.z[0]+' '+x.z[1]);}});
     S.push({d:5,draw:function(k){info(k,'❤️ प्रेम और 🩺 सेहत',[['प्रेम व परिवार',hx[4]],['सेहत',hx[5]]],x.z[0]+' '+x.z[1]);}});
     S.push({d:5,draw:function(k){info(k,'⏰ आज का समय',[['✅ शुभ समय (अभिजित)',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
     S.push({d:3,draw:function(k){share(k,D,[x.z[1]]);}});
-    if(offerLeft(D))S.push({d:4.5,draw:function(k){offerSlide(k,D);}});
     S.push({d:4,draw:function(k){outro(k,D);}});
   }else{
     S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
+    if(offerLeft(D))S.push({d:4,draw:function(k){offerSlide(k,D);}});  // offer right after the cover, before the rashis
     if(D.r.festivals.length)S.push({d:3.4,draw:function(k){info(k,'🪔 आज का व्रत-त्योहार',[[D.r.festivals.join(', '),'']],'');}});
     S.push({d:4.2,draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
     S.push({d:3.6,draw:function(k){info(k,'🌞 सूर्य और चंद्र',[['सूर्योदय',D.p.sunrise],['सूर्यास्त',D.p.sunset],['चंद्र राशि',clean(D.p.moonSign)]],'📍 '+D.L.hi+' के समय');}});
     S.push({d:4,draw:function(k){info(k,'⏰ आज के मुहूर्त',[['✅ अभिजित',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
-    if(offerLeft(D))S.push({d:4.5,draw:function(k){offerSlide(k,D);}});
     S.push({d:3.6,draw:function(k){outro(k,D);}});
   }
   return S;
