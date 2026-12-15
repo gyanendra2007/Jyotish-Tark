@@ -29,9 +29,18 @@ window.JTCheckout = (function () {
     let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* */ }
     return !!tz && !/^Asia\/(Kolkata|Calcutta)$/.test(tz);
   }
+  // 2-year anniversary offer (same window and prices as offer.json / the server): every PDF report ₹2, abroad $1 (≈ ₹94, paid in ₹)
+  const OFFER = { id: "anniv2", start: Date.parse("2026-12-16T00:00:00+05:30"), end: Date.parse("2026-12-23T00:00:00+05:30"), inr: 2, intl: 94, usd: 1, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem"] };
+  const offerOn = (p) => { const n = Date.now(); return n >= OFFER.start && n < OFFER.end && OFFER.products.indexOf(p) >= 0; };
+  const offerAmt = () => (nri() ? OFFER.intl : OFFER.inr);
+  let offerOk = null;  // does the server already give the offer price? (asked once; protects buyers if the server is behind)
+  function offerReady() {
+    if (offerOk) return Promise.resolve(true);
+    return post("offer", {}).then((r) => (offerOk = !!(r && r.ok && r.live))).catch(() => false);
+  }
   const currency = () => "INR"; // everyone pays in ₹; foreign cards are converted by the card's bank
   const USD_RATE = 94; // approx. ₹ per US$ (Nov 2026), only for the "about $" hint
-  const price = (p, off) => { const c = currency(p), base = c === "USD" ? PRICES[p].usd : PRICES[p].inr, v = off ? (c === "USD" ? Math.round(base * (100 - off)) / 100 : Math.round(base * (100 - off) / 100)) : base; return { c, v, txt: c === "USD" ? "$" + v : "₹" + v.toLocaleString("en-IN"), base: c === "USD" ? "$" + base : "₹" + base.toLocaleString("en-IN") }; };
+  const price = (p, off) => { if (offerOn(p)) { const o = PRICES[p].inr; return { c: "INR", v: offerAmt(), txt: nri() ? "$1 (≈ ₹" + OFFER.intl + ")" : "₹" + OFFER.inr, base: "₹" + o.toLocaleString("en-IN"), offer: true }; } const c = currency(p), base = c === "USD" ? PRICES[p].usd : PRICES[p].inr, v = off ? (c === "USD" ? Math.round(base * (100 - off)) / 100 : Math.round(base * (100 - off) / 100)) : base; return { c, v, txt: c === "USD" ? "$" + v : "₹" + v.toLocaleString("en-IN"), base: c === "USD" ? "$" + base : "₹" + base.toLocaleString("en-IN") }; };
   const setCurrency = (c) => { ls.set("jt_cur", c); };
 
   // ---------- partner code (?p=CODE) ----------
@@ -124,7 +133,7 @@ window.JTCheckout = (function () {
   const SITE_BASE = () => location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
   function needAcc() {
     if (window.JTACC) return Promise.resolve(window.JTACC);
-    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=4"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
+    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=5"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
   }
   const mny = (c, v) => (c === "USD" ? "$" + (v % 1 ? Number(v).toFixed(2) : v) : "₹" + Number(v).toLocaleString("en-IN"));
   function walletPay(product, d, opts) {
@@ -138,7 +147,7 @@ window.JTCheckout = (function () {
     const box = ov.querySelector(".jco-c"), close = () => { st.poll = -1; ov.remove(); };
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     const off = () => (st.promo ? st.promoOff : st.pt && st.pt.d ? st.pt.d : ref ? 10 : 0);
-    const priceOf = (c) => { const P = PRICES[product] || {}, base = c === "USD" ? P.usd : P.inr; if (base == null) return null; const o = off(); return { base, v: o ? (c === "USD" ? Math.round(base * (100 - o)) / 100 : Math.round(base * (100 - o) / 100)) : base }; };
+    const priceOf = (c) => { const P = PRICES[product] || {}, base = c === "USD" ? P.usd : P.inr; if (base == null) return null; if (offerOn(product)) return { base, v: offerAmt() }; const o = off(); return { base, v: o ? (c === "USD" ? Math.round(base * (100 - o)) / 100 : Math.round(base * (100 - o) / 100)) : base }; };
     const head = () => `<h3>${esc(opts.title || T("रिपोर्ट", "Report"))}</h3>`;
     ga("wallet_checkout_open", { product });
     needAcc().then((A) => (A.signedIn() ? step2(A) : step1(A))).catch(() => { box.innerHTML = head() + `<p>${T("खाता नहीं खुल सका — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Couldn't open your account — check the connection and try again.")}</p><div class="jco-b"><button type="button" class="l" data-x>${T("बंद करें", "Close")}</button></div>`; box.querySelector("[data-x]").onclick = close; });
@@ -224,7 +233,7 @@ window.JTCheckout = (function () {
       const acct = A.get() || {}, saved = JSON.parse(ls.get("jt_contact") || "{}");
       const extra = Object.assign({}, d.extra || {}, st.q.trim() ? { question: st.q.trim() } : {});
       let r;
-      try { r = await post("create", { product, wallet: true, token: acct.token, currency: st.cur, name: d.name, phone: saved.p || "", email: acct.user ? acct.user.email : "", dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
+      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { product, intl: nri(), wallet: true, token: acct.token, currency: st.cur, name: d.name, phone: saved.p || "", email: acct.user ? acct.user.email : "", dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
       catch (e) { r = { ok: false, error: "network" }; }
       if (r && r.ok && (r.paid || r.free)) {
         ga("purchase", { transaction_id: r.order_id, value: r.amount || 0, currency: r.currency || st.cur, items: [{ item_name: product }], method: "wallet" });
@@ -234,7 +243,7 @@ window.JTCheckout = (function () {
       }
       if (r && r.error === "balance") { st.bal[r.currency || st.cur] = r.balance; draw(A, T("बैलेंस कम है।", "Not enough balance.")); return; }
       if (r && r.error === "session") { step1(A, T("सत्र समाप्त — दोबारा लॉगिन करें।", "Session ended — please sign in again.")); return; }
-      draw(A, r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है।", "This report is not live on the server yet.") : T("खरीद पूरी नहीं हो सकी — बैलेंस नहीं कटा। दोबारा कोशिश करें।", "The purchase didn't go through — no balance was used. Try again."));
+      draw(A, r && r.error === "offer_wait" ? T("₹2 ऑफ़र सर्वर पर अभी चालू हो रहा है — कुछ मिनट बाद दोबारा कोशिश करें। जल्दी हो तो WhatsApp करें: 92364 91389", "The anniversary offer is just switching on — please try again in a few minutes, or WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है।", "This report is not live on the server yet.") : T("खरीद पूरी नहीं हो सकी — बैलेंस नहीं कटा। दोबारा कोशिश करें।", "The purchase didn't go through — no balance was used. Try again."));
     }
   }
   function payDirect(product, d, opts) {
@@ -298,14 +307,14 @@ window.JTCheckout = (function () {
       go.disabled = true; go.textContent = T("कृपया रुकें…", "Please wait…"); err.textContent = "";
       const extra = Object.assign({}, d.extra || {}, q ? { question: q } : {});
       let r;
-      try { r = await post("create", { product, currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
+      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { product, intl: nri(), currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
       catch (e) { r = { ok: false, error: "network" }; }
       if (!r || !r.ok) {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
-        err.textContent = r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : r && r.error === "cashfree" && r.currency === "USD" ? T("USD भुगतान अभी उपलब्ध नहीं — ₹ में भुगतान करें (विदेशी कार्ड भी चलते हैं)।", "USD checkout is not available right now — please pay in ₹ (international cards work).") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
+        err.textContent = r && r.error === "offer_wait" ? T("₹2 ऑफ़र सर्वर पर अभी चालू हो रहा है — कुछ मिनट बाद दोबारा कोशिश करें। जल्दी हो तो WhatsApp करें: 92364 91389", "The anniversary offer is just switching on — please try again in a few minutes, or WhatsApp +91 92364 91389.") : r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : r && r.error === "cashfree" && r.currency === "USD" ? T("USD भुगतान अभी उपलब्ध नहीं — ₹ में भुगतान करें (विदेशी कार्ड भी चलते हैं)।", "USD checkout is not available right now — please pay in ₹ (international cards work).") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
         ga("checkout_error", { product, e: r && r.error });
         // server problem → still let the customer pay by UPI and send the screenshot on WhatsApp (we send the report)
-        if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner)$/.test(String(r.error || "")))) {
+        if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner|offer_wait)$/.test(String(r.error || "")))) {
           const nm = { kp: "KP रिपोर्ट", nm: "अंक ज्योतिष रिपोर्ट", sampurna: "सम्पूर्ण कुंडली", prashna: "एक प्रश्न", mobile: "मोबाइल नंबर रिपोर्ट", vp: "वर्षफल 2027 रिपोर्ट", vivah: "विवाह मिलान रिपोर्ट", prem: "प्रेम जीवन रिपोर्ट" }[product] || product;
           const amt = price(product, curOff()).v;
           const msg = `नमस्ते, मैंने ${nm} के लिए ₹${amt} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nनाम: ${d.name || ""}\nजन्म तिथि: ${d.dob || ""}${d.time ? "\nजन्म समय: " + d.time : ""}${d.place ? "\nजन्म स्थान: " + d.place : ""}${q ? "\nप्रश्न: " + q : ""}\nमोबाइल: ${phone}\n(jyotishtark.in से)`;
@@ -482,7 +491,7 @@ window.JTCheckout = (function () {
      when no redirect happens (error, cod, free). */
   async function start(product, b) {
     let r;
-    try { r = await post("create", Object.assign({ product, currency: "INR" }, b)); } catch (e) { r = { ok: false, error: "network" }; }
+    if (offerOn(product) && !(await offerReady())) return { ok: false, error: "offer_wait" }; try { r = await post("create", Object.assign({ product, intl: nri(), currency: "INR" }, b)); } catch (e) { r = { ok: false, error: "network" }; }
     if (!r || !r.ok || r.cod || r.free) return r;
     if (b && b.expect != null && Math.round(Number(r.amount)) !== Math.round(Number(b.expect))) return { ok: false, error: "price", amount: r.amount, order_id: r.order_id };
     ga("begin_checkout", { value: r.amount || 0, currency: "INR", items: [{ item_name: product }] });
@@ -491,5 +500,5 @@ window.JTCheckout = (function () {
     try { const cf = (await loadSdk())({ mode: r.mode === "sandbox" ? "sandbox" : "production" }); cf.checkout({ paymentSessionId: r.payment_session_id, redirectTarget: "_self" }); return Object.assign({ redirect: true }, r); }
     catch (e) { return { ok: false, error: "sdk" }; }
   }
-  return { API, enabled, pay, walletReady, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
+  return { OFFER, offerOn, offerAmt, API, enabled, pay, walletReady, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
 })();

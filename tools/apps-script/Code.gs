@@ -61,6 +61,21 @@ const PRODUCTS = {
   rud:      { name: "Rudraksha",          page: "rudraksha.html",          inr: 0,    usd: null },  // price per item from RUD
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
+// ---- 2-year anniversary offer: every PDF report ₹2 (visitors abroad: $1 ≈ ₹94, paid in ₹), 16 Dec 00:00 – 23 Dec 00:00 IST ----
+// The live copy is https://jyotishtark.in/offer.json (read every 5 min), so the window or prices can change without a redeploy.
+// After the end time everything is back to normal by itself.
+const OFFER_FALLBACK = { id: "anniv2", start: "2026-12-16T00:00:00+05:30", end: "2026-12-23T00:00:00+05:30", inr: 2, intl_inr: 94, usd: 1, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem"] };
+function offerCfg() {
+  const c = CacheService.getScriptCache(); let t = c.get("offercfg");
+  if (!t) { try { const r = UrlFetchApp.fetch(SITE + "offer.json?t=" + Math.floor(Date.now() / 300000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) { t = r.getContentText(); c.put("offercfg", t, 300); } } catch (x) { /* fallback */ } }
+  try { const o = JSON.parse(t || ""); if (o && o.start && o.end && o.products) return o; } catch (x) { /* fallback */ }
+  return OFFER_FALLBACK;
+}
+function offerFor(product) {
+  const o = offerCfg(), now = Date.now();
+  if (now < new Date(o.start).getTime() || now >= new Date(o.end).getTime()) return null;
+  return (o.products || []).indexOf(product) >= 0 ? o : null;
+}
 // rudraksha (product "rud"): the price comes from this table — keep it the same as rudraksha.html
 // id: [price, certificate extra, name]
 const RUD = {
@@ -129,6 +144,7 @@ function doPost(e) {
     if (b.action === "claim") return out(claim(String(b.order_id || "")));
     if (b.action === "utr") return out(utr(String(b.order_id || ""), String(b.utr || "")));
     if (b.action === "verify") return out(verify(String(b.order_id || "")));
+    if (b.action === "offer") { const o = offerCfg(), now = Date.now(); return out({ ok: true, id: o.id, live: now >= new Date(o.start).getTime() && now < new Date(o.end).getTime(), start: o.start, end: o.end, inr: o.inr, intl_inr: o.intl_inr, products: o.products }); }
     if (b.action === "lookup") return out(lookup(String(b.order_id || ""), String(b.phone || "")));
     if (b.action === "partner") return out(partnerStats(String(b.code || ""), String(b.pin || "")));
     if (b.action === "lead") return out(lead(b));
@@ -168,6 +184,8 @@ function create(b) {
   const rc = isRud ? "" : String(b.ref || "").trim().toUpperCase();
   if (!off && /^JT[A-HJ-NP-Z2-9]{5}$/.test(rc) && rc !== String(b.own || "").toUpperCase()) { off = FRIEND_OFF; ctype = "referral"; code = rc; }
   let amount = cur === "USD" ? Math.round(list * (100 - off)) / 100 : Math.round(list * (100 - off) / 100);
+  const ofr = isRud ? null : offerFor(b.product);
+  if (ofr) { off = 0; if (ctype !== "partner") { ctype = "offer"; code = ofr.id; } amount = cur === "USD" ? Number(ofr.usd) : Number(b.intl ? ofr.intl_inr : ofr.inr); }
   const oid = "JT" + b.product.toUpperCase() + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyMMddHHmmss") + rand(4);
   const extra = clip(typeof b.extra === "string" ? b.extra : JSON.stringify(b.extra || {}), 4000);
   const row = [new Date(), oid, b.product, "CREATED", amount, cur, list, off ? off + "%" : "", ctype, code, partner,
@@ -925,7 +943,7 @@ function wPayInfo() { return String(PropertiesService.getScriptProperties().getP
 function wInfo(email) { const v = wRows(); return { wallet_id: walletId(email), balance: wBal(email, v), history: wHistory(email, v) }; }
 function wRequest(r, b) {
   const cur = b.currency === "USD" ? "USD" : "INR", amt = round2(Number(b.amount));
-  const min = cur === "USD" ? 5 : 100, max = cur === "USD" ? 2000 : 100000;
+  const min = cur === "USD" ? 1 : 10, max = cur === "USD" ? 2000 : 100000;
   if (!(amt >= min && amt <= max)) return { ok: false, error: "amount", min: min, max: max };
   const email = String(r.v[0]).toLowerCase(), v = wRows();
   let open = 0; for (let i = 1; i < v.length; i++) if (String(v[i][1]).toLowerCase() === email && v[i][5] === "request" && v[i][8] === "open") open++;

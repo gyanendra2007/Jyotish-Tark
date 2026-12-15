@@ -210,7 +210,7 @@
     function alertBox(t) { var e = host.querySelector("#jaTop .ja-err"); if (e) e.textContent = t; }
     function wallet_() {
       var cur = EN ? "USD" : "INR", f = host.querySelector("#jaTop"), am = host.querySelector("#jaAm"), er = f.querySelector(".ja-err");
-      var AM = { INR: [500, 1100, 2100, 5100], USD: [10, 25, 50, 100] }, pickA = 0;
+      var AM = { INR: [10, 101, 501, 1100], USD: [1, 10, 25, 50] }, pickA = 0;
       var drawAm = function () {
         f.querySelectorAll("[data-c]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.c === cur)); });
         am.innerHTML = AM[cur].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === pickA) + '">' + money(cur, v) + "</button>"; }).join("");
@@ -223,7 +223,7 @@
       f.a.addEventListener("input", function () { pickA = 0; drawAm(); });
       f.addEventListener("submit", function (e) {
         e.preventDefault(); er.textContent = "";
-        var a = Number(f.a.value) || pickA, min = cur === "USD" ? 5 : 100;
+        var a = Number(f.a.value) || pickA, min = cur === "USD" ? 1 : 10;
         if (!(a >= min)) { er.textContent = T("कम से कम " + money(cur, min) + " चुनें।", "Choose at least " + money(cur, min) + "."); return; }
         var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
         topup(cur, a).then(function (r) {
