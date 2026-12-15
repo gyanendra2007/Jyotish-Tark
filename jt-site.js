@@ -668,7 +668,7 @@ window.JT_UPI_OFF = true;
       e.preventDefault(); location.href = enFor(file);
     });
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { mega(); } catch (e) {} try { if (Date.now() < Date.parse("2026-12-23T00:00:00+05:30") && !document.querySelector('script[src*="jt-offer.js"]')) { var of = document.createElement("script"); of.src = siteRoot() + "jt-offer.js?v=1"; of.defer = true; document.head.appendChild(of); } } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { mega(); } catch (e) {} try { if (Date.now() >= Date.parse("2026-12-23T00:00:00+05:30")) document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { if (Date.now() < Date.parse("2026-12-23T00:00:00+05:30") && !document.querySelector('script[src*="jt-offer.js"]')) { var of = document.createElement("script"); of.src = siteRoot() + "jt-offer.js?v=1"; of.defer = true; document.head.appendChild(of); } } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

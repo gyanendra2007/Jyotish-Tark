@@ -599,3 +599,22 @@ html body .jt-header .jt-nav .jt-mega-foot a { display: inline; min-height: 0; p
   html[lang="en"] body .jt-nav > a, html[lang="en"] body .jt-mega-btn { padding: 0 7px !important; font-size: 14.5px; }
   html[lang="en"] body .jt-nav > a.jt-nav-cta { padding: 0 11px !important; }
 }
+
+/* ---------- anniversary offer (16–22 Dec 2026): moving notice above the header, nav pill, mobile tile ---------- */
+.jt-ticker { height: 36px; background: #5A1414; color: #FDE7B0; font-family: var(--jt-sans); font-size: 14.5px; overflow: hidden; position: relative; }
+.jt-ticker > a { display: flex; align-items: center; height: 100%; color: inherit !important; text-decoration: none !important; }
+.jt-tk-track { display: flex; flex: 0 0 auto; white-space: nowrap; animation: jtTicker 38s linear infinite; will-change: transform; }
+.jt-tk-track > span { padding: 0 34px 0 0; }
+.jt-tk-track > span::after { content: "✦"; margin-left: 34px; color: #E7C46A; }
+.jt-tk-track b { color: #FFD875; font-size: 15.5px; }
+.jt-tk-go { position: absolute; right: 0; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 14px 0 24px; background: linear-gradient(90deg, rgba(90, 20, 20, 0), #5A1414 30%); color: #FFD875; font-weight: 700; }
+.jt-ticker:hover .jt-tk-track, .jt-ticker:focus-within .jt-tk-track { animation-play-state: paused; }
+@keyframes jtTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .jt-tk-track { animation: none; } }
+@media (max-width: 760px) { .jt-ticker { height: 32px; font-size: 13.5px; } .jt-tk-track { animation-duration: 30s; } }
+html body .jt-nav > a.jt-nav-offer { background: #FFF1C9; border-color: #E7C46A; color: #7A1F1F !important; font-weight: 700; }
+html body .jt-nav > a.jt-nav-offer:hover, html body .jt-nav > a.jt-nav-offer[aria-current="page"] { background: #FFE49A; border-color: #C9A14A; }
+html body .jt-mobile-nav a.jt-mt.jt-mt-offer { grid-column: 1 / -1; justify-content: center; background: #FFF1C9; border-color: #E7C46A; color: #7A1F1F !important; font-weight: 700; }
+html body .jt-mobile-nav a.jt-mt.jt-mt-offer i { background: #fff; }
+@media (min-width: 1024px) and (max-width: 1100px) { html[lang="en"] body .jt-header .jt-brand-text { display: none; } }
+.jt-mgrid > a.jt-mt-c:last-child { grid-column: 1 / -1; justify-content: center; }

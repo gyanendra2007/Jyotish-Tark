@@ -16,6 +16,8 @@ TOOLS = [
 ]
 TOP_HI = [("kundali-form", "मुफ़्त कुंडली"), ("rashifal", "राशिफल"), ("panchang", "पंचांग"), ("tarot", "टैरो"), ("@tools", "टूल्स"), ("bhakti-sangrah", "भक्ति"), ("blog", "लेख")]
 TOP_EN = [("kundali-form", "Free Kundali"), ("rashifal", "Horoscope"), ("panchang", "Panchang"), ("tarot", "Tarot"), ("@tools", "Tools"), ("@blog", "Articles")]
+# 2-year anniversary offer (16–22 Dec 2026): set OFFER = False and re-run after it ends (jt-site.js also hides these after the end time)
+OFFER = True
 MOB_ICON = {"kundali-form": "🪐", "rashifal": "♈", "panchang": "📅", "tarot": "🃏", "bhakti-sangrah": "🪔", "blog": "📰", "@blog": "📰", "consultation": "📞"}
 
 def build(f, s):
@@ -41,6 +43,7 @@ def build(f, s):
             top.append(f'<a href="{href("blog")}"{cur("blog")}>{label}</a>')
         else:
             top.append(f'<a href="{href(p)}"{cur(p)}>{label}</a>')
+    if OFFER: top.append(f'<a class="jt-nav-offer" href="{href("offer")}"{cur("offer")}><span aria-hidden="true">🎁</span> {L("₹2 ऑफ़र", "₹2 Offer")}</a>')
     top.append(f'<a class="jt-nav-cta" href="{href("consultation")}"{cur("consultation")}>{L("परामर्श", "Consultation")}</a>')
     nav = '\n        ' + '\n        '.join(top) + '\n      '
     s = s[:m.start(1)] + nav + s[m.end(1):]
@@ -56,12 +59,23 @@ def build(f, s):
             tiles.append(f'<a class="jt-mt" href="{h}"{"" if p.startswith("@") else cur(p)}><i aria-hidden="true">{MOB_ICON.get(p, "✨")}</i>{label}</a>')
         tiles.append(f'<a class="jt-mt jt-mt-c" href="{href("consultation")}"{cur("consultation")}><i aria-hidden="true">📞</i>{L("परामर्श", "Consultation")}</a>')
         tools = "".join(f'<a class="jt-mt" href="{href(t[0], t[6])}"{cur(t[0])}><i aria-hidden="true">{t[1]}</i>{L(t[2], t[4])}</a>' for t in TOOLS)
+        offer_tile = (f'<a class="jt-mt jt-mt-offer" href="{href("offer")}"><i aria-hidden="true">🎁</i>{L("हर रिपोर्ट सिर्फ़ ₹2 — ऑफ़र देखें", "Every report ₹2 — see the offer")}</a>') if OFFER else ""
         body = ('\n      ' + f'<a class="jt-mhome" href="{home.group(1) if home else "https://jyotishtark.in/"}">{L("होम", "Home")}</a>' +
-                f'\n      <div class="jt-mgrid">{"".join(tiles)}</div>'
+                f'\n      <div class="jt-mgrid">{offer_tile}{"".join(tiles)}</div>'
                 f'\n      <p class="jt-mh">{L("मुफ़्त टूल", "Free tools")}</p><div class="jt-mgrid">{tools}</div>'
                 f'\n      <div class="jt-mlinks"><a href="{href("about")}">{L("हमारे बारे में", "About")}</a><a href="{href("contact")}">{L("संपर्क", "Contact")}</a></div>'
                 + ('\n      ' + cta.group(0) if cta else '') + '\n    ')
         s = s[:mm.start(2)] + body + s[mm.end(2):]
+    # moving offer notice above the header
+    s = re.sub(r'<div class="jt-ticker[^"]*"[^>]*>.*?</div><!-- /jt-ticker -->\s*', '', s, flags=re.S)
+    if OFFER:
+        msg = L("🎉 Jyotish Tark के 2 साल पूरे — 16 से 22 दिसंबर तक हर विस्तृत रिपोर्ट सिर्फ़ <b>₹2</b> (विदेश से $1)", "🎉 Jyotish Tark turns 2 — from 16 to 22 December every detailed report is just <b>₹2</b> ($1 abroad)")
+        msg2 = L("📜 सम्पूर्ण कुंडली ₹1,101 → ₹2 · 💍 विवाह मिलान · 💗 प्रेम · ✨ वर्षफल 2027", "📜 Full Kundali ₹1,101 → ₹2 · 💍 Marriage match · 💗 Love life · ✨ Varshphal 2027")
+        msg3 = L("📞 परामर्श कॉल के पहले 5 मिनट मुफ़्त", "📞 First 5 minutes of a consultation call free")
+        item = f'<span>{msg}</span><span>{msg2}</span><span>{msg3}</span>'
+        tk = (f'<div class="jt-ticker no-print" data-end="2026-12-23T00:00:00+05:30"><a href="{href("offer")}" aria-label="{L("वर्षगाँठ ऑफ़र: हर रिपोर्ट ₹2, 16 से 22 दिसंबर — ऑफ़र देखें", "Anniversary offer: every report ₹2, 16 to 22 December — see the offer")}">'
+              f'<span class="jt-tk-track" aria-hidden="true">{item}{item}</span><span class="jt-tk-go">{L("देखें →", "See →")}</span></a></div><!-- /jt-ticker -->\n')
+        s = s.replace('<header class="jt-header', tk + '<header class="jt-header', 1)
     return s
 
 n = 0
