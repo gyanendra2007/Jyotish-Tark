@@ -122,7 +122,7 @@ CSS3 = r'''
 .jt-tile .l{display:block;font-size:14px;font-weight:600;color:var(--gd2)}
 .jt-tile b{display:block;font-size:21px;line-height:1.3;color:#fff;font-weight:700}
 .jt-tile small{display:block;font-size:13.5px;color:#E9D8B8;line-height:1.35;margin-top:2px}
-.jt-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.jt-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}.jt-tm{min-width:0}.jt-tm p.x span{color:#E9D8B8;text-decoration:line-through;font-weight:500}.jt-tm p em{font-style:normal;color:#FCA5A5;font-size:12.5px}
 .jt-tm{padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08)}
 .jt-tm h4{margin:0 0 6px;font-size:15px;font-weight:700}.jt-tm.g h4{color:#86EFAC}.jt-tm.r h4{color:#FCA5A5}
 .jt-tm p{display:flex;flex-direction:column;margin:8px 0 0;font-size:13.5px;color:#E9D8B8;line-height:1.3}.jt-tm p span{color:#fff;font-size:17px;font-weight:600;white-space:nowrap}
@@ -130,7 +130,7 @@ CSS3 = r'''
 .jt-sun span{white-space:nowrap}.jt-sun i{font-style:normal;color:var(--gd2);font-size:14px;margin-right:4px}
 .jt-pan .go{align-self:center;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 34px;border-radius:16px;background:linear-gradient(135deg,#F1D99A,#D4A64A);color:#3B0F26;font-size:19px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.3);transition:transform .15s}
 .jt-pan .go:hover{transform:translateY(-2px)}
-@media (max-width:420px){.jt-tiles,.jt-times{grid-template-columns:1fr 1fr;gap:8px}.jt-tile,.jt-tm{padding:10px}.jt-tile b{font-size:18px}.jt-tm p span{font-size:15px;white-space:normal}.jt-pan{padding:20px 16px}.jt-pan .go{width:100%}}
+@media (max-width:420px){.jt-tiles,.jt-times{grid-template-columns:1fr 1fr;gap:8px}.jt-tile,.jt-tm{padding:10px}.jt-tile b{font-size:18px}.jt-tm p span{font-size:14px;white-space:nowrap;letter-spacing:-.2px}.jt-pan{padding:20px 16px}.jt-pan .go{width:100%}}
 .jt-sk{display:block;height:14px;margin:6px 0;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.2),rgba(255,255,255,.08));background-size:200% 100%;animation:jtSk 1.3s infinite}
 @keyframes jtSk{to{background-position:-200% 0}}
 .jt-me{background:#fff;border:1px solid var(--ln);border-radius:24px;padding:22px;box-shadow:0 14px 34px rgba(74,15,18,.08)}
@@ -283,18 +283,18 @@ function first(v){return String(v||"").split(",")[0];}
 function moonIdx(ms){ms=String(ms||"");for(var i=0;i<12;i++)if(ms.indexOf(HI[i])===0)return i;return -1;}
 var LOC=null;function locNow(){try{LOC=window.JTLOC?JTLOC.get():null;}catch(e){LOC=null;}return LOC;}
 function locUI(){var el=document.getElementById("jtL"),en=LG==="en";if(!el||!LOC||!window.JTLOC)return;var nm=en?LOC.en:LOC.hi;var c=document.getElementById("jtCity");if(c)c.textContent=en?nm.toUpperCase():nm;
- el.innerHTML="📍 <b>"+esc(nm)+"</b> "+(en?"· times in "+esc(LOC.tzLabel)+" ":"के समय से ")+(LOC.auto&&LOC.slug==="lucknow"&&!/Kolkata|Calcutta/.test((Intl.DateTimeFormat().resolvedOptions().timeZone)||"Asia/Kolkata")?(en?"(your city isn’t listed — use Change → my location) ":"(आपका शहर सूची में नहीं — बदलें → मेरी लोकेशन) "):"")+'<button type="button">'+(en?"Change":"बदलें")+"</button>";
+ if(LOC.slug==="geo")nm=en?"your location":"आपके स्थान";el.innerHTML="📍 <b>"+esc(nm)+"</b> "+(en?"· times in "+esc(LOC.tzLabel)+" ":"के समय से ")+(LOC.auto&&LOC.slug==="lucknow"&&!/Kolkata|Calcutta/.test((Intl.DateTimeFormat().resolvedOptions().timeZone)||"Asia/Kolkata")?(en?"(your city isn’t listed — use Change → my location) ":"(आपका शहर सूची में नहीं — बदलें → मेरी लोकेशन) "):"")+'<button type="button">'+(en?"Change":"बदलें")+"</button>";
  el.querySelector("button").addEventListener("click",function(){var s=JTLOC.picker(en,LOC,function(){pan();var r=saved();if(r>=0&&bh)show(r);});el.replaceChild(s,el.querySelector("button"));s.focus();});}
 function pan(){var J=window.JTP;locNow();var t=J.todayIn(LOC?LOC.tz:"Asia/Kolkata");day=J.day(t[0],t[1],t[2],LOC||undefined);locUI();var p=day.p;mi=moonIdx(p.moonSign);
  var en=LG==="en",row=function(a,b){return"<dt>"+a+"</dt><dd>"+esc(b)+"</dd>";};
  var sp=function(v){var m=/^(.*?)\s*\((.*)\)(?:,\s*उपरांत\s*(.*))?$/.exec(String(v||""));return m?{m:m[1],s:m[2]+(m[3]?(en?"":" · फिर "+m[3]):"")}:{m:String(v||""),s:""};};
  var en2=function(v){return (String(v).match(/\(([^)]+)\)/)||[0,v])[1];};
  var tile=function(l,v){var x=typeof v==="string"?{m:v,s:""}:v;return'<div class="jt-tile"><span class="l">'+l+"</span><b>"+esc(x.m)+"</b>"+(x.s?"<small>"+esc(x.s)+"</small>":"")+"</div>";};
- var tm=function(l,v){return"<p>"+l+"<span>"+esc(v)+"</span></p>";};
+ var tm=function(l,v){v=String(v||"");var m=v.match(/^(?:बुधवार को अभिजित वर्जित|Abhijit is not used on Wednesday) \((.+)\)$/);if(m)return'<p class="x">'+l+' <em>'+(LG==="en"?"(not used on Wednesday)":"(बुधवार को वर्जित)")+"</em><span>"+esc(m[1])+"</span></p>";return"<p>"+l+"<span>"+esc(v)+"</span></p>";};
  document.getElementById("jtD").textContent=en?day.dateEnglish:day.dateHindi;
  document.getElementById("jtM").textContent=en?"Vedic panchang · Lahiri ayanamsa":p.masa+" · "+p.paksha;
  document.getElementById("jtP").innerHTML=en?tile("🌙 Moon sign",en2(p.moonSign))+tile("☀️ Sun sign",en2(p.sunSign))+tile("🌅 Sunrise",p.sunrise)+tile("🌇 Sunset",p.sunset)
-  :tile("📿 तिथि",sp(p.tithi))+tile("⭐ नक्षत्र",sp(p.nakshatra))+tile("🧘 योग",sp(p.yoga))+tile("🔸 करण",sp(p.karana))+tile("🌙 चंद्र राशि",String(p.moonSign).split(" (")[0])+tile("☀️ सूर्य राशि",String(p.sunSign).split(" (")[0]);
+  :tile("📿 तिथि",sp(p.tithi))+tile("⭐ नक्षत्र",sp(p.nakshatra))+tile("🧘 योग",sp(p.yoga))+tile("🔸 करण",sp(p.karana))+tile("🌙 चंद्र राशि",String(p.moonSign).split(" (")[0])+tile("☀️ सूर्य राशि",(function(){var b=String(p.sunSign).split(" (")[0],m=((day&&day.festivals)||[]).join(" ").match(/(\S+) संक्रांति/);return m&&m[1]!==b?b+" → "+m[1]:b;})());
  document.getElementById("jtT").innerHTML='<div class="jt-tm g"><h4>✅ '+(en?"Good times":"शुभ समय")+"</h4>"+tm(en?"Brahma muhurat":"ब्रह्म मुहूर्त",p.brahmaMuhurat)+tm(en?"Abhijit":"अभिजित",p.abhijitMuhurat)+tm(en?"Godhuli":"गोधूलि",p.godhuliMuhurat)+"</div>"+
   '<div class="jt-tm r"><h4>⛔ '+(en?"Avoid starting new work":"नए काम से बचें")+"</h4>"+tm(en?"Rahu kaal":"राहुकाल",p.rahuKaal)+tm(en?"Yamaganda":"यमगंड",p.yamaganda)+tm(en?"Gulika":"गुलिक काल",p.gulikaKaal)+"</div>";
  document.getElementById("jtS").innerHTML=en?"<span><i>🌙 Moonrise</i>"+esc(p.moonrise)+"</span><span><i>Moonset</i>"+esc(p.moonset)+"</span>"
