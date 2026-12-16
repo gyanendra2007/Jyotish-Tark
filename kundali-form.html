@@ -392,11 +392,23 @@
   </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=22">
-  <script src="jt-site.js?v=59" defer></script>
+  <script src="jt-site.js?v=60" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style id="kfMobile">/* phones: the form comes into the first screen */
+@media (max-width:639px){
+  section.cosmic-bg{padding:14px 14px 16px!important;margin-top:10px!important}
+  section.cosmic-bg h1{font-size:22px!important;margin-bottom:6px!important}
+  section.cosmic-bg h1 span{display:block;font-size:15px}
+  #topKundaliWorkspace{padding-top:12px!important}
+  #topKundaliWorkspace>div:first-child{flex-direction:row!important;gap:6px!important;margin-bottom:12px!important}
+  #topKundaliWorkspace .mode-tab{padding:9px 8px!important;gap:0!important;justify-content:center;text-align:center;border-radius:14px!important}
+  #topKundaliWorkspace .mode-tab>div:first-child,#topKundaliWorkspace .mode-tab .min-w-0>div:nth-child(2){display:none}
+  #topKundaliWorkspace .mode-tab .font-bold{font-size:12.5px!important;line-height:1.25}
+}
+</style>
 </head>
 <body class="min-h-screen">
 
@@ -437,14 +449,13 @@
   <section class="cosmic-bg rounded-3xl shadow-2xl max-w-7xl mx-3 md:mx-4 xl:mx-auto mt-4 md:mt-6 p-5 md:p-10 text-center relative overflow-hidden border border-purple-500/30 no-print">
     <div class="relative z-10">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs md:text-sm font-bold uppercase tracking-wider mb-3">
-        <i class="fas fa-compass"></i> Classical Parashari & Jaimini Vedic Kundali • Dynamic Age-to-Complete Engine
+        <i class="fas fa-compass"></i> वैदिक पाराशरी · लाहिड़ी अयनांश · 100% मुफ़्त
       </div>
       <h1 class="text-2xl sm:text-3xl md:text-5xl font-bold text-white mb-3 leading-tight">
         मुफ़्त जन्म कुंडली हिंदी में — <span class="text-amber-300">Free Janam Kundali & Life Roadmap</span>
       </h1>
       <p class="text-xs sm:text-sm md:text-lg text-purple-100 max-w-3xl mx-auto">
-        Enter your <strong>Name, Date of Birth, Birth Time & City</strong> below to compute your <strong>Lahiri Lagna, Divisional Vargas (D1, D9, D10, D7), Sripati Chalit, Shadbala, 337-Bindu Ashtakavarga & Exact Completion Ages</strong> for Education, Career, Marriage, Progeny & Property.
-      </p>
+        नाम, जन्म तिथि, समय और स्थान भरें — लग्न, ग्रह, नवांश, दशा और जीवन के ज़रूरी समय तुरंत, सरल हिंदी में।</p>
     </div>
   </section>
 

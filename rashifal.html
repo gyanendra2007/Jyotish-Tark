@@ -376,7 +376,7 @@
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=22">
   <link rel="stylesheet" href="rashi.css?v=5">
-  <script src="jt-site.js?v=59" defer></script>
+  <script src="jt-site.js?v=60" defer></script>
 
   <style>
     #rashifal-grid-section { scroll-margin-top: 90px; }
@@ -403,6 +403,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style id="rfMobile">@media (max-width:639px){main>nav[aria-label="Breadcrumb"]{display:none}main>section.cosmic-bg{padding:16px 12px!important;margin-top:10px!important}main>section.cosmic-bg h1{font-size:24px!important}#hero-date-subtitle{font-size:19px!important;margin-bottom:10px!important}main>section.cosmic-bg .bg-slate-900\/75{gap:6px!important;padding:8px!important}main>section.cosmic-bg .bg-slate-900\/75 button{padding:7px 10px!important;font-size:12.5px!important}main>div:first-child{margin-top:8px!important;padding:8px 12px!important;font-size:13.5px}}</style>
 </head>
 <body class="min-h-screen">
 
@@ -490,6 +491,18 @@
         </div>
     </section>
 
+    <!-- "PIN MY RASHI" selector — right under the date (Dec 2026: people come for their own rashi) -->
+    <section class="max-w-7xl mx-auto px-4 mt-5">
+        <div class="glass-card p-5 rounded-2xl text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-3">
+                📌 अपनी राशि चुनें — केवल आपकी राशि का राशिफल दिखेगा
+            </div>
+            <div id="rashi-filter-bar" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </section>
+
     <!-- Planetary Snapshot Banner -->
     <section class="max-w-6xl mx-auto px-4 mt-6">
         <div class="glass-card p-5 rounded-2xl border-l-4 border-amber-400 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -523,17 +536,7 @@
         </div>
     </section>
 
-    <!-- 1-CLICK "PIN MY RASHI" QUICK SELECTOR BAR -->
-    <section class="max-w-7xl mx-auto px-4 mt-8">
-        <div class="glass-card p-5 rounded-2xl text-center">
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-3">
-                📌 अपनी राशि चुनें — केवल आपकी राशि का राशिफल दिखेगा
-            </div>
-            <div id="rashi-filter-bar" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2">
-                <!-- Populated via JS -->
-            </div>
-        </div>
-    </section>
+
 
     <!-- Rashifal 12-Card Grid -->
     <section id="rashifal-grid-section" class="max-w-7xl mx-auto px-4 py-8">

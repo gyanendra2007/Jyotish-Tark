@@ -34,7 +34,7 @@
     ".jof-go{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:#C2410C;color:#fff!important;font-weight:800;font-size:17px;text-decoration:none!important;margin:0 0 8px}" +
     ".jof-sh{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:14px;border:1.5px solid #25D366;background:#fff;color:#128C4B;font:700 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none!important}" +
     ".jof-fine{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:#8A6A55;text-align:center}" +
-    "@media (prefers-reduced-motion:reduce){.jof-ov{transition:none}}";
+    "@media (prefers-reduced-motion:reduce){.jof-ov{transition:none}}@media (max-width:760px){.jof-chip{display:none}}";  // phones: the moving notice and the menu already show the offer
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function left() { var d = Math.max(0, (Date.now() < START ? START : END) - Date.now()); return [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60, Math.floor(d / 1e3) % 60]; }
