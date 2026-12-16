@@ -34,6 +34,7 @@
   };
 
   // Transit (gochar) results counted from the Moon sign — classical general results, our wording
+  const PAYA_NAK = Array.from({ length: 27 }, (_, i) => ([26, 0, 1].includes(i) ? "Gold (Swarna)" : (i >= 5 && i <= 16 ? "Silver (Rajat)" : (i >= 17 && i <= 25 ? "Copper (Tamra)" : "Iron (Loha)"))));
   const GOCHAR = {
     Jupiter: { good: [2, 5, 7, 9, 11], t: [null, "New ideas in mind; a change of place and expenses are possible.", "Favourable for money, family and speech.", "More effort, small gains.", "Household responsibilities and worries on the mind.", "Auspicious for children, education and intellect.", "Watch your health and opponents.", "Signs of marriage, partnership and honour.", "Obstacles — work with patience.", "Rise in fortune, religious travel and blessings of elders.", "Changes at work and new responsibility.", "Gains, wishes fulfilled and new contacts.", "Expenses, foreign or spiritual travel."] },
     Saturn: { good: [3, 6, 11], t: [null, "Middle phase of Sade Sati — focus on effort, patience and health.", "Last phase of Sade Sati — restraint in money and family matters.", "Fruit of courage and effort — auspicious.", "Dhaiya — take care of home, mother and peace of mind.", "Delays with children and studies — be patient.", "Victory over opponents and illness — auspicious.", "Patience in partnerships, long journeys.", "Dhaiya — caution with health and risky ventures.", "Fortune comes late; progress through effort.", "Workload and responsibility will grow.", "Gains and stability — auspicious.", "First phase of Sade Sati — watch expenses and sleep."] },
@@ -150,7 +151,7 @@
   const chapter = (n, title, body, sub, newPage) => `<section class="ch${newPage ? " np" : ""}"><div class="chh"><span class="chn">Chapter ${n}</span><h2>${title}</h2>${sub ? `<p class="chs">${sub}</p>` : ""}</div>${body}</section>`;
   const block = (title, html) => (html && html.replace(/<[^>]+>/g, "").trim() ? `<div class="blk">${title ? `<h3>${title}</h3>` : ""}<div class="src">${html}</div></div>` : "");
 
-  const CHAPTERS = ["Birth details, Panchang, Avakahada and name letters", "Charts — Lagna, Chandra, Chalit, Navamsha, Dashamsha, Saptamsha", "Planetary positions, house table, Shadbala and Ashtakavarga", "Your nature and personality", "Detailed results of the nine planets", "Detailed analysis of the 12 houses", "Education and intellect", "Career and work", "Wealth, income, property and fortune", "Marriage and spouse", "Family and children", "Health and constitution", "Foreign lands, travel and spirituality", "Dasha results — current and next Mahadasha", "The next 10 years — year-by-year indications", "Yogas and doshas", `Varshphal ${new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()}, remedies and gemstone guidance`];
+  const CHAPTERS = ["Birth details, Panchang, Avakahada and name letters", "Charts — Lagna, Chandra, Chalit, Navamsha, Dashamsha, Saptamsha", "Planetary positions, house table, planetary strength and Ashtakavarga", "Your nature and personality", "Detailed results of the nine planets", "Detailed analysis of the 12 houses", "Education and intellect", "Career and work", "Wealth, income, property and fortune", "Marriage and spouse", "Family and children", "Health and constitution", "Foreign lands, travel and spirituality", "Dasha results — current and next Mahadasha", "The next 10 years — year-by-year indications", "Yogas and doshas", `Transit forecast ${new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()}, remedies and gemstone guidance`];
 
   function build(opts) {
     opts = opts || {};
@@ -207,11 +208,11 @@
     const ch1 = chapter(1, CH[0], `
       <div class="two"><div>${kvTable([
         ["Name", esc(ctx.name)], ["Gender", gender], ["Marital status", STATUS[status] || ""], ["Date of birth", dobTxt], ["Weekday", esc(hi(sv.vedicVaraEn) || hi(p.varaEn))], ["Time of birth", esc(tob)], ["Place of birth", esc(pob)],
-        ["Latitude / longitude", meta.lat != null ? `${Number(meta.lat).toFixed(2)}°, ${Number(meta.lng).toFixed(2)}°` : ""], ["Ayanamsa (Lahiri)", meta.ayanamsa != null ? `${Number(meta.ayanamsa).toFixed(2)}°` : ""],
+        ["Latitude / longitude", meta.lat != null ? `${Number(meta.lat).toFixed(2)}°, ${Number(meta.lng).toFixed(2)}°` : ""], ["Ayanamsa (Lahiri)", meta.ayanamsa != null ? `${Number(meta.ayanamsa).toFixed(3)}°` : ""],
         ["Sunrise / sunset", sv.sunriseStr ? `${sv.sunriseStr} / ${sv.sunsetStr}` : ""], ["Vikram / Shaka Samvat", sv.vikramSamvat ? `${sv.vikramSamvat} / ${sv.shakaSamvat}` : ""], ["Ritu · Ayana", sv.rituEn ? `${hi(sv.rituEn)} · ${hi(sv.ayanaEn)}` : ""]])}</div>
       <div>${kvTable([
         ["Ascendant", `${RASHI[ascR]} (lord ${PL[LORD[ascR]]})`], ["Moon sign", `${RASHI[moonR]} (lord ${PL[LORD[moonR]]})`], ["Nakshatra — pada", `${NAK[moonNak - 1]} — ${c.Moon.pada || (m && m.moonPada) || ""}`], ["Nakshatra lord", PL[nakLord]],
-        ["Tithi", esc(String(p.tithiEn || "").replace(/\s*\(.*?\)/g, ""))], ["Yoga", esc(hi(p.yogaName))], ["Karana", esc(hi(p.karanaName))], ["Varna", esc(hi(p.varna))], ["Yoni", esc(hi(p.yoni))], ["Gana", esc(hi(p.gana))], ["Nadi", esc(hi(p.nadi))], ["Paya", esc(String(p.payaEn || "").split(" (")[0])]])}</div></div>
+        ["Tithi", esc(String(p.tithiEn || "").replace(/\s*\(.*?\)/g, ""))], ["Yoga", esc(hi(p.yogaName))], ["Karana", esc(hi(p.karanaName))], ["Varna", esc(hi(p.varna))], ["Yoni", esc(hi(p.yoni))], ["Gana", esc(hi(p.gana))], ["Nadi", esc(hi(p.nadi))], ["Paya", `${esc(String(p.payaEn || "").split(" (")[0])} <small>(Moon-house method)</small> · ${PAYA_NAK[(moonNak - 1)]} <small>(nakshatra method)</small>`]])}</div></div>
       <div class="blk akshar"><h3>Name letters (rashi akshar)</h3>
         <div class="two"><div>${kvTable([["Moon sign", RASHI[moonR]], ["Nakshatra — pada", `${NAK[moonNak - 1]} — ${c.Moon.pada || (m && m.moonPada) || ""}`], ["Letter of the nakshatra pada", `<b class="big">${esc((m && m.syllable) || "")}</b>`], ["Nakshatra deity", esc((m && m.aksh && (m.aksh.devataEn || m.aksh.devataHi)) || "")], ["All letters of the sign", rk.a]])}</div>
         <div><p>By tradition, a name is chosen from the letter of the birth nakshatra pada — <b>${esc((m && m.syllable) || "")}</b>. The other letters of the same sign (${rk.a}) are also considered auspicious.</p><p>This is traditional information only; there is no need to change a name already in use.</p></div></div></div>
@@ -236,6 +237,7 @@
       <div class="charts one">${svg(vd.d7SVG)}</div><p class="cap">Saptamsha (D7) — children</p>`, "Your main charts in North Indian style", true);
 
     // ---------------- ch 3 ----------------
+    const XA = A.make(ctx, vd, m), BND = A.boundaries ? A.boundaries(vd) : [];
     const rows = ["Asc"].concat(P9).map((k) => {
       const q = c[k] || {};
       const nk = q.nakshatra || (Math.floor(norm(q.longitude) / (360 / 27)) + 1);
@@ -246,7 +248,8 @@
     const ch3 = chapter(3, CH[2], `
       <h3>Planetary positions (sidereal, Lahiri)</h3>
       <table class="grid"><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>Nakshatra (pada)</th><th>House</th><th>Navamsha</th><th>Status</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>
-      ${vd.shadbala ? `<h3>Shadbala and avastha — the real strength of planets</h3><table class="grid"><thead><tr><th>Planet</th><th>Shadbala (out of 100)</th><th>Avastha</th><th>Bhava Chalit</th><th>Verdict</th></tr></thead><tbody>${["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"].map((k) => { const v = vd.shadbala[k], q = c[k] || {}; return `<tr><td><b>${PL[k]}</b></td><td><span class="bar"><i style="width:${Math.max(6, Math.min(100, v || 0))}%"></i></span> ${v != null ? v : "—"}</td><td>${esc(q.avasthaEn || q.avasthaHi || "—")}</td><td>${q.chalitHouse ? ORD[q.chalitHouse] + " house" : "—"}</td><td>${v >= 60 ? "strong" : (v >= 45 ? "moderate" : "low strength")}</td></tr>`; }).join("")}</tbody></table>` : ""}
+      ${vd.shadbala ? `<h3>Planetary strength (estimated) and avastha</h3><table class="grid"><thead><tr><th>Planet</th><th>Strength (out of 100)</th><th>Avastha</th><th>Bhava Chalit</th><th>For the Lagna</th><th>One verdict</th></tr></thead><tbody>${["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"].map((k) => { const v = vd.shadbala[k], q = c[k] || {}; return `<tr><td><b>${PL[k]}</b></td><td><span class="bar"><i style="width:${Math.max(6, Math.min(100, v || 0))}%"></i></span> ${v != null ? v : "—"}</td><td>${esc(q.avasthaEn || q.avasthaHi || "—")}</td><td>${q.chalitHouse ? ORD[q.chalitHouse] + " house" : "—"}</td><td>${({ yk: "yogakaraka", good: "benefic", bad: "difficult", neutral: "neutral" })[XA.nature(k)]}</td><td>${({ strong: "strong", mid: "moderate", weak: "low" })[XA.power(k)]} · <span class="tag ${A.mdTone(XA, k)}">${A.TAG[A.mdTone(XA, k)]}</span></td></tr>`; }).join("")}</tbody></table><p class="note">Strength is an estimate from the main Shadbala components (positional, directional, temporal, motional, natural, aspectual), not a full classical Shadbala in rupas. "One verdict" combines functional nature, strength and placement — the whole report uses this same single verdict for each planet; avastha only describes how results arrive.</p>` : ""}
+      ${BND.length ? `<div class="yg care"><h4>Boundary warning — very sensitive degrees</h4><ul>${BND.join("")}</ul></div>` : ""}
       <h3>Houses, signs, house lords, planets in houses and Ashtakavarga points</h3>
       <table class="grid"><thead><tr><th>House</th><th>Sign</th><th>House lord</th><th>Lord placed in</th><th>Planets in house</th><th>Points</th></tr></thead><tbody>${lordRows}</tbody></table>
       <p class="note">Ashtakavarga: a house with more than 28 points is considered strong, one with fewer than 25 weak.</p>
@@ -255,7 +258,7 @@
     // ---------------- ch 4–13 from the analysis engine ----------------
     const ageNow = A.ageOn(ctx, Date.now()), ageMsg = window.JTLife ? window.JTLife.note(ageNow, "en", ctx.name) : "";
     const ch4 = chapter(4, CH[3], (ageMsg ? `<div class="yg"><h4>Kundali read for your age</h4><p>${ageMsg}</p></div>` : "") + A.personality(ctx, vd, m), `Ascendant ${RASHI[ascR]} · Moon sign ${RASHI[moonR]} · Nakshatra ${NAK[moonNak - 1]}`, true);
-    const ch5 = chapter(5, CH[4], `<p class="intro">Below, each planet’s position, its inner strength (Navamsha, Shadbala, avastha), which houses it rules, which nakshatra colours it and what will happen in its dasha — all explained in the language of your life.</p>` + A.planets(ctx, vd, m).map((x) => `<div class="pl ${x.tone}"><h4>${x.title} <span class="tag ${x.tone}">${A.TAG[x.tone]}</span></h4>${x.html}</div>`).join(""), "What each planet brings to your life", true);
+    const ch5 = chapter(5, CH[4], `<p class="intro">Below, each planet’s position, its inner strength (Navamsha, estimated strength, avastha), which houses it rules, which nakshatra colours it and what will happen in its dasha — all explained in the language of your life.</p>` + A.planets(ctx, vd, m).map((x) => `<div class="pl ${x.tone}"><h4>${x.title} <span class="tag ${x.tone}">${A.TAG[x.tone]}</span></h4>${x.html}</div>`).join(""), "What each planet brings to your life", true);
     const LV = { good: ["Strong", "g"], mid: ["Average", "m"], weak: ["Needs attention", "w"] };
     const ch6 = chapter(6, CH[5], `<p class="intro">The 12 houses of the chart are the 12 areas of life. Each house’s conclusion combines its Ashtakavarga points, its lord’s position, and the planets placed in and aspecting it; alongside are the result at the level of the mind from the Moon chart and the status of the different matters of that house.</p>` + A.houses(ctx, vd, m).map((x) => `<div class="hs"><h4>${x.title} <span class="lv ${LV[x.lvl][1]}">${LV[x.lvl][0]}</span></h4><p class="sub">${x.sub}</p>${x.html}</div>`).join(""), "Results for the 12 areas of life — based on houses, house lords, planets and Ashtakavarga", true);
     const ch7 = chapter(7, CH[6], A.education(ctx, vd, m), "4th, 5th and 9th houses, Mercury and Jupiter");
@@ -284,26 +287,31 @@
     const X = A.make(ctx, vd, m);
     const Y0 = new Date().getFullYear() + 1;
     const yearRows = [];
+    const TF = A.transitsFor || transitsFor;
+    const mon = (t) => MON[new Date(t).getMonth()].slice(0, 3);
+    const rng = (g) => { const a = new Date(g.from), b = new Date(g.to); return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${mon(g.from)}` : `${a.getDate()} ${mon(g.from)} – ${b.getDate()} ${mon(g.to)}`; };
+    const segTxt = (b, segs, ageY) => segs.map((g) => { const hm = houseFrom(moonR, g.r); return `${segs.length > 1 ? `<b>${rng(g)}:</b> ` : ""}in ${RASHI[g.r]} (house ${hm} from the Moon) — ${gText(b, hm, ageY)}`; }).join(" ");
+    const span2 = (sg) => sg.map((g) => `${mon(g.from)}${mon(g.from) === mon(g.to) ? "" : `–${mon(g.to)}`}`).join(", ");
     for (let y = Y0; y < Y0 + 10; y++) {
-      const T = transitsFor(y);
+      const T = TF(y);
       if (!T) break;
-      const dom = (b) => T[b].slice().sort((p1, p2) => (p2.to - p2.from) - (p1.to - p1.from))[0].r;
-      const jr = dom("Jupiter"), sr = dom("Saturn");
-      const jh = houseFrom(moonR, jr), sh = houseFrom(moonR, sr);
+      const span = Date.UTC(y, 11, 31) - Date.UTC(y, 0, 1);
+      const wsc = (b, good, bad) => T[b].reduce((acc, g) => { const hm = houseFrom(moonR, g.r), f = (g.to - g.from + 2 * 864e5) / span; return acc + f * (good.includes(hm) ? 1 : (bad ? (bad.includes(hm) ? -0.8 : -0.2) : -0.4)); }, 0);
       const mid = Date.UTC(y, 6, 1);
       let md = null, ad = null;
       seq.forEach((x) => { if (ms(x.start) <= mid && ms(x.end) >= mid) { md = x; (x.antardashas || []).forEach((a) => { if (ms(a.start) <= mid && ms(a.end) >= mid) ad = a; }); } });
       const tAd = ad ? A.mdTone(X, ad.lord) : "mixed", tMd = md ? A.mdTone(X, md.lord) : "mixed";
-      let sc = (GOCHAR.Jupiter.good.includes(jh) ? 1 : -0.4) + (GOCHAR.Saturn.good.includes(sh) ? 1 : ([12, 1, 2, 4, 8].includes(sh) ? -0.8 : -0.2)) + ({ good: 1, care: -1, mixed: 0 })[tAd] + ({ good: 0.5, care: -0.5, mixed: 0 })[tMd];
+      const sc = wsc("Jupiter", GOCHAR.Jupiter.good) + wsc("Saturn", GOCHAR.Saturn.good, [12, 1, 2, 4, 8]) + ({ good: 1, care: -1, mixed: 0 })[tAd] + ({ good: 0.5, care: -0.5, mixed: 0 })[tMd];
       const v = sc >= 1.8 ? ["Very favourable", "good"] : (sc >= 0.6 ? ["Favourable", "good"] : (sc >= -0.6 ? ["Mixed", "mixed"] : ["Caution", "care"]));
-      const ss = [12, 1, 2].includes(sh) ? " · Saturn’s Sade Sati" : ([4, 8].includes(sh) ? " · Saturn’s Dhaiya" : "");
+      const ssSeg = T.Saturn.filter((g) => [12, 1, 2].includes(houseFrom(moonR, g.r))), dhSeg = T.Saturn.filter((g) => [4, 8].includes(houseFrom(moonR, g.r)));
+      const ss = ssSeg.length ? ` · Saturn’s Sade Sati${ssSeg.length === T.Saturn.length ? "" : ` (${span2(ssSeg)})`}` : (dhSeg.length ? ` · Saturn’s Dhaiya${dhSeg.length === T.Saturn.length ? "" : ` (${span2(dhSeg)})`}` : "");
       const ageY = A.ageOn(ctx, mid);
       const focus = ad ? A.topicsOf(X, ad.lord, ageY).slice(0, 2).join("; ") : "";
       yearRows.push(`<div class="yr ${v[1]}"><h4>${y} <span class="tag ${v[1]}">${v[0]}</span><span class="muted"> ${md && ad ? `${PL[md.lord]}–${PL[ad.lord]} dasha` : ""}${ss}</span></h4>
-        <p><b>Main themes:</b> ${focus || "—"}. <b>Jupiter</b> in ${RASHI[jr]} (house ${jh} from the Moon) — ${gText("Jupiter", jh, ageY)} <b>Saturn</b> in ${RASHI[sr]} (house ${sh} from the Moon) — ${gText("Saturn", sh, ageY)}</p>
-        <p class="tip">${ageY < 21 || ageY >= 60 ? A.advFor(v[1], ageY, "") : (v[1] === "good" ? "This year is a good time for new work, investments, marriage talks or big decisions." : (v[1] === "care" ? "Be patient this year — watch health, spending and disputes; put off big risks and keep up your remedies." : "This year will bring both good and bad experiences — move with a plan and don’t hold back when opportunity comes."))}</p></div>`);
+        <p><b>Main themes:</b> ${focus || "—"}.</p><p><b>Jupiter:</b> ${segTxt("Jupiter", T.Jupiter, ageY)}</p><p><b>Saturn:</b> ${segTxt("Saturn", T.Saturn, ageY)}</p>
+        <p class="tip">${ageY < 21 || ageY >= 60 ? A.advFor(v[1], ageY, "") : (v[1] === "good" ? "This year is a good time for new work, investments, marriage talks or big decisions." : (v[1] === "care" ? "Be patient this year — watch health, spending and disputes; avoid big risks and keep up your remedies." : "This year brings both good and difficult experiences — plan ahead and don’t hold back when opportunities come."))}</p></div>`);
     }
-    const ch15 = chapter(15, CH[14], `<p class="intro">Each year’s indication combines three things — the dasha and antardasha running that year, Jupiter’s transit from your Moon sign and Saturn’s transit. They show the general direction; for the exact timing of a particular event, take a consultation.</p>${yearRows.join("")}`, `${Y0} to ${Y0 + 9} — based on dashas and the Jupiter–Saturn transits`, true);
+    const ch15 = chapter(15, CH[14], `<p class="intro">Each year’s indication combines three things — the dasha and antardasha running that year, Jupiter’s transit from your Moon sign and Saturn’s transit. In years when Jupiter or Saturn change sign, each sign is given month by month and the year’s indication is weighted by the time spent in each sign. They show the general direction; for the exact timing of a particular event, take a consultation.</p>${yearRows.join("")}`, `${Y0} to ${Y0 + 9} — based on dashas and the Jupiter–Saturn transits`, true);
 
     // ---------------- ch 16: yogas & doshas ----------------
     const YD = A.yogas(ctx, vd, m);
@@ -318,7 +326,7 @@
       ${ssTxt ? `<div class="yg"><h4>Saturn’s Sade Sati</h4><p>${ssTxt}</p></div>` : ""}`, "When and how the auspicious yogas will give results, the true meaning of doshas and simple remedies");
 
     // ---------------- ch 17: 2027, remedies, gems ----------------
-    const Y = new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear(), T27 = transitsFor(Y), ageV = A.ageOn(ctx, Date.UTC(Y, 6, 1));
+    const Y = new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear(), T27 = (A.transitsFor || transitsFor)(Y), ageV = A.ageOn(ctx, Date.UTC(Y, 6, 1));
     const gRows = T27 ? ["Jupiter", "Saturn", "Rahu"].map((b) => T27[b].map((sgm) => {
       const hm = houseFrom(moonR, sgm.r), ha = houseFrom(ascR, sgm.r), good = GOCHAR[b].good.includes(hm);
       return `<tr><td><b>${PL[b]}</b></td><td>${RASHI[sgm.r]}</td><td>${dmy(sgm.from)} – ${dmy(sgm.to)}</td><td>${hm} from Moon · ${ha} from ascendant</td><td class="${good ? "g" : "c"}">${gText(b, hm, ageV)}</td></tr>`;
@@ -329,8 +337,9 @@
     const GEM = { Sun: "Ruby (Manikya)", Moon: "Pearl (Moti)", Mars: "Red coral (Moonga)", Mercury: "Emerald (Panna)", Jupiter: "Yellow sapphire (Pukhraj)", Venus: "Diamond / opal", Saturn: "Blue sapphire (Neelam)", Rahu: "Hessonite (Gomed)", Ketu: "Cat’s eye (Lehsunia)" };
     const avoid = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"].filter((k) => ![lagL, l5, l9].includes(k) && X.owns(k).length && X.owns(k).every((h) => [3, 6, 8, 11, 12].includes(h)));
     const ch17 = chapter(17, CH[16], `
-      <h3>Varshphal ${Y}</h3>
+      <h3>Transit forecast ${Y}</h3>
       <p>Your dasha in ${Y}: <b>${in27.join(" · ") || "—"}</b>.</p>
+      ${(() => { const yrs = Math.floor(ageNow), mu = ((ascR - 1 + yrs) % 12) + 1, mh = houseFrom(ascR, mu), by = new Date(ms(new Date(ctx.dob))).getMonth(); return `<p><b>Muntha (Tajik):</b> this year (your ${yrs + 1}${(yrs + 1) % 100 >= 11 && (yrs + 1) % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[(yrs + 1) % 10] || "th"} year, from the ${MON[by]} ${new Date().getFullYear() - (new Date().getMonth() < by ? 1 : 0)} birthday to the next) the Muntha is in <b>${RASHI[mu]}</b> — the ${ORD[mh]} house from the Lagna${[6, 8, 12].includes(mh) ? "; this asks for care with spending, health and patience" : ([1, 2, 3, 5, 9, 10, 11].includes(mh) ? "; a good sign for the year" : "")}.</p><p class="note">This chapter is based on the transits of Jupiter, Saturn and Rahu. A full Tajik Varshphal (solar-return chart, year lord, sahams) is a separate calculation — only the Muntha is given above.</p>`; })()}
       ${gRows ? `<table class="grid"><thead><tr><th>Planet</th><th>Transit sign</th><th>Period (approx.)</th><th>House</th><th>Result</th></tr></thead><tbody>${gRows}</tbody></table><p class="note">Transit results are counted from the Moon sign; green = favourable, orange = caution.</p>` : ""}
       <h3>Remedies for you</h3>
       <p class="intro">These remedies are chosen by looking at your ascendant lord, the dasha and antardasha running now, and your weak planets. Faith and regularity are the most important conditions of any remedy — rather than doing many remedies at once, do one or two every day.</p>

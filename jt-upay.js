@@ -116,15 +116,19 @@
     if (sp.length) out.push("<h4>" + T("§ विशेष जन्म-स्थितियाँ", "§ Special birth conditions") + "</h4>" + li(sp));
 
     // 4. strengthen or pacify
+    // one functional nature for the whole report: the BPHS lagna table (moolatrikona already decides dual lords)
+    var MX = (window.FindingsEngine && window.FindingsEngine.BPHS_LAGNA_MATRIX && window.FindingsEngine.BPHS_LAGNA_MATRIX[M.asc]) || null;
+    var HT = function (h) { return [1, 5, 9].indexOf(h) >= 0 ? T("त्रिकोण", "trikona") : [4, 7, 10].indexOf(h) >= 0 ? T("केंद्र", "kendra") : [6, 8, 12].indexOf(h) >= 0 ? T("दुःस्थान", "dusthana") : T("उपचय/धन", "upachaya/wealth"); };
+    var houses = function (o) { return o.map(function (h) { return h + " (" + HT(h) + (h === 7 || h === 2 ? T(", मारक", ", maraka") : "") + ")"; }).join(", "); };
     var rows = P9.map(function (k) {
       var o = k === "Rahu" || k === "Ketu" ? [] : M.owns(k), lag = o.indexOf(1) >= 0;
-      var good = lag || o.some(function (h) { return h === 5 || h === 9; }) || (o.some(function (h) { return [4, 7, 10].indexOf(h) >= 0; }) && o.some(function (h) { return [5, 9].indexOf(h) >= 0; }));
-      var bad = !lag && (o.some(function (h) { return [6, 8, 12].indexOf(h) >= 0; }) || (o.length && o.every(function (h) { return h === 3 || h === 11; })));
+      var nat = k === "Rahu" || k === "Ketu" ? "node" : !MX ? null : (MX.yogakaraka.indexOf(k) >= 0 ? "yk" : (lag || MX.benefics.indexOf(k) >= 0 ? "good" : (MX.malefics.indexOf(k) >= 0 ? "bad" : "neutral")));
+      if (!nat) { var g0 = lag || o.some(function (h) { return h === 5 || h === 9; }), b0 = !lag && o.length && o.every(function (h) { return [3, 6, 8, 11, 12].indexOf(h) >= 0; }); nat = g0 ? "good" : (b0 ? "bad" : "neutral"); }
       var role, how;
-      if (k === "Rahu" || k === "Ketu") { role = T("छाया ग्रह", "Shadow planet"); how = T("शांत करें — मंत्र, दान, सेवा", "Pacify — mantra, charity, service"); }
-      else if (good && !bad) { role = T("शुभ (भाव " + o.join(", ") + " का स्वामी)", "Benefic (lord of " + o.join(", ") + ")"); how = T("बल बढ़ाएँ — मंत्र, रंग; रत्न केवल परामर्श के बाद", "Strengthen — mantra, colour; gemstone only after a consultation"); }
-      else if (bad && !good) { role = T("कठिन भावों का स्वामी (" + o.join(", ") + ")", "Lord of hard houses (" + o.join(", ") + ")"); how = T("शांत करें — मंत्र, दान; <b>रत्न नहीं</b>", "Pacify — mantra, charity; <b>no gemstone</b>"); }
-      else { role = T("मिश्रित (भाव " + o.join(", ") + ")", "Mixed (lord of " + o.join(", ") + ")"); how = T("मंत्र और आचरण; रत्न नहीं", "Mantra and conduct; no gemstone"); }
+      if (nat === "node") { role = T("छाया ग्रह", "Shadow planet"); how = T("शांत करें — मंत्र, दान, सेवा", "Pacify — mantra, charity, service"); }
+      else if (nat === "yk" || nat === "good") { role = T((nat === "yk" ? "योगकारक" : "शुभ") + " — भाव " + houses(o) + " का स्वामी", (nat === "yk" ? "Yogakaraka" : "Benefic") + " — lord of " + houses(o)); how = T("बल बढ़ाएँ — मंत्र, रंग; रत्न केवल परामर्श के बाद", "Strengthen — mantra, colour; gemstone only after a consultation"); }
+      else if (nat === "bad") { role = T("कार्यात्मक रूप से कठिन — भाव " + houses(o) + " का स्वामी", "Functionally difficult — lord of " + houses(o)); how = T("शांत करें — मंत्र, दान; <b>रत्न नहीं</b>", "Pacify — mantra, charity; <b>no gemstone</b>"); }
+      else { role = T("सम (तटस्थ) — भाव " + houses(o) + " का स्वामी", "Neutral — lord of " + houses(o)); how = T("मंत्र और आचरण; रत्न नहीं", "Mantra and conduct; no gemstone"); }
       var st = M.dig(k) === "deb" ? T(" · नीच", " · debilitated") : M.dig(k) === "ex" ? T(" · उच्च", " · exalted") : (c[k] && c[k].combust ? T(" · अस्त", " · combust") : "");
       return "<tr><td><b>" + pn(k) + "</b>" + st + "</td><td>" + role + "</td><td>" + how + "</td></tr>";
     }).join("");

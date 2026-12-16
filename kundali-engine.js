@@ -765,8 +765,19 @@
 
     const sunriseUtcMins = 720 - 4 * (lng + haDeg) - eqTimeMins;
     const sunsetUtcMins  = 720 - 4 * (lng - haDeg) - eqTimeMins;
-    const sunriseLocalMins = Math.round(sunriseUtcMins + tzMins);
-    const sunsetLocalMins  = Math.round(sunsetUtcMins + tzMins);
+    let sunriseLocalMins = Math.round(sunriseUtcMins + tzMins);
+    let sunsetLocalMins  = Math.round(sunsetUtcMins + tzMins);
+    // exact rise/set (upper limb, standard refraction) when the astronomy engine is loaded; the formula above is the fallback
+    try {
+      const A = window.Astronomy;
+      if (A && A.SearchRiseSet) {
+        const obs = new A.Observer(lat, lng, 0), t0 = new Date(Date.UTC(numData.year, numData.month - 1, numData.day) - tzMins * 60000);
+        const r = A.SearchRiseSet(A.Body.Sun, obs, +1, t0, 1), st = A.SearchRiseSet(A.Body.Sun, obs, -1, t0, 1);
+        const loc = (t) => Math.round(((t.date.getTime() - t0.getTime()) / 60000));
+        if (r) sunriseLocalMins = loc(r);
+        if (st) sunsetLocalMins = loc(st);
+      }
+    } catch (e) { /* keep the formula values */ }
 
     const fmtHm = (totMins) => {
       const mNorm = ((totMins % 1440) + 1440) % 1440;

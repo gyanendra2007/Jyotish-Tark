@@ -16,6 +16,8 @@
   const P9 = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
   const ORD = [null, "प्रथम", "द्वितीय", "तृतीय", "चतुर्थ", "पंचम", "षष्ठ", "सप्तम", "अष्टम", "नवम", "दशम", "एकादश", "द्वादश"];
 
+  // Janma paya by the Moon's nakshatra (the other common method; the table above uses the Moon's house)
+  const PAYA_NAK = Array.from({ length: 27 }, (_, i) => ([26, 0, 1].includes(i) ? "स्वर्ण पाद" : (i >= 5 && i <= 16 ? "रजत पाद" : (i >= 17 && i <= 25 ? "ताम्र पाद" : "लौह पाद"))));
   // Name letters (नामाक्षर) of each rashi and a few common names that start with them
   const RASHI_AKSHAR = {
     1: { a: "चू, चे, चो, ला, ली, लू, ले, लो, अ", b: "अर्जुन, अमन, लक्ष्य, लोकेश, चेतन, लव", g: "अनन्या, अदिति, लता, लीना, चेतना, लोपा" },
@@ -149,7 +151,7 @@
   const chapter = (n, title, body, sub, newPage) => `<section class="ch${newPage ? " np" : ""}"><div class="chh"><span class="chn">अध्याय ${n}</span><h2>${title}</h2>${sub ? `<p class="chs">${sub}</p>` : ""}</div>${body}</section>`;
   const block = (title, html) => (html && html.replace(/<[^>]+>/g, "").trim() ? `<div class="blk">${title ? `<h3>${title}</h3>` : ""}<div class="src">${html}</div></div>` : "");
 
-  const CHAPTERS = ["जन्म विवरण, पंचांग, अवकहड़ा व नामाक्षर", "कुंडली चक्र — लग्न, चंद्र, चलित, नवांश, दशमांश, सप्तांश", "ग्रह स्पष्ट, भाव तालिका, षड्बल व अष्टकवर्ग", "आपका स्वभाव व व्यक्तित्व", "नौ ग्रहों का विस्तृत फल", "12 भावों का विस्तृत विश्लेषण", "शिक्षा व बुद्धि", "करियर व कार्यक्षेत्र", "धन, आय, संपत्ति व भाग्य", "विवाह व जीवनसाथी", "परिवार व संतान", "स्वास्थ्य व प्रकृति", "विदेश, यात्रा व आध्यात्मिकता", "दशा फल — वर्तमान व अगली महादशा", "अगले 10 वर्ष — वर्षवार संकेत", "योग व दोष", `वर्षफल ${new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()}, उपाय व रत्न-विचार`];
+  const CHAPTERS = ["जन्म विवरण, पंचांग, अवकहड़ा व नामाक्षर", "कुंडली चक्र — लग्न, चंद्र, चलित, नवांश, दशमांश, सप्तांश", "ग्रह स्पष्ट, भाव तालिका, ग्रह-बल व अष्टकवर्ग", "आपका स्वभाव व व्यक्तित्व", "नौ ग्रहों का विस्तृत फल", "12 भावों का विस्तृत विश्लेषण", "शिक्षा व बुद्धि", "करियर व कार्यक्षेत्र", "धन, आय, संपत्ति व भाग्य", "विवाह व जीवनसाथी", "परिवार व संतान", "स्वास्थ्य व प्रकृति", "विदेश, यात्रा व आध्यात्मिकता", "दशा फल — वर्तमान व अगली महादशा", "अगले 10 वर्ष — वर्षवार संकेत", "योग व दोष", `गोचर फल ${new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()}, उपाय व रत्न-विचार`];
 
   function build(opts) {
     opts = opts || {};
@@ -206,11 +208,11 @@
     const ch1 = chapter(1, CH[0], `
       <div class="two"><div>${kvTable([
         ["नाम", esc(ctx.name)], ["लिंग", gender], ["वैवाहिक स्थिति", STATUS[status] || ""], ["जन्म तिथि", dobTxt], ["वार", esc(sv.vedicVaraHi || hi(p.varaHi))], ["जन्म समय", esc(tob)], ["जन्म स्थान", esc(pob)],
-        ["अक्षांश / देशांतर", meta.lat != null ? `${Number(meta.lat).toFixed(2)}°, ${Number(meta.lng).toFixed(2)}°` : ""], ["अयनांश (लाहिड़ी)", meta.ayanamsa != null ? `${Number(meta.ayanamsa).toFixed(2)}°` : ""],
+        ["अक्षांश / देशांतर", meta.lat != null ? `${Number(meta.lat).toFixed(2)}°, ${Number(meta.lng).toFixed(2)}°` : ""], ["अयनांश (लाहिड़ी)", meta.ayanamsa != null ? `${Number(meta.ayanamsa).toFixed(3)}°` : ""],
         ["सूर्योदय / सूर्यास्त", sv.sunriseStr ? `${sv.sunriseStr} / ${sv.sunsetStr}` : ""], ["विक्रम / शक संवत", sv.vikramSamvat ? `${sv.vikramSamvat} / ${sv.shakaSamvat}` : ""], ["ऋतु · अयन", sv.rituHi ? `${sv.rituHi} · ${sv.ayanaHi}` : ""]])}</div>
       <div>${kvTable([
         ["लग्न", `${RASHI[ascR]} (स्वामी ${PL[LORD[ascR]]})`], ["राशि", `${RASHI[moonR]} (स्वामी ${PL[LORD[moonR]]})`], ["नक्षत्र — चरण", `${NAK[moonNak - 1]} — ${c.Moon.pada || (m && m.moonPada) || ""}`], ["नक्षत्र स्वामी", PL[nakLord]],
-        ["तिथि", esc(String(p.tithiHi || "").replace(/\s*\(.*?\)/g, ""))], ["योग", esc(hi(p.yogaName))], ["करण", esc(hi(p.karanaName))], ["वर्ण", esc(hi(p.varna))], ["योनि", esc(hi(p.yoni))], ["गण", esc(hi(p.gana))], ["नाड़ी", esc(hi(p.nadi))], ["पाया", esc(String(p.payaHi || "").split(" (")[0])]])}</div></div>
+        ["तिथि", esc(String(p.tithiHi || "").replace(/\s*\(.*?\)/g, ""))], ["योग", esc(hi(p.yogaName))], ["करण", esc(hi(p.karanaName))], ["वर्ण", esc(hi(p.varna))], ["योनि", esc(hi(p.yoni))], ["गण", esc(hi(p.gana))], ["नाड़ी", esc(hi(p.nadi))], ["पाया", `${esc(String(p.payaHi || "").split(" (")[0])} <small>(चंद्र-भाव विधि)</small> · ${PAYA_NAK[(moonNak - 1)]} <small>(नक्षत्र विधि)</small>`]])}</div></div>
       <div class="blk akshar"><h3>नामाक्षर (राशि अक्षर)</h3>
         <div class="two"><div>${kvTable([["जन्म राशि", RASHI[moonR]], ["नक्षत्र — चरण", `${NAK[moonNak - 1]} — ${c.Moon.pada || (m && m.moonPada) || ""}`], ["नक्षत्र चरण का अक्षर", `<b class="big">${esc((m && m.syllable) || "")}</b>`], ["नक्षत्र देवता", esc((m && m.aksh && m.aksh.devataHi) || "")], ["राशि के सभी अक्षर", rk.a]])}</div>
         <div><p>पारंपरिक रूप से नामकरण जन्म नक्षत्र के चरण के अक्षर — <b>${esc((m && m.syllable) || "")}</b> — से किया जाता है। उसी राशि के दूसरे अक्षर (${rk.a}) भी शुभ माने जाते हैं।</p><p>यह केवल परंपरा की जानकारी है; पहले से चल रहा नाम बदलने की आवश्यकता नहीं है।</p></div></div></div>
@@ -235,6 +237,7 @@
       <div class="charts one">${svg(vd.d7SVG)}</div><p class="cap">सप्तांश (D7) — संतान का विचार</p>`, "उत्तर भारतीय शैली में आपकी मुख्य कुंडलियाँ", true);
 
     // ---------------- ch 3 ----------------
+    const XA = A.make(ctx, vd, m), BND = A.boundaries ? A.boundaries(vd) : [];
     const rows = ["Asc"].concat(P9).map((k) => {
       const q = c[k] || {};
       const nk = q.nakshatra || (Math.floor(norm(q.longitude) / (360 / 27)) + 1);
@@ -245,7 +248,8 @@
     const ch3 = chapter(3, CH[2], `
       <h3>ग्रह स्पष्ट (निरयण, लाहिड़ी)</h3>
       <table class="grid"><thead><tr><th>ग्रह</th><th>राशि</th><th>अंश</th><th>नक्षत्र (चरण)</th><th>भाव</th><th>नवांश</th><th>स्थिति</th><th>विशेष</th></tr></thead><tbody>${rows}</tbody></table>
-      ${vd.shadbala ? `<h3>षड्बल व अवस्था — ग्रहों का वास्तविक बल</h3><table class="grid"><thead><tr><th>ग्रह</th><th>षड्बल (100 में)</th><th>अवस्था</th><th>भाव चलित</th><th>निष्कर्ष</th></tr></thead><tbody>${["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"].map((k) => { const v = vd.shadbala[k], q = c[k] || {}; return `<tr><td><b>${PL[k]}</b></td><td><span class="bar"><i style="width:${Math.max(6, Math.min(100, v || 0))}%"></i></span> ${v != null ? v : "—"}</td><td>${esc(q.avasthaHi || "—")}</td><td>${q.chalitHouse ? ORD[q.chalitHouse] + " भाव" : "—"}</td><td>${v >= 60 ? "बलवान" : (v >= 45 ? "मध्यम" : "कम बल")}</td></tr>`; }).join("")}</tbody></table>` : ""}
+      ${vd.shadbala ? `<h3>ग्रह-बल (अनुमानित) व अवस्था</h3><table class="grid"><thead><tr><th>ग्रह</th><th>ग्रह-बल (100 में)</th><th>अवस्था</th><th>भाव चलित</th><th>लग्न के लिए</th><th>एक निष्कर्ष</th></tr></thead><tbody>${["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"].map((k) => { const v = vd.shadbala[k], q = c[k] || {}; return `<tr><td><b>${PL[k]}</b></td><td><span class="bar"><i style="width:${Math.max(6, Math.min(100, v || 0))}%"></i></span> ${v != null ? v : "—"}</td><td>${esc(q.avasthaHi || "—")}</td><td>${q.chalitHouse ? ORD[q.chalitHouse] + " भाव" : "—"}</td><td>${({ yk: "योगकारक", good: "शुभ", bad: "कठिन", neutral: "सम" })[XA.nature(k)]}</td><td>${({ strong: "बलवान", mid: "मध्यम", weak: "कम बल" })[XA.power(k)]} · <span class="tag ${A.mdTone(XA, k)}">${A.TAG[A.mdTone(XA, k)]}</span></td></tr>`; }).join("")}</tbody></table><p class="note">ग्रह-बल षड्बल के मुख्य घटकों (स्थान, दिशा, काल, चेष्टा, नैसर्गिक, दृष्टि) से निकाला गया अनुमान है, पूर्ण शास्त्रीय षड्बल (रूप) नहीं। "एक निष्कर्ष" कार्यात्मक स्वभाव, ग्रह-बल और स्थिति को मिलाकर दिया गया है — पूरी रिपोर्ट में हर ग्रह का यही एक निष्कर्ष इस्तेमाल हुआ है; अवस्था केवल फल मिलने का ढंग बताती है।</p>` : ""}
+      ${BND.length ? `<div class="yg care"><h4>सीमा-चेतावनी — बहुत संवेदनशील अंश</h4><ul>${BND.join("")}</ul></div>` : ""}
       <h3>भाव, राशि, भावेश, भाव में ग्रह और अष्टकवर्ग बिंदु</h3>
       <table class="grid"><thead><tr><th>भाव</th><th>राशि</th><th>भावेश</th><th>भावेश कहाँ</th><th>भाव में ग्रह</th><th>बिंदु</th></tr></thead><tbody>${lordRows}</tbody></table>
       <p class="note">अष्टकवर्ग: 28 से अधिक बिंदु वाला भाव बलवान, 25 से कम वाला कमज़ोर माना जाता है।</p>
@@ -254,7 +258,7 @@
     // ---------------- ch 4–13 from the analysis engine ----------------
     const ageNow = A.ageOn(ctx, Date.now()), ageMsg = window.JTLife ? window.JTLife.note(ageNow, "hi", ctx.name) : "";
     const ch4 = chapter(4, CH[3], (ageMsg ? `<div class="yg"><h4>आयु के अनुसार पढ़ी गई कुंडली</h4><p>${ageMsg}</p></div>` : "") + A.personality(ctx, vd, m), `लग्न ${RASHI[ascR]} · राशि ${RASHI[moonR]} · नक्षत्र ${NAK[moonNak - 1]}`, true);
-    const ch5 = chapter(5, CH[4], `<p class="intro">नीचे हर ग्रह की स्थिति, उसका भीतरी बल (नवांश, षड्बल, अवस्था), वह किन भावों का स्वामी है, किस नक्षत्र से रंग लेता है और उसकी दशा में क्या होगा — यह सब आपके जीवन की भाषा में समझाया गया है।</p>` + A.planets(ctx, vd, m).map((x) => `<div class="pl ${x.tone}"><h4>${x.title} <span class="tag ${x.tone}">${A.TAG[x.tone]}</span></h4>${x.html}</div>`).join(""), "हर ग्रह आपके जीवन में क्या फल देता है", true);
+    const ch5 = chapter(5, CH[4], `<p class="intro">नीचे हर ग्रह की स्थिति, उसका भीतरी बल (नवांश, अनुमानित ग्रह-बल, अवस्था), वह किन भावों का स्वामी है, किस नक्षत्र से रंग लेता है और उसकी दशा में क्या होगा — यह सब आपके जीवन की भाषा में समझाया गया है।</p>` + A.planets(ctx, vd, m).map((x) => `<div class="pl ${x.tone}"><h4>${x.title} <span class="tag ${x.tone}">${A.TAG[x.tone]}</span></h4>${x.html}</div>`).join(""), "हर ग्रह आपके जीवन में क्या फल देता है", true);
     const LV = { good: ["बलवान", "g"], mid: ["सामान्य", "m"], weak: ["ध्यान दें", "w"] };
     const ch6 = chapter(6, CH[5], `<p class="intro">कुंडली के 12 भाव जीवन के 12 क्षेत्र हैं। हर भाव का निष्कर्ष उसके अष्टकवर्ग बिंदु, स्वामी की स्थिति, भाव में बैठे और उसे देखने वाले ग्रहों को मिलाकर निकाला गया है; साथ में चंद्र कुंडली से मन के स्तर का फल और उस भाव के अलग-अलग विषयों की स्थिति दी गई है।</p>` + A.houses(ctx, vd, m).map((x) => `<div class="hs"><h4>${x.title} <span class="lv ${LV[x.lvl][1]}">${LV[x.lvl][0]}</span></h4><p class="sub">${x.sub}</p>${x.html}</div>`).join(""), "जीवन के 12 क्षेत्रों का फल — भाव, भावेश, ग्रह और अष्टकवर्ग के आधार पर", true);
     const ch7 = chapter(7, CH[6], A.education(ctx, vd, m), "चतुर्थ, पंचम, नवम भाव, बुध और गुरु");
@@ -283,26 +287,32 @@
     const X = A.make(ctx, vd, m);
     const Y0 = new Date().getFullYear() + 1;
     const yearRows = [];
+    const TF = A.transitsFor || transitsFor;
+    const mon = (t) => MON[new Date(t).getMonth()];
+    const rng = (g) => { const a = new Date(g.from), b = new Date(g.to); return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON[a.getMonth()]}` : `${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`; };
+    const segTxt = (b, segs, ageY) => segs.map((g) => { const hm = houseFrom(moonR, g.r); return `${segs.length > 1 ? `<b>${rng(g)}:</b> ` : ""}${RASHI[g.r]} में (चंद्र से ${hm}) — ${gText(b, hm, ageY)}`; }).join(" ");
+    const span2 = (sg) => sg.map((g) => `${mon(g.from)}${mon(g.from) === mon(g.to) ? "" : `–${mon(g.to)}`}`).join(", ");
     for (let y = Y0; y < Y0 + 10; y++) {
-      const T = transitsFor(y);
+      const T = TF(y);
       if (!T) break;
-      const dom = (b) => T[b].slice().sort((p1, p2) => (p2.to - p2.from) - (p1.to - p1.from))[0].r;
-      const jr = dom("Jupiter"), sr = dom("Saturn");
-      const jh = houseFrom(moonR, jr), sh = houseFrom(moonR, sr);
+      const span = Date.UTC(y, 11, 31) - Date.UTC(y, 0, 1);
+      // time-weighted transit score (a 7-month stay outweighs a 5-month one; nothing hides behind a "dominant" sign)
+      const wsc = (b, good, bad) => T[b].reduce((acc, g) => { const hm = houseFrom(moonR, g.r), f = (g.to - g.from + 2 * 864e5) / span; return acc + f * (good.includes(hm) ? 1 : (bad ? (bad.includes(hm) ? -0.8 : -0.2) : -0.4)); }, 0);
       const mid = Date.UTC(y, 6, 1);
       let md = null, ad = null;
       seq.forEach((x) => { if (ms(x.start) <= mid && ms(x.end) >= mid) { md = x; (x.antardashas || []).forEach((a) => { if (ms(a.start) <= mid && ms(a.end) >= mid) ad = a; }); } });
       const tAd = ad ? A.mdTone(X, ad.lord) : "mixed", tMd = md ? A.mdTone(X, md.lord) : "mixed";
-      let sc = (GOCHAR.Jupiter.good.includes(jh) ? 1 : -0.4) + (GOCHAR.Saturn.good.includes(sh) ? 1 : ([12, 1, 2, 4, 8].includes(sh) ? -0.8 : -0.2)) + ({ good: 1, care: -1, mixed: 0 })[tAd] + ({ good: 0.5, care: -0.5, mixed: 0 })[tMd];
+      const sc = wsc("Jupiter", GOCHAR.Jupiter.good) + wsc("Saturn", GOCHAR.Saturn.good, [12, 1, 2, 4, 8]) + ({ good: 1, care: -1, mixed: 0 })[tAd] + ({ good: 0.5, care: -0.5, mixed: 0 })[tMd];
       const v = sc >= 1.8 ? ["बहुत अनुकूल", "good"] : (sc >= 0.6 ? ["अनुकूल", "good"] : (sc >= -0.6 ? ["मिश्रित", "mixed"] : ["सावधानी", "care"]));
-      const ss = [12, 1, 2].includes(sh) ? " · शनि की साढ़ेसाती" : ([4, 8].includes(sh) ? " · शनि की ढैया" : "");
+      const ssSeg = T.Saturn.filter((g) => [12, 1, 2].includes(houseFrom(moonR, g.r))), dhSeg = T.Saturn.filter((g) => [4, 8].includes(houseFrom(moonR, g.r)));
+      const ss = ssSeg.length ? ` · शनि की साढ़ेसाती${ssSeg.length === T.Saturn.length ? "" : ` (${span2(ssSeg)})`}` : (dhSeg.length ? ` · शनि की ढैया${dhSeg.length === T.Saturn.length ? "" : ` (${span2(dhSeg)})`}` : "");
       const ageY = A.ageOn(ctx, mid);
       const focus = ad ? A.topicsOf(X, ad.lord, ageY).slice(0, 2).join("; ") : "";
       yearRows.push(`<div class="yr ${v[1]}"><h4>${y} <span class="tag ${v[1]}">${v[0]}</span><span class="muted"> ${md && ad ? `${PL[md.lord]}–${PL[ad.lord]} दशा` : ""}${ss}</span></h4>
-        <p><b>मुख्य विषय:</b> ${focus || "—"}। <b>गुरु</b> ${RASHI[jr]} में (चंद्र से ${jh}) — ${gText("Jupiter", jh, ageY)} <b>शनि</b> ${RASHI[sr]} में (चंद्र से ${sh}) — ${gText("Saturn", sh, ageY)}</p>
+        <p><b>मुख्य विषय:</b> ${focus || "—"}।</p><p><b>गुरु:</b> ${segTxt("Jupiter", T.Jupiter, ageY)}</p><p><b>शनि:</b> ${segTxt("Saturn", T.Saturn, ageY)}</p>
         <p class="tip">${ageY < 21 || ageY >= 60 ? A.advFor(v[1], ageY, "") : (v[1] === "good" ? "इस वर्ष नए काम, निवेश, विवाह-संबंधी बातचीत या बड़े फ़ैसलों के लिए अच्छा समय है।" : (v[1] === "care" ? "इस वर्ष धैर्य रखें — सेहत, ख़र्च और विवाद पर ध्यान दें; बड़े जोखिम टालें और उपाय नियमित करें।" : "इस वर्ष अच्छे-बुरे दोनों अनुभव होंगे — योजना बनाकर चलें और अवसर आने पर पीछे न हटें।"))}</p></div>`);
     }
-    const ch15 = chapter(15, CH[14], `<p class="intro">हर वर्ष का संकेत तीन बातों को मिलाकर निकाला गया है — उस वर्ष चल रही दशा-अंतर्दशा, आपकी चंद्र राशि से गुरु का गोचर और शनि का गोचर। ये सामान्य दिशा बताते हैं; किसी विशेष घटना के सटीक समय के लिए परामर्श लें।</p>${yearRows.join("")}`, `${Y0} से ${Y0 + 9} तक — दशा और गुरु-शनि गोचर के आधार पर`, true);
+    const ch15 = chapter(15, CH[14], `<p class="intro">हर वर्ष का संकेत तीन बातों को मिलाकर निकाला गया है — उस वर्ष चल रही दशा-अंतर्दशा, आपकी चंद्र राशि से गुरु का गोचर और शनि का गोचर। जिस वर्ष गुरु या शनि राशि बदलते हैं, वहाँ महीने-वार हर राशि का फल दिया है और वर्ष का संकेत हर राशि में बिताए समय के अनुपात से निकाला गया है। ये सामान्य दिशा बताते हैं; किसी विशेष घटना के सटीक समय के लिए परामर्श लें।</p>${yearRows.join("")}`, `${Y0} से ${Y0 + 9} तक — दशा और गुरु-शनि गोचर के आधार पर`, true);
 
     // ---------------- ch 16: yogas & doshas ----------------
     const YD = A.yogas(ctx, vd, m);
@@ -317,7 +327,7 @@
       ${ssTxt ? `<div class="yg"><h4>शनि की साढ़ेसाती</h4><p>${ssTxt}</p></div>` : ""}`, "शुभ योग कब और कैसे फल देंगे, दोषों का सही अर्थ और सरल उपाय");
 
     // ---------------- ch 17: 2027, remedies, gems ----------------
-    const Y = new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear(), T27 = transitsFor(Y), ageV = A.ageOn(ctx, Date.UTC(Y, 6, 1));
+    const Y = new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear(), T27 = (A.transitsFor || transitsFor)(Y), ageV = A.ageOn(ctx, Date.UTC(Y, 6, 1));
     const gRows = T27 ? ["Jupiter", "Saturn", "Rahu"].map((b) => T27[b].map((sgm) => {
       const hm = houseFrom(moonR, sgm.r), ha = houseFrom(ascR, sgm.r), good = GOCHAR[b].good.includes(hm);
       return `<tr><td><b>${PL[b]}</b></td><td>${RASHI[sgm.r]}</td><td>${dmy(sgm.from)} – ${dmy(sgm.to)}</td><td>चंद्र से ${hm} · लग्न से ${ha}</td><td class="${good ? "g" : "c"}">${gText(b, hm, ageV)}</td></tr>`;
@@ -328,8 +338,9 @@
     const GEM = { Sun: "माणिक्य", Moon: "मोती", Mars: "मूँगा", Mercury: "पन्ना", Jupiter: "पुखराज", Venus: "हीरा / ओपल", Saturn: "नीलम", Rahu: "गोमेद", Ketu: "लहसुनिया" };
     const avoid = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"].filter((k) => ![lagL, l5, l9].includes(k) && X.owns(k).length && X.owns(k).every((h) => [3, 6, 8, 11, 12].includes(h)));
     const ch17 = chapter(17, CH[16], `
-      <h3>वर्षफल ${Y}</h3>
+      <h3>गोचर फल ${Y}</h3>
       <p>${Y} में आपकी दशा: <b>${in27.join(" · ") || "—"}</b>।</p>
+      ${(() => { const yrs = Math.floor(ageNow), mu = ((ascR - 1 + yrs) % 12) + 1, mh = houseFrom(ascR, mu), by = new Date(ms(new Date(ctx.dob))).getMonth(); return `<p><b>मुंथा (ताजिक):</b> इस वर्ष (आपके ${yrs + 1}वें वर्ष, ${MON[by]} ${new Date().getFullYear() - (new Date().getMonth() < by ? 1 : 0)} के जन्मदिन से अगले जन्मदिन तक) मुंथा <b>${RASHI[mu]}</b> राशि में — लग्न से ${ORD[mh]} भाव में है${[6, 8, 12].includes(mh) ? "; यह स्थिति ख़र्च, सेहत और धैर्य पर ध्यान माँगती है" : ([1, 2, 3, 5, 9, 10, 11].includes(mh) ? "; यह वर्ष के लिए शुभ संकेत है" : "")}।</p><p class="note">यह अध्याय गुरु-शनि-राहु के गोचर पर आधारित है। पूर्ण ताजिक वर्षफल (वर्ष-प्रवेश कुंडली, वर्षेश, सहम) अलग गणना है — ऊपर केवल मुंथा दी गई है।</p>`; })()}
       ${gRows ? `<table class="grid"><thead><tr><th>ग्रह</th><th>गोचर राशि</th><th>अवधि (लगभग)</th><th>भाव</th><th>फल</th></tr></thead><tbody>${gRows}</tbody></table><p class="note">गोचर का फल चंद्र राशि से गिना गया है; हरा = अनुकूल, नारंगी = सावधानी।</p>` : ""}
       <h3>आपके लिए उपाय</h3>
       <p class="intro">ये उपाय आपके लग्नेश, अभी चल रही दशा-अंतर्दशा और कमज़ोर ग्रहों को देखकर चुने गए हैं। श्रद्धा और नियमितता उपाय की सबसे बड़ी शर्त है — एक साथ बहुत सारे उपाय करने के बजाय एक-दो उपाय रोज़ करें।</p>

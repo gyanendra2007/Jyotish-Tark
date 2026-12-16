@@ -409,21 +409,39 @@
     };
   }
 
-  function periodTone(m, lord, mdLord) {
-    let s = 0;
-    const h = m.house(lord);
-    if ([6, 8, 12].includes(h)) s -= 2; else if ([1, 4, 5, 7, 9, 10, 11].includes(h)) s += 1;
-    if (mdLord && mdLord !== lord) {
-      const rel = houseFrom(m.sg(mdLord), m.sg(lord));
-      if ([6, 8, 12].includes(rel)) s -= 1; else if ([1, 4, 5, 7, 9, 10, 11].includes(rel)) s += 1;
-    }
-    if ((m.matrix.yogakaraka || []).includes(lord)) s += 2;
-    else if ((m.matrix.benefics || []).includes(lord)) s += 1;
-    else if ((m.matrix.malefics || []).includes(lord)) s -= 1;
-    if (isDebil(lord, m.sg(lord))) s -= 1;
-    if (isStrongSign(lord, m.sg(lord))) s += 1;
-    return s >= 2 ? "good" : (s <= -1 ? "caution" : "mixed");
+  // Same rule as the paid report (sampurna-analysis.js mdTone) so free and paid never rate a period differently
+  function natureOf(m, k) {
+    if (k === "Rahu" || k === "Ketu") return "node";
+    const mx = m.matrix || {};
+    if ((mx.yogakaraka || []).includes(k)) return "yk";
+    if (RASHI_LORD[m.ascR] === k || (mx.benefics || []).includes(k)) return "good";
+    if ((mx.malefics || []).includes(k)) return "bad";
+    return "neutral";
   }
+  function periodTone(m, lord) {
+    const h = m.house(lord), n = natureOf(m, lord), deb = isDebil(lord, m.sg(lord)), dus = [6, 8, 12].includes(h);
+    let t;
+    if (n === "node") { if ([3, 6, 11].includes(h)) t = "good"; else if ([8, 12].includes(h)) t = "care"; else { const dn = natureOf(m, RASHI_LORD[m.sg(lord)]); t = ["yk", "good"].includes(dn) && !dus ? "good" : "mixed"; } }
+    else if (n === "yk" || n === "good") t = dus || deb ? "mixed" : "good";
+    else if (n === "bad") t = ([1, 4, 5, 7, 9, 10, 11].includes(h)) && !deb ? "mixed" : "care";
+    else t = dus || deb ? "care" : "mixed";
+    return t === "care" ? "caution" : t;
+  }
+
+  // degrees so close to a sign / varga edge that a tiny error flips the result (same rule as the paid report)
+  const BDIV = [[["राशि", "sign"], 30], [["नवांश (D9)", "Navamsha (D9)"], 30 / 9], [["सप्तांश (D7)", "Saptamsha (D7)"], 30 / 7], [["दशमांश (D10)", "Dashamsha (D10)"], 3], [["षष्ट्यंश (D60)", "Shashtyamsha (D60)"], 0.5]];
+  const arcTxt = (sec) => (sec >= 60 ? `${Math.floor(sec / 60)}′${Math.round(sec % 60) ? ` ${Math.round(sec % 60)}″` : ""}` : `${Math.round(sec)}″`);
+  function edgeOf(p, isAsc) {
+    if (!p || p.longitude == null) return null;
+    if (isAsc) lagSignNow = Math.floor((((p.longitude % 360) + 360) % 360) / 30) + 1;
+    const lon = ((p.longitude % 360) + 360) % 360, hits = [];
+    BDIV.forEach(([n, w]) => { const x = lon % w, d = Math.min(x, w - x) * 3600, lim = isAsc ? (w === 0.5 ? -1 : 600) : 75; if (d <= lim) hits.push({ n: T(n[0], n[1]), d, w }); });
+    return hits.length ? { d: Math.min(...hits.map((h) => h.d)), names: hits.map((h) => h.n).join(T(" और ", " and ")), d9: hits.some((h) => Math.abs(h.w - 30 / 9) < 1e-9) } : null;
+  }
+  const RISE_MIN = [null, 93, 107, 124, 134, 132, 127, 127, 132, 134, 124, 107, 93];  // avg rising time per sign (min), north India
+  let lagSignNow = 1;
+  const lagnaSecs = (d) => Math.max(5, Math.round(d / (108000 / (RISE_MIN[lagSignNow] * 60)) / 5) * 5);
+  const vargWarn = (m) => { const e = edgeOf(m.chart.Asc, true); return e && e.d9 ? T(` <i>(सावधानी: लग्न नवांश की सीमा से केवल ${arcTxt(e.d)} दूर है — जन्म समय में लगभग ${lagnaSecs(e.d)} सेकंड का अंतर नवांश लग्न बदल सकता है।)</i>`, ` <i>(Caution: the Lagna is only ${arcTxt(e.d)} from a navamsha edge — about ${lagnaSecs(e.d)} seconds of birth time can change the D9 Lagna.)</i>`) : ""; };
 
   function toneChip(tone) {
     const map = {
@@ -522,7 +540,7 @@
       if (chart.Asc && chart.Asc.d9 && sgn(chart.Asc) === chart.Asc.d9) {
         add("VARGOTTAMA_LAGNA", 84, T("वर्गोत्तम लग्न", "Vargottama Ascendant"),
           T(`लग्न-कुंडली व नवांश दोनों में ${rName(m.ascR)} लग्न — दृढ़ व्यक्तित्व, स्थिर स्वास्थ्य और भीतर से मज़बूत चरित्र।`,
-            `${rName(m.ascR)} rises in both D1 and D9 — firm personality, steady constitution and inner strength.`));
+            `${rName(m.ascR)} rises in both D1 and D9 — firm personality, steady constitution and inner strength.`) + vargWarn(m));
       }
 
       // Saraswati
@@ -720,6 +738,17 @@
         title: T("कालसर्प योग", "Kalsarpa Yoga"),
         basis: T(`सातों ग्रह राहु (${rName(m.sg("Rahu"))}) – केतु (${rName(m.sg("Ketu"))}) अक्ष के एक ओर`, `All seven planets on one side of the Rahu (${rName(m.sg("Rahu"))}) – Ketu (${rName(m.sg("Ketu"))}) axis`),
         effect: T("प्रयासों का फल रुक-रुक कर; अचानक उतार-चढ़ाव। प्रकार व शांति-विधि पूर्ण कुंडली में।", "Results come in fits and starts with sudden swings. Type and pacification in the full kundali.")
+      });
+    }
+
+    // 4b. Shakata (Moon 6/8/12 from Jupiter) — same rule and wording as the paid report
+    if (full) {
+      const jm = houseFrom(m.sg("Jupiter"), m.moonR), bh2 = [1, 4, 7, 10].includes(m.house("Jupiter")) || [1, 4, 7, 10].includes(m.house("Moon"));
+      if ([6, 8, 12].includes(jm)) add({
+        key: "SHAKATA", sev: bh2 ? 1 : 2, dom: ["wealth"],
+        title: bh2 ? T("शकट योग — भंग सहित", "Shakata yoga — cancelled") : T("शकट योग", "Shakata yoga"),
+        basis: T(`चंद्र गुरु से ${HOUSE_ORD_HI[jm]} स्थान पर${bh2 ? (([1, 4, 7, 10].includes(m.house("Jupiter"))) ? "; गुरु लग्न से केंद्र में — योग भंग" : "; चंद्र लग्न से केंद्र में — योग भंग") : ""}`, `Moon ${ordEn(jm)} from Jupiter${bh2 ? "; Jupiter (or the Moon) in a kendra from Lagna cancels it" : ""}`),
+        effect: bh2 ? T("उतार-चढ़ाव का संकेत, पर भंग होने से असर बहुत हल्का।", "Indicates ups and downs, but the cancellation keeps it very mild.") : T("जीवन में उतार-चढ़ाव; नियमित बचत और गुरुजनों का सम्मान उपयोगी।", "Ups and downs in life; steady saving and respect for teachers help.")
       });
     }
 
@@ -1068,7 +1097,7 @@
     const rows = KEYS.filter((k) => full || k !== "Asc").map((k) => {
       const p = chart[k] || {};
       const nak = nakOf(p);
-      const dig = k === "Asc" ? (p.d9 === sgn(p) ? T("वर्गोत्तम", "Vargottama") : "—") : (p.dignityInfo ? T(p.dignityInfo.hi, p.dignityInfo.en.split(" (")[0]) : "—");
+      const dig = k === "Asc" ? (p.d9 === sgn(p) ? T("वर्गोत्तम", "Vargottama") + (edgeOf(p, true) && edgeOf(p, true).d9 ? T(" (सीमा के पास)", " (near edge)") : "") : "—") : (p.dignityInfo ? T(p.dignityInfo.hi, p.dignityInfo.en.split(" (")[0]) : "—");
       const flags = [p.retro && !["Rahu", "Ketu", "Asc"].includes(k) ? T("वक्री", "R") : "", p.combust ? T("अस्त", "C") : "", k !== "Asc" && p.d9 && p.d9 === sgn(p) ? "★" : ""].filter(Boolean).join(" ");
       const hNum = full ? (k === "Asc" ? 1 : m.house(k)) : houseFrom(m.moonR, sgn(p));
       return `<tr><td class="b">${pName(k)}${flags ? ` <span class="flag">${flags}</span>` : ""}</td><td>${rName(sgn(p))}</td><td class="mono">${shortDeg(p)}</td><td>${nName(nak)} (${p.pada || 1})</td><td class="c">${hNum}</td><td>${p.d9 ? rName(p.d9) : "—"}</td><td>${dig}</td></tr>`;
@@ -1081,7 +1110,8 @@
         <thead><tr><th>${T("ग्रह", "Planet")}</th><th>${T("राशि", "Sign")}</th><th>${T("अंश", "Degree")}</th><th>${T("नक्षत्र (चरण)", "Nakshatra (pada)")}</th><th class="c">${full ? T("भाव", "House") : T("चंद्र से", "From Moon")}</th><th>${T("नवांश", "Navamsa")}</th><th>${T("स्थिति", "Dignity")}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="note">${T("वक्री = उल्टी गति • अस्त = सूर्य के अत्यंत निकट • ★ = वर्गोत्तम (राशि व नवांश समान)", "R = retrograde • C = combust • ★ = vargottama (same sign in D1 and D9)")}${full ? "" : T(" • जन्म समय के बिना भाव चंद्र-राशि से गिने गए हैं।", " • Without birth time, houses are counted from the Moon sign.")}</p>`;
+      ${full ? (() => { const L = KEYS.map((k) => ({ k, e: edgeOf(chart[k], k === "Asc") })).filter((x) => x.e); return L.length ? `<p class="note"><b>${T("सीमा-चेतावनी:", "Boundary warning:")}</b> ${L.map((x) => x.k === "Asc" ? T(`लग्न ${x.e.names} की सीमा से ${arcTxt(x.e.d)} दूर (≈${lagnaSecs(x.e.d)} सेकंड जन्म समय)`, `Lagna ${arcTxt(x.e.d)} from a ${x.e.names} edge (≈${lagnaSecs(x.e.d)} s of birth time)`) : T(`${pName(x.k)} ${x.e.names} की सीमा से ${arcTxt(x.e.d)} दूर (अयनांश के ~15″ अंतर से बदल सकता है)`, `${pName(x.k)} ${arcTxt(x.e.d)} from a ${x.e.names} edge (a ~15″ ayanamsha difference can flip it)`)).join(" • ")}${T("।", ".")}</p>` : ""; })() : ""}
+      <p class="note">${T("↑ = उच्च • ↓ = नीच • ◎ = स्वराशि • वक्री = उल्टी गति • अस्त = सूर्य के अत्यंत निकट • ★ = वर्गोत्तम (राशि व नवांश समान)", "↑ = exalted • ↓ = debilitated • ◎ = own sign • R = retrograde • C = combust • ★ = vargottama (same sign in D1 and D9)")}${full ? "" : T(" • जन्म समय के बिना भाव चंद्र-राशि से गिने गए हैं।", " • Without birth time, houses are counted from the Moon sign.")}</p>`;
   }
 
   // ---------- Page 3: Navamsa ----------
@@ -1095,7 +1125,7 @@
     const l7 = m.lordOf(7);
     const bullets = [];
     bullets.push(sgn(chart.Asc) === d9Asc
-      ? T(`नवांश लग्न भी ${rName(d9Asc)} — लग्न वर्गोत्तम है। जीवन के उत्तरार्ध में भी व्यक्तित्व व स्वास्थ्य दृढ़ रहते हैं।`, `D9 Ascendant is also ${rName(d9Asc)} — a vargottama Lagna; personality and health stay firm in later life.`)
+      ? T(`नवांश लग्न भी ${rName(d9Asc)} — लग्न वर्गोत्तम है। जीवन के उत्तरार्ध में भी व्यक्तित्व व स्वास्थ्य दृढ़ रहते हैं।`, `D9 Ascendant is also ${rName(d9Asc)} — a vargottama Lagna; personality and health stay firm in later life.`) + vargWarn(m)
       : T(`नवांश लग्न ${rName(d9Asc)} — विवाह के बाद व आयु के साथ स्वभाव में ${RASHI_LORD[d9Asc] ? PL_HI[RASHI_LORD[d9Asc]] : ""} के गुण बढ़ते हैं।`, `D9 Ascendant ${rName(d9Asc)} — after marriage and with age, ${PL_EN[RASHI_LORD[d9Asc]]}-like qualities grow.`));
     if (varg.length) bullets.push(T(`वर्गोत्तम ग्रह: ${varg.map((k) => PL_HI[k]).join(", ")} — ये ग्रह पूर्ण विश्वसनीय फल देते हैं।`, `Vargottama planets: ${varg.map((k) => PL_EN[k]).join(", ")} — they give dependable results.`));
     if (strong.length) bullets.push(T(`नवांश में बलवान (स्व/उच्च): ${strong.map((k) => `${PL_HI[k]} (${RASHI_HI[chart[k].d9]})`).join(", ")} — इनकी दशा में भीतर से मज़बूत परिणाम।`, `Strong in D9 (own/exalted): ${strong.map((k) => `${PL_EN[k]} (${RASHI_EN[chart[k].d9]})`).join(", ")} — strong inner results in their periods.`));
@@ -1179,7 +1209,7 @@
     const paras = [];
     if (full) {
       const vg = chart.Asc.d9 === m.ascR;
-      paras.push(`<p><b>${T(`${RASHI_HI[m.ascR]} लग्न${vg ? " (वर्गोत्तम)" : ""}:`, `${RASHI_EN[m.ascR]} Ascendant${vg ? " (Vargottama)" : ""}:`)}</b> ${T(`आप ${LAGNA_TRAIT_HI[m.ascR]}`, `You are ${LAGNA_TRAIT_EN[m.ascR]}`)}${vg ? T(" लग्न का वर्गोत्तम होना व्यक्तित्व को असाधारण दृढ़ता देता है।", " A vargottama Lagna gives the personality unusual firmness.") : ""}</p>`);
+      paras.push(`<p><b>${T(`${RASHI_HI[m.ascR]} लग्न${vg ? " (वर्गोत्तम)" : ""}:`, `${RASHI_EN[m.ascR]} Ascendant${vg ? " (Vargottama)" : ""}:`)}</b> ${T(`आप ${LAGNA_TRAIT_HI[m.ascR]}`, `You are ${LAGNA_TRAIT_EN[m.ascR]}`)}${vg ? T(" लग्न का वर्गोत्तम होना व्यक्तित्व को असाधारण दृढ़ता देता है।", " A vargottama Lagna gives the personality unusual firmness.") + vargWarn(m) : ""}</p>`);
       const ll = m.lordOf(1), lh = m.house(ll);
       paras.push(`<p><b>${T(`लग्नेश ${PL_HI[ll]} ${bh(lh)} में:`, `Ascendant lord ${PL_EN[ll]} in the ${ordEn(lh)}:`)}</b> ${T(`जीवन की मुख्य ऊर्जा ${houseTheme(lh)} की ओर बहती है।`, `Your core life-energy flows towards ${houseTheme(lh)}.`)} ${chart[ll] && chart[ll].dignityInfo ? T(`लग्नेश ${chart[ll].dignityInfo.hi} में है।`, `The Ascendant lord is in a ${chart[ll].dignityInfo.en.split(" (")[0].toLowerCase()} sign.`) : ""}</p>`);
       const inL = m.occupants(1);
@@ -1219,8 +1249,8 @@
         const p = m.chart[k];
         const fr = (m.matrix.yogakaraka || []).includes(k) ? T("योगकारक", "Yogakaraka")
           : (m.matrix.benefics || []).includes(k) ? T("शुभ", "Benefic")
-          : (m.matrix.malefics || []).includes(k) ? T("अकारक", "Malefic") : T("छाया", "Node");
-        const st = isStrongSign(k, sgn(p)) ? "good" : (isDebil(k, sgn(p)) || [6, 8, 12].includes(m.house(k)) ? "caution" : "mixed");
+          : (m.matrix.malefics || []).includes(k) ? T("अकारक", "Malefic") : (k === "Rahu" || k === "Ketu" ? T("छाया", "Node") : T("सम", "Neutral"));
+        const st = periodTone(m, k);
         return `<tr><td class="b">${pName(k)}</td><td>${m.owned(k).map((h) => HOUSE_ORD_HI.length && LANG === "hi" ? HOUSE_ORD_HI[h] : ordEn(h)).join(", ") || "—"}</td><td class="c">${m.house(k)}</td><td>${p.dignityInfo ? T(p.dignityInfo.hi, p.dignityInfo.en.split(" (")[0]) : "—"}</td><td>${fr}</td><td>${toneChip(st)}</td></tr>`;
       }).join("");
       table = `

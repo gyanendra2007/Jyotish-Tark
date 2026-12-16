@@ -905,7 +905,7 @@
     const deg = (vargaKey === "rashi" && chart[p].longitude !== undefined) ? Math.floor(chart[p].longitude % 30) + "°" : "";
     const rMark = (chart[p].retro && p !== "Rahu" && p !== "Ketu") ? (lang === "hi" ? "(व)" : "(R)") : "";
     const cMark = chart[p].combust ? (lang === "hi" ? "(अ)" : "(C)") : "";
-    const digArrow = isExalted ? "↑" : (isDebilitated ? "↓" : "");
+    const digArrow = isExalted ? "↑" : (isDebilitated ? "↓" : ((OWN_SIGNS[p] || []).includes(pRashi) ? "◎" : ""));
     const vMark = isVargottama ? "★" : "";
     const pName = lang === "hi" ? PLANET_HI[p] : PLANET_SHORT[p];
     return `${pName}${digArrow}${deg ? " " + deg : ""}${rMark}${cMark}${vMark}`;
@@ -922,7 +922,7 @@
     const isVargottama = chart[p].d1 && chart[p].d9 && chart[p].d1 === chart[p].d9;
     const ex = EXALTED_SIGN[p] === pRashi, db = DEBILITATED_SIGN[p] === pRashi;
     const deg = (vargaKey === "rashi" && chart[p].longitude !== undefined) ? Math.floor(chart[p].longitude % 30) + "°" : "";
-    const marks = (ex ? "↑" : db ? "↓" : "") +
+    const marks = (ex ? "↑" : db ? "↓" : ((OWN_SIGNS[p] || []).includes(pRashi) ? "◎" : "")) +
       ((chart[p].retro && p !== "Rahu" && p !== "Ketu") ? (lang === "hi" ? "व" : "R") : "") +
       (chart[p].combust ? (lang === "hi" ? "अ" : "C") : "") + (isVargottama ? "★" : "");
     return { name: lang === "hi" ? PLANET_HI_SHORT[p] : PLANET_SHORT[p], deg, marks, color: PLANET_INK[p] || JT_CH.ink };
@@ -941,7 +941,7 @@
         <text x="${W - 20}" y="${H - 14}" font-size="11.5" fill="${JT_CH.line}" text-anchor="end" font-weight="700">${svgEsc(userName ? userName.substring(0, 20) + " · " : "")}ज्योतिष तर्क</text>
       </svg>`;
   }
-  const LEGEND = (lang) => lang === "hi" ? "↑उच्च ↓नीच व=वक्री अ=अस्त ★वर्गोत्तम" : "↑Exalt ↓Debil R=Retro C=Combust ★Vargottama";
+  const LEGEND = (lang) => lang === "hi" ? "↑उच्च ↓नीच ◎स्वराशि व=वक्री अ=अस्त ★वर्गोत्तम" : "↑Exalt ↓Debil ◎Own R=Retro C=Combust ★Vargottama";
 
   function renderRoyalNorthIndianChart(chart, opts) {
     enrichChartWithVargasAndStates(chart);

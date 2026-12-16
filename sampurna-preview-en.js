@@ -208,7 +208,7 @@
 
     const ys = m.yogas || [];
     const cs = m.cons || [];
-    out.push(sec(12, "Yogas, doshas, Varshphal 2027 and remedies", "26–30", `<p class="sp-t">${ys.length ? `Your chart has <b style="color:#7A1F1F">${ys.length} auspicious ${ys.length > 1 ? "yogas" : "yoga"}</b> — one of them is <b>${esc(strip(ys[0].title))}</b>.` : "The yogas of your chart and their results are in the full report."}${cs.length ? ` Also <b>${cs.length} sensitive ${cs.length > 1 ? "points" : "point"}</b> to pay attention to.` : ""}</p>${bars([72, 90, 58, 80])}${lock("Results of all yogas, doshas, Varshphal 2027, mantras, charity and gemstone guidance")}`));
+    out.push(sec(12, "Yogas, doshas, 2027 transit forecast and remedies", "26–30", `<p class="sp-t">${ys.length ? `Your chart has <b style="color:#7A1F1F">${ys.length} auspicious ${ys.length > 1 ? "yogas" : "yoga"}</b> — one of them is <b>${esc(strip(ys[0].title))}</b>.` : "The yogas of your chart and their results are in the full report."}${cs.length ? ` Also <b>${cs.length} sensitive ${cs.length > 1 ? "points" : "point"}</b> to pay attention to.` : ""}</p>${bars([72, 90, 58, 80])}${lock("Results of all yogas, doshas, Varshphal 2027, mantras, charity and gemstone guidance")}`));
 
     out.push(`<section class="sp-cta"><p class="k">The complete Full Kundali Report — 35+ pages, as a PDF</p><p class="p">₹${PRICE.toLocaleString("en-IN")}</p>
       <ol><li>Pay ₹${PRICE.toLocaleString("en-IN")} by UPI on the secure payment screen</li><li>Your birth details and order number are sent with the payment</li><li>Get the full report as a PDF as soon as the payment is confirmed</li></ol>

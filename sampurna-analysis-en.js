@@ -150,12 +150,87 @@
     const waxing = /शुक्ल/.test((vd.panchang && vd.panchang.tithiHi) || "");
     const benefic = (k) => k === "Moon" ? waxing : NATURAL_BENEFIC.includes(k) && !(k === "Mercury" && inHouse(house("Mercury")).some((x) => ["Saturn", "Mars", "Rahu", "Ketu", "Sun"].includes(x)));
     const mx = (m && m.matrix) || {};
-    const funcGood = (k) => (mx.yogakaraka || []).includes(k) || (mx.benefics || []).includes(k) || owns(k).some((h) => [1, 5, 9].includes(h));
-    const funcBad = (k) => (mx.malefics || []).includes(k) || (owns(k).length && owns(k).every((h) => [3, 6, 8, 11, 12].includes(h)));
+    const funcGood = (k) => ["yk", "good"].includes(nature(k));
+    const funcBad = (k) => nature(k) === "bad";
     const strength = (k) => ({ ex: 3, own: 2.5, fr: 1.5, ne: 1, en: 0.4, deb: 0 })[dig(k)] + (KENDRA.includes(house(k)) || TRIKONA.includes(house(k)) ? 0.8 : 0) - (DUSTHANA.includes(house(k)) ? 0.6 : 0) - (c[k] && c[k].combust ? 0.6 : 0);
     const age = (Date.now() - ms(ctx.dob)) / 31557600000;
-    return { c, sgn, asc, moon, hFrom, house, signOfHouse, lordOf, owns, inHouse, dig, aspectors, sav, benefic, funcGood, funcBad, strength, age, mx };
+    // ONE functional nature per planet (BPHS lagna table; moolatrikona already decides the dual lords there)
+    const nature = (k) => {
+      if (k === "Rahu" || k === "Ketu") return "node";
+      if ((mx.yogakaraka || []).includes(k)) return "yk";
+      if (LORD[asc] === k || (mx.benefics || []).includes(k)) return "good";
+      if ((mx.malefics || []).includes(k)) return "bad";
+      if (!(mx.benefics || []).length && !(mx.malefics || []).length) { const o = owns(k); if (o.some((h) => [1, 5, 9].includes(h))) return "good"; if (o.length && o.every((h) => [3, 6, 8, 11, 12].includes(h))) return "bad"; }
+      return "neutral";
+    };
+    // ONE strength verdict per planet: estimated graha-bala first, dignity only as a floor/ceiling (avastha never overrides it)
+    const shadPct = (k) => (vd.shadbala && typeof vd.shadbala[k] === "number" ? vd.shadbala[k] : null);
+    const power = (k) => {
+      if (k === "Rahu" || k === "Ketu") return "mid";
+      const sb = shadPct(k), d = dig(k);
+      let p = sb != null ? (sb >= 60 ? "strong" : (sb >= 45 ? "mid" : "weak")) : (strength(k) >= 1.8 ? "strong" : (strength(k) < 1 ? "weak" : "mid"));
+      if (d === "deb" && p === "strong") p = "mid";
+      if (["ex", "own"].includes(d) && p === "weak") p = "mid";
+      return p;
+    };
+    const isStrong = (k) => power(k) === "strong", isWeak = (k) => power(k) === "weak";
+    // foreign links — one score used by every chapter (career, travel, wealth)
+    const foreign = () => {
+      const r = [];
+      const l12 = lordOf(12), l9 = lordOf(9), l4 = lordOf(4), l10 = lordOf(10);
+      if ([9, 10, 1, 7].includes(house(l12))) r.push("l12");
+      if (house(l9) === 12 || house(l12) === 9) r.push("9-12");
+      if ([9, 12].includes(house("Rahu"))) r.push("rahu");
+      if (house(l4) === 12) r.push("l4");
+      if (house("Moon") === 12) r.push("moon");
+      if (house(l12) === 10 || house(l10) === 12) r.push("10-12");
+      if (inHouse(12).length >= 2) r.push("12occ");
+      const d10a = c.Asc && c.Asc.d10;
+      if (d10a) { const s12 = ((d10a + 10) % 12) + 1, occ = P9.filter((k) => c[k] && c[k].d10 === s12); if (occ.length >= 2 || occ.includes("Rahu")) r.push("d10"); }
+      return { n: r.length, r };
+    };
+    return { c, sgn, asc, moon, hFrom, house, signOfHouse, lordOf, owns, inHouse, dig, aspectors, sav, benefic, funcGood, funcBad, strength, age, mx, nature, power, isStrong, isWeak, shadPct, foreign };
   }
+
+  // ---------- slow-planet transits (sidereal, Lahiri approx. — enough for sign changes) ----------
+  const norm360 = (x) => ((x % 360) + 360) % 360;
+  const ayanAt = (t) => 23.853 + ((t - Date.UTC(2000, 0, 1, 12)) / 864e5 / 365.25) * 0.013969;
+  const sidLon = (body, t) => {
+    const A = window.Astronomy;
+    if (body === "Rahu") { const T = (t - Date.UTC(2000, 0, 1, 12)) / 864e5 / 36525; return norm360(125.0445479 - 1934.1362891 * T - ayanAt(t)); }
+    return norm360(A.Ecliptic(A.GeoVector(A.Body[body], new Date(t), true)).elon - ayanAt(t));
+  };
+  const signAt = (body, t) => Math.floor(sidLon(body, t) / 30) + 1;
+  function transitsFor(year) {
+    if (!window.Astronomy) return null;
+    const out = {};
+    ["Jupiter", "Saturn", "Rahu"].forEach((b) => {
+      const segs = [];
+      for (let t = Date.UTC(year, 0, 1); t <= Date.UTC(year, 11, 31); t += 864e5 * 2) {
+        const r = signAt(b, t);
+        if (!segs.length || segs[segs.length - 1].r !== r) segs.push({ r, from: t, to: t });
+        else segs[segs.length - 1].to = t;
+      }
+      out[b] = segs;
+    });
+    return out;
+  }
+  // Jupiter/Saturn "touch" a sign = occupy it or give their full graha-drishti to it
+  const GAZE = { Jupiter: [1, 5, 7, 9], Saturn: [1, 3, 7, 10] };
+  const touches = (body, from, sign) => GAZE[body].includes(((sign - from + 12) % 12) + 1);
+  // double transit (Jupiter AND Saturn both touch one of the target signs) — monthly, merged into windows
+  function dtWindows(signs, t0, t1) {
+    if (!window.Astronomy || !signs.length) return [];
+    const wins = [];
+    for (let t = t0; t <= t1; t += 30.44 * 864e5) {
+      const j = signAt("Jupiter", t), s = signAt("Saturn", t);
+      // strict double transit: Jupiter and Saturn both touch the same point (the house sign or its lord's sign)
+      const hit = signs.some((g) => touches("Jupiter", j, g) && touches("Saturn", s, g));
+      if (hit) { const w = wins[wins.length - 1]; if (w && t - w.to < 40 * 864e5) w.to = t; else wins.push({ from: t, to: t }); }
+    }
+    return wins;
+  }
+
 
   const DIG_TXT = { ex: "Being in its exaltation sign, this planet is very strong and gives its full good results.", own: "Being in its own sign, this planet is strong and gives reliable results.", fr: "Being in a friendly sign, its results come easily and favourably.", ne: "Being in a neutral sign, its results are average — they depend on the company it keeps.", en: "Being in an enemy sign, its results need more effort and patience.", deb: "Being in its debilitation sign, its results come after struggle or delay; remedies for it are especially useful." };
 
@@ -165,7 +240,7 @@
     for (const md of seq) {
       if (ms(md.end) < now) continue;
       if (md.lord === k && ms(md.start) <= end) return `${PL[k]} Mahadasha ${ms(md.start) <= now0 ? "is running now" : ms(md.start) <= now ? "will be running" : "begins in " + my(md.start)} (${my(Math.max(ms(md.start), ms(ctx.dob)))} – ${my(md.end)})`;
-      for (const a of md.antardashas || []) if (a.lord === k && ms(a.end) >= now && ms(a.start) <= end) return `next ${PL[k]} antardasha: ${my(Math.max(ms(a.start), now))} – ${my(a.end)} (in ${PL[md.lord]} Mahadasha)`;
+      for (const a of md.antardashas || []) if (a.lord === k && ms(a.end) >= now && ms(a.start) <= end) return ms(a.start) <= now0 ? `${PL[k]} antardasha is running now: ${my(a.start)} – ${my(a.end)} (in ${PL[md.lord]} Mahadasha)` : `next ${PL[k]} antardasha: ${my(Math.max(ms(a.start), now))} – ${my(a.end)} (in ${PL[md.lord]} Mahadasha)`;
     }
     return "";
   }
@@ -227,10 +302,10 @@
     const llTxt = { 1: "You are the maker of your own life — self-reliance and building your identity are your first needs.", 2: "Family, money and the weight of your word stay at the centre of your life.", 3: "Hard work, courage and doing things with your own hands are your identity.", 4: "Home, family and peace of mind matter most to you.", 5: "Intellect, creativity and matters of children give you the most satisfaction.", 6: "Struggle makes you stronger; you shine in service and competition.", 7: "You move ahead through relationships, partnerships and working with people.", 8: "Many changes in life give you depth and new understanding.", 9: "You are fortunate — dharma, principles and the blessings of elders stay with you.", 10: "Your work is your identity; rising in your career comes naturally.", 11: "Friends, networks and big goals carry you forward.", 12: "You are spiritual at heart; distant places, foreign lands or solitude give you energy." }[llh];
     return `<p>${L.n} ${MOON_MIND[X.moon]}</p>
       <p>By your birth nakshatra you are: ${NAK[nak]} ${llTxt}</p>
-      <h3>Confidence and identity</h3><p>${SUN_SIGN[X.sgn("Sun")]} ${PIH.Sun[X.house("Sun")]}</p>
+      <h3>Confidence and identity</h3><p>${SUN_SIGN[X.sgn("Sun")]}</p>
       <h3>How you think and speak</h3><p>${MERC_SIGN[X.sgn("Mercury")]} ${X.c.Mercury && X.c.Mercury.combust ? "Sometimes you speak in haste — write big things down or pause before saying them." : ""}</p>
       <h3>How you love and keep relationships</h3><p>${VEN_SIGN[X.sgn("Venus")]} ${X.house("Venus") === 7 || X.house("Venus") === 1 ? "You attract people easily." : ""}</p>
-      <h3>Effort and patience</h3><p>${["own", "ex"].includes(X.dig("Saturn")) ? "You have a remarkable capacity for patience and steady effort — even late success does not shake you." : (X.dig("Saturn") === "deb" ? "You want quick results; building patience and discipline is your biggest lesson." : "You work hard when needed; a regular routine will multiply your success.")} ${PIH.Saturn[X.house("Saturn")]}</p>
+      <h3>Effort and patience</h3><p>${["own", "ex"].includes(X.dig("Saturn")) ? "You have a remarkable capacity for patience and steady effort — even late success does not shake you." : (X.dig("Saturn") === "deb" ? "You want quick results; building patience and discipline is your biggest lesson." : "You work hard when needed; a regular routine will multiply your success.")}</p>
       <div class="two"><div class="pbox good"><h4>Your strengths</h4><p>${L.s}; ${strong.slice(0, 2).map((k) => ({ Sun: "confidence and leadership", Moon: "emotional understanding and popularity", Mars: "courage and energy", Mercury: "intellect and communication", Jupiter: "wisdom and a sense of right and wrong", Venus: "art, charm and nurturing relationships", Saturn: "patience and long effort" })[k]).join("; ")}.</p></div>
       <div class="pbox care"><h4>What to watch</h4><p>${L.w}.${X.dig("Moon") === "deb" || X.house("Moon") === 8 ? " The mind gets unsettled quickly — meditation and good sleep are essential." : ""}</p></div></div>
       ${ak && AK[ak] ? `<p>Your soul’s biggest lesson (Atmakaraka ${PL[ak]}) is <b>${AK[ak]}</b>. The big events of life move you in this direction.</p>` : ""}`;
@@ -244,16 +319,16 @@
     const linked = [l10].concat(occ10, X.aspectors(10).filter((k) => ["Saturn", "Jupiter", "Mars"].includes(k)), m && m.amk ? [m.amk] : []);
     const fields = [...new Set(linked)].filter((k) => FIELD[k]).slice(0, 4);
     const d10asc = X.c.Asc && X.c.Asc.d10;
-    const business = (X.strength("Mercury") > 1.8 || [7, 10, 11].includes(X.house("Mercury"))) + (X.house(X.lordOf(7)) === 10 || X.house(l10) === 7) + (X.inHouse(3).length > 0) >= 2;
+    const business = (X.isStrong("Mercury") || [7, 10, 11].includes(X.house("Mercury"))) + (X.house(X.lordOf(7)) === 10 || X.house(l10) === 7) + (X.inHouse(3).length > 0) >= 2;
     const job = X.house(l10) === 6 || X.inHouse(6).some((k) => ["Sun", "Saturn", "Mars"].includes(k)) || X.house("Saturn") === 10;
-    const edu = `<h3>Education and intellect</h3><p>${X.strength(l5) >= 1.8 || X.strength("Mercury") >= 1.8 ? "Your mind is sharp and you can do well in studies. Once you understand a subject, you go deep into it." : "Your success in studies rests on dedication and the right guidance — even if there are breaks, steady effort brings good results."} ${X.house("Jupiter") === 5 || X.house(l5) === 9 || X.house(l4) === 9 ? "There are good signs for higher education and degrees." : ""} ${["Mercury", "Jupiter"].includes(l5) ? "Languages, mathematics, commerce or teaching suit you." : (["Mars", "Saturn", "Rahu"].includes(l5) ? "Technical subjects, engineering, science or research suit your nature." : (["Venus", "Moon"].includes(l5) ? "Art, design, media, healthcare or the humanities are good for you." : "Administration, management and the sciences are good for you."))}</p>`;
+    const edu = `<h3>Education and intellect</h3><p>${X.isStrong(l5) || X.isStrong("Mercury") ? "Your mind is sharp and you can do well in studies. Once you understand a subject, you go deep into it." : "Your success in studies rests on dedication and the right guidance — even if there are breaks, steady effort brings good results."} ${X.house("Jupiter") === 5 || X.house(l5) === 9 || X.house(l4) === 9 ? "There are good signs for higher education and degrees." : ""} ${["Mercury", "Jupiter"].includes(l5) ? "Languages, mathematics, commerce or teaching suit you." : (["Mars", "Saturn", "Rahu"].includes(l5) ? "Technical subjects, engineering, science or research suit your nature." : (["Venus", "Moon"].includes(l5) ? "Art, design, media, healthcare or the humanities are good for you." : "Administration, management and the sciences are good for you."))}</p>`;
     return edu + `<h3>Career</h3>
-      <p>Your career has the nature of ${RASHI[X.signOfHouse(10)]}, and the 10th lord ${PL[l10]} is in the ${ORD[X.house(l10)]} house — so your work grows through ${HOUSE_SHORT[X.house(l10)]}. ${X.strength(l10) >= 1.8 ? "The career lord is strong, so the fruit of your effort shows clearly and there are signs of reaching high positions." : "Career stability comes with the right timing and steady effort; avoid changing fields again and again in haste."}</p>
+      <p>Your career has the nature of ${RASHI[X.signOfHouse(10)]}, and the 10th lord ${PL[l10]} is in the ${ORD[X.house(l10)]} house — so your work grows through ${HOUSE_SHORT[X.house(l10)]}. ${X.isStrong(l10) ? "The career lord is strong, so the fruit of your effort shows clearly and there are signs of reaching high positions." : "Career stability comes with the right timing and steady effort; avoid changing fields again and again in haste."}</p>
       <p><b>Your way of working:</b> ${WORK[X.signOfHouse(10)]}</p>
-      <p><b>Fields that suit you:</b> ${fields.map((k) => FIELD[k]).join("; ")}.</p>
+      <p><b>Fields that suit you:</b> ${(medScore(X, m).length >= 3 ? [MED_FIELD] : []).concat(fields.map((k) => FIELD[k])).join("; ")}.</p>
       <p><b>Job or business:</b> ${business && !job ? "The chart is good for business or your own work — partnership or self-employment brings gains." : (job && !business ? "A job or working with an organisation is more stable and rewarding for you; later, with experience, you can also work independently." : "There are signs for both a job and your own work — starting with a job and launching your own work after gaining experience is best.")}</p>
       ${d10asc ? `<p>Your Dashamsha (D10) chart has ${RASHI[d10asc]} ascendant — at work you are known as someone ${SPOUSE[d10asc]}.</p>` : ""}
-      ${(X.age >= 62 ? `<p class="muted">At the age of ${Math.floor(X.age)}, this part shows the nature of your working life; the time ahead is for sharing experience and receiving respect.</p>` : (X.age < 18 ? `<p class="muted">You are ${Math.floor(X.age)} now — the working nature described above will show as you grow up; for now, use it to choose subjects and interests. The timing below is for after age 18.</p>` : "") + periods(ctx, X, [l10, ...occ10, m && m.amk].filter(Boolean), X.age < 18 ? 18 - X.age + 8 : 8, "Times of career progress", { minAge: 18, maxAge: 62 }))}`;
+      ${(X.age >= 62 ? `<p class="muted">At the age of ${Math.floor(X.age)}, this part shows the nature of your working life; the time ahead is for sharing experience and receiving respect.</p>` : (X.age < 18 ? `<p class="muted">You are ${Math.floor(X.age)} now — the working nature described above will show as you grow up; for now, use it to choose subjects and interests. The timing below is for after age 18.</p>` : "") + topicTiming(ctx, X, { houses: [10], karakas: ["Sun", "Saturn"].concat(m && m.amk ? [m.amk] : []), years: X.age < 18 ? 18 - X.age + 8 : 8, title: "Times of career progress", minAge: 18, maxAge: 62 }))}`;
   }
 
   // ---------- wealth & luck ----------
@@ -263,38 +338,50 @@
     const s2 = X.sav[2], s11 = X.sav[11];
     return `<h3>Wealth and property</h3>
       <p>${X.strength(l2) + X.strength(l11) >= 3.5 ? "There are good signs for earning and saving money. Your finances grow stronger with time." : "Money comes through effort and gradually; with saving and planning you can build a good position."} The lord of wealth, ${PL[l2]}, is in the ${ORD[X.house(l2)]} house — a large part of your earnings comes through ${HOUSE_SHORT[X.house(l2)]}. The lord of income, ${PL[l11]}, is in the ${ORD[X.house(l11)]} house.</p>
-      <p>${s2 != null && s11 != null ? (s11 > s2 + 3 ? "Your income stays good, but expenses keep pace with it — so make saving a regular habit." : (s2 > s11 + 3 ? "You have a good habit of saving; build new sources and contacts to raise income." : "Your balance of income and savings is fine.")) : ""} ${X.house("Jupiter") === 2 || X.house("Jupiter") === 11 || X.house("Venus") === 2 || X.house("Venus") === 11 ? "Jupiter or Venus linked to the wealth houses is a good sign for comfort and money." : ""} ${X.inHouse(4).length || X.strength(X.lordOf(4)) >= 1.8 ? "There are good signs of owning your own house, land or vehicle." : "Plan ahead for home and property; this gets done in the right dasha."}</p>
-      ${(X.age < 18 ? `<p class="muted">You are ${Math.floor(X.age)} now — these points about money describe adult-life potential; the timing is for after age 18.</p>` : "") + periods(ctx, X, [l2, l11, "Jupiter"], X.age < 18 ? 18 - X.age + 8 : 8, "Favourable times for financial gain", { minAge: 18 })}
+      <p>${s2 != null && s11 != null ? (s11 > s2 + 3 ? "Your income stays good, but expenses keep pace with it — so make saving a regular habit." : (s2 > s11 + 3 ? "You have a good habit of saving; build new sources and contacts to raise income." : "Your balance of income and savings is fine.")) : ""} ${X.house("Jupiter") === 2 || X.house("Jupiter") === 11 || X.house("Venus") === 2 || X.house("Venus") === 11 ? "Jupiter or Venus linked to the wealth houses is a good sign for comfort and money." : ""} ${X.inHouse(4).length || X.isStrong(X.lordOf(4)) ? "There are good signs of owning your own house, land or vehicle." : "Plan ahead for home and property; this gets done in the right dasha."}</p>
+      ${(X.age < 18 ? `<p class="muted">You are ${Math.floor(X.age)} now — these points about money describe adult-life potential; the timing is for after age 18.</p>` : "") + topicTiming(ctx, X, { houses: [2, 11], karakas: ["Jupiter"], years: X.age < 18 ? 18 - X.age + 8 : 8, title: "Favourable times for financial gain", minAge: 18 })}
       <h3>Fortune</h3>
-      <p>${X.strength(l9) >= 1.8 ? "Fortune supports you well — the right people and opportunities come at the right time." : "Fortune opens up along with your effort; respecting elders and teachers strengthens it."} The 9th lord ${PL[l9]} is in the ${ORD[X.house(l9)]} house, so work linked to ${HOUSE_SHORT[X.house(l9)]} becomes the means of your rise. ${X.inHouse(9).length ? `The house of fortune holds ${X.inHouse(9).map((k) => PL[k]).join(", ")} — ${X.inHouse(9).some((k) => ["Jupiter", "Venus", "Moon", "Mercury"].includes(k)) ? "bringing gains through dharma, travel and elders." : "linking fortune with effort and struggle."}` : ""}</p>`;
+      <p>${X.isStrong(l9) ? "Fortune supports you well — the right people and opportunities come at the right time." : "Fortune opens up along with your effort; respecting elders and teachers strengthens it."} The 9th lord ${PL[l9]} is in the ${ORD[X.house(l9)]} house, so work linked to ${HOUSE_SHORT[X.house(l9)]} becomes the means of your rise. ${X.inHouse(9).length ? `The house of fortune holds ${X.inHouse(9).map((k) => PL[k]).join(", ")} — ${X.inHouse(9).some((k) => ["Jupiter", "Venus", "Moon", "Mercury"].includes(k)) ? "bringing gains through dharma, travel and elders." : "linking fortune with effort and struggle."}` : ""}</p>`;
   }
 
+  const OCC7 = { Sun: "the spouse has a strong personality; give no room to ego in the relationship.", Moon: "the emotional bond runs deep; say what is on your mind openly.", Mars: "married life has both energy and possessiveness; settle arguments quickly (see the Manglik note below).", Mercury: "friend-like conversation with the spouse becomes the strength of the relationship.", Jupiter: "the spouse is wise and guiding; elders bless the relationship.", Venus: "love and attraction are the strength of the relationship; keep spending on comforts balanced.", Saturn: "marriage comes a little late but lasts; learn to express feelings.", Rahu: "the spouse may come from a different background; keep expectations clear.", Ketu: "a sense of distance sometimes arises; spending time together is essential." };
   // ---------- marriage (by marital status) ----------
   function marriage(ctx, vd, m, status) {
     const X = make(ctx, vd, m);
     const l7 = X.lordOf(7), s7 = X.signOfHouse(7), occ = X.inHouse(7);
     const karaka = ctx.gender === "female" ? "Jupiter" : "Venus";
     const manglik = [1, 2, 4, 7, 8, 12].includes(X.house("Mars"));
-    const mCancel = manglik && (["own", "ex"].includes(X.dig("Mars")) || X.inHouse(X.house("Mars")).includes("Jupiter"));
-    const nature = `<p>There are signs that your spouse will be <b>${SPOUSE[s7]}</b>. With ${PL[l7]} (the 7th lord) in the ${ORD[X.house(l7)]} house, ${X.house(l7) === 12 || X.house(l7) === 9 ? "your spouse may come from another city or a distant place." : (X.house(l7) === 10 ? "your spouse may be supportive in your career and well regarded." : (X.house(l7) === 11 || X.house(l7) === 3 ? "you are likely to meet through friends, colleagues or your social circle." : `the relationship grows through ${HOUSE_SHORT[X.house(l7)]}.`))} ${occ.length ? `With ${occ.map((k) => PL[k]).join(", ")} in the 7th house — ${occ.map((k) => PIH[k][7]).join(" ")}` : ""}</p>
-      <p>${PL[karaka]} (significator of the ${ctx.gender === "female" ? "husband" : "wife"}) is in the ${ORD[X.house(karaka)]} house in ${({ ex: "its exaltation sign", own: "its own sign", fr: "a friendly sign", ne: "a neutral sign", en: "an enemy sign", deb: "its debilitation sign" })[X.dig(karaka)]} — ${X.strength(karaka) >= 1.8 ? "a good sign for married happiness." : "happiness grows by keeping mutual understanding and patience in the relationship."}</p>
-      ${manglik ? `<p><b>Manglik check:</b> with Mars in the ${ORD[X.house("Mars")]} house, the chart is considered manglik${mCancel ? ", but the position of Mars greatly reduces its effect (parihar)" : ""}. Always do kundali matching before marriage — decide only after seeing both charts.</p>` : ""}`;
-    const agePeriods = (X.age < 21 ? `<p class="muted">You are ${Math.floor(X.age)} now — marriage timing is given for after age 21.</p>` : "") + periods(ctx, X, [l7, karaka, ...occ, "Rahu"], X.age < 21 ? 21 - X.age + 12 : 10, "Favourable times for marriage", { minAge: 21, maxAge: 45 });
-    if (status === "married") return nature + `<h3>Married life</h3><p>${X.strength(l7) + X.strength(karaka) >= 3.2 ? "Your married life is generally happy and supportive." : "Differences may come up in married life from time to time — open talk, patience and making time for each other keep the bond strong."} ${X.inHouse(7).some((k) => ["Saturn", "Rahu", "Ketu", "Mars", "Sun"].includes(k)) ? "Protect the relationship from ego, anger and suspicion." : ""}</p>${periods(ctx, X, [l7, karaka], 8, "Times of happiness and support in the relationship")}`;
+    const MG = m && m.findings && m.findings.manglik;
+    const mCancel = manglik && ((MG && MG.isCancelled) || ["own", "ex"].includes(X.dig("Mars")) || X.inHouse(X.house("Mars")).includes("Jupiter"));
+    const mWhy = MG && MG.isCancelled && (MG.reasonsEn || [])[0] ? ` (${MG.reasonsEn[0]})` : "";
+    const nature = `<p>There are signs that your spouse will be <b>${SPOUSE[s7]}</b>. With ${PL[l7]} (the 7th lord) in the ${ORD[X.house(l7)]} house, ${X.house(l7) === 12 || X.house(l7) === 9 ? "your spouse may come from another city or a distant place." : (X.house(l7) === 10 ? "your spouse may be supportive in your career and well regarded." : (X.house(l7) === 11 || X.house(l7) === 3 ? "you are likely to meet through friends, colleagues or your social circle." : `the relationship grows through ${HOUSE_SHORT[X.house(l7)]}.`))} ${occ.length ? `${occ.map((k) => PL[k]).join(", ")} in the 7th house — ${occ.map((k) => OCC7[k]).join(" ")}` : ""}</p>
+      <p>${PL[karaka]} (significator of the ${ctx.gender === "female" ? "husband" : "wife"}) is in the ${ORD[X.house(karaka)]} house in ${({ ex: "its exaltation sign", own: "its own sign", fr: "a friendly sign", ne: "a neutral sign", en: "an enemy sign", deb: "its debilitation sign" })[X.dig(karaka)]} — ${X.isStrong(karaka) ? "a good sign for married happiness." : "happiness grows by keeping mutual understanding and patience in the relationship."}</p>
+      ${manglik ? `<p><b>Manglik check:</b> with Mars in the ${ORD[X.house("Mars")]} house, the chart is considered manglik${mCancel ? `, but a classical cancellation (parihar) applies${mWhy} — its effect is greatly reduced` : ""}. Always do kundali matching before marriage — decide only after seeing both charts.</p>` : ""}`;
+    const agePeriods = (X.age < 21 ? `<p class="muted">You are ${Math.floor(X.age)} now — marriage timing is given for after age 21.</p>` : "") + marriageTiming(ctx, X, karaka);
+    if (status === "married") return nature + `<h3>Married life</h3><p>${X.strength(l7) + X.strength(karaka) >= 3.2 ? "Your married life is generally happy and supportive." : "Differences may come up in married life from time to time — open talk, patience and making time for each other keep the bond strong."} ${X.inHouse(7).some((k) => ["Saturn", "Rahu", "Ketu", "Mars", "Sun"].includes(k)) ? "Protect the relationship from ego, anger and suspicion." : ""}</p>${topicTiming(ctx, X, { houses: [7], karakas: [karaka], years: 8, title: "Times of happiness and support in the relationship" })}`;
     if (status === "divorced" || status === "widowed") return nature + `<h3>Married life ahead</h3><p>${X.inHouse(11).length || X.strength(X.lordOf(11)) >= 1.5 ? "The chart shows signs of a second marriage or a new partner." : "It will be better for you to build a new relationship thoughtfully and with time."} Learn from past experience and move forward with family advice and kundali matching.</p>${agePeriods}`;
     return nature + agePeriods;
   }
 
   // ---------- children (realistic ages) ----------
+  const CH5 = { Sun: "children are proud and bright, possibly few in number", Moon: "a deep emotional bond with children", Mars: "children are energetic; take care and a doctor’s advice during pregnancy", Mercury: "children are intelligent and quick at studies", Jupiter: "a very auspicious sign for joy from children", Venus: "children may be creative and art-loving", Saturn: "some delay with children is possible, be patient", Rahu: "patience and timely medical advice help in matters of children", Ketu: "keep patience in matters of children; they may be introverted and deep thinkers" };
   function children(ctx, vd, m, status) {
     const X = make(ctx, vd, m);
     const l5 = X.lordOf(5), occ5 = X.inHouse(5);
     const fertileMax = ctx.gender === "female" ? 42 : 48;
     const good = X.strength(l5) + X.strength("Jupiter") >= 3 && !occ5.some((k) => ["Saturn", "Rahu", "Ketu"].includes(k));
-    const base = `<p>${good ? "There are good signs of joy from children — they may be intelligent and bring honour to your name." : "Matters of children need patience; the right timing and remedies bring good results."} The 5th lord ${PL[l5]} is in the ${ORD[X.house(l5)]} house and Jupiter, the significator of children, is in the ${ORD[X.house("Jupiter")]} house. ${occ5.length ? occ5.map((k) => PIH[k][5]).join(" ") : ""}</p>`;
+    const c = X.c, d7a = c.Asc && c.Asc.d7, d7 = (k) => c[k] && c[k].d7;
+    let d7txt = "", d7weak = false;
+    if (d7a) {
+      const l5d = LORD[((d7a + 3) % 12) + 1], jd = d9dig("Jupiter", d7("Jupiter")), dg = (k) => d9dig(k, d7(k));
+      const st = P7.filter((k) => ["ex", "own"].includes(dg(k)) && k !== "Jupiter"), wk = P7.filter((k) => dg(k) === "deb" && k !== "Jupiter");
+      d7weak = jd === "deb";
+      d7txt = `<p><b>From the Saptamsha (D7):</b> the divisional chart for children rises in ${RASHI[d7a]} and its 5th lord ${PL[l5d]} is in ${RASHI[d7(l5d)] || "—"}${dg(l5d) === "ex" ? " (exalted)" : (dg(l5d) === "own" ? " (own sign)" : (dg(l5d) === "deb" ? " (debilitated)" : ""))}. ${jd === "deb" ? "Jupiter, the significator of children, is debilitated in the D7 — patience, the right timing and a doctor’s advice matter especially in matters of children." : (["ex", "own"].includes(jd) ? "Jupiter, the significator of children, is strong in the D7 — a good sign for joy from children." : "Jupiter, the significator of children, is in an ordinary position in the D7.")} ${st.length ? `${st.map((k) => PL[k]).join(", ")} ${st.length > 1 ? "are" : "is"} strong in the D7 — supporting joy from children.` : ""}${wk.length ? ` ${wk.map((k) => PL[k]).join(", ")} debilitated in the D7 — keep patience in related matters.` : ""}</p>`;
+    }
+    const base = `<p>${good && !d7weak ? "There are good signs of joy from children — they may be intelligent and bring honour to your name." : (good ? "The birth chart shows good signs of joy from children, but the Saptamsha asks for some patience in this matter." : "Matters of children need patience; the right timing and remedies bring good results.")} The 5th lord ${PL[l5]} is in the ${ORD[X.house(l5)]} house and Jupiter, the significator of children, is in the ${ORD[X.house("Jupiter")]} house. ${occ5.length ? `${occ5.map((k) => PL[k]).join(" and ")} in the 5th house — ${occ5.map((k) => CH5[k]).join("; ")}.` : ""}</p>${d7txt}`;
     if (status === "single") return base + `<p>Questions about children are best considered after marriage, by looking at both charts.</p>`;
     if (X.age >= fertileMax || status === "widowed" || status === "divorced") return base + `<p>${X.age >= fertileMax ? "Given your age, this part shows your children’s progress, the happiness they bring and signs for their future." : ""} Keeping a warm bond with your children and supporting their education and career makes this house more fruitful.</p>`;
-    return base + periods(ctx, X, [l5, "Jupiter", ...occ5], 8, "Favourable times for children", { minAge: 21, maxAge: fertileMax }) + `<p class="note">For anything related to having children, a doctor’s advice comes first — astrology only indicates favourable timing.</p>`;
+    return base + topicTiming(ctx, X, { houses: [5], karakas: ["Jupiter"], years: 8, title: "Favourable times for children", minAge: 21, maxAge: fertileMax }) + `<p class="note">For anything related to having children, a doctor’s advice comes first — astrology only indicates favourable timing.</p>`;
   }
 
   // ---------- health (non-medical indications) ----------
@@ -303,7 +390,7 @@
     const L = LAGNA[X.asc];
     const ll = LORD[X.asc];
     const s6 = X.signOfHouse(6), s8 = X.signOfHouse(8);
-    return `<p>${X.strength(ll) >= 1.8 ? "Your physical energy and resistance to illness are good." : "You should keep a regular routine for your energy and health."} By your ascendant, pay special attention to health related to <b>${L.b.toLowerCase()}</b>. Don’t ignore small complaints related to ${LAGNA[s6].b.split(",")[0].toLowerCase()} and ${LAGNA[s8].b.split(",")[0].toLowerCase()}.</p>
+    return `<p>${X.isStrong(ll) ? "Your physical energy and resistance to illness are good." : "You should keep a regular routine for your energy and health."} By your ascendant, pay special attention to health related to <b>${L.b.toLowerCase()}</b>. Don’t ignore small complaints related to ${LAGNA[s6].b.split(",")[0].toLowerCase()} and ${LAGNA[s8].b.split(",")[0].toLowerCase()}.</p>
       <p>${X.dig("Moon") === "deb" || [6, 8, 12].includes(X.house("Moon")) ? "Mental stress affects the body — meditation, pranayama and full sleep help you a lot." : "The mind is generally steady; still, in stressful times rest and spend time in nature."}</p>
       <p class="note">These are astrological indications, not medical advice. For any problem, see a doctor first and get regular check-ups.</p>`;
   }
@@ -327,6 +414,59 @@
     }));
     if (!rows.length) return `<p class="muted">There is no special dasha period for this in the next ${years} years — normal effort will bring results.</p>`;
     return `<p><b>${title}:</b></p><ul>${rows.slice(0, 4).join("")}</ul>`;
+  }
+
+  // ---------- topic timing: house lord / occupant / karaka dasha + Jupiter–Saturn double transit ----------
+  // Each topic gets its own window (no more one antardasha answering every question).
+  function timingPicks(ctx, X, o) {
+    const seq = (ctx.dasha && ctx.dasha.fullSeq) || [];
+    const Y = 31557600000, now = Date.now(), dob = ms(ctx.dob), end = now + (o.years || 10) * Y;
+    const lo = Math.max(now, o.minAge ? dob + o.minAge * Y : 0), hi = Math.min(end, o.maxAge ? dob + o.maxAge * Y : end);
+    const lords = o.houses.map(X.lordOf), occ = [].concat(...o.houses.map(X.inHouse)), kar = o.karakas || [];
+    const signs = [...new Set(o.houses.map(X.signOfHouse).concat(lords.map(X.sgn)))];
+    const cands = [];
+    seq.forEach((md) => (md.antardashas || []).forEach((a) => {
+      const s = Math.max(ms(a.start), lo), e = Math.min(ms(a.end), hi);
+      if (e - s < 0.25 * Y) return;
+      let w = (lords.includes(a.lord) ? 3 : 0) + (occ.includes(a.lord) ? 2 : 0) + (kar.includes(a.lord) ? 1 : 0);
+      if (!w) return;
+      if (lords.includes(md.lord) || occ.includes(md.lord)) w += 0.5;
+      const t = mdTone(X, a.lord);
+      if (o.mode === "care") { const l68 = [6, 8].some((h) => X.lordOf(h) === a.lord) && !X.funcGood(a.lord); if (t !== "care" && !l68) return; }
+      else if (t === "care" && w < 3) return;
+      const dts = dtWindows(signs, s, e), tot = Math.max(1, Math.round((e - s) / (30.44 * 864e5)));
+      const hitM = dts.reduce((n, d) => n + Math.round((d.to - d.from) / (30.44 * 864e5)) + 1, 0);
+      const best = dts.slice().sort((p, q) => (q.to - q.from) - (p.to - p.from))[0];
+      cands.push({ md, a, s, e, best, sc: w + (o.mode === "care" ? (t === "care" ? 1 : 0) : (t === "good" ? 1 : 0)) + 3 * Math.min(1, hitM / tot) });
+    }));
+    return cands.sort((p, q) => q.sc - p.sc).slice(0, o.max || 2).sort((p, q) => p.s - q.s);
+  }
+  function topicTiming(ctx, X, o) {
+    const pick = timingPicks(ctx, X, o);
+    if (!pick.length) return `<p class="muted">${o.none || `There is no special dasha period for this in the next ${o.years || 10} years — normal effort will bring results.`}</p>`;
+    return `<p><b>${o.title}:</b></p><ul>${pick.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> (${PL[x.a.lord]} antardasha in ${PL[x.md.lord]} Mahadasha)${x.best ? ` — strongest within it: <b>${my(x.best.from)} – ${my(x.best.to)}</b> (Jupiter–Saturn double transit)` : ""}</li>`).join("")}</ul><p class="note">Timing is chosen by combining the dasha of this topic’s house lord, the planets in the house and its significator with the Jupiter–Saturn double transit.</p>`;
+  }
+
+  const HKAR = [null, ["Sun"], ["Jupiter"], ["Mars"], ["Moon"], ["Jupiter"], ["Mars", "Saturn"], ["Venus"], ["Saturn"], ["Jupiter", "Sun"], ["Sun", "Mercury", "Saturn"], ["Jupiter"], ["Saturn"]];
+  // marriage: double transit on the 7th house / 7th lord, inside the right age, labelled with the running period
+  function marriageTiming(ctx, X, karaka) {
+    const seq = (ctx.dasha && ctx.dasha.fullSeq) || [];
+    const Y = 31557600000, dob = ms(ctx.dob), now = Date.now();
+    const lo = Math.max(now, dob + 21 * Y), hi = Math.min(Math.max(lo, now) + 12 * Y, dob + 42 * Y);
+    if (hi <= lo) return "";
+    const l7 = X.lordOf(7), rel = [l7, karaka, "Rahu"].concat(X.inHouse(7), X.aspectors(7)), d9a = X.c.Asc && X.c.Asc.d9;
+    if (d9a) rel.push(LORD[((d9a + 5) % 12) + 1]);
+    const adAt = (t) => { for (const md of seq) if (ms(md.start) <= t && ms(md.end) > t) for (const a of md.antardashas || []) if (ms(a.start) <= t && ms(a.end) > t) return { md, a }; return null; };
+    const raw = dtWindows([X.signOfHouse(7), X.sgn(l7)], lo, hi), merged = [];
+    raw.forEach((w) => { const p = merged[merged.length - 1]; if (p && w.from - p.to < 183 * 864e5) { p.to = w.to; p.gap = true; } else merged.push({ from: w.from, to: w.to }); });
+    const wins = merged.filter((w) => w.to - w.from >= 60 * 864e5).map((w) => {
+      const d = adAt((w.from + w.to) / 2);
+      const r = d ? (rel.includes(d.a.lord) ? 2 : 0) + (rel.includes(d.md.lord) ? 1 : 0) + (["Jupiter", "Venus"].includes(d.a.lord) && rel.includes(d.a.lord) ? 1 : 0) : 0;
+      return { w, d, sc: (w.to - w.from) / (30.44 * 864e5) + r * 4 };
+    });
+    if (!wins.length) return `<p class="muted">A Jupiter–Saturn double transit on the 7th rarely forms in the coming years — things move in the right dasha; see exact timing in a personal consultation.</p>`;
+    const top = wins.slice().sort((a, b) => b.sc - a.sc)[0];
+    return `<p><b>Strongest times for marriage</b> (Jupiter and Saturn transiting together over the 7th house / 7th lord, with the running dasha):</p><ul>${wins.slice().sort((a, b) => b.sc - a.sc).slice(0, 4).sort((a, b) => a.w.from - b.w.from).map((x) => `<li><b>${my(x.w.from)} – ${my(x.w.to)}</b>${x.w.gap ? " (on and off)" : ""}${x.d ? ` · ${PL[x.d.md.lord]}–${PL[x.d.a.lord]} dasha` : ""}${x === top ? " — <b>strongest</b>" : ""}</li>`).join("")}</ul><p class="note">A double transit shows favourable conditions for marriage; take the final decision after matching both charts.</p>`;
   }
 
   // ---------- dasha results (plain) ----------
@@ -357,7 +497,7 @@
     const dob = ms(ctx.dob), now = Date.now();
     const rows = seq.filter((md) => (ms(md.start) - dob) / 31557600000 < 90).map((md) => {
       const k = md.lord, h = X.house(k), own = X.owns(k);
-      const tone = X.funcGood(k) && !DUSTHANA.includes(h) ? ["Favourable", "good"] : (X.funcBad(k) || DUSTHANA.includes(h) ? ["Effort", "care"] : ["Mixed", "mixed"]);
+      const t0 = mdTone(X, k), tone = [TAG[t0], t0];
       const a1 = Math.max(0, Math.floor((ms(md.start) - dob) / 31557600000)), a2 = Math.floor((ms(md.end) - dob) / 31557600000);
       const past = ms(md.end) < now, cur = ms(md.start) <= now && ms(md.end) >= now;
       return `<tr${cur ? ' class="now"' : ""}><td><b>${PL[k]}</b>${cur ? "<br><small>now</small>" : ""}</td><td>Age ${a1}–${a2}<br><small>${my(md.start)} – ${my(md.end)}</small></td><td>${past ? "Experiences related to " : "Main themes: "}${[...new Set([...new Set([h].concat(own))].map((x) => (LF ? LF.evt(x, Math.max(0, (ms(md.start) + ms(md.end)) / 2 - dob) / 31557600000, "en", HOUSE_SHORT[x]) : HOUSE_SHORT[x]).split(",")[0]))].join(", ")}.</td><td><span class="tag ${tone[1]}">${tone[0]}</span></td></tr>`;
@@ -421,11 +561,23 @@
     else if (!P7.some((k) => k !== "Moon" && KENDRA.includes(X.house(k)))) dos.push({ t: "Kemadruma Yoga", d: "With no planet on either side of the Moon or in the kendras, the mind sometimes feels lonely or insecure. Staying connected with friends and family, Shiva puja on Mondays and serving your mother are simple remedies." });
     // Doshas
     const mh = X.house("Mars");
-    if ([1, 2, 4, 7, 8, 12].includes(mh)) dos.push({ t: "Manglik Dosha", d: `Mars is in the ${ORD[mh]} house. ${["own", "ex"].includes(X.dig("Mars")) || conj("Mars", "Jupiter") ? "The position of Mars (own sign/exalted or with Jupiter) greatly reduces its effect." : "Kundali matching before marriage is essential; when both partners are manglik, this dosha is balanced."} Reciting the Hanuman Chalisa on Tuesdays is a simple remedy.` });
+    const MG = m && m.findings && m.findings.manglik, mgC = MG && MG.isCancelled;
+    if ([1, 2, 4, 7, 8, 12].includes(mh)) dos.push({ t: mgC || ["own", "ex"].includes(X.dig("Mars")) || conj("Mars", "Jupiter") ? "Manglik yoga (with classical cancellation)" : "Manglik Dosha", d: `Mars is in the ${ORD[mh]} house. ${mgC ? `A classical cancellation applies${(MG.reasonsEn || [])[0] ? ` (${MG.reasonsEn[0]})` : ""}, so its effect stays much reduced; still do kundali matching before marriage.` : (["own", "ex"].includes(X.dig("Mars")) || conj("Mars", "Jupiter") ? "The position of Mars (own sign/exalted or with Jupiter) greatly reduces its effect." : "Kundali matching before marriage is essential; when both partners are manglik, this dosha is balanced.")} Reciting the Hanuman Chalisa on Tuesdays is a simple remedy.` });
     const rl = X.c.Rahu && X.c.Rahu.longitude, kl2 = X.c.Ketu && X.c.Ketu.longitude;
     if (rl != null) { const between = (lon) => { const a = (lon - rl + 360) % 360; return a < 180; }; const side = P7.map((k) => between(X.c[k].longitude)); if (side.every((v) => v) || side.every((v) => !v)) dos.push({ t: "Kaal Sarp Yoga", d: "All planets are on one side of Rahu and Ketu. This brings sudden ups and downs and delays in some work, but such people also achieve great success after struggle. Shiva puja on Nag Panchami or Mahashivratri and the Mahamrityunjaya mantra are helpful." }); }
     if (conj("Jupiter", "Rahu")) dos.push({ t: "Guru-Chandal Yoga", d: "Jupiter and Rahu are together — at times there may be confusion about right and wrong, or wrong advice. Take a trusted person’s opinion before big decisions; donate something yellow on Thursdays." });
+    const jm = X.hFrom(X.sgn("Jupiter"), X.moon);
+    if ([6, 8, 12].includes(jm)) dos.push({ t: KENDRA.includes(X.house("Jupiter")) || KENDRA.includes(X.house("Moon")) ? "Shakata yoga — cancelled" : "Shakata yoga", d: `The Moon is in the ${ORD[jm]} house from Jupiter — this is called Shakata yoga, which signals ups and downs in life (sometimes up, sometimes down). ${KENDRA.includes(X.house("Jupiter")) ? `But Jupiter is in a kendra (${ORD[X.house("Jupiter")]} house) from the Lagna, so by the classics this yoga is cancelled — its effect stays very mild.` : (KENDRA.includes(X.house("Moon")) ? "But the Moon is in a kendra from the Lagna, so the yoga is considered cancelled — its effect stays mild." : "A Thursday fast, respect for teachers and regular saving are simple remedies.")}` });
     if (["Rahu", "Ketu"].some((n) => conj("Sun", n) || conj("Moon", n))) dos.push({ t: "Grahan Yoga", d: `${["Sun", "Moon"].filter((x) => conj(x, "Rahu") || conj(x, "Ketu")).map((x) => PL[x]).join(" and ")} with Rahu/Ketu — ${conj("Moon", "Rahu") || conj("Moon", "Ketu") ? "restlessness or confusion of mind" : "ups and downs in confidence"} is possible. Sun/Moon mantras and meditation help.` });
+    const COVER = { GAJAKESARI: "Gajakesari", BUDHADITYA: "Budhaditya", MP_: "Mahapurusha", RAJA_: "Raja Yoga", YK_: "Yogakaraka", AMALA_L: "Amala", DURUDHARA: "Durudhara", SUNAPHA: "Sunapha", ANAPHA: "Anapha", DHANA_: "Dhana Yoga" };
+    ((m && m.yogas) || []).forEach((y) => {
+      const key = Object.keys(COVER).find((p) => String(y.id).indexOf(p) === 0);
+      if (key && out.some((o) => o.t.indexOf(COVER[key]) >= 0)) return;
+      if (/Viparita/.test(y.title) && out.some((o) => /Viparita/.test(o.t))) return;
+      if (/Neechabhanga/.test(y.title) && out.some((o) => /Neechabhanga/.test(o.t))) return;
+      if (out.some((o) => o.t === y.title)) return;
+      out.push({ t: y.title, d: y.desc });
+    });
     return { yogas: out, doshas: dos };
   }
 
@@ -436,9 +588,9 @@
     const now = Date.now();
     const md = seq.find((x) => ms(x.start) <= now && ms(x.end) >= now);
     const ad = md && (md.antardashas || []).find((a) => ms(a.start) <= now && ms(a.end) >= now);
-    const weak = P7.filter((k) => ["deb", "en"].includes(X.dig(k)) || (X.c[k] && X.c[k].combust)).sort((a, b) => X.strength(a) - X.strength(b));
+    const weak = P7.filter((k) => X.isWeak(k) || X.dig(k) === "deb" || (X.c[k] && X.c[k].combust)).sort((a, b) => X.strength(a) - X.strength(b));
     const list = [...new Set([LORD[X.asc], md && md.lord, ad && ad.lord].concat(weak.slice(0, 2)).filter(Boolean))].slice(0, 5);
-    const why = (k) => k === LORD[X.asc] ? "Ascendant lord — the planet of your health and inner strength" : (md && k === md.lord ? "Lord of the current Mahadasha" : (ad && k === ad.lord ? "Lord of the current antardasha" : "Planet in a weak position"));
+    const why = (k) => k === LORD[X.asc] ? "Ascendant lord — the planet of your health and inner strength" : (md && k === md.lord ? "Lord of the current Mahadasha" : (ad && k === ad.lord ? "Lord of the current antardasha" : (X.isWeak(k) ? "Planet with low strength" : "Debilitated/combust planet")));
     return list.map((k) => { const r = REMEDY[k]; return `<div class="bx keep"><h4>${PL[k]} <span class="muted">(${why(k)})</span></h4><p><b>Mantra:</b> "${r.m}" — 108 times daily, starting on a ${r.d}.<br><b>Donation:</b> ${r.dan.toLowerCase()} on ${r.d}.<br><b>Simple remedy:</b> ${r.s}</p></div>`; }).join("");
   }
 
@@ -473,6 +625,9 @@
   const d9dig = (k, s) => (EXALT[k] === s ? "ex" : (DEBIL[k] === s ? "deb" : ((OWN[k] || []).includes(s) ? "own" : "ne")));
   const D9_TXT = { ex: "Being exalted in the Navamsha (D9), this planet’s inner strength is very good — its results keep improving with age, especially after marriage and after 35.", own: "Being in its own sign in the Navamsha (D9), this planet is strong within — its results last.", deb: "Being debilitated in the Navamsha (D9), its inner strength is low — even if it looks well placed, more effort and remedies help bring its full results.", ne: "Its position in the Navamsha (D9) is ordinary — its results come mainly as per the birth chart." };
   const AV_TXT = { Bala: "Being in Bala (infant) avastha, this planet gives its results slowly and in small measure — its effect grows with time.", Kumara: "Being in Kumara (youth) avastha, this planet gives good but not complete results — about half.", Yuva: "Being in Yuva (prime) avastha, this planet is able to give its full results.", Vriddha: "Being in Vriddha (old) avastha, its results are smaller and later — remedies strengthen it.", Mrita: "Being in Mrita avastha (at the very end or start of a sign), it gives very few results — rely more on your own effort in its matters." };
+  const NAT_TXT = { yk: "the yogakaraka (most auspicious planet) for your Lagna", good: "a benefic for your Lagna", bad: "a functionally difficult planet for your Lagna", neutral: "neutral for your Lagna", node: "a shadow planet" };
+  const POW_TXT = { strong: "strong", mid: "moderate", weak: "low" };
+  const AV_HOW = { Bala: "slowly, growing with time", Kumara: "partly, growing with age", Yuva: "easily and in full", Vriddha: "late, in mature years", Mrita: "little by themselves and through your conscious effort" };
   const PLIFE = {
     Sun: { s: "In everyday life it gives you confidence, punctuality and the courage to take responsibility. People naturally see you as a leader, government work goes smoothly and you get support from your father or senior officials.", w: "In everyday life your confidence sometimes wavers, or the opposite — ego leads to clashes. Delays in government work, differences with your father or not getting credit for your work may happen — morning sunlight, punctuality and humble firmness are the best remedy." },
     Moon: { s: "It gives you a calm mind, good imagination and the gift of connecting with people quickly. Success in public-facing work, your mother’s affection and good sleep are its signs.", w: "The mind gets unsettled quickly, small things stay on your mind for long and moods keep changing. Sleep, water, meals on time and a good bond with your mother balance it." },
@@ -497,11 +652,13 @@
     return sc;
   }
   const lvlOf = (sc) => (sc >= 1 ? "good" : (sc <= -0.8 ? "weak" : "mid"));
+  // ONE period rating per planet — used by every chapter (planets, career, wealth, dasha, life stages, 10 years) and the free report
   function mdTone(X, k) {
-    const h = X.house(k), own = X.owns(k);
-    if (X.funcGood(k) && !DUSTHANA.includes(h)) return "good";
-    if (X.funcBad(k) || (DUSTHANA.includes(h) && !own.some((x) => [6, 8, 12].includes(x)))) return "care";
-    return "mixed";
+    const h = X.house(k), n = X.nature(k), deb = X.dig(k) === "deb";
+    if (n === "node") { if ([3, 6, 11].includes(h)) return "good"; if ([8, 12].includes(h)) return "care"; const dn = X.nature(LORD[X.sgn(k)]); return ["yk", "good"].includes(dn) && !DUSTHANA.includes(h) ? "good" : "mixed"; }
+    if (n === "yk" || n === "good") return DUSTHANA.includes(h) || deb ? "mixed" : "good";
+    if (n === "bad") return (KENDRA.includes(h) || TRIKONA.includes(h) || h === 11) && !deb ? "mixed" : "care";
+    return DUSTHANA.includes(h) || deb ? "care" : "mixed";
   }
   const TAG = { good: "Favourable", care: "Caution", mixed: "Mixed" };
   // age-aware house themes: a period at age 9 is about school, at 70 about family and peace (see jt-life.js)
@@ -525,10 +682,11 @@
       const nk = q.nakshatra || 1, sl = starLord(nk), sb = shad(vd, k);
       const d9 = q.d9, dd9 = d9 ? d9dig(k, d9) : "ne";
       const st = X.strength(k);
-      const strongish = P7.includes(k) ? (st >= 1.8 || (sb != null && sb >= 58)) && !["deb"].includes(X.dig(k)) : !DUSTHANA.includes(h) || h === 6;
+      const pw = X.power(k), strongish = P7.includes(k) ? pw === "strong" || (pw === "mid" && X.dig(k) !== "deb" && !DUSTHANA.includes(h)) : !DUSTHANA.includes(h) || h === 6;
+      void st;
       const tone = mdTone(X, k);
       const meter = sb != null ? `<span class="bar"><i style="width:${Math.max(6, Math.min(100, sb))}%"></i></span> ${sb}/100` : "—";
-      const sum = `<table class="kv mini"><tr><th>House · sign</th><td>${ORD[h]} house · ${RASHI[s]} (${ELEM_N[ELEM[s]]} element)</td><th>Nakshatra</th><td>${NAKN[nk]} ${q.pada ? "(pada " + q.pada + ")" : ""} · lord ${PL[sl]}</td></tr><tr><th>Navamsha</th><td>${d9 ? RASHI[d9] : "—"}${dd9 === "ex" ? " (exalted)" : (dd9 === "deb" ? " (debilitated)" : (dd9 === "own" ? " (own sign)" : ""))}</td><th>Shadbala</th><td>${P7.includes(k) ? meter : "shadow planet"}</td></tr><tr><th>Status</th><td>${ESC((q.dignityInfo && q.dignityInfo.en && q.dignityInfo.en.split(" (")[0]) || (k === "Rahu" || k === "Ketu" ? "—" : ""))}${q.retro && P7.includes(k) && !["Sun", "Moon"].includes(k) ? " · retrograde" : ""}${q.combust ? " · combust" : ""}</td><th>Rules</th><td>${own.length ? own.map((x) => ORD[x] + " house").join(", ") : "—"}</td></tr></table>`;
+      const sum = `<table class="kv mini"><tr><th>House · sign</th><td>${ORD[h]} house · ${RASHI[s]} (${ELEM_N[ELEM[s]]} element)</td><th>Nakshatra</th><td>${NAKN[nk]} ${q.pada ? "(pada " + q.pada + ")" : ""} · lord ${PL[sl]}</td></tr><tr><th>Navamsha</th><td>${d9 ? RASHI[d9] : "—"}${dd9 === "ex" ? " (exalted)" : (dd9 === "deb" ? " (debilitated)" : (dd9 === "own" ? " (own sign)" : ""))}</td><th>Strength (est.)</th><td>${P7.includes(k) ? meter : "shadow planet"}</td></tr><tr><th>Status</th><td>${ESC((q.dignityInfo && q.dignityInfo.en && q.dignityInfo.en.split(" (")[0]) || (k === "Rahu" || k === "Ketu" ? "—" : ""))}${q.retro && P7.includes(k) && !["Sun", "Moon"].includes(k) ? " · retrograde" : ""}${q.combust ? " · combust" : ""}</td><th>Rules</th><td>${own.length ? own.map((x) => ORD[x] + " house").join(", ") : "—"}</td></tr></table>`;
       const effect = [PIH[k][h], `Placed in ${RASHI[s]}, this planet gives you ${PE[k][ELEM[s]]}.`];
       if (P7.includes(k)) effect.push(DIG_TXT[X.dig(k)]);
       if (q.retro && P7.includes(k) && !["Sun", "Moon"].includes(k)) effect.push("This planet is retrograde — its results come late, but as deep inner experiences; it gives a chance to finish incomplete work.");
@@ -539,9 +697,11 @@
       const inner = [];
       if (d9) inner.push(X.dig(k) === "deb" && ["ex", "own"].includes(dd9) ? "Being debilitated in the birth chart but strong in the Navamsha is a good sign — after early struggle, this planet’s results improve a lot with time." : (["ex", "own"].includes(X.dig(k)) && dd9 === "deb" ? "Being strong in the birth chart but weak in the Navamsha, its results are good at first and demand more effort later." : D9_TXT[dd9]));
       const avKey = String(q.avasthaEn || "").split(" ")[0];
-      if (P7.includes(k) && AV_TXT[avKey]) inner.push(AV_TXT[avKey]);
       if (q.chalitHouse && q.chalitHouse !== h) inner.push(`In the Bhava Chalit chart it falls in the ${ORD[q.chalitHouse]} house — so some of its results are also felt in ${HT[q.chalitHouse]}.`);
-      if (sb != null && P7.includes(k)) inner.push(sb >= 60 ? "This planet is strong in Shadbala — it gives reliable results in its matters." : (sb >= 45 ? "Its Shadbala strength is moderate — its results come with normal effort." : "Its Shadbala strength is low — both extra effort and remedies help in its matters."));
+      if (P7.includes(k)) {
+        inner.unshift(`<b>One verdict:</b> ${NAT_TXT[X.nature(k)]}, estimated strength <b>${POW_TXT[pw]}</b> — so its dasha is <b>${({ good: "favourable", mixed: "mixed", care: "one that needs caution" })[tone]}</b> overall.`);
+        if (AV_HOW[avKey]) inner.push(`Avastha (Baladi) only shows how its results arrive and does not change the verdict above — being in ${q.avasthaEn || avKey}, its results open ${AV_HOW[avKey]}.`);
+      }
       const aspH = (ASPECT[k] || [7]).map((n) => ((h + n - 2) % 12) + 1);
       const np = nextPeriod(ctx, k, 15);
       const lordship = own.length ? `<p><b>Results of lordship:</b> ${own.map((x) => `As lord of the ${ORDN[x]} house placed in the ${ORD[h]} house: ${lordInTxt(x, h)}`).join(" ")}${X.funcGood(k) ? " Overall it is a <b>benefic planet</b> for your ascendant." : (X.funcBad(k) ? " For your ascendant its results are <b>mixed</b>, so move thoughtfully in its dasha." : "")}</p>` : "";
@@ -587,15 +747,15 @@
       const ben = occ.concat(asp).filter((k) => ["Jupiter", "Venus"].includes(k)), mal = occ.concat(asp).filter((k) => ["Saturn", "Rahu", "Ketu", "Mars"].includes(k));
       if (ben.length) why.push(`good influence of ${[...new Set(ben)].map((k) => PL[k]).join("/")}`);
       if (mal.length) why.push(`${UPACHAYA.includes(h) ? "influence" : "harsh influence"} of ${[...new Set(mal)].map((k) => PL[k]).join("/")}${UPACHAYA.includes(h) ? " (in this house it gives gains through effort)" : ""}`);
-      const occLine = occ.length ? occ.map((k) => `<b>${PL[k]}:</b> ${PIH[k][h]}`).join(" ") : `This house is empty — an empty house is not bad; its results are decided entirely by the position and dasha of its lord ${PL[l]}.`;
+      const occLine = occ.length ? occ.map((k) => `<b>${PL[k]}</b> (${k === "Rahu" || k === "Ketu" ? "shadow planet" : `${NAT_TXT[X.nature(k)].replace(" for your Lagna", "")}, strength ${POW_TXT[X.power(k)]}`}) — colours this house’s matters directly; its full result is in Chapter 5.`).join(" ") : `This house is empty — an empty house is not bad; its results are decided entirely by the position and dasha of its lord ${PL[l]}.`;
       const moonSign = X.signOfHouse(h), mh = X.hFrom(X.moon, moonSign);
       const mSign = ((X.moon + h - 2) % 12) + 1, mOcc = P9.filter((k) => X.sgn(k) === mSign);
       const moonView = `Seen from the Moon chart, the house of ${HT[h]} falls in ${RASHI[mSign]}${mOcc.length ? `, where ${mOcc.map((k) => PL[k]).join(", ")} ${mOcc.length > 1 ? "are placed" : "is placed"} — ${mOcc.some((k) => ["Jupiter", "Venus", "Mercury"].includes(k)) ? "this area brings the mind contentment and support." : (mOcc.some((k) => ["Saturn", "Rahu", "Ketu", "Mars"].includes(k)) ? "this area feels like some pressure or responsibility on the mind." : "this area stays constantly active in the mind.")}` : " and has no planet there — so the mind stays easy and normal about this area."}`;
       void mh;
-      const subRows = HOUSE_SUB[h].map(([name, kk]) => { const ks = X.strength(kk); let v = sc * 0.6 + (ks - 1.5) * 1.0; if (ks < 1 && v >= 1) v = 0.5; const lv = lvlOf(v); return `<tr><td>${name}</td><td><span class="lv ${lv === "good" ? "g" : (lv === "weak" ? "w" : "m")}">${SUB_TXT[lv]}</span></td><td class="muted">significator ${PL[kk]} ${X.strength(kk) >= 1.8 ? "strong" : (X.strength(kk) < 1 ? "weak" : "average")}</td></tr>`; }).join("");
+      const subRows = HOUSE_SUB[h].map(([name, kk]) => { const ks = ({ strong: 2.3, mid: 1.5, weak: 0.7 })[X.power(kk)]; let v = sc * 0.6 + (ks - 1.5) * 1.0; if (ks < 1 && v >= 1) v = 0.5; const lv = lvlOf(v); return `<tr><td>${name}</td><td><span class="lv ${lv === "good" ? "g" : (lv === "weak" ? "w" : "m")}">${SUB_TXT[lv]}</span></td><td class="muted">significator ${PL[kk]} ${X.isStrong(kk) ? "strong" : (X.isWeak(kk) ? "weak" : "average")}</td></tr>`; }).join("");
       const hMin = ({ 2: 18, 7: 21, 10: 18, 11: 18 })[h] || 0;
-      const np = nextPeriod(ctx, l, 12, hMin);
-      const occP = occ.map((k) => nextPeriod(ctx, k, 12, hMin)).filter(Boolean);
+      const tp = timingPicks(ctx, X, { houses: [h], karakas: HKAR[h], years: 12, minAge: hMin, max: 1, mode: [6, 8, 12].includes(h) ? "care" : "good" })[0];
+      const npNow = nextPeriod(ctx, l, 1);
       out.push({ h, lvl, title: `${ORDN[h]} House — ${HOUSE_NAME[h]}`, sub: HOUSE_SHORT[h], html: `<p class="conn">${conn}</p>
         <p><b>Result:</b> ${base}</p>
         <p class="why"><b>Why this conclusion:</b> ${why.join("; ")}.</p>
@@ -603,7 +763,7 @@
         <p><b>Planets in the house:</b> ${occLine}</p>
         <p><b>At the level of the mind:</b> ${moonView}</p>
         <table class="grid sub"><thead><tr><th>Matters of this house</th><th>Status</th><th>Basis</th></tr></thead><tbody>${subRows}</tbody></table>
-        <p class="tip"><b>Tip:</b> ${HOUSE_TIP[h]}${np || occP.length ? ` <b>Timing of results:</b> ${[np ? "house lord: " + np : ""].concat(occP).filter(Boolean).slice(0, 2).join("; ")}.` : ""}</p>` });
+        <p class="tip"><b>Tip:</b> ${HOUSE_TIP[h]}${/running now/.test(npNow) ? ` <b>Now:</b> house lord’s ${npNow}.` : ""}${tp ? ` <b>${[6, 8, 12].includes(h) ? "Time to watch this house" : "Main timing of results"}:</b> ${my(tp.s)} – ${my(tp.e)} (${PL[tp.md.lord]}–${PL[tp.a.lord]} dasha)${tp.best ? `, especially ${my(tp.best.from)} – ${my(tp.best.to)}` : ""}.` : ""}</p>` });
     }
     return out;
   }
@@ -611,13 +771,15 @@
   // ---------- personality — full ----------
   const LAGNA_BODY = [null, "Medium height, an agile body, sharp eyes and a confident face; quick in walking and talking.", "A strong, well-built body, attractive eyes and a lovely smile; a calm, steady gait.", "An agile body, lively eyes and a habit of talking with gestures; you look younger than your age.", "A soft face, expressive eyes, medium height; warmth shows on your face.", "Broad shoulders, an impressive walk and a confident face; a personality that stands out in a crowd.", "A well-formed, neat personality and intelligent eyes; refined in dress and grooming.", "A balanced, graceful build and a charming smile; good taste in clothes.", "Deep, powerful eyes and a strong body; seriousness and a touch of mystery on your face.", "An energetic body, an open face and a cheerful smile; confidence in your walk.", "A strong-boned body and a serious face; your personality shines more with age.", "Tall or distinctive in style, with a friendly face; freshness in thinking and dress.", "A soft, full face and dreamy eyes; gentle and warm in manner."];
   const ELEM_DOM = ["<b>Fire</b> dominates your nature — enthusiasm, initiative, courage and leadership are your identity. You are first to start things and fill others with energy; but patience may run short, so avoid leaving work unfinished.", "<b>Earth</b> dominates your nature — you are practical, reliable and grounded. You love solid results, financial security and stability; you accept change slowly, but what you build lasts.", "<b>Air</b> dominates your nature — you are thoughtful, a skilled talker and sociable. New ideas, people and information energise you; but sometimes the mind doesn’t settle and plans stay as ideas.", "<b>Water</b> dominates your nature — you are emotional, sensitive and intuitive. You read people quickly and keep relationships from the heart; but you also take others’ words to heart quickly."];
-  const ELEM_LOW = ["Fire is low — sometimes you hesitate to take the initiative or put yourself forward; exercise and completing small goals build confidence.", "Earth is low — you need discipline in turning plans into action and in managing money and time; write every task down and set deadlines.", "Air is low — make an effort to speak your mind openly and connect with new people; reading and conversation will broaden your thinking.", "Water is low — you don’t show feelings quickly; sharing what’s on your mind with loved ones will deepen relationships."];
+  const ELEM_LOW = ["Fire is low — sometimes you hesitate to take the initiative or put yourself forward; exercise and completing small goals build confidence.", "Earth is low — you need discipline in turning plans into action and sticking to deadlines; write every task down and set deadlines.", "Air is low — make an effort to speak your mind openly and connect with new people; reading and conversation will broaden your thinking.", "Water is low — you don’t show feelings quickly; sharing what’s on your mind with loved ones will deepen relationships."];
   const MODE_TXT = ["<b>Movable signs</b> dominate — you are dynamic, like fresh starts, and following the same routine for long makes you restless.", "<b>Fixed signs</b> dominate — you are firm, loyal and steady at work; once you decide, you don’t back down, though stubbornness and resistance to change can follow.", "<b>Dual signs</b> dominate — you are flexible, a learner and adapt to circumstances; but big decisions can leave you in two minds."];
   const ANGER = ["Your anger comes fast and goes fast. Words said in that moment bring regret later — counting to ten before speaking is the best habit for you.", "Your anger comes slowly, but once it comes it stays long. Don’t let resentment build up inside — clear things up in time.", "Your anger comes out as words, logic and argument. You may win the argument but lose the relationship — so focus on solutions more than winning.", "You suppress anger inside, and then it suddenly bursts out emotionally. Saying what’s on your mind in time and not suffering alone is important."];
   const STRESS = ["Under stress you start doing something at once — sometimes this turns into haste. Brisk walking, sport or exercise relieve your stress fastest.", "Under stress you go quiet and bury yourself in work, or your eating habits change. Time in nature, gardening or working with your hands calms you.", "Under stress the mind keeps thinking and sleep suffers. Talking to someone you trust, writing and pranayama are most useful for you.", "Under stress you become emotional and withdraw from others. Music, time near water, prayer and meditation, and the company of loved ones steady you quickly."];
-  const MONEY_ATT = { Sun: "You link money with respect and prestige — avoid spending to show off.", Moon: "In money matters your mind follows your feelings — you spend happily on family and home.", Mars: "You have the courage to earn by taking risks, but avoid hasty investments.", Mercury: "You are good with accounts and know how to move money wisely.", Jupiter: "You believe in earning money ethically and using it for good causes.", Venus: "You like spending on comfort and beautiful things — making a budget is essential.", Saturn: "You are careful and saving with money; wealth builds slowly but surely." };
+  const MONEY_ATT = { Sun: "You link money with respect and prestige — avoid spending to show off.", Moon: "In money matters your mind follows your feelings — you spend happily on family and home.", Mars: "You have the courage to earn by taking risks, but avoid hasty investments.", Mercury: "You have a sense for accounts and for moving money around.", Jupiter: "You believe in earning money ethically and using it for good causes.", Venus: "You like spending on comfort and beautiful things — making a budget is essential.", Saturn: "You are careful and saving with money; wealth builds slowly but surely." };
   const TRAIT_S = { Sun: "ability to lead and take responsibility", Moon: "understanding people’s feelings and popularity", Mars: "courage, energy and the drive to act at once", Mercury: "a sharp mind, a head for figures and the art of conversation", Jupiter: "knowledge, ethics and the ability to give sound advice", Venus: "a sense of beauty, art and the gift of nurturing relationships", Saturn: "patience, discipline and long effort" };
   const TRAIT_W = { Sun: "ups and downs in confidence or ego clashes", Moon: "restlessness of mind and getting emotional quickly", Mars: "haste, anger or scattered energy", Mercury: "indecision or overthinking", Jupiter: "over-trusting or laziness", Venus: "overspending on comforts or dissatisfaction in relationships", Saturn: "disappointment, irritation with delays and a sense of loneliness" };
+  const MODE_N = ["Movable", "Fixed", "Dual"], MODE_Q = ["drive and fresh starts", "firmness and steady work", "flexibility and the ability to learn"];
+  const MODE_TIE = (a, b) => `<b>${MODE_N[a]} and ${MODE_N[b]} signs</b> are about equal — you have ${MODE_Q[a]} as well as ${MODE_Q[b]}; one or the other comes forward as the situation needs.`;
   function personalityDeep(ctx, vd, m) {
     const X = make(ctx, vd, m);
     const base = personality(ctx, vd, m).replace(/<div class="two"><div class="pbox good">[\s\S]*?<\/div><\/div>\s*/, "");
@@ -625,12 +787,13 @@
     const wt = { Asc: 2, Moon: 2, Sun: 1.5 };
     ["Asc"].concat(P7).forEach((k) => { const s = X.sgn(k), w = wt[k] || 1; el[ELEM[s]] += w; md[(s - 1) % 3] += w; });
     const dom = el.indexOf(Math.max(...el)), low = el.indexOf(Math.min(...el)), mdom = md.indexOf(Math.max(...md));
+    const mOrd = [0, 1, 2].sort((a, b) => md[b] - md[a]), mTie = md[mOrd[0]] - md[mOrd[1]] < 1 ? mOrd[1] : -1;
     const tot = el.reduce((a, b) => a + b, 0);
     const bars = el.map((v, i) => `<tr><th>${ELEM_N[i]}</th><td><span class="bar"><i style="width:${Math.round((v / tot) * 100)}%"></i></span> ${Math.round((v / tot) * 100)}%</td></tr>`).join("");
     const strong = P7.slice().sort((a, b) => X.strength(b) - X.strength(a));
     const l2 = X.lordOf(2), s11 = houseScore(X, 11);
     const spirit = (["own", "ex"].includes(X.dig("Jupiter")) || TRIKONA.includes(X.house("Jupiter")) ? 1 : 0) + ([12, 9, 5, 1].includes(X.house("Ketu")) ? 1 : 0) + (X.inHouse(12).some((k) => ["Jupiter", "Moon", "Venus", "Ketu"].includes(k)) || X.inHouse(9).length ? 1 : 0) + (X.house(X.lordOf(12)) === 9 || X.house(X.lordOf(9)) === 12 ? 1 : 0);
-    const decide = X.strength("Mercury") >= 1.8 && X.strength("Jupiter") >= 1.8 ? "You decide with both logic and understanding; so your decisions usually prove right." : (X.strength("Mercury") >= X.strength("Jupiter") ? "You decide by facts, numbers and logic. You find options quickly, but sometimes miss the big picture — take an experienced person’s opinion on big decisions." : "You decide by experience, intuition and ethics. Your gut feeling is often right, but in money and contracts move ahead only with the numbers written down.");
+    const decide = X.isStrong("Mercury") && X.isStrong("Jupiter") ? "You decide with both logic and understanding; so your decisions usually prove right." : (X.strength("Mercury") >= X.strength("Jupiter") ? "You decide by facts, numbers and logic. You find options quickly, but sometimes miss the big picture — take an experienced person’s opinion on big decisions." : "You decide by experience, intuition and ethics. Your gut feeling is often right, but in money and contracts move ahead only with the numbers written down.");
     const social = s11 >= 1 ? "You have a good social circle — friends and acquaintances help at the right time. You are someone who brings people together." : (s11 <= -0.8 ? "You keep few but close friends. Avoid trusting everyone quickly — a few tested people are your real strength." : "Your friends are few but reliable; when needed, you also know how to make new contacts.");
     const sw = strong.slice(0, 3).map((k) => `<li>${TRAIT_S[k]}</li>`).join("") + `<li>${LAGNA[X.asc].s}</li>`;
     const ww = strong.slice(-2).reverse().map((k) => `<li>${TRAIT_W[k]}</li>`).join("") + `<li>${LAGNA[X.asc].w}</li>`;
@@ -640,11 +803,11 @@
       <p>People see you through your ${RASHI[X.asc]} ascendant — ${LAGNA[X.asc].n.split(". ")[0].replace(/\.$/, "")}. But inside, your mind is like ${RASHI[X.moon]} — ${MOON_MIND[X.moon].split(". ")[0].replace(/\.$/, "")}. ${X.asc === X.moon ? "Your outer and inner natures are the same — you are exactly as you appear." : (ELEM[X.asc] === ELEM[X.moon] ? "With both sharing the same element, your outer and inner natures match each other." : "Because your outer and inner natures differ, people don’t fully understand you at first — only those who come close truly know you.")}</p>
       <h3>Balance of temperament (elements)</h3>
       <div class="two"><div><table class="kv">${bars}</table></div><div><p>${ELEM_DOM[dom]}</p><p>${dom !== low ? ELEM_LOW[low] : ""}</p></div></div>
-      <p>${MODE_TXT[mdom]}</p>
+      <p>${mTie >= 0 ? MODE_TIE(mOrd[0], mTie) : MODE_TXT[mdom]}</p>
       <h3>How you make decisions</h3><p>${decide}</p>
       <h3>You under anger and stress</h3><p>${ANGER[ELEM[X.sgn("Mars")]]} ${STRESS[ELEM[X.moon]]}</p>
-      <h3>Friendship and social life</h3><p>${social} ${X.strength("Venus") >= 1.8 ? "People enjoy your company and you put everyone at ease." : ""}</p>
-      <h3>Your attitude to money</h3><p>${MONEY_ATT[l2] || ""} ${houseScore(X, 2) >= 1 ? "Saving comes naturally to you." : "Make saving automatic (a fixed amount every month) — don’t depend on willpower."}</p>
+      <h3>Friendship and social life</h3><p>${social} ${X.isStrong("Venus") ? "People enjoy your company and you put everyone at ease." : ""}</p>
+      <h3>Your attitude to money</h3><p>${MONEY_ATT[l2] || ""} ${el[1] / tot < 0.12 ? "But with little Earth in your nature this sense doesn’t turn into discipline by itself — write your expenses down and let savings go out automatically every month." : (houseScore(X, 2) >= 1 ? "Saving comes naturally to you." : "Make saving automatic (a fixed amount every month) — don’t depend on willpower.")}</p>
       <h3>Spiritual leaning</h3><p>${spirit >= 3 ? "You are deeply spiritual inside — prayer, meditation, service or the search for knowledge give you true peace. This leaning grows with age." : (spirit >= 1 ? "You have faith, but you keep it balanced with practical life. In hard times, spirituality supports you." : "You are practical-minded and see work as worship. Still, a few minutes of meditation daily will steady your mind a lot.")}</p>
       <div class="two"><div class="pbox good"><h4>Your greatest strengths</h4><ul>${sw}</ul></div><div class="pbox care"><h4>What to work on</h4><ul>${ww}</ul></div></div>`;
   }
@@ -669,12 +832,24 @@
     const young = X.age < 26;
     return `${pastNote}<p>${base.replace(/<\/?p>/g, " ")}</p>${tbl}
       <p><b>Your way of studying:</b> ${STUDY_TIP[ELEM[X.moon]]}</p>
-      <p><b>Hint for choosing subjects:</b> by the 5th lord ${PL[l5]} and the positions of Mercury and Jupiter, ${["Mercury", "Jupiter"].includes(l5) ? "languages, mathematics, commerce, law or teaching" : (["Mars", "Saturn"].includes(l5) ? "engineering, technology, science, medical technology or research" : (["Venus", "Moon"].includes(l5) ? "art, design, media, nursing and healthcare, hotels or the humanities" : "administration, management, political science or the sciences"))} match your nature. ${X.house("Jupiter") === 9 || X.house("Jupiter") === 5 || X.house("Jupiter") === 1 ? "Jupiter’s good position also gives a leaning towards teaching, counselling or research." : ""}</p>
-      ${young ? periods(ctx, X, [X.lordOf(4), l5, X.lordOf(9), "Mercury", "Jupiter"], 8, X.age < 14 ? "Favourable times for studies and mental growth" : "Favourable times for studies and degrees") : `<p>${s5 >= 0 ? "Even now a new skill, course or certificate can raise your income and standing — learning is a rewarding quality in your chart." : "For learning something new from here, practical short courses suit you better."}</p>${periods(ctx, X, [l5, "Mercury", "Jupiter"], 6, "Favourable times for learning something new")}`}`;
+      <p><b>Hint for choosing subjects:</b> by the 5th lord ${PL[l5]} and the positions of Mercury and Jupiter, ${["Mercury", "Jupiter"].includes(l5) ? "languages, mathematics, commerce, law or teaching" : (["Mars", "Saturn"].includes(l5) ? "engineering, technology, science, medical technology or research" : (["Venus", "Moon"].includes(l5) ? "art, design, media, nursing and healthcare, hotels or the humanities" : "administration, management, political science or the sciences"))} match your nature.${medScore(X, m).length >= 3 ? " Your chart also has strong medical pointers — <b>biology, medicine or health sciences</b> suit you as well." : ""} ${X.house("Jupiter") === 9 || X.house("Jupiter") === 5 || X.house("Jupiter") === 1 ? "Jupiter’s good position also gives a leaning towards teaching, counselling or research." : ""}</p>
+      ${young ? topicTiming(ctx, X, { houses: [4, 5, 9], karakas: ["Mercury", "Jupiter"], years: 8, title: X.age < 14 ? "Favourable times for studies and mental growth" : "Favourable times for studies and degrees" }) : `<p>${s5 >= 0 ? "Even now a new skill, course or certificate can raise your income and standing — learning is a rewarding quality in your chart." : "For learning something new from here, practical short courses suit you better."}</p>${topicTiming(ctx, X, { houses: [5], karakas: ["Mercury", "Jupiter"], years: 6, title: "Favourable times for learning something new" })}`}`;
   }
 
   // ---------- career — full ----------
   const CAREER_TIP = ["You need work with leadership, pace and challenge — you get bored quickly in a slow, repetitive job.", "You need stable, organised work with solid results — where the effort is clearly accounted for.", "You need work involving communication, people and ideas — working alone for long tires you out.", "You need work your heart is in — service, care, creativity or helping people gives you satisfaction."];
+  const CAREER_ADV = { Sun: "Step forward and take on posts and responsibility yourself; good relations with seniors and punctuality speed up your career.", Moon: "Connecting with people is your strength — build trust with clients and the public; think twice before changing jobs often.", Mars: "Keep adding technical skills and certificates; take the lead in teams but avoid clashes.", Mercury: "Sharpen your writing, speaking, accounting and networking skills; keep every agreement in writing.", Jupiter: "Invest in expertise, a degree or certification; find a good mentor and never compromise on ethics.", Venus: "Focus on how you present your work, your portfolio and client relations; give your creative skills a professional shape.", Saturn: "Stay patiently in one field; discipline, deadlines and long-term planning are your ladder to growth." };
+  const MED_FIELD = "Medicine, surgery, healthcare, pharma or medical research";
+  function medScore(X, m) {
+    const r = [], c = X.c;
+    if (X.sgn("Sun") === 8 || X.sgn("Mars") === 8 || [6, 8].includes(X.house("Sun")) || [6, 8].includes(X.house("Mars"))) r.push("Sun/Mars in Scorpio or the 6th/8th house");
+    if (m && ["Mars", "Ketu"].includes(m.ak)) r.push(`Atmakaraka ${PL[m.ak]}`);
+    if ([6, 8, 12].includes(X.house("Moon"))) r.push(`Moon in the ${ORD[X.house("Moon")]} house`);
+    const d10a = c.Asc && c.Asc.d10; if (d10a) { const s12 = ((d10a + 10) % 12) + 1; if (P9.some((k) => c[k] && c[k].d10 === s12)) r.push("the 12th (hospital) house of the D10 is occupied"); }
+    if (X.house("Mars") === 10 || X.aspectors(10).includes("Mars") || X.house(X.lordOf(10)) === X.house("Mars")) r.push("Mars influences the 10th house");
+    if ([6, 8].includes(X.house(X.lordOf(10))) || [6, 8].some((h) => X.house(X.lordOf(h)) === 10)) r.push("6th/8th house linked with the 10th");
+    return r;
+  }
   function careerDeep(ctx, vd, m) {
     const X = make(ctx, vd, m);
     const parts = career(ctx, vd, m).split("<h3>Career</h3>");
@@ -683,9 +858,12 @@
     const why = {}; const addW = (k, r) => { if (!k || !FIELD[k]) return; (why[k] = why[k] || []).push(r); };
     addW(l10, "lord of the career house (10th)"); X.inHouse(10).forEach((k) => addW(k, "placed in the 10th house")); if (m && m.amk) addW(m.amk, "Amatyakaraka — the Jaimini significator of career"); X.aspectors(10).forEach((k) => addW(k, "aspects the 10th house")); addW(LORD[m10], "lord of the 10th house from the Moon"); m10occ.forEach((k) => addW(k, "in the 10th house from the Moon")); if (d10asc) addW(LORD[d10asc], "lord of the Dashamsha (D10) ascendant");
     const ranked = Object.keys(why).sort((a, b) => why[b].length - why[a].length || X.strength(b) - X.strength(a)).slice(0, 5);
-    const fieldList = `<ol class="rank">${ranked.map((k) => `<li><b>${FIELD[k]}</b><br><span class="muted">Reason: ${PL[k]} — ${[...new Set(why[k])].join(", ")}${X.strength(k) >= 1.8 ? " · planet strong" : ""}</span></li>`).join("")}</ol>`;
-    const govt = X.strength("Sun") >= 1.5 && ([10, 1, 9, 11].includes(X.house("Sun")) || l10 === "Sun" || X.house(l10) === X.house("Sun") || X.aspectors(10).includes("Sun"));
-    const foreign = [X.house(X.lordOf(12)) === 10, X.house(l10) === 12, [10, 12].includes(X.house("Rahu")), X.house(X.lordOf(9)) === 12 || X.house(X.lordOf(12)) === 9].filter(Boolean).length;
+    const med = medScore(X, m);
+    const items = ranked.map((k) => `<li><b>${FIELD[k]}</b><br><span class="muted">Reason: ${PL[k]} — ${[...new Set(why[k])].join(", ")}${X.isStrong(k) ? " · planet strong" : ""}</span></li>`);
+    if (med.length >= 3) items.splice(med.length >= 4 ? 0 : 1, 0, `<li><b>${MED_FIELD}</b><br><span class="muted">Reason: ${med.join("; ")}</span></li>`);
+    const fieldList = `<ol class="rank">${items.slice(0, 6).join("")}</ol>`;
+    const govt = !X.isWeak("Sun") && ([10, 1, 9, 11].includes(X.house("Sun")) || l10 === "Sun" || X.house(l10) === X.house("Sun") || X.aspectors(10).includes("Sun"));
+    const foreign = X.foreign().n;
     const d10s = d10asc ? P7.filter((k) => X.c[k] && X.c[k].d10 && (EXALT[k] === X.c[k].d10 || (OWN[k] || []).includes(X.c[k].d10))) : [];
     const dob = ms(ctx.dob), now = Date.now();
     const seq = (ctx.dasha && ctx.dasha.fullSeq) || [];
@@ -694,17 +872,17 @@
       const rel = o.includes(10) || h === 10 || (m && m.amk === k) || X.aspectors(10).includes(k);
       const t = rel ? ["career growth, promotion or bigger responsibility", "good"] : (o.some((x) => [1, 9, 11, 5].includes(x)) && !DUSTHANA.includes(h) ? ["opportunities, recognition and gains", "good"] : (o.includes(6) || h === 6 ? ["rising through a job, competition and hard work", "mixed"] : (o.some((x) => [8, 12].includes(x)) || [8, 12].includes(h) ? ["change, relocation or a new direction", "care"] : ["normal progress", "mixed"])));
       const a1 = Math.max(0, Math.floor((ms(md.start) - dob) / 31557600000)), a2 = Math.floor((ms(md.end) - dob) / 31557600000);
-      return `<tr${ms(md.start) <= now && ms(md.end) >= now ? ' class="now"' : ""}><td><b>${PL[k]}</b></td><td>Age ${a1}–${a2}</td><td>${t[0]}</td><td><span class="tag ${t[1]}">${TAG[t[1]]}</span></td></tr>`;
+      return `<tr${ms(md.start) <= now && ms(md.end) >= now ? ' class="now"' : ""}><td><b>${PL[k]}</b></td><td>Age ${a1}–${a2}</td><td>${t[0]}</td><td><span class="tag ${mdTone(X, k)}">${TAG[mdTone(X, k)]}</span></td></tr>`;
     }).join("");
     return `<h3>Career</h3>${parts[1] || ""}
       <h3>The fields that suit you best (in order)</h3>${fieldList}
       <h3>Career from the Moon sign</h3><p>The 10th house from the Moon is ${RASHI[m10]}${m10occ.length ? ` and holds ${m10occ.map((k) => PL[k]).join(", ")}` : ""}. At the level of the mind, your working style is like this — ${WORK[m10]} ${CAREER_TIP[ELEM[X.signOfHouse(10)]]}</p>
       <h3>Government sector, foreign lands and the Dashamsha</h3>
-      <p>${govt ? "Because of the Sun’s good position and its link with the career house, there are good signs of work in <b>government jobs, administration or large institutions</b>." : "As the Sun has no direct link with the career house, the government sector needs extra effort; you progress more freely in the private sector or in your own work."} ${foreign >= 2 ? "There are strong signs of work linked with <b>foreign lands or foreign companies</b>." : (foreign === 1 ? "There is one sign of work linked with foreign or distant places — in the right dasha this can become an opportunity." : "Your career mainly grows in your own country or region.")}</p>
+      <p>${govt ? "Because of the Sun’s good position and its link with the career house, there are good signs of work in <b>government jobs, administration or large institutions</b>." : "As the Sun has no direct link with the career house, the government sector needs extra effort; you progress more freely in the private sector or in your own work."} ${FOREIGN_TXT(X, "career")}</p>
       ${d10asc ? `<p>The Dashamsha (D10) ascendant is ${RASHI[d10asc]} and its lord is ${PL[LORD[d10asc]]}. ${d10s.length ? `In the Dashamsha, ${d10s.map((k) => PL[k]).join(", ")} ${d10s.length > 1 ? "are" : "is"} strong (exalted/own sign) — at work your ability related to ${d10s.map((k) => KARAKA[k].split(",")[0]).join(", ")} shines especially.` : "No planet is especially exalted or in its own sign in the Dashamsha — so the height of your career is decided mainly by dashas and your effort."}</p>` : ""}
       <h3>Career direction through life</h3>
       <table class="grid"><thead><tr><th>Mahadasha</th><th>Age</th><th>Effect on career</th><th>Nature</th></tr></thead><tbody>${ctl}</tbody></table>
-      <p class="tip"><b>Career tip:</b> ${PRACT[l10]} ${X.strength("Saturn") < 1 ? "Regularity at work and keeping to deadlines is your biggest remedy." : ""}</p>`;
+      <p class="tip"><b>Career tip:</b> ${CAREER_ADV[l10]} ${X.isWeak("Saturn") ? "Regularity at work and keeping to deadlines is your biggest remedy." : ""}</p>`;
   }
 
   // ---------- wealth — full ----------
@@ -726,7 +904,7 @@
       const k = md.lord, o = X.owns(k), h = X.house(k);
       const t = (o.some((x) => [2, 11].includes(x)) || [2, 11].includes(h)) && !(DUSTHANA.includes(h) && !o.some((x) => [6, 8, 12].includes(x))) ? ["growth of wealth and new sources of income", "good"] : (o.some((x) => [5, 9].includes(x)) && !DUSTHANA.includes(h) ? ["gains through fortune and right decisions", "good"] : ((o.length && o.every((x) => [6, 8, 12].includes(x))) || [8, 12].includes(h) ? ["expenses rise — focus on savings and insurance", "care"] : ["steady income, normal savings", "mixed"]));
       const a1 = Math.max(0, Math.floor((ms(md.start) - dob) / 31557600000)), a2 = Math.floor((ms(md.end) - dob) / 31557600000);
-      return `<tr${ms(md.start) <= now && ms(md.end) >= now ? ' class="now"' : ""}><td><b>${PL[k]}</b></td><td>Age ${a1}–${a2}</td><td>${t[0]}</td><td><span class="tag ${t[1]}">${TAG[t[1]]}</span></td></tr>`;
+      return `<tr${ms(md.start) <= now && ms(md.end) >= now ? ' class="now"' : ""}><td><b>${PL[k]}</b></td><td>Age ${a1}–${a2}</td><td>${t[0]}</td><td><span class="tag ${mdTone(X, k)}">${TAG[mdTone(X, k)]}</span></td></tr>`;
     }).join("");
     const row = (t, v, g, mm, w) => `<tr><td>${t}</td><td><span class="lv ${lvlOf(v) === "good" ? "g" : (lvlOf(v) === "weak" ? "w" : "m")}">${SUB_TXT[lvlOf(v)]}</span></td><td>${lvlOf(v) === "good" ? g : (lvlOf(v) === "weak" ? w : mm)}</td></tr>`;
     return `${base}
@@ -775,7 +953,7 @@
       <p><b>Which direction the match comes from:</b> by tradition, with the 7th sign ${RASHI[s7]} (${ELEM_N[ELEM[s7]]} element), there is a sign of your spouse being connected to the <b>${DIRN[ELEM[s7]]}</b> of where you live${[9, 12].includes(X.house(l7)) ? ", and a match from a distant place is also possible" : ""}. <span class="muted">(This is only a traditional indication.)</span></p>
       ${status === "single" ? `<p><b>Love or arranged marriage:</b> ${love >= 2 ? "The chart shows good signs of a love relationship turning into marriage — still, a decision made with the family’s consent will be happiest." : (love === 1 ? "There are signs of both love and arranged marriage; marriage after an introduction, with the family’s consent, is more likely." : "Signs of an arranged marriage, settled by family and elders, are stronger.")}</p>
       <p><b>Timing of marriage (tendency):</b> ${delay >= 2 ? "The chart shows signs of some delay in marriage — marriage is usually more stable after 27–28. Don’t see delay as bad; a marriage at the right time is the one that lasts." : (early ? "There are signs of marriage at the usual time, without major obstacles." : "Marriage happens at the usual time; when the right dasha arrives, things move quickly.")}</p>` : ""}
-      <div class="two"><div class="pbox good"><h4>Strengths of the relationship</h4><ul>${(strengths.length ? strengths : ["the wish to stand by each other"]).map((x) => `<li>${x}</li>`).join("")}${X.strength(karaka) >= 1.8 ? `<li>${PL[karaka]} (marriage significator) strong</li>` : ""}</ul></div>
+      <div class="two"><div class="pbox good"><h4>Strengths of the relationship</h4><ul>${(strengths.length ? strengths : ["the wish to stand by each other"]).map((x) => `<li>${x}</li>`).join("")}${X.isStrong(karaka) ? `<li>${PL[karaka]} (marriage significator) strong</li>` : ""}</ul></div>
       <div class="pbox care"><h4>What to take care of</h4><ul>${(challenges.length ? challenges : ["not finding time for each other in daily busyness"]).map((x) => `<li>${x}</li>`).join("")}</ul></div></div>
       ${X.age < 21 ? "" : `<p><b>In-laws:</b> ${s8 >= 1 ? "There are signs of good relations with in-laws and timely support from them." : (s8 <= -0.8 ? "Patience and respect are needed to get along with the in-laws — don’t let small things grow." : "Relations with in-laws stay normal; mutual respect keeps them sweet.")}</p>`}
       <p><b>Stability of marriage (Upapada):</b> the Upapada Lagna is in ${RASHI[ul]}${ul2occ.length ? ` and the 2nd house from it holds ${ul2occ.map((k) => PL[k]).join(", ")} — ${ul2occ.some((k) => ["Jupiter", "Venus", "Mercury", "Moon"].includes(k)) && !ul2occ.some((k) => ["Saturn", "Rahu", "Ketu"].includes(k)) ? "which makes the marriage lasting and supportive." : (ul2occ.some((k) => ["Saturn", "Rahu", "Ketu", "Mars", "Sun"].includes(k)) ? "which shows that continuous understanding and effort are needed to keep the relationship lasting." : "which keeps the marriage generally stable.")}` : " and the 2nd house from it is empty — the stability of marriage depends mainly on the Upapada lord and how you treat each other."}</p>
@@ -807,8 +985,8 @@
     const cnt = { "Pitta": (dset.match(/Pitta/g) || []).length, "Vata": (dset.match(/Vata/g) || []).length, "Kapha": (dset.match(/Kapha/g) || []).length };
     const prak = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
     const watch = [];
-    for (let h = 1; h <= 12; h++) { const sc = houseScore(X, h); const mal = X.inHouse(h).filter((k) => ["Saturn", "Rahu", "Ketu", "Mars"].includes(k)); if (sc <= -0.8 || (mal.length && !UPACHAYA.includes(h))) watch.push(`<li><b>${BODY[h]}</b> <span class="muted">(${ORD[h]} house${mal.length ? " · " + mal.map((k) => PL[k]).join(", ") : " · weak house"})</span></li>`); }
-    [6, 8].forEach((h) => { const s = X.signOfHouse(h); const t = `<li><b>${BODY[s]}</b> <span class="muted">(sign of the ${ORD[h]} house, ${RASHI[s]} — Kaal Purush body part)</span></li>`; if (!watch.includes(t)) watch.push(t); });
+    for (let h = 1; h <= 12; h++) { const sc = houseScore(X, h); const mal = X.inHouse(h).filter((k) => ["Saturn", "Rahu", "Ketu", "Mars"].includes(k)); if ((sc <= -0.8 || (mal.length && !UPACHAYA.includes(h))) && !watch.some((w) => w.includes(`<b>${BODY[h]}</b>`))) watch.push(`<li><b>${BODY[h]}</b> <span class="muted">(${ORD[h]} house${mal.length ? " · " + mal.map((k) => PL[k]).join(", ") : " · weak house"})</span></li>`); }
+    [6, 8].forEach((h) => { const s = X.signOfHouse(h); if (watch.some((w) => w.includes(`<b>${BODY[s]}</b>`))) return; watch.push(`<li><b>${BODY[s]}</b> <span class="muted">(sign of the ${ORD[h]} house, ${RASHI[s]} — Kaal Purush body part)</span></li>`); });
     const X6 = X.lordOf(6), X8 = X.lordOf(8);
     return `${base}
       <h3>Your constitution (according to Ayurvedic astrology)</h3>
@@ -816,22 +994,30 @@
       <h3>Which body areas to look after</h3>
       <p>In astrology each house is linked with a part of the body (the Kaal Purush principle). By your chart, regular care and timely check-ups of these areas are useful:</p><ul>${watch.slice(0, 6).join("")}</ul>
       <h3>Mind and energy</h3>
-      <p>${X.strength("Moon") >= 1.8 ? "Your mind naturally recovers quickly — a big strength for your health." : "Your state of mind directly affects your body — don’t let sleep and meals slip in times of stress."} ${X.strength("Sun") >= 1.8 ? "With a strong Sun, your vitality is good." : "To strengthen the Sun, morning sunlight and a regular routine are especially useful for you."} ${X.strength("Mars") >= 1.8 ? "With a good Mars, your capacity for physical work is good." : "If you tire quickly, increase exercise gradually; avoid sudden heavy exertion."}</p>
-      ${periods(ctx, X, [X6, X8], 6, "Times to pay more attention to routine and health").replace("There is no special dasha period for this in the next", "There is no especially sensitive dasha period in the next").replace("normal effort will bring results", "keep a regular routine")}
+      <p>${X.isStrong("Moon") ? "Your mind naturally recovers quickly — a big strength for your health." : "Your state of mind directly affects your body — don’t let sleep and meals slip in times of stress."} ${X.isStrong("Sun") ? "With a strong Sun, your vitality is good." : "To strengthen the Sun, morning sunlight and a regular routine are especially useful for you."} ${X.isStrong("Mars") ? "With a good Mars, your capacity for physical work is good." : "If you tire quickly, increase exercise gradually; avoid sudden heavy exertion."}</p>
+      ${topicTiming(ctx, X, { houses: [1, 6, 8], karakas: [], years: 10, mode: "care", title: "Times to pay more attention to routine and health", none: "There is no especially sensitive dasha period in the next 10 years — keep a regular routine." })}
       <p class="tip"><b>Daily habits for health:</b> ${PRACT[ll]} ${DOSHA_TIP[prak[0]].split("—")[1] || ""}</p>
       <p class="note">These are astrological and traditional indications, not medical advice or diagnosis. For any problem, see a doctor first and get regular check-ups.</p>`;
   }
 
+  const FR_WHY = { l12: "12th lord in a good/angular house", "9-12": "9th–12th house link", rahu: "Rahu in the 9th/12th", l4: "4th lord in the 12th", moon: "Moon in the 12th", "10-12": "10th–12th house link", "12occ": "two or more planets in the 12th", d10: "the 12th house of the Dashamsha (D10) is occupied" };
+  function FOREIGN_TXT(X, where) {
+    const f = X.foreign(), why = f.r.map((k) => FR_WHY[k]).join("; ");
+    if (f.n >= 3) return where === "career" ? `There are strong signs of work linked with <b>foreign lands or foreign companies</b> <span class="muted">(${why})</span>.` : `Your chart has strong signs of <b>going abroad, working there or living there for a long time</b> <span class="muted">(${why})</span>. Your progress speeds up away from your birthplace.`;
+    if (f.n === 2) return where === "career" ? `There are good signs of work linked with <b>foreign lands or foreign companies</b> <span class="muted">(${why})</span> — in the right dasha your career can go beyond your country.` : `There are good signs of <b>foreign travel or work/study in a distant place</b> <span class="muted">(${why})</span> — permanent settlement needs both the right dasha and effort.`;
+    if (f.n === 1) return where === "career" ? `There is one sign of work linked with foreign or distant places <span class="muted">(${why})</span> — in the right dasha this can become an opportunity.` : `There is one sign of a link with foreign or distant places <span class="muted">(${why})</span> — travel and study/work away are possible in the right dasha.`;
+    return where === "career" ? "Your career mainly grows in your own country or region." : "Your life mainly moves forward in your own country and region; travel is for work or leisure.";
+  }
   // ---------- foreign, travel, spirituality ----------
   function travelSpirit(ctx, vd, m) {
     const X = make(ctx, vd, m);
     const l12 = X.lordOf(12), l9 = X.lordOf(9), l4 = X.lordOf(4);
-    const f = [[9, 10, 1, 7].includes(X.house(l12)), X.house(l9) === 12, X.house("Rahu") === 12 || X.house("Rahu") === 9, X.house(l4) === 12, X.house("Moon") === 12, X.inHouse(12).length >= 2].filter(Boolean).length;
+    void l9;
     const spirit = (["own", "ex"].includes(X.dig("Jupiter")) ? 1 : 0) + ([12, 9, 5, 1].includes(X.house("Ketu")) ? 1 : 0) + (X.inHouse(12).some((k) => ["Jupiter", "Ketu", "Moon"].includes(k)) ? 1 : 0) + (X.inHouse(9).some((k) => ["Jupiter", "Sun", "Ketu"].includes(k)) ? 1 : 0) + (m && ["Ketu", "Jupiter", "Saturn"].includes(m.ak) ? 1 : 0);
     const PRAC = ["active practice such as Surya Namaskar, mantra chanting and fasting", "practical sadhana such as regular puja, service and charity", "self-study, meditation and the search for knowledge", "devotion, kirtan, pilgrimage and meditation near water"];
     return `<h3>Foreign lands and distant places</h3>
-      <p>${f >= 3 ? "Your chart has strong signs of <b>going abroad, working there or living there for a long time</b>. Your progress speeds up away from your birthplace." : (f >= 1 ? "There are good signs of <b>foreign travel or work in a distant place</b> — permanent settlement needs both the right dasha and effort." : "Your life mainly moves forward in your own country and region; travel is for work or leisure.")} ${X.house(l12) === 4 || X.inHouse(4).length === 0 && X.strength(l4) < 1 ? "There are also signs of building your own home away from your birthplace." : ""}</p>
-      ${periods(ctx, X, [l12, "Rahu", l9], X.age < 16 ? 16 - X.age + 10 : 10, "Favourable times for going abroad / long-distance travel", { minAge: 16 })}
+      <p>${FOREIGN_TXT(X, "travel")} ${X.house(l12) === 4 || X.inHouse(4).length === 0 && X.isWeak(l4) ? "There are also signs of building your own home away from your birthplace." : ""}</p>
+      ${topicTiming(ctx, X, { houses: [12, 9], karakas: ["Rahu"], years: X.age < 16 ? 16 - X.age + 10 : 10, title: "Favourable times for going abroad / long-distance travel", minAge: 16 })}
       <h3>Travel</h3><p>${houseScore(X, 3) >= 0 ? "Short trips are beneficial for you — there is regular coming and going for work." : "Short trips may bring fatigue or hitches — travel with a plan."} ${houseScore(X, 9) >= 0.5 ? "Pilgrimages and long journeys awaken your fortune." : "Long journeys teach you; pilgrimage brings special peace of mind."}</p>
       <h3>Spiritual path</h3>
       <p>${spirit >= 3 ? "Your chart carries a deep spiritual imprint — in the second half of life, sadhana, service or the path of a guru can bring you great peace and recognition." : (spirit >= 1 ? "You have faith and spiritual curiosity; a small regular practice brings balance to your life." : "You are action-oriented — for you, honest work, serving your family and charity are the greatest sadhana.")} By your nature, <b>${PRAC[ELEM[X.moon]]}</b> comes most easily.</p>
@@ -850,12 +1036,17 @@
       const a1 = Math.max(0, Math.floor((ms(md.start) - dob) / 31557600000)), a2 = Math.floor((ms(md.end) - dob) / 31557600000);
       return `<div class="bx keep md ${t}"><h4>${PL[k]} Mahadasha · ${my(md.start)} – ${my(md.end)} <span class="muted">(age ${a1}–${a2})</span> <span class="tag ${t}">${TAG[t]}</span></h4>
         <p>${cur ? "This is your current Mahadasha." : "This is your next Mahadasha."} In your chart ${PL[k]} is in the ${ORD[X.house(k)]} house in ${RASHI[X.sgn(k)]}${X.owns(k).length ? ` and rules the ${X.owns(k).map((x) => ORD[x]).join(", ")} ${X.owns(k).length > 1 ? "houses" : "house"}` : ""}. So throughout this period, matters of <b>${topicsOf(X, k, ageOn(ctx, Math.max(ms(md.start), now))).join("; ")}</b> stay at the centre of life.</p>
-        <p>${(() => { const ay = ageOn(ctx, Math.max(ms(md.start), now)), st = LF ? LF.stage(ay) : "adult", dflt = t === "good" ? "Overall this period brings progress, stability and opportunities — set big goals to make full use of it." : (t === "care" ? "This period is for effort, patience and self-improvement. Avoid hasty decisions, borrowing and disputes — the lessons of this time become the foundation for great success later." : "This period gives mixed results — good progress in some areas, patience needed in others."); return st === "child" || st === "teen" ? advFor(t, ay, dflt) : `${PIH[k][X.house(k)]} ${st === "senior" ? advFor(t, ay, dflt) : dflt}`; })()}</p>
+        <p>${(() => { const ay = ageOn(ctx, Math.max(ms(md.start), now)), st = LF ? LF.stage(ay) : "adult", dflt = t === "good" ? "Overall this period brings progress, stability and opportunities — set big goals to make full use of it." : (t === "care" ? "This period is for effort, patience and self-improvement. Avoid hasty decisions, borrowing and disputes — the lessons of this time become the foundation for great success later." : "This period gives mixed results — good progress in some areas, patience needed in others."); return st === "child" || st === "teen" || st === "senior" ? advFor(t, ay, dflt) : dflt; })()}</p>
         <p class="tip"><b>In this Mahadasha:</b> ${PRACT[k]}</p></div>`;
     };
     const adPara = (md, a) => {
       const t = mdTone(X, a.lord), r = X.hFrom(X.sgn(md.lord), X.sgn(a.lord));
-      const relT = md.lord === a.lord ? "The Mahadasha and antardasha lord are the same — this planet’s results come with full intensity." : ([6, 8, 12].includes(r) ? `${PL[md.lord]} and ${PL[a.lord]} are in a ${r === 12 ? "2-12" : "6-8"} relationship — there is some lack of harmony in this period, so move with a plan.` : ([1, 5, 9].includes(r) ? `${PL[md.lord]} and ${PL[a.lord]} are in trine to each other — this period brings easy harmony and good results.` : ([4, 7, 10].includes(r) ? `${PL[md.lord]} and ${PL[a.lord]} are in kendra to each other — work moves forward quickly in this period.` : `The relationship between ${PL[md.lord]} and ${PL[a.lord]} is ordinary.`)));
+      const pair = `${PL[md.lord]} and ${PL[a.lord]}`;
+      const relT = md.lord === a.lord ? "The Mahadasha and antardasha lord are the same — this planet’s results come with full intensity."
+        : (r === 1 ? `${pair} sit together in the same sign (conjunction) — ${t === "care" ? "their combination makes this period intense, so move patiently." : "their results arrive together."}`
+        : ([6, 8, 12].includes(r) ? `${pair} are in a ${r === 12 ? "2-12" : "6-8"} relationship — there is some lack of harmony in this period, so move with a plan.`
+        : ([5, 9].includes(r) ? `${pair} are in trine to each other — ${t === "care" ? "their good mutual harmony gives support even in difficult matters." : "this period brings easy harmony and good results."}`
+        : ([4, 7, 10].includes(r) ? `${pair} are in kendra to each other — ${t === "care" ? "events move fast, so avoid haste." : "work moves forward quickly in this period."}` : `The relationship between ${pair} is ordinary.`))));
       const ay = ageOn(ctx, Math.max(ms(a.start), now));
       const adv = advFor(t, ay, t === "good" ? "This time is favourable for new work, investments, travel or big decisions." : (t === "care" ? "Take special care of health, spending and disputes; put off big risks." : "Daily work goes fine; make big decisions thoughtfully."));
       return `<div class="ad ${t}"><p><b>${PL[md.lord]}–${PL[a.lord]}: ${my(a.start)} – ${my(a.end)}</b> <span class="tag ${t}">${TAG[t]}</span></p><p>In this period, matters of <b>${topicsOf(X, a.lord, ay).join("; ")}</b> become active. ${relT} ${adv}</p></div>`;
@@ -867,5 +1058,27 @@
       ${nxt ? `${mdBlock(nxt, false)}<h3>Antardashas of the ${PL[nxt.lord]} Mahadasha — in detail</h3>${nxtAds.map((a) => adPara(nxt, a)).join("")}` : ""}`;
   }
 
-  window.JTAnalysis = { ageOn, advFor, planets: planetsDeep, houses: housesDeep, personality: personalityDeep, career: careerDeep, education, wealth: wealthDeep, marriage: marriageDeep, family, children, health: healthDeep, travelSpirit, dashaResults, dashaDeep, yogas, remedies, lifePhases, lucky, make, mdTone, houseScore, HT, TAG, topicsOf, PRACT };
+  // ---------- boundary sensitivity: degrees so close to a sign / varga edge that a tiny error flips the result ----------
+  const BDIV = [["sign", 30], ["Navamsha (D9)", 30 / 9], ["Saptamsha (D7)", 30 / 7], ["Dashamsha (D10)", 3], ["Shashtyamsha (D60)", 0.5]];
+  const arc = (sec) => (sec >= 60 ? `${Math.floor(sec / 60)}′${Math.round(sec % 60) ? ` ${Math.round(sec % 60)}″` : ""}` : `${Math.round(sec)}″`);
+  // average rising time of each sign (minutes) for north-Indian latitudes → how many seconds of birth time an arc-gap is worth
+  const RISE_MIN = [null, 93, 107, 124, 134, 132, 127, 127, 132, 134, 124, 107, 93];
+  const X0sgn = (q) => Math.floor(norm360(q.longitude) / 30) + 1;
+  const lagSec = (arcSec, sign) => Math.max(5, Math.round(arcSec / (108000 / (RISE_MIN[sign] * 60)) / 5) * 5);
+  function boundaries(vd) {
+    const c = vd.chart, rows = [];
+    ["Asc"].concat(P9).forEach((k) => {
+      const q = c[k]; if (!q || q.longitude == null) return;
+      const lon = norm360(q.longitude), hits = [];
+      BDIV.forEach(([n, w]) => { const x = lon % w, d = Math.min(x, w - x) * 3600, lim = k === "Asc" ? (w === 0.5 ? -1 : 600) : 75; if (d <= lim) hits.push({ n, d }); });
+      if (!hits.length) return;
+      const d = Math.min(...hits.map((h) => h.d)), names = hits.map((h) => h.n).join(" and ");
+      rows.push(k === "Asc"
+        ? `<li><b>The Lagna</b> is only ${arc(d)} from a ${names} edge — a birth-time difference of about ${lagSec(d, X0sgn(c.Asc))} seconds can change it. So conclusions based on it (such as a vargottama Lagna) depend on an accurate birth time.</li>`
+        : `<li><b>${PL[k]}</b> is only ${arc(d)} from a ${names} edge — even a ~15″ difference in the ayanamsha method can change its ${names} placement.</li>`);
+    });
+    return rows;
+  }
+
+  window.JTAnalysis = { ageOn, transitsFor, boundaries, nextPeriod: (ctx, k, y) => nextPeriod(ctx, k, y), NAT_TXT, POW_TXT, advFor, planets: planetsDeep, houses: housesDeep, personality: personalityDeep, career: careerDeep, education, wealth: wealthDeep, marriage: marriageDeep, family, children, health: healthDeep, travelSpirit, dashaResults, dashaDeep, yogas, remedies, lifePhases, lucky, make, mdTone, houseScore, HT, TAG, topicsOf, PRACT };
 })();
