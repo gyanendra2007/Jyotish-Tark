@@ -6,6 +6,14 @@
    ========================================================================== */
 (function () {
   "use strict";
+  // Microsoft Clarity (project "Jyotish Tark"): heatmaps and anonymous session replays, to see where visitors get stuck.
+  // Typed text in forms is not recorded (Clarity masks input fields); not loaded on test servers.
+  try {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !window.clarity) {
+      (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, "clarity", "script", "ztru202aoj");
+      document.addEventListener("DOMContentLoaded", function () { document.querySelectorAll("input, textarea, select, #jtBot").forEach(function (el) { el.setAttribute("data-clarity-mask", "true"); }); });
+    }
+  } catch (e) { /* never break the page */ }
   function track(name, params) {
     try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) { /* never break the page */ }
   }
