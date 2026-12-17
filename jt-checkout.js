@@ -147,13 +147,13 @@ window.JTCheckout = (function () {
     const box = ov.querySelector(".jco-c"), close = () => { st.poll = -1; ov.remove(); };
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     const off = () => (st.promo ? st.promoOff : st.pt && st.pt.d ? st.pt.d : ref ? 10 : 0);
-    const priceOf = (c) => { const P = PRICES[product] || {}, base = c === "USD" ? P.usd : P.inr; if (base == null) return null; if (offerOn(product)) return { base, v: offerAmt() }; const o = off(); return { base, v: o ? (c === "USD" ? Math.round(base * (100 - o)) / 100 : Math.round(base * (100 - o) / 100)) : base }; };
+    const priceOf = (c) => { const P = PRICES[product] || {}, base = c === "USD" ? P.usd : P.inr; if (base == null) return null; if (offerOn(product)) return { base, v: c === "USD" ? OFFER.usd : offerAmt(), offer: true }; const o = off(); return { base, v: o ? (c === "USD" ? Math.round(base * (100 - o)) / 100 : Math.round(base * (100 - o) / 100)) : base }; };
     const head = () => `<h3>${esc(opts.title || T("रिपोर्ट", "Report"))}</h3>`;
     ga("wallet_checkout_open", { product });
     needAcc().then((A) => (A.signedIn() ? step2(A) : step1(A))).catch(() => { box.innerHTML = head() + `<p>${T("खाता नहीं खुल सका — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Couldn't open your account — check the connection and try again.")}</p><div class="jco-b"><button type="button" class="l" data-x>${T("बंद करें", "Close")}</button></div>`; box.querySelector("[data-x]").onclick = close; });
     function step1(A, msg) {
       const p = priceOf("INR");
-      box.innerHTML = head() + (p ? `<div class="jco-p">${mny("INR", p.v)}${PRICES[product].usd ? ` <s style="text-decoration:none">· $${priceOf("USD").v}</s>` : ""}</div>` : "") +
+      box.innerHTML = head() + (p ? `<div class="jco-p">${p.offer ? `🎁 ${nri() ? "$1" : mny("INR", p.v)}<s>${mny("INR", p.base)}</s>` : `${mny("INR", p.v)}${PRICES[product].usd ? ` <s style="text-decoration:none">· $${priceOf("USD").v}</s>` : ""}`}</div>` : "") +
         `<p>${T("पेड रिपोर्ट अब <b>आपके खाते के बैलेंस</b> से मिलती है। पहले Google से लॉगिन कीजिए — एक टैप, कोई पासवर्ड नहीं। रिपोर्ट हमेशा “मेरी रिपोर्ट” में रहेगी।", "Paid reports now come from <b>your account balance</b>. First sign in with Google — one tap, no password. The report stays in “My reports” for good.")}</p>
         <div id="jcoG" style="display:flex;justify-content:center;min-height:48px;margin:10px 0"><span style="font-size:14px">${T("Google बटन लोड हो रहा है…", "Loading the Google button…")}</span></div>
         <p class="jco-e" aria-live="polite">${esc(msg || "")}</p><div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button></div>`;
@@ -174,11 +174,13 @@ window.JTCheckout = (function () {
       const c = st.cur, p = priceOf(c), bal = st.bal[c] || 0, o = off(), free = o >= 100, enough = free || (p && bal >= p.v);
       const canUsd = !!PRICES[product].usd;
       const short = p && !enough ? Math.max(0, p.v - bal) : 0;
-      const sugg = c === "USD" ? [Math.max(5, Math.ceil(short)), 25, 50] : [Math.max(100, Math.ceil(short / 100) * 100), 1100, 2100];
-      const uniq = sugg.filter((v, i) => sugg.indexOf(v) === i && v >= (c === "USD" ? 5 : 100));
+      // the wallet minimum is ₹10 / $1, so a ₹2 offer report never forces a ₹100 top-up
+      const sugg = p && p.offer ? (c === "USD" ? [Math.max(1, Math.ceil(short)), 5, 10] : [Math.max(10, Math.ceil(short / 10) * 10), 101, 501])
+        : (c === "USD" ? [Math.max(5, Math.ceil(short)), 25, 50] : [Math.max(100, Math.ceil(short / 100) * 100), 1100, 2100]);
+      const uniq = sugg.filter((v, i) => sugg.indexOf(v) === i && v >= (c === "USD" ? 1 : 10));
       box.innerHTML = head() +
         (canUsd ? `<div class="jco-cd" style="margin:4px 0 8px" role="radiogroup"><button type="button" data-cur="INR" style="flex:1;${c === "INR" ? "background:#FFF4DC" : ""}">₹ ${T("रुपये", "Rupees")}</button><button type="button" data-cur="USD" style="flex:1;${c === "USD" ? "background:#FFF4DC" : ""}">$ ${T("डॉलर", "Dollars")}</button></div>` : "") +
-        `<div class="jco-p">${free ? T("मुफ़्त", "Free") : mny(c, p.v)}${o && !free ? `<s>${mny(c, p.base)}</s>` : ""}</div>` +
+        `<div class="jco-p">${free ? T("मुफ़्त", "Free") : (p.offer ? "🎁 " : "") + mny(c, p.v)}${(o || p.offer) && !free ? `<s>${mny(c, p.base)}</s>` : ""}</div>${p.offer ? `<p class="sm" style="margin:2px 0 0;color:#7A1F1F;font-weight:600">${T("दूसरी वर्षगाँठ ऑफ़र — 22 दिसंबर रात 11:59 तक", "2nd anniversary offer — till 22 Dec, 11:59 pm IST")}</p>` : ""}` +
         (o ? `<p>${st.promo ? T(`प्रोमो कोड — ${o}% छूट`, `Promo code — ${o}% off`) : st.pt ? T(`पार्टनर कोड ${esc(st.pt.c)} — ${o}% छूट`, `Partner code ${esc(st.pt.c)} — ${o}% off`) : T(`मित्र का कोड — 10% छूट`, `Friend's code — 10% off`)}</p>` : "") +
         (opts.promo ? "" : `<label for="jcoCd">${T("कूपन / पार्टनर कोड (अगर है)", "Coupon / partner code (if any)")}</label><div class="jco-cd"><input id="jcoCd" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" value="${esc(st.promo || (st.pt ? st.pt.c : ""))}"><button type="button" data-cd>${T("लागू करें", "Apply")}</button></div><p class="jco-cm" aria-live="polite"></p>`) +
         (opts.question ? `<label for="jcoQ">${T("आपका प्रश्न", "Your question")}</label><textarea id="jcoQ" rows="3" maxlength="600" placeholder="${T("जैसे: मेरी सरकारी नौकरी कब लगेगी?", "e.g. When will I get a government job?")}">${esc(st.q)}</textarea>` : "") +
@@ -272,7 +274,7 @@ window.JTCheckout = (function () {
     const showPrice = () => {
       const o = curOff(), p2 = price(product, o);
       const why = st.promo ? (st.promoOff ? T(`प्रोमो कोड — ${o}% छूट`, `Promo code — ${o}% off`) : T("प्रोमो कोड लागू होगा।", "Your promo code will be applied.")) : st.pt ? T(`पार्टनर कोड ${esc(st.pt.c)} — ${o}% छूट`, `Partner code ${esc(st.pt.c)} — ${o}% off`) : ref ? T(`मित्र का कोड ${esc(ref)} — 10% छूट`, `Friend's code ${esc(ref)} — 10% off`) : "";
-      priceBox.innerHTML = (opts.promo && !st.promoOff ? "" : `<div class="jco-p">${o >= 100 ? T("मुफ़्त", "Free") : p2.txt}${o ? `<s>${p2.base}</s>` : ""}</div>`) + (why ? `<p>${why}</p>` : "");
+      priceBox.innerHTML = (opts.promo && !st.promoOff ? "" : `<div class="jco-p">${o >= 100 ? T("मुफ़्त", "Free") : (p2.offer ? "🎁 " : "") + p2.txt}${o || p2.offer ? `<s>${p2.base}</s>` : ""}</div>`) + (why ? `<p>${why}</p>` : "");
     };
     showPrice();
     // checks a typed code: our promo codes first (checked locally by hash), then partner codes (server)

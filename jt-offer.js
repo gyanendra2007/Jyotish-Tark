@@ -9,6 +9,69 @@
   var T = function (h, e) { return EN ? e : h; };
   var abroad = (function () { try { var c = localStorage.getItem("jt_cur"); if (c === "USD") return true; if (c === "INR") return false; } catch (e) {} var tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {} return !!tz && !/^Asia\/(Kolkata|Calcutta)$/.test(tz); })();
   var P = abroad ? "$1" : "₹2";
+  // ---------- during the offer: every old price of an offer report on the page becomes "old struck → ₹2 / $1" ----------
+  // A price is changed only when it clearly belongs to an offer report (its link, its name in the same block, or the
+  // report sold on this page), so consultation / rudraksha / other prices that happen to match are never touched.
+  (function livePrices() {
+    if (now < START) return;
+    var PR = { kp: [299, 19], nm: [299, 19], sampurna: [1101, 49], mobile: [199, 12], vp: [299, 19], vivah: [399, 24], prem: [299, 19] };
+    var PG = { kp: /kp-astrology/, nm: /\/numerology\.html|^numerology\.html/, sampurna: /kundali-form|sampurna-kundali/, mobile: /mobile-number-numerology/, vp: /mera-2027|varshphal-2027/, vivah: /vivah-milan-report/, prem: /prem-report/ };
+    var KW = { mobile: /मोबाइल|mobile/i, kp: /\bKP\b|केपी|के\.पी\./i, vp: /वर्षफल|2027|varshphal/i, vivah: /विवाह मिलान|marriage match|vivah/i, prem: /प्रेम|love/i, sampurna: /सम्पूर्ण|संपूर्ण|sampurna|complete kundali/i, nm: /अंक ज्योतिष|न्यूमरोलॉजी|numerology/i };
+    var ORDER = ["mobile", "kp", "vp", "vivah", "prem", "sampurna", "nm"];
+    var path = location.pathname, here = null;
+    // pages with their own prices (consultation combos, rudraksha, wallet, partners): only linked report prices change
+    var LINK_ONLY = /consultation|rudraksha|account|partner|offer\.html|admin/.test(path);
+    for (var k in PG) if (PG[k].test(path)) { here = k; break; }
+    var RX = /(₹\s?(1,101|1101|399|299|199)|\$\s?(49|24|19|12))(?!\d|,\d)/g;
+    var NEW = abroad ? "$1" : "₹2";
+    var SKIP = ".jt-ticker,.jof-ov,.jof-chip,.jco,.jt-op,[data-no-offer],script,style,textarea,input,select,noscript";
+    function whose(val, usd, el) {
+      var c = ORDER.filter(function (k) { return PR[k][usd ? 1 : 0] === val; });
+      if (!c.length) return null;
+      var a = el.closest("a[href]"), href = a ? a.getAttribute("href") : "";
+      for (var i = 0; i < c.length; i++) if (href && PG[c[i]].test(href.replace(/^\.\.\//, "/").replace(/^(?!\/)/, "/"))) return c[i];
+      if (LINK_ONLY) return null;
+      var blk = el.closest("a,button,li,p,td,th,h1,h2,h3,h4,summary,label,.kp-price,.jco-p") || el, t = blk.textContent || "";
+      for (var j = 0; j < c.length; j++) if (KW[c[j]].test(t)) return c[j];
+      if (LINK_ONLY) return null;
+      return here && c.indexOf(here) >= 0 ? here : null;
+    }
+    function fix(node) {
+      var el = node.parentElement, txt = node.nodeValue;
+      if (!el || !txt || !/[₹$]/.test(txt) || el.closest(SKIP)) return;
+      RX.lastIndex = 0; if (!RX.test(txt)) return; RX.lastIndex = 0;
+      var frag = document.createDocumentFragment(), last = 0, hit = false, m;
+      while ((m = RX.exec(txt))) {
+        var usd = m[1].charAt(0) === "$", val = parseInt((m[2] || m[3]).replace(",", ""), 10);
+        if (!whose(val, usd, el)) continue;
+        hit = true;
+        frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var sp = document.createElement("span"); sp.className = "jt-op"; sp.innerHTML = "<s>" + m[1] + "</s> <b>" + NEW + "</b>";
+        frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if (!hit) return;
+      frag.appendChild(document.createTextNode(txt.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    }
+    function scan(root) {
+      if (!root || Date.now() >= END) return;
+      if (root.nodeType === 3) return fix(root);
+      if (root.nodeType !== 1 || root.closest && root.closest(SKIP)) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+      while ((n = w.nextNode())) if (/[₹$]/.test(n.nodeValue)) list.push(n);
+      list.forEach(fix);
+    }
+    var st = document.createElement("style");
+    st.textContent = ".jt-op{white-space:nowrap}.jt-op s{opacity:.7;font-weight:500;text-decoration-thickness:2px}.jt-op b{font-weight:800}";
+    function go() {
+      document.head.appendChild(st); scan(document.body);
+      var q = [], t = 0;
+      new MutationObserver(function (ms) { ms.forEach(function (x) { if (x.type === "characterData") q.push(x.target); else [].forEach.call(x.addedNodes, function (a) { q.push(a); }); }); clearTimeout(t); t = setTimeout(function () { var l = q; q = []; l.forEach(function (a) { if (a.isConnected) scan(a); }); }, 60); })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+  })();
+
   var base = (function () { var b = document.querySelector("base"); if (b) return ""; return /\/en\//.test(location.pathname) ? "../" : ""; })();
   var OFFER_URL = base + (EN ? "en/offer.html" : "offer.html");
   if (/offer\.html$/.test(location.pathname)) OFFER_URL = "#reports";
