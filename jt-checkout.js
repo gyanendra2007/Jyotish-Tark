@@ -133,9 +133,22 @@ window.JTCheckout = (function () {
   const SITE_BASE = () => location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
   function needAcc() {
     if (window.JTACC) return Promise.resolve(window.JTACC);
-    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=5"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
+    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=6"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
   }
   const mny = (c, v) => (c === "USD" ? "$" + (v % 1 ? Number(v).toFixed(2) : v) : "₹" + Number(v).toLocaleString("en-IN"));
+  (function payuBack() {
+    let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    const pu = q.get("payu"); if (!pu) return;
+    let R = null; try { R = JSON.parse(sessionStorage.getItem("jt_payu_resume") || "null"); } catch (e) { R = null; }
+    if (!R || R.path !== location.pathname || Date.now() - R.at > 2 * 36e5) return;
+    try { sessionStorage.removeItem("jt_payu_resume"); history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* */ }
+    const en0 = /\/en\//.test(location.pathname), amt = q.get("amt") || "";
+    const note = pu === "ok" ? (en0 ? `✓ ₹${amt} added to your wallet — tap Buy to get your report.` : `✓ ₹${amt} वॉलेट में जुड़ गए — अब “खरीदें” दबाइए।`)
+      : (en0 ? "The payment did not go through. Any amount deducted comes back automatically — you can try again." : "भुगतान पूरा नहीं हुआ। पैसा कटा हो तो अपने-आप वापस आ जाएगा — आप दोबारा कोशिश कर सकते हैं।");
+    ga(pu === "ok" ? "payu_success" : "payu_fail", { product: R.product });
+    const go = () => setTimeout(() => walletPay(R.product, R.d || {}, Object.assign({}, R.opts || {}, { _note: note })), 700);
+    if (document.readyState === "complete") go(); else addEventListener("load", go);
+  })();
   function walletPay(product, d, opts) {
     css();
     const en = (opts.lang || d.lang) === "en", T = (h, e) => (en ? e : h);
@@ -165,9 +178,9 @@ window.JTCheckout = (function () {
       box.innerHTML = head() + '<div class="jco-s"></div>';
       A.wallet().then((r) => {
         if (!r || !r.ok) { if (r && r.error === "session") return step1(A, T("सत्र समाप्त — दोबारा लॉगिन करें।", "Session ended — please sign in again.")); throw new Error("w"); }
-        st.bal = r.balance || { INR: 0, USD: 0 }; st.wid = r.wallet_id; st.wait = (r.history || []).filter((x) => x.type === "request");
+        st.bal = r.balance || { INR: 0, USD: 0 }; st.wid = r.wallet_id; st.payu = !!r.payu; st.wait = (r.history || []).filter((x) => x.type === "request");
         if (st.cur === "INR" && !st.bal.INR && st.bal.USD && PRICES[product].usd) st.cur = "USD";
-        draw(A);
+        draw(A, opts._note || "");
       }).catch(() => { box.innerHTML = head() + `<p class="jco-e">${T("बैलेंस नहीं खुल सका — दोबारा कोशिश करें।", "Couldn't load your balance — try again.")}</p><div class="jco-b"><button type="button" class="l" data-x>${T("बंद करें", "Close")}</button><button type="button" data-r>${T("दोबारा", "Retry")}</button></div>`; box.querySelector("[data-x]").onclick = close; box.querySelector("[data-r]").onclick = () => step2(A); });
     }
     function draw(A, note) {
@@ -186,23 +199,31 @@ window.JTCheckout = (function () {
         (opts.question ? `<label for="jcoQ">${T("आपका प्रश्न", "Your question")}</label><textarea id="jcoQ" rows="3" maxlength="600" placeholder="${T("जैसे: मेरी सरकारी नौकरी कब लगेगी?", "e.g. When will I get a government job?")}">${esc(st.q)}</textarea>` : "") +
         `<p style="margin-top:12px">💰 ${T("आपका बैलेंस", "Your balance")}: <b>${mny(c, bal)}</b>${st.wid ? ` <span style="font-size:13px;color:#7A6656">· ${esc(st.wid)}</span>` : ""}</p>` +
         (st.wait && st.wait.length ? `<p class="sm" style="color:#9A3412;font-weight:600">⏳ ${st.wait.map((x) => mny(x.cur, x.amt)).join(", ")} ${T("जोड़ने का अनुरोध — भुगतान मिलते ही जुड़ जाएगा। यह पेज खुला रखें, बैलेंस आते ही “खरीदें” चालू हो जाएगा।", "requested — added once the payment arrives. Keep this page open; “Buy” turns on as soon as the balance comes.")}</p>` : "") +
-        `<p class="jco-e" aria-live="polite">${esc(note || "")}</p>` +
+        `<p class="jco-e" aria-live="polite"${/^✓/.test(note || "") ? ' style="color:#15803D"' : ""}>${esc(note || "")}</p>` +
         (enough ? `<div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button><button type="button" data-buy>${free ? T("✓ मुफ़्त रिपोर्ट खोलें", "✓ Open the free report") : T(`✓ ${mny(c, p.v)} बैलेंस से खरीदें`, `✓ Buy for ${mny(c, p.v)} from balance`)}</button></div>`
-          : `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("बैलेंस जोड़ने के लिए राशि चुनें — WhatsApp पर भुगतान का विवरण मिलेगा, पैसे मिलते ही बैलेंस जुड़ जाएगा।", "Pick an amount to add — you get the payment details on WhatsApp, and the balance is added once the money arrives.")}</p>
+          : (st.payu && c === "INR" ? `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("UPI, कार्ड या नेट-बैंकिंग से अभी जोड़िए — भुगतान होते ही बैलेंस जुड़ जाएगा और आप यहीं लौट आएँगे।", "Add it now with UPI, card or net-banking — the balance is added as soon as you pay and you come straight back here.")}</p>
+            <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-payu="${Math.max(10, Math.ceil(short))}">💳 ${T(`${mny(c, Math.max(10, Math.ceil(short)))} UPI / कार्ड से जोड़ें`, `Add ${mny(c, Math.max(10, Math.ceil(short)))} with UPI / card`)}</button></div>
+            <p class="sm" style="margin-top:8px">${T("या", "Or")} <a href="#" data-top="${uniq[0]}">${T("WhatsApp पर भुगतान करें", "pay on WhatsApp")}</a></p></div>` : `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("बैलेंस जोड़ने के लिए राशि चुनें — WhatsApp पर भुगतान का विवरण मिलेगा, पैसे मिलते ही बैलेंस जुड़ जाएगा।", "Pick an amount to add — you get the payment details on WhatsApp, and the balance is added once the money arrives.")}</p>
             <div class="jco-b" style="margin-top:6px">${uniq.map((v) => `<button type="button" class="l" data-top="${v}">+ ${mny(c, v)}</button>`).join("")}</div>
-            <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-top="${uniq[0]}">📲 ${T(`${mny(c, uniq[0])} WhatsApp पर जोड़ें`, `Add ${mny(c, uniq[0])} on WhatsApp`)}</button></div></div>`) +
+            <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-top="${uniq[0]}">📲 ${T(`${mny(c, uniq[0])} WhatsApp पर जोड़ें`, `Add ${mny(c, uniq[0])} on WhatsApp`)}</button></div></div>`)) +
         `<p style="font-size:13px;margin-top:10px">${T("बैलेंस केवल ज्योतिष तर्क की रिपोर्ट/सेवाओं के लिए है, नकद वापस नहीं निकलता। ", "The balance is only for Jyotish Tark reports and services and can't be withdrawn. ")}<a href="${SITE_BASE()}${en ? "en/" : ""}account.html" target="_blank" rel="noopener">${T("मेरा खाता", "My account")}</a></p>`;
       const q = box.querySelector("#jcoQ"); if (q) q.addEventListener("input", () => { st.q = q.value; });
       box.querySelectorAll("[data-x]").forEach((b) => (b.onclick = close));
       box.querySelectorAll("[data-cur]").forEach((b) => (b.onclick = () => { st.cur = b.dataset.cur; draw(A); }));
       const cd = box.querySelector("[data-cd]"); if (cd) cd.onclick = () => applyCode(A);
-      box.querySelectorAll("[data-top]").forEach((b) => (b.onclick = () => {
-        b.disabled = true;
+      box.querySelectorAll("[data-top]").forEach((b) => (b.onclick = (ev) => {
+        if (ev) ev.preventDefault(); b.disabled = true;
         A.topup(c, Number(b.dataset.top)).then((r) => {
           if (r && r.ok) { ga("wallet_topup_request", { product, currency: c, value: r.amount }); st.wait = (st.wait || []).concat([{ cur: c, amt: r.amount }]); draw(A, ""); startPoll(A); const e2 = box.querySelector(".jco-e"); if (e2) e2.innerHTML = `<span style="color:#15803D">✓ ${T("अनुरोध भेजा गया। WhatsApp नहीं खुला? ", "Request sent. WhatsApp didn't open? ")}<a href="${esc(r.wa)}" target="_blank" rel="noopener">${T("यहाँ दबाएँ", "Tap here")}</a></span>`; }
           else draw(A, r && r.error === "too many" ? T("आपके 3 अनुरोध पहले से प्रतीक्षा में हैं।", "You already have 3 requests waiting.") : T("अनुरोध नहीं भेजा जा सका — दोबारा कोशिश करें।", "Couldn't send the request — try again."));
         }).catch(() => draw(A, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again.")));
       }));
+      const pb = box.querySelector("[data-payu]");
+      if (pb) pb.onclick = () => {
+        pb.disabled = true; pb.textContent = T("PayU भुगतान पेज खुल रहा है…", "Opening the PayU payment page…"); ga("payu_start", { product, value: Number(pb.dataset.payu) });
+        A.payu(Number(pb.dataset.payu), { product, d, opts: Object.assign({}, opts, { _note: "" }) }).then((r) => { if (!r || !r.ok) draw(A, T("भुगतान पेज नहीं खुल सका — दोबारा कोशिश करें।", "Couldn't open the payment page — try again.")); })
+          .catch(() => draw(A, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again.")));
+      };
       const buy = box.querySelector("[data-buy]"); if (buy) buy.onclick = () => doBuy(A, buy);
       if (st.wait && st.wait.length && !enough) startPoll(A);
     }

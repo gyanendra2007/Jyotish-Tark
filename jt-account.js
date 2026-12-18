@@ -78,6 +78,17 @@
       return r;
     });
   }
+  // PayU (UPI / card / net-banking): the server signs the form, the browser goes to PayU and comes back with ?payu=ok
+  function payu(amt, resume) {
+    return call("payu", { amount: amt, back: location.pathname }).then(function (r) {
+      if (!r || !r.ok) return r || { ok: false };
+      try { if (resume) sessionStorage.setItem("jt_payu_resume", JSON.stringify(Object.assign({ at: Date.now(), path: location.pathname }, resume))); } catch (e) { /* */ }
+      var f = document.createElement("form"); f.method = "POST"; f.action = r.url; f.style.display = "none";
+      Object.keys(r.fields).forEach(function (k) { var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = r.fields[k]; f.appendChild(i); });
+      document.body.appendChild(f); f.submit();
+      return r;
+    });
+  }
   function linkWa() {
     return call("walink").then(function (r) {
       if (r && r.ok) { r.wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent("LINK " + r.code); try { window.open(r.wa, "_blank", "noopener"); } catch (e) { /* */ } }
@@ -210,9 +221,10 @@
     function alertBox(t) { var e = host.querySelector("#jaTop .ja-err"); if (e) e.textContent = t; }
     function wallet_() {
       var cur = EN ? "USD" : "INR", f = host.querySelector("#jaTop"), am = host.querySelector("#jaAm"), er = f.querySelector(".ja-err");
-      var AM = { INR: [10, 101, 501, 1100], USD: [1, 10, 25, 50] }, pickA = 0;
+      var AM = { INR: [10, 101, 501, 1100], USD: [1, 10, 25, 50] }, pickA = 0, payuOn = false;
       var drawAm = function () {
         f.querySelectorAll("[data-c]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.c === cur)); });
+        var sb = f.querySelector('button[type="submit"]'); if (sb) sb.textContent = payuOn && cur === "INR" ? T("💳 UPI / कार्ड से अभी जोड़ें", "💳 Add now with UPI / card") : "📲 " + T("WhatsApp पर बैलेंस जोड़ें", "Add balance on WhatsApp");
         am.innerHTML = AM[cur].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === pickA) + '">' + money(cur, v) + "</button>"; }).join("");
       };
       f.addEventListener("click", function (e) {
@@ -226,6 +238,7 @@
         var a = Number(f.a.value) || pickA, min = cur === "USD" ? 1 : 10;
         if (!(a >= min)) { er.textContent = T("कम से कम " + money(cur, min) + " चुनें।", "Choose at least " + money(cur, min) + "."); return; }
         var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+        if (cur === "INR" && payuOn) { er.textContent = T("PayU भुगतान पेज खुल रहा है…", "Opening the PayU payment page…"); payu(a).then(function (r) { if (!r || !r.ok) { btn.disabled = false; er.textContent = T("भुगतान पेज नहीं खुल सका — दोबारा कोशिश करें।", "Couldn't open the payment page — try again."); } }).catch(function () { btn.disabled = false; er.textContent = T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again."); }); return; }
         topup(cur, a).then(function (r) {
           btn.disabled = false;
           if (r && r.ok) { load(); er.innerHTML = '<span style="color:#15803D">✓ ' + T("अनुरोध भेजा गया। WhatsApp नहीं खुला? ", "Request sent. WhatsApp didn't open? ") + '<a href="' + esc(r.wa) + '" target="_blank" rel="noopener">' + T("यहाँ दबाएँ", "Tap here") + "</a></span>"; }
@@ -233,8 +246,10 @@
         }).catch(function () { btn.disabled = false; er.textContent = T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again."); });
       });
       drawAm();
+      (function () { var q = new URLSearchParams(location.search), pu = q.get("payu"); if (!pu) return; er.innerHTML = pu === "ok" ? '<span style="color:#15803D">✓ ' + T("₹" + (q.get("amt") || "") + " आपके वॉलेट में जुड़ गए।", "₹" + (q.get("amt") || "") + " was added to your wallet.") + "</span>" : T("भुगतान पूरा नहीं हुआ। पैसा कटा हो तो अपने-आप वापस आ जाएगा।", "The payment did not go through. Any amount deducted comes back automatically."); try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* */ } })();
       function load() {
         wallet().then(function (r) {
+          if (payuOn !== !!(r && r.payu)) { payuOn = !!(r && r.payu); drawAm(); }
           if (!r || !r.ok) { host.querySelector("#jaB").innerHTML = '<p class="ja-empty">' + T("बैलेंस अभी नहीं खुल सका।", "Couldn't load the balance.") + "</p>"; return; }
           var b = r.balance || {}, wait = (r.history || []).filter(function (x) { return x.type === "request"; });
           host.querySelector("#jaW").textContent = r.wallet_id;
@@ -317,6 +332,6 @@
     })();
   }
 
-  window.JTACC = { gsiButton: gsiButton, wallet: wallet, topup: topup, linkWa: linkWa, money: money, get: get, signedIn: signedIn, call: call, save: save, charts: charts, addChart: addChart, removeChart: removeChart, login: login, logout: logout, page: page, askChart: askChart };
+  window.JTACC = { gsiButton: gsiButton, wallet: wallet, topup: topup, payu: payu, linkWa: linkWa, money: money, get: get, signedIn: signedIn, call: call, save: save, charts: charts, addChart: addChart, removeChart: removeChart, login: login, logout: logout, page: page, askChart: askChart };
   var h = document.getElementById("jtAccount"); if (h) page(h);
 })();

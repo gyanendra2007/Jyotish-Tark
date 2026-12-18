@@ -200,7 +200,7 @@ window.JT_UPI_OFF = true;
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
-  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=5"; s.defer = true; document.head.appendChild(s); } }
+  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=6"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
   // ---------- simple UPI box (consultation, handmade kundali, dakshina, any old payment-form link) ----------
@@ -427,7 +427,7 @@ window.JT_UPI_OFF = true;
     var SLOT = { f5: 1, a15: 1, a30: 1, a60: 1, v30: 1, v60: 1, k15: 1, k30: 1 };
     function needAcc() {
       if (window.JTACC) return Promise.resolve(window.JTACC);
-      return new Promise(function (ok, no) { var x = document.createElement("script"); x.src = siteRoot() + "jt-account.js?v=5"; x.onload = function () { window.JTACC ? ok(window.JTACC) : no(); }; x.onerror = no; document.head.appendChild(x); });
+      return new Promise(function (ok, no) { var x = document.createElement("script"); x.src = siteRoot() + "jt-account.js?v=6"; x.onload = function () { window.JTACC ? ok(window.JTACC) : no(); }; x.onerror = no; document.head.appendChild(x); });
     }
     function form() {
       var meet = plan.g === "meet", slot = !!SLOT[plan.id];
@@ -675,7 +675,7 @@ window.JT_UPI_OFF = true;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=30";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=31";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=3";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=11";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 

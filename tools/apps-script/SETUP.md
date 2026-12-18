@@ -160,3 +160,20 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - Every auto top-up emails you. If the money is not in your bank: wallet-admin.html → recent entries (yellow) → "↩ वापस लें". That UTR can never be used again.
 - Optional Script properties: UPI_ID (default 8318513814@ptsbi), UPI_NAME (default Gyanendra Singh Tomar), AUTO_TOPUP_MAX (default 5000).
 - $ (abroad) payments are always added by hand.
+
+## PayU (UPI / card / net-banking top-up of the wallet)
+
+1. PayU dashboard → Developers (or Payment Gateway → Key & Salt): copy the **Key** and **Salt** (Salt v1).
+   Test mode and live mode have different Key/Salt.
+2. Apps Script → Project Settings → Script properties → add
+   `PAYU_KEY`, `PAYU_SALT`, `PAYU_MODE` = `test` (later `live`). Never paste the Salt anywhere else.
+3. Paste the new Code.gs → Deploy → Manage deployments → Edit → **New version** → Deploy.
+4. In the editor choose `payuCheck` → Run → View log: it must say "✓ Key and salt accepted by PayU".
+5. Test (PAYU_MODE = test): only the owner's Google account sees "💳 UPI / कार्ड से जोड़ें"
+   (account.html → wallet, or any report → buy with low balance). Pay with PayU's test card / test UPI.
+   The money comes back to the page and the wallet shows the amount (note "PayU … · TEST"; reverse it in wallet-admin).
+6. Live: put the live Key/Salt, set `PAYU_MODE` = `live`, Run payuCheck again. Everyone now gets the PayU button.
+7. Optional but recommended: PayU dashboard → Webhooks → Payment success/failure URL = the web app /exec URL
+   (same as WEBAPP_URL in Code.gs), so the wallet is credited even if the customer closes the tab.
+The PayU tab of the sheet lists every attempt (started / credited / failed / check). "check" means PayU's
+verify API did not confirm the amount — look at it in the PayU dashboard; you also get an email.

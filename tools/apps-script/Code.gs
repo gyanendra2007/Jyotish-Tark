@@ -26,6 +26,9 @@
  *   SMS_KEY  (any long secret word; the same word goes into the iPhone Shortcut)
  *   CF_APP_ID, CF_SECRET, CF_MODE (old Cashfree, not used now), GOOGLE_CLIENT_ID (for review sign-in)
  *   GEMINI_KEY (AI helper), GEMINI_MODEL (optional, default below), AI_DAILY_MAX (optional, default 1500 questions per 6 hours)
+ *   PAYU_KEY, PAYU_SALT (PayU dashboard → Developers / Key & Salt), PAYU_MODE = test | live
+ *     test: only the owner's Google account sees the PayU button (customers keep the WhatsApp top-up); live: everyone.
+ *     Run payuCheck() once from the editor — it tells you whether the key and salt are accepted by PayU.
  */
 
 // How customers pay:
@@ -134,6 +137,8 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  const fp = (e && e.parameter) || {};
+  if (fp.txnid && fp.hash && fp.status && fp.key) return payuReturn(fp);
   let b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return out({ ok: false, error: "bad json" }); }
   try {
@@ -713,12 +718,13 @@ function acct(b) {
     r.sh.getRange(r.row, 8).setValue(JSON.stringify(acClean(d)));
     return { ok: true, orders: acOrders(r, acClean(d)) };
   }
-  if (op === "wallet") return Object.assign({ ok: true }, wInfo(r.v[0]));
+  if (op === "wallet") return Object.assign({ ok: true, payu: payuFor(r.v[0]) }, wInfo(r.v[0]));
   if (op === "slots") { const t = String(b.type || ""); if (!CONSULT[t]) return { ok: false, error: "type" }; return { ok: true, slots: bkSlots(t, 60).map(function (x) { return { t: x, hi: bkLabel(x, false), en: bkLabel(x, true) }; }), free_used: t === "f5" ? bkFreeUsed(String(r.v[0]).toLowerCase(), r.v[9]) : false, balance: wBal(r.v[0]).INR, wallet_id: walletId(r.v[0]) }; }
   if (op === "book") return bkBook({ email: String(r.v[0]).toLowerCase(), name: clip(b.name, 80) || r.v[1], phone: String(b.phone || r.v[9] || ""), type: String(b.type || ""), start: b.start, details: clip(b.details, 1500), channel: "website" });
   if (op === "bookings") return { ok: true, bookings: bkMine(String(r.v[0]).toLowerCase(), "") };
   if (op === "bcancel") return bkCancel(b.id, "customer", String(r.v[0]).toLowerCase(), "");
   if (op === "wreq") return wRequest(r, b);
+  if (op === "payu") return payuStart(b);
   if (op === "walink") return { ok: true, code: waLinkCode(r), wallet_id: walletId(r.v[0]) };
   if (op === "logout") { r.sh.getRange(r.row, 6).setValue(JSON.stringify(acSess(r.v[5]).filter(function (x) { return x[0] !== r.h; }))); return { ok: true }; }
   if (op === "delete") { r.sh.deleteRow(r.row); return { ok: true }; }
@@ -1291,3 +1297,85 @@ function setup() {
 function onEdit(e) {
   try { if (e && e.range && e.range.getSheet().getName() === SHEET_REVIEWS) CacheService.getScriptCache().remove("reviews"); } catch (x) { /* ignore */ }
 }
+
+
+// ------------------------------------------------------------------ PayU: add money to the wallet (UPI, cards, net-banking)
+// Flow: website asks payuStart → browser posts a signed form to PayU → PayU posts the result back to this web app
+// (WEBAPP_URL is both surl and furl; set the same URL as the PayU webhook too) → payuReturn checks the reverse hash,
+// asks PayU's verify_payment API, and credits the wallet once per txnid. Hash formulas: docs.payu.in "Generate Hash".
+const SHEET_PAYU = "PayU";
+const PUHEAD = ["Created", "Txn ID", "Email", "Amount (INR)", "Status", "PayU ID", "Mode", "Back to", "Note", "Updated"];
+function payuCfg() {
+  const pr = PropertiesService.getScriptProperties();
+  const key = String(pr.getProperty("PAYU_KEY") || "").trim(), salt = String(pr.getProperty("PAYU_SALT") || "").trim();
+  const live = String(pr.getProperty("PAYU_MODE") || "test").toLowerCase() === "live";
+  return { key: key, salt: salt, live: live, ok: !!(key && salt),
+    pay: live ? "https://secure.payu.in/_payment" : "https://test.payu.in/_payment",
+    api: live ? "https://info.payu.in/merchant/postservice.php?form=2" : "https://test.payu.in/merchant/postservice.php?form=2" };
+}
+function ownerEmail() { try { return String(Session.getEffectiveUser().getEmail() || "").toLowerCase(); } catch (x) { return ""; } }
+// who sees the PayU button: everyone in live mode, only the owner while testing
+function payuFor(email) { const c = payuCfg(); return c.ok && (c.live || String(email || "").toLowerCase() === ownerEmail()); }
+function sha512(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_512, s, Utilities.Charset.UTF_8).map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join(""); }
+function payuStart(b) {
+  const r = acBySession(b.token); if (!r) return { ok: false, error: "session" };
+  const email = String(r.v[0]).toLowerCase(), c = payuCfg();
+  if (!payuFor(email)) return { ok: false, error: "off" };
+  const amt = round2(Number(b.amount));
+  if (!(amt >= 10 && amt <= 100000)) return { ok: false, error: "amount", min: 10, max: 100000 };
+  const back = /^\/[A-Za-z0-9\/_.\-]{0,120}$/.test(String(b.back || "")) ? String(b.back) : "/account.html";
+  const txnid = "JTP" + Date.now().toString(36).toUpperCase() + rand(4);
+  const f = { key: c.key, txnid: txnid, amount: amt.toFixed(2), productinfo: "Jyotish Tark wallet " + walletId(email), firstname: clip(String(r.v[1] || "Customer").replace(/[^A-Za-z0-9 .]/g, " ").trim(), 40) || "Customer",
+    email: email, phone: String(cleanPhone(r.v[9] || b.phone || "") || "9999999999").slice(-10), surl: WEBAPP_URL, furl: WEBAPP_URL, udf1: walletId(email), udf2: "", udf3: "", udf4: "", udf5: "" };
+  f.hash = sha512([f.key, f.txnid, f.amount, f.productinfo, f.firstname, f.email, f.udf1, f.udf2, f.udf3, f.udf4, f.udf5, "", "", "", "", "", c.salt].join("|"));
+  sheet(SHEET_PAYU, PUHEAD).appendRow([new Date(), txnid, email, amt, "started", "", c.live ? "live" : "test", back, "", new Date()]);
+  return { ok: true, url: c.pay, fields: f, test: !c.live };
+}
+function payuVerify(txnid) {
+  const c = payuCfg();
+  const res = UrlFetchApp.fetch(c.api, { method: "post", muteHttpExceptions: true, payload: { key: c.key, command: "verify_payment", var1: txnid, hash: sha512([c.key, "verify_payment", txnid, c.salt].join("|")) } });
+  let j = {}; try { j = JSON.parse(res.getContentText()); } catch (x) { return { ok: false, raw: res.getContentText().slice(0, 200) }; }
+  const t = (j.transaction_details || {})[txnid] || {};
+  return { ok: true, status: String(t.status || ""), amount: Number(t.amt || t.transaction_amount || 0), id: String(t.mihpayid || ""), mode: String(t.mode || ""), msg: String(j.msg || "") };
+}
+function payuReturn(p) {
+  const c = payuCfg(), txnid = String(p.txnid || "");
+  const rev = [p.status, "", "", "", "", "", p.udf5 || "", p.udf4 || "", p.udf3 || "", p.udf2 || "", p.udf1 || "", p.email || "", p.firstname || "", p.productinfo || "", p.amount || "", txnid, p.key || ""].join("|");
+  const hashOk = c.ok && String(p.hash || "").toLowerCase() === sha512((p.additionalCharges ? p.additionalCharges + "|" : "") + c.salt + "|" + rev);
+  const sh = sheet(SHEET_PAYU, PUHEAD), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let ok = false, amt = 0, back = "/account.html", note = "";
+  try {
+    const v = sh.getDataRange().getValues(); let row = 0;
+    for (let i = v.length - 1; i >= 1; i--) if (String(v[i][1]) === txnid) { row = i + 1; break; }
+    if (!row) note = "unknown txnid";
+    else {
+      const x = v[row - 1]; back = String(x[7] || back); amt = Number(x[3]) || 0;
+      if (x[4] === "credited") ok = true;  // already done (browser return and webhook both arrive)
+      else if (!hashOk) note = "hash mismatch";
+      else if (String(p.status).toLowerCase() !== "success") { note = String(p.status || "failed") + " · " + clip(p.error_Message || p.field9 || "", 120); sh.getRange(row, 5).setValue("failed"); }
+      else {
+        const vr = payuVerify(txnid);
+        if (vr.ok && vr.status === "success" && Math.abs(vr.amount - amt) < 0.01) {
+          wAdd(String(x[2]), "INR", amt, "credit", "PayU " + (vr.id || p.mihpayid || "") + " · " + txnid + (x[6] === "test" ? " · TEST" : ""));
+          sh.getRange(row, 5, 1, 6).setValues([["credited", String(vr.id || p.mihpayid || ""), x[6], x[7], vr.mode || String(p.mode || ""), new Date()]]);
+          ok = true;
+        } else { note = "verify: " + (vr.status || vr.msg || vr.raw || "no answer"); sh.getRange(row, 5).setValue("check"); }
+      }
+      if (note) sh.getRange(row, 9, 1, 2).setValues([[clip(note, 200), new Date()]]);
+    }
+  } finally { lock.releaseLock(); }
+  if (!ok && note && note !== "unknown txnid" && !/^failure|^failed|^pending|^user/i.test(note)) try { MailApp.sendEmail(ownerEmail(), "⚠️ PayU payment needs a look — " + txnid, "Txn " + txnid + "\nStatus from PayU: " + (p.status || "") + "\nProblem: " + note + "\nCheck the PayU dashboard and the PayU tab of the sheet."); } catch (x) { /* email is optional */ }
+  const to = SITE.replace(/\/$/, "") + back + (back.indexOf("?") >= 0 ? "&" : "?") + "payu=" + (ok ? "ok" : "fail") + "&amt=" + amt;
+  const hi = !/^\/en\//.test(back);
+  const msg = ok ? (hi ? "✓ ₹" + amt + " आपके वॉलेट में जुड़ गए" : "✓ ₹" + amt + " added to your wallet") : (hi ? "भुगतान पूरा नहीं हुआ — कोई पैसा कटा हो तो 24 घंटे में अपने-आप वापस आ जाता है।" : "The payment did not go through — any amount deducted comes back automatically.");
+  return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font:18px/1.5 system-ui,sans-serif;max-width:460px;margin:12vh auto;padding:24px;text-align:center;background:#FFF8EC;border:1px solid #E7D3A7;border-radius:14px"><p style="font-size:20px;font-weight:700;color:' + (ok ? "#15803D" : "#B42318") + '">' + esc(msg) + '</p><p><a href="' + esc(to) + '" target="_top" style="display:inline-block;background:#7A1F1F;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700">' + (hi ? "वेबसाइट पर वापस जाएँ →" : "Back to the website →") + '</a></p></div><script>setTimeout(function(){try{window.top.location.href=' + JSON.stringify(to) + '}catch(e){}},1200)</script>').setTitle("Jyotish Tark").addMetaTag("viewport", "width=device-width, initial-scale=1");
+}
+// Run once from the editor after adding PAYU_KEY / PAYU_SALT: checks them with PayU (no money moves)
+function payuCheck() {
+  const c = payuCfg();
+  if (!c.ok) { Logger.log("PAYU_KEY or PAYU_SALT is missing in Script properties."); return; }
+  const r = payuVerify("JTCHECK" + Date.now());
+  Logger.log("Mode: " + (c.live ? "LIVE" : "TEST") + " · PayU answered: " + JSON.stringify(r));
+  Logger.log(r.ok && !/hash|invalid|key/i.test(r.msg) ? "✓ Key and salt accepted by PayU. Owner Google account (sees the button in test mode): " + ownerEmail() : "✗ PayU did not accept the key/salt for this mode — check PAYU_MODE (test keys work only with test, live keys only with live).");
+}
+
