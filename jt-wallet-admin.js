@@ -1,4 +1,4 @@
-/* Jyotish Tark — owner page for the wallet: see top-up requests, add balance after the money arrives.
+/* Jyotish Tark — owner page: UPI payments waiting for your check (mark paid → the report opens), WhatsApp chats, bookings.
    Works with the SMS_KEY Script property (asked once, kept only on this phone). */
 (function () {
   "use strict";
@@ -8,6 +8,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function key(v) { try { if (v !== undefined) { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
   function money(c, v) { v = Number(v) || 0; return (c === "USD" ? "$" : "₹") + (c === "USD" ? (v % 1 ? v.toFixed(2) : v) : v.toLocaleString("en-IN")); }
+  function act(action, extra) { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action, key: key() }, extra || {})) }).then(function (r) { return r.json(); }); }
   function call(op, extra) { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: "wadmin", key: key(), op: op }, extra || {})) }).then(function (r) { return r.json(); }); }
   var st = document.createElement("style");
   st.textContent = ".wa{max-width:760px;margin:0 auto;padding:16px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}.wa h2{font-size:22px;color:#5A1430;margin:18px 0 8px}" +
@@ -19,21 +20,18 @@
   document.head.appendChild(st);
   host.className = "wa";
   function login(msg) {
-    host.innerHTML = '<div class="c"><h2 style="margin-top:0">🔐 वॉलेट — मालिक पेज</h2><p>अपना <b>SMS_KEY</b> डालिए (Apps Script → Project Settings → Script properties में जो लिखा है)। यह सिर्फ़ इसी फ़ोन में रहेगा।</p>' +
+    host.innerHTML = '<div class="c"><h2 style="margin-top:0">🔐 मालिक पेज</h2><p>अपना <b>SMS_KEY</b> डालिए (Apps Script → Project Settings → Script properties में जो लिखा है)। यह सिर्फ़ इसी फ़ोन में रहेगा।</p>' +
       '<form id="k"><input type="password" name="k" autocomplete="current-password" placeholder="SMS_KEY"><p class="er">' + esc(msg || "") + '</p><button type="submit">खोलें</button></form></div>';
     host.querySelector("#k").onsubmit = function (e) { e.preventDefault(); key(this.k.value.trim()); main(); };
   }
   function main() {
     if (!key()) return login();
-    host.innerHTML = '<div class="r"><h2 style="flex:1;margin:0">💰 वॉलेट</h2><button class="l" data-a="re">↻ ताज़ा</button><button class="l" data-a="out">लॉग आउट</button></div>' +
+    host.innerHTML = '<div class="r"><h2 style="flex:1;margin:0">💳 UPI भुगतान</h2><button class="l" data-a="re">↻ ताज़ा</button><button class="l" data-a="out">लॉग आउट</button></div>' +
+      '<p style="margin:0 0 8px;color:#7A6656">ग्राहक ने UPI से भुगतान किया है (पिछले 3 दिन)। बैंक/UPI ऐप में ठीक यही राशि (पैसे तक) आ गई हो, तभी “✓ पैसे मिल गए” दबाइए — रिपोर्ट खुल जाएगी, फिर WhatsApp पर लिंक भेजिए।</p><div id="up"><p class="e">लोड हो रहा है…</p></div>' +
+      '<h2>✅ हाल में पक्के हुए</h2><div class="c" id="rc"><p class="e">…</p></div>' +
       '<h2>💬 WhatsApp चैट</h2><div id="ch"><p class="e">…</p></div>' +
-      '<h2>📅 आने वाली बुकिंग</h2><div id="bk"><p class="e">…</p></div>' +
-      '<h2>⏳ बैलेंस जोड़ने के अनुरोध</h2><p style="margin:0 0 8px;color:#7A6656">पैसे आपके खाते में आ जाएँ, तभी “✓ जोड़ें” दबाइए।</p><div id="rq"><p class="e">लोड हो रहा है…</p></div>' +
-      '<h2>➕ किसी को भी बैलेंस दें</h2><div class="c"><form id="f"><input name="q" placeholder="ईमेल, वॉलेट ID (JTW-…) या WhatsApp नंबर" autocomplete="off"><div id="fr"></div></form></div>' +
-      '<h2>🧾 हाल के लेन-देन</h2><div class="c" id="rc"><p class="e">…</p></div>';
+      '<h2>📅 आने वाली बुकिंग (पुरानी)</h2><div id="bk"><p class="e">…</p></div>';
     host.onclick = click;
-    host.querySelector("#f").onsubmit = function (e) { e.preventDefault(); find(this.q.value); };
-    var t = null; host.querySelector("#f").q.oninput = function () { var v = this.value; clearTimeout(t); t = setTimeout(function () { find(v); }, 500); };
     load();
   }
   function istInput(ms) { var d = new Date(ms + 330 * 60000); return d.toISOString().slice(0, 16); }
@@ -46,7 +44,7 @@
         return '<div class="c"><div class="r"><div class="t"><b>' + esc(x.label_hi) + "</b><small>" + esc(x.title_hi) + " · " + esc(x.name) + " · WA +" + esc(x.wa) + " · " + esc(x.id) + (x.amount ? " · ₹" + x.amount : " · मुफ़्त") + "</small></div>" +
           (x.wa ? '<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/' + esc(String(x.wa).replace(/\D/g, "")) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + "</div>" +
           '<form class="g" novalidate data-id="' + esc(x.id) + '" style="margin-top:8px"><input type="datetime-local" name="t" value="' + istInput(x.start) + '"><button type="submit" class="l">🕐 समय बदलें</button>' +
-          '<button type="button" class="l" data-a="bc" data-id="' + esc(x.id) + '" style="grid-column:1/-1">✗ रद्द करें (पैसा ग्राहक के वॉलेट में वापस)</button><p class="ok" style="grid-column:1/-1;margin:0"></p></form></div>';
+          '<button type="button" class="l" data-a="bc" data-id="' + esc(x.id) + '" style="grid-column:1/-1">✗ रद्द करें</button><p class="ok" style="grid-column:1/-1;margin:0"></p></form></div>';
       }).join("") : '<p class="e">कोई आने वाली बुकिंग नहीं।</p>';
       box.querySelectorAll("form[data-id]").forEach(function (f) {
         f.onsubmit = function (e) {
@@ -98,63 +96,36 @@
   }
   function load() {
     loadBk(); loadChats();
-    call("requests").then(function (r) {
-      if (!r || !r.ok) { if (r && r.error === "key") { key(""); return login("यह key सही नहीं है।"); } host.querySelector("#rq").innerHTML = '<p class="er">लोड नहीं हुआ: ' + esc(r && r.error) + "</p>"; return; }
-      host.querySelector("#rq").innerHTML = r.requests.length ? r.requests.map(function (x) {
-        return '<div class="c"><div class="r"><div class="t"><b class="m">' + money(x.cur, x.amt) + "</b><small>" + esc(x.email) + " · " + esc(x.wid) + " · " + esc(x.date) + "</small></div>" +
-          '<button data-a="ok" data-row="' + x.row + '" data-email="' + esc(x.email) + '" data-cur="' + x.cur + '" data-amt="' + x.amt + '">✓ ' + money(x.cur, x.amt) + ' जोड़ें</button><button class="l" data-a="no" data-row="' + x.row + '">✗</button></div></div>';
-      }).join("") : '<p class="e">कोई अनुरोध प्रतीक्षा में नहीं। 🙏</p>';
-      host.querySelector("#rc").innerHTML = r.recent.length ? "<table>" + r.recent.map(function (x) {
-        var L = { credit: "जोड़ा", bonus: "बोनस", purchase: "खरीद", refund: "वापसी", topup: "स्क्रीनशॉट से अपने-आप", reversal: "वापस लिया" };
-        var canRev = /^(topup|credit|bonus)$/.test(x.type) && x.amt > 0 && x.status !== "reversed";
-        return "<tr" + (x.type === "topup" && x.status !== "reversed" ? ' style="background:#FFF8E6"' : "") + "><td>" + esc(x.date) + "</td><td>" + esc(x.email) + "<br><small>" + esc(L[x.type] || x.type) + (x.note ? " · " + esc(x.note) : "") + (x.status === "reversed" ? " · <b>↩ वापस लिया</b>" : "") + "</small>" +
-          (canRev ? '<br><button class="l" data-a="rev" data-row="' + x.row + '" style="margin-top:4px;min-height:34px;padding:0 10px;font-size:13px">↩ वापस लें</button>' : "") +
-          '</td><td style="text-align:right;white-space:nowrap"><b>' + (x.amt > 0 ? "+" : "") + money(x.cur, x.amt) + "</b><br><small>शेष " + money(x.cur, x.bal) + "</small></td></tr>";
-      }).join("") + "</table>" : '<p class="e">अभी कुछ नहीं।</p>';
-    }).catch(function () { host.querySelector("#rq").innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
-  }
-  function find(q) {
-    var box = host.querySelector("#fr"); q = String(q || "").trim(); if (q.length < 3) { box.innerHTML = ""; return; }
-    box.innerHTML = '<p class="e">खोज रहे हैं…</p>';
-    call("find", { q: q }).then(function (r) {
-      if (!r || !r.ok) { box.innerHTML = '<p class="er">' + esc(r && r.error) + "</p>"; return; }
-      box.innerHTML = r.users.length ? r.users.map(function (u) {
-        return '<div class="c" style="margin-top:8px"><b>' + esc(u.name || u.email) + "</b><small>" + esc(u.email) + " · " + esc(u.wid) + (u.wa ? " · WA " + esc(u.wa) : "") + "<br>बैलेंस: " + money("INR", u.balance.INR) + " · " + money("USD", u.balance.USD) + "</small>" +
-          '<form class="g" data-email="' + esc(u.email) + '" style="margin-top:8px"><input name="a" type="number" min="1" step="any" placeholder="राशि"><select name="c"><option value="INR">₹ रुपये</option><option value="USD">$ डॉलर</option></select>' +
-          '<input name="n" placeholder="नोट (जैसे: बैंक से मिला)" style="grid-column:1/-1"><label style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><input type="checkbox" name="b" style="width:auto;min-height:0"> बोनस है (मुफ़्त दिया)</label><button type="submit" style="grid-column:1/-1">बैलेंस जोड़ें</button><p class="ok" style="grid-column:1/-1;margin:0"></p></form></div>';
-      }).join("") : '<p class="e">कोई खाता नहीं मिला। ग्राहक को पहले वेबसाइट पर Google से लॉगिन करना होगा।</p>';
-      box.querySelectorAll("form[data-email]").forEach(function (f) {
-        f.onsubmit = function (e) {
-          e.preventDefault(); var a = Number(f.a.value), out = f.querySelector(".ok");
-          if (!(a > 0)) { out.textContent = "राशि लिखें"; return; }
-          var btn = f.querySelector("button"); btn.disabled = true;
-          call("credit", { email: f.dataset.email, currency: f.c.value, amount: a, note: f.n.value || "added by owner", bonus: f.b.checked }).then(function (r) {
-            btn.disabled = false; out.textContent = r && r.ok ? "✓ जुड़ गया — नया बैलेंस " + money(r.currency, r.balance) : "✗ " + (r && r.error); if (r && r.ok) { f.reset(); load(); }
-          }).catch(function () { btn.disabled = false; out.textContent = "✗ इंटरनेट"; });
-        };
-      });
-    });
+    act("pending").then(function (r) {
+      if (!r || !r.ok) { if (r && r.error === "key") { key(""); return login("यह key सही नहीं है।"); } host.querySelector("#up").innerHTML = '<p class="er">लोड नहीं हो सका।</p>'; return; }
+      var ago = function (t) { var m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " मिनट पहले" : m < 1440 ? Math.round(m / 60) + " घंटे पहले" : Math.round(m / 1440) + " दिन पहले"; };
+      host.querySelector("#up").innerHTML = r.list.length ? r.list.map(function (x) {
+        return '<div class="c"><div class="r"><div class="t"><b class="m">₹' + esc(x.amount) + "</b><small>" + esc(x.product) + " · " + esc(x.name) + " · " + esc(x.phone) + "<br>" + esc(x.order_id) + " · " + ago(x.at) + (x.status === "UPI_WAIT" ? ' · <b style="color:#15803D">ग्राहक ने “भुगतान हो गया” दबाया</b>' : " · अभी QR खुला है") + (/UTR/.test(x.note) ? " · " + esc(x.note) : "") + "</small></div>" +
+          '<button data-a="paid" data-o="' + esc(x.order_id) + '">✓ पैसे मिल गए</button></div></div>';
+      }).join("") : '<p class="e">कोई भुगतान प्रतीक्षा में नहीं। 🙏</p>';
+      host.querySelector("#rc").innerHTML = r.recent.length ? "<table>" + r.recent.map(function (x) { return "<tr><td>₹" + esc(x.amount) + "</td><td>" + esc(x.product) + "<br><small>" + esc(x.name) + " · " + esc(x.order_id) + "</small></td><td><small>" + esc(x.note) + "</small></td></tr>"; }).join("") + "</table>" : '<p class="e">—</p>';
+    }).catch(function () { host.querySelector("#up").innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
   }
   function click(e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     var a = b.dataset.a;
     if (a === "out") { key(""); login(); }
     else if (a === "re") load();
-    else if (a === "ok") {
+    else if (a === "paid") {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "बैंक में पैसे देख लिए? दोबारा दबाएँ"; return; }
       b.disabled = true; b.textContent = "…";
-      call("credit", { email: b.dataset.email, currency: b.dataset.cur, amount: Number(b.dataset.amt), row: Number(b.dataset.row), note: "top-up request" }).then(function (r) {
-        if (r && r.ok) { b.textContent = "✓ जुड़ गया (शेष " + money(r.currency, r.balance) + ")"; setTimeout(load, 1200); } else { b.disabled = false; b.textContent = "✗ " + (r && r.error); }
+      act("markpaid", { order_id: b.dataset.o }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; b.textContent = "✗ " + (r && r.error); return; }
+        var msg = "नमस्ते " + r.name + " जी, आपका भुगतान मिल गया है 🙏 आपकी रिपोर्ट इस लिंक पर खुलेगी: " + r.url + " — इसे सँभालकर रखें, PDF वहीं से डाउनलोड होगी।";
+        var c = b.closest(".c"); c.innerHTML = '<p class="ok">✓ पक्का — रिपोर्ट खुल गई।</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;background:#177a41;border-color:#177a41" target="_blank" rel="noopener" href="https://wa.me/' + esc(r.wa) + "?text=" + encodeURIComponent(msg) + '">WhatsApp पर लिंक भेजें</a>';
       }).catch(function () { b.disabled = false; b.textContent = "✗ इंटरनेट"; });
     } else if (a === "open") { openChat(b.dataset.n);
     } else if (a === "back") { loadChats();
     } else if (a === "bot") { var on = b.dataset.on === "1"; call("wbot", { number: b.dataset.n, on: on }).then(function () { openChat(b.dataset.n); });
-    } else if (a === "rev") {
-      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "पक्का? पैसा बैंक में नहीं आया — दोबारा दबाएँ"; return; }
-      b.disabled = true; call("reverse", { row: b.dataset.row }).then(function (r) { b.textContent = r && r.ok ? "✓ वापस लिया (शेष " + r.balance + ")" : "✗ " + (r && r.error); setTimeout(load, 1500); });
     } else if (a === "bc") {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "पक्का? दोबारा दबाएँ"; return; }
-      b.disabled = true; call("bcancel", { id: b.dataset.id }).then(function (r) { b.textContent = r && r.ok ? "✓ रद्द — ₹" + (r.refunded || 0) + " वॉलेट में वापस" : "✗ " + (r && r.error); setTimeout(loadBk, 1500); });
-    } else if (a === "no") { b.disabled = true; call("cancel", { row: Number(b.dataset.row) }).then(load); }
+      b.disabled = true; call("bcancel", { id: b.dataset.id }).then(function (r) { b.textContent = r && r.ok ? "✓ रद्द" : "✗ " + (r && r.error); setTimeout(loadBk, 1500); });
+    }
   }
   main();
 })();

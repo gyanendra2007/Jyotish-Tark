@@ -125,45 +125,17 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - "My reports" lists PAID/FREE orders whose Email column matches the Google email, plus orders the person linked with order number + phone.
 - To remove someone by hand, delete their row in Users. People can also delete their own account from account.html.
 
-## Wallet (₹ and $ balance) — added Dec 2026
-- Paid reports are bought only from the wallet (sign in + balance). Switch: `WALLET_ONLY` at the top of jt-checkout.js (set false to go back to direct payment later, e.g. when Razorpay is on).
-- **Wallet** tab is created by itself: every top-up request, credit, bonus and purchase is one row. Balance = sum of the Amount column for that email and currency (requests don't count).
-- To add balance: open **jyotishtark.in/wallet-admin.html** on your phone, type your `SMS_KEY` once, tap "✓ जोड़ें" on a request after the money reaches you. Or search any customer and add any amount (tick "बोनस" for free credit).
-- Script property `WALLET_PAY_INFO` (optional): the payment details the WhatsApp AI gives customers (e.g. your bank / international transfer details). Type it yourself in Script properties — never in chat.
-- USD prices live in `PRODUCTS` (usd:) in Code.gs and `PRICES` in jt-checkout.js — change both together.
-
-## Consultation booking (website + WhatsApp) — added Dec 2026
-- Free times: every day 07:00–23:00 India time, at least 4 hours ahead, up to 7 days ahead, 15 min gap after each call.
-  Anything busy in **your Google Calendar** (the account that owns this script) is skipped automatically.
-- Paid from the wallet at booking (first 5-minute call free, once per account / number).
-- Each booking: an event in your Google Calendar (30-min reminder) + an email to you. A **Bookings** tab is created by itself.
-- **Once:** in the Apps Script editor pick `setupBooking` → Run → allow Calendar and Gmail. Then Deploy → Manage deployments → Edit → New version → Deploy.
-- Move or cancel: jyotishtark.in/wallet-admin.html → "आने वाली बुकिंग". Cancel gives the money back to the customer's wallet. After moving, tap "ग्राहक को WhatsApp पर बताएँ" to send them the new time.
-- Customers: website "परामर्श बुक करें"; WhatsApp "बुक", "मेरी बुकिंग", "रद्द JTB…" (up to 4 hours before, full refund to the wallet).
-- To block time (travel, puja, sleep-in), just add an event in your Google Calendar.
-
-## Auto top-up from WhatsApp screenshots — added Dec 2026 (owner's choice: no bank-SMS check)
-- When someone taps "बैलेंस जोड़ें", WhatsApp gets a UPI QR (amount + wallet ID filled in) and the payment details.
-- When they send the payment screenshot, Gemini reads it. The balance is added at once only if ALL hold:
-  successful UPI payment · paid to UPI_ID / UPI_NAME · in ₹ · within 3 days · up to AUTO_TOPUP_MAX (default ₹5,000) · UTR never seen before · not edited.
-  Otherwise you get an email "Check by hand" with the reason, and add it yourself on wallet-admin.html.
-- Every auto top-up emails you. If the money is not in your bank: wallet-admin.html → recent entries (yellow) → "↩ वापस लें". That UTR can never be used again.
-- Optional Script properties: UPI_ID (default 8318513814@ptsbi), UPI_NAME (default Gyanendra Singh Tomar), AUTO_TOPUP_MAX (default 5000).
-- $ (abroad) payments are always added by hand.
-
-## PayU (UPI / card / net-banking top-up of the wallet)
-
-1. PayU dashboard → Developers (or Payment Gateway → Key & Salt): copy the **Key** and **Salt** (Salt v1).
-   Test mode and live mode have different Key/Salt.
-2. Apps Script → Project Settings → Script properties → add
-   `PAYU_KEY`, `PAYU_SALT`, `PAYU_MODE` = `test` (later `live`). Never paste the Salt anywhere else.
-3. Paste the new Code.gs → Deploy → Manage deployments → Edit → **New version** → Deploy.
-4. In the editor choose `payuCheck` → Run → View log: it must say "✓ Key and salt accepted by PayU".
-5. Test (PAYU_MODE = test): only the owner's Google account sees "💳 UPI / कार्ड से जोड़ें"
-   (account.html → wallet, or any report → buy with low balance). Pay with PayU's test card / test UPI.
-   The money comes back to the page and the wallet shows the amount (note "PayU … · TEST"; reverse it in wallet-admin).
-6. Live: put the live Key/Salt, set `PAYU_MODE` = `live`, Run payuCheck again. Everyone now gets the PayU button.
-7. Optional but recommended: PayU dashboard → Webhooks → Payment success/failure URL = the web app /exec URL
-   (same as WEBAPP_URL in Code.gs), so the wallet is credited even if the customer closes the tab.
-The PayU tab of the sheet lists every attempt (started / credited / failed / check). "check" means PayU's
-verify API did not confirm the amount — look at it in the PayU dashboard; you also get an email.
+## Straight UPI payments (since 18 Dec 2026 — wallet, top-ups and PayU removed)
+- Every report and consultation is paid separately, straight to the UPI ID (`UPI_ID` / `UPI_NAME` Script properties,
+  default 8318513814@ptsbi, Gyanendra Singh Tomar). No sign-in, no balance.
+- Reports: the buy box makes an order with its own paise (e.g. ₹299.37) and shows the QR. The customer taps
+  "भुगतान हो गया" → you get an email "UPI check" with a one-tap "Payment received" link, and WhatsApp opens with the order number.
+- On WhatsApp, a payment screenshot for a waiting order is read automatically: if the amount matches to the paise,
+  it was paid to your UPI ID, the UTR is new and the date is recent, the order is marked PAID and the customer gets the
+  report link at once (you get an email "UPI auto-confirmed" — check your bank). Otherwise you get "UPI check" by email.
+  Limit for automatic confirmation: Script property `AUTO_TOPUP_MAX` (default ₹5000).
+- Owner page: jyotishtark.in/wallet-admin.html (your `SMS_KEY`) → "UPI भुगतान" list → "✓ पैसे मिल गए", then
+  "WhatsApp पर लिंक भेजें". WhatsApp chats and old bookings are on the same page.
+- Consultations: the booking box shows the UPI QR for the fee; the customer sends the screenshot on WhatsApp and you
+  fix the call time there. The free 5-minute call goes straight to WhatsApp.
+- Old wallet balances: the Wallet sheet is kept as a record. If any customer still has paid balance, refund it to them by UPI.

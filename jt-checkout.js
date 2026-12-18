@@ -15,8 +15,6 @@ window.JTCheckout = (function () {
   // the UPI ID itself is set once, at the top of jt-site.js (window.JT_UPI)
   const upiCfg = () => (window.JT_UPI_OFF ? { id: "", name: "Jyotish Tark" } : window.JT_UPI || { id: "", name: "Jyotish Tark" });
   const PRICES = { kp: { inr: 299, usd: 19 }, nm: { inr: 299, usd: 19 }, sampurna: { inr: 1101, usd: 49 }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 199, usd: 12 }, vp: { inr: 299, usd: 19 }, vivah: { inr: 399, usd: 24 }, prem: { inr: 299, usd: 19 } };
-  // Dec 2026: paid reports are bought from the account wallet (sign in + balance added by the astrologer). Set false to go back to direct payment.
-  const WALLET_ONLY = true;
   const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html" };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -115,170 +113,8 @@ window.JTCheckout = (function () {
   /* pay(product, details, opts)
      details: {name, dob, time, place, lat, lng, gender, marital, lang, extra}
      opts: {promo, title, question(true = ask for a question), lang} */
-  function pay(product, d, opts) {
-    if (!WALLET_ONLY) return payDirect(product, d, opts);
-    // the wallet needs the new Code.gs; if the live server is still the old one, keep selling the old way
-    return walletReady().then((ok) => (ok ? walletPay(product, d, opts || {}) : payDirect(product, d, opts)));
-  }
-  let walletProbe = null;
-  function walletReady() {
-    try { const v = sessionStorage.getItem("jt-wallet-srv"); if (v) return Promise.resolve(v === "1"); } catch (e) { /* */ }
-    if (!walletProbe) walletProbe = post("wadmin", { op: "ping", key: "" }).then((r) => {
-      const ok = !(r && r.error === "unknown action");
-      try { sessionStorage.setItem("jt-wallet-srv", ok ? "1" : "0"); } catch (e) { /* */ }
-      return ok;
-    }).catch(() => true);
-    return walletProbe;
-  }
-  const SITE_BASE = () => location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
-  function needAcc() {
-    if (window.JTACC) return Promise.resolve(window.JTACC);
-    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=8"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
-  }
-  const mny = (c, v) => (c === "USD" ? "$" + (v % 1 ? Number(v).toFixed(2) : v) : "₹" + Number(v).toLocaleString("en-IN"));
-  (function payuBack() {
-    let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
-    const pu = q.get("payu"); if (!pu) return;
-    let R = null; try { R = JSON.parse(sessionStorage.getItem("jt_payu_resume") || "null"); } catch (e) { R = null; }
-    if (!R || R.path !== location.pathname || Date.now() - R.at > 2 * 36e5) return;
-    try { sessionStorage.removeItem("jt_payu_resume"); history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* */ }
-    const en0 = /\/en\//.test(location.pathname), amt = q.get("amt") || "";
-    const note = pu === "ok" ? (en0 ? `✓ ₹${amt} added to your wallet — tap Buy to get your report.` : `✓ ₹${amt} वॉलेट में जुड़ गए — अब “खरीदें” दबाइए।`)
-      : (en0 ? "The payment did not go through. Any amount deducted comes back automatically — you can try again." : "भुगतान पूरा नहीं हुआ। पैसा कटा हो तो अपने-आप वापस आ जाएगा — आप दोबारा कोशिश कर सकते हैं।");
-    ga(pu === "ok" ? "payu_success" : "payu_fail", { product: R.product });
-    const go = () => setTimeout(() => walletPay(R.product, R.d || {}, Object.assign({}, R.opts || {}, { _note: note })), 700);
-    if (document.readyState === "complete") go(); else addEventListener("load", go);
-  })();
-  function walletPay(product, d, opts) {
-    css();
-    const en = (opts.lang || d.lang) === "en", T = (h, e) => (en ? e : h);
-    const ref = window.JTRef ? window.JTRef.code() : "", own = window.JTRef ? (ls.get("jt_ref_me") || "") : "";
-    const st = { promo: opts.promo || "", promoOff: 0, pt: partner(), cur: nri() && PRICES[product] && PRICES[product].usd ? "USD" : "INR", q: "", poll: 0, bal: null };
-    const ov = document.createElement("div"); ov.className = "jco"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = '<div class="jco-c"><div class="jco-s"></div></div>';
-    document.body.appendChild(ov);
-    const box = ov.querySelector(".jco-c"), close = () => { st.poll = -1; ov.remove(); };
-    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    const off = () => (st.promo ? st.promoOff : st.pt && st.pt.d ? st.pt.d : ref ? 10 : 0);
-    const priceOf = (c) => { const P = PRICES[product] || {}, base = c === "USD" ? P.usd : P.inr; if (base == null) return null; if (offerOn(product)) return { base, v: c === "USD" ? OFFER.usd : offerAmt(), offer: true }; const o = off(); return { base, v: o ? (c === "USD" ? Math.round(base * (100 - o)) / 100 : Math.round(base * (100 - o) / 100)) : base }; };
-    const head = () => `<h3>${esc(opts.title || T("रिपोर्ट", "Report"))}</h3>`;
-    ga("wallet_checkout_open", { product });
-    needAcc().then((A) => (A.signedIn() ? step2(A) : step1(A))).catch(() => { box.innerHTML = head() + `<p>${T("खाता नहीं खुल सका — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Couldn't open your account — check the connection and try again.")}</p><div class="jco-b"><button type="button" class="l" data-x>${T("बंद करें", "Close")}</button></div>`; box.querySelector("[data-x]").onclick = close; });
-    function step1(A, msg) {
-      const p = priceOf("INR");
-      box.innerHTML = head() + (p ? `<div class="jco-p">${p.offer ? `🎁 ${nri() ? "$1" : mny("INR", p.v)}<s>${mny("INR", p.base)}</s>` : `${mny("INR", p.v)}${PRICES[product].usd ? ` <s style="text-decoration:none">· $${priceOf("USD").v}</s>` : ""}`}</div>` : "") +
-        `<p>${T("पेड रिपोर्ट अब <b>आपके खाते के बैलेंस</b> से मिलती है। पहले Google से लॉगिन कीजिए — एक टैप, कोई पासवर्ड नहीं। रिपोर्ट हमेशा “मेरी रिपोर्ट” में रहेगी।", "Paid reports now come from <b>your account balance</b>. First sign in with Google — one tap, no password. The report stays in “My reports” for good.")}</p>
-        <div id="jcoG" style="display:flex;justify-content:center;min-height:48px;margin:10px 0"><span style="font-size:14px">${T("Google बटन लोड हो रहा है…", "Loading the Google button…")}</span></div>
-        <p class="jco-e" aria-live="polite">${esc(msg || "")}</p><div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button></div>`;
-      box.querySelector("[data-x]").onclick = close;
-      A.gsiButton(box.querySelector("#jcoG"), (e) => { if (e) step1(A, T("लॉगिन नहीं हो सका — दोबारा कोशिश करें।", "Couldn't sign in — try again.")); else { ga("login", { method: "Google", where: "checkout" }); step2(A); } })
-        .catch(() => { box.querySelector("#jcoG").innerHTML = `<span style="font-size:14px">${T("Google बटन नहीं खुल सका — इंटरनेट या ब्राउज़र का ट्रैकिंग-ब्लॉक जाँचें।", "The Google button couldn't load — check the connection or tracker blocking.")}</span>`; });
-    }
-    function step2(A) {
-      box.innerHTML = head() + '<div class="jco-s"></div>';
-      A.wallet().then((r) => {
-        if (!r || !r.ok) { if (r && r.error === "session") return step1(A, T("सत्र समाप्त — दोबारा लॉगिन करें।", "Session ended — please sign in again.")); throw new Error("w"); }
-        st.bal = r.balance || { INR: 0, USD: 0 }; st.wid = r.wallet_id; st.payu = !!r.payu; st.wait = (r.history || []).filter((x) => x.type === "request");
-        if (st.cur === "INR" && !st.bal.INR && st.bal.USD && PRICES[product].usd) st.cur = "USD";
-        draw(A, opts._note || "");
-      }).catch(() => { box.innerHTML = head() + `<p class="jco-e">${T("बैलेंस नहीं खुल सका — दोबारा कोशिश करें।", "Couldn't load your balance — try again.")}</p><div class="jco-b"><button type="button" class="l" data-x>${T("बंद करें", "Close")}</button><button type="button" data-r>${T("दोबारा", "Retry")}</button></div>`; box.querySelector("[data-x]").onclick = close; box.querySelector("[data-r]").onclick = () => step2(A); });
-    }
-    function draw(A, note) {
-      const c = st.cur, p = priceOf(c), bal = st.bal[c] || 0, o = off(), free = o >= 100, enough = free || (p && bal >= p.v);
-      const canUsd = !!PRICES[product].usd;
-      const short = p && !enough ? Math.max(0, p.v - bal) : 0;
-      // the wallet minimum is ₹10 / $1, so a ₹2 offer report never forces a ₹100 top-up
-      const sugg = p && p.offer ? (c === "USD" ? [Math.max(1, Math.ceil(short)), 5, 10] : [Math.max(10, Math.ceil(short / 10) * 10), 101, 501])
-        : (c === "USD" ? [Math.max(5, Math.ceil(short)), 25, 50] : [Math.max(100, Math.ceil(short / 100) * 100), 1100, 2100]);
-      const uniq = sugg.filter((v, i) => sugg.indexOf(v) === i && v >= (c === "USD" ? 1 : 10));
-      box.innerHTML = head() +
-        (canUsd ? `<div class="jco-cd" style="margin:4px 0 8px" role="radiogroup"><button type="button" data-cur="INR" style="flex:1;${c === "INR" ? "background:#FFF4DC" : ""}">₹ ${T("रुपये", "Rupees")}</button><button type="button" data-cur="USD" style="flex:1;${c === "USD" ? "background:#FFF4DC" : ""}">$ ${T("डॉलर", "Dollars")}</button></div>` : "") +
-        `<div class="jco-p">${free ? T("मुफ़्त", "Free") : (p.offer ? "🎁 " : "") + mny(c, p.v)}${(o || p.offer) && !free ? `<s>${mny(c, p.base)}</s>` : ""}</div>${p.offer ? `<p class="sm" style="margin:2px 0 0;color:#7A1F1F;font-weight:600">${T("दूसरी वर्षगाँठ ऑफ़र — 22 दिसंबर रात 11:59 तक", "2nd anniversary offer — till 22 Dec, 11:59 pm IST")}</p>` : ""}` +
-        (o ? `<p>${st.promo ? T(`प्रोमो कोड — ${o}% छूट`, `Promo code — ${o}% off`) : st.pt ? T(`पार्टनर कोड ${esc(st.pt.c)} — ${o}% छूट`, `Partner code ${esc(st.pt.c)} — ${o}% off`) : T(`मित्र का कोड — 10% छूट`, `Friend's code — 10% off`)}</p>` : "") +
-        (opts.promo ? "" : `<label for="jcoCd">${T("कूपन / पार्टनर कोड (अगर है)", "Coupon / partner code (if any)")}</label><div class="jco-cd"><input id="jcoCd" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" value="${esc(st.promo || (st.pt ? st.pt.c : ""))}"><button type="button" data-cd>${T("लागू करें", "Apply")}</button></div><p class="jco-cm" aria-live="polite"></p>`) +
-        (opts.question ? `<label for="jcoQ">${T("आपका प्रश्न", "Your question")}</label><textarea id="jcoQ" rows="3" maxlength="600" placeholder="${T("जैसे: मेरी सरकारी नौकरी कब लगेगी?", "e.g. When will I get a government job?")}">${esc(st.q)}</textarea>` : "") +
-        `<p style="margin-top:12px">💰 ${T("आपका बैलेंस", "Your balance")}: <b>${mny(c, bal)}</b>${st.wid ? ` <span style="font-size:13px;color:#7A6656">· ${esc(st.wid)}</span>` : ""}</p>` +
-        (st.wait && st.wait.length ? `<p class="sm" style="color:#9A3412;font-weight:600">⏳ ${st.wait.map((x) => mny(x.cur, x.amt)).join(", ")} ${T("जोड़ने का अनुरोध — भुगतान मिलते ही जुड़ जाएगा। यह पेज खुला रखें, बैलेंस आते ही “खरीदें” चालू हो जाएगा।", "requested — added once the payment arrives. Keep this page open; “Buy” turns on as soon as the balance comes.")}</p>` : "") +
-        `<p class="jco-e" aria-live="polite"${/^✓/.test(note || "") ? ' style="color:#15803D"' : ""}>${esc(note || "")}</p>` +
-        (enough ? `<div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button><button type="button" data-buy>${free ? T("✓ मुफ़्त रिपोर्ट खोलें", "✓ Open the free report") : T(`✓ ${mny(c, p.v)} बैलेंस से खरीदें`, `✓ Buy for ${mny(c, p.v)} from balance`)}</button></div>`
-          : (st.payu && c === "INR" ? `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("UPI, कार्ड या नेट-बैंकिंग से अभी जोड़िए — भुगतान होते ही बैलेंस जुड़ जाएगा और आप यहीं लौट आएँगे।", "Add it now with UPI, card or net-banking — the balance is added as soon as you pay and you come straight back here.")}</p>
-            <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-payu="${Math.max(10, Math.ceil(short))}">💳 ${T(`${mny(c, Math.max(10, Math.ceil(short)))} UPI / कार्ड से जोड़ें`, `Add ${mny(c, Math.max(10, Math.ceil(short)))} with UPI / card`)}</button></div>
-            <p class="sm" style="margin-top:8px">${T("या", "Or")} <a href="#" data-top="${uniq[0]}">${T("WhatsApp पर भुगतान करें", "pay on WhatsApp")}</a></p></div>` : c === "INR" && A.payLink ? `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("राशि चुनकर UPI, कार्ड या नेट-बैंकिंग से PayU पर भुगतान कीजिए — वहाँ वही राशि और अपना Wallet ID भरें। भुगतान की पुष्टि होते ही बैलेंस जुड़ जाएगा; यह पेज खुला रखें।", "Pick an amount and pay on PayU with UPI, card or net-banking — enter the same amount and your Wallet ID there. The balance is added once the payment is confirmed; keep this page open.")}</p>
-            <div class="jco-b" style="margin-top:6px">${uniq.map((v) => `<button type="button" class="l" data-plink="${v}">+ ${mny(c, v)}</button>`).join("")}</div>
-            <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-plink="${uniq[0]}">💳 ${T(`${mny(c, uniq[0])} UPI / कार्ड से भुगतान करें`, `Pay ${mny(c, uniq[0])} with UPI / card`)}</button></div>
-            <p class="sm" style="margin-top:8px">${T("या", "Or")} <a href="#" data-top="${uniq[0]}">${T("WhatsApp पर भुगतान करें", "pay on WhatsApp")}</a></p></div>` : `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("बैलेंस जोड़ने के लिए राशि चुनें — WhatsApp पर भुगतान का विवरण मिलेगा, पैसे मिलते ही बैलेंस जुड़ जाएगा।", "Pick an amount to add — you get the payment details on WhatsApp, and the balance is added once the money arrives.")}</p>
-            <div class="jco-b" style="margin-top:6px">${uniq.map((v) => `<button type="button" class="l" data-top="${v}">+ ${mny(c, v)}</button>`).join("")}</div>
-            <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-top="${uniq[0]}">📲 ${T(`${mny(c, uniq[0])} WhatsApp पर जोड़ें`, `Add ${mny(c, uniq[0])} on WhatsApp`)}</button></div></div>`)) +
-        `<p style="font-size:13px;margin-top:10px">${T("बैलेंस केवल ज्योतिष तर्क की रिपोर्ट/सेवाओं के लिए है, नकद वापस नहीं निकलता। ", "The balance is only for Jyotish Tark reports and services and can't be withdrawn. ")}<a href="${SITE_BASE()}${en ? "en/" : ""}account.html" target="_blank" rel="noopener">${T("मेरा खाता", "My account")}</a></p>`;
-      const q = box.querySelector("#jcoQ"); if (q) q.addEventListener("input", () => { st.q = q.value; });
-      box.querySelectorAll("[data-x]").forEach((b) => (b.onclick = close));
-      box.querySelectorAll("[data-cur]").forEach((b) => (b.onclick = () => { st.cur = b.dataset.cur; draw(A); }));
-      const cd = box.querySelector("[data-cd]"); if (cd) cd.onclick = () => applyCode(A);
-      box.querySelectorAll("[data-top]").forEach((b) => (b.onclick = (ev) => {
-        if (ev) ev.preventDefault(); b.disabled = true;
-        A.topup(c, Number(b.dataset.top)).then((r) => {
-          if (r && r.ok) { ga("wallet_topup_request", { product, currency: c, value: r.amount }); st.wait = (st.wait || []).concat([{ cur: c, amt: r.amount }]); draw(A, ""); startPoll(A); const e2 = box.querySelector(".jco-e"); if (e2) e2.innerHTML = `<span style="color:#15803D">✓ ${T("अनुरोध भेजा गया। WhatsApp नहीं खुला? ", "Request sent. WhatsApp didn't open? ")}<a href="${esc(r.wa)}" target="_blank" rel="noopener">${T("यहाँ दबाएँ", "Tap here")}</a></span>`; }
-          else draw(A, r && r.error === "too many" ? T("आपके 3 अनुरोध पहले से प्रतीक्षा में हैं।", "You already have 3 requests waiting.") : T("अनुरोध नहीं भेजा जा सका — दोबारा कोशिश करें।", "Couldn't send the request — try again."));
-        }).catch(() => draw(A, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again.")));
-      }));
-      box.querySelectorAll("[data-plink]").forEach((b) => (b.onclick = () => {
-        const v = Number(b.dataset.plink); b.disabled = true; ga("payu_link", { product, value: v });
-        A.payLink(c, v, st.wid).then((r) => {
-          if (r && r.ok) { st.wait = (st.wait || []).concat([{ cur: c, amt: v }]); draw(A, ""); startPoll(A); const e2 = box.querySelector(".jco-e"); if (e2) e2.innerHTML = `<span style="color:#15803D">✓ ${T(`PayU का भुगतान पेज नए टैब में खुला है। वहाँ <b>₹${v}</b> और Wallet ID <b>${esc(st.wid || "")}</b> (कॉपी हो चुका है) भरें। भुगतान की पुष्टि होते ही बैलेंस जुड़ जाएगा और “खरीदें” चालू हो जाएगा।`, `The PayU payment page opened in a new tab. Enter <b>₹${v}</b> and Wallet ID <b>${esc(st.wid || "")}</b> (already copied). Once the payment is confirmed the balance is added and “Buy” turns on.`)} <a href="${A.PAYU_LINK}" target="_blank" rel="noopener">${T("पेज नहीं खुला? यहाँ दबाएँ", "Page didn't open? Tap here")}</a></span>`; }
-          else draw(A, r && r.error === "too many" ? T("आपके 3 अनुरोध पहले से प्रतीक्षा में हैं।", "You already have 3 requests waiting.") : T("अभी नहीं हो सका — दोबारा कोशिश करें।", "Couldn't do it now — try again."));
-        }).catch(() => draw(A, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again.")));
-      }));
-      const pb = box.querySelector("[data-payu]");
-      if (pb) pb.onclick = () => {
-        pb.disabled = true; pb.textContent = T("PayU भुगतान पेज खुल रहा है…", "Opening the PayU payment page…"); ga("payu_start", { product, value: Number(pb.dataset.payu) });
-        A.payu(Number(pb.dataset.payu), { product, d, opts: Object.assign({}, opts, { _note: "" }) }).then((r) => { if (!r || !r.ok) draw(A, T("भुगतान पेज नहीं खुल सका — दोबारा कोशिश करें।", "Couldn't open the payment page — try again.")); })
-          .catch(() => draw(A, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again.")));
-      };
-      const buy = box.querySelector("[data-buy]"); if (buy) buy.onclick = () => doBuy(A, buy);
-      if (st.wait && st.wait.length && !enough) startPoll(A);
-    }
-    async function applyCode(A) {
-      const inp = box.querySelector("#jcoCd"), msg = box.querySelector(".jco-cm"); if (!inp) return true;
-      const c = inp.value.trim().toUpperCase().replace(/\s+/g, "");
-      if (!c) { st.promo = ""; st.promoOff = 0; draw(A); return true; }
-      const po = window.JTPromo ? await window.JTPromo.check(c) : 0;
-      if (po) { st.promo = c; st.promoOff = po; draw(A); const m = box.querySelector(".jco-cm"); if (m) m.textContent = T("✓ कोड लागू हो गया।", "✓ Code applied."); return true; }
-      msg.textContent = T("जाँच रहे हैं…", "Checking…");
-      let o = null; try { o = await checkPartner(c); } catch (e) { o = null; }
-      if (o) { st.promo = ""; st.promoOff = 0; st.pt = o; draw(A); return true; }
-      msg.textContent = T("यह कोड मान्य नहीं है।", "This code is not valid."); return false;
-    }
-    function startPoll(A) {
-      if (st.poll) return; st.poll = 1;
-      const tick = () => {
-        if (st.poll < 0 || !document.body.contains(ov)) return;
-        A.wallet().then((r) => {
-          if (r && r.ok) { const was = st.bal[st.cur]; st.bal = r.balance; st.wait = (r.history || []).filter((x) => x.type === "request"); if (st.bal[st.cur] !== was) { st.poll = 0; draw(A, T("✓ बैलेंस जुड़ गया!", "✓ Balance added!")); return; } }
-          setTimeout(tick, 20000);
-        }).catch(() => setTimeout(tick, 30000));
-      };
-      setTimeout(tick, 20000);
-    }
-    async function doBuy(A, btn) {
-      if (opts.question && st.q.trim().length < 5) { draw(A, T("कृपया अपना प्रश्न लिखें।", "Please write your question.")); return; }
-      const inp = box.querySelector("#jcoCd"); if (inp && inp.value.trim() && inp.value.trim().toUpperCase() !== (st.promo || (st.pt ? st.pt.c : "")) && !(await applyCode(A))) return;
-      btn.disabled = true; btn.textContent = T("कृपया रुकें…", "Please wait…");
-      const acct = A.get() || {}, saved = JSON.parse(ls.get("jt_contact") || "{}");
-      const extra = Object.assign({}, d.extra || {}, st.q.trim() ? { question: st.q.trim() } : {});
-      let r;
-      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { product, intl: nri(), wallet: true, token: acct.token, currency: st.cur, name: d.name, phone: saved.p || "", email: acct.user ? acct.user.email : "", dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
-      catch (e) { r = { ok: false, error: "network" }; }
-      if (r && r.ok && (r.paid || r.free)) {
-        ga("purchase", { transaction_id: r.order_id, value: r.amount || 0, currency: r.currency || st.cur, items: [{ item_name: product }], method: "wallet" });
-        st.poll = -1; box.innerHTML = head() + `<div class="jco-s"></div><p style="text-align:center">${T("✓ हो गया! आपकी रिपोर्ट खुल रही है…", "✓ Done! Opening your report…")}</p>`;
-        location.href = `${SITE_BASE()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(r.order_id)}`;
-        return;
-      }
-      if (r && r.error === "balance") { st.bal[r.currency || st.cur] = r.balance; draw(A, T("बैलेंस कम है।", "Not enough balance.")); return; }
-      if (r && r.error === "session") { step1(A, T("सत्र समाप्त — दोबारा लॉगिन करें।", "Session ended — please sign in again.")); return; }
-      draw(A, r && r.error === "offer_wait" ? T("₹2 ऑफ़र सर्वर पर अभी चालू हो रहा है — कुछ मिनट बाद दोबारा कोशिश करें। जल्दी हो तो WhatsApp करें: 92364 91389", "The anniversary offer is just switching on — please try again in a few minutes, or WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है।", "This report is not live on the server yet.") : T("खरीद पूरी नहीं हो सकी — बैलेंस नहीं कटा। दोबारा कोशिश करें।", "The purchase didn't go through — no balance was used. Try again."));
-    }
-  }
+  // every paid report is paid straight to our UPI ID (QR / UPI app); the order unlocks once the payment is confirmed
+  function pay(product, d, opts) { return payDirect(product, d, opts); }
   function payDirect(product, d, opts) {
     opts = opts || {}; css();
     const en = (opts.lang || d.lang) === "en", T = (h, e) => (en ? e : h);
@@ -533,5 +369,5 @@ window.JTCheckout = (function () {
     try { const cf = (await loadSdk())({ mode: r.mode === "sandbox" ? "sandbox" : "production" }); cf.checkout({ paymentSessionId: r.payment_session_id, redirectTarget: "_self" }); return Object.assign({ redirect: true }, r); }
     catch (e) { return { ok: false, error: "sdk" }; }
   }
-  return { OFFER, offerOn, offerAmt, API, enabled, pay, walletReady, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
+  return { OFFER, offerOn, offerAmt, API, enabled, pay, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
 })();

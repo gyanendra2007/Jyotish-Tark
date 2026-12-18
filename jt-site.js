@@ -3,8 +3,8 @@
 // base folder of the site (pages in /en/ load scripts from the parent folder)
 window.JT_BASE = (function () { try { var c = document.currentScript; return c && c.src ? c.src.replace(/jt-site\.js[^\/]*$/, "") : ""; } catch (e) { return ""; } })();
 window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Singh Tomar" };
-// Dec 2026: no UPI QR anywhere — payments are arranged on WhatsApp and reports are bought from the account wallet. Set false to show the UPI QR again.
-window.JT_UPI_OFF = true;
+// Dec 2026: every payment goes straight to this UPI ID (QR / UPI app), no account balance. Set true to hide the UPI QR.
+window.JT_UPI_OFF = false;
 (function () {
   "use strict";
   function menu() {
@@ -200,7 +200,7 @@ window.JT_UPI_OFF = true;
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
-  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=8"; s.defer = true; document.head.appendChild(s); } }
+  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=9"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
   // ---------- simple UPI box (consultation, handmade kundali, dakshina, any old payment-form link) ----------
@@ -276,7 +276,7 @@ window.JT_UPI_OFF = true;
   ];
   var FAQ = [
     ["पहली 5 मिनट की कॉल मुफ़्त कैसे है?", "पहली बार बात करने वालों के लिए 5 मिनट की एक कॉल मुफ़्त है — एक मोबाइल नंबर पर एक बार। अपनी समस्या बताइए, फिर आगे की कॉल चुनें।"],
-    ["भुगतान कब और कैसे करना है?", "पहली मुफ़्त कॉल को छोड़कर हर परामर्श का भुगतान पहले होता है — सुरक्षित ऑनलाइन भुगतान पेज पर। भुगतान के बाद WhatsApp पर आपका विवरण पहले से भरा संदेश खुलेगा; वहीं समय तय होगा।"],
+    ["भुगतान कब और कैसे करना है?", "पहली मुफ़्त कॉल को छोड़कर हर परामर्श का भुगतान पहले होता है — सीधे UPI से (QR स्कैन करें या UPI ऐप खोलें)। भुगतान के बाद WhatsApp पर स्क्रीनशॉट और आपका विवरण जाता है; वहीं कॉल का समय तय होता है।"],
     ["अपॉइंटमेंट की तारीख बदल सकते हैं?", "हाँ, व्यक्तिगत भेंट की तारीख 48 घंटे पहले बताकर बदली जा सकती है। अग्रिम भुगतान का रिफ़ंड नहीं होता — केवल तारीख बदलने की सुविधा है।"],
     ["कॉल का समय कैसे तय होगा?", "भुगतान के बाद WhatsApp संदेश भेजें — वहाँ आपकी सुविधा के अनुसार समय तय किया जाता है।"],
     ["कॉल के लिए क्या तैयार रखें?", "जन्म तिथि, जन्म का सही समय और जन्म स्थान — और अपने 2–3 मुख्य प्रश्न।"],
@@ -417,97 +417,46 @@ window.JT_UPI_OFF = true;
     var views = {
       home: home,
       ai: function () { ai(); },
-      book: function () { say(back() + '<p class="jt-bot-msg">कौन सा परामर्श चाहिए? <small>पहली 5 मिनट की कॉल मुफ़्त · बाकी वॉलेट बैलेंस से · समय आप खुद चुनें</small></p>' + priceList(true)); },
+      book: function () { say(back() + '<p class="jt-bot-msg">कौन सा परामर्श चाहिए? <small>पहली 5 मिनट की कॉल मुफ़्त · बाकी का भुगतान सीधे UPI से · समय WhatsApp पर तय</small></p>' + priceList(true)); },
       price: function () { say(back() + '<p class="jt-bot-msg">परामर्श शुल्क <small>पहली 5 मिनट की कॉल मुफ़्त</small></p>' + priceList(false) + '<div class="jt-bot-opts"><button type="button" data-a="book">📞 अभी बुक करें</button><a href="consultation.html">पूरी जानकारी देखें →</a></div>'); },
       kundali: function () { say(back() + '<p class="jt-bot-msg">कुंडली</p><div class="jt-bot-opts"><a href="kundali-form.html">मुफ़्त जन्म कुंडली बनाएँ</a><a href="sampurna-kundali.html">सम्पूर्ण कुंडली (35+ पेज) · ₹1,101</a><a href="kundali-form.html">हस्तनिर्मित कुंडली · ₹2,100</a><a href="kundali-milan.html">मुफ़्त कुंडली मिलान</a><button type="button" data-a="plan" data-id="k30">30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली · ₹1,501</button></div>'); },
       daily: function () { say(back() + '<p class="jt-bot-msg">रोज़ की जानकारी</p><div class="jt-bot-opts"><a href="rashifal.html">आज का राशिफल</a><a href="panchang.html">आज का पंचांग</a><a href="ekadashi-list.html">एकादशी सूची 2026–27</a><a href="tyohar-2026.html">त्योहार 2026</a><a href="vivah-muhurat-2026.html">विवाह मुहूर्त 2026</a></div>'); },
       bhakti: function () { say(back() + '<p class="jt-bot-msg">भक्ति संग्रह</p><div class="jt-bot-opts"><a href="hanuman-chalisa.html">हनुमान चालीसा</a><a href="om-jai-jagdish-hare-aarti.html">ॐ जय जगदीश हरे</a><a href="sundarkand.html">सुंदरकांड</a><a href="ekadashi-vrat-katha.html">एकादशी व्रत कथा</a><a href="bhakti-sangrah.html">सभी पाठ, आरती व कथाएँ →</a></div>'); },
       faq: function () { say(back() + '<p class="jt-bot-msg">सामान्य प्रश्न</p>' + FAQ.map(function (q) { return "<details><summary>" + q[0] + "</summary><p>" + q[1] + "</p></details>"; }).join("") + '<div class="jt-bot-opts"><button type="button" data-a="book">📞 परामर्श बुक करें</button></div>'); }
     };
-    var SLOT = { f5: 1, a15: 1, a30: 1, a60: 1, v30: 1, v60: 1, k15: 1, k30: 1 };
-    function needAcc() {
-      if (window.JTACC) return Promise.resolve(window.JTACC);
-      return new Promise(function (ok, no) { var x = document.createElement("script"); x.src = siteRoot() + "jt-account.js?v=8"; x.onload = function () { window.JTACC ? ok(window.JTACC) : no(); }; x.onerror = no; document.head.appendChild(x); });
-    }
     function form() {
-      var meet = plan.g === "meet", slot = !!SLOT[plan.id];
+      var meet = plan.g === "meet", amt = parseInt(String(plan.p).replace(/[^0-9]/g, ""), 10) || 0, upi = amt > 0 && !meet;
       say('<button type="button" class="jt-bot-back" data-a="book">← दूसरा विकल्प चुनें</button>' +
-        '<p class="jt-bot-msg"><b>' + plan.t + "</b> · " + plan.p + "<small>" + (slot ? (plan.id === "f5" ? "पहली बार बात करने वालों के लिए मुफ़्त — एक खाते/नंबर पर एक बार। " : "भुगतान आपके वॉलेट बैलेंस से। ") + "अगले कदम में अपना समय चुनिए — रोज़ सुबह 7 से रात 11 बजे तक, कम से कम 4 घंटे बाद का।" : "विवरण WhatsApp पर जाएगा — ज्योतिषी जी समय और भुगतान बताएँगे।") + "</small></p>" +
+        '<p class="jt-bot-msg"><b>' + plan.t + "</b> · " + plan.p + "<small>" + (upi ? "अगले कदम में " + plan.p + " UPI से भेजें, फिर WhatsApp पर स्क्रीनशॉट — ज्योतिषी जी वहीं कॉल का समय तय करेंगे।" : plan.id === "f5" ? "पहली बार बात करने वालों के लिए मुफ़्त — एक नंबर पर एक बार। विवरण WhatsApp पर जाएगा, वहीं समय तय होगा।" : "विवरण WhatsApp पर जाएगा — ज्योतिषी जी तारीख और अग्रिम भुगतान बताएँगे।") + "</small></p>" +
         '<form class="jt-bot-form" novalidate>' +
         '<label>आपका नाम<input name="n" autocomplete="name" required></label>' +
-        (slot ? '<label>WhatsApp नंबर (इसी पर कॉल आएगी)<input name="m" type="tel" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX" required></label>' : "") +
         '<label>जन्म तिथि<input name="d" type="date" required></label>' +
         '<label>जन्म समय<input name="t" type="time"></label>' +
         '<label>जन्म स्थान<input name="p" placeholder="जैसे: लखनऊ, उत्तर प्रदेश"></label>' +
         (meet ? '<label>पसंद की तारीख व शहर<input name="w" placeholder="जैसे: 20 नवंबर, लखनऊ"></label>' : "") +
         '<label>मुख्य प्रश्न (वैकल्पिक)<textarea name="q" rows="2" placeholder="जैसे: करियर, विवाह, नौकरी"></textarea></label>' +
         '<p class="jt-bot-err" role="alert"></p>' +
-        '<button type="submit" class="jt-bot-send">' + (slot ? "समय चुनें →" : "WhatsApp पर भेजें") + "</button></form>");
+        '<button type="submit" class="jt-bot-send">' + (upi ? "भुगतान पर जाएँ →" : "WhatsApp पर भेजें") + "</button></form>");
       body.querySelector("form").addEventListener("input", function (e) { e.currentTarget.querySelector(".jt-bot-err").textContent = ""; });
       body.querySelector("form").addEventListener("submit", function (e) {
         e.preventDefault();
         var f = e.target, v = function (k) { return f[k] ? f[k].value.trim() : ""; }, er = f.querySelector(".jt-bot-err");
         if (!v("n") || !v("d")) { er.textContent = "कृपया नाम और जन्म तिथि भरें।"; (v("n") ? f.d : f.n).focus(); return; }
-        if (slot && v("m").replace(/\D/g, "").length < 10) { er.textContent = "कृपया सही WhatsApp नंबर लिखें।"; f.m.focus(); return; }
-        var d = v("d").split("-"), dd = d.length === 3 ? d[2] + "-" + d[1] + "-" + d[0] : v("d");
+                var d = v("d").split("-"), dd = d.length === 3 ? d[2] + "-" + d[1] + "-" + d[0] : v("d");
         var det = "जन्म तिथि: " + dd + (v("t") ? "\nजन्म समय: " + v("t") : "") + (v("p") ? "\nजन्म स्थान: " + v("p") : "") + (v("q") ? "\nप्रश्न: " + v("q") : "");
-        if (slot) return pickTime({ name: v("n"), phone: v("m"), details: det });
         var msg = "नमस्ते, मुझे " + plan.t + " (" + plan.p + ") चाहिए।\nनाम: " + v("n") + "\n" + det + (v("w") ? "\nपसंद की तारीख/शहर: " + v("w") : "") + "\n(jyotishtark.in से)";
         try { if (window.gtag) window.gtag("event", "generate_lead", { lead_type: plan.id, currency: "INR" }); } catch (err) { /* ignore */ }
+        if (upi) {
+          var paid = "नमस्ते, मैंने " + plan.t + " के लिए " + plan.p + " UPI से भेजे हैं (स्क्रीनशॉट साथ में)। कृपया कॉल का समय बताइए।\nनाम: " + v("n") + "\n" + det + "\n(jyotishtark.in से)";
+          upiBox({ amount: amt, title: plan.t, msg: paid, note: "JT " + plan.id });
+          say('<p class="jt-bot-msg">💳 ' + plan.p + ' UPI से भेजें — QR या UPI ऐप से।<small>भुगतान के बाद “भुगतान हो गया — WhatsApp पर भेजें” दबाकर स्क्रीनशॉट भेजें। ज्योतिषी जी वहीं कॉल का समय तय करेंगे।</small></p><div class="jt-bot-opts"><button type="button" data-a="book">← दूसरा विकल्प</button></div>');
+          return;
+        }
         window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
         say('<p class="jt-bot-msg">धन्यवाद 🙏 WhatsApp में संदेश तैयार है — वहाँ <b>Send</b> दबाएँ।</p><div class="jt-bot-opts"><button type="button" data-a="home">← ज्योतिष AI</button></div>');
       });
     }
     function money(v) { return "₹" + Number(v).toLocaleString("en-IN"); }
-    // old server (no booking yet) or sign-in not working: fall back to a WhatsApp message, the one case where WhatsApp is needed
-    function waFallback(info, note) {
-      var msg = "नमस्ते, मुझे " + plan.t + " (" + plan.p + ") बुक करना है।\nनाम: " + info.name + "\nWhatsApp: " + info.phone + "\n" + info.details + "\n(jyotishtark.in से)";
-      say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg">' + esc(note || "ऑनलाइन बुकिंग अभी शुरू हो रही है।") + '<small>तब तक अपना विवरण WhatsApp पर भेजिए — ज्योतिषी जी समय तय करेंगे।</small></p><div class="jt-bot-opts"><a href="https://wa.me/' + WA + "?text=" + encodeURIComponent(msg) + '" target="_blank" rel="noopener">WhatsApp पर भेजें</a></div>');
-    }
-    function pickTime(info, msg) {
-      say('<p class="jt-bot-msg">⏳ खाली समय देख रहे हैं…</p>');
-      needAcc().then(function (A) {
-        if (!A.signedIn()) {
-          say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg"><b>पहले Google से लॉगिन कीजिए</b><small>बुकिंग आपके खाते और वॉलेट से जुड़ती है — एक टैप, कोई पासवर्ड नहीं।</small></p><div id="jtBkG" style="display:flex;justify-content:center;min-height:48px;margin:8px 0"></div><p class="jt-bot-err" role="alert">' + esc(msg || "") + "</p>");
-          A.gsiButton(body.querySelector("#jtBkG"), function (err) { if (!err) return pickTime(info); info.tries = (info.tries || 0) + 1; info.tries > 1 ? waFallback(info, "लॉगिन नहीं हो पा रहा।") : pickTime(info, "लॉगिन नहीं हो सका — दोबारा कोशिश करें।"); }).catch(function () { body.querySelector("#jtBkG").textContent = "Google बटन नहीं खुल सका — इंटरनेट जाँचें।"; });
-          return;
-        }
-        A.call("slots", { type: plan.id }).then(function (r) {
-          if (!r || !r.ok) { if (r && r.error === "session") return pickTime(info, "सत्र समाप्त — दोबारा लॉगिन करें।"); if (r && (r.error === "op" || r.error === "unknown action")) return waFallback(info); throw new Error("x"); }
-          if (r.free_used) return say('<button type="button" class="jt-bot-back" data-a="book">← दूसरा विकल्प चुनें</button><p class="jt-bot-msg">🙏 मुफ़्त 5 मिनट की कॉल इस खाते पर पहले ली जा चुकी है। कोई दूसरा विकल्प चुनिए।</p>');
-          if (!r.slots.length) return say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg">🙏 अगले 7 दिनों में खाली समय नहीं मिला। WhatsApp करें: 92364 91389</p>');
-          var days = {}, order = [];
-          r.slots.forEach(function (x) { var k = x.hi.split(",")[0]; if (!days[k]) { days[k] = []; order.push(k); } days[k].push(x); });
-          say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg"><b>' + plan.t + "</b> · " + plan.p + "<small>समय चुनिए (भारतीय समय)। आपका बैलेंस: " + money(r.balance) + " · " + esc(r.wallet_id) + "</small></p>" +
-            order.slice(0, 7).map(function (k) { return '<p style="margin:10px 0 4px;font-weight:700;color:#7A1F1F">' + esc(k) + '</p><div class="jt-bot-opts" style="display:flex;flex-wrap:wrap;gap:6px">' + days[k].slice(0, 12).map(function (x) { return '<button type="button" data-slot="' + x.t + '" data-lab="' + esc(x.hi) + '" style="min-width:auto;padding:6px 10px">' + esc(x.hi.split(", ")[1]) + "</button>"; }).join("") + "</div>"; }).join(""));
-          body.querySelectorAll("[data-slot]").forEach(function (b) { b.addEventListener("click", function () { confirmTime(A, info, +b.dataset.slot, b.dataset.lab, r); }); });
-        }).catch(function () { say('<button type="button" class="jt-bot-back" data-a="book">← वापस</button><p class="jt-bot-msg">समय नहीं खुल सका — इंटरनेट जाँचकर दोबारा कोशिश करें।</p>'); });
-      }).catch(function () { say('<p class="jt-bot-msg">खाता नहीं खुल सका — पेज दोबारा खोलें।</p>'); });
-    }
-    function confirmTime(A, info, start, lab, r, note) {
-      var price = parseInt(String(plan.p).replace(/[^0-9]/g, ""), 10) || 0, enough = r.balance >= price;
-      say('<button type="button" class="jt-bot-back" data-a="book">← दूसरा विकल्प</button><p class="jt-bot-msg"><b>' + plan.t + "</b><small>" + esc(lab) + " (IST) · WhatsApp " + esc(info.phone) + "</small></p>" +
-        '<p class="jt-bot-msg">' + (price ? "शुल्क " + money(price) + " · आपका बैलेंस " + money(r.balance) : "मुफ़्त") + "</p>" +
-        (note ? '<p class="jt-bot-err" role="alert">' + esc(note) + "</p>" : "") +
-        (enough ? '<button type="button" class="jt-bot-send" data-ok>✓ ' + (price ? money(price) + " वॉलेट से देकर पक्का करें" : "बुकिंग पक्की करें") + "</button>"
-          : '<p class="jt-bot-msg"><b>' + money(price - r.balance) + " और चाहिए।</b><small>राशि चुनें — WhatsApp पर भुगतान का विवरण मिलेगा, पैसे मिलते ही बैलेंस जुड़ जाएगा। फिर यही समय चुनिए।</small></p>" +
-            '<div class="jt-bot-opts">' + [Math.max(100, Math.ceil((price - r.balance) / 100) * 100), 1100, 2100].filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (x) { return '<button type="button" data-top="' + x + '">+ ' + money(x) + "</button>"; }).join("") + "</div>") +
-        '<small style="display:block;margin-top:8px;color:#7A6656">4 घंटे पहले तक रद्द करने पर पूरा पैसा वॉलेट में वापस। ज्योतिषी जी ज़रूरत पड़ने पर समय बदल सकते हैं — WhatsApp पर बताया जाएगा।</small>');
-      var ok = body.querySelector("[data-ok]");
-      if (ok) ok.addEventListener("click", function () {
-        ok.disabled = true; ok.textContent = "कृपया रुकें…";
-        A.call("book", { type: plan.id, start: start, name: info.name, phone: info.phone, details: info.details }).then(function (b) {
-          if (b && b.ok) {
-            try { if (window.gtag) window.gtag("event", "purchase", { transaction_id: b.id, value: b.amount, currency: "INR", items: [{ item_name: plan.id }], method: "wallet" }); } catch (err) { /* */ }
-            return say('<p class="jt-bot-msg">🎉 <b>बुकिंग पक्की!</b> ' + esc(b.id) + "<small>" + esc(b.title_hi) + " · " + esc(b.label_hi) + " (IST)" + (b.video ? "<br>🎥 ज्योतिषी जी " + esc(info.phone) + " पर WhatsApp वीडियो कॉल करेंगे।" : "<br>ज्योतिषी जी " + esc(info.phone) + " पर कॉल करेंगे।") + (b.amount ? "<br>बचा बैलेंस: " + money(b.balance) : "") + '</small></p><div class="jt-bot-opts"><a href="' + siteRoot() + 'account.html">मेरी बुकिंग देखें</a><button type="button" data-a="home">← ज्योतिष AI</button></div>');
-          }
-          if (b && b.error === "slot") return pickTime(info);
-          if (b && b.error === "balance") { r.balance = b.balance; return confirmTime(A, info, start, lab, r, "बैलेंस कम है।"); }
-          confirmTime(A, info, start, lab, r, b && b.error === "free used" ? "मुफ़्त कॉल पहले ली जा चुकी है।" : "बुकिंग नहीं हो सकी — दोबारा कोशिश करें।");
-        }).catch(function () { confirmTime(A, info, start, lab, r, "इंटरनेट की समस्या — दोबारा कोशिश करें।"); });
-      });
-      body.querySelectorAll("[data-top]").forEach(function (b) { b.addEventListener("click", function () { b.disabled = true; A.topup("INR", +b.dataset.top).then(function (t) { b.textContent = t && t.ok ? "✓ अनुरोध भेजा" : "दोबारा कोशिश करें"; }); }); });
-    }
     var cur = "";
     function open(v) {
       var was = sh.isOpen(); sh.open(); hideOffer(false);
@@ -627,7 +576,7 @@ window.JT_UPI_OFF = true;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=12"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=13"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -675,7 +624,7 @@ window.JT_UPI_OFF = true;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=34";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=35";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=3";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=11";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
