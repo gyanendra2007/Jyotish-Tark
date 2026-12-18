@@ -199,7 +199,7 @@
         <label class="jtr-f"><span>शहर</span><input name="city" maxlength="40" autocomplete="address-level2"></label>
         <label class="jtr-f"><span>कौन-सी सेवा ली?</span><select name="service">
           <option>निःशुल्क कुंडली</option><option>सम्पूर्ण कुंडली (₹1,101)</option><option>हस्तनिर्मित कुंडली (₹2,100)</option><option>व्यक्तिगत परामर्श</option>
-          <option>रुद्राक्ष</option><option>अंक ज्योतिष</option><option>अन्य</option></select></label>
+          <option>अंक ज्योतिष</option><option>अन्य</option></select></label>
         <div class="jtr-f"><span>रेटिंग *</span><div class="jtr-rate" role="radiogroup" aria-label="रेटिंग">
           ${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="false" aria-label="${n} स्टार" data-v="${n}">★</button>`).join("")}</div></div>
         <label class="jtr-f"><span>आपका अनुभव * (कम से कम 20 अक्षर)</span><textarea name="text" required maxlength="1200"></textarea></label>
@@ -264,7 +264,7 @@
         <form data-step="2" hidden novalidate>
           <div class="jtr-me" data-me></div>
           <div class="jtr-f"><span>रेटिंग *</span><div class="jtr-rate" role="radiogroup" aria-label="रेटिंग">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="false" aria-label="${n} स्टार" data-v="${n}">★</button>`).join("")}</div></div>
-          <label class="jtr-f"><span>कौन-सी सेवा ली?</span><select name="service"><option>निःशुल्क कुंडली</option><option>सम्पूर्ण कुंडली (₹1,101)</option><option>KP विस्तृत रिपोर्ट</option><option>अंक ज्योतिष रिपोर्ट</option><option>ज्योतिषी से प्रश्न</option><option>परामर्श (Consultation)</option><option>रुद्राक्ष</option><option>मुफ़्त कैलकुलेटर</option><option>अन्य</option></select></label>
+          <label class="jtr-f"><span>कौन-सी सेवा ली?</span><select name="service"><option>निःशुल्क कुंडली</option><option>सम्पूर्ण कुंडली (₹1,101)</option><option>KP विस्तृत रिपोर्ट</option><option>अंक ज्योतिष रिपोर्ट</option><option>ज्योतिषी से प्रश्न</option><option>परामर्श (Consultation)</option><option>मुफ़्त कैलकुलेटर</option><option>अन्य</option></select></label>
           <label class="jtr-f"><span>शहर</span><input name="city" maxlength="40" autocomplete="address-level2"></label>
           <label class="jtr-f"><span>आपका अनुभव * (कम से कम 15 अक्षर)</span><textarea name="text" required maxlength="1500"></textarea></label>
           <div class="jtr-row"><button type="button" class="jtr-btn jtr-x" data-jtr-close>रद्द करें</button><button type="submit" class="jtr-btn jtr-btn-w">रिव्यू भेजें</button></div>

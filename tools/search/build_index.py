@@ -19,7 +19,7 @@ ALIAS = {'chalisa': 'chalisa chaalisa चालीसा', 'aarti': 'aarti arti 
          'milan': 'milan matching gun milan कुंडली मिलान गुण मिलान', 'numerology': 'numerology ank jyotish अंक ज्योतिष', 'mantra': 'mantra mantr मंत्र',
          'stotra': 'stotra stotram strotam स्तोत्र', 'saraswati': 'saraswati sarasvati vandana सरस्वती वंदना', 'gayatri': 'gayatri गायत्री', 'sundarkand': 'sundarkand sunderkand सुंदरकांड',
          'muhurat': 'muhurat muhurt shubh muhurat मुहूर्त शुभ मुहूर्त', 'vivah': 'vivah shadi marriage विवाह शादी', 'sade': 'sade sati sadesati saade saati साढ़ेसाती',
-         'manglik': 'manglik mangal dosh मांगलिक मंगल दोष', 'rudraksha': 'rudraksha rudraksh रुद्राक्ष', 'tarot': 'tarot टैरो', 'holi': 'holi होली holika होलिका',
+         'manglik': 'manglik mangal dosh मांगलिक मंगल दोष', 'tarot': 'tarot टैरो', 'holi': 'holi होली holika होलिका',
          'diwali': 'diwali deepawali दिवाली दीपावली', 'shivratri': 'shivratri mahashivratri शिवरात्रि', 'navratri': 'navratri नवरात्रि', 'satyanarayan': 'satyanarayan satynarayan सत्यनारायण'}
 def cat(f):
     if f.startswith('aaj-ka-panchang') or f == 'panchang.html': return 'पंचांग'

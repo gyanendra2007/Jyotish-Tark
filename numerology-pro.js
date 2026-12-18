@@ -147,9 +147,8 @@
         <tr><td>${L("शुभ दिन", "Lucky days")}</td><td><b>${H(N.DAYS[p.mulank])}</b></td></tr>
         <tr><td>${L("शुभ रंग", "Lucky colours")}</td><td><b>${H(N.COLORS[p.mulank])}</b></td></tr>
         ${LS && LS.dir ? `<tr><td>${L(`अंक ${p.mulank} की दिशा`, `Direction of ${p.mulank}`)}</td><td><b>${H(LS.dir)}</b></td></tr>` : ""}
-        <tr><td>${L("रुद्राक्ष", "Rudraksha")}</td><td><b>${H(N.RUDRA[p.mulank])}</b></td></tr>
       </tbody></table>
-      <p class="sm">${AGx < 18 ? L("परीक्षा, प्रतियोगिता या कोई नई शुरुआत संभव हो तो शुभ तारीख और शुभ दिन पर करें। बच्चों को रत्न पहनाना उचित नहीं माना जाता।", "Where possible, keep exams, contests and new starts on a lucky date and day. Gemstones are not advised for children.") : L("महत्वपूर्ण काम — इंटरव्यू, नई शुरुआत, बड़ी ख़रीद — संभव हो तो शुभ तारीख और शुभ दिन पर करें। रत्न या रुद्राक्ष धारण करने से पहले व्यक्तिगत परामर्श अवश्य लें।", "Where possible, do important things — interviews, new starts, big purchases — on a lucky date and day. Take personal advice before wearing any gemstone or rudraksha.")}</p>`);
+      <p class="sm">${AGx < 18 ? L("परीक्षा, प्रतियोगिता या कोई नई शुरुआत संभव हो तो शुभ तारीख और शुभ दिन पर करें। बच्चों को रत्न पहनाना उचित नहीं माना जाता।", "Where possible, keep exams, contests and new starts on a lucky date and day. Gemstones are not advised for children.") : L("महत्वपूर्ण काम — इंटरव्यू, नई शुरुआत, बड़ी ख़रीद — संभव हो तो शुभ तारीख और शुभ दिन पर करें। रत्न धारण करने से पहले व्यक्तिगत परामर्श अवश्य लें।", "Where possible, do important things — interviews, new starts, big purchases — on a lucky date and day. Take personal advice before wearing any gemstone.")}</p>`);
 
     const prow = pin.map((n, i) => `<tr${i === curPin ? ' class="cur"' : ""}><td>${i + 1}</td><td>${ages[i][0]}–${ages[i][1] === null ? L("आगे", "on") : ages[i][1]} ${L("वर्ष", "yrs")}</td><td class="n">${n}</td><td>${H(X.PINN[n])}</td><td class="n">${ch[i]}</td></tr>`).join("");
     add(L("जीवन के चार चरण — शिखर और चुनौतियाँ", "The four stages of life — pinnacles and challenges"), `

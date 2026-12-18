@@ -9,7 +9,7 @@ D = os.path.join(ROOT, 'tools/en/dict')
 SITE = 'https://jyotishtark.in/'
 EN_PAGES = {'index.html': 'en/', 'consultation.html': 'en/consultation.html', 'sampurna-kundali.html': 'en/sampurna-kundali.html', 'vivah-milan-report.html': 'en/vivah-milan-report.html', 'prem-report.html': 'en/prem-report.html'}
 # sections that are in Hindi only: their English address is a short page that says so (built by build_en.py)
-HINDI_ONLY = ['bhakti-sangrah.html', 'rudraksha.html']  # blog.html has a full English copy (Dec 2026)
+HINDI_ONLY = ['bhakti-sangrah.html']  # blog.html has a full English copy (Dec 2026)
 for f in HINDI_ONLY: EN_PAGES[f] = 'en/' + f
 for f in os.listdir(D):
     if f.endswith('.json') and f != 'common.json': EN_PAGES[f[:-5] + '.html'] = 'en/' + f[:-5] + '.html'

@@ -11,7 +11,7 @@
   var P = abroad ? "$1" : "₹2";
   // ---------- during the offer: every old price of an offer report on the page becomes "old struck → ₹2 / $1" ----------
   // A price is changed only when it clearly belongs to an offer report (its link, its name in the same block, or the
-  // report sold on this page), so consultation / rudraksha / other prices that happen to match are never touched.
+  // report sold on this page), so consultation / other prices that happen to match are never touched.
   (function livePrices() {
     if (now < START) return;
     var PR = { kp: [299, 19], nm: [299, 19], sampurna: [1101, 49], mobile: [199, 12], vp: [299, 19], vivah: [399, 24], prem: [299, 19] };
@@ -19,8 +19,8 @@
     var KW = { mobile: /मोबाइल|mobile/i, kp: /\bKP\b|केपी|के\.पी\./i, vp: /वर्षफल|2027|varshphal/i, vivah: /विवाह मिलान|marriage match|vivah/i, prem: /प्रेम|love/i, sampurna: /सम्पूर्ण|संपूर्ण|sampurna|complete kundali/i, nm: /अंक ज्योतिष|न्यूमरोलॉजी|numerology/i };
     var ORDER = ["mobile", "kp", "vp", "vivah", "prem", "sampurna", "nm"];
     var path = location.pathname, here = null;
-    // pages with their own prices (consultation combos, rudraksha, wallet, partners): only linked report prices change
-    var LINK_ONLY = /consultation|rudraksha|account|partner|offer\.html|admin/.test(path);
+    // pages with their own prices (consultation combos, wallet, partners): only linked report prices change
+    var LINK_ONLY = /consultation|account|partner|offer\.html|admin/.test(path);
     for (var k in PG) if (PG[k].test(path)) { here = k; break; }
     var RX = /(₹\s?(1,101|1101|399|299|199)|\$\s?(49|24|19|12))(?!\d|,\d)/g;
     var NEW = abroad ? "$1" : "₹2";
@@ -128,7 +128,7 @@
       '<div class="jof-free"><i aria-hidden="true">📞</i><span>' + T("<b>बोनस:</b> ज्योतिषी जी से परामर्श कॉल के <b>पहले 5 मिनट मुफ़्त</b>", "<b>Bonus:</b> the <b>first 5 minutes</b> of a consultation call with the astrologer are <b>free</b>") + "</span></div>" +
       '<a class="jof-go" href="' + OFFER_URL + '">' + (live ? T("अपनी रिपोर्ट चुनें →", "Choose your report →") : T("ऑफ़र देखें →", "See the offer →")) + "</a>" +
       '<a class="jof-sh" href="https://wa.me/?text=' + encodeURIComponent(shareText) + '" target="_blank" rel="noopener"><span aria-hidden="true">📲</span>' + T("दोस्तों और परिवार को WhatsApp पर भेजें", "Share with friends on WhatsApp") + "</a>" +
-      '<p class="jof-fine">' + T("सभी 7 PDF रिपोर्ट पर · परामर्श, रुद्राक्ष और एक प्रश्न (₹101) पर लागू नहीं · 23 दिसंबर से सामान्य दाम · ज्योतिष मार्गदर्शन है, गारंटी नहीं", "All 7 PDF reports · not on consultations, rudraksha or one question (₹101) · normal prices from 23 Dec · astrology is guidance, not a guarantee") + "</p></div></div>";
+      '<p class="jof-fine">' + T("सभी 7 PDF रिपोर्ट पर · परामर्श और एक प्रश्न (₹101) पर लागू नहीं · 23 दिसंबर से सामान्य दाम · ज्योतिष मार्गदर्शन है, गारंटी नहीं", "All 7 PDF reports · not on consultations or one question (₹101) · normal prices from 23 Dec · astrology is guidance, not a guarantee") + "</p></div></div>";
     document.body.appendChild(ov);
     var cd = ov.querySelectorAll(".jof-cd b"), tick = function () { var l = left(); for (var i = 0; i < 4; i++) cd[i].textContent = pad(l[i]); };
     tick(); timer = setInterval(tick, 1000);

@@ -7,7 +7,7 @@
  *   2. verify  : asks Razorpay (or Cashfree) whether the order is PAID. Reports unlock only after this.
  *   3. lookup  : "get my report again" — order ID + phone returns the saved birth details.
  *   4. partner : a partner's sales and commission (code + PIN).
- *   5. lead    : records rudraksha / consultation enquiries.
+ *   5. lead    : records consultation enquiries.
  *   8. sms     : your iPhone Shortcut forwards each bank "credited" SMS (with SMS_KEY); the order whose
  *                amount matches to the paise is marked PAID and the customer's report opens by itself.
  *   7. utr     : (UPI mode) the customer sends the UPI reference number after paying; you get
@@ -61,7 +61,6 @@ const PRODUCTS = {
   vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 299, usd: 19 },
   vivah:    { name: "Marriage match report", page: "vivah-milan-report.html", inr: 399, usd: 24 },
   prem:     { name: "Love life report",   page: "prem-report.html",        inr: 299,  usd: 19 },
-  rud:      { name: "Rudraksha",          page: "rudraksha.html",          inr: 0,    usd: null },  // price per item from RUD
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- 2-year anniversary offer: every PDF report ₹2 (visitors abroad: $1 ≈ ₹94, paid in ₹), 16 Dec 00:00 – 23 Dec 00:00 IST ----
@@ -79,38 +78,6 @@ function offerFor(product) {
   if (now < new Date(o.start).getTime() || now >= new Date(o.end).getTime()) return null;
   return (o.products || []).indexOf(product) >= 0 ? o : null;
 }
-// rudraksha (product "rud"): the price comes from this table — keep it the same as rudraksha.html
-// id: [price, certificate extra, name]
-const RUD = {
-  "5": [151, 500, "5 Mukhi Rudraksha"],
-  "4": [201, 500, "4 Mukhi Rudraksha"],
-  "3": [1100, 500, "3 Mukhi Rudraksha"],
-  "6": [201, 500, "6 Mukhi Rudraksha"],
-  "7": [1100, 500, "7 Mukhi Rudraksha"],
-  "8": [3999, 500, "8 Mukhi Rudraksha"],
-  "9": [5100, 500, "9 Mukhi Rudraksha"],
-  "2": [10001, 500, "2 Mukhi Rudraksha"],
-  "gs": [15000, 500, "Gauri Shankar Rudraksha"],
-  "vidya": [402, 1000, "4 मुखी + 6 मुखी"],
-  "dhan": [5099, 1000, "7 मुखी + 8 मुखी"],
-  "shakti": [6200, 1000, "3 मुखी + 9 मुखी"],
-  "vivah": [25001, 1000, "2 मुखी + गौरी शंकर"],
-  "saraswati": [603, 1500, "4 मुखी + 4 मुखी + 6 मुखी"],
-  "business": [6199, 1500, "7 मुखी + 7 मुखी + 8 मुखी"],
-  "swasthya": [2653, 2500, "3 + 3 + 5 + 5 + 5 मुखी"],
-  "water": [453, 1500, "3 पंचमुखी दाने"]
-};
-const RUD_PARTNER_OFF = 0;    // no discount on rudraksha (the partner still gets the commission below)
-// Live prices: rudraksha-prices.json on the website ({id: [price, certificate extra]}), cached 10 min.
-// So a price change on the site needs no redeploy here; the table above is only the fallback.
-function rudItem(id) {
-  const base = RUD[id]; if (!base) return null;
-  const c = CacheService.getScriptCache(); let t = c.get("rudprices");
-  if (!t) { try { const r = UrlFetchApp.fetch(SITE + "rudraksha-prices.json?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) { t = r.getContentText(); c.put("rudprices", t, 600); } } catch (x) { /* use the fallback */ } }
-  try { const j = JSON.parse(t || "{}")[id]; if (j && j[0] > 0) return [Number(j[0]), Number(j[1]) || base[1], base[2]]; } catch (x) { /* fallback */ }
-  return base;
-}
-const RUD_PARTNER_COMM = 15;  // partner commission % on rudraksha
 // promo codes: SHA-256 of the UPPER-CASE code → % off (same list as jt-promo.js)
 const PROMO = {
   "b251f8f5de603aadf41602d17bdae5808745d0b637d6bc9f3275019d7878ca6a": 100,
@@ -173,8 +140,6 @@ function create(b) {
   if (!P) return { ok: false, error: "unknown product" };
   const cur = b.currency === "USD" && P.usd ? "USD" : "INR";
   let list = cur === "USD" ? P.usd : P.inr;
-  const isRud = b.product === "rud", ex = b.extra && typeof b.extra === "object" ? b.extra : {};
-  if (isRud) { const it = rudItem(String(ex.item || "")); if (!it) return { ok: false, error: "item" }; list = it[0] + (ex.cert ? it[1] : 0); }
   const phone = cleanPhone(b.phone);
   if (!phone && !b.wallet) return { ok: false, error: "phone" };
   const name = clip(b.name, 100);
@@ -182,14 +147,14 @@ function create(b) {
 
   // discount: promo beats partner beats friend referral (only one applies)
   let off = 0, ctype = "", code = "", partner = "", commPct = 0;
-  const promo = isRud ? "" : String(b.promo || "").trim().toUpperCase().replace(/\s+/g, "");  // promo codes are for reports only
+  const promo = String(b.promo || "").trim().toUpperCase().replace(/\s+/g, "");  // promo codes are for reports only
   if (promo) { const p = PROMO[sha256(promo)]; if (!p) return { ok: false, error: "promo" }; off = p; ctype = "promo"; code = promo.slice(0, 3) + "***"; }
   const pc = String(b.partner || "").trim().toUpperCase();
-  if (!off && pc) { const row = partnerRow(pc); if (row && row.active) { off = isRud ? RUD_PARTNER_OFF : row.disc; ctype = "partner"; code = pc; partner = pc; commPct = isRud ? RUD_PARTNER_COMM : row.comm; } }
-  const rc = isRud ? "" : String(b.ref || "").trim().toUpperCase();
+  if (!off && pc) { const row = partnerRow(pc); if (row && row.active) { off = row.disc; ctype = "partner"; code = pc; partner = pc; commPct = row.comm; } }
+  const rc = String(b.ref || "").trim().toUpperCase();
   if (!off && /^JT[A-HJ-NP-Z2-9]{5}$/.test(rc) && rc !== String(b.own || "").toUpperCase()) { off = FRIEND_OFF; ctype = "referral"; code = rc; }
   let amount = cur === "USD" ? Math.round(list * (100 - off)) / 100 : Math.round(list * (100 - off) / 100);
-  const ofr = isRud ? null : offerFor(b.product);
+  const ofr = offerFor(b.product);
   if (ofr) { off = 0; if (ctype !== "partner") { ctype = "offer"; code = ofr.id; } amount = cur === "USD" ? Number(ofr.usd) : Number(b.intl ? ofr.intl_inr : ofr.inr); }
   const oid = "JT" + b.product.toUpperCase() + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyMMddHHmmss") + rand(4);
   const extra = clip(typeof b.extra === "string" ? b.extra : JSON.stringify(b.extra || {}), 4000);
@@ -197,9 +162,8 @@ function create(b) {
     partner ? round2(amount * commPct / 100) : "", name, phone, clip(b.email, 100), clip(b.dob, 10), clip(b.time, 5), clip(b.place, 120),
     num(b.lat), num(b.lng), clip(b.gender, 10), clip(b.marital, 12), b.lang === "en" ? "en" : "hi", extra, "", "", clip(b.own, 7)];
 
-  if (isRud && b.cod) { row[3] = "COD"; sheet(SHEET_ORDERS, HEAD).appendRow(row); return { ok: true, cod: true, order_id: oid, amount: amount, list: list }; }  // mark PAID by hand once the cash is received
   if (off >= 100) { row[3] = "FREE"; row[24] = new Date(); sheet(SHEET_ORDERS, HEAD).appendRow(row); return { ok: true, free: true, order_id: oid }; }
-  if (b.wallet && !isRud) return walletBuy(b, row, cur, amount, oid);
+  if (b.wallet) return walletBuy(b, row, cur, amount, oid);
 
   let PM = payMode();
   const keyId = PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID") || "";
@@ -237,7 +201,7 @@ function create(b) {
     order_id: oid, order_amount: amount, order_currency: cur,
     customer_details: { customer_id: "c" + phone.replace(/\D/g, "").slice(-12), customer_phone: phone, customer_name: name.length >= 3 ? name : name + " ji", customer_email: validEmail(b.email) ? b.email : undefined },
     order_meta: { return_url: ret },
-    order_note: P.name + (isRud ? " " + (RUD[String(ex.item)] || ["", "", ""])[2] + (ex.cert ? " + certificate" : "") : "") + (code ? " | " + ctype + " " + code : ""),
+    order_note: P.name + (code ? " | " + ctype + " " + code : ""),
     order_tags: { product: b.product, code_type: ctype || "none", code: code || "none" }
   };
   const r = cf("post", "/pg/orders", body);

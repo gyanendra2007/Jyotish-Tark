@@ -12,13 +12,13 @@ FAQ_HI = [("ऑफ़र कब से कब तक है?", "16 दिसं�
  ("क्या ₹2 में पूरी रिपोर्ट मिलेगी?", "हाँ — वही पूरी PDF रिपोर्ट जो सामान्य दाम पर मिलती है, कोई कटौती नहीं। भुगतान के तुरंत बाद रिपोर्ट खुल जाती है।"),
  ("विदेश में रहने वालों के लिए क्या दाम है?", "भारत के बाहर से $1 (लगभग ₹94) — भुगतान ₹ में होता है, आपका कार्ड या बैंक इसे अपनी मुद्रा में बदल देता है।"),
  ("क्या एक व्यक्ति कई रिपोर्ट ले सकता है?", "हाँ, आप अपने और परिवार के हर सदस्य के लिए जितनी चाहें रिपोर्ट ले सकते हैं — हर रिपोर्ट ₹2।"),
- ("परामर्श पर भी ऑफ़र है?", "₹2 वाला ऑफ़र सिर्फ़ PDF रिपोर्ट पर है। परामर्श कॉल के पहले 5 मिनट पहले की तरह मुफ़्त हैं; उसके बाद सामान्य दाम लगते हैं। रुद्राक्ष और ‘एक प्रश्न’ (₹101) पर यह ऑफ़र लागू नहीं।"),
+ ("परामर्श पर भी ऑफ़र है?", "₹2 वाला ऑफ़र सिर्फ़ PDF रिपोर्ट पर है। परामर्श कॉल के पहले 5 मिनट पहले की तरह मुफ़्त हैं; उसके बाद सामान्य दाम लगते हैं। ‘एक प्रश्न’ (₹101) पर यह ऑफ़र लागू नहीं।"),
  ("₹2 का भुगतान कैसे करें?", "रिपोर्ट के पेज पर जन्म विवरण भरें और ‘भुगतान करें’ दबाएँ — UPI, कार्ड या नेट बैंकिंग से। वॉलेट में अब सिर्फ़ ₹10 से पैसे जोड़ सकते हैं।")]
 FAQ_EN = [("When does the offer run?", "From 16 December 2026, 12:00 AM to 22 December 2026, 11:59 PM (India time). From 23 December every report is back to its normal price."),
  ("Is it the full report for ₹2?", "Yes — the same full PDF report you get at the normal price, nothing cut. It opens right after payment."),
  ("What is the price outside India?", "From outside India it is $1 (about ₹94). You pay in ₹ and your card or bank converts it to your currency."),
  ("Can one person buy several reports?", "Yes — for yourself and everyone in your family, as many as you like, each for the offer price."),
- ("Is the offer on consultations too?", "The ₹2 offer is for the PDF reports only. The first 5 minutes of a consultation call are free as always; after that the normal price applies. It does not apply to rudraksha or ‘one question’ (₹101)."),
+ ("Is the offer on consultations too?", "The ₹2 offer is for the PDF reports only. The first 5 minutes of a consultation call are free as always; after that the normal price applies. It does not apply to ‘one question’ (₹101)."),
  ("How do I pay?", "Fill in the birth details on the report page and press pay — UPI, card or net banking. You can now add money to your wallet from just ₹10.")]
 
 def main_html(en):

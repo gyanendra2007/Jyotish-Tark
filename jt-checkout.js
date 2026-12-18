@@ -17,7 +17,7 @@ window.JTCheckout = (function () {
   const PRICES = { kp: { inr: 299, usd: 19 }, nm: { inr: 299, usd: 19 }, sampurna: { inr: 1101, usd: 49 }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 199, usd: 12 }, vp: { inr: 299, usd: 19 }, vivah: { inr: 399, usd: 24 }, prem: { inr: 299, usd: 19 } };
   // Dec 2026: paid reports are bought from the account wallet (sign in + balance added by the astrologer). Set false to go back to direct payment.
   const WALLET_ONLY = true;
-  const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", rud: "rudraksha.html", vivah: "vivah-milan-report.html", prem: "prem-report.html" };
+  const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html" };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
@@ -65,7 +65,7 @@ window.JTCheckout = (function () {
   const PAGE_PRODUCT = { "kp-astrology.html": "kp", "numerology.html": "nm", "kundali-form.html": "sampurna", "mobile-number-numerology.html": "mobile", "mera-2027.html": "vp", "kundali-se-poochho.html": "prashna", "vivah-milan-report.html": "vivah", "prem-report.html": "prem" };
   function banner() {
     const pt = partner();
-    if (!pt || !pt.d || document.getElementById("jcoBan") || /rudraksha/.test(location.pathname)) return; // partner discount is for reports only
+    if (!pt || !pt.d || document.getElementById("jcoBan")) return; // partner discount is for reports only
     try { if (sessionStorage.getItem("jco_ban_x")) return; } catch (e) { /* */ }
     const en = document.documentElement.lang === "en", T = (h, e) => (en ? e : h);
     const prod = PAGE_PRODUCT[(location.pathname.split("/").pop() || "index.html")];
@@ -116,7 +116,7 @@ window.JTCheckout = (function () {
      details: {name, dob, time, place, lat, lng, gender, marital, lang, extra}
      opts: {promo, title, question(true = ask for a question), lang} */
   function pay(product, d, opts) {
-    if (!WALLET_ONLY || product === "rud") return payDirect(product, d, opts);
+    if (!WALLET_ONLY) return payDirect(product, d, opts);
     // the wallet needs the new Code.gs; if the live server is still the old one, keep selling the old way
     return walletReady().then((ok) => (ok ? walletPay(product, d, opts || {}) : payDirect(product, d, opts)));
   }
@@ -380,7 +380,7 @@ window.JTCheckout = (function () {
     const rs = amt % 1 ? amt.toFixed(2) : String(amt), paise = amt % 1 ? "." + amt.toFixed(2).split(".")[1] : "";
     const back = `${SITE_ROOT()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(oid)}`;
     const waL = (t) => `https://wa.me/919236491389?text=${encodeURIComponent(t)}`;
-    const NAME = { kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", rud: "Rudraksha", vivah: "Marriage Match Report", prem: "Love Life Report" }[product] || product;
+    const NAME = { kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report" }[product] || product;
     let tzIndia = true; try { tzIndia = /Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) { /* */ }
     ls.set("jt_upi_last", JSON.stringify({ o: oid, p: product, a: amt, t: Date.now() }));
     ga("upi_shown", { product, value: amt, currency: "INR", abroad: tzIndia ? 0 : 1 });
@@ -520,7 +520,7 @@ window.JTCheckout = (function () {
   capturePartner();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
   /* start(product, body) — create the order and open Cashfree straight away (for pages that collect
-     the contact details themselves, e.g. the rudraksha order form). Resolves with the server reply
+     the contact details themselves). Resolves with the server reply
      when no redirect happens (error, cod, free). */
   async function start(product, b) {
     let r;

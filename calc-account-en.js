@@ -7,7 +7,7 @@
   C.css();
   const host = $("#calcHost"), mode = host.dataset.mode || document.body.dataset.mode;
   const off = !CO || !CO.enabled();
-  const PAGE = { kp: "en/kp-astrology.html", nm: "en/numerology.html", sampurna: "en/kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "en/mobile-number-numerology.html", rud: "rudraksha.html" };
+  const PAGE = { kp: "en/kp-astrology.html", nm: "en/numerology.html", sampurna: "en/kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "en/mobile-number-numerology.html" };
   const inp = (id, label, type, ph, ac) => `<label>${label}<input id="${id}" type="${type}" placeholder="${ph}" autocomplete="${ac || "off"}" style="width:100%;font:inherit;font-size:16px;border:1.5px solid #D9C6A0;border-radius:10px;padding:.55rem .75rem;min-height:46px"></label>`;
 
   if (mode === "report") {
@@ -44,9 +44,9 @@
       let disc = typeof r.discountPct === "number" ? r.discountPct : null;
       if (disc === null) { try { const c = await CO.post("partnerCheck", { code }); if (c && c.ok && typeof c.discount === "number") disc = c.discount; } catch (e2) { /* ignore */ } }
       const link = (pg) => `https://jyotishtark.in/${pg}?p=${encodeURIComponent(code)}`;
-      $("#ptR").innerHTML = `<div class="jc-big ok"><div class="v">${r.count}</div><div class="t"><b>Hello ${esc(r.name)}</b><br>With your code <b>${r.count}</b> paid — sales ₹${r.sales.toLocaleString("en-IN")}, your commission (${r.commissionPct}% on reports, 15% on rudraksha) <b>₹${r.commission.toLocaleString("en-IN")}</b>.</div></div>
+      $("#ptR").innerHTML = `<div class="jc-big ok"><div class="v">${r.count}</div><div class="t"><b>Hello ${esc(r.name)}</b><br>With your code <b>${r.count}</b> paid — sales ₹${r.sales.toLocaleString("en-IN")}, your commission (${r.commissionPct}% on reports) <b>₹${r.commission.toLocaleString("en-IN")}</b>.</div></div>
         <h3>Your links${disc ? ` (customer gets ${disc}% off)` : ""}</h3><div class="jc-tw"><table class="jc-tbl"><tbody>
-        ${[["Home page", ""], ["Full Kundali ₹1,101", "kundali-form.html"], ["KP report ₹299", "kp-astrology.html"], ["Numerology report ₹299", "numerology.html"], ["Mobile number report ₹199", "mobile-number-numerology.html"], ["Rudraksha (10% off)", "rudraksha.html"], ["Guna milan (free)", "guna-milan-calculator.html"]].map(([t, pg]) => `<tr><td>${t}</td><td style="word-break:break-all"><code>${link(pg)}</code></td></tr>`).join("")}</tbody></table></div>
+        ${[["Home page", ""], ["Full Kundali ₹1,101", "kundali-form.html"], ["KP report ₹299", "kp-astrology.html"], ["Numerology report ₹299", "numerology.html"], ["Mobile number report ₹199", "mobile-number-numerology.html"], ["Guna milan (free)", "guna-milan-calculator.html"]].map(([t, pg]) => `<tr><td>${t}</td><td style="word-break:break-all"><code>${link(pg)}</code></td></tr>`).join("")}</tbody></table></div>
         <h3>Recent sales</h3>${r.rows.length ? `<div class="jc-tw"><table class="jc-tbl"><thead><tr><th>Date</th><th>Product</th><th>Amount</th><th>Commission</th></tr></thead><tbody>${r.rows.map((x) => `<tr><td>${esc(x.date)}</td><td>${esc(x.product)}</td><td>${x.currency === "USD" ? "$" : "₹"}${x.amount}</td><td>${x.currency === "USD" ? "$" : "₹"}${x.commission}</td></tr>`).join("")}</tbody></table></div>` : "<p>No sales yet — send the links above to your customers.</p>"}
         <p class="jc-note">The commission for every confirmed sale is sent by UPI in 1–2 days.</p>`;
       C.track("partner_dash", { code });

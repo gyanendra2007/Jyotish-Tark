@@ -12,7 +12,7 @@ TOOLS = [
     ("manglik-dosh-calculator", "🔥", "मांगलिक जाँच", "मंगल दोष है या नहीं", "Manglik check", "Is Mangal dosha present", 0),
     ("sade-sati-calculator", "🪐", "साढ़ेसाती", "शनि का समय जानें", "Sade Sati", "Your Saturn period", 0),
     ("naam-akshar-calculator", "🔤", "नाम अक्षर", "नाम से राशि, शुभ अक्षर", "Name letters", "Sign from a name", 0),
-    ("rudraksha", "📿", "रुद्राक्ष", "नेपाली दाने, ₹151 से", "Rudraksha", "Nepali beads (Hindi page)", 1),
+    ("kaal-sarp-dosh-calculator", "🐍", "कालसर्प दोष", "कालसर्प योग है या नहीं", "Kaal Sarp check", "Is Kaal Sarp present", 0),
 ]
 TOP_HI = [("kundali-form", "मुफ़्त कुंडली"), ("rashifal", "राशिफल"), ("panchang", "पंचांग"), ("tarot", "टैरो"), ("@tools", "टूल्स"), ("bhakti-sangrah", "भक्ति"), ("blog", "लेख")]
 TOP_EN = [("kundali-form", "Free Kundali"), ("rashifal", "Horoscope"), ("panchang", "Panchang"), ("tarot", "Tarot"), ("@tools", "Tools"), ("@blog", "Articles")]

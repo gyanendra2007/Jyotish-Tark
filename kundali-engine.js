@@ -2244,7 +2244,7 @@
           <div class="font-bold text-emerald-300 text-sm md:text-base">
             <i class="fas fa-gem mr-2"></i>${lang === "hi" ? `रत्न पात्रता एवं निषेध सारणी (${RASHI_DATA[ascR].hi} लग्न • वर्तमान आयु ${numData.age} वर्ष):` : `Gemstone Suitability vs. Prohibited Matrix (${RASHI_DATA[ascR].en} Ascendant • Age ${numData.age}):`}
           </div>
-          ${numData.age < 16 ? `<p class="text-xs text-amber-200 mb-1">ℹ️ ${lang === "hi" ? `जातक की वर्तमान आयु ${numData.age} वर्ष (बाल्यावस्था) है—16 वर्ष की आयु तक किसी भी उग्र रत्न के स्थान पर केवल पंचमुखी रुद्राक्ष या वैदिक मंत्र-श्रवण ही शास्त्रसम्मत है।` : `Because the native is currently ${numData.age} years old, gentle Vedic mantras and a 5-Mukhi Rudraksha are recommended rather than heavy planetary gemstones until age 16+.`}</p>` : ""}
+          ${numData.age < 16 ? `<p class="text-xs text-amber-200 mb-1">ℹ️ ${lang === "hi" ? `जातक की वर्तमान आयु ${numData.age} वर्ष (बाल्यावस्था) है—16 वर्ष की आयु तक किसी भी उग्र रत्न के स्थान पर केवल वैदिक मंत्र-श्रवण और सरल सात्विक उपाय ही शास्त्रसम्मत हैं।` : `Because the native is currently ${numData.age} years old, gentle Vedic mantras and simple sattvic remedies are recommended rather than heavy planetary gemstones until age 16+.`}</p>` : ""}
           <div class="overflow-x-auto rounded-xl border border-white/15">
             <table class="w-full text-xs">
               <thead class="bg-slate-900 text-amber-300 border-b border-white/10">

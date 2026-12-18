@@ -375,7 +375,7 @@ FOUNDER_HI = v2.FOUNDER.replace('<div class="jh-cta" style="margin-top:18px">', 
     '<a class="jh-btn s" href="about.html">पूरा परिचय</a>', '<a class="jh-btn s" href="about.html">पूरा परिचय</a><a class="jh-btn s" href="https://www.youtube.com/@jyotishtark" target="_blank" rel="noopener">YouTube</a>')
 
 def services_hi():
-    keep = ['href="kundali-form.html"', 'href="kundali-milan.html"', 'href="consultation.html"', 'href="rudraksha.html"']
+    keep = ['href="kundali-form.html"', 'href="kundali-milan.html"', 'href="consultation.html"', 'href="sampurna-kundali.html"']
     cards = re.findall(r'<a class="jh-card".*?</a>', v2.SERVICES, flags=re.S)
     head = v2.SERVICES[:v2.SERVICES.index('<a class="jh-card"')]
     return head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(c for c in cards if any(k in c[:80] for k in keep)) + '</div></div></section>'
@@ -458,10 +458,13 @@ def build_en():
         raise SystemExit('EN block not found')
     hero = m[m.index('<section class="jhB"'):m.index('</ul></div>', m.index('<div class="jh-trust">')) + len('</ul></div>')]
     services = pick(lambda x: 'class="jh-card"' in x)
-    keep = ['href="kundali-form.html"', 'href="guna-milan-calculator.html"', 'href="consultation.html"', 'rudraksha.html"']
+    keep = ['href="kundali-form.html"', 'href="guna-milan-calculator.html"', 'href="consultation.html"', 'sampurna-kundali.html"']
     cards = re.findall(r'<a class="jh-card".*?</a>', services, flags=re.S)
     head = services[:services.index('<a class="jh-card"')]
-    services = head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(c for c in cards if any(k in c[:90] for k in keep)) + '</div></div></section>'
+    EN_FULL = '<a class="jh-card" href="sampurna-kundali.html"><div class="im"><picture><source srcset="../images/ui/card-career.webp" type="image/webp"><img src="../images/ui/card-career.jpg" alt="Full Kundali Report — career and future" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Full Kundali Report</h3><p>35+ page PDF: career, wealth, marriage, dashas and remedies.</p><div class="ft"><span class="pr">₹1,101</span><span class="go">Open →</span></div></div></a>'
+    picked = [c for c in cards if any(k in c[:90] for k in keep)]
+    if not any('sampurna-kundali.html"' in c[:90] for c in picked): picked.append(EN_FULL)
+    services = head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(picked) + '</div></div></section>'
     rashi = pick(lambda x: 'jh-rashi' in x[:60])
     founder = pick(lambda x: 'jh-me' in x[:120])
     faq = pick(lambda x: '<details>' in x and 'jh-k">FAQ' in x)
@@ -486,7 +489,7 @@ def build_en():
     # no looping motion on the home page (it read as the page moving, and the turning halo made iPad re-zoom)
     src = re.sub(r'\n\s*\.(jh-arch:before|jh-btn\.p:after|jhB \.jh-sky i|jh-r:hover img)\{animation:jh(Spin|Shine|Twinkle|Float)[^}]*\}', '', src)
     if 'jt-reviews-en.js' not in src:
-        src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=6" defer></script>\n</head>', 1)
+        src = src.replace('</head>', '<script src="../reviews-data.js?v=5" defer></script>\n<script src="../jt-reviews-en.js?v=7" defer></script>\n</head>', 1)
     # a link to a Hindi page that now has an English copy goes to the English copy
     src = re.sub(r'href="\.\./([a-z0-9-]+\.html)"', lambda mm: 'href="' + mm.group(1) + '"' if os.path.exists(os.path.join(ROOT, 'en', mm.group(1))) else mm.group(0), src)
     src = tools_box(src, 'en')

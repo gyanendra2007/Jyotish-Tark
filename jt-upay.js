@@ -5,7 +5,7 @@
      2. how the running dasha softens (D9 strength, digbala, the antardasha, the next dasha start)
      3. special birth conditions (gandanta Moon, Amavasya birth, Kemadruma, Pitru indications)
      4. strengthen or pacify — per planet, by its house lordships (gemstone only for 1st/5th/9th lords)
-     5. Badhaka, Ishta-devata (Atmakaraka → Karakamsha → 12th), Nakshatra tree, Rudraksha, Navagraha table,
+     5. Badhaka, Ishta-devata (Atmakaraka → Karakamsha → 12th), Nakshatra tree, Navagraha table,
         everyday conduct.
    Everything is worked out from the chart (sidereal longitudes, whole-sign houses, Vimshottari);
    no fear, no guarantees, no costly rituals pushed. Wording is "tradition says", not promises.
@@ -144,8 +144,7 @@
       more.push(T("<b>इष्ट देवता</b>: आत्मकारक " + pn(ak) + " (सबसे अधिक अंश) नवांश में " + rn(ks) + " में है; उससे बारहवीं राशि " + rn(s12) + (inS.length ? " में " + inS.map(pn).join(", ") + " है" : " का स्वामी " + pn(ip) + " है") + " — जैमिनी पद्धति से आपके इष्ट: <b>" + ISHTA[ip][0] + "</b>।", "<b>Ishta devata</b>: your Atmakaraka " + pn(ak) + " (highest degree) is in " + rn(ks) + " in the navamsa; the 12th sign from it, " + rn(s12) + ", " + (inS.length ? "holds " + inS.map(pn).join(", ") : "is ruled by " + pn(ip)) + " — by the Jaimini method your chosen deity: <b>" + ISHTA[ip][1] + "</b>."));
     }
     var nk = c.Moon && c.Moon.nakshatra; if (nk && TREE[nk]) more.push(T("<b>नक्षत्र वृक्ष</b>: आपका जन्म-नक्षत्र " + NAKN[nk] + " है — इसका वृक्ष <b>" + TREE[nk][0] + "</b>। इसे लगाना, पानी देना और बचाना एक जीवित, लंबा चलने वाला उपाय माना गया है।", "<b>Nakshatra tree</b>: your birth star is " + NAKE[nk] + " — its tree is the <b>" + TREE[nk][1] + "</b>. Planting, watering and protecting it is held to be a living, lasting remedy."));
-    if (md && NG[md.lord]) more.push(T("<b>रुद्राक्ष</b>: अभी की " + pn(md.lord) + " महादशा के लिए " + NG[md.lord].ruk[0] + " रुद्राक्ष परंपरा में बताया गया है; 5 मुखी रुद्राक्ष सबके लिए सुरक्षित माना जाता है। असली, जाँचा हुआ रुद्राक्ष ही लें।", "<b>Rudraksha</b>: for the running " + pn(md.lord) + " mahadasha tradition names the " + NG[md.lord].ruk[1] + " Rudraksha; the 5 mukhi is held safe for everyone. Take only a genuine, tested bead."));
-    out.push("<h4>" + T("§ बाधक, इष्ट देवता, नक्षत्र वृक्ष और रुद्राक्ष", "§ Badhaka, chosen deity, nakshatra tree and Rudraksha") + "</h4>" + li(more));
+    out.push("<h4>" + T("§ बाधक, इष्ट देवता और नक्षत्र वृक्ष", "§ Badhaka, chosen deity and nakshatra tree") + "</h4>" + li(more));
 
     var focus = [LORD[M.asc], md && md.lord, ad && ad.lord].filter(function (k, i, a) { return k && NG[k] && a.indexOf(k) === i; });
     out.push("<h4>" + T("§ नवग्रह शांति — आपके मुख्य ग्रह", "§ Navagraha shanti — your key planets") + "</h4><table class=\"grid\"><thead><tr><th>" + T("ग्रह", "Planet") + "</th><th>" + T("अधिदेवता", "Deity") + "</th><th>" + T("पारंपरिक जप", "Traditional japa") + "</th><th>" + T("हवन समिधा", "Homa wood") + "</th><th>" + T("दान", "Charity") + "</th><th>" + T("रोज़ का आचरण", "Daily conduct") + "</th></tr></thead><tbody>" +

@@ -69,7 +69,7 @@
     if (!src || !src.innerHTML.trim()) return "";
     const d = document.createElement("div");
     d.innerHTML = src.innerHTML;
-    d.querySelectorAll("script,style,button,input,select,textarea,form,i.fas,i.fab,i.far,.no-print,[id*='Whatsapp'],[id*='whatsapp'],a[href*='wa.me'],a[href*='rudraksha']").forEach((e) => e.remove());
+    d.querySelectorAll("script,style,button,input,select,textarea,form,i.fas,i.fab,i.far,.no-print,[id*='Whatsapp'],[id*='whatsapp'],a[href*='wa.me']").forEach((e) => e.remove());
     d.querySelectorAll("*").forEach((e) => {
       if (e.closest("svg")) return;
       const cls = e.getAttribute("class") || "";

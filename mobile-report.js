@@ -167,7 +167,7 @@
         <li>${L("एक ही अंक 4 या ज़्यादा बार लगातार न आए (जैसे 8888), जब तक वह आपका शुभ अंक न हो।", "Avoid one digit 4+ times in a row (like 8888) unless it is your lucky number.")}</li>
         <li>${L("नया नंबर लेने से पहले उसे इसी साइट के मुफ़्त टूल में जाँच लें — स्कोर 62 या ऊपर अच्छा है।", "Check the new number in the free tool on this site first — a score of 62 or more is good.")}</li></ul>`),
       ch(7, `<div class="kv"><div><small>${L("शुभ अंक", "Lucky numbers")}</small><b>${N.LUCKY[p.mulank].join(", ")}</b></div><div><small>${L("शुभ रंग", "Lucky colours")}</small><b>${H(N.COLORS[p.mulank])}</b></div><div><small>${L("शुभ दिन", "Lucky days")}</small><b>${H(N.DAYS[p.mulank])}</b></div>
-        <div><small>${L("आपके ग्रह का मंत्र", "Your planet's mantra")}</small><b>${mantraOf(p.mulank)}</b></div><div><small>${L("रुद्राक्ष", "Rudraksha")}</small><b>${H(N.RUDRA[p.mulank])}</b></div><div><small>${L("नंबर का ग्रह", "Number's planet")}</small><b>${pl(r)}</b></div></div>
+        <div><small>${L("आपके ग्रह का मंत्र", "Your planet's mantra")}</small><b>${mantraOf(p.mulank)}</b></div><div><small>${L("नंबर का ग्रह", "Number's planet")}</small><b>${pl(r)}</b></div></div>
         <p>${L("किसी भी प्रश्न के लिए WhatsApp करें — रिपोर्ट से जुड़े सवालों का जवाब हम देते हैं।", "WhatsApp us with any question about this report — we answer.")}</p>`)
     ].join("");
 

@@ -53,7 +53,6 @@ SERVICES = '<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><spa
     '<a class="jh-card" href="prem-report.html"><div class="im" aria-hidden="true" style="background:#F6E7C9"><svg viewBox="0 0 320 200" width="100%" height="100%"><path d="M160 170C96 128 72 100 72 72a40 40 0 0 1 88-18 40 40 0 0 1 88 18c0 28-24 56-88 98z" fill="#7A1F1F" stroke="#E9C46A" stroke-width="3"/></svg></div><div class="bd"><h3>प्रेम जीवन रिपोर्ट</h3><p>लव मैरिज या अरेंज्ड, प्रेम का अनुकूल समय, जीवनसाथी और विवाह का समय।</p><div class="ft"><span class="pr">₹299</span><span class="go">देखें →</span></div></div></a>',
     card('sampurna-kundali.html', 'images/ui/card-career', 'सम्पूर्ण कुंडली', '35+ पेज की PDF: करियर, धन, विवाह, दशा और उपाय।', '₹1,101', alt='सम्पूर्ण कुंडली — करियर व भविष्य'),
     card('consultation.html', 'images/ui/gyanendra', 'ज्योतिषी से बात', 'ऑडियो या वीडियो कॉल — पहली 5 मिनट मुफ़्त।', '₹301 से', alt='ज्योतिषी ज्ञानेंद्र सिंह तोमर'),
-    card('rudraksha.html', 'images/ui/card-rudraksha', 'असली रुद्राक्ष', 'नेपाली दाना, लैब सर्टिफिकेट के विकल्प के साथ।', 'स्टोर देखें', alt='रुद्राक्ष'),
     card('numerology.html', '', 'अंक ज्योतिष', 'मूलांक, भाग्यांक और नाम का अंक — मुफ़्त कैलकुलेटर।', 'मुफ़्त'),
 ]) + '</div></div></section>'
 

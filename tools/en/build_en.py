@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=22">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=61" defer></script>
+  <script src="../jt-site.js?v=62" defer></script>
 </head>
 <body>'''
 
@@ -135,7 +135,6 @@ HOME = f'''<main id="main"><style>{JH_CSS}
 {card('guna-milan-calculator.html', '../images/ui/card-milan', 'Kundali matching', '36-point guna milan, manglik and nadi dosha — before marriage.', 'Free', alt='Kundali matching')}
 {card('sampurna-kundali.html', '../images/ui/card-career', 'Full Kundali Report', '35+ page PDF in English: career, money, marriage, dasha timeline and remedies.', '₹1,101', alt='Full kundali report')}
 {card('consultation.html', '../images/ui/gyanendra', 'Talk to the astrologer', 'Audio or video call — the first 5 minutes are free.', 'From ₹301', alt='Astrologer Gyanendra Singh Tomar')}
-{card('../rudraksha.html', '../images/ui/card-rudraksha', 'Genuine rudraksha', 'Nepali beads, with an option of a lab certificate. (Page in Hindi)', 'View store', alt='Rudraksha')}
 {card('numerology.html', '', 'Numerology', 'Birth number, life path, name number and your mobile number — free calculators.', 'Free')}
 {card('mobile-number-numerology.html', 'MOBILE', 'Mobile number numerology', 'Does your mobile number suit your birth number? Free check, simple remedies.', 'Free')}
 {card('rashifal.html', 'SUN', 'Today’s horoscope', 'Daily horoscope for all 12 moon signs, worked out from the day’s planets.', 'Free')}
@@ -317,10 +316,6 @@ def hindi_only(slug, name, kicker, intro, items, extra=''):
 hindi_only('bhakti-sangrah.html', 'Bhakti', 'CHALISA · AARTI · STOTRA · VRAT KATHA',
   'Devotional texts for daily prayer — they are written in the original Hindi and Sanskrit, the way they are recited.',
   ['Chalisas', 'Aartis', 'Mantras', 'Stotras and ashtakams', 'Bhajans of the saints', 'Vrat kathas and path'])
-hindi_only('rudraksha.html', 'Rudraksha', 'GENUINE NEPALI RUDRAKSHA',
-  'Genuine Nepali rudraksha beads, with the option of a lab certificate. Delivery within India only.',
-  ['2 to 9 mukhi beads and Gauri Shankar, with prices', 'Rudraksha combos', 'Which rudraksha suits your need or sign (by tradition)', 'Order on WhatsApp — you can write in English'],
-  '<p style="margin-top:10px">To order in English, message us on WhatsApp: <a href="https://wa.me/919236491389?text=Hello%2C%20I%20would%20like%20to%20order%20a%20rudraksha." target="_blank" rel="noopener">+91 92364 91389</a>.</p>')
 # blog.html: full English copy made by tools/en/make_en.py (Dec 2026), no Hindi-only page
 # hindi_only('blog.html', 'Articles', 'ARTICLES',
 #   'Articles on astrology, planets and houses, doshas and remedies, nakshatras, muhurats and festivals.',
