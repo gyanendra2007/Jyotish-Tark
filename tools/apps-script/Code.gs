@@ -954,8 +954,8 @@ function wRequest(r, b) {
   const email = String(r.v[0]).toLowerCase(), v = wRows();
   let open = 0; for (let i = 1; i < v.length; i++) if (String(v[i][1]).toLowerCase() === email && v[i][5] === "request" && v[i][8] === "open") open++;
   if (open >= 3) return { ok: false, error: "too many" };
-  wAdd(email, cur, amt, "request", "asked on the website", "open");
-  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "💰 Top-up request — " + walletId(email) + " · " + (cur === "USD" ? "$" : "₹") + amt, clip(r.v[1], 60) + " (" + email + ") asked to add " + (cur === "USD" ? "$" : "₹") + amt + " on the website. They get the payment details on WhatsApp.\nWhen the money is in your bank: https://jyotishtark.in/wallet-admin.html → ✓ जोड़ें."); } catch (x) { /* */ }
+  wAdd(email, cur, amt, "request", b.via === "payu-link" ? "PayU link — check the PayU dashboard" : "asked on the website", "open");
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (b.via === "payu-link" ? "💳 PayU top-up to check — " : "💰 Top-up request — ") + walletId(email) + " · " + (cur === "USD" ? "$" : "₹") + amt, clip(r.v[1], 60) + " (" + email + ") asked to add " + (cur === "USD" ? "$" : "₹") + amt + " on the website. They get the payment details on WhatsApp.\nWhen the money is in your bank: https://jyotishtark.in/wallet-admin.html → ✓ जोड़ें."); } catch (x) { /* */ }
   return { ok: true, wallet_id: walletId(email), currency: cur, amount: amt, pay_info: wPayInfo() };
 }
 // owner tools — key = your SMS_KEY Script property (the same one the payment-SMS shortcut uses)

@@ -133,7 +133,7 @@ window.JTCheckout = (function () {
   const SITE_BASE = () => location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
   function needAcc() {
     if (window.JTACC) return Promise.resolve(window.JTACC);
-    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=6"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
+    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = SITE_BASE() + "jt-account.js?v=7"; s.onload = () => (window.JTACC ? ok(window.JTACC) : no(new Error("acc"))); s.onerror = () => no(new Error("acc")); document.head.appendChild(s); });
   }
   const mny = (c, v) => (c === "USD" ? "$" + (v % 1 ? Number(v).toFixed(2) : v) : "₹" + Number(v).toLocaleString("en-IN"));
   (function payuBack() {
@@ -203,6 +203,9 @@ window.JTCheckout = (function () {
         (enough ? `<div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button><button type="button" data-buy>${free ? T("✓ मुफ़्त रिपोर्ट खोलें", "✓ Open the free report") : T(`✓ ${mny(c, p.v)} बैलेंस से खरीदें`, `✓ Buy for ${mny(c, p.v)} from balance`)}</button></div>`
           : (st.payu && c === "INR" ? `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("UPI, कार्ड या नेट-बैंकिंग से अभी जोड़िए — भुगतान होते ही बैलेंस जुड़ जाएगा और आप यहीं लौट आएँगे।", "Add it now with UPI, card or net-banking — the balance is added as soon as you pay and you come straight back here.")}</p>
             <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-payu="${Math.max(10, Math.ceil(short))}">💳 ${T(`${mny(c, Math.max(10, Math.ceil(short)))} UPI / कार्ड से जोड़ें`, `Add ${mny(c, Math.max(10, Math.ceil(short)))} with UPI / card`)}</button></div>
+            <p class="sm" style="margin-top:8px">${T("या", "Or")} <a href="#" data-top="${uniq[0]}">${T("WhatsApp पर भुगतान करें", "pay on WhatsApp")}</a></p></div>` : c === "INR" && A.payLink ? `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("राशि चुनकर UPI, कार्ड या नेट-बैंकिंग से PayU पर भुगतान कीजिए — वहाँ वही राशि और अपना Wallet ID भरें। भुगतान की पुष्टि होते ही बैलेंस जुड़ जाएगा; यह पेज खुला रखें।", "Pick an amount and pay on PayU with UPI, card or net-banking — enter the same amount and your Wallet ID there. The balance is added once the payment is confirmed; keep this page open.")}</p>
+            <div class="jco-b" style="margin-top:6px">${uniq.map((v) => `<button type="button" class="l" data-plink="${v}">+ ${mny(c, v)}</button>`).join("")}</div>
+            <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-plink="${uniq[0]}">💳 ${T(`${mny(c, uniq[0])} UPI / कार्ड से भुगतान करें`, `Pay ${mny(c, uniq[0])} with UPI / card`)}</button></div>
             <p class="sm" style="margin-top:8px">${T("या", "Or")} <a href="#" data-top="${uniq[0]}">${T("WhatsApp पर भुगतान करें", "pay on WhatsApp")}</a></p></div>` : `<div class="st" style="margin-top:6px;padding-top:10px;border-top:1px dashed #D9C6A0"><p style="margin:0 0 6px"><b>${T(`${mny(c, short)} और चाहिए।`, `You need ${mny(c, short)} more.`)}</b> ${T("बैलेंस जोड़ने के लिए राशि चुनें — WhatsApp पर भुगतान का विवरण मिलेगा, पैसे मिलते ही बैलेंस जुड़ जाएगा।", "Pick an amount to add — you get the payment details on WhatsApp, and the balance is added once the money arrives.")}</p>
             <div class="jco-b" style="margin-top:6px">${uniq.map((v) => `<button type="button" class="l" data-top="${v}">+ ${mny(c, v)}</button>`).join("")}</div>
             <div class="jco-b"><button type="button" class="l" data-x>${T("बाद में", "Later")}</button><button type="button" data-top="${uniq[0]}">📲 ${T(`${mny(c, uniq[0])} WhatsApp पर जोड़ें`, `Add ${mny(c, uniq[0])} on WhatsApp`)}</button></div></div>`)) +
@@ -216,6 +219,13 @@ window.JTCheckout = (function () {
         A.topup(c, Number(b.dataset.top)).then((r) => {
           if (r && r.ok) { ga("wallet_topup_request", { product, currency: c, value: r.amount }); st.wait = (st.wait || []).concat([{ cur: c, amt: r.amount }]); draw(A, ""); startPoll(A); const e2 = box.querySelector(".jco-e"); if (e2) e2.innerHTML = `<span style="color:#15803D">✓ ${T("अनुरोध भेजा गया। WhatsApp नहीं खुला? ", "Request sent. WhatsApp didn't open? ")}<a href="${esc(r.wa)}" target="_blank" rel="noopener">${T("यहाँ दबाएँ", "Tap here")}</a></span>`; }
           else draw(A, r && r.error === "too many" ? T("आपके 3 अनुरोध पहले से प्रतीक्षा में हैं।", "You already have 3 requests waiting.") : T("अनुरोध नहीं भेजा जा सका — दोबारा कोशिश करें।", "Couldn't send the request — try again."));
+        }).catch(() => draw(A, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again.")));
+      }));
+      box.querySelectorAll("[data-plink]").forEach((b) => (b.onclick = () => {
+        const v = Number(b.dataset.plink); b.disabled = true; ga("payu_link", { product, value: v });
+        A.payLink(c, v, st.wid).then((r) => {
+          if (r && r.ok) { st.wait = (st.wait || []).concat([{ cur: c, amt: v }]); draw(A, ""); startPoll(A); const e2 = box.querySelector(".jco-e"); if (e2) e2.innerHTML = `<span style="color:#15803D">✓ ${T(`PayU का भुगतान पेज नए टैब में खुला है। वहाँ <b>₹${v}</b> और Wallet ID <b>${esc(st.wid || "")}</b> (कॉपी हो चुका है) भरें। भुगतान की पुष्टि होते ही बैलेंस जुड़ जाएगा और “खरीदें” चालू हो जाएगा।`, `The PayU payment page opened in a new tab. Enter <b>₹${v}</b> and Wallet ID <b>${esc(st.wid || "")}</b> (already copied). Once the payment is confirmed the balance is added and “Buy” turns on.`)} <a href="${A.PAYU_LINK}" target="_blank" rel="noopener">${T("पेज नहीं खुला? यहाँ दबाएँ", "Page didn't open? Tap here")}</a></span>`; }
+          else draw(A, r && r.error === "too many" ? T("आपके 3 अनुरोध पहले से प्रतीक्षा में हैं।", "You already have 3 requests waiting.") : T("अभी नहीं हो सका — दोबारा कोशिश करें।", "Couldn't do it now — try again."));
         }).catch(() => draw(A, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — try again.")));
       }));
       const pb = box.querySelector("[data-payu]");
