@@ -5,8 +5,8 @@
  * ============================================================================
  * Builds a self-contained, print-ready HTML document made of exactly-sized
  * A4 pages (210 × 297 mm). Every page has a fixed header, a body that can
- * never spill onto the next page (auto-fit script), and a footer carrying the
- * Guru-Dakshina QR, so the QR is on every single page.
+ * never spill onto the next page (auto-fit script), and a footer with the
+ * astrologer's contact. No payment QR: this kundali is free.
  *
  * FULL MODE (birth time known) — 10 pages
  *   1 Cover & birth particulars          6 Yogas (strengths) & planet dignity
@@ -1076,10 +1076,9 @@
         ])}
         ${nm ? `<div class="csum">${T(`<b>जीवन-सार:</b> मूलांक ${nm.mulank} आपको ${NUMT(nm.mulank, "trait")} देता है, और भाग्यांक ${nm.bhagyank} जीवन को ${NUMT(nm.bhagyank, "trait")} की ओर ले जाता है।`, `<b>Life in brief:</b> Birth number ${nm.mulank} gives you ${NUMT(nm.mulank, "trait")}, and destiny number ${nm.bhagyank} steers life towards ${NUMT(nm.bhagyank, "trait")}.`)}</div>` : ""}
         <div class="cqr">
-          ${OPT.qrData ? `<img src="${OPT.qrData}" alt="QR">` : `<div class="qrph">Pay<br>online</div>`}
           <div>
-            <b>${T("गुरु-दक्षिणा एवं परामर्श", "Guru-Dakshina & Consultation")}</b>
-            <p>${T("यह परिचय कुंडली निःशुल्क है। यदि यह उपयोगी लगी, तो श्रद्धानुसार गुरु-दक्षिणा हेतु QR स्कैन करें। पूर्ण कुंडली व व्यक्तिगत उपाय हेतु WhatsApp करें:", "This introductory kundali is free. If it helped you, scan the QR to offer Guru-Dakshina as you wish. For the full kundali and personal remedies, WhatsApp:")} <b>${esc(OPT.phone)}</b></p>
+            <b>${T("पूर्ण कुंडली एवं परामर्श", "Full Kundali & Consultation")}</b>
+            <p>${T("यह परिचय कुंडली पूरी तरह निःशुल्क है। विस्तृत सम्पूर्ण कुंडली (35+ पेज) या व्यक्तिगत परामर्श के लिए jyotishtark.in देखें या WhatsApp करें: " + esc(OPT.phone), "This introductory kundali is completely free. For the detailed Sampurna Kundali (35+ pages) or a personal consultation, visit jyotishtark.in or WhatsApp: " + esc(OPT.phone))}</p>
           </div>
         </div>
         <div class="cby">${T("प्रस्तुतकर्ता", "Prepared by")}: <b>${T(OPT.acharyaHi, OPT.acharyaEn)}</b> • ${T("ज्योतिष तर्क", "Jyotish Tark")} • ${esc(OPT.site)}</div>
@@ -1383,10 +1382,9 @@
         <ul>${full.map((x) => `<li>✔ ${x}</li>`).join("")}</ul>
       </div>
       <div class="bigqr">
-        ${OPT.qrData ? `<img src="${OPT.qrData}" alt="QR">` : `<div class="qrph">Pay<br>online</div>`}
         <div>
-          <div class="bq1">🙏 ${T("गुरु-दक्षिणा / पूर्ण कुंडली हेतु स्कैन करें", "Scan for Guru-Dakshina / Full Kundali")}</div>
-          <p>${T("किसी भी UPI ऐप (PhonePe, Google Pay, Paytm, BHIM) से QR स्कैन करके गुरु-दक्षिणा दे सकते हैं — UPI ID: 8318513814@ptsbi। पूर्ण कुंडली के लिए jyotishtark.in/sampurna-kundali.html देखें।", "Scan the QR with any UPI app (PhonePe, Google Pay, Paytm, BHIM) to offer Guru-Dakshina — UPI ID: 8318513814@ptsbi. For the full kundali, visit jyotishtark.in/sampurna-kundali.html.")}</p>
+          <div class="bq1">🙏 ${T("पूर्ण कुंडली और परामर्श", "Full Kundali and consultation")}</div>
+          <p>${T("सम्पूर्ण कुंडली (35+ पेज PDF) के लिए jyotishtark.in/sampurna-kundali.html देखें। ज्योतिषी जी से बात करने के लिए jyotishtark.in/consultation.html — पहली 5 मिनट की कॉल मुफ़्त।", "For the Sampurna Kundali (35+ page PDF) see jyotishtark.in/en/sampurna-kundali.html. To talk to the astrologer: jyotishtark.in/en/consultation.html — the first 5 minutes are free.")}</p>
           <p class="contact">📱 ${esc(OPT.phone)} • ✉ ${esc(OPT.email)} • 🌐 ${esc(OPT.site)}</p>
           <p class="sig">${T(OPT.acharyaHi, OPT.acharyaEn)}<br><small>${T("ज्योतिष तर्क", "Jyotish Tark")}</small></p>
         </div>
@@ -1745,7 +1743,6 @@
       <footer class="pf">
         <div>${T(OPT.acharyaHi, OPT.acharyaEn)} • ${esc(OPT.site)}<br>WhatsApp: ${esc(OPT.phone)}</div>
         <div class="pn">${T("पृष्ठ", "Page")} ${n} / ${total}</div>
-        <div class="qr">${OPT.qrData ? `<img src="${OPT.qrData}" alt="QR">` : ""}<span>${T("गुरु-दक्षिणा हेतु<br>स्कैन करें", "Scan for<br>Guru-Dakshina")}</span></div>
       </footer>
     </section>`;
   }
@@ -1915,7 +1912,7 @@
       pages.push({ title: T("आने वाले वर्ष", "The Years Ahead"), sub: T("व्यक्तिगत वर्ष-अंक के अनुसार हर वर्ष का मुख्य विषय", "The main theme of each year by your personal year number"), body: pageNumYears(m) });
       pages.push({ title: T("शुभ तत्व एवं वर्तमान गोचर", "Lucky Factors & Current Transits"), sub: "", body: pageNumLucky(m) });
       pages.push({ title: T("जीवन के संवेदनशील बिंदु", "Sensitive Points in Your Life"), sub: T("जिन पर समय रहते ध्यान और उपाय आवश्यक है", "Points that need attention and remedies in time"), body: pageCons(m) });
-      pages.push({ title: T("उपाय, पूर्ण कुंडली एवं गुरु-दक्षिणा", "Remedies, Full Kundali & Guru-Dakshina"), sub: "", body: pageClose(m) });
+      pages.push({ title: T("उपाय, पूर्ण कुंडली एवं परामर्श", "Remedies, Full Kundali & Consultation"), sub: "", body: pageClose(m) });
     } else {
     pages.push({ title: m.full ? T("लग्न कुंडली, चंद्र कुंडली एवं ग्रह स्पष्ट", "Lagna Chart, Chandra Chart & Planetary Positions") : T("चंद्र कुंडली एवं ग्रह स्पष्ट", "Chandra Chart & Planetary Positions"),
       sub: m.full ? T("जन्म-क्षण के ग्रहों की सटीक स्थिति (VSOP87 खगोलीय गणना)", "Exact planetary positions at birth (VSOP87 astronomy)") : T("जन्म-दिवस (दोपहर 12 बजे) के ग्रह — लग्न हेतु जन्म-समय आवश्यक", "Planets for the birth date (12:00 noon) — the Ascendant needs the birth time"),
@@ -1927,7 +1924,7 @@
     pages.push({ title: m.dasha ? T("वर्तमान दशा एवं आगामी वर्ष", "Current Dasha & the Years Ahead") : T("दशा — जन्म-समय से खुलेगी", "Dasha — unlocks with birth time"), sub: m.dasha ? T("विंशोत्तरी दशा (365.25 दिवसीय वर्ष)", "Vimshottari dasha (365.25-day year)") : "", body: pageDasha(m) });
     if (m.full) pages.push({ title: T("जीवन-क्षेत्र झलक", "Life-Area Snapshot"), sub: T("शिक्षा, करियर, धन, विवाह, संतान व स्वास्थ्य", "Education, career, wealth, marriage, children and health"), body: pageAreas(m) });
     pages.push({ title: T("कुंडली के संवेदनशील बिंदु एवं दोष", "Sensitive Points & Doshas in Your Chart"), sub: T("जिन पर समय रहते ध्यान और उपाय आवश्यक है", "Points that need attention and remedies in time"), body: pageCons(m) });
-    pages.push({ title: T("उपाय, पूर्ण कुंडली एवं गुरु-दक्षिणा", "Remedies, Full Kundali & Guru-Dakshina"), sub: "", body: pageClose(m) });
+    pages.push({ title: T("उपाय, पूर्ण कुंडली एवं परामर्श", "Remedies, Full Kundali & Consultation"), sub: "", body: pageClose(m) });
     }
 
     const total = pages.length;
@@ -1973,7 +1970,7 @@ ${html}
 
   async function buildDocument(ctx, vd, opts) {
     const o = { ...DEFAULTS, ...(opts || {}) };
-    o.qrData = o.qrData || await toDataUrl(o.qrSrc);
+    o.qrData = "";  // free report: no payment QR anywhere
     o.logoData = o.logoData || await toDataUrl(o.logoSrc);
     return buildHtml(ctx, vd, o);
   }

@@ -230,7 +230,7 @@
       card.className = "no-print";
       card.innerHTML = `<div class="sp" style="border-width:2px"><div class="sp-ok" style="margin:14px;flex-wrap:wrap"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7A1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><div style="flex:1;min-width:200px"><b>${EN_PAGE ? "Your Full Kundali Report (₹1,101) preview is ready" : "आपकी सम्पूर्ण कुंडली (₹1,101) का प्रीव्यू तैयार है"}</b><span>${EN_PAGE ? "35+ pages · 17 chapters · PDF in English" : "35+ पेज · 17 अध्याय · भुगतान की पुष्टि होते ही PDF — अलग पेज पर देखें"}</span></div><button type="button" class="sp-btn" style="max-width:260px;margin:0" data-sp-open>${EN_PAGE ? "See preview" : "प्रीव्यू देखें"}</button></div></div>`;
     }
-    const dk = document.getElementById("chapter-dakshina");
+    const dk = document.getElementById("chapter-planets");
     const out = document.getElementById("masterDossierOutput");
     if (dk && dk.parentNode) { if (card.nextElementSibling !== dk) dk.parentNode.insertBefore(card, dk); }
     else if (out && !card.parentNode) out.appendChild(card);
