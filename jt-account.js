@@ -92,6 +92,7 @@
   // PayU payment link (until the Key/Salt integration is live): open PayU, copy the Wallet ID, and log a top-up
   // request so the owner gets an email and the customer's page waits for the balance
   var PAYU_LINK = "https://u.payu.in/PAYUMN/cr1hqpAipVij";
+  var PAYU_LINK_ON = false;  // PayU shows 404 for this link until the account is activated — set true once it opens a payment page
   function payLink(cur, amt, wid) {
     try { window.open(PAYU_LINK, "_blank", "noopener"); } catch (e) { /* */ }
     try { if (wid && navigator.clipboard) navigator.clipboard.writeText(wid).catch(function () { /* */ }); } catch (e) { /* */ }
@@ -181,7 +182,7 @@
       '<form id="jaTop" novalidate><div class="ja-cur" role="radiogroup" aria-label="' + T("मुद्रा", "Currency") + '"><button type="button" data-c="INR" aria-pressed="' + !EN + '">₹ ' + T("रुपये (भारत)", "Rupees (India)") + '</button><button type="button" data-c="USD" aria-pressed="' + EN + '">$ ' + T("डॉलर (विदेश)", "Dollars (abroad)") + "</button></div>" +
       '<div class="ja-amts" id="jaAm"></div><label class="ja-own">' + T("या अपनी राशि", "Or your amount") + '<input name="a" type="number" inputmode="decimal" min="1" step="1" placeholder="' + T("राशि", "Amount") + '"></label>' +
       '<button class="ja-btn p" type="submit" style="width:100%;margin-top:10px">📲 ' + T("WhatsApp पर बैलेंस जोड़ें", "Add balance on WhatsApp") + '</button><p class="ja-small" style="text-align:center;margin:6px 0 0"><a href="#" class="ja-wal">' + T("या WhatsApp से भुगतान करें", "Or pay via WhatsApp") + '</a></p><p class="ja-err" role="alert"></p></form>' +
-      '<ol class="ja-how"><li>' + T("राशि चुनकर “UPI / कार्ड से भुगतान करें” दबाइए — PayU का सुरक्षित भुगतान पेज खुलेगा", "Pick an amount and tap “Pay with UPI / card” — PayU's secure payment page opens") + "</li><li>" + T("वहाँ वही राशि और अपना Wallet ID (अपने-आप कॉपी हो जाता है) भरकर भुगतान कीजिए", "Enter the same amount and your Wallet ID (copied for you) and pay") + "</li><li>" + T("भुगतान की पुष्टि होते ही बैलेंस जुड़ जाएगा — फिर रिपोर्ट खरीदिए", "The balance is added as soon as the payment is confirmed — then buy your report") + "</li></ol>" +
+      (PAYU_LINK_ON ? '<ol class="ja-how"><li>' + T("राशि चुनकर “UPI / कार्ड से भुगतान करें” दबाइए — PayU का सुरक्षित भुगतान पेज खुलेगा", "Pick an amount and tap “Pay with UPI / card” — PayU's secure payment page opens") + "</li><li>" + T("वहाँ वही राशि और अपना Wallet ID (अपने-आप कॉपी हो जाता है) भरकर भुगतान कीजिए", "Enter the same amount and your Wallet ID (copied for you) and pay") + "</li><li>" + T("भुगतान की पुष्टि होते ही बैलेंस जुड़ जाएगा — फिर रिपोर्ट खरीदिए", "The balance is added as soon as the payment is confirmed — then buy your report") + "</li></ol>" : '<ol class="ja-how"><li>' + T("राशि चुनकर ऊपर का बटन दबाइए — WhatsApp खुलेगा", "Pick an amount and tap the button — WhatsApp opens") + "</li><li>" + T("वहाँ भुगतान का विवरण मिलेगा, पैसे भेज दीजिए", "You get the payment details there; send the money") + "</li><li>" + T("पैसे मिलते ही बैलेंस जुड़ जाएगा (आमतौर पर उसी दिन) — फिर रिपोर्ट खरीदिए", "The balance is added once the money arrives (usually the same day) — then buy your report") + "</li></ol>") +
       '<details><summary>' + T("लेन-देन", "Transactions") + '</summary><div class="ja-list" id="jaH" style="margin-top:8px"></div></details></div>' +
       '<div class="ja-card"><h2>📅 ' + T("मेरी बुकिंग", "My bookings") + '</h2><p class="mu">' + T("परामर्श का समय। 4 घंटे पहले तक रद्द करने पर पूरा पैसा वॉलेट में वापस।", "Your consultation times. Cancel up to 4 hours before for a full refund to the wallet.") + '</p><div class="ja-list" id="jaBk"><div class="ja-sk"></div></div>' +
       '<p style="margin:10px 0 0"><a class="ja-btn p" href="' + ROOT + (EN ? "en/" : "") + 'consultation.html">' + T("+ नया समय बुक करें", "+ Book a new time") + "</a></p></div>" +
@@ -232,8 +233,8 @@
       var AM = { INR: [10, 101, 501, 1100], USD: [1, 10, 25, 50] }, pickA = 0, payuOn = false, viaWa = false;
       var drawAm = function () {
         f.querySelectorAll("[data-c]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.c === cur)); });
-        var sb = f.querySelector('button[type="submit"]'); if (sb) sb.textContent = cur === "INR" ? (payuOn ? T("💳 UPI / कार्ड से अभी जोड़ें", "💳 Add now with UPI / card") : T("💳 UPI / कार्ड से भुगतान करें (PayU)", "💳 Pay with UPI / card (PayU)")) : "📲 " + T("WhatsApp पर बैलेंस जोड़ें", "Add balance on WhatsApp");
-        var wl = f.querySelector(".ja-wal"); if (wl) wl.style.display = cur === "INR" && !payuOn ? "" : "none";
+        var sb = f.querySelector('button[type="submit"]'); if (sb) sb.textContent = cur === "INR" ? (payuOn ? T("💳 UPI / कार्ड से अभी जोड़ें", "💳 Add now with UPI / card") : (PAYU_LINK_ON ? T("💳 UPI / कार्ड से भुगतान करें (PayU)", "💳 Pay with UPI / card (PayU)") : "📲 " + T("WhatsApp पर बैलेंस जोड़ें", "Add balance on WhatsApp"))) : "📲 " + T("WhatsApp पर बैलेंस जोड़ें", "Add balance on WhatsApp");
+        var wl = f.querySelector(".ja-wal"); if (wl) wl.style.display = cur === "INR" && !payuOn && PAYU_LINK_ON ? "" : "none";
         am.innerHTML = AM[cur].map(function (v) { return '<button type="button" data-v="' + v + '" aria-pressed="' + (v === pickA) + '">' + money(cur, v) + "</button>"; }).join("");
       };
       f.addEventListener("click", function (e) {
@@ -248,7 +249,7 @@
         var a = Number(f.a.value) || pickA, min = cur === "USD" ? 1 : 10;
         if (!(a >= min)) { er.textContent = T("कम से कम " + money(cur, min) + " चुनें।", "Choose at least " + money(cur, min) + "."); return; }
         var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
-        if (cur === "INR" && !payuOn && !viaWa) {
+        if (cur === "INR" && !payuOn && !viaWa && PAYU_LINK_ON) {
           var wid = (host.querySelector("#jaW") || {}).textContent || "";
           payLink(cur, a, wid).then(function (r) {
             btn.disabled = false;
@@ -352,6 +353,6 @@
     })();
   }
 
-  window.JTACC = { gsiButton: gsiButton, wallet: wallet, topup: topup, payu: payu, payLink: payLink, PAYU_LINK: PAYU_LINK, linkWa: linkWa, money: money, get: get, signedIn: signedIn, call: call, save: save, charts: charts, addChart: addChart, removeChart: removeChart, login: login, logout: logout, page: page, askChart: askChart };
+  window.JTACC = { gsiButton: gsiButton, wallet: wallet, topup: topup, payu: payu, payLink: PAYU_LINK_ON ? payLink : null, PAYU_LINK: PAYU_LINK, linkWa: linkWa, money: money, get: get, signedIn: signedIn, call: call, save: save, charts: charts, addChart: addChart, removeChart: removeChart, login: login, logout: logout, page: page, askChart: askChart };
   var h = document.getElementById("jtAccount"); if (h) page(h);
 })();
