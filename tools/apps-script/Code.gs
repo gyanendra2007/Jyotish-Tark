@@ -9,7 +9,7 @@
  *   4. partner : a partner's sales and commission (code + PIN).
  *   5. lead    : records consultation enquiries.
  *   8. sms     : your iPhone Shortcut forwards each bank "credited" SMS (with SMS_KEY); the order whose
- *                amount matches to the paise is marked PAID and the customer's report opens by itself.
+ *                amount matches (only one waiting order with that amount) is marked PAID and the report opens by itself.
  *   7. utr     : (UPI mode) the customer sends the UPI reference number after paying; you get
  *                an email with a one-tap "mark paid" link, and the report unlocks for the customer.
  *  10. waai    : WhatsApp AI replies (called by tools/whatsapp-worker; needs WA_SHARED). setupAiWeekly(): weekly email of AI questions.
@@ -181,19 +181,12 @@ function create(b) {
       name: name, phone: phone, email: validEmail(b.email) ? b.email : "", desc: P.name, test: /^rzp_test_/.test(keyId) };
   }
   if (PM === "upi") {
-    // every waiting UPI order gets its own paise (₹299.07, ₹299.38 …) so the bank SMS tells us which order was paid
+    // exact rupees (no paise) — the customer taps "I have paid" and the order is confirmed by you (email / owner page) or by the WhatsApp screenshot
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
-      const sh = sheet(SHEET_ORDERS, HEAD), last = sh.getLastRow(), used = {};
-      if (last >= 2) {
-        const n = Math.min(400, last - 1), rows = sh.getRange(last - n + 1, 1, n, 5).getValues(), since = Date.now() - 48 * 3600 * 1000;
-        rows.forEach((x) => { if (/^UPI/.test(String(x[3])) && new Date(x[0]).getTime() > since && Math.floor(Number(x[4])) === Math.floor(amount)) used[Math.round((Number(x[4]) % 1) * 100)] = 1; });
-      }
-      const free = []; for (let p = 1; p <= 99; p++) if (!used[p]) free.push(p);
-      const paise = free.length ? free[Math.floor(Math.random() * free.length)] : 1 + Math.floor(Math.random() * 99);
-      amount = Math.round((Math.floor(amount) + paise / 100) * 100) / 100;
+      amount = Math.round(amount);
       row[4] = amount; row[3] = "UPI_PENDING"; row[25] = "UPI";
-      sh.appendRow(row);
+      sheet(SHEET_ORDERS, HEAD).appendRow(row);
     } finally { lock.releaseLock(); }
     return { ok: true, upi: true, order_id: oid, amount: amount, currency: cur, list: list };
   }
@@ -378,7 +371,7 @@ function waAi(b) {
 
 // Payments on WhatsApp (straight UPI, no wallet): the website's "I have paid" message carries the order number.
 // (1) that text → remember the order for this chat and say thanks; (2) a screenshot → read it and, if it matches the
-// waiting order exactly (amount to the paise, paid to us, new UTR), mark it PAID and send the report link; else email the owner.
+// waiting order exactly (same amount, paid to us, new UTR), mark it PAID and send the report link; else email the owner.
 function waPay(b, hi) {
   const c = CacheService.getScriptCache(), k = waKey(b.from) + ":ord", text = String(b.text || ""), T = function (h, e) { return hi ? h : e; };
   const om = /JT[A-Z]+\d{12}[A-Z0-9]{4}/.exec(text.toUpperCase());
@@ -554,7 +547,7 @@ function panchangFacts() {
 function payCtx(email, name, channel) {
   const wa = channel === "wa", site = "https://jyotishtark.in/";
   return "HOW PAYING WORKS: there is no wallet, balance or top-up — every report and consultation is paid separately, straight to our UPI ID " + upiId() + " (" + upiName() + "). " +
-    "Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the exact amount appears (pay exactly that, the paise identify the payment) → pay from any UPI app → tap “I have paid” and send the screenshot on WhatsApp. The report opens as soon as the payment is confirmed (usually minutes, at most 24 hours) and the link also comes on WhatsApp; it can be opened again at " + site + "my-report.html with the order number and phone. " +
+    "Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the amount appears → pay from any UPI app → tap “I have paid — open my report”; that page checks the payment and the report opens there by itself once confirmed (usually minutes). If it takes more than 10 minutes, a WhatsApp button appears to send the screenshot. and the link also comes on WhatsApp; it can be opened again at " + site + "my-report.html with the order number and phone. " +
     "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → pay the fee by UPI → send the screenshot on WhatsApp → the astrologer fixes the call time there (7 AM–11 PM India time). The first 5-minute call is free (no payment). " +
     "Only Indian payments (₹ by UPI) are accepted. Customers outside India should contact the astrologer on WhatsApp. Never invent bank or UPI details. There is no discount offer on the website; if someone mentions the ₹2 anniversary offer from an ad, tell them to message on WhatsApp (+91 92364 91389) about it.";
 }
@@ -1028,7 +1021,7 @@ function upiMail(v, how) {
       to: Session.getEffectiveUser().getEmail(),
       subject: "UPI check: ₹" + v[4] + " — " + P.name + " — " + v[12],
       htmlBody: "<p><b>" + esc(v[12]) + "</b> (" + esc(v[13]) + ") " + esc(how) + ": <b style='font-size:18px'>₹" + v[4] + "</b> for <b>" + esc(P.name) + "</b>.</p><p>Order: " + oid + "</p>" +
-        "<p>1. Open your bank / UPI app and check that exactly ₹" + v[4] + " (with the paise) has arrived.<br>2. If yes, tap:</p>" +
+        "<p>1. Open your bank / UPI app and check that exactly ₹" + v[4] + " has arrived.<br>2. If yes, tap:</p>" +
         "<p><a href='" + link + "' style='display:inline-block;padding:12px 18px;background:#7A1F1F;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold'>✓ Payment received — unlock the report</a></p>" +
         "<p style='color:#666'>Or open https://jyotishtark.in/wallet-admin.html. Do not tap if the money has not arrived.</p>"
     });
@@ -1036,7 +1029,7 @@ function upiMail(v, how) {
 }
 
 // ------------------------------------------------------------------ UPI: bank SMS from your iPhone Shortcut
-// The Shortcut sends {action:"sms", key:<SMS_KEY>, text:<the SMS>}. We read the credited amount (with paise)
+// The Shortcut sends {action:"sms", key:<SMS_KEY>, text:<the SMS>}. We read the credited amount
 // and the UPI reference, find the waiting order with exactly that amount, and mark it PAID.
 // Every SMS is logged in the "SMS" sheet. The same reference number is never used twice.
 function sms(b) {
@@ -1052,11 +1045,21 @@ function sms(b) {
     if (last < 2) { log.appendRow([new Date(), p.amount, p.ref, "", "no orders", clip(text, 300)]); return { ok: true, matched: null }; }
     const n = Math.min(600, last - 1), first = last - n + 1, rows = sh.getRange(first, 1, n, HEAD.length).getValues(), since = Date.now() - 48 * 3600 * 1000;
     if (p.ref) for (let i = 0; i < rows.length; i++) if (String(rows[i][25]).indexOf("SMS ref " + p.ref) >= 0) { log.appendRow([new Date(), p.amount, p.ref, rows[i][1], "same SMS again", clip(text, 300)]); return { ok: true, matched: rows[i][1], dup: true }; }
+    // amounts are whole rupees now, so two waiting orders can have the same amount: then nothing is marked
+    // automatically (you confirm it from the email / owner page); with one match the order is marked PAID.
+    // An order the customer has already tapped "I have paid" on (UPI_WAIT) is preferred.
+    const cand = [];
     for (let i = rows.length - 1; i >= 0; i--) {
       const x = rows[i];
-      if (!/^UPI_(PENDING|WAIT)$/.test(String(x[3]))) continue;
       if (new Date(x[0]).getTime() < since) break;
+      if (!/^UPI_(PENDING|WAIT)$/.test(String(x[3]))) continue;
       if (Math.abs(Number(x[4]) - p.amount) > 0.001) continue;
+      cand.push(i);
+    }
+    const waitC = cand.filter((i) => String(rows[i][3]) === "UPI_WAIT"), pickL = waitC.length ? waitC : cand;
+    if (pickL.length > 1) { log.appendRow([new Date(), p.amount, p.ref, pickL.map((i) => rows[i][1]).join(", "), "more than one waiting order with this amount — confirm by hand", clip(text, 300)]); return { ok: true, matched: null, reason: "ambiguous" }; }
+    for (const i of pickL) {
+      const x = rows[i];
       sh.getRange(first + i, 4).setValue("PAID");
       sh.getRange(first + i, 25).setValue(new Date());
       sh.getRange(first + i, 26).setValue(clip("SMS ref " + (p.ref || "?") + (p.from ? " from " + p.from : ""), 200));

@@ -27,7 +27,7 @@
   function main() {
     if (!key()) return login();
     host.innerHTML = '<div class="r"><h2 style="flex:1;margin:0">💳 UPI भुगतान</h2><button class="l" data-a="re">↻ ताज़ा</button><button class="l" data-a="out">लॉग आउट</button></div>' +
-      '<p style="margin:0 0 8px;color:#7A6656">ग्राहक ने UPI से भुगतान किया है (पिछले 3 दिन)। बैंक/UPI ऐप में ठीक यही राशि (पैसे तक) आ गई हो, तभी “✓ पैसे मिल गए” दबाइए — रिपोर्ट खुल जाएगी, फिर WhatsApp पर लिंक भेजिए।</p><div id="up"><p class="e">लोड हो रहा है…</p></div>' +
+      '<p style="margin:0 0 8px;color:#7A6656">ग्राहक ने UPI से भुगतान किया है (पिछले 3 दिन)। बैंक/UPI ऐप में यही राशि आ गई हो, तभी “✓ पैसे मिल गए” दबाइए — रिपोर्ट खुल जाएगी, फिर WhatsApp पर लिंक भेजिए।</p><div id="up"><p class="e">लोड हो रहा है…</p></div>' +
       '<h2>✅ हाल में पक्के हुए</h2><div class="c" id="rc"><p class="e">…</p></div>' +
       '<h2>💬 WhatsApp चैट</h2><div id="ch"><p class="e">…</p></div>' +
       '<h2>📅 आने वाली बुकिंग (पुरानी)</h2><div id="bk"><p class="e">…</p></div>';

@@ -91,7 +91,7 @@ Google will ask once for permission to send email — allow it. Keep the same de
 
 ## Automatic UPI confirmation with the bank SMS (iPhone Shortcut)
 
-Each UPI order gets its own paise (₹299.07, ₹299.38 …). When the bank SMS "credited by Rs299.07" arrives,
+(Dec 2026: amounts are whole rupees now; the SMS marks an order only when exactly one waiting order has that amount.) When the bank SMS arrives,
 an iPhone Shortcut sends the SMS text to this script, which marks that order PAID; the customer's open page
 then opens the report by itself. Every SMS is logged in the "SMS" sheet.
 
@@ -128,9 +128,10 @@ Until the key is added, the chat politely sends people to WhatsApp.
 ## Straight UPI payments (since 18 Dec 2026 — wallet, top-ups and PayU removed)
 - Every report and consultation is paid separately, straight to the UPI ID (`UPI_ID` / `UPI_NAME` Script properties,
   default 8318513814@ptsbi, Gyanendra Singh Tomar). No sign-in, no balance.
-- Reports: the buy box makes an order with its own paise (e.g. ₹299.37) and shows the QR. The customer taps
-  "भुगतान हो गया" → you get an email "UPI check" with a one-tap "Payment received" link, and WhatsApp opens with the order number.
-- On WhatsApp, a payment screenshot for a waiting order is read automatically: if the amount matches to the paise,
+- Reports: the buy box makes an order for the exact price (no paise) and shows the QR. The customer taps
+  "भुगतान कर दिया — मेरी रिपोर्ट खोलें" → you get an email "UPI check" with a one-tap "Payment received" link; the customer's
+  page shows "payment is being checked", re-checks every 10 seconds and opens the report once you confirm. After 10 minutes it shows a WhatsApp button.
+- On WhatsApp, a payment screenshot for a waiting order is read automatically: if the amount matches,
   it was paid to your UPI ID, the UTR is new and the date is recent, the order is marked PAID and the customer gets the
   report link at once (you get an email "UPI auto-confirmed" — check your bank). Otherwise you get "UPI check" by email.
   Limit for automatic confirmation: Script property `AUTO_TOPUP_MAX` (default ₹5000).

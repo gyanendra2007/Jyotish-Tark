@@ -211,8 +211,8 @@ window.JTCheckout = (function () {
      can be matched with the bank SMS later). Only Indian payments: customers outside India are asked
      to contact us on WhatsApp. */
   function upiScreen(ov, r, product, en) {
-    const T = (h, e) => (en ? e : h), oid = r.order_id, amt = Number(r.amount) || 0;
-    const rs = amt % 1 ? amt.toFixed(2) : String(amt), paise = amt % 1 ? "." + amt.toFixed(2).split(".")[1] : "";
+    const T = (h, e) => (en ? e : h), oid = r.order_id, amt = Math.floor(Number(r.amount) || 0);  // exact rupees, no paise (Dec 2026)
+    const rs = String(amt);
     const back = `${SITE_ROOT()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(oid)}`;
     const waL = (t) => `https://wa.me/919236491389?text=${encodeURIComponent(t)}`;
     const NAME = { kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report", career: "Career Report", gochar: "Jupiter–Saturn Transit Report", sadesati: "Sade Sati Report", upay: "Remedies Report" }[product] || product;
@@ -239,12 +239,12 @@ window.JTCheckout = (function () {
       <div class="qr">${window.JTQR ? window.JTQR(uri, 200) : ""}</div>
       <p class="sm">${mobile ? T("दूसरे फ़ोन से स्कैन करें, या स्क्रीनशॉट लेकर UPI ऐप में गैलरी से स्कैन करें।", "Scan from another phone, or screenshot it and scan from the gallery in your UPI app.") : T("फ़ोन के किसी भी UPI ऐप से स्कैन करें।", "Scan with any UPI app on your phone.")}</p>
       <div class="id"><span>UPI ID:</span><code>${esc(UPI_ID)}</code><button type="button" data-cp>${T("कॉपी", "Copy")}</button></div>
-      ${paise ? `<p class="sm" style="margin-top:6px">${T(`कृपया ठीक <b>₹${rs}</b> ही भेजें — अंत के पैसे (${paise}) से आपका भुगतान अपने-आप पहचाना जाता है।`, `Please send exactly <b>₹${rs}</b> — the paise (${paise}) let us recognise your payment automatically.`)}</p>` : ""}
-      <div class="st"><p style="margin:0 0 6px">${T(`<b>₹${rs}</b> भेजने के बाद नीचे दबाएँ और WhatsApp पर भुगतान का स्क्रीनशॉट भेजें। भुगतान की पुष्टि होते ही आपकी रिपोर्ट का लिंक WhatsApp पर भेज दिया जाएगा।`, `After sending <b>₹${rs}</b>, tap below and send the payment screenshot on WhatsApp. Once the payment is confirmed, your report link is sent to you on WhatsApp.`)}</p>
+      <p class="sm" style="margin:2px 0 0">${T("नाम", "Name")}: ${esc(UPI_NAME)}</p>
+      <div class="st"><p style="margin:0 0 6px"><b>${T("भुगतान के बाद:", "After paying:")}</b> ${T("नीचे दबाकर अपनी रिपोर्ट खोलें।", "tap below to open your report.")}</p>
       <p class="jco-e" role="alert"></p>
-      <div class="jco-b"><button type="button" data-s disabled>${T("✓ भुगतान हो गया — WhatsApp पर भेजें", "✓ I have paid — send on WhatsApp")}</button></div></div>`;
-    box.innerHTML = (tzIndia ? upiPart + nri : nri + upiPart) +
-      `<p class="sm" style="margin-top:10px">${T("कोई दिक्कत? ", "Any problem? ")}<a href="${waL(T(`नमस्ते, ₹${rs} के भुगतान में मदद चाहिए। ऑर्डर: ${oid}`, `Hello, I need help paying ₹${rs}. Order: ${oid}`))}" target="_blank" rel="noopener">WhatsApp 92364 91389</a></p>`;
+      <div class="jco-b"><button type="button" data-s disabled>${T("✓ भुगतान कर दिया — मेरी रिपोर्ट खोलें", "✓ I have paid — open my report")}</button></div>
+      <p class="sm" style="margin-top:8px">${T("यह लिंक सँभाल लें — बाद में भी इसी से आपकी रिपोर्ट खुलेगी:", "Keep this link — your report opens from it later too:")}<br><a href="${back}" style="word-break:break-all">${esc(back)}</a></p></div>`;
+    box.innerHTML = upiPart + nri;
     const err = box.querySelector(".jco-e"), sb = box.querySelector("[data-s]");
     const app = box.querySelector("[data-app]"); if (app) app.addEventListener("click", () => ga("upi_app_open", { product }));
     const nb = box.querySelector("[data-nri]"); if (nb) nb.addEventListener("click", () => ga("generate_lead", { lead_type: "nri_payment", product, value: amt, currency: "INR" }));
@@ -263,16 +263,11 @@ window.JTCheckout = (function () {
     // if that happens while this page is still open, the report opens here too
     sb.addEventListener("click", () => {
       sb.disabled = true; err.textContent = "";
-      post("claim", { order_id: oid }).catch(() => { /* older backend: fine */ });
+      try { if (!localStorage.getItem("jt-claim-" + oid)) localStorage.setItem("jt-claim-" + oid, String(Date.now())); localStorage.setItem("jt-claim-amt-" + oid, rs); } catch (e) { /* */ }
       ga("upi_claim", { product, value: amt, currency: "INR" });
-      const waMsg = T(`नमस्ते, मैंने ${NAME} के लिए ₹${rs} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nऑर्डर: ${oid}\nरिपोर्ट लिंक: ${back}`, `Hello, I paid ₹${rs} by UPI for the ${NAME} (screenshot attached).\nOrder: ${oid}\nReport link: ${back}`);
-      try { window.open(waL(waMsg), "_blank", "noopener"); } catch (e) { /* */ }
-      const st = sb.closest(".st");
-      st.innerHTML = `<p style="margin:0"><b>${T("धन्यवाद! अब WhatsApp पर स्क्रीनशॉट भेजें।", "Thank you! Now send the screenshot on WhatsApp.")}</b></p>
-        <p class="sm">${T("WhatsApp नहीं खुला? नीचे दबाएँ। भुगतान की पुष्टि होते ही आपकी रिपोर्ट इस लिंक पर खुलेगी (इसे सँभाल लें):", "WhatsApp did not open? Tap below. Once the payment is confirmed your report opens at this link (save it):")}<br><a href="${back}" style="word-break:break-all">${back}</a></p>
-        <a class="wa" href="${waL(waMsg)}" target="_blank" rel="noopener">${T("WhatsApp पर स्क्रीनशॉट भेजें", "Send the screenshot on WhatsApp")}</a>`;
-      const slow = () => { if (done || !document.body.contains(ov)) return; check().then(() => { if (!done) setTimeout(slow, 10000); }); };
-      setTimeout(slow, 10000);
+      const go = () => { if (!done) { done = true; location.href = back; } };
+      post("claim", { order_id: oid }).then(go, go);
+      setTimeout(go, 2500);
     });
   }
 /* Razorpay checkout. After a successful payment the customer goes to the product page with
@@ -337,12 +332,33 @@ window.JTCheckout = (function () {
     const show = (h) => { ov.innerHTML = `<div class="jco-c ctr" aria-live="polite">${h}</div>`; };
     const fail = (title, msg) => { show(`<h3>${title}</h3><p>${msg}</p><div class="jco-b"><button type="button" data-r>${T("दोबारा जाँचें", "Check again")}</button></div><a class="wa" href="${waL(T(`नमस्ते, मैंने भुगतान किया है पर रिपोर्ट नहीं खुली। ऑर्डर: ${oid || "—"}`, `Hello, I paid but the report did not open. Order: ${oid || "—"}`))}" target="_blank" rel="noopener">WhatsApp ${T("पर मदद", "for help")}</a>`); const b = oid && ov.querySelector("[data-r]"); if (!oid && ov.querySelector("[data-r]")) ov.querySelector("[data-r]").remove(); if (b) b.addEventListener("click", () => { tries = 0; run(); }); };
     if (!oid) { fail(T("भुगतान की पुष्टि नहीं हो सकी", "Payment could not be confirmed"), T("इस लिंक में ऑर्डर नंबर नहीं है। अगर आपका पैसा कटा है तो भुगतान का स्क्रीनशॉट WhatsApp पर भेजें — रिपोर्ट तुरंत भेज दी जाएगी।", "This link has no order number. If money was deducted, send the payment screenshot on WhatsApp and we will send the report right away.")); return; }
-    const run = () => {
-      show(`<div class="jco-s" aria-hidden="true"></div><h3>${T("भुगतान की पुष्टि हो रही है…", "Confirming your payment…")}</h3><p>${T("कृपया यह पेज बंद न करें।", "Please keep this page open.")}</p>`);
+
+    // UPI order not confirmed yet: a calm "being checked" screen that re-checks by itself;
+    // after 10 minutes from the "I have paid" tap a WhatsApp button appears
+    let waitTimer = null;
+    const waiting = () => {
+      let t0 = 0, amt = ""; try { t0 = Number(localStorage.getItem("jt-claim-" + oid)) || 0; if (!t0) { t0 = Date.now(); localStorage.setItem("jt-claim-" + oid, String(t0)); } amt = localStorage.getItem("jt-claim-amt-" + oid) || ""; } catch (e) { t0 = t0 || Date.now(); }
+      const draw = () => {
+        const mins = Math.max(0, Math.floor((Date.now() - t0) / 60000)), late = mins >= 10;
+        const waMsg = T(`नमस्ते, मैंने ${amt ? "₹" + amt + " का " : ""}भुगतान किया है, पर ${mins} मिनट से रिपोर्ट नहीं खुली। स्क्रीनशॉट साथ में है।\nऑर्डर: ${oid}`, `Hello, I paid${amt ? " ₹" + amt : ""} but the report has not opened for ${mins} minutes. Screenshot attached.\nOrder: ${oid}`);
+        show(`<div class="jco-s" aria-hidden="true"></div><h3>${T("आपका भुगतान जाँचा जा रहा है…", "Your payment is being checked…")}</h3>
+          <p class="sm">${amt ? "₹" + esc(amt) + " · " : ""}${T("ऑर्डर", "Order")} ${esc(oid)}</p>
+          <p>${T("पैसे मिलते ही आपकी रिपोर्ट <b>यहीं अपने-आप खुल जाएगी</b> — यह पेज बंद न करें। आमतौर पर कुछ ही मिनट लगते हैं।", "As soon as the money arrives your report <b>opens right here by itself</b> — please keep this page open. It usually takes a few minutes.")}</p>
+          <p class="sm">${T("जाँच शुरू हुए", "Checking for")}: <b>${mins} ${T("मिनट", mins === 1 ? "minute" : "minutes")}</b></p>
+          <div class="jco-b"><button type="button" class="l" data-r>↻ ${T("अभी दोबारा जाँचें", "Check again now")}</button></div>
+          ${late ? `<div class="st" style="margin-top:12px"><p style="margin:0 0 6px"><b>${T("10 मिनट से ज़्यादा हो गए?", "More than 10 minutes?")}</b> ${T("भुगतान का स्क्रीनशॉट WhatsApp पर भेजें — हम जल्दी आपकी रिपोर्ट खोल देंगे।", "Send the payment screenshot on WhatsApp — we will open your report soon.")}</p><a class="wa" href="${waL(waMsg)}" target="_blank" rel="noopener">${T("WhatsApp पर स्क्रीनशॉट भेजें", "Send the screenshot on WhatsApp")}</a></div>` : ""}`);
+        const rb = ov.querySelector("[data-r]"); if (rb) rb.addEventListener("click", () => { clearTimeout(waitTimer); tries = 0; run(); });
+      };
+      draw();
+      clearTimeout(waitTimer);
+      waitTimer = setTimeout(() => { tries = 0; run(true); }, 10000);
+    };
+    const run = (quiet) => {
+      if (!quiet) show(`<div class="jco-s" aria-hidden="true"></div><h3>${T("भुगतान की पुष्टि हो रही है…", "Confirming your payment…")}</h3><p>${T("कृपया यह पेज बंद न करें।", "Please keep this page open.")}</p>`);
       verify(oid).then((r) => {
         if (r && r.ok && r.paid) { ov.remove(); ga("purchase_verified", { product, transaction_id: oid }); try { const k = "jt-buy-" + oid; if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); const o = r.order || {}, amt = Number(o.amount) || ((PRICES[product] || {}).inr || 0); if (amt > 0) ga("purchase", { transaction_id: oid, value: amt, currency: o.currency || "INR", items: [{ item_name: product, price: amt, quantity: 1 }] }); } } catch (e) { /* ignore */ } onPaid(r.order, oid); askReview(oid, lang === "en"); return; }
         if (r && r.ok === false) { fail(T("यह ऑर्डर नहीं मिला", "Order not found"), T("इस ऑर्डर नंबर का कोई भुगतान नहीं मिला। अगर आपका पैसा कटा है तो भुगतान का स्क्रीनशॉट WhatsApp पर भेजें।", "No payment was found for this order number. If money was deducted, send the payment screenshot on WhatsApp.")); return; }
-        if (r && r.ok && /^UPI/.test(r.status || "")) { fail(T("भुगतान की जाँच हो रही है", "Your payment is being checked"), T("आपके UPI भुगतान की पुष्टि अभी नहीं हुई है। पुष्टि होते ही यही लिंक खोलने पर रिपोर्ट खुल जाएगी — कुछ मिनट बाद पेज दोबारा खोलें। भुगतान कर दिया है और देर हो रही है, तो WhatsApp पर भुगतान का स्क्रीनशॉट भेजें — रिपोर्ट वहीं भेज दी जाएगी।", "Your UPI payment is not confirmed yet. Once it is, this same link opens your report — open it again in a few minutes. If you have paid and it is taking long, WhatsApp us the payment screenshot and we will send the report there.")); return; }
+        if (r && r.ok && /^UPI/.test(r.status || "")) { waiting(); return; }
         if (tries++ < 5) { setTimeout(run, 3000); return; }
         fail(T("भुगतान अभी पूरा नहीं हुआ", "Payment not completed yet"), T("भुगतान की पुष्टि अभी नहीं मिली। कुछ मिनट बाद “दोबारा जाँचें” दबाएँ। पैसा कट गया हो तो WhatsApp करें।", "The payment is not confirmed yet. Tap “Check again” in a few minutes. If money was deducted, WhatsApp us."));
       }).catch(() => { if (tries++ < 5) setTimeout(run, 3000); else fail(T("इंटरनेट की समस्या", "Connection problem"), T("पुष्टि नहीं हो सकी — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Could not confirm — check your connection and try again.")); });
