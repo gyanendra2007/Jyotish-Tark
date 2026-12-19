@@ -635,7 +635,60 @@ window.JT_UPI_OFF = false;
     if (!at) return;
     at.insertAdjacentElement("afterend", d);
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+
+  // ---------- remember birth details (Dec 2026) ----------
+  // Once someone fills their details in any form (free kundali, report pages, calculators), every empty
+  // birth-detail field on the site is filled with them until they change them. Kept only in this browser.
+  // Fields of a second person (groom/bride, partner) are remembered separately, field by field.
+  var ME_KEY = "jt_me";
+  var ROLE_FIXED = { userName: "name", homeUserName: "name", userDob: "dob", homeUserDob: "dob", birthTime: "time", birthPlace: "place", userGender: "gender", spMarital: "status" };
+  function meRole(el) {
+    var id = el && el.id || ""; if (!id || el.tagName === "DIV" || el.type === "hidden" || el.type === "checkbox" || el.type === "radio") return null;
+    if (ROLE_FIXED[id]) return ROLE_FIXED[id];
+    var m = /^[a-z]{1,4}(Name|Dob|Time|Place|Gender|Status)$/.exec(id); if (!m) return null;
+    return { Name: "name", Dob: "dob", Time: "time", Place: "place", Gender: "gender", Status: "status" }[m[1]];
+  }
+  function mePair(el) { return /^(b|g|boy|girl|groom|bride|p2|par|cp|vb|vg)[A-Z]/.test(el.id) && !/^(bhr)/.test(el.id); }
+  function meGet() { try { return JSON.parse(localStorage.getItem(ME_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function meSet(o) { try { localStorage.setItem(ME_KEY, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+  function fieldKey(el) { return "jt_f:" + el.id; }
+  function meFill(root) {
+    var me = meGet(), els = (root || document).querySelectorAll("input[id], select[id]");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], role = meRole(el); if (!role || el.dataset.jtMe) continue;
+      el.dataset.jtMe = "1";
+      if (el.value && el.tagName !== "SELECT") continue;
+      var v, lat, lng;
+      if (mePair(el)) { try { var f = JSON.parse(localStorage.getItem(fieldKey(el)) || "null"); if (f) { v = f.v; lat = f.lat; lng = f.lng; } } catch (e) { v = null; } }
+      else { v = me[role]; if (role === "place") { lat = me.lat; lng = me.lng; } }
+      if (v == null || v === "") continue;
+      if (el.tagName === "SELECT") { var ok = false; for (var k = 0; k < el.options.length; k++) if (el.options[k].value === v) ok = true; if (!ok || (el.value && el.selectedIndex > 0)) continue; el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); continue; }
+      el.value = v;
+      if (role === "place") { if (lat != null && lat !== "") { el.dataset.lat = lat; el.dataset.lng = lng; } el.dispatchEvent(new Event("change", { bubbles: true })); }
+      else { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
+    }
+  }
+  function meSave(el) {
+    var role = meRole(el); if (!role) return;
+    var v = (el.value || "").trim(), lat = el.dataset && el.dataset.lat, lng = el.dataset && el.dataset.lng;
+    if (mePair(el)) { try { if (v) localStorage.setItem(fieldKey(el), JSON.stringify({ v: v, lat: lat, lng: lng })); } catch (e) { /* */ } return; }
+    if (!v) return;
+    var me = meGet();
+    if (role === "place") { if (!lat) return; me.place = v; me.lat = lat; me.lng = lng; }   // only a place picked from the list (it has coordinates)
+    else me[role] = v;
+    meSet(me);
+  }
+  function remember() {
+    meFill(document);
+    document.addEventListener("change", function (e) { meSave(e.target); }, true);
+    document.addEventListener("focusout", function (e) { if (e.target && meRole(e.target) === "place") setTimeout(function () { meSave(e.target); }, 250); }, true);
+    document.addEventListener("submit", function (e) { var els = e.target.querySelectorAll ? e.target.querySelectorAll("input[id], select[id]") : []; for (var i = 0; i < els.length; i++) meSave(els[i]); }, true);
+    document.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && t.closest("li[role=option], .place-autocomplete-item, [data-i], #birthPlaceDropdown *")) setTimeout(function () { var els = document.querySelectorAll("input[id]"); for (var i = 0; i < els.length; i++) if (meRole(els[i]) === "place") meSave(els[i]); }, 300); }, true);
+    // forms drawn later by scripts (calculators, report forms)
+    var mt = null;
+    try { new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { clearTimeout(mt); mt = setTimeout(function () { meFill(document); }, 300); break; } }).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* old browser */ }
+  }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
