@@ -17,7 +17,7 @@ TOOLS = [
 TOP_HI = [("kundali-form", "मुफ़्त कुंडली"), ("rashifal", "राशिफल"), ("panchang", "पंचांग"), ("tarot", "मुफ़्त टैरो"), ("@tools", "टूल्स"), ("bhakti-sangrah", "भक्ति"), ("blog", "लेख")]
 TOP_EN = [("kundali-form", "Free Kundali"), ("rashifal", "Horoscope"), ("panchang", "Panchang"), ("tarot", "Free Tarot"), ("@tools", "Tools"), ("@blog", "Articles")]
 # 2-year anniversary offer (16–22 Dec 2026): set OFFER = False and re-run after it ends (jt-site.js also hides these after the end time)
-OFFER = True
+OFFER = False
 MOB_ICON = {"kundali-form": "🪐", "rashifal": "♈", "panchang": "📅", "tarot": "🃏", "bhakti-sangrah": "🪔", "blog": "📰", "@blog": "📰", "consultation": "📞"}
 
 def build(f, s):

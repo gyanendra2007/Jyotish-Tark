@@ -63,10 +63,9 @@ const PRODUCTS = {
   prem:     { name: "Love life report",   page: "prem-report.html",        inr: 299,  usd: 19 },
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
-// ---- 2-year anniversary offer: every PDF report ₹2 (visitors abroad: $1 ≈ ₹94, paid in ₹), 16 Dec 00:00 – 23 Dec 00:00 IST ----
-// The live copy is https://jyotishtark.in/offer.json (read every 5 min), so the window or prices can change without a redeploy.
-// After the end time everything is back to normal by itself.
-const OFFER_FALLBACK = { id: "anniv2", start: "2026-12-16T00:00:00+05:30", end: "2026-12-23T00:00:00+05:30", inr: 2, intl_inr: 94, usd: 1, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem"] };
+// ---- website offer: OFF since 18 Dec 2026 (the ₹2 anniversary offer is given only on WhatsApp) ----
+// The live copy is https://jyotishtark.in/offer.json (read every 5 min); "products": [] keeps it off.
+const OFFER_FALLBACK = { id: "", start: "2026-12-16T00:00:00+05:30", end: "2026-12-18T23:59:00+05:30", inr: 0, intl_inr: 0, usd: 0, products: [] };  // website offer off (₹2 offer only on WhatsApp)
 function offerCfg() {
   const c = CacheService.getScriptCache(); let t = c.get("offercfg");
   if (!t) { try { const r = UrlFetchApp.fetch(SITE + "offer.json?t=" + Math.floor(Date.now() / 300000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) { t = r.getContentText(); c.put("offercfg", t, 300); } } catch (x) { /* fallback */ } }
@@ -138,7 +137,7 @@ function doPost(e) {
 function create(b) {
   const P = PRODUCTS[b.product];
   if (!P) return { ok: false, error: "unknown product" };
-  const cur = b.currency === "USD" && P.usd ? "USD" : "INR";
+  const cur = "INR";  // Indian payments only (₹ by UPI); customers abroad are handled on WhatsApp
   let list = cur === "USD" ? P.usd : P.inr;
   const phone = cleanPhone(b.phone);
   if (!phone) return { ok: false, error: "phone" };
@@ -553,7 +552,7 @@ function payCtx(email, name, channel) {
   return "HOW PAYING WORKS: there is no wallet, balance or top-up — every report and consultation is paid separately, straight to our UPI ID " + upiId() + " (" + upiName() + "). " +
     "Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the exact amount appears (pay exactly that, the paise identify the payment) → pay from any UPI app → tap “I have paid” and send the screenshot on WhatsApp. The report opens as soon as the payment is confirmed (usually minutes, at most 24 hours) and the link also comes on WhatsApp; it can be opened again at " + site + "my-report.html with the order number and phone. " +
     "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → pay the fee by UPI → send the screenshot on WhatsApp → the astrologer fixes the call time there (7 AM–11 PM India time). The first 5-minute call is free (no payment). " +
-    "Outside India or no Indian UPI: ask on WhatsApp for bank details. Never invent bank or UPI details.";
+    "Only Indian payments (₹ by UPI) are accepted. Customers outside India should contact the astrologer on WhatsApp. Never invent bank or UPI details. There is no discount offer on the website; if someone mentions the ₹2 anniversary offer from an ad, tell them to message on WhatsApp (+91 92364 91389) about it.";
 }
 
 // ------------------------------------------------------------------ weekly AI summary (email to you)

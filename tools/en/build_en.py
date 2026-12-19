@@ -25,7 +25,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <meta charset="UTF-8">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VC4FKQ0TT4"></script>
 <script>window.dataLayer = window.dataLayer || [];function gtag(){{dataLayer.push(arguments);}}gtag('js', new Date());gtag('config', 'G-VC4FKQ0TT4');</script>
-<script src="../jt-analytics.js?v=4" defer></script>
+<script src="../jt-analytics.js?v=5" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
   <meta name="description" content="{desc}">
@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=22">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=65" defer></script>
+  <script src="../jt-site.js?v=66" defer></script>
 </head>
 <body>'''
 
@@ -171,7 +171,7 @@ if('IntersectionObserver' in window){{var io=new IntersectionObserver(function(e
 <div class="rs-faq">
 <details><summary>Is the birth chart really free?</summary><p>Yes. The online kundali with lagna chart, navamsa, planets, dasha and a 12-chapter reading is free, and you can save it as a PDF on your phone. Paid options are the 35+ page Full Kundali Report (₹1,101) and consultations.</p></details>
 <details><summary>Can I get my reading in English?</summary><p>Yes — the free kundali reading is available in English (choose “English” as the report language), and consultations are in English or Hindi. The 35+ page Full Kundali Report PDF is currently in Hindi.</p></details>
-<details><summary>I live outside India. How do I pay?</summary><p>Prices are in Indian rupees. If you have an Indian UPI account you can pay directly; otherwise message us on WhatsApp and we will share bank details. Your report or call link is sent on WhatsApp.</p></details>
+<details><summary>I live outside India. How do I pay?</summary><p>We accept only Indian payments (₹ by Indian UPI). If you have an Indian UPI account you can pay directly; otherwise please contact the astrologer on WhatsApp.</p></details>
 <details><summary>Does astrology guarantee results?</summary><p>No. Astrology offers guidance, not guarantees. For health, legal or financial decisions please consult a qualified doctor, lawyer or financial adviser.</p></details>
 </div></div></section>
 </div>
@@ -212,11 +212,11 @@ CONSULT = f'''<main id="main" class="rs-page fx-page">
   <section class="rs-sec"><h2>How booking works</h2><ol class="fx-steps">
     <li><strong>Choose an option</strong> above and tap “Book on WhatsApp”.</li>
     <li><strong>Send your details</strong>: name, date of birth, time of birth and place of birth.</li>
-    <li><strong>Pay</strong>: in India by UPI; from outside India we share bank details on WhatsApp. (The free 5-minute call needs no payment.)</li>
+    <li><strong>Pay</strong>: by Indian UPI only; if you are outside India, please contact us on WhatsApp. (The free 5-minute call needs no payment.)</li>
     <li><strong>Get your time slot</strong> on WhatsApp, at a time that suits you (we are in IST, UTC+5:30).</li></ol></section>
   <section class="rs-sec" id="faq"><h2>Frequently asked questions</h2><div class="rs-faq">
     <details><summary>What does “first 5 minutes free” mean?</summary><p>First-time callers get one free 5-minute call — once per mobile number. Tell us your concern; for a detailed discussion choose any paid call.</p></details>
-    <details><summary>When do I pay?</summary><p>Except for the free first call, every consultation is paid in advance. In India you can pay by UPI; from abroad we share bank details on WhatsApp.</p></details>
+    <details><summary>When do I pay?</summary><p>Except for the free first call, every consultation is paid in advance. Payment is by Indian UPI only; if you are outside India, please contact us on WhatsApp.</p></details>
     <details><summary>Can I change my appointment date?</summary><p>Yes. In-person appointments can be moved with 48 hours’ notice. The advance payment is not refunded — only the date can be changed.</p></details>
     <details><summary>What should I keep ready for the call?</summary><p>Your date of birth, the exact time of birth (as accurate as possible), place of birth, and your two or three main questions.</p></details>
     <details><summary>Does a consultation guarantee results?</summary><p>No. Astrology offers guidance, not guarantees. For health, legal or financial decisions please consult a doctor, lawyer or financial adviser. Full terms: <a href="../terms-of-service.html">Terms</a> · <a href="../cancellation.html">Cancellation</a> · <a href="../refund.html">Refund</a></p></details>
@@ -262,19 +262,19 @@ SAMPURNA = f'''<main id="main" class="rs-page fx-page">
     {''.join(f'<tr><td>{i}</td><td><b>{a}</b></td><td>{b}</td></tr>' for i, (a, b) in enumerate(CH, 1))}
     </tbody></table></div>
     <p class="rs-note"><b>Language:</b> when you order from the English page, the full report PDF is written in English. A Hindi version is available on the Hindi page.</p></section>
-  <section class="rs-sec" id="compare"><h2>Free, Full and Hand-written kundali — compared</h2>
-    <div class="vm-table-wrap"><table class="vm-table"><thead><tr><th scope="col"></th><th scope="col">Free kundali</th><th scope="col">Full Kundali Report</th><th scope="col">Hand-written kundali</th></tr></thead><tbody>
-    <tr><td>Price</td><td>₹0</td><td>₹1,101</td><td>₹2,100</td></tr>
-    <tr><td>When</td><td>Instantly, on screen</td><td>PDF once the payment is confirmed</td><td>In 5–7 days</td></tr>
-    <tr><td>Made by</td><td>Our online kundali tool</td><td>35+ page detailed report</td><td>Gyanendra Singh Tomar himself</td></tr>
-    <tr><td>Likely timing of marriage</td><td>—</td><td>Yes</td><td>Yes</td></tr>
-    <tr><td>Dasha dates &amp; next 10 years</td><td>Summary</td><td>Yes</td><td>Yes</td></tr>
-    <tr><td>Remedies</td><td>General</td><td>Mantra, charity, gemstone advice</td><td>Personal, by the astrologer</td></tr>
+  <section class="rs-sec" id="compare"><h2>Free and Full kundali — compared</h2>
+    <div class="vm-table-wrap"><table class="vm-table"><thead><tr><th scope="col"></th><th scope="col">Free kundali</th><th scope="col">Full Kundali Report</th></tr></thead><tbody>
+    <tr><td>Price</td><td>₹0</td><td>₹1,101</td></tr>
+    <tr><td>When</td><td>Instantly, on screen</td><td>PDF once the payment is confirmed</td></tr>
+    <tr><td>Made by</td><td>Our online kundali tool</td><td>35+ page detailed report</td></tr>
+    <tr><td>Likely timing of marriage</td><td>—</td><td>Yes</td></tr>
+    <tr><td>Dasha dates &amp; next 10 years</td><td>Summary</td><td>Yes</td></tr>
+    <tr><td>Remedies</td><td>General</td><td>Mantra, charity, gemstone advice</td></tr>
     </tbody></table></div></section>
   <section class="rs-sec" id="how"><h2>How to order</h2><ol class="fx-steps">
     <li><strong>Make your kundali</strong> on the <a href="kundali-form.html">free kundali page</a> with name, date, time and place of birth.</li>
     <li><strong>See the preview</strong> of the full report below your free reading.</li>
-    <li><strong>Pay ₹1,101</strong> by UPI (from outside India, ask for bank details on WhatsApp).</li>
+    <li><strong>Pay ₹1,101</strong> by Indian UPI (outside India? please contact us on WhatsApp).</li>
     <li><strong>Send the screenshot</strong> on WhatsApp — once the payment is confirmed, your report link opens the full PDF.</li></ol></section>
   <section class="rs-sec" id="faq"><h2>Frequently asked questions</h2><div class="rs-faq">
     <details><summary>What if I don't know my birth time?</summary><p>Without the birth time the lagna and houses cannot be fixed. With the dates of 3–4 major life events the astrologer can do birth-time rectification — mention it on WhatsApp when you order.</p></details>

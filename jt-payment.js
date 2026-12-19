@@ -1,18 +1,17 @@
 /* ==========================================================================
    JYOTISH TARK — KUNDALI PAYMENT SCREEN
    Payments go straight to our UPI ID (window.JT_UPI in jt-site.js); Cashfree closed our account in Nov 2026.
-   Default: ₹2,100 handmade kundali (order form on kundali-form.html).
+   Default: the ₹1,101 Sampurna Kundali.
    An order may carry its own amount / product / delivery (e.g. the ₹1,101
    sampurna kundali from sampurna-preview.js).
    Edit only the settings block below.
    ========================================================================== */
 window.JT_PAY = Object.assign({
-  amount: 2100,
-  product: "हस्तनिर्मित कुंडली",
-  delivery: "भुगतान मिलने के बाद ज्योतिषी ज्ञानेंद्र सिंह तोमर स्वयं आपकी कुंडली तैयार करके 5–7 दिन में WhatsApp व ईमेल पर भेजेंगे।",
+  amount: 1101,
+  product: "सम्पूर्ण कुंडली",
+  delivery: "भुगतान की पुष्टि होते ही आपकी सम्पूर्ण कुंडली इसी वेबसाइट पर खुल जाएगी और लिंक WhatsApp पर भी भेजा जाएगा।",
   whatsapp: "919236491389",
-  // Cashfree payment form for the default product (an order may carry its own payLink)
-  onlinePayLink: "https://payments.cashfree.com/forms/handmadekundali"
+  onlinePayLink: ""
 }, window.JT_PAY || {});
 
 (function () {

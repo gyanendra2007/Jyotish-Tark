@@ -4,7 +4,7 @@
    (Google Apps Script, see tools/apps-script) to create a Cashfree order, opens
    Cashfree checkout, and after the customer returns asks the backend again;
    the report unlocks only if Cashfree says the order is PAID.
-   Also: partner codes (?p=CODE), visitors outside India (USD prices), leads.
+   Also: partner codes (?p=CODE), leads. Only Indian payments (₹, UPI); visitors abroad are asked to WhatsApp.
    Until API is set, pages keep using the old Cashfree payment forms.
    ========================================================================== */
 window.JTCheckout = (function () {
@@ -27,18 +27,17 @@ window.JTCheckout = (function () {
     let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* */ }
     return !!tz && !/^Asia\/(Kolkata|Calcutta)$/.test(tz);
   }
-  // 2-year anniversary offer (same window and prices as offer.json / the server): every PDF report ₹2, abroad $1 (≈ ₹94, paid in ₹)
-  const OFFER = { id: "anniv2", start: Date.parse("2026-12-16T00:00:00+05:30"), end: Date.parse("2026-12-23T00:00:00+05:30"), inr: 2, intl: 94, usd: 1, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem"] };
+  // no website offer: every report is sold at its normal ₹ price (the ₹2 anniversary offer is handled only on WhatsApp)
+  const OFFER = { id: "", start: 0, end: 0, inr: 0, intl: 0, usd: 0, products: [] };
   const offerOn = (p) => { const n = Date.now(); return n >= OFFER.start && n < OFFER.end && OFFER.products.indexOf(p) >= 0; };
-  const offerAmt = () => (nri() ? OFFER.intl : OFFER.inr);
+  const offerAmt = () => OFFER.inr;
   let offerOk = null;  // does the server already give the offer price? (asked once; protects buyers if the server is behind)
   function offerReady() {
     if (offerOk) return Promise.resolve(true);
     return post("offer", {}).then((r) => (offerOk = !!(r && r.ok && r.live))).catch(() => false);
   }
   const currency = () => "INR"; // everyone pays in ₹; foreign cards are converted by the card's bank
-  const USD_RATE = 94; // approx. ₹ per US$ (Nov 2026), only for the "about $" hint
-  const price = (p, off) => { if (offerOn(p)) { const o = PRICES[p].inr; return { c: "INR", v: offerAmt(), txt: nri() ? "$1 (≈ ₹" + OFFER.intl + ")" : "₹" + OFFER.inr, base: "₹" + o.toLocaleString("en-IN"), offer: true }; } const c = currency(p), base = c === "USD" ? PRICES[p].usd : PRICES[p].inr, v = off ? (c === "USD" ? Math.round(base * (100 - off)) / 100 : Math.round(base * (100 - off) / 100)) : base; return { c, v, txt: c === "USD" ? "$" + v : "₹" + v.toLocaleString("en-IN"), base: c === "USD" ? "$" + base : "₹" + base.toLocaleString("en-IN") }; };
+    const price = (p, off) => { if (offerOn(p)) { const o = PRICES[p].inr; return { c: "INR", v: offerAmt(), txt: "₹" + OFFER.inr, base: "₹" + o.toLocaleString("en-IN"), offer: true }; } const c = currency(p), base = c === "USD" ? PRICES[p].usd : PRICES[p].inr, v = off ? (c === "USD" ? Math.round(base * (100 - off)) / 100 : Math.round(base * (100 - off) / 100)) : base; return { c, v, txt: c === "USD" ? "$" + v : "₹" + v.toLocaleString("en-IN"), base: c === "USD" ? "$" + base : "₹" + base.toLocaleString("en-IN") }; };
   const setCurrency = (c) => { ls.set("jt_cur", c); };
 
   // ---------- partner code (?p=CODE) ----------
@@ -128,9 +127,9 @@ window.JTCheckout = (function () {
     ov.innerHTML = `<div class="jco-c"><h3>${esc(opts.title || T("भुगतान", "Payment"))}</h3>
       <div data-price></div>
       ${opts.promo ? "" : `<label for="jcoCd">${T("कूपन / पार्टनर कोड (अगर है)", "Coupon / partner code (if any)")}</label><div class="jco-cd"><input id="jcoCd" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="${T("जैसे DEV20", "e.g. DEV20")}" value="${esc(st.pt ? st.pt.c : "")}"><button type="button" data-cd>${T("लागू करें", "Apply")}</button></div><p class="jco-cm" aria-live="polite"></p>`}
-      ${nri() ? `<p class="jco-cur">${T(`विदेश से? कीमत ₹ में है (लगभग $${Math.max(1, Math.round(pr.v / USD_RATE))})। NRE/NRO खाते वाला UPI — विदेशी मोबाइल नंबर पर भी — या भारतीय कार्ड से भुगतान करें। केवल विदेशी कार्ड हो तो <a href="https://wa.me/919236491389?text=${encodeURIComponent("नमस्ते, मैं विदेश से रिपोर्ट लेना चाहता/चाहती हूँ — भुगतान का तरीका बताएँ।")}" target="_blank" rel="noopener">WhatsApp करें</a>।`, `Abroad? The price is in ₹ (about $${Math.max(1, Math.round(pr.v / USD_RATE))}). Pay with UPI from an NRE/NRO account — international mobile numbers work too — or an Indian card. Only have a foreign card? <a href="https://wa.me/919236491389?text=${encodeURIComponent("Hello, I am abroad and want a report. How can I pay?")}" target="_blank" rel="noopener">WhatsApp us</a>.`)}</p>` : ""}
+      ${nri() ? `<p class="jco-cur">${T(`भारत के बाहर हैं? यहाँ केवल भारतीय UPI से भुगतान होता है। विदेश से भुगतान के लिए <a href="https://wa.me/919236491389?text=${encodeURIComponent("नमस्ते, मैं भारत के बाहर से रिपोर्ट लेना चाहता/चाहती हूँ।")}" target="_blank" rel="noopener">WhatsApp करें</a>।`, `Outside India? Only Indian UPI payments are accepted here. To pay from abroad, <a href="https://wa.me/919236491389?text=${encodeURIComponent("Hello, I am outside India and want a report.")}" target="_blank" rel="noopener">WhatsApp us</a>.`)}</p>` : ""}
       ${opts.question ? `<label for="jcoQ">${T("आपका प्रश्न", "Your question")}</label><textarea id="jcoQ" rows="3" maxlength="600" placeholder="${T("जैसे: मेरी सरकारी नौकरी कब लगेगी?", "e.g. When will I get a government job?")}"></textarea>` : ""}
-      <label for="jcoPh">${T("मोबाइल नंबर (WhatsApp)", "Mobile number (WhatsApp)")}</label><input id="jcoPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="${pr.c === "USD" ? "+1 415 555 0100" : "98XXXXXXXX"}" value="${esc(saved.p || "")}">
+      <label for="jcoPh">${T("मोबाइल नंबर (WhatsApp)", "Mobile number (WhatsApp)")}</label><input id="jcoPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX" value="${esc(saved.p || "")}">
       <label for="jcoEm">${T("ईमेल (रसीद के लिए, वैकल्पिक)", "Email (for the receipt, optional)")}</label><input id="jcoEm" type="email" autocomplete="email" value="${esc(saved.e || "")}">
       <p class="jco-e" aria-live="polite"></p>
       <div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button><button type="button" data-go>${T("भुगतान पर जाएँ", "Continue to pay")}</button></div>
@@ -180,7 +179,7 @@ window.JTCheckout = (function () {
       catch (e) { r = { ok: false, error: "network" }; }
       if (!r || !r.ok) {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
-        err.textContent = r && r.error === "offer_wait" ? T("₹2 ऑफ़र सर्वर पर अभी चालू हो रहा है — कुछ मिनट बाद दोबारा कोशिश करें। जल्दी हो तो WhatsApp करें: 92364 91389", "The anniversary offer is just switching on — please try again in a few minutes, or WhatsApp +91 92364 91389.") : r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : r && r.error === "cashfree" && r.currency === "USD" ? T("USD भुगतान अभी उपलब्ध नहीं — ₹ में भुगतान करें (विदेशी कार्ड भी चलते हैं)।", "USD checkout is not available right now — please pay in ₹ (international cards work).") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
+        err.textContent = r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : r && r.error === "cashfree" && r.currency === "USD" ? T("USD भुगतान अभी उपलब्ध नहीं — ₹ में भुगतान करें (विदेशी कार्ड भी चलते हैं)।", "USD checkout is not available right now — please pay in ₹ (international cards work).") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
         ga("checkout_error", { product, e: r && r.error });
         // server problem → still let the customer pay by UPI and send the screenshot on WhatsApp (we send the report)
         if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner|offer_wait)$/.test(String(r.error || "")))) {
@@ -209,8 +208,8 @@ window.JTCheckout = (function () {
 
   /* UPI screen: QR + "pay in UPI app" button + UPI ID. After paying, the customer taps
      "भुगतान हो गया" and the report opens at once (the order is noted as "UPI — not checked" so it
-     can be matched with the bank SMS later). Customers outside India / without UPI are sent to
-     WhatsApp for bank details; their report is sent on WhatsApp. */
+     can be matched with the bank SMS later). Only Indian payments: customers outside India are asked
+     to contact us on WhatsApp. */
   function upiScreen(ov, r, product, en) {
     const T = (h, e) => (en ? e : h), oid = r.order_id, amt = Number(r.amount) || 0;
     const rs = amt % 1 ? amt.toFixed(2) : String(amt), paise = amt % 1 ? "." + amt.toFixed(2).split(".")[1] : "";
@@ -223,10 +222,10 @@ window.JTCheckout = (function () {
     const box = ov.querySelector(".jco-c") || ov.appendChild(document.createElement("div"));
     box.className = "jco-c jco-upi";
     const UPI_ID = upiCfg().id, UPI_NAME = upiCfg().name || "Jyotish Tark";
-    const nriMsg = T(`नमस्ते, मैं भारत के बाहर से हूँ / मेरे पास UPI नहीं है। मुझे ${NAME} (₹${rs}) चाहिए। कृपया भुगतान के लिए खाते का विवरण भेजें।\nऑर्डर: ${oid}`, `Hello, I am outside India / I don't have UPI. I would like the ${NAME} (₹${rs}). Please send me your account details for payment.\nOrder: ${oid}`);
+    const nriMsg = T(`नमस्ते, मैं भारत के बाहर से हूँ / मेरे पास UPI नहीं है। मुझे ${NAME} चाहिए।\nऑर्डर: ${oid}`, `Hello, I am outside India / I don't have UPI. I would like the ${NAME}.\nOrder: ${oid}`);
     const nri = `<div class="st" style="text-align:center"><p style="margin:0 0 4px;font-weight:700">${T("भारत के बाहर हैं, या भारतीय UPI नहीं है?", "Outside India, or no Indian UPI?")}</p>
-      <p class="sm" style="margin:0">${T("WhatsApp करें — हम खाते का विवरण भेजेंगे। भुगतान के बाद आपकी रिपोर्ट WhatsApp पर भेजी जाएगी।", "Message us on WhatsApp — we will send our account details. After payment your report is sent to you on WhatsApp.")}</p>
-      <a class="wa" href="${waL(nriMsg)}" target="_blank" rel="noopener" data-nri>${T("WhatsApp पर खाते का विवरण माँगें", "Ask for account details on WhatsApp")}</a></div>`;
+      <p class="sm" style="margin:0">${T("यहाँ केवल भारतीय UPI से भुगतान होता है। भारत के बाहर से हों तो WhatsApp पर ज्योतिषी जी से संपर्क करें।", "Only Indian UPI payments are accepted here. If you are outside India, please contact the astrologer on WhatsApp.")}</p>
+      <a class="wa" href="${waL(nriMsg)}" target="_blank" rel="noopener" data-nri>${T("WhatsApp पर संपर्क करें", "Contact us on WhatsApp")}</a></div>`;
     if (!UPI_ID) {
       box.innerHTML = `<h3>${T("भुगतान", "Payment")} — ₹${rs}</h3><p>${T("ऑर्डर नंबर", "Order number")}: <b>${esc(oid)}</b></p>${nri}<div class="jco-b"><button type="button" class="l" data-x>${T("बंद करें", "Close")}</button></div>`;
       box.querySelector("[data-x]").addEventListener("click", () => ov.remove());

@@ -203,9 +203,9 @@ window.JT_UPI_OFF = false;
   function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=9"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
-  // ---------- simple UPI box (consultation, handmade kundali, any old payment-form link) ----------
+  // ---------- simple UPI box (consultation, any old payment-form link) ----------
   // o: {amount (0 = customer chooses), title, msg (WhatsApp text sent after paying)}
-  var UPI_FORMS = { audiocall15: [301, "ऑडियो कॉल · 15 मिनट"], audiocall30: [501, "ऑडियो कॉल · 30 मिनट"], audiocall60: [901, "ऑडियो कॉल · 1 घंटा"], videocall30: [1101, "वीडियो कॉल · 30 मिनट"], videocall60: [2101, "वीडियो कॉल · 1 घंटा"], call15kundali: [1301, "15 मिनट कॉल + सम्पूर्ण कुंडली"], call30kundali: [1501, "30 मिनट कॉल + सम्पूर्ण कुंडली"], remedy: [199, "उपाय (WhatsApp संदेश)"], personalmeeting: [11000, "व्यक्तिगत भेंट"], homevisit: [0, "ज्योतिषी आपके स्थान पर"], handmadekundali: [2100, "हस्तनिर्मित कुंडली"], jyotishtarkkp: [299, "KP रिपोर्ट"], jyotishtarknumerology: [299, "अंक ज्योतिष रिपोर्ट"], sampurnakundali: [1101, "सम्पूर्ण कुंडली"], jyotishtarkprashna: [101, "एक प्रश्न"] };
+  var UPI_FORMS = { audiocall15: [301, "ऑडियो कॉल · 15 मिनट"], audiocall30: [501, "ऑडियो कॉल · 30 मिनट"], audiocall60: [901, "ऑडियो कॉल · 1 घंटा"], videocall30: [1101, "वीडियो कॉल · 30 मिनट"], videocall60: [2101, "वीडियो कॉल · 1 घंटा"], call15kundali: [1301, "15 मिनट कॉल + सम्पूर्ण कुंडली"], call30kundali: [1501, "30 मिनट कॉल + सम्पूर्ण कुंडली"], remedy: [199, "उपाय (WhatsApp संदेश)"], personalmeeting: [11000, "व्यक्तिगत भेंट"], homevisit: [0, "ज्योतिषी आपके स्थान पर"], jyotishtarkkp: [299, "KP रिपोर्ट"], jyotishtarknumerology: [299, "अंक ज्योतिष रिपोर्ट"], sampurnakundali: [1101, "सम्पूर्ण कुंडली"], jyotishtarkprashna: [101, "एक प्रश्न"] };
   function loadQR(cb) {
     if (window.JTQR) { cb(); return; }
     var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-qr.js?v=1"; s.onload = cb; s.onerror = cb; document.head.appendChild(s);
@@ -236,7 +236,7 @@ window.JT_UPI_OFF = false;
           "<p style='margin:0;font-size:15px'>UPI ID: <b style='user-select:all'>" + esc(U.id) + "</b></p>" +
           "<p style='margin:12px 0 0;padding-top:10px;border-top:1px dashed #D9C6A0;font-size:15px;line-height:1.5;color:#4A3628;text-align:left'><b>भुगतान के बाद:</b> नीचे दबाकर WhatsApp पर भुगतान का स्क्रीनशॉट भेजें — पुष्टि के बाद आगे की बात होगी।</p>" +
           "<a href='" + waT + encodeURIComponent(msg) + "' target='_blank' rel='noopener' data-sent style='" + btn + "background:#177a41;color:#fff'>भुगतान हो गया — WhatsApp पर भेजें</a>" +
-          "<p style='margin:12px 0 0;padding-top:10px;border-top:1px dashed #D9C6A0;font-size:14px;line-height:1.5;color:#4A3628'><b>भारत के बाहर हैं, या भारतीय UPI नहीं है?</b> <a href='" + waT + encodeURIComponent("नमस्ते, मैं भारत के बाहर से हूँ / मेरे पास UPI नहीं है। " + title + (amt ? " (₹" + amt + ")" : "") + " के भुगतान के लिए खाते का विवरण भेजें।") + "' target='_blank' rel='noopener' style='color:#15803D;font-weight:700'>WhatsApp पर खाते का विवरण माँगें</a></p>";
+          "<p style='margin:12px 0 0;padding-top:10px;border-top:1px dashed #D9C6A0;font-size:14px;line-height:1.5;color:#4A3628'><b>भारत के बाहर हैं, या भारतीय UPI नहीं है?</b> <a href='" + waT + encodeURIComponent("नमस्ते, मैं भारत के बाहर से हूँ / मेरे पास UPI नहीं है। " + title + (amt ? " (₹" + amt + ")" : "") + " के बारे में बात करनी है।") + "' target='_blank' rel='noopener' style='color:#15803D;font-weight:700'>WhatsApp पर संपर्क करें</a></p>";
       }
       ov.innerHTML = "<div style='width:100%;max-width:420px;max-height:92vh;overflow:auto;background:#FBF6EC;border:3px double #B8892B;border-radius:16px;padding:20px;color:#2B1810;text-align:center'>" + h +
         "<button type='button' data-x style='margin-top:10px;min-height:44px;width:100%;border:1.5px solid #7A1F1F;border-radius:10px;background:#fff;color:#7A1F1F;font:inherit;font-weight:700;cursor:pointer'>बंद करें</button></div>";
@@ -419,7 +419,7 @@ window.JT_UPI_OFF = false;
       ai: function () { ai(); },
       book: function () { say(back() + '<p class="jt-bot-msg">कौन सा परामर्श चाहिए? <small>पहली 5 मिनट की कॉल मुफ़्त · बाकी का भुगतान सीधे UPI से · समय WhatsApp पर तय</small></p>' + priceList(true)); },
       price: function () { say(back() + '<p class="jt-bot-msg">परामर्श शुल्क <small>पहली 5 मिनट की कॉल मुफ़्त</small></p>' + priceList(false) + '<div class="jt-bot-opts"><button type="button" data-a="book">📞 अभी बुक करें</button><a href="consultation.html">पूरी जानकारी देखें →</a></div>'); },
-      kundali: function () { say(back() + '<p class="jt-bot-msg">कुंडली</p><div class="jt-bot-opts"><a href="kundali-form.html">मुफ़्त जन्म कुंडली बनाएँ</a><a href="sampurna-kundali.html">सम्पूर्ण कुंडली (35+ पेज) · ₹1,101</a><a href="kundali-form.html">हस्तनिर्मित कुंडली · ₹2,100</a><a href="kundali-milan.html">मुफ़्त कुंडली मिलान</a><button type="button" data-a="plan" data-id="k30">30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली · ₹1,501</button></div>'); },
+      kundali: function () { say(back() + '<p class="jt-bot-msg">कुंडली</p><div class="jt-bot-opts"><a href="kundali-form.html">मुफ़्त जन्म कुंडली बनाएँ</a><a href="sampurna-kundali.html">सम्पूर्ण कुंडली (35+ पेज) · ₹1,101</a><a href="kundali-milan.html">मुफ़्त कुंडली मिलान</a><button type="button" data-a="plan" data-id="k30">30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली · ₹1,501</button></div>'); },
       daily: function () { say(back() + '<p class="jt-bot-msg">रोज़ की जानकारी</p><div class="jt-bot-opts"><a href="rashifal.html">आज का राशिफल</a><a href="panchang.html">आज का पंचांग</a><a href="ekadashi-list.html">एकादशी सूची 2026–27</a><a href="tyohar-2026.html">त्योहार 2026</a><a href="vivah-muhurat-2026.html">विवाह मुहूर्त 2026</a></div>'); },
       bhakti: function () { say(back() + '<p class="jt-bot-msg">भक्ति संग्रह</p><div class="jt-bot-opts"><a href="hanuman-chalisa.html">हनुमान चालीसा</a><a href="om-jai-jagdish-hare-aarti.html">ॐ जय जगदीश हरे</a><a href="sundarkand.html">सुंदरकांड</a><a href="ekadashi-vrat-katha.html">एकादशी व्रत कथा</a><a href="bhakti-sangrah.html">सभी पाठ, आरती व कथाएँ →</a></div>'); },
       faq: function () { say(back() + '<p class="jt-bot-msg">सामान्य प्रश्न</p>' + FAQ.map(function (q) { return "<details><summary>" + q[0] + "</summary><p>" + q[1] + "</p></details>"; }).join("") + '<div class="jt-bot-opts"><button type="button" data-a="book">📞 परामर्श बुक करें</button></div>'); }
@@ -541,7 +541,7 @@ window.JT_UPI_OFF = false;
           '<div class="jt-ad-c"><p class="jt-ad-ct">सम्पूर्ण कुंडली</p><p class="jt-ad-cp"><b>₹1,101</b> · 35+ पेज PDF · तुरंत</p><a class="jt-ad-b jt-ad-b2" href="kundali-form.html#sampurna">कुंडली बनवाएँ</a></div>' +
           '<div class="jt-ad-c"><p class="jt-ad-ct">मुफ़्त जन्म कुंडली</p><p class="jt-ad-cp">तुरंत, हिंदी में · लग्न, ग्रह, दशा</p><a class="jt-ad-b jt-ad-b3" href="kundali-form.html">मुफ़्त कुंडली देखें</a></div>' +
         '</div>' +
-        '<p class="jt-ad-f"><a href="consultation.html">सभी परामर्श शुल्क देखें</a> · हस्तनिर्मित कुंडली ₹2,100</p>' +
+        '<p class="jt-ad-f"><a href="consultation.html">सभी परामर्श शुल्क देखें</a></p>' +
         '</div>';
       document.body.appendChild(o);
       document.documentElement.classList.add("jt-ad-open");
@@ -618,13 +618,13 @@ window.JT_UPI_OFF = false;
       e.preventDefault(); location.href = enFor(file);
     });
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { mega(); } catch (e) {} try { if (Date.now() >= Date.parse("2026-12-23T00:00:00+05:30")) document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { if (Date.now() < Date.parse("2026-12-23T00:00:00+05:30") && !document.querySelector('script[src*="jt-offer.js"]')) { var of = document.createElement("script"); of.src = siteRoot() + "jt-offer.js?v=4"; of.defer = true; document.head.appendChild(of); } } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=35";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=36";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=3";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=11";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 

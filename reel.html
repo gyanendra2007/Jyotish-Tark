@@ -137,14 +137,12 @@ function slides(D){
   var S=[];
   if(mode==='rashi'){
     S.push({d:3,hook:true,draw:function(k){cover(D,k*3);}});
-    if(offerLeft(D))S.push({d:4,draw:function(k){offerSlide(k,D);}});  // offer right after the cover, before the rashis
     D.rows.forEach(function(x,n){S.push({d:4.2,draw:function(k){rashiSlide(k,x,D,(n+1)+' / 12');}});});
     S.push({d:3.2,draw:function(k){share(k,D,D.top.map(function(x){return x.z[1];}));}});
     S.push({d:4,draw:function(k){outro(k,D);}});
   }else if(mode==='one'){
     var x=D.rows[+$('rashi').value],hx=HX[x.h];
     S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
-    if(offerLeft(D))S.push({d:4,draw:function(k){offerSlide(k,D);}});  // offer right after the cover, before the rashis
     S.push({d:5.5,draw:function(k){rashiSlide(k,x,D,'');}});
     S.push({d:5,draw:function(k){info(k,'💼 करियर और 💰 धन',[['करियर',hx[2]],['धन',hx[3]]],x.z[0]+' '+x.z[1]);}});
     S.push({d:5,draw:function(k){info(k,'❤️ प्रेम और 🩺 सेहत',[['प्रेम व परिवार',hx[4]],['सेहत',hx[5]]],x.z[0]+' '+x.z[1]);}});
@@ -153,7 +151,6 @@ function slides(D){
     S.push({d:4,draw:function(k){outro(k,D);}});
   }else{
     S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
-    if(offerLeft(D))S.push({d:4,draw:function(k){offerSlide(k,D);}});  // offer right after the cover, before the rashis
     if(D.r.festivals.length)S.push({d:3.4,draw:function(k){info(k,'🪔 आज का व्रत-त्योहार',[[D.r.festivals.join(', '),'']],'');}});
     S.push({d:4.2,draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
     S.push({d:3.6,draw:function(k){info(k,'🌞 सूर्य और चंद्र',[['सूर्योदय',D.p.sunrise],['सूर्यास्त',D.p.sunset],['चंद्र राशि',clean(D.p.moonSign)]],'📍 '+D.L.hi+' के समय');}});
@@ -262,28 +259,6 @@ function info(k,title,rows,foot){
   if(foot){g.fillStyle='#f3e3c3';g.font='600 38px Mukta';g.fillText(foot,W/2,y+40);}
   g.globalAlpha=1;
 }
-// ---------- 2-year anniversary offer: reels dated 16–22 Dec 2026 get an offer slide + lines in the texts ----------
-function offerLeft(D){var a=D.a;if(a[0]!==2026||a[1]!==12||a[2]<16||a[2]>22)return 0;return 23-a[2];}
-function offerSlide(k,D){
-  fade(k);var dy=(1-ease(k*3))*50,left=offerLeft(D);g.textAlign='center';
-  g.strokeStyle='rgba(246,215,122,.8)';g.lineWidth=4;roundRect(W/2-300,250+dy,600,84,42);g.stroke();
-  g.fillStyle='#f6d77a';g.font='700 40px Mukta';g.fillText('॥ 2 वर्ष पूर्ण · धन्यवाद ॥',W/2,306+dy);
-  g.fillStyle='#fff';g.font='800 66px Mukta';g.fillText('Jyotish Tark वर्षगाँठ ऑफ़र',W/2,440+dy);
-  g.fillStyle='#f3e3c3';g.font='600 50px Mukta';g.fillText('हर ज्योतिष रिपोर्ट सिर्फ़',W/2,540+dy);
-  var pk=ease((k-0.08)*5);g.save();g.translate(W/2,760+dy);g.scale(0.7+0.3*pk,0.7+0.3*pk);g.fillStyle='#ffd875';g.font='800 250px Mukta';g.fillText('₹2',0,80);g.restore();
-  g.fillStyle='#fff';g.font='600 42px Mukta';g.fillText('विदेश से सिर्फ़ $1',W/2,920+dy);
-  var L=[['📜 सम्पूर्ण कुंडली','₹1,101'],['💍 विवाह मिलान','₹399'],['💗 प्रेम · ✨ वर्षफल 2027','₹299']],y=990+dy;
-  L.forEach(function(r,i){var a=ease((k-0.15-i*0.08)*5);g.globalAlpha=Math.min(g.globalAlpha,1)*a;g.fillStyle='rgba(255,255,255,.1)';roundRect(140,y,W-280,92,24);g.fill();
-    g.textAlign='left';g.fillStyle='#fff';g.font='600 42px Mukta';g.fillText(r[0],180,y+60);
-    g.textAlign='right';g.fillStyle='rgba(243,227,195,.75)';g.font='500 36px Mukta';var w=g.measureText(r[1]).width;g.fillText(r[1],W-300,y+60);g.fillRect(W-300-w,y+48,w,3);
-    g.fillStyle='#7cf0a6';g.font='800 46px Mukta';g.fillText('₹2',W-180,y+60);g.textAlign='center';y+=108;fade(k);});
-  g.fillStyle='rgba(236,253,243,.95)';roundRect(140,y+10,W-280,100,26);g.fill();
-  g.fillStyle='#14532d';g.font='700 42px Mukta';g.fillText('📞 कॉल के पहले 5 मिनट मुफ़्त',W/2,y+75);
-  g.fillStyle='#ffe08a';g.font='800 56px Mukta';g.fillText(SITE+'/offer',W/2,y+210);
-  g.fillStyle='#f3e3c3';g.font='600 42px Mukta';g.fillText(left===1?'⏳ आज आख़िरी दिन — रात 11:59 तक':'⏳ सिर्फ़ 22 दिसंबर तक · '+left+' दिन बाकी',W/2,y+290);
-  g.globalAlpha=1;
-}
-function offerText(D){var l=offerLeft(D);if(!l)return '';return '🎉 Jyotish Tark के 2 साल पूरे — 22 दिसंबर तक हर ज्योतिष रिपोर्ट सिर्फ़ ₹2 (विदेश से $1): सम्पूर्ण कुंडली (₹1,101), विवाह मिलान, प्रेम, वर्षफल 2027… '+(l===1?'आज आख़िरी दिन!':l+' दिन बाकी')+'\n👉 https://'+SITE+'/offer.html · 📞 परामर्श कॉल के पहले 5 मिनट मुफ़्त';}
 function outro(k,D){
   fade(k);var dy=(1-ease(k*3))*50;g.textAlign='center';
   g.fillStyle='rgba(246,215,122,.95)';roundRect(110,330+dy,W-220,270,34);g.fill();
@@ -421,9 +396,6 @@ function texts(){
     out.push(['Instagram कैप्शन',body.concat(['','सेव करें और अपनों को भेजें 🙏','📲 रोज़ का पंचांग — लिंक बायो में','','#panchang #aajkapanchang #hindu #sanatandharma #reels #jyotish #jyotishtark '+festTags.join(' ')]).join('\n')]);
     out.push(['YouTube टैग (कॉमा से)',['आज का पंचांग','aaj ka panchang','panchang '+D.dmy,'aaj ki tithi','rahu kaal today','shubh muhurat today','hindu panchang','jyotish tark'].concat(fest).join(', ')]);
   }
-  var ot=offerText(D);
-  if(ot)out=out.map(function(o){if(/डिस्क्रिप्शन|कैप्शन/.test(o[0]))return [o[0],ot+'\n\n'+o[1]];if(/कमेंट/.test(o[0]))return [o[0],ot.split('\n')[0]+' 👉 https://'+SITE+'/offer.html\n\n'+o[1]];if(/टैग/.test(o[0]))return [o[0],o[1]+', jyotish tark offer, kundali report offer'];return o;});
-  if(ot&&!out.some(function(o){return /कमेंट/.test(o[0]);}))out.push(['पिन किया जाने वाला कमेंट',ot]);
   var el=$('texts');el.innerHTML='';
   out.forEach(function(o){var b=document.createElement('div');b.className='box';b.innerHTML='<h3><span>'+o[0]+'</span><button type="button" class="ghost">कॉपी</button></h3><pre></pre><p class="small"></p>';b.querySelector('pre').textContent=o[1];
     if(/टाइटल/.test(o[0]))b.querySelector('.small').textContent=o[1].length+' अक्षर (YouTube सीमा 100)';

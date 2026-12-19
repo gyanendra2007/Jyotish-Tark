@@ -199,7 +199,7 @@
         <label class="jtr-f"><span>Your name *</span><input name="name" required maxlength="60" autocomplete="name"></label>
         <label class="jtr-f"><span>City</span><input name="city" maxlength="40" autocomplete="address-level2"></label>
         <label class="jtr-f"><span>Which service did you take?</span><select name="service">
-          <option>Free kundali</option><option>Full Kundali Report (₹1,101)</option><option>Hand-written kundali (₹2,100)</option><option>Personal consultation</option>
+          <option>Free kundali</option><option>Full Kundali Report (₹1,101)</option><option>Personal consultation</option>
           <option>Numerology</option><option>Other</option></select></label>
         <div class="jtr-f"><span>Rating *</span><div class="jtr-rate" role="radiogroup" aria-label="Rating">
           ${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="false" aria-label="${n} stars" data-v="${n}">★</button>`).join("")}</div></div>

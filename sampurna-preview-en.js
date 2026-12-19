@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   const RO = window.JTRef && window.JTRef.offer("sampurna");
-  const PRICE = RO ? RO.price : 1101, HAND = 2100;
+  const PRICE = RO ? RO.price : 1101;
   const PAY_LINK = (window.JTRef && window.JTRef.link("sampurna")) || "https://payments.cashfree.com/forms/sampurnakundali";
   const RASHI = [null, "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
   const PL = { Asc: "Ascendant", Sun: "Sun", Moon: "Moon", Mars: "Mars", Mercury: "Mercury", Jupiter: "Jupiter", Venus: "Venus", Saturn: "Saturn", Rahu: "Rahu", Ketu: "Ketu" };
@@ -214,7 +214,6 @@
       <ol><li>Pay ₹${PRICE.toLocaleString("en-IN")} by UPI on the secure payment screen</li><li>Your birth details and order number are sent with the payment</li><li>Get the full report as a PDF as soon as the payment is confirmed</li></ol>
       ${RO ? window.JTRef.note("sampurna", "en") : ""}<button type="button" class="sp-btn" id="spPayBtn">Pay ₹${PRICE.toLocaleString("en-IN")}</button><div id="spPromoHost"></div></section>
       <div class="sp-pay" id="spPayHost" aria-live="polite"></div>
-      <div class="sp-hand"><b>Hand-written kundali by the astrologer — ₹${HAND.toLocaleString("en-IN")}</b><p>Astrologer Gyanendra Singh Tomar studies and writes your kundali himself · in 5–7 days · <a href="#" id="spHandBtn">Order</a></p></div>
       <p class="sp-foot">Astrology is guidance, not a guarantee. For any health matter, a doctor’s advice comes first.</p>`);
 
     return { html: out.join(""), order: { name: ctx.name, dob: ctx.dob, tob: tob, pob: pob } };
