@@ -156,7 +156,11 @@
     career:   { title: "करियर रिपोर्ट", sub: "करियर, कार्यक्षेत्र, धन व समय-संकेत", only: [1, 2, 7, 8, 9, 14, 15] },
     gochar:   { title: "गुरु-शनि गोचर रिपोर्ट", sub: "गुरु, शनि व राहु का गोचर, दशा व वर्षफल", only: [1, 2, 14, 15, 17] },
     sadesati: { title: "शनि साढ़ेसाती रिपोर्ट", sub: "साढ़ेसाती व ढैय्या की तारीखें, असर और उपाय", only: [1, "S", 14, 16, 17] },
-    upay:     { title: "उपाय रिपोर्ट", sub: "आपकी कुंडली के अनुसार मंत्र, दान, व्रत व रत्न-विचार", only: [1, 2, 16, 17] }
+    upay:     { title: "उपाय रिपोर्ट", sub: "आपकी कुंडली के अनुसार मंत्र, दान, व्रत व रत्न-विचार", only: [1, 2, 16, 17] },
+    vsamay: { title: "विवाह समय रिपोर्ट", sub: "विवाह कब — दशा, गोचर और सप्तम भाव से", only: [1, 2, 10, "T", 14, 15, 17] },
+    santan: { title: "संतान रिपोर्ट", sub: "संतान के योग और समय — पंचम भाव, गुरु, दशा व गोचर", only: [1, 2, 11, "T", 14, 15, 17] },
+    videsh: { title: "विदेश योग रिपोर्ट", sub: "विदेश यात्रा, पढ़ाई-नौकरी और बसने के योग व समय", only: [1, 2, 13, "T", 14, 15, 17] },
+    shiksha: { title: "शिक्षा रिपोर्ट", sub: "विषय, पढ़ाई की बाधाएँ और परीक्षा-उच्च शिक्षा का अनुकूल समय", only: [1, 2, 7, "T", 14, 15, 17] }
   };
   const chapter = (n, title, body, sub, newPage) => `<section class="ch${newPage ? " np" : ""}"><div class="chh"><span class="chn">अध्याय ${NUM(n)}</span><h2>${title}</h2>${sub ? `<p class="chs">${sub}</p>` : ""}</div>${body}</section>`;
   const block = (title, html) => (html && html.replace(/<[^>]+>/g, "").trim() ? `<div class="blk">${title ? `<h3>${title}</h3>` : ""}<div class="src">${html}</div></div>` : "");
@@ -213,7 +217,8 @@
 
     // ---------------- contents ----------------
     const CH = CHAPTERS;
-    const toc = `<section class="toc"><h2>विषय सूची</h2><ol>${(F ? F.only.map((n) => (n === "S" ? SS_TITLE : CH[n - 1])) : CH).map((t) => `<li>${t}</li>`).join("")}<li class="tnote">ज्योतिषी की टिप्पणी व आवश्यक सूचना</li></ol>
+    const TM = F && F.only.includes("T") && window.JTFocusTiming ? window.JTFocusTiming.build(opts.focus, { lang: "hi", c: vd.chart, ascR, moonR, seq: (ctx.dasha && ctx.dasha.fullSeq) || [], transitsFor: (A && A.transitsFor) || transitsFor, PL, RASHI, dmy, ms, houseFrom, sgn, LORD, dob: ctx.dob, gender: ctx.gender, status }) : null;
+    const toc = `<section class="toc"><h2>विषय सूची</h2><ol>${(F ? F.only.map((n) => (n === "S" ? SS_TITLE : n === "T" ? (TM ? TM.title : "") : CH[n - 1])) : CH).map((t) => `<li>${t}</li>`).join("")}<li class="tnote">ज्योतिषी की टिप्पणी व आवश्यक सूचना</li></ol>
       <div class="howto"><h3>इस कुंडली के बारे में</h3><p>यह कुंडली लाहिड़ी अयनांश, उत्तर भारतीय शैली और विंशोत्तरी दशा पद्धति से तैयार की गई है। गणना आपके जन्म समय (${esc(tob)}) और जन्म स्थान (${esc(pob)}) पर आधारित है — जन्म समय में कुछ मिनट का अंतर भी लग्न और दशा की तारीखें बदल सकता है।</p><p>ज्योतिष जीवन की प्रवृत्तियाँ और समय के संकेत बताता है, गारंटी नहीं। स्वास्थ्य, क़ानून या धन से जुड़े बड़े फ़ैसलों में संबंधित विशेषज्ञ की सलाह अवश्य लें।</p></div></section>`;
 
     // ---------------- ch 1 ----------------
@@ -549,7 +554,7 @@
       <title>${F ? opts.focus + "-report" : "Sampurna-Kundali"}-${esc((ctx.name || "").replace(/\s+/g, "-"))}${reportNo ? "-" + esc(reportNo) : ""}</title>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600;700&display=swap">
       <style>${CSS}</style></head><body><div class="page-wrap">
-      ${cover}${toc}${F ? F.only.map((n) => ({ 1: ch1, 2: ch2, 3: ch3, 4: ch4, 5: ch5, 6: ch6, 7: ch7, 8: ch8, 9: ch9, 10: ch10, 11: ch11, 12: ch12, 13: ch13, 14: ch14, 15: ch15, 16: ch16, 17: ch17, S: chS })[n]).join("") : `${ch1}${ch2}${ch3}${ch4}${ch5}${ch6}${ch7}${ch8}${ch9}${ch10}${ch11}${ch12}${ch13}${ch14}${ch15}${ch16}${ch17}`}${close}
+      ${cover}${toc}${F ? F.only.map((n) => ({ 1: ch1, 2: ch2, 3: ch3, 4: ch4, 5: ch5, 6: ch6, 7: ch7, 8: ch8, 9: ch9, 10: ch10, 11: ch11, 12: ch12, 13: ch13, 14: ch14, 15: ch15, 16: ch16, 17: ch17, S: chS, T: TM ? chapter("T", TM.title, TM.html, "", true) : "" })[n]).join("") : `${ch1}${ch2}${ch3}${ch4}${ch5}${ch6}${ch7}${ch8}${ch9}${ch10}${ch11}${ch12}${ch13}${ch14}${ch15}${ch16}${ch17}`}${close}
       </div><script>(function(){var mm=96/25.4;function k(){document.querySelectorAll(".bx,.two,table.kv,.akshar,.pl,.hs,.yg,.ad,.pbox,.yr,table.sub,ol.rank li").forEach(function(e){if(e.getBoundingClientRect().height<70*mm)e.classList.add("keep")});}if(document.readyState==="complete")k();else window.addEventListener("load",k);})();<\/script></body></html>`;
   }
 

@@ -64,11 +64,24 @@ const PRODUCTS = {
   gochar:   { name: "Jupiter-Saturn transit report", page: "kundali-form.html", inr: 29, usd: null },
   sadesati: { name: "Sade Sati report",    page: "kundali-form.html",       inr: 29,  usd: null },
   upay:     { name: "Remedies report",     page: "kundali-form.html",       inr: 29,  usd: null },
+  vsamay:   { name: "Marriage timing report", page: "kundali-form.html",     inr: 29,  usd: null },
+  santan:   { name: "Children report",     page: "kundali-form.html",       inr: 29,  usd: null },
+  videsh:   { name: "Foreign travel & settlement report", page: "kundali-form.html", inr: 29, usd: null },
+  shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 29,  usd: null },
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
 // The live copy is https://jyotishtark.in/offer.json (read every 5 min): "prices" = ₹ per product, so prices change without a redeploy.
-const OFFER_FALLBACK = {"id": "price-dec26", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp", "career", "gochar", "sadesati", "upay"], "prices": {"kp": 49, "nm": 99, "sampurna": 99, "mobile": 99, "vp": 99, "career": 29, "gochar": 29, "sadesati": 29, "upay": 29}};  // same as offer.json
+const OFFER_FALLBACK = {"id": "price-dec26", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp", "career", "gochar", "sadesati", "upay", "vsamay", "santan", "videsh", "shiksha"], "prices": {"kp": 49, "nm": 99, "sampurna": 99, "mobile": 99, "vp": 99, "career": 29, "gochar": 29, "sadesati": 29, "upay": 29, "vsamay": 29, "santan": 29, "videsh": 29, "shiksha": 29}, "note": "Prices from 19 Dec 2026 (not a time-limited offer). 'prices' = ₹ per product (server reads it live). Older server: inr / intl_inr (the site sends intl only for kp).", "catalog": {"vsamay": {"name": "Marriage timing report", "page": "kundali-form.html", "inr": 29}, "santan": {"name": "Children report", "page": "kundali-form.html", "inr": 29}, "videsh": {"name": "Foreign travel & settlement report", "page": "kundali-form.html", "inr": 29}, "shiksha": {"name": "Education report", "page": "kundali-form.html", "inr": 29}}};  // same as offer.json
+// A product from the list above, or a new one from offer.json "catalog" (so new reports need no redeploy).
+function PROD(id) {
+  if (Object.prototype.hasOwnProperty.call(PRODUCTS, id)) return PRODUCTS[id];
+  try {
+    const c = offerCfg().catalog, x = c && Object.prototype.hasOwnProperty.call(c, id) ? c[id] : null;
+    if (x && /^[a-z0-9-]+\.html$/.test(String(x.page)) && Number(x.inr) > 0) return { name: String(x.name || id).slice(0, 60), page: String(x.page), inr: Number(x.inr), usd: null };
+  } catch (e) { /* no catalog */ }
+  return undefined;
+}
 function offerCfg() {
   const c = CacheService.getScriptCache(); let t = c.get("offercfg");
   if (!t) { try { const r = UrlFetchApp.fetch(SITE + "offer.json?t=" + Math.floor(Date.now() / 300000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) { t = r.getContentText(); c.put("offercfg", t, 300); } } catch (x) { /* fallback */ } }
@@ -138,7 +151,7 @@ function doPost(e) {
 
 // ------------------------------------------------------------------ create
 function create(b) {
-  const P = PRODUCTS[b.product];
+  const P = PROD(b.product);
   if (!P) return { ok: false, error: "unknown product" };
   const cur = "INR";  // Indian payments only (₹ by UPI); customers abroad are handled on WhatsApp
   let list = cur === "USD" ? P.usd : P.inr;
@@ -238,7 +251,7 @@ function partnerStats(code, pin) {
   let sales = 0, comm = 0;
   for (let i = 1; i < v.length; i++) if (v[i][10] === p.code && v[i][3] === "PAID") {
     sales += Number(v[i][4]) || 0; comm += Number(v[i][11]) || 0;
-    rows.push({ date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "dd MMM yyyy"), product: PRODUCTS[v[i][2]] ? PRODUCTS[v[i][2]].name : v[i][2], amount: v[i][4], currency: v[i][5], commission: v[i][11], customer: String(v[i][12]).split(" ")[0] });
+    rows.push({ date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "dd MMM yyyy"), product: PROD(v[i][2]) ? PROD(v[i][2]).name : v[i][2], amount: v[i][4], currency: v[i][5], commission: v[i][11], customer: String(v[i][12]).split(" ")[0] });
   }
   return { ok: true, name: p.name, commissionPct: p.comm, discountPct: p.disc, count: rows.length, sales: round2(sales), commission: round2(comm), rows: rows.slice(-50).reverse() };
 }
@@ -358,7 +371,7 @@ function waPay(b, hi) {
   if (om) {
     const f = findOrder(om[0]);
     if (!f) return null;
-    const v = f.values, P = PRODUCTS[v[2]] || { page: "", name: v[2] }, url = SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + v[1];
+    const v = f.values, P = PROD(v[2]) || { page: "", name: v[2] }, url = SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + v[1];
     if (v[3] === "PAID" || v[3] === "FREE") return T("✅ आपका भुगतान पक्का है। रिपोर्ट इस लिंक पर खुलेगी: " + url, "✅ Your payment is confirmed. Your report opens here: " + url);
     c.put(k, JSON.stringify({ o: v[1], h: hi }), 172800);
     if (v[3] === "UPI_PENDING") { f.sh.getRange(f.row, 4).setValue("UPI_WAIT"); upiMail(v, "says on WhatsApp they paid"); }
@@ -397,7 +410,7 @@ function utrSeen(utr) {
 // a payment screenshot for a waiting order
 function waProof(b, f, hi) {
   const T = function (h, e) { return hi ? h : e; }, v = f.values, oid = String(v[1]), amt = round2(Number(v[4])), phone = "+" + String(b.from).replace(/\D/g, "");
-  const P = PRODUCTS[v[2]] || { page: "", name: v[2] }, url = SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + oid;
+  const P = PROD(v[2]) || { page: "", name: v[2] }, url = SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + oid;
   if (v[3] === "PAID" || v[3] === "FREE") return T("✅ आपका भुगतान पक्का है। रिपोर्ट: " + url, "✅ Your payment is confirmed. Report: " + url);
   const manual = function (why) {
     if (String(v[3]) !== "UPI_CHECK") { f.sh.getRange(f.row, 4).setValue("UPI_CHECK"); upiMail(v, "sent a payment screenshot on WhatsApp (" + phone + ") — not confirmed automatically: " + why); }
@@ -597,7 +610,7 @@ function acOrders(r, data) {
     const st = v[i][3]; if (st !== "PAID" && st !== "FREE") continue;
     const id = String(v[i][1]);
     if (String(v[i][14]).toLowerCase() !== email && !extra[id]) continue;
-    const p = PRODUCTS[v[i][2]] || {};
+    const p = PROD(v[i][2]) || {};
     list.push({ id: id, product: v[i][2], title: p.name || v[i][2], page: p.page || "", name: String(v[i][12] || ""), date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "yyyy-MM-dd"), lang: String(v[i][22] || "") });
     if (list.length >= 50) break;
   }
@@ -847,7 +860,7 @@ function walletBuy(b, row, cur, amount, oid) {
   try {
     const bal = wBal(email)[cur];
     if (bal < amount) return { ok: false, error: "balance", need: amount, balance: bal, currency: cur, wallet_id: walletId(email) };
-    const left = wAdd(email, cur, -amount, "purchase", oid + " · " + (PRODUCTS[row[2]] || {}).name);
+    const left = wAdd(email, cur, -amount, "purchase", oid + " · " + (PROD(row[2]) || {}).name);
     row[3] = "PAID"; row[14] = email; row[24] = new Date(); row[25] = "WALLET";
     sheet(SHEET_ORDERS, HEAD).appendRow(row);
     return { ok: true, paid: true, wallet: true, order_id: oid, amount: amount, currency: cur, balance: left };
@@ -996,7 +1009,7 @@ function claim(oid) {
 // email to the owner: a customer says they paid — check the bank, then one tap unlocks the report
 function upiMail(v, how) {
   try {
-    const oid = String(v[1]), link = WEBAPP_URL + "?a=paid&o=" + encodeURIComponent(oid) + "&k=" + sign(oid), P = PRODUCTS[v[2]] || { name: v[2] };
+    const oid = String(v[1]), link = WEBAPP_URL + "?a=paid&o=" + encodeURIComponent(oid) + "&k=" + sign(oid), P = PROD(v[2]) || { name: v[2] };
     MailApp.sendEmail({
       to: Session.getEffectiveUser().getEmail(),
       subject: "UPI check: ₹" + v[4] + " — " + P.name + " — " + v[12],
@@ -1061,7 +1074,7 @@ function pending(b) {
   for (let i = rows.length - 1; i >= 0; i--) {
     const x = rows[i], t0 = new Date(x[0]).getTime();
     if (t0 < since) break;
-    const P = PRODUCTS[x[2]] || { name: x[2] };
+    const P = PROD(x[2]) || { name: x[2] };
     const o = { order_id: x[1], product: P.name, amount: Number(x[4]), status: String(x[3]), name: String(x[12] || ""), phone: String(x[13] || ""), at: t0, note: String(x[25] || "") };
     if (/^UPI_(PENDING|WAIT)$/.test(o.status)) list.push(o);
     else if (o.status === "PAID" && recent.length < 10) recent.push(o);
@@ -1079,7 +1092,7 @@ function markPaid(b) {
     f.sh.getRange(f.row, 25).setValue(new Date());
     f.sh.getRange(f.row, 26).setValue(String(v[25] || "UPI") + " · confirmed by you on the owner page");
   }
-  const P = PRODUCTS[v[2]] || { page: "", name: v[2] };
+  const P = PROD(v[2]) || { page: "", name: v[2] };
   const url = SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + oid;
   const ph = String(v[13]).replace(/\D/g, ""), wa = ph.length === 10 ? "91" + ph : ph;
   return { ok: true, url: url, wa: wa, name: String(v[12] || "") };
@@ -1110,7 +1123,7 @@ function utr(oid, ref) {
   f.sh.getRange(f.row, 4).setValue("UPI_CHECK");
   try {
     const link = WEBAPP_URL + "?a=paid&o=" + encodeURIComponent(oid) + "&k=" + sign(oid);
-    const P = PRODUCTS[v[2]] || { name: v[2] };
+    const P = PROD(v[2]) || { name: v[2] };
     MailApp.sendEmail({
       to: Session.getEffectiveUser().getEmail(),
       subject: "UPI check: ₹" + v[4] + " — " + P.name + " — " + v[12],
@@ -1132,7 +1145,7 @@ function markPaidPage(oid, k) {
   if (!f) return page("Order not found", "<p>" + oid + "</p>");
   const v = f.values;
   if (v[3] !== "PAID" && v[3] !== "FREE") { f.sh.getRange(f.row, 4).setValue("PAID"); f.sh.getRange(f.row, 25).setValue(new Date()); }
-  const P = PRODUCTS[v[2]] || { page: "" };
+  const P = PROD(v[2]) || { page: "" };
   const url = SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + oid;
   const ph = String(v[13]).replace(/\D/g, ""), wa = ph.length === 10 ? "91" + ph : ph;
   const msg = "नमस्ते " + v[12] + " जी, आपका भुगतान मिल गया है 🙏 आपकी रिपोर्ट इस लिंक पर खुलेगी: " + url + " — ज्योतिष तर्क";

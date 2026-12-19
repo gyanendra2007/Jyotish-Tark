@@ -331,6 +331,12 @@
       ["मंगलवार को हनुमान जी को गुड़-चना; ज़मीन के काम मंगलवार को शुरू करना परंपरा में शुभ।", "Jaggery and gram to Hanuman on Tuesday; tradition favours starting land work on a Tuesday."],
       ["घर में सुबह-शाम दीपक; मुख्य द्वार साफ़।", "A lamp morning and evening at home; keep the main door clean."],
       ["नए घर/वाहन पर गणेश पूजा और अन्न-दान।", "Ganesha puja and food donation for a new home or vehicle."]] },
+    travel: { t: ["विदेश यात्रा, पढ़ाई-नौकरी व वीज़ा", "Foreign travel, study, work and visa"], h: 12, o: [
+      ["राहु के लिए शनिवार को दुर्गा चालीसा; बहते पानी में नारियल प्रवाह (परंपरा)।", "Durga Chalisa on Saturday for Rahu; a coconut into flowing water (tradition)."],
+      ["यात्रा या वीज़ा इंटरव्यू से पहले गणेश जी को दूर्वा और \"ॐ गं गणपतये नमः\" 108 बार।", "Before travel or a visa interview: durva to Ganesha and \"Om Gam Ganapataye Namah\" 108 times."],
+      ["गुरुवार को पीली वस्तु का दान; बड़ों का आशीर्वाद लेकर आवेदन भेजें।", "Donate something yellow on Thursday; send applications after taking elders' blessings."],
+      ["कुत्तों को रोटी (केतु) और पक्षियों को दाना (राहु)।", "Roti to dogs (Ketu) and grain to birds (Rahu)."],
+      ["काग़ज़ात की जाँच ख़ुद करें; किसी एजेंट को पूरा भुगतान पहले न दें।", "Check documents yourself; never pay an agent everything in advance."]] },
     child: { t: ["संतान", "Children"], h: 5, o: [
       ["संतान गोपाल मंत्र — \"ॐ देवकीसुत गोविन्द वासुदेव जगत्पते। देहि मे तनयं कृष्ण त्वामहं शरणं गतः॥\" रोज़ 108 बार।", "The Santana Gopala mantra — \"Om Devakisuta Govinda Vasudeva Jagatpate, dehi me tanayam Krishna tvamaham sharanam gatah\" — 108 times daily."],
       ["गुरुवार का व्रत और बच्चों को पीले फल/किताबें।", "A Thursday fast and yellow fruit or books for children."],
@@ -473,6 +479,18 @@
     if (focus === "sadesati") {
       var ssd = dz.filter(function (d) { return d[0] === "sadesati"; })[0];
       H(T("साढ़ेसाती के उपाय — आपके विकल्प", "Sade Sati remedies — your options"), HOW() + doshaCard("sadesati", ssd ? ssd[1] : "") + cards([{ k: "Saturn", w: T("साढ़ेसाती का स्वामी", "lord of Sade Sati") }, { k: "Moon", w: T("मन — साढ़ेसाती चंद्र राशि पर होती है", "the mind — Sade Sati runs over the Moon sign") }]) + areaCard("peace", M) + areaCard("career", M) + NOTE());
+      return out.join("");
+    }
+    var FX = {
+      vsamay: { t: T("विवाह के लिए उपाय — आपके विकल्प", "Remedies for marriage — your options"), area: "marriage", pl: [[M.lordOf(7), T("सप्तमेश — विवाह भाव का स्वामी", "7th lord — lord of marriage")], ["Venus", T("विवाह का कारक", "significator of marriage")], ["Jupiter", T("शुभता व पति का कारक", "significator of blessings and of the husband")]], dz: ["manglik", "kaalsarp", "guruchandal"] },
+      santan: { t: T("संतान के लिए उपाय — आपके विकल्प", "Remedies for children — your options"), area: "child", pl: [[M.lordOf(5), T("पंचमेश — संतान भाव का स्वामी", "5th lord — lord of children")], ["Jupiter", T("संतान का कारक", "significator of children")], [M.lordOf(9), T("नवमेश — पंचम से पंचम भाव", "9th lord — the 5th from the 5th")], ["Moon", T("मन व मातृत्व", "the mind and motherhood")]], dz: ["pitru", "kaalsarp", "guruchandal"] },
+      videsh: { t: T("विदेश के लिए उपाय — आपके विकल्प", "Remedies for going abroad — your options"), area: "travel", pl: [["Rahu", T("विदेश का कारक", "significator of foreign lands")], [M.lordOf(12), T("द्वादशेश — विदेश भाव का स्वामी", "12th lord — lord of foreign lands")], [M.lordOf(9), T("नवमेश — भाग्य व लंबी यात्रा", "9th lord — fortune and long journeys")]], dz: ["kaalsarp"] },
+      shiksha: { t: T("पढ़ाई के लिए उपाय — आपके विकल्प", "Remedies for studies — your options"), area: "study", pl: [["Mercury", T("बुद्धि व तर्क का कारक", "significator of intellect and logic")], ["Jupiter", T("ज्ञान का कारक", "significator of knowledge")], [M.lordOf(5), T("पंचमेश — बुद्धि व परीक्षा", "5th lord — intellect and exams")], [M.lordOf(4), T("चतुर्थेश — स्कूली पढ़ाई व एकाग्रता", "4th lord — schooling and focus")], [M.lordOf(9), T("नवमेश — उच्च शिक्षा", "9th lord — higher studies")]], dz: [] }
+    }[focus];
+    if (FX) {
+      var pls = FX.pl.filter(function (x, n, a) { return a.findIndex(function (y) { return y[0] === x[0]; }) === n; }).map(function (x) { return { k: x[0], w: x[1] }; });
+      var dd = dz.filter(function (d) { return FX.dz.indexOf(d[0]) >= 0; });
+      H(FX.t, HOW() + (FX.area === "marriage" ? areaMarriage(M, gender) : areaCard(FX.area, M)) + (focus === "shiksha" ? areaCard("peace", M) : "") + cards(pls) + dd.map(function (d) { return doshaCard(d[0], d[1]); }).join("") + NOTE());
       return out.join("");
     }
     // full Sampurna report and the Upay report

@@ -169,7 +169,7 @@ CSS3 = r'''
 .jh-mrg i{font-style:normal;font-size:20px;width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#FBF1DD;display:grid;place-items:center}
 .jh-mrg span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.jh-mrg b{font-size:15.5px;color:var(--mr2)}.jh-mrg small{font-size:13px;color:var(--mu)}
 .jh-mrg em{font-style:normal;font-weight:800;color:var(--mr);font-size:16px;white-space:nowrap}
-@media (max-width:760px){.jh-rep>a{flex:0 0 78%}.jh-rp ul{font-size:14px}.jh-mrg{grid-template-columns:1fr}.jh-mrg a{padding:10px 12px}}
+@media (max-width:760px){.jh-rep>a{flex:0 0 78%}.jh-rp ul{font-size:14px}.jh-mrg{grid-template-columns:1fr 1fr;gap:8px}.jh-mrg a{padding:9px 10px;gap:8px;flex-wrap:wrap}.jh-mrg i{width:30px;height:30px;flex:0 0 30px;font-size:16px}.jh-mrg b{font-size:14px}.jh-mrg small{display:none}.jh-mrg em{font-size:14px}}
 .jh-note{text-align:center;margin:16px 0 0;color:var(--mu);font-size:14.5px}.jh-note a{color:var(--mr);font-weight:700}
 
 .jh-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -332,7 +332,7 @@ REPORTS_HI = '''<section class="jh-sec" style="background:#fff"><div class="jh-w
 <a class="jh-rp" href="prem-report.html"><span class="ic">💗</span><h3>प्रेम जीवन रिपोर्ट</h3><div class="pr">₹299<small>15–20 पेज</small></div><ul><li>लव या अरेंज्ड — कुंडली के संकेत</li><li>प्रेम और विवाह का अनुकूल समय</li><li>नवांश से जीवनसाथी का स्वभाव</li></ul><span class="go">रिपोर्ट देखें →</span></a>
 <a class="jh-rp best" href="sampurna-kundali.html"><span class="tag">सबसे ज़्यादा चुनी जाती है</span><span class="ic">📜</span><h3>सम्पूर्ण कुंडली</h3><div class="pr">₹99<small>35+ पेज</small></div><ul><li>लग्न, नवांश, ग्रह और भाव</li><li>करियर, धन, विवाह और स्वास्थ्य के संकेत</li><li>महादशा-अंतर्दशा का समय</li></ul><span class="go">रिपोर्ट देखें →</span></a>
 <a class="jh-rp" href="vivah-milan-report.html"><span class="ic">💍</span><h3>विवाह मिलान रिपोर्ट</h3><div class="pr">₹399<small>15–20 पेज</small></div><ul><li>36 गुण अष्टकूट मिलान</li><li>दोनों का मंगल दोष</li><li>दोनों की दशा का मेल</li></ul><span class="go">रिपोर्ट देखें →</span></a>
-</div><div class="jh-mrp"><p class="jh-mrh">और रिपोर्ट</p><div class="jh-mrg"><a href="career-report.html"><i aria-hidden="true">💼</i><span><b>करियर रिपोर्ट</b><small>नौकरी या व्यापार, सही क्षेत्र, तरक्की का समय</small></span><em>₹29</em></a><a href="shani-sade-sati-report.html"><i aria-hidden="true">🪐</i><span><b>शनि साढ़ेसाती रिपोर्ट</b><small>आपकी तारीख़ें, हर चरण का असर, उपाय</small></span><em>₹29</em></a><a href="guru-shani-gochar-report.html"><i aria-hidden="true">🌗</i><span><b>गुरु-शनि गोचर रिपोर्ट</b><small>गुरु, शनि, राहु — आपके भावों पर असर</small></span><em>₹29</em></a><a href="upay-report.html"><i aria-hidden="true">🙏</i><span><b>उपाय रिपोर्ट</b><small>मंत्र, दान, व्रत, रत्न-विचार</small></span><em>₹29</em></a><a href="kp-astrology.html"><i aria-hidden="true">🎯</i><span><b>KP रिपोर्ट</b><small>24 अध्याय — विवाह, करियर, घटनाओं का समय</small></span><em>₹49</em></a><a href="numerology.html"><i aria-hidden="true">🔢</i><span><b>अंक ज्योतिष रिपोर्ट</b><small>मूलांक, भाग्यांक, नामांक विस्तार से</small></span><em>₹99</em></a><a href="mera-2027.html"><i aria-hidden="true">✨</i><span><b>वर्षफल 2027</b><small>आपकी कुंडली से पूरा 2027</small></span><em>₹99</em></a><a href="mobile-number-numerology.html"><i aria-hidden="true">📱</i><span><b>मोबाइल नंबर रिपोर्ट</b><small>8 अध्याय, नंबर बदले बिना उपाय</small></span><em>₹99</em></a><a href="kundali-se-poochho.html"><i aria-hidden="true">🔮</i><span><b>एक प्रश्न पूछें</b><small>ज्योतिषी जी से सीधा उत्तर, 24 घंटे में</small></span><em>₹101</em></a></div></div><p class="jh-note">सीधी बात के लिए <a href="consultation.html">परामर्श ₹301 से</a> — पहली 5 मिनट मुफ़्त</p></div></section>'''
+</div><div class="jh-mrp"><p class="jh-mrh">और रिपोर्ट</p><div class="jh-mrg"><a href="vivah-samay-report.html"><i aria-hidden="true">💑</i><span><b>विवाह समय रिपोर्ट</b><small>शादी कब होगी — दशा व दोहरा गोचर</small></span><em>₹29</em></a><a href="career-report.html"><i aria-hidden="true">💼</i><span><b>करियर रिपोर्ट</b><small>नौकरी या व्यापार, सही क्षेत्र, तरक्की का समय</small></span><em>₹29</em></a><a href="shiksha-report.html"><i aria-hidden="true">🎓</i><span><b>शिक्षा रिपोर्ट</b><small>विषय, बाधाएँ, परीक्षा का समय</small></span><em>₹29</em></a><a href="videsh-yog-report.html"><i aria-hidden="true">✈️</i><span><b>विदेश योग रिपोर्ट</b><small>विदेश यात्रा, पढ़ाई-नौकरी, बसना</small></span><em>₹29</em></a><a href="santan-report.html"><i aria-hidden="true">👶</i><span><b>संतान रिपोर्ट</b><small>संतान के योग और अनुकूल समय</small></span><em>₹29</em></a><a href="shani-sade-sati-report.html"><i aria-hidden="true">🪐</i><span><b>शनि साढ़ेसाती रिपोर्ट</b><small>आपकी तारीख़ें, हर चरण का असर, उपाय</small></span><em>₹29</em></a><a href="guru-shani-gochar-report.html"><i aria-hidden="true">🌗</i><span><b>गुरु-शनि गोचर रिपोर्ट</b><small>गुरु, शनि, राहु — आपके भावों पर असर</small></span><em>₹29</em></a><a href="upay-report.html"><i aria-hidden="true">🙏</i><span><b>उपाय रिपोर्ट</b><small>मंत्र, दान, व्रत, रत्न-विचार</small></span><em>₹29</em></a><a href="kp-astrology.html"><i aria-hidden="true">🎯</i><span><b>KP रिपोर्ट</b><small>24 अध्याय — विवाह, करियर, घटनाओं का समय</small></span><em>₹49</em></a><a href="numerology.html"><i aria-hidden="true">🔢</i><span><b>अंक ज्योतिष रिपोर्ट</b><small>मूलांक, भाग्यांक, नामांक विस्तार से</small></span><em>₹99</em></a><a href="mera-2027.html"><i aria-hidden="true">✨</i><span><b>वर्षफल 2027</b><small>आपकी कुंडली से पूरा 2027</small></span><em>₹99</em></a><a href="mobile-number-numerology.html"><i aria-hidden="true">📱</i><span><b>मोबाइल नंबर रिपोर्ट</b><small>8 अध्याय, नंबर बदले बिना उपाय</small></span><em>₹99</em></a><a href="kundali-se-poochho.html"><i aria-hidden="true">🔮</i><span><b>एक प्रश्न पूछें</b><small>ज्योतिषी जी से सीधा उत्तर, 24 घंटे में</small></span><em>₹101</em></a></div></div><div class="jh-links" style="margin-top:14px"><a class="jh-btn p" href="reports.html">कौन सी रिपोर्ट लूँ? सभी रिपोर्ट की तुलना →</a></div><p class="jh-note">सीधी बात के लिए <a href="consultation.html">परामर्श ₹301 से</a> — पहली 5 मिनट मुफ़्त</p></div></section>'''
 
 TOOLS = [('🔮','कुंडली से पूछो','नौकरी, शादी, विदेश — टैप करें','kundali-se-poochho.html'),('❤️','गुण मिलान','36 गुण + पार्टनर को लिंक','guna-milan-calculator.html'),
  ('🔥','मंगल दोष','क्या मैं मांगलिक हूँ?','manglik-dosh-calculator.html'),('🪐','साढ़ेसाती','कब है, कौन सा चरण','sade-sati-calculator.html'),
@@ -340,6 +340,7 @@ TOOLS = [('🔮','कुंडली से पूछो','नौकरी, श�
  ('👶','नाम अक्षर','1,200+ बच्चों के नाम','naam-akshar-calculator.html'),('🐍','काल सर्प','है या नहीं, कौन सा प्रकार','kaal-sarp-dosh-calculator.html'),
  ('🔢','अंक ज्योतिष','मूलांक, भाग्यांक, नाम अंक','numerology.html'),('📱','मोबाइल नंबर','आपके नंबर का अंक','mobile-number-numerology.html'),
  ('🃏','टैरो','आज का कार्ड','tarot.html'),('🌌','जन्म-आकाश पोस्टर','प्रिंट वाला पोस्टर','birth-sky-poster.html')]
+TOOLS = [t for t in TOOLS if t[3] not in ('tarot.html', 'birth-sky-poster.html', 'nakshatra-personality.html', 'mobile-number-numerology.html')]
 TOOLS_HI = ('<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">मुफ़्त टूल</span><h2 class="jh-h">एक मिनट में जानिए</h2><p>बिना लॉगिन, बिना भुगतान — सब कुछ आपके फ़ोन पर गणना होता है।</p></div><div class="jh-tools">' +
             ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span></a>' for e, t, s, h in TOOLS) +
             '</div><div class="jh-links"><a class="jh-btn s" href="jyotish-calculators.html">सभी 40+ टूल देखें →</a></div></div></section>')
@@ -358,7 +359,7 @@ EXTRA_HI = ('<section class="rs-others jt-pop" style="max-width:1120px;margin:40
             ''.join(f'<a href="{h}.html">{t}</a>' for h, t in EXTRA) + '</p></div></section>')
 
 FAQ_HI = [
- ('क्या कुंडली सच में मुफ़्त है?', 'हाँ। <a href="kundali-form.html">मुफ़्त कुंडली</a> में लग्न चार्ट, नवांश, ग्रह, दशा और 12 अध्याय का विश्लेषण मिलता है, जिसे आप PDF के रूप में सेव कर सकते हैं। भुगतान वाली सेवाएँ अलग हैं: रिपोर्ट और परामर्श।'),
+ ('क्या कुंडली सच में मुफ़्त है?', 'हाँ। <a href="kundali-form.html">मुफ़्त कुंडली</a> में लग्न चार्ट, नवांश, ग्रह, दशा और 12 अध्याय का विश्लेषण स्क्रीन पर मुफ़्त मिलता है। भुगतान वाली सेवाएँ अलग हैं: रिपोर्ट और परामर्श।'),
  ('भुगतान वाली रिपोर्ट कब मिलती है?', 'प्रेम जीवन (₹299), विवाह मिलान (₹399) और सम्पूर्ण कुंडली (₹99) भुगतान के तुरंत बाद इसी वेबसाइट पर बनती है और PDF डाउनलोड हो जाती है।'),
  ('ज्योतिषी से बात कैसे करें?', 'पहली बार बात करने वालों के लिए पहली 5 मिनट की कॉल मुफ़्त है (एक नंबर पर एक बार)। उसके बाद ऑडियो कॉल ₹301 से। <a href="consultation.html">परामर्श पेज</a> पर समय और शुल्क देखें।'),
  ('ज्योतिष AI क्या है? क्या उस पर भरोसा करें?', 'ज्योतिष AI सामान्य प्रश्नों, पंचांग और आपकी कुंडली के आधार पर दिशा देता है — मुफ़्त और बिना लॉगिन। AI से गलती हो सकती है, इसलिए बड़े फ़ैसलों से पहले ज्योतिषी से बात करें।'),
@@ -375,7 +376,7 @@ FOUNDER_HI = v2.FOUNDER.replace('<div class="jh-cta" style="margin-top:18px">', 
     '<a class="jh-btn s" href="about.html">पूरा परिचय</a>', '<a class="jh-btn s" href="about.html">पूरा परिचय</a><a class="jh-btn s" href="https://www.youtube.com/@jyotishtark" target="_blank" rel="noopener">YouTube</a>')
 
 def services_hi():
-    keep = ['href="kundali-form.html"', 'href="kundali-milan.html"', 'href="consultation.html"', 'href="sampurna-kundali.html"']
+    keep = ['href="kundali-form.html"', 'href="kundali-milan.html"', 'href="consultation.html"']
     cards = re.findall(r'<a class="jh-card".*?</a>', v2.SERVICES, flags=re.S)
     head = v2.SERVICES[:v2.SERVICES.index('<a class="jh-card"')]
     return head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(c for c in cards if any(k in c[:80] for k in keep)) + '</div></div></section>'
@@ -404,16 +405,16 @@ def build_hi():
 {hero_hi()}
 {v2.TRUST}
 {today_html('hi')}
-{services_hi()}
 {REPORTS_HI}
+{services_hi()}
 {TOOLS_HI}
-{v2.RASHI_SEC}
 {FOUNDER_HI}
 <div id="jt-reviews"></div>
 <div class="jh-wrap">{fest}</div>
-{ART_HI}
 {faq_html(FAQ_HI, 'प्रश्न', 'अक्सर पूछे जाने वाले प्रश्न')}
-<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><details class="jh-more"><summary>📚 पूरी वेबसाइट एक नज़र में — पाठ, आरती, व्रत कथा, राशियाँ</summary>
+<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><details class="jh-more"><summary>📚 पूरी वेबसाइट एक नज़र में — राशियाँ, लेख, पाठ, आरती, व्रत कथा</summary>
+{v2.RASHI_SEC}
+{ART_HI}
 {bhakti}
 {pop}
 {wheel}
@@ -435,7 +436,7 @@ REPORTS_EN = '''<section class="jh-sec" style="background:#fff"><div class="jh-w
 <a class="jh-rp" href="prem-report.html"><span class="ic">💗</span><h3>Love Life Report</h3><div class="pr">₹299<small>15–20 pages</small></div><ul><li>Love or arranged — what the chart shows</li><li>Good periods for love and marriage</li><li>Your partner's nature from the navamsa</li></ul><span class="go">See the report →</span></a>
 <a class="jh-rp best" href="sampurna-kundali.html"><span class="tag">Most chosen</span><span class="ic">📜</span><h3>Full Kundali Report</h3><div class="pr">₹99<small>35+ pages</small></div><ul><li>Ascendant, navamsa, planets and houses</li><li>Career, money, marriage and health signs</li><li>Mahadasha–antardasha timing</li></ul><span class="go">See the report →</span></a>
 <a class="jh-rp" href="vivah-milan-report.html"><span class="ic">💍</span><h3>Marriage Match Report</h3><div class="pr">₹399<small>15–20 pages</small></div><ul><li>36-point ashtakoot matching</li><li>Mangal dosha for both</li><li>How both dashas line up</li></ul><span class="go">See the report →</span></a>
-</div><div class="jh-mrp"><p class="jh-mrh">More reports</p><div class="jh-mrg"><a href="career-report.html"><i aria-hidden="true">💼</i><span><b>Career Report</b><small>Job or business, the right field, timing</small></span><em>₹29</em></a><a href="shani-sade-sati-report.html"><i aria-hidden="true">🪐</i><span><b>Sade Sati Report</b><small>Your dates, each phase, remedies</small></span><em>₹29</em></a><a href="guru-shani-gochar-report.html"><i aria-hidden="true">🌗</i><span><b>Jupiter–Saturn Transit Report</b><small>Jupiter, Saturn, Rahu on your houses</small></span><em>₹29</em></a><a href="upay-report.html"><i aria-hidden="true">🙏</i><span><b>Remedies Report</b><small>Mantra, charity, fasting, gemstone advice</small></span><em>₹29</em></a><a href="kp-astrology.html"><i aria-hidden="true">🎯</i><span><b>KP report</b><small>24 chapters — marriage, career, event timing</small></span><em>₹49</em></a><a href="numerology.html"><i aria-hidden="true">🔢</i><span><b>Numerology report</b><small>Birth, life path and name number in detail</small></span><em>₹99</em></a><a href="mera-2027.html"><i aria-hidden="true">✨</i><span><b>Varshphal 2027</b><small>Your whole 2027 from your kundali</small></span><em>₹99</em></a><a href="mobile-number-numerology.html"><i aria-hidden="true">📱</i><span><b>Mobile number report</b><small>8 chapters, remedies without changing the number</small></span><em>₹99</em></a><a href="../kundali-se-poochho.html"><i aria-hidden="true">🔮</i><span><b>Ask one question</b><small>A direct answer from the astrologer in 24 hours (Hindi page)</small></span><em>₹101</em></a></div></div><p class="jh-note">Want to talk instead? <a href="consultation.html">Consultations from ₹301</a> — the first 5 minutes are free.</p></div></section>'''
+</div><div class="jh-mrp"><p class="jh-mrh">More reports</p><div class="jh-mrg"><a href="vivah-samay-report.html"><i aria-hidden="true">💑</i><span><b>Marriage Timing Report</b><small>When will I marry — dasha and double transit</small></span><em>₹29</em></a><a href="career-report.html"><i aria-hidden="true">💼</i><span><b>Career Report</b><small>Job or business, the right field, timing</small></span><em>₹29</em></a><a href="shiksha-report.html"><i aria-hidden="true">🎓</i><span><b>Education Report</b><small>Subjects, obstacles, exam timing</small></span><em>₹29</em></a><a href="videsh-yog-report.html"><i aria-hidden="true">✈️</i><span><b>Foreign Yoga Report</b><small>Travel, study, work or settling abroad</small></span><em>₹29</em></a><a href="santan-report.html"><i aria-hidden="true">👶</i><span><b>Children Report</b><small>Indications and good periods</small></span><em>₹29</em></a><a href="shani-sade-sati-report.html"><i aria-hidden="true">🪐</i><span><b>Sade Sati Report</b><small>Your dates, each phase, remedies</small></span><em>₹29</em></a><a href="guru-shani-gochar-report.html"><i aria-hidden="true">🌗</i><span><b>Jupiter–Saturn Transit Report</b><small>Jupiter, Saturn, Rahu on your houses</small></span><em>₹29</em></a><a href="upay-report.html"><i aria-hidden="true">🙏</i><span><b>Remedies Report</b><small>Mantra, charity, fasting, gemstone advice</small></span><em>₹29</em></a><a href="kp-astrology.html"><i aria-hidden="true">🎯</i><span><b>KP report</b><small>24 chapters — marriage, career, event timing</small></span><em>₹49</em></a><a href="numerology.html"><i aria-hidden="true">🔢</i><span><b>Numerology report</b><small>Birth, life path and name number in detail</small></span><em>₹99</em></a><a href="mera-2027.html"><i aria-hidden="true">✨</i><span><b>Varshphal 2027</b><small>Your whole 2027 from your kundali</small></span><em>₹99</em></a><a href="mobile-number-numerology.html"><i aria-hidden="true">📱</i><span><b>Mobile number report</b><small>8 chapters, remedies without changing the number</small></span><em>₹99</em></a><a href="../kundali-se-poochho.html"><i aria-hidden="true">🔮</i><span><b>Ask one question</b><small>A direct answer from the astrologer in 24 hours (Hindi page)</small></span><em>₹101</em></a></div></div><div class="jh-links" style="margin-top:14px"><a class="jh-btn p" href="reports.html">Which report should I take? Compare all →</a></div><p class="jh-note">Want to talk instead? <a href="consultation.html">Consultations from ₹301</a> — the first 5 minutes are free.</p></div></section>'''
 
 TOOLS_EN = [('🔮','Ask your kundali','Job, marriage, abroad — tap a question','../kundali-se-poochho.html'),('❤️','Guna milan','36 gunas + a link for your partner','guna-milan-calculator.html'),
  ('🔥','Mangal dosha','Am I manglik?','manglik-dosh-calculator.html'),('🪐','Sade sati','When it runs, which phase','sade-sati-calculator.html'),
@@ -443,6 +444,7 @@ TOOLS_EN = [('🔮','Ask your kundali','Job, marriage, abroad — tap a question
  ('👶','Name letters','Baby names by nakshatra','naam-akshar-calculator.html'),('🐍','Kaal sarp','Is it there, which type','kaal-sarp-dosh-calculator.html'),
  ('🔢','Numerology','Birth, life path, name number','numerology.html'),('📱','Mobile number','The number of your phone','mobile-number-numerology.html'),
  ('🃏','Tarot','Today\'s card','tarot.html'),('🌌','Birth-sky poster','A printable poster (Hindi)','../birth-sky-poster.html')]
+TOOLS_EN = [t for t in TOOLS_EN if t[3] not in ('tarot.html', '../birth-sky-poster.html', 'nakshatra-personality.html', 'mobile-number-numerology.html')]
 TOOLS_ENH = ('<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">FREE TOOLS</span><h2 class="jh-h">Know in a minute</h2><p>No login, no payment — everything is worked out on your phone.</p></div><div class="jh-tools">' +
             ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span></a>' for e, t, s, h in TOOLS_EN) +
             '</div><div class="jh-links"><a class="jh-btn s" href="jyotish-calculators.html">See all 40+ tools →</a></div></div></section>')
@@ -458,22 +460,21 @@ def build_en():
         raise SystemExit('EN block not found')
     hero = m[m.index('<section class="jhB"'):m.index('</ul></div>', m.index('<div class="jh-trust">')) + len('</ul></div>')]
     services = pick(lambda x: 'class="jh-card"' in x)
-    keep = ['href="kundali-form.html"', 'href="guna-milan-calculator.html"', 'href="consultation.html"', 'sampurna-kundali.html"']
+    keep = ['href="kundali-form.html"', 'href="guna-milan-calculator.html"', 'href="consultation.html"']
     cards = re.findall(r'<a class="jh-card".*?</a>', services, flags=re.S)
     head = services[:services.index('<a class="jh-card"')]
     EN_FULL = '<a class="jh-card" href="sampurna-kundali.html"><div class="im"><picture><source srcset="../images/ui/card-career.webp" type="image/webp"><img src="../images/ui/card-career.jpg" alt="Full Kundali Report — career and future" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Full Kundali Report</h3><p>35+ page PDF: career, wealth, marriage, dashas and remedies.</p><div class="ft"><span class="pr">₹99</span><span class="go">Open →</span></div></div></a>'
     picked = [c for c in cards if any(k in c[:90] for k in keep)]
-    if not any('sampurna-kundali.html"' in c[:90] for c in picked): picked.append(EN_FULL)
     services = head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(picked) + '</div></div></section>'
-    rashi = pick(lambda x: 'jh-rashi' in x[:60])
+    rashi = re.search(r'<section[^>]*jh-rashi.*?</section>', m, flags=re.S).group(0)
     founder = pick(lambda x: 'jh-me' in x[:120])
     faq = pick(lambda x: '<details>' in x and 'jh-k">FAQ' in x)
     faq = faq.replace('<section class="jh-sec">', '<section class="jh-sec jh-faq">', 1).replace('<div class="rs-faq">', '<div>', 1)
     faq = faq.replace('The 35+ page Full Kundali Report PDF is currently in Hindi.', 'The paid reports (Full Kundali, Love Life, Marriage Match) also come in English when you order from the English pages.')
     hero = re.sub(r'<form class="jh-ask".*?</p>(?=<div class="jh-cta">)', '', hero, flags=re.S)
     hero = hero.replace('<div class="jh-cta">', ask_html('en') + '<div class="jh-cta">', 1)
-    main = ('\n' + hero + '\n' + today_html('en') + '\n' + services + '\n' + REPORTS_EN + '\n' + TOOLS_ENH + '\n' + rashi + '\n' + founder +
-            '\n<div id="jt-reviews"></div>\n' + faq + '\n' + today_js('en') + '\n</div>\n')
+    main = ('\n' + hero + '\n' + today_html('en') + '\n' + REPORTS_EN + '\n' + services + '\n' + TOOLS_ENH + '\n' + founder +
+            '\n<div id="jt-reviews"></div>\n' + faq + '\n<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><details class="jh-more"><summary>♈ All 12 signs</summary>' + rashi + '</details></div></section>\n' + today_js('en') + '\n</div>\n')
     src = src[:a] + main + src[b:]
     # cut every earlier copy of the v3 CSS: from the first marker of any version up to the end of the style block
     pos = [src.index(mk) for mk in ('/* ===== home v3 start */', '/* ===== home v3 additions') if mk in src]

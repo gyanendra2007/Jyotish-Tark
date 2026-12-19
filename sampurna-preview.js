@@ -10,9 +10,9 @@
   "use strict";
   const RO = window.JTRef && window.JTRef.offer("sampurna");
   // ?report=career|gochar|sadesati|upay on kundali-form.html sells a ₹29 focused report from the same preview
-  const FOCUS = (() => { try { const r = new URLSearchParams(location.search).get("report") || ""; return /^(career|gochar|sadesati|upay)$/.test(r) ? r : ""; } catch (e) { return ""; } })();
+  const FOCUS = (() => { try { const r = new URLSearchParams(location.search).get("report") || ""; return /^(career|gochar|sadesati|upay|vsamay|santan|videsh|shiksha)$/.test(r) ? r : ""; } catch (e) { return ""; } })();
   const PRODUCT = FOCUS || "sampurna";
-  const FNAME = { career: ["करियर रिपोर्ट", "Career Report"], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report"], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report"], upay: ["उपाय रिपोर्ट", "Remedies Report"] }[FOCUS];
+  const FNAME = { career: ["करियर रिपोर्ट", "Career Report"], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report"], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report"], upay: ["उपाय रिपोर्ट", "Remedies Report"], vsamay: ["विवाह समय रिपोर्ट", "Marriage Timing Report"], santan: ["संतान रिपोर्ट", "Children Report"], videsh: ["विदेश योग रिपोर्ट", "Foreign Yoga Report"], shiksha: ["शिक्षा रिपोर्ट", "Education Report"] }[FOCUS];
   window.JT_FOCUS = FOCUS;
   const PRICE = FOCUS ? 29 : (RO ? RO.price : 99);
   const PAY_LINK = (window.JTRef && window.JTRef.link("sampurna")) || "#jtpay-sampurnakundali";

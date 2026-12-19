@@ -12,8 +12,8 @@ window.JTCheckout = (function () {
   // ---- UPI: customers pay straight to this UPI ID ----
   // the UPI ID itself is set once, at the top of jt-site.js (window.JT_UPI)
   const upiCfg = () => (window.JT_UPI_OFF ? { id: "", name: "Jyotish Tark" } : window.JT_UPI || { id: "", name: "Jyotish Tark" });
-  const PRICES = { kp: { inr: 49, usd: 19 }, nm: { inr: 99, usd: 19 }, sampurna: { inr: 99, usd: 49 }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 99, usd: 12 }, vp: { inr: 99, usd: 19 }, career: { inr: 29, usd: 0 }, gochar: { inr: 29, usd: 0 }, sadesati: { inr: 29, usd: 0 }, upay: { inr: 29, usd: 0 }, vivah: { inr: 399, usd: 24 }, prem: { inr: 299, usd: 19 } };
-  const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html", career: "kundali-form.html", gochar: "kundali-form.html", sadesati: "kundali-form.html", upay: "kundali-form.html" };
+  const PRICES = { kp: { inr: 49, usd: 19 }, nm: { inr: 99, usd: 19 }, sampurna: { inr: 99, usd: 49 }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 99, usd: 12 }, vp: { inr: 99, usd: 19 }, career: { inr: 29, usd: 0 }, gochar: { inr: 29, usd: 0 }, sadesati: { inr: 29, usd: 0 }, upay: { inr: 29, usd: 0 }, vsamay: { inr: 29, usd: 0 }, santan: { inr: 29, usd: 0 }, videsh: { inr: 29, usd: 0 }, shiksha: { inr: 29, usd: 0 }, vivah: { inr: 399, usd: 24 }, prem: { inr: 299, usd: 19 } };
+  const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html", career: "kundali-form.html", gochar: "kundali-form.html", sadesati: "kundali-form.html", upay: "kundali-form.html", shiksha: "kundali-form.html", videsh: "kundali-form.html", santan: "kundali-form.html", vsamay: "kundali-form.html" };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
@@ -55,7 +55,7 @@ window.JTCheckout = (function () {
   }
   // a slim strip so a visitor who came through a partner link sees the discount before paying
   // English pages that have their own copy of a product page (the report then comes in English)
-  const EN_PAGE = { kp: "en/kp-astrology.html", sampurna: "en/kundali-form.html", vp: "en/mera-2027.html", nm: "en/numerology.html", mobile: "en/mobile-number-numerology.html", vivah: "en/vivah-milan-report.html", prem: "en/prem-report.html", career: "en/kundali-form.html", gochar: "en/kundali-form.html", sadesati: "en/kundali-form.html", upay: "en/kundali-form.html" };
+  const EN_PAGE = { kp: "en/kp-astrology.html", sampurna: "en/kundali-form.html", vp: "en/mera-2027.html", nm: "en/numerology.html", mobile: "en/mobile-number-numerology.html", vivah: "en/vivah-milan-report.html", prem: "en/prem-report.html", career: "en/kundali-form.html", gochar: "en/kundali-form.html", sadesati: "en/kundali-form.html", upay: "en/kundali-form.html", shiksha: "en/kundali-form.html", videsh: "en/kundali-form.html", santan: "en/kundali-form.html", vsamay: "en/kundali-form.html" };
   const pageFor = (product, en) => (en && EN_PAGE[product]) || PAGE[product] || "";
   const PAGE_PRODUCT = { "kp-astrology.html": "kp", "numerology.html": "nm", "kundali-form.html": "sampurna", "mobile-number-numerology.html": "mobile", "mera-2027.html": "vp", "kundali-se-poochho.html": "prashna", "vivah-milan-report.html": "vivah", "prem-report.html": "prem" };
   function banner() {
@@ -206,7 +206,7 @@ window.JTCheckout = (function () {
     const rs = String(amt);
     const back = `${SITE_ROOT()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(oid)}`;
     const waL = (t) => `https://wa.me/919236491389?text=${encodeURIComponent(t)}`;
-    const NAME = { kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report", career: "Career Report", gochar: "Jupiter–Saturn Transit Report", sadesati: "Sade Sati Report", upay: "Remedies Report" }[product] || product;
+    const NAME = { kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report", career: "Career Report", gochar: "Jupiter–Saturn Transit Report", sadesati: "Sade Sati Report", upay: "Remedies Report", shiksha: "Education Report", videsh: "Foreign Yoga Report", santan: "Children Report", vsamay: "Marriage Timing Report" }[product] || product;
     let tzIndia = true; try { tzIndia = /Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) { /* */ }
     ls.set("jt_upi_last", JSON.stringify({ o: oid, p: product, a: amt, t: Date.now() }));
     ga("upi_shown", { product, value: amt, currency: "INR", abroad: tzIndia ? 0 : 1 });

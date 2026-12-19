@@ -5,14 +5,14 @@
 (function () {
   "use strict";
   const q = new URLSearchParams(location.search);
-  // the ₹99 Sampurna Kundali and the ₹29 focused reports (career, gochar, sadesati, upay) are delivered here
+  // the ₹99 Sampurna Kundali and the ₹29 focused reports (career, gochar, sadesati, upay, vsamay, santan, videsh, shiksha) are delivered here
   const PROD = q.get("jtpaid");
-  if (!/^(sampurna|career|gochar|sadesati|upay)$/.test(PROD || "") || q.has("jtadmin")) return;
+  if (!/^(sampurna|career|gochar|sadesati|upay|vsamay|santan|videsh|shiksha)$/.test(PROD || "") || q.has("jtadmin")) return;
   const FOCUS = PROD === "sampurna" ? "" : PROD;
   const WA = "919236491389";
   const KEY = "jt-sampurna-order";  // the preview saves the details here for every product
   const EN = document.documentElement.lang === "en", T = (h, e) => (EN ? e : h);
-  const RN = { sampurna: ["सम्पूर्ण कुंडली", "Full Kundali Report", 99], career: ["करियर रिपोर्ट", "Career Report", 29], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report", 29], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report", 29], upay: ["उपाय रिपोर्ट", "Remedies Report", 29] }[PROD];
+  const RN = { sampurna: ["सम्पूर्ण कुंडली", "Full Kundali Report", 99], career: ["करियर रिपोर्ट", "Career Report", 29], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report", 29], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report", 29], upay: ["उपाय रिपोर्ट", "Remedies Report", 29], vsamay: ["विवाह समय रिपोर्ट", "Marriage Timing Report", 29], santan: ["संतान रिपोर्ट", "Children Report", 29], videsh: ["विदेश योग रिपोर्ट", "Foreign Yoga Report", 29], shiksha: ["शिक्षा रिपोर्ट", "Education Report", 29] }[PROD];
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let order = null;
   try { order = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { order = null; }
