@@ -61,11 +61,15 @@ const PRODUCTS = {
   vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 99, usd: 19 },
   vivah:    { name: "Marriage match report", page: "vivah-milan-report.html", inr: 399, usd: 24 },
   prem:     { name: "Love life report",   page: "prem-report.html",        inr: 299,  usd: 19 },
+  career:   { name: "Career report",       page: "kundali-form.html",       inr: 29,  usd: null },
+  gochar:   { name: "Jupiter-Saturn transit report", page: "kundali-form.html", inr: 29, usd: null },
+  sadesati: { name: "Sade Sati report",    page: "kundali-form.html",       inr: 29,  usd: null },
+  upay:     { name: "Remedies report",     page: "kundali-form.html",       inr: 29,  usd: null },
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
 // The live copy is https://jyotishtark.in/offer.json (read every 5 min): "prices" = ₹ per product, so prices change without a redeploy.
-const OFFER_FALLBACK = {"id": "price-dec26", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp"], "prices": {"kp": 49, "nm": 99, "sampurna": 99, "mobile": 99, "vp": 99}};  // same as offer.json
+const OFFER_FALLBACK = {"id": "price-dec26", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp", "career", "gochar", "sadesati", "upay"], "prices": {"kp": 49, "nm": 99, "sampurna": 99, "mobile": 99, "vp": 99, "career": 29, "gochar": 29, "sadesati": 29, "upay": 29}};  // same as offer.json
 function offerCfg() {
   const c = CacheService.getScriptCache(); let t = c.get("offercfg");
   if (!t) { try { const r = UrlFetchApp.fetch(SITE + "offer.json?t=" + Math.floor(Date.now() / 300000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) { t = r.getContentText(); c.put("offercfg", t, 300); } } catch (x) { /* fallback */ } }

@@ -623,12 +623,12 @@ window.JT_UPI_OFF = false;
   // Comparison kept factual: several astrology sites sell a detailed kundali PDF for ₹299–₹500 or more.
   function cheapTag() {
     var path = location.pathname, home = /(^|\/)(index\.html)?$/.test(path) || /\/en\/?$/.test(path);
-    if (!home && !/(sampurna-kundali|kundali-form|kp-astrology|numerology|mobile-number-numerology|mera-2027)\.html$/.test(path)) return;
+    if (!home && !/(sampurna-kundali|kundali-form|kp-astrology|numerology|mobile-number-numerology|mera-2027|career-report|guru-shani-gochar-report|shani-sade-sati-report|upay-report)\.html$/.test(path)) return;
     if (document.querySelector(".jt-cheap")) return;
     if (!document.getElementById("jt-cheap-css")) { var st = document.createElement("style"); st.id = "jt-cheap-css"; st.textContent = ".jt-cheap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:760px;margin:12px auto;padding:10px 14px;border:2px solid #15803D;border-radius:14px;background:#F0FDF4;color:#14532D;font:600 15px/1.45 Mukta,system-ui,sans-serif;text-align:center}.jt-cheap b{background:#15803D;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;white-space:nowrap}.jt-cheap small{display:block;width:100%;color:#3F6212;font-weight:500;font-size:13px}"; document.head.appendChild(st); }
     var d = document.createElement("div"); d.className = "jt-cheap no-print"; d.setAttribute("role", "note");
-    d.innerHTML = EN ? "<b>💰 Low prices</b><span>Full Kundali, Numerology, Mobile number &amp; Varshphal reports ₹99 · KP report ₹49</span><small>Many astrology sites charge ₹299–₹500 or more for a detailed kundali PDF.</small>"
-                     : "<b>💰 कम दाम</b><span>सम्पूर्ण कुंडली, अंक ज्योतिष, मोबाइल नंबर व वर्षफल रिपोर्ट ₹99 · KP रिपोर्ट ₹49</span><small>कई ज्योतिष वेबसाइटों पर विस्तृत कुंडली PDF ₹299–₹500 या ज़्यादा की मिलती है।</small>";
+    d.innerHTML = EN ? "<b>💰 Low prices</b><span>Full Kundali, Numerology, Mobile number &amp; Varshphal reports ₹99 · KP ₹49 · Career, Sade Sati, Transit &amp; Remedies reports ₹29</span><small>Many astrology sites charge ₹299–₹500 or more for a detailed kundali PDF.</small>"
+                     : "<b>💰 कम दाम</b><span>सम्पूर्ण कुंडली, अंक ज्योतिष, मोबाइल नंबर व वर्षफल ₹99 · KP ₹49 · करियर, साढ़ेसाती, गोचर व उपाय रिपोर्ट ₹29</span><small>कई ज्योतिष वेबसाइटों पर विस्तृत कुंडली PDF ₹299–₹500 या ज़्यादा की मिलती है।</small>";
     var at = null;
     if (home) { var ks = document.querySelectorAll(".jh-k"); for (var i = 0; i < ks.length; i++) if (/विस्तृत रिपोर्ट|Detailed report|Reports/i.test(ks[i].textContent)) { at = ks[i].closest(".jh-st"); break; } }
     if (!at) at = document.querySelector("main h1, h1");
@@ -641,7 +641,7 @@ window.JT_UPI_OFF = false;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=37";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=38";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=4";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=11";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 

@@ -148,13 +148,26 @@
   function kvTable(rows) {
     return `<table class="kv">${rows.filter((r) => r && r[1] !== undefined && r[1] !== "").map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
   }
-  const chapter = (n, title, body, sub, newPage) => `<section class="ch${newPage ? " np" : ""}"><div class="chh"><span class="chn">Chapter ${n}</span><h2>${title}</h2>${sub ? `<p class="chs">${sub}</p>` : ""}</div>${body}</section>`;
+  // focused reports (Dec 2026): a few chapters of the full report, renumbered 1, 2, 3…
+  let FOCUS_NUM = null;
+  const NUM = (n) => (FOCUS_NUM && FOCUS_NUM[n]) || n;
+  const SS_TITLE = "Shani Sade Sati and Dhaiya — your dates";
+  const FOCUS = {
+    career:   { title: "Career Report", sub: "Career, line of work, money and timing", only: [1, 2, 7, 8, 9, 14, 15] },
+    gochar:   { title: "Jupiter–Saturn Transit Report", sub: "Jupiter, Saturn and Rahu transits, dasha and the year ahead", only: [1, 2, 14, 15, 17] },
+    sadesati: { title: "Shani Sade Sati Report", sub: "Sade Sati and Dhaiya dates, effects and remedies", only: [1, "S", 14, 16, 17] },
+    upay:     { title: "Remedies Report", sub: "Mantra, charity, fasting and gemstone advice for your chart", only: [1, 2, 16, 17] }
+  };
+  const chapter = (n, title, body, sub, newPage) => `<section class="ch${newPage ? " np" : ""}"><div class="chh"><span class="chn">Chapter ${NUM(n)}</span><h2>${title}</h2>${sub ? `<p class="chs">${sub}</p>` : ""}</div>${body}</section>`;
   const block = (title, html) => (html && html.replace(/<[^>]+>/g, "").trim() ? `<div class="blk">${title ? `<h3>${title}</h3>` : ""}<div class="src">${html}</div></div>` : "");
 
   const CHAPTERS = ["Birth details, Panchang, Avakahada and name letters", "Charts — Lagna, Chandra, Chalit, Navamsha, Dashamsha, Saptamsha", "Planetary positions, house table, planetary strength and Ashtakavarga", "Your nature and personality", "Detailed results of the nine planets", "Detailed analysis of the 12 houses", "Education and intellect", "Career and work", "Wealth, income, property and fortune", "Marriage and spouse", "Family and children", "Health and constitution", "Foreign lands, travel and spirituality", "Dasha results — current and next Mahadasha", "The next 10 years — year-by-year indications", "Yogas and doshas", `Transit forecast ${new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()}, remedies and gemstone guidance`];
 
   function build(opts) {
     opts = opts || {};
+    const F = opts.focus && FOCUS[opts.focus] ? FOCUS[opts.focus] : null;
+    FOCUS_NUM = null;
+    if (F) { FOCUS_NUM = {}; F.only.forEach((n, i) => { FOCUS_NUM[n] = i + 1; }); }
     const ctx = window.__jyotishLastCtx, vd = ctx && (ctx.vedicData || window.__jtVedicData);
     if (!ctx || !vd || !ctx.chart || !ctx.chart.isFullChartMode) throw new Error("First create the kundali with birth time and place.");
     const FR = window.FreeReport && window.FreeReport._internal;
@@ -184,8 +197,8 @@
       <div class="cin">
         <p class="ganesh">॥ श्री गणेशाय नमः ॥</p>
         ${mandalaSvg()}
-        <h1>Complete Birth Chart</h1>
-        <p class="csub">Vedic Janampatri · Lahiri Ayanamsa · Vimshottari Dasha</p>
+        <h1>${F ? F.title : `Complete Birth Chart`}</h1>
+        <p class="csub">${F ? F.sub + " · " : ""}Vedic Janampatri · Lahiri Ayanamsa · Vimshottari Dasha</p>
         <div class="plaque"><span>PREPARED FOR</span><b>${esc(ctx.name)}</b></div>
         <div class="cgrid">
           <div><small>Date of birth</small><b>${dobTxt}</b></div>
@@ -200,7 +213,7 @@
 
     // ---------------- contents ----------------
     const CH = CHAPTERS;
-    const toc = `<section class="toc"><h2>Contents</h2><ol>${CH.map((t) => `<li>${t}</li>`).join("")}<li class="tnote">Astrologer’s note and important information</li></ol>
+    const toc = `<section class="toc"><h2>Contents</h2><ol>${(F ? F.only.map((n) => (n === "S" ? SS_TITLE : CH[n - 1])) : CH).map((t) => `<li>${t}</li>`).join("")}<li class="tnote">Astrologer’s note and important information</li></ol>
       <div class="howto"><h3>About this kundali</h3><p>This kundali is prepared with the Lahiri ayanamsa, the North Indian style and the Vimshottari dasha system. The calculations are based on your time of birth (${esc(tob)}) and place of birth (${esc(pob)}) — even a few minutes’ difference in birth time can change the ascendant and the dasha dates.</p><p>Astrology shows life tendencies and indications of timing, not guarantees. For big decisions about health, law or money, always take the advice of the relevant expert.</p></div></section>`;
 
     // ---------------- ch 1 ----------------
@@ -362,6 +375,44 @@
 
     // ---------------- note & close ----------------
     const note = (opts.note || "").trim() || autoNote();
+
+    // ---------------- focused report "sadesati": Sade Sati & Dhaiya chapter ----------------
+    let chS = "";
+    if (F && F.only.includes("S")) {
+      const y0 = new Date().getFullYear(), segs = [];
+      for (let y = y0 - 3; y <= y0 + 27; y++) {
+        const tr = (A.transitsFor || transitsFor)(y);
+        if (!tr) break;
+        tr.Saturn.forEach((g) => { const L = segs[segs.length - 1]; if (L && L.r === g.r && g.from - L.to < 6 * 864e5) L.to = g.to; else segs.push({ r: g.r, from: g.from, to: g.to }); });
+      }
+      const ph = (r) => { const h = houseFrom(moonR, r); return h === 12 ? 1 : h === 1 ? 2 : h === 2 ? 3 : h === 4 ? "D4" : h === 8 ? "D8" : 0; };
+      const PHN = { 1: "Sade Sati — phase 1 (12th house)", 2: "Sade Sati — phase 2 (over the Moon sign)", 3: "Sade Sati — phase 3 (2nd house)", D4: "Dhaiya — 4th house", D8: "Dhaiya — 8th house" };
+      const now = Date.now();
+      const rows = segs.filter((g) => ph(g.r) && g.to >= now - 3 * 365 * 864e5).map((g) => {
+        const cur = g.from <= now && g.to >= now;
+        return `<tr${cur ? ' style="background:#FFF4D6"' : ""}><td><b>${PHN[ph(g.r)]}</b>${cur ? " · running now" : ""}</td><td>${RASHI[g.r]}</td><td>${dmy(g.from)} – ${dmy(g.to)}</td><td>from Moon ${houseFrom(moonR, g.r)} · from Lagna ${houseFrom(ascR, g.r)}</td></tr>`;
+      }).join("");
+      const curSeg = segs.find((g) => g.from <= now && g.to >= now && ph(g.r));
+      const nextSS = segs.find((g) => g.from > now && ph(g.r) === 1);
+      const satOwn = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((h) => LORD[((ascR + h - 2) % 12) + 1] === "Saturn");
+      const yk = (ascR === 2 || ascR === 7), lagnaSat = (ascR === 10 || ascR === 11);
+      const satMD = seq.find((md) => ms(md.start) <= now && ms(md.end) >= now);
+      const satRun = satMD && (satMD.lord === "Saturn" || (satMD.antardashas || []).some((a) => a.lord === "Saturn" && ms(a.start) <= now && ms(a.end) >= now));
+      chS = chapter("S", SS_TITLE, `
+        <p class="intro">When transiting Saturn moves through the 12th, 1st and 2nd houses from your Moon sign (${RASHI[moonR]}), this period of about seven and a half years is called Sade Sati. Saturn in the 4th or 8th from the Moon is called Dhaiya (about two and a half years). It is a time for patience, discipline and hard work, not fear — many people also build lasting success in these years.</p>
+        <div class="yg"><h4>Where you are now</h4><p>${curSeg ? `Running now: <b>${PHN[ph(curSeg.r)]}</b> (${dmy(curSeg.from)} – ${dmy(curSeg.to)}).` : `Neither Sade Sati nor Dhaiya is running for you now.`} ${nextSS ? `Your next Sade Sati begins around <b>${my(nextSS.from)}</b>.` : ""}</p></div>
+        ${rows ? `<table class="grid"><thead><tr><th>Period</th><th>Saturn in</th><th>Dates (approx.)</th><th>House</th></tr></thead><tbody>${rows}</tbody></table><p class="note">Saturn sometimes turns retrograde and slips back into the previous sign, so one phase can appear in two parts. Dates can vary by 2–3 days.</p>` : ""}
+        <h3>What each phase usually brings</h3>
+        <div class="yg"><h4>Sade Sati — phase 1 (12th house)</h4><p>Expenses, sleep and running around may increase; travel or a change of place is possible. Keep a budget and think before taking on new big loans.</p></div>
+        <div class="yg"><h4>Sade Sati — phase 2 (over the Moon sign)</h4><p>Pressure, responsibility and effort are highest; this phase also makes you stronger. Keep your health, routine and relationships steady and be patient.</p></div>
+        <div class="yg"><h4>Sade Sati — phase 3 (2nd house)</h4><p>Focus on family, speech and money — speak gently and save more. Towards the end many delayed matters start moving.</p></div>
+        <div class="yg"><h4>Dhaiya — 4th house / Dhaiya — 8th house</h4><p>In the 4th-house Dhaiya take care of home, mother, vehicles and peace of mind; in the 8th-house Dhaiya be careful with sudden changes, health and risky decisions.</p></div>
+        <h3>Saturn in your chart</h3>
+        <p>At birth Saturn is in <b>${RASHI[sgn(c.Saturn)]}</b>, in house <b>${house("Saturn")}</b>. From your Lagna, Saturn rules houses <b>${satOwn.join(" and ")}</b>. ${yk ? "For your Lagna Saturn is a yogakaraka (very favourable) planet, so Sade Sati is usually lighter and hard work pays off well." : lagnaSat ? "Saturn is your Lagna lord, so Sade Sati often brings more responsibility and recognition." : ""} ${satRun ? "A Saturn dasha or antardasha is also running now, so Saturn’s results (good or hard) will show more clearly at this time." : ""}</p>
+        <h3>Simple remedies</h3>
+        <ul><li>On Saturdays light a mustard-oil lamp under a peepal tree.</li><li>Recite the Hanuman Chalisa or chant “Om Sham Shanaishcharaya Namah” 108 times.</li><li>Help labourers, elders and people in need; donate black sesame or urad dal on Saturdays.</li><li>Punctuality, honesty and a steady routine — these are Saturn’s biggest remedies.</li><li>Avoid alcohol, lies and taking what belongs to others.</li></ul>
+        <p class="note">Wear a gemstone such as blue sapphire only after a full chart check and expert advice — never untested. For big health or money decisions consult an expert.</p>`, "Transiting Saturn, your Moon sign and Saturn in your chart", true);
+    }
     const close = `<section class="ch close keep"><div class="chh"><h2>Astrologer’s note</h2></div>
       ${note ? `<div class="note-box">${esc(note).replace(/\n/g, "<br>")}</div>` : `<div class="note-box empty"></div>`}
       <div class="blk"><h3>Important information</h3><ul>
@@ -495,12 +546,12 @@
       <style>${CSS} html,body{margin:0;background:#4A110E;overflow:hidden} .page-wrap{width:210mm;margin:0!important;padding:0!important;box-shadow:none!important} .cover{margin:0!important}</style></head><body><div class="page-wrap">${cover}</div></body></html>`;
     }
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${esc(base)}">
-      <title>Sampurna-Kundali-${esc((ctx.name || "").replace(/\s+/g, "-"))}${reportNo ? "-" + esc(reportNo) : ""}</title>
+      <title>${F ? opts.focus + "-report" : "Sampurna-Kundali"}-${esc((ctx.name || "").replace(/\s+/g, "-"))}${reportNo ? "-" + esc(reportNo) : ""}</title>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600;700&display=swap">
       <style>${CSS}</style></head><body><div class="page-wrap">
-      ${cover}${toc}${ch1}${ch2}${ch3}${ch4}${ch5}${ch6}${ch7}${ch8}${ch9}${ch10}${ch11}${ch12}${ch13}${ch14}${ch15}${ch16}${ch17}${close}
+      ${cover}${toc}${F ? F.only.map((n) => ({ 1: ch1, 2: ch2, 3: ch3, 4: ch4, 5: ch5, 6: ch6, 7: ch7, 8: ch8, 9: ch9, 10: ch10, 11: ch11, 12: ch12, 13: ch13, 14: ch14, 15: ch15, 16: ch16, 17: ch17, S: chS })[n]).join("") : `${ch1}${ch2}${ch3}${ch4}${ch5}${ch6}${ch7}${ch8}${ch9}${ch10}${ch11}${ch12}${ch13}${ch14}${ch15}${ch16}${ch17}`}${close}
       </div><script>(function(){var mm=96/25.4;function k(){document.querySelectorAll(".bx,.two,table.kv,.akshar,.pl,.hs,.yg,.ad,.pbox,.yr,table.sub,ol.rank li").forEach(function(e){if(e.getBoundingClientRect().height<70*mm)e.classList.add("keep")});}if(document.readyState==="complete")k();else window.addEventListener("load",k);})();<\/script></body></html>`;
   }
 
-  window.JTSampurnaReport = { build, CH: CHAPTERS };
+  window.JTSampurnaReport = { build, CH: CHAPTERS, FOCUS };
 })();

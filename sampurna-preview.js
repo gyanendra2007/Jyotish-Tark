@@ -9,7 +9,12 @@
 (function () {
   "use strict";
   const RO = window.JTRef && window.JTRef.offer("sampurna");
-  const PRICE = RO ? RO.price : 99;
+  // ?report=career|gochar|sadesati|upay on kundali-form.html sells a ₹29 focused report from the same preview
+  const FOCUS = (() => { try { const r = new URLSearchParams(location.search).get("report") || ""; return /^(career|gochar|sadesati|upay)$/.test(r) ? r : ""; } catch (e) { return ""; } })();
+  const PRODUCT = FOCUS || "sampurna";
+  const FNAME = { career: ["करियर रिपोर्ट", "Career Report"], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report"], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report"], upay: ["उपाय रिपोर्ट", "Remedies Report"] }[FOCUS];
+  window.JT_FOCUS = FOCUS;
+  const PRICE = FOCUS ? 29 : (RO ? RO.price : 99);
   const PAY_LINK = (window.JTRef && window.JTRef.link("sampurna")) || "https://payments.cashfree.com/forms/sampurnakundali";
   const RASHI = [null, "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
   const PL = { Asc: "लग्न", Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
@@ -211,7 +216,7 @@
 
     out.push(`<section class="sp-cta"><p class="k">पूरी सम्पूर्ण कुंडली — 35+ पेज, PDF में</p><p class="p">₹${PRICE.toLocaleString("en-IN")}</p>
       <ol><li>सुरक्षित ऑनलाइन भुगतान पेज पर ₹${PRICE.toLocaleString("en-IN")} का ऑनलाइन भुगतान करें</li><li>पेमेंट फ़ॉर्म में जन्म विवरण और ऑर्डर नंबर भरें</li><li>भुगतान की पुष्टि होते ही पूरी कुंडली PDF में पाएँ</li></ol>
-      ${RO ? window.JTRef.note("sampurna") : ""}<button type="button" class="sp-btn" id="spPayBtn">₹${PRICE.toLocaleString("en-IN")} भुगतान करें</button><div id="spPromoHost"></div></section>
+      ${RO ? window.JTRef.note("sampurna") : ""}<button type="button" class="sp-btn" id="spPayBtn">₹${PRICE.toLocaleString("en-IN")} भुगतान करें${FNAME ? " — " + FNAME[0] : ""}</button><div id="spPromoHost"></div></section>
       <div class="sp-pay" id="spPayHost" aria-live="polite"></div>
       <p class="sp-foot">ज्योतिष मार्गदर्शन है, गारंटी नहीं। स्वास्थ्य संबंधी किसी भी विषय में डॉक्टर की सलाह सबसे पहले।</p>`);
 
@@ -259,7 +264,7 @@
       const payHost = host.querySelector("#spPayHost");
       if (window.JTCheckout && window.JTCheckout.enabled()) {
         const o = res.order || {}, pl0 = document.getElementById("birthPlace") || { dataset: {} };
-        window.JTCheckout.pay("sampurna", { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: EN_PAGE ? "en" : "hi" }, { title: EN_PAGE ? "Full Kundali Report" : "सम्पूर्ण कुंडली", lang: EN_PAGE ? "en" : "hi" });
+        window.JTCheckout.pay(PRODUCT, { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: EN_PAGE ? "en" : "hi" }, { title: FNAME ? FNAME[EN_PAGE ? 1 : 0] : (EN_PAGE ? "Full Kundali Report" : "सम्पूर्ण कुंडली"), lang: EN_PAGE ? "en" : "hi" });
         return;
       }
       if (!window.JTPay) { payHost.innerHTML = `<p class="sp-lock"><a href="${PAY_LINK}" target="_blank" rel="noopener">₹${PRICE} का ऑनलाइन भुगतान करें (UPI) →</a></p>`; return; }
@@ -278,7 +283,7 @@
       if (!o.dob || !o.name) { msg.textContent = "कोड सही है — पहले ऊपर जन्म विवरण भरकर कुंडली बनाएँ।"; return false; }
       if (window.JTCheckout && window.JTCheckout.enabled()) {
         const pl0 = document.getElementById("birthPlace") || { dataset: {} };
-        window.JTCheckout.pay("sampurna", { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: "hi" }, { promo: code, title: "प्रोमो कोड से सम्पूर्ण कुंडली" });
+        window.JTCheckout.pay(PRODUCT, { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: "hi" }, { promo: code, title: "प्रोमो कोड से सम्पूर्ण कुंडली" });
         return false;
       }
       const pl = document.getElementById("birthPlace") || { dataset: {} };

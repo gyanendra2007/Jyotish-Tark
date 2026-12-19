@@ -10,7 +10,12 @@
 (function () {
   "use strict";
   const RO = window.JTRef && window.JTRef.offer("sampurna");
-  const PRICE = RO ? RO.price : 99;
+  // ?report=career|gochar|sadesati|upay on kundali-form.html sells a ₹29 focused report from the same preview
+  const FOCUS = (() => { try { const r = new URLSearchParams(location.search).get("report") || ""; return /^(career|gochar|sadesati|upay)$/.test(r) ? r : ""; } catch (e) { return ""; } })();
+  const PRODUCT = FOCUS || "sampurna";
+  const FNAME = { career: ["करियर रिपोर्ट", "Career Report"], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report"], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report"], upay: ["उपाय रिपोर्ट", "Remedies Report"] }[FOCUS];
+  window.JT_FOCUS = FOCUS;
+  const PRICE = FOCUS ? 29 : (RO ? RO.price : 99);
   const PAY_LINK = (window.JTRef && window.JTRef.link("sampurna")) || "https://payments.cashfree.com/forms/sampurnakundali";
   const RASHI = [null, "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
   const PL = { Asc: "Ascendant", Sun: "Sun", Moon: "Moon", Mars: "Mars", Mercury: "Mercury", Jupiter: "Jupiter", Venus: "Venus", Saturn: "Saturn", Rahu: "Rahu", Ketu: "Ketu" };
@@ -212,7 +217,7 @@
 
     out.push(`<section class="sp-cta"><p class="k">The complete Full Kundali Report — 35+ pages, as a PDF</p><p class="p">₹${PRICE.toLocaleString("en-IN")}</p>
       <ol><li>Pay ₹${PRICE.toLocaleString("en-IN")} by UPI on the secure payment screen</li><li>Your birth details and order number are sent with the payment</li><li>Get the full report as a PDF as soon as the payment is confirmed</li></ol>
-      ${RO ? window.JTRef.note("sampurna", "en") : ""}<button type="button" class="sp-btn" id="spPayBtn">Pay ₹${PRICE.toLocaleString("en-IN")}</button><div id="spPromoHost"></div></section>
+      ${RO ? window.JTRef.note("sampurna", "en") : ""}<button type="button" class="sp-btn" id="spPayBtn">Pay ₹${PRICE.toLocaleString("en-IN")}${FNAME ? " — " + FNAME[1] : ""}</button><div id="spPromoHost"></div></section>
       <div class="sp-pay" id="spPayHost" aria-live="polite"></div>
       <p class="sp-foot">Astrology is guidance, not a guarantee. For any health matter, a doctor’s advice comes first.</p>`);
 
@@ -260,7 +265,7 @@
       const payHost = host.querySelector("#spPayHost");
       if (window.JTCheckout && window.JTCheckout.enabled()) {
         const o = res.order || {}, pl0 = document.getElementById("birthPlace") || { dataset: {} };
-        window.JTCheckout.pay("sampurna", { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: EN_PAGE ? "en" : "hi" }, { title: EN_PAGE ? "Full Kundali Report" : "Full Kundali Report", lang: EN_PAGE ? "en" : "hi" });
+        window.JTCheckout.pay(PRODUCT, { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: EN_PAGE ? "en" : "hi" }, { title: FNAME ? FNAME[1] : "Full Kundali Report", lang: EN_PAGE ? "en" : "hi" });
         return;
       }
       if (!window.JTPay) { payHost.innerHTML = `<p class="sp-lock"><a href="${PAY_LINK}" target="_blank" rel="noopener">Pay ₹${PRICE} online (UPI) →</a></p>`; return; }
@@ -279,7 +284,7 @@
       if (!o.dob || !o.name) { msg.textContent = "The code is valid — first fill in your birth details above and make the kundali."; return false; }
       if (window.JTCheckout && window.JTCheckout.enabled()) {
         const pl0 = document.getElementById("birthPlace") || { dataset: {} };
-        window.JTCheckout.pay("sampurna", { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: "hi" }, { promo: code, title: "Full Kundali Report with a promo code" });
+        window.JTCheckout.pay(PRODUCT, { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: "hi" }, { promo: code, title: "Full Kundali Report with a promo code" });
         return false;
       }
       const pl = document.getElementById("birthPlace") || { dataset: {} };

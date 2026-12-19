@@ -42,6 +42,7 @@ PAID REPORTS (PDF that opens on the same page right after buying; Hindi or Engli
 - Love Life Report ₹299 (prem-report.html) — love or arranged marriage, good periods for love, partner.
 - Numerology report ₹99 (numerology.html) · Mobile number numerology ₹99 (mobile-number-numerology.html).
 - Your 2027 / Varshphal ₹99 (mera-2027.html) — month-by-month year ahead.
+- ₹29 focused reports (birth time needed; bought on the kundali form): Career Report (career-report.html) — job or business, suitable fields, money, dasha and the next 10 years · Shani Sade Sati Report (shani-sade-sati-report.html) — all Sade Sati and Dhaiya dates for the Moon sign, each phase, Saturn in the chart, remedies · Jupiter–Saturn Transit Report (guru-shani-gochar-report.html) — Jupiter, Saturn and Rahu transits house by house with dates, dasha, the next 10 years · Remedies Report (upay-report.html) — yogas and doshas, mantra, charity, fasting, gemstone suitability (we sell no gemstones).
 - One question answered from your chart ₹101 (kundali-se-poochho.html).
 - Lost a report: signed-in buyers find every report in [मेरा खाता](account.html); older orders: my-report.html (order number + phone).
 

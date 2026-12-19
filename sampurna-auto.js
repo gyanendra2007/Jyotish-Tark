@@ -5,10 +5,14 @@
 (function () {
   "use strict";
   const q = new URLSearchParams(location.search);
-  if (q.get("jtpaid") !== "sampurna" || q.has("jtadmin")) return;
+  // the ₹99 Sampurna Kundali and the ₹29 focused reports (career, gochar, sadesati, upay) are delivered here
+  const PROD = q.get("jtpaid");
+  if (!/^(sampurna|career|gochar|sadesati|upay)$/.test(PROD || "") || q.has("jtadmin")) return;
+  const FOCUS = PROD === "sampurna" ? "" : PROD;
   const WA = "919236491389";
-  const KEY = "jt-sampurna-order";
+  const KEY = "jt-sampurna-order";  // the preview saves the details here for every product
   const EN = document.documentElement.lang === "en", T = (h, e) => (EN ? e : h);
+  const RN = { sampurna: ["सम्पूर्ण कुंडली", "Full Kundali Report", 99], career: ["करियर रिपोर्ट", "Career Report", 29], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report", 29], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report", 29], upay: ["उपाय रिपोर्ट", "Remedies Report", 29] }[PROD];
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let order = null;
   try { order = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { order = null; }
@@ -43,15 +47,15 @@
   function noOrder() {
     overlay(T(`<h2>भुगतान के लिए धन्यवाद 🙏</h2>
       <p>इस फ़ोन/ब्राउज़र में आपका जन्म विवरण नहीं मिला (शायद भुगतान किसी दूसरे फ़ोन या ब्राउज़र से हुआ)। चिंता न करें — WhatsApp पर अपना नाम भेजें, आपकी सम्पूर्ण कुंडली वहीं भेज दी जाएगी।</p>
-      <a class="jtx-btn g" href="${waLink("नमस्ते, मैंने सम्पूर्ण कुंडली (₹99) का भुगतान किया है। कृपया मेरी कुंडली भेजें।")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`, `<h2>Thank you for your payment 🙏</h2>
-      <p>Your birth details were not found on this phone/browser (perhaps you paid from another phone or browser). Don’t worry — send your name on WhatsApp and your Full Kundali Report will be sent to you there.</p>
-      <a class="jtx-btn g" href="${waLink("Hello, I have paid for the Full Kundali Report (₹99, English). Please send my report.")}" target="_blank" rel="noopener">Message on WhatsApp</a>`));
+      <a class="jtx-btn g" href="${waLink("नमस्ते, मैंने ${RN[0]} (₹${RN[2]}) का भुगतान किया है। कृपया मेरी कुंडली भेजें।")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`, `<h2>Thank you for your payment 🙏</h2>
+      <p>Your birth details were not found on this phone/browser (perhaps you paid from another phone or browser). Don’t worry — send your name on WhatsApp and your ${RN[1]} will be sent to you there.</p>
+      <a class="jtx-btn g" href="${waLink("Hello, I have paid for the ${RN[1]} (₹${RN[2]}, English). Please send my report.")}" target="_blank" rel="noopener">Message on WhatsApp</a>`));
   }
 
   function fail(msg) {
     overlay(EN ? `<h2>The report could not be made automatically</h2><p>${esc(msg)}</p><p>Your payment is safe. Send us a message on WhatsApp — the report will be sent to you there.</p>
-      <a class="jtx-btn g" href="${waLink(`Hello, I have paid for the Full Kundali Report in English (order ${order.o || ""}, name ${order.n || ""}). It was not made automatically, please send it.`)}" target="_blank" rel="noopener">Message on WhatsApp</a>` : `<h2>कुंडली अपने-आप नहीं बन सकी</h2><p>${esc(msg)}</p><p>आपका भुगतान सुरक्षित है। WhatsApp पर संदेश भेजें — कुंडली वहीं भेज दी जाएगी।</p>
-      <a class="jtx-btn g" href="${waLink(`नमस्ते, मैंने सम्पूर्ण कुंडली का भुगतान किया है (ऑर्डर ${order.o || ""}, नाम ${order.n || ""})। कुंडली अपने-आप नहीं बनी, कृपया भेजें।`)}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`);
+      <a class="jtx-btn g" href="${waLink(`Hello, I have paid for the ${RN[1]} in English (order ${order.o || ""}, name ${order.n || ""}). It was not made automatically, please send it.`)}" target="_blank" rel="noopener">Message on WhatsApp</a>` : `<h2>कुंडली अपने-आप नहीं बन सकी</h2><p>${esc(msg)}</p><p>आपका भुगतान सुरक्षित है। WhatsApp पर संदेश भेजें — कुंडली वहीं भेज दी जाएगी।</p>
+      <a class="jtx-btn g" href="${waLink(`नमस्ते, मैंने ${RN[0]} का भुगतान किया है (ऑर्डर ${order.o || ""}, नाम ${order.n || ""})। कुंडली अपने-आप नहीं बनी, कृपया भेजें।`)}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`);
   }
 
   function fill() {
@@ -80,21 +84,21 @@
   function show() {
     if (shown) return;
     let html;
-    try { html = window.JTSampurnaReport.build({ orderId: order.o || "", gender: order.g === "female" ? "female" : "male", status: order.m || "single" }); }
+    try { html = window.JTSampurnaReport.build({ orderId: order.o || "", gender: order.g === "female" ? "female" : "male", status: order.m || "single", focus: FOCUS }); }
     catch (e) { fail(e.message || String(e)); return; }
     shown = true;
     const ov = document.getElementById("jtxOv"); if (ov) ov.remove();
     const v = document.createElement("div");
     v.className = "jtx-view";
-    v.innerHTML = EN ? `<div class="jtx-top"><b>Your Full Kundali Report is ready 🙏<small>Tap "Download PDF", then choose "Save as PDF" in the print window.</small></b>
+    v.innerHTML = EN ? `<div class="jtx-top"><b>Your ${RN[1]} is ready 🙏<small>Tap "Download PDF", then choose "Save as PDF" in the print window.</small></b>
       <button type="button" class="jtx-btn g" id="jtxPdf">Download PDF</button>
-      <a class="jtx-btn l" href="${waLink(`Hello, my Full Kundali Report is ready (order ${order.o || ""}, name ${order.n || ""}). I have a question.`)}" target="_blank" rel="noopener">WhatsApp help</a>
+      <a class="jtx-btn l" href="${waLink(`Hello, my ${RN[1]} is ready (order ${order.o || ""}, name ${order.n || ""}). I have a question.`)}" target="_blank" rel="noopener">WhatsApp help</a>
       <button type="button" class="jtx-btn l" id="jtxClose">Close</button></div>
-      <iframe title="Full Kundali Report"></iframe>` : `<div class="jtx-top"><b>आपकी सम्पूर्ण कुंडली तैयार है 🙏<small>"PDF डाउनलोड करें" दबाएँ, फिर प्रिंट विंडो में "Save as PDF" चुनें।</small></b>
+      <iframe title="${RN[1]}"></iframe>` : `<div class="jtx-top"><b>आपकी ${RN[0]} तैयार है 🙏<small>"PDF डाउनलोड करें" दबाएँ, फिर प्रिंट विंडो में "Save as PDF" चुनें।</small></b>
       <button type="button" class="jtx-btn g" id="jtxPdf">PDF डाउनलोड करें</button>
-      <a class="jtx-btn l" href="${waLink(`नमस्ते, मेरी सम्पूर्ण कुंडली बन गई है (ऑर्डर ${order.o || ""}, नाम ${order.n || ""})। मुझे एक प्रश्न पूछना है।`)}" target="_blank" rel="noopener">WhatsApp सहायता</a>
+      <a class="jtx-btn l" href="${waLink(`नमस्ते, मेरी ${RN[0]} बन गई है (ऑर्डर ${order.o || ""}, नाम ${order.n || ""})। मुझे एक प्रश्न पूछना है।`)}" target="_blank" rel="noopener">WhatsApp सहायता</a>
       <button type="button" class="jtx-btn l" id="jtxClose">बंद करें</button></div>
-      <iframe title="सम्पूर्ण कुंडली"></iframe>`;
+      <iframe title="${RN[0]}"></iframe>`;
     document.body.appendChild(v);
     const fr = v.querySelector("iframe");
     fr.addEventListener("load", () => {
@@ -107,18 +111,18 @@
       try { if (window.gtag) window.gtag("event", "sampurna_pdf", { order: order.o || "" }); } catch (e) { /* ignore */ }
     });
     v.querySelector("#jtxClose").addEventListener("click", () => { v.remove(); document.documentElement.classList.remove("jtx-on"); });
-    if (window.JTRef && order.promo !== 100) window.JTRef.after("sampurna", EN ? "en" : "hi");
+    if (window.JTRef && order.promo !== 100 && PROD === "sampurna") window.JTRef.after("sampurna", EN ? "en" : "hi");
     try {
       if (!order.delivered) {
         order.delivered = Date.now(); localStorage.setItem(KEY, JSON.stringify(order));
-        if (window.gtag) window.gtag("event", "purchase", { transaction_id: order.o || "", value: order.promo === 100 ? 0 : 99, currency: "INR", items: [{ item_name: "Sampurna Kundali" }] });
+        if (window.gtag) window.gtag("event", "purchase", { transaction_id: order.o || "", value: order.promo === 100 ? 0 : RN[2], currency: "INR", items: [{ item_name: RN[1] }] });
       }
     } catch (e) { /* ignore */ }
   }
 
   function start() {
     if (window.JTCheckout && window.JTCheckout.enabled() && !window.__spVerified) {
-      window.JTCheckout.confirm("sampurna", (so, oid) => {
+      window.JTCheckout.confirm(PROD, (so, oid) => {
         order = { o: oid, n: so.name, g: so.gender, m: so.status || "single", d: so.dob, t: so.time, p: so.place, lat: String(so.lat), lng: String(so.lng), ts: Date.now(), promo: Number(so.amount) === 0 ? 100 : 0 };
         try { localStorage.setItem(KEY, JSON.stringify(order)); } catch (e) { /* ignore */ }
         window.__spVerified = true; start();
@@ -127,7 +131,7 @@
     }
     css();
     if (!order || !order.n || !order.d || !order.t || !order.lat) { noOrder(); return; }
-    overlay(EN ? `<div class="jtx-spin" aria-hidden="true"></div><h2>Your Full Kundali Report is being made…</h2><p>Thank you for your payment, ${esc(order.n)}. Please don’t close this page — it takes a few seconds.</p>` : `<div class="jtx-spin" aria-hidden="true"></div><h2>आपकी सम्पूर्ण कुंडली बन रही है…</h2><p>भुगतान के लिए धन्यवाद, ${esc(order.n)} जी। कृपया यह पेज बंद न करें — इसमें कुछ सेकंड लगते हैं।</p>`);
+    overlay(EN ? `<div class="jtx-spin" aria-hidden="true"></div><h2>Your ${RN[1]} is being made…</h2><p>Thank you for your payment, ${esc(order.n)}. Please don’t close this page — it takes a few seconds.</p>` : `<div class="jtx-spin" aria-hidden="true"></div><h2>आपकी ${RN[0]} बन रही है…</h2><p>भुगतान के लिए धन्यवाद, ${esc(order.n)} जी। कृपया यह पेज बंद न करें — इसमें कुछ सेकंड लगते हैं।</p>`);
     document.addEventListener("jt:dossier-ready", () => setTimeout(show, 400));
     try { fill(); } catch (e) { fail(e.message || String(e)); return; }
     setTimeout(() => { if (!shown && window.__jyotishLastCtx) show(); }, 9000);

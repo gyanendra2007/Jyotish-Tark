@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=23">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=67" defer></script>
+  <script src="../jt-site.js?v=68" defer></script>
 </head>
 <body>'''
 
@@ -249,7 +249,7 @@ SAMPURNA = f'''<main id="main" class="rs-page fx-page">
   <nav class="rs-crumb" aria-label="Breadcrumb"><a href="./">Home</a> / <span>Full Kundali Report</span></nav>
   <section class="rs-hero fx-hero"><div>
     <p class="rs-kicker">35+ PAGES · 17 CHAPTERS · PDF</p>
-    <h1>Full Kundali Report — <span>₹1,101, as a PDF</span></h1>
+    <h1>Full Kundali Report — <span>₹99, as a PDF</span></h1>
     <p class="rs-lead">Read your birth chart in detail — lagna and navamsa charts, every planet, career, money, partner and marriage, children, dasha dates, varshphal 2027 and remedies. First make your free kundali; a preview of the full report appears below it, with a few lines of every chapter unlocked.</p>
     <div class="rs-row"><a class="rs-btn" href="kundali-form.html">Make my kundali — free</a><a class="rs-btn ghost" href="sample-kundali-full.pdf" target="_blank" rel="noopener">See a full English sample (PDF)</a></div>
   </div></section>

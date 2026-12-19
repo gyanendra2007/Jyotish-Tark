@@ -148,13 +148,26 @@
   function kvTable(rows) {
     return `<table class="kv">${rows.filter((r) => r && r[1] !== undefined && r[1] !== "").map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
   }
-  const chapter = (n, title, body, sub, newPage) => `<section class="ch${newPage ? " np" : ""}"><div class="chh"><span class="chn">अध्याय ${n}</span><h2>${title}</h2>${sub ? `<p class="chs">${sub}</p>` : ""}</div>${body}</section>`;
+  // focused reports (Dec 2026): a few chapters of the full report, renumbered 1, 2, 3…
+  let FOCUS_NUM = null;
+  const NUM = (n) => (FOCUS_NUM && FOCUS_NUM[n]) || n;
+  const SS_TITLE = "शनि साढ़ेसाती व ढैय्या — आपकी तारीख़ें";
+  const FOCUS = {
+    career:   { title: "करियर रिपोर्ट", sub: "करियर, कार्यक्षेत्र, धन व समय-संकेत", only: [1, 2, 7, 8, 9, 14, 15] },
+    gochar:   { title: "गुरु-शनि गोचर रिपोर्ट", sub: "गुरु, शनि व राहु का गोचर, दशा व वर्षफल", only: [1, 2, 14, 15, 17] },
+    sadesati: { title: "शनि साढ़ेसाती रिपोर्ट", sub: "साढ़ेसाती व ढैय्या की तारीखें, असर और उपाय", only: [1, "S", 14, 16, 17] },
+    upay:     { title: "उपाय रिपोर्ट", sub: "आपकी कुंडली के अनुसार मंत्र, दान, व्रत व रत्न-विचार", only: [1, 2, 16, 17] }
+  };
+  const chapter = (n, title, body, sub, newPage) => `<section class="ch${newPage ? " np" : ""}"><div class="chh"><span class="chn">अध्याय ${NUM(n)}</span><h2>${title}</h2>${sub ? `<p class="chs">${sub}</p>` : ""}</div>${body}</section>`;
   const block = (title, html) => (html && html.replace(/<[^>]+>/g, "").trim() ? `<div class="blk">${title ? `<h3>${title}</h3>` : ""}<div class="src">${html}</div></div>` : "");
 
   const CHAPTERS = ["जन्म विवरण, पंचांग, अवकहड़ा व नामाक्षर", "कुंडली चक्र — लग्न, चंद्र, चलित, नवांश, दशमांश, सप्तांश", "ग्रह स्पष्ट, भाव तालिका, ग्रह-बल व अष्टकवर्ग", "आपका स्वभाव व व्यक्तित्व", "नौ ग्रहों का विस्तृत फल", "12 भावों का विस्तृत विश्लेषण", "शिक्षा व बुद्धि", "करियर व कार्यक्षेत्र", "धन, आय, संपत्ति व भाग्य", "विवाह व जीवनसाथी", "परिवार व संतान", "स्वास्थ्य व प्रकृति", "विदेश, यात्रा व आध्यात्मिकता", "दशा फल — वर्तमान व अगली महादशा", "अगले 10 वर्ष — वर्षवार संकेत", "योग व दोष", `गोचर फल ${new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()}, उपाय व रत्न-विचार`];
 
   function build(opts) {
     opts = opts || {};
+    const F = opts.focus && FOCUS[opts.focus] ? FOCUS[opts.focus] : null;
+    FOCUS_NUM = null;
+    if (F) { FOCUS_NUM = {}; F.only.forEach((n, i) => { FOCUS_NUM[n] = i + 1; }); }
     const ctx = window.__jyotishLastCtx, vd = ctx && (ctx.vedicData || window.__jtVedicData);
     if (!ctx || !vd || !ctx.chart || !ctx.chart.isFullChartMode) throw new Error("पहले जन्म समय व स्थान सहित कुंडली बनाएँ।");
     const FR = window.FreeReport && window.FreeReport._internal;
@@ -184,8 +197,8 @@
       <div class="cin">
         <p class="ganesh">॥ श्री गणेशाय नमः ॥</p>
         ${mandalaSvg()}
-        <h1>सम्पूर्ण जन्म कुंडली</h1>
-        <p class="csub">वैदिक जन्मपत्रिका · लाहिड़ी अयनांश · विंशोत्तरी दशा</p>
+        <h1>${F ? F.title : `सम्पूर्ण जन्म कुंडली`}</h1>
+        <p class="csub">${F ? F.sub + " · " : ""}वैदिक जन्मपत्रिका · लाहिड़ी अयनांश · विंशोत्तरी दशा</p>
         <div class="plaque"><span>जातक</span><b>${esc(ctx.name)}</b></div>
         <div class="cgrid">
           <div><small>जन्म तिथि</small><b>${dobTxt}</b></div>
@@ -200,7 +213,7 @@
 
     // ---------------- contents ----------------
     const CH = CHAPTERS;
-    const toc = `<section class="toc"><h2>विषय सूची</h2><ol>${CH.map((t) => `<li>${t}</li>`).join("")}<li class="tnote">ज्योतिषी की टिप्पणी व आवश्यक सूचना</li></ol>
+    const toc = `<section class="toc"><h2>विषय सूची</h2><ol>${(F ? F.only.map((n) => (n === "S" ? SS_TITLE : CH[n - 1])) : CH).map((t) => `<li>${t}</li>`).join("")}<li class="tnote">ज्योतिषी की टिप्पणी व आवश्यक सूचना</li></ol>
       <div class="howto"><h3>इस कुंडली के बारे में</h3><p>यह कुंडली लाहिड़ी अयनांश, उत्तर भारतीय शैली और विंशोत्तरी दशा पद्धति से तैयार की गई है। गणना आपके जन्म समय (${esc(tob)}) और जन्म स्थान (${esc(pob)}) पर आधारित है — जन्म समय में कुछ मिनट का अंतर भी लग्न और दशा की तारीखें बदल सकता है।</p><p>ज्योतिष जीवन की प्रवृत्तियाँ और समय के संकेत बताता है, गारंटी नहीं। स्वास्थ्य, क़ानून या धन से जुड़े बड़े फ़ैसलों में संबंधित विशेषज्ञ की सलाह अवश्य लें।</p></div></section>`;
 
     // ---------------- ch 1 ----------------
@@ -363,6 +376,44 @@
 
     // ---------------- note & close ----------------
     const note = (opts.note || "").trim() || autoNote();
+
+    // ---------------- focused report "sadesati": Sade Sati & Dhaiya chapter ----------------
+    let chS = "";
+    if (F && F.only.includes("S")) {
+      const y0 = new Date().getFullYear(), segs = [];
+      for (let y = y0 - 3; y <= y0 + 27; y++) {
+        const tr = (A.transitsFor || transitsFor)(y);
+        if (!tr) break;
+        tr.Saturn.forEach((g) => { const L = segs[segs.length - 1]; if (L && L.r === g.r && g.from - L.to < 6 * 864e5) L.to = g.to; else segs.push({ r: g.r, from: g.from, to: g.to }); });
+      }
+      const ph = (r) => { const h = houseFrom(moonR, r); return h === 12 ? 1 : h === 1 ? 2 : h === 2 ? 3 : h === 4 ? "D4" : h === 8 ? "D8" : 0; };
+      const PHN = { 1: "साढ़ेसाती — पहला चरण (12वाँ भाव)", 2: "साढ़ेसाती — दूसरा चरण (चंद्र राशि पर)", 3: "साढ़ेसाती — तीसरा चरण (दूसरा भाव)", D4: "ढैय्या — चौथा भाव", D8: "ढैय्या — आठवाँ भाव" };
+      const now = Date.now();
+      const rows = segs.filter((g) => ph(g.r) && g.to >= now - 3 * 365 * 864e5).map((g) => {
+        const cur = g.from <= now && g.to >= now;
+        return `<tr${cur ? ' style="background:#FFF4D6"' : ""}><td><b>${PHN[ph(g.r)]}</b>${cur ? " · अभी चल रहा है" : ""}</td><td>${RASHI[g.r]}</td><td>${dmy(g.from)} – ${dmy(g.to)}</td><td>चंद्र से ${houseFrom(moonR, g.r)} · लग्न से ${houseFrom(ascR, g.r)}</td></tr>`;
+      }).join("");
+      const curSeg = segs.find((g) => g.from <= now && g.to >= now && ph(g.r));
+      const nextSS = segs.find((g) => g.from > now && ph(g.r) === 1);
+      const satOwn = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((h) => LORD[((ascR + h - 2) % 12) + 1] === "Saturn");
+      const yk = (ascR === 2 || ascR === 7), lagnaSat = (ascR === 10 || ascR === 11);
+      const satMD = seq.find((md) => ms(md.start) <= now && ms(md.end) >= now);
+      const satRun = satMD && (satMD.lord === "Saturn" || (satMD.antardashas || []).some((a) => a.lord === "Saturn" && ms(a.start) <= now && ms(a.end) >= now));
+      chS = chapter("S", SS_TITLE, `
+        <p class="intro">जब गोचर का शनि आपकी चंद्र राशि (${RASHI[moonR]}) से 12वें, पहले और दूसरे भाव में चलता है, तो लगभग साढ़े सात वर्ष की यह अवधि साढ़ेसाती कहलाती है। चंद्र से चौथे और आठवें भाव का शनि ढैय्या (लगभग ढाई वर्ष) कहलाता है। यह समय डरने का नहीं, धैर्य, अनुशासन और मेहनत का होता है — कई लोगों को इसी समय स्थायी सफलता भी मिलती है।</p>
+        <div class="yg"><h4>अभी की स्थिति</h4><p>${curSeg ? `अभी चल रहा है: <b>${PHN[ph(curSeg.r)]}</b> (${dmy(curSeg.from)} – ${dmy(curSeg.to)}).` : `अभी आपकी साढ़ेसाती या ढैय्या नहीं चल रही।`} ${nextSS ? `अगली साढ़ेसाती लगभग शुरू होगी: <b>${my(nextSS.from)}</b>.` : ""}</p></div>
+        ${rows ? `<table class="grid"><thead><tr><th>अवधि</th><th>शनि की राशि</th><th>तारीख़ें (लगभग)</th><th>भाव</th></tr></thead><tbody>${rows}</tbody></table><p class="note">शनि वक्री होकर कभी-कभी पिछली राशि में लौटता है, इसलिए एक ही चरण दो हिस्सों में दिख सकता है। तारीख़ें 2–3 दिन आगे-पीछे हो सकती हैं।</p>` : ""}
+        <h3>हर चरण का सामान्य असर</h3>
+        <div class="yg"><h4>साढ़ेसाती — पहला चरण (12वाँ भाव)</h4><p>खर्च, नींद और भाग-दौड़ बढ़ सकती है; दूर की यात्रा या जगह बदलने के योग। बजट बनाकर चलें और नई बड़ी देनदारी सोच-समझकर लें।</p></div>
+        <div class="yg"><h4>साढ़ेसाती — दूसरा चरण (चंद्र राशि पर)</h4><p>मन पर दबाव, ज़िम्मेदारियाँ और मेहनत सबसे अधिक; पर यही समय व्यक्तित्व को मज़बूत भी करता है। सेहत, दिनचर्या और रिश्तों में धैर्य रखें।</p></div>
+        <div class="yg"><h4>साढ़ेसाती — तीसरा चरण (दूसरा भाव)</h4><p>परिवार, वाणी और धन पर ध्यान — बोलचाल नरम रखें, बचत बढ़ाएँ। अंत की ओर कई अटके काम पूरे होने लगते हैं।</p></div>
+        <div class="yg"><h4>ढैय्या — चौथा भाव / ढैय्या — आठवाँ भाव</h4><p>चौथे भाव की ढैय्या में घर, माँ, वाहन व मन की शांति पर ध्यान दें; आठवें भाव की ढैय्या में अचानक बदलाव, सेहत और जोखिम भरे फ़ैसलों में सावधानी रखें।</p></div>
+        <h3>आपकी कुंडली में शनि</h3>
+        <p>जन्म के समय शनि <b>${RASHI[sgn(c.Saturn)]}</b> राशि में, लग्न से भाव <b>${house("Saturn")}</b>. आपके लग्न से शनि इन भावों का स्वामी है: <b>${satOwn.join(" व ")}</b>. ${yk ? "आपके लग्न के लिए शनि योगकारक (बहुत शुभ) ग्रह है, इसलिए साढ़ेसाती का कष्ट अपेक्षाकृत कम और मेहनत का फल अच्छा रहता है।" : lagnaSat ? "शनि आपका लग्नेश है, इसलिए साढ़ेसाती अक्सर ज़िम्मेदारी और पहचान बढ़ाने वाली रहती है।" : ""} ${satRun ? "अभी शनि की दशा या अंतर्दशा भी चल रही है, इसलिए शनि के फल (अच्छे या कठिन) इस समय अधिक साफ़ दिखेंगे।" : ""}</p>
+        <h3>सरल उपाय</h3>
+        <ul><li>शनिवार को पीपल के नीचे सरसों के तेल का दीपक जलाएँ।</li><li>हनुमान चालीसा या "ॐ शं शनैश्चराय नमः" का 108 बार जाप करें।</li><li>मज़दूरों, बुज़ुर्गों और ज़रूरतमंदों की मदद करें; शनिवार को काले तिल या उड़द का दान करें।</li><li>समय की पाबंदी, ईमानदारी और नियमित दिनचर्या — शनि के सबसे बड़े उपाय यही हैं।</li><li>शराब, झूठ और दूसरों का हक़ मारने से बचें।</li></ul>
+        <p class="note">नीलम जैसा रत्न केवल पूरी कुंडली देखकर और विशेषज्ञ की सलाह से ही पहनें — बिना जाँचे न पहनें। स्वास्थ्य या धन के बड़े फ़ैसलों में विशेषज्ञ की सलाह लें।</p>`, "गोचर का शनि, चंद्र राशि और आपकी कुंडली में शनि", true);
+    }
     const close = `<section class="ch close keep"><div class="chh"><h2>ज्योतिषी की टिप्पणी</h2></div>
       ${note ? `<div class="note-box">${esc(note).replace(/\n/g, "<br>")}</div>` : `<div class="note-box empty"></div>`}
       <div class="blk"><h3>आवश्यक सूचना</h3><ul>
@@ -495,12 +546,12 @@
       <style>${CSS} html,body{margin:0;background:#4A110E;overflow:hidden} .page-wrap{width:210mm;margin:0!important;padding:0!important;box-shadow:none!important} .cover{margin:0!important}</style></head><body><div class="page-wrap">${cover}</div></body></html>`;
     }
     return `<!doctype html><html lang="hi"><head><meta charset="utf-8"><base href="${esc(base)}">
-      <title>Sampurna-Kundali-${esc((ctx.name || "").replace(/\s+/g, "-"))}${reportNo ? "-" + esc(reportNo) : ""}</title>
+      <title>${F ? opts.focus + "-report" : "Sampurna-Kundali"}-${esc((ctx.name || "").replace(/\s+/g, "-"))}${reportNo ? "-" + esc(reportNo) : ""}</title>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600;700&display=swap">
       <style>${CSS}</style></head><body><div class="page-wrap">
-      ${cover}${toc}${ch1}${ch2}${ch3}${ch4}${ch5}${ch6}${ch7}${ch8}${ch9}${ch10}${ch11}${ch12}${ch13}${ch14}${ch15}${ch16}${ch17}${close}
+      ${cover}${toc}${F ? F.only.map((n) => ({ 1: ch1, 2: ch2, 3: ch3, 4: ch4, 5: ch5, 6: ch6, 7: ch7, 8: ch8, 9: ch9, 10: ch10, 11: ch11, 12: ch12, 13: ch13, 14: ch14, 15: ch15, 16: ch16, 17: ch17, S: chS })[n]).join("") : `${ch1}${ch2}${ch3}${ch4}${ch5}${ch6}${ch7}${ch8}${ch9}${ch10}${ch11}${ch12}${ch13}${ch14}${ch15}${ch16}${ch17}`}${close}
       </div><script>(function(){var mm=96/25.4;function k(){document.querySelectorAll(".bx,.two,table.kv,.akshar,.pl,.hs,.yg,.ad,.pbox,.yr,table.sub,ol.rank li").forEach(function(e){if(e.getBoundingClientRect().height<70*mm)e.classList.add("keep")});}if(document.readyState==="complete")k();else window.addEventListener("load",k);})();<\/script></body></html>`;
   }
 
-  window.JTSampurnaReport = { build, CH: CHAPTERS };
+  window.JTSampurnaReport = { build, CH: CHAPTERS, FOCUS };
 })();
