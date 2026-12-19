@@ -2,9 +2,9 @@
  * JYOTISH TARK — order backend (Google Apps Script, free)
  * -------------------------------------------------------
  * What it does
- *   1. create  : makes a Cashfree order for a report (price, promo, referral and partner
+ *   1. create  : makes an order for a report (price, promo, referral and partner
  *                discounts are decided HERE, not in the browser) and records it in the sheet.
- *   2. verify  : asks Razorpay (or Cashfree) whether the order is PAID. Reports unlock only after this.
+ *   2. verify  : checks whether the order is PAID (UPI confirmation, or Razorpay if enabled). Reports unlock only after this.
  *   3. lookup  : "get my report again" — order ID + phone returns the saved birth details.
  *   4. partner : a partner's sales and commission (code + PIN).
  *   5. lead    : records consultation enquiries.
@@ -24,7 +24,7 @@
  *   RZP_KEY_ID, RZP_KEY_SECRET (Razorpay → Account & Settings → API keys; test keys start rzp_test_)
  *   PAY_MODE (optional: razorpay | upi — overrides the default below)
  *   SMS_KEY  (any long secret word; the same word goes into the iPhone Shortcut)
- *   CF_APP_ID, CF_SECRET, CF_MODE (old Cashfree, not used now), GOOGLE_CLIENT_ID (for review sign-in)
+ *   GOOGLE_CLIENT_ID (for review sign-in)
  *   GEMINI_KEY (AI helper), GEMINI_MODEL (optional, default below), AI_DAILY_MAX (optional, default 1500 questions per 6 hours)
  *   PAYU_KEY, PAYU_SALT (PayU dashboard → Developers / Key & Salt), PAYU_MODE = test | live
  *     test: only the owner's Google account sees the PayU button (customers keep the WhatsApp top-up); live: everyone.
@@ -35,7 +35,6 @@
 //   "razorpay" = Razorpay checkout, confirmed automatically (needs RZP_KEY_ID / RZP_KEY_SECRET in Script properties)
 //   "upi"      = straight to your UPI ID; you confirm each payment with one tap in an email
 // Default: Razorpay when its keys are set, otherwise UPI. A Script property PAY_MODE overrides this.
-// (Cashfree closed our account in Nov 2026; its code is kept below but no longer used.)
 function payMode() {
   const pr = PropertiesService.getScriptProperties();
   const want = String(pr.getProperty("PAY_MODE") || "").toLowerCase();
@@ -94,7 +93,7 @@ const PARTNER_COMM = 40;    // partner commission % on reports (default; a partn
 
 const HEAD = ["Created", "Order ID", "Product", "Status", "Amount", "Currency", "List price", "Discount", "Code type", "Code",
   "Partner", "Commission", "Name", "Phone", "Email", "DOB", "Time", "Place", "Lat", "Lng", "Gender", "Marital", "Lang",
-  "Extra", "Paid at", "Cashfree status", "Referrer code (own)"];
+  "Extra", "Paid at", "Gateway status", "Referrer code (own)"];
 const PHEAD = ["Code", "Name", "Phone", "Type", "Commission %", "Customer discount %", "PIN", "Active", "Notes"];
 const LHEAD = ["Time", "Type", "Name", "Phone", "Details", "Page"];
 const SHEET_REVIEWS = "Reviews";
@@ -191,20 +190,7 @@ function create(b) {
     return { ok: true, upi: true, order_id: oid, amount: amount, currency: cur, list: list };
   }
 
-  const ret = SITE + P.page + "?jtpaid=" + b.product + "&order_id=" + oid;
-  const body = {
-    order_id: oid, order_amount: amount, order_currency: cur,
-    customer_details: { customer_id: "c" + phone.replace(/\D/g, "").slice(-12), customer_phone: phone, customer_name: name.length >= 3 ? name : name + " ji", customer_email: validEmail(b.email) ? b.email : undefined },
-    order_meta: { return_url: ret },
-    order_note: P.name + (code ? " | " + ctype + " " + code : ""),
-    order_tags: { product: b.product, code_type: ctype || "none", code: code || "none" }
-  };
-  const r = cf("post", "/pg/orders", body);
-  if (r.code >= 300 || !r.json.payment_session_id) {
-    return { ok: false, error: "cashfree", detail: (r.json && (r.json.message || r.json.code)) || r.code, currency: cur };
-  }
-  sheet(SHEET_ORDERS, HEAD).appendRow(row);
-  return { ok: true, order_id: oid, payment_session_id: r.json.payment_session_id, amount: amount, currency: cur, mode: mode() };
+  return { ok: false, error: "pay mode", currency: cur };
 }
 
 // ------------------------------------------------------------------ verify
@@ -220,12 +206,6 @@ function verify(oid) {
     const st = r.json && r.json.status;   // created | attempted | paid
     if (st === "paid") { status = "PAID"; f.sh.getRange(f.row, 4).setValue("PAID"); f.sh.getRange(f.row, 25).setValue(new Date()); }
     else if (st) f.sh.getRange(f.row, 4).setValue(st === "attempted" ? "ATTEMPTED" : "CREATED");
-  }
-  if (status !== "PAID" && status !== "FREE" && !rz && !/^UPI/.test(status) && String(v[25] || "") !== "UPI" && PropertiesService.getScriptProperties().getProperty("CF_APP_ID")) {
-    const r = cf("get", "/pg/orders/" + encodeURIComponent(oid));
-    const cs = r.json && r.json.order_status;
-    f.sh.getRange(f.row, 26).setValue(cs || ("HTTP " + r.code));
-    if (cs === "PAID") { status = "PAID"; f.sh.getRange(f.row, 4).setValue("PAID"); f.sh.getRange(f.row, 25).setValue(new Date()); }
   }
   if (status !== "PAID" && status !== "FREE") return { ok: true, paid: false, status: status };
   return { ok: true, paid: true, order: details(v) };
@@ -1178,17 +1158,6 @@ function findOrder(oid) {
   for (let i = ids.length - 1; i >= 0; i--) if (ids[i][0] === oid) return { sh: sh, row: i + 2, values: sh.getRange(i + 2, 1, 1, HEAD.length).getValues()[0] };
   return null;
 }
-function cf(method, path, body) {
-  const pr = PropertiesService.getScriptProperties();
-  const base = mode() === "sandbox" ? "https://sandbox.cashfree.com" : "https://api.cashfree.com";
-  const res = UrlFetchApp.fetch(base + path, {
-    method: method, contentType: "application/json", muteHttpExceptions: true,
-    headers: { "x-client-id": pr.getProperty("CF_APP_ID"), "x-client-secret": pr.getProperty("CF_SECRET"), "x-api-version": "2023-08-01" },
-    payload: body ? JSON.stringify(body) : undefined
-  });
-  let j = {}; try { j = JSON.parse(res.getContentText()); } catch (x) { j = {}; }
-  return { code: res.getResponseCode(), json: j };
-}
 // Razorpay REST API (Basic auth with the key id + secret from Script properties)
 function rzp(method, path, body) {
   const pr = PropertiesService.getScriptProperties();
@@ -1201,7 +1170,6 @@ function rzp(method, path, body) {
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (x) { j = {}; }
   return { code: res.getResponseCode(), json: j };
 }
-function mode() { return (PropertiesService.getScriptProperties().getProperty("CF_MODE") || "production").toLowerCase(); }
 function sheet(name, head) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);

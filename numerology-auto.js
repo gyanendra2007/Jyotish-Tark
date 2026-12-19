@@ -1,6 +1,6 @@
 /* Jyotish Tark — automatic delivery of the ₹99 detailed numerology report.
-   The paid card saves name + date of birth + language in this browser before Cashfree;
-   Cashfree's success redirect brings the customer to numerology.html?jtpaid=nm, where the
+   The paid card saves name + date of birth + language in this browser before payment;
+   After payment the checkout brings the customer to numerology.html?jtpaid=nm, where the
    report is built and shown with a PDF button. */
 (function () {
   "use strict";

@@ -15,7 +15,7 @@
   const FNAME = { career: ["करियर रिपोर्ट", "Career Report"], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report"], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report"], upay: ["उपाय रिपोर्ट", "Remedies Report"] }[FOCUS];
   window.JT_FOCUS = FOCUS;
   const PRICE = FOCUS ? 29 : (RO ? RO.price : 99);
-  const PAY_LINK = (window.JTRef && window.JTRef.link("sampurna")) || "https://payments.cashfree.com/forms/sampurnakundali";
+  const PAY_LINK = (window.JTRef && window.JTRef.link("sampurna")) || "#jtpay-sampurnakundali";
   const RASHI = [null, "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
   const PL = { Asc: "लग्न", Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
   const PS = { Sun: "सू", Moon: "चं", Mars: "मं", Mercury: "बु", Jupiter: "गु", Venus: "शु", Saturn: "श", Rahu: "रा", Ketu: "के" };
@@ -267,13 +267,13 @@
         window.JTCheckout.pay(PRODUCT, { name: o.name || "", dob: o.dob || "", time: o.tob || "", place: o.pob || "", lat: pl0.dataset.lat || "", lng: pl0.dataset.lng || "", gender: (document.getElementById("userGender") || {}).value || "", marital: (document.getElementById("spMarital") || {}).value || "single", lang: EN_PAGE ? "en" : "hi" }, { title: FNAME ? FNAME[EN_PAGE ? 1 : 0] : (EN_PAGE ? "Full Kundali Report" : "सम्पूर्ण कुंडली"), lang: EN_PAGE ? "en" : "hi" });
         return;
       }
-      if (!window.JTPay) { payHost.innerHTML = `<p class="sp-lock"><a href="${PAY_LINK}" target="_blank" rel="noopener">₹${PRICE} का ऑनलाइन भुगतान करें (UPI) →</a></p>`; return; }
+      if (!window.JTPay) { payHost.innerHTML = `<p class="sp-lock"><a href="${PAY_LINK}">₹${PRICE} का ऑनलाइन भुगतान करें (UPI) →</a></p>`; return; }
       const order = Object.assign({ orderId: window.JTPay.newOrderId(), amount: PRICE, payLink: PAY_LINK, product: "सम्पूर्ण कुंडली", delivery: "भुगतान की पुष्टि होते ही इसी पेज पर पूरी कुंडली बन जाएगी — PDF डाउनलोड करें।" }, res.order);
       const pl = document.getElementById("birthPlace") || { dataset: {} };
       const g = (document.getElementById("userGender") || {}).value || "";
       const u = new URLSearchParams({ jtadmin: "1", o: order.orderId, n: order.name || "", g: g, m: (document.getElementById("spMarital") || {}).value || "", d: order.dob || "", t: order.tob || "", p: order.pob || "", lat: pl.dataset.lat || "", lng: pl.dataset.lng || "" });
       order.adminLink = "https://jyotishtark.in/" + (EN_PAGE ? "en/" : "") + "kundali-form.html?" + u.toString();
-      // saved in this browser so the report can be built automatically when Cashfree sends the customer back
+      // saved in this browser so the report can be built automatically when the customer comes back after paying
       try { localStorage.setItem("jt-sampurna-order", JSON.stringify({ o: order.orderId, n: order.name || "", g: g, m: u.get("m"), d: order.dob || "", t: order.tob || "", p: order.pob || "", lat: pl.dataset.lat || "", lng: pl.dataset.lng || "", ref: RO ? window.JTRef.code() : "", ts: Date.now() })); } catch (e) { /* ignore */ }
       window.JTPay.render(payHost, order);
       try { if (window.gtag) window.gtag("event", "begin_checkout", { value: PRICE, currency: "INR", items: [{ item_name: "Sampurna Kundali" }] }); } catch (e) { /* ignore */ }

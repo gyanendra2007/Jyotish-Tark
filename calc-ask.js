@@ -6,7 +6,7 @@
   const C = window.JTCalc, { $, esc } = C, LF = window.JTLife;
   C.css();
   const YR = 365.25 * 864e5;
-  const ASK_LINK = "https://payments.cashfree.com/forms/jyotishtarkprashna";
+  const ASK_LINK = "#jtpay-jyotishtarkprashna";
   const CSS = `.ak-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ak-q{border:1.5px solid #D9C6A0;background:#fff;border-radius:999px;padding:.5rem .9rem;font:inherit;font-size:15px;font-weight:600;color:#5A1414;cursor:pointer;min-height:44px}
   .ak-q:hover,.ak-q:focus-visible{background:#FBF0D6;outline:none;border-color:#7A1F1F}
   .ak-log{display:flex;flex-direction:column;gap:10px;margin:12px 0}.ak-me{align-self:flex-end;max-width:85%;background:#7A1F1F;color:#fff;border-radius:16px 16px 4px 16px;padding:.55rem .9rem;font-weight:600}
@@ -171,7 +171,7 @@
     C.track("ask_open", { age: Math.floor(K.age) });
     ch.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  // ₹101 question: verified checkout when the order backend is live, else the Cashfree form link
+  // ₹101 question: verified checkout when the order backend is live, else the UPI box
   function paidAsk(e) {
     const CO = window.JTCheckout; if (!CO || !CO.enabled()) return;
     e.preventDefault();

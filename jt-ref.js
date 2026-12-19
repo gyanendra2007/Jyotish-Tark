@@ -2,10 +2,10 @@
    JYOTISH TARK — "दोस्त को भेजें" referral
    - A customer who received a paid report gets their own code (JTxxxxx) and a link.
    - A friend who opens that link (?ref=JTxxxxx) gets 10% off the automatic reports
-     through the referral Cashfree forms below (the code is pre-noted for the
+     through the referral payment links below (the code is pre-noted for the
      "Referral code" field on that form).
    - 3 paid friends = 1 free report; claimed on WhatsApp (owner checks the
-     "Referral code" column in Cashfree).
+     "Referral code" column in the orders sheet).
    No backend: codes live in localStorage on each phone.
    ========================================================================== */
 window.JTRef = (function () {

@@ -4,7 +4,7 @@
    Codes are stored only as SHA-256 hashes. To add or change a code, put the
    SHA-256 of the UPPER-CASE code in CODES with its discount (100 or 50).
      100 → the report is made at once, no payment.
-     50  → the customer is sent to the half-price Cashfree form below.
+     50  → the customer is sent to the half-price payment below.
    window.JTPromo.ui(host, product, onApply) draws a small "promo code" box.
    ========================================================================== */
 window.JTPromo = (function () {
@@ -16,9 +16,9 @@ window.JTPromo = (function () {
     "f0bc24ddac32c6f318381a0fec3ae4e09d23557a0ef3049d0f7b9bb2835da189": 100   // owner's earlier KP code
   };
   const HALF = {
-    kp: { link: "https://payments.cashfree.com/forms/jyotishtarkkp50", price: 149, full: 299 },
-    nm: { link: "https://payments.cashfree.com/forms/jyotishtarknumerology50", price: 149, full: 299 },
-    sampurna: { link: "https://payments.cashfree.com/forms/sampurnakundali50", price: 550, full: 1101 },
+    kp: { link: "#jtpay-jyotishtarkkp50", price: 149, full: 299 },
+    nm: { link: "#jtpay-jyotishtarknumerology50", price: 149, full: 299 },
+    sampurna: { link: "#jtpay-sampurnakundali50", price: 550, full: 1101 },
     mobile: { link: "", price: 100, full: 199 },  // paid through the verified checkout, which applies the code itself
     vp: { link: "", price: 150, full: 299 }
   };

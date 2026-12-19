@@ -1,17 +1,15 @@
 /* ==========================================================================
    JYOTISH TARK — verified checkout for the automatic reports
    The browser never decides that a report is paid. It asks our order backend
-   (Google Apps Script, see tools/apps-script) to create a Cashfree order, opens
-   Cashfree checkout, and after the customer returns asks the backend again;
-   the report unlocks only if Cashfree says the order is PAID.
+   (Google Apps Script, see tools/apps-script) to create the order, shows the UPI
+   payment screen, and then asks the backend again; the report unlocks only
+   once the order is confirmed PAID.
    Also: partner codes (?p=CODE), leads. Only Indian payments (₹, UPI); visitors abroad are asked to WhatsApp.
-   Until API is set, pages keep using the old Cashfree payment forms.
    ========================================================================== */
 window.JTCheckout = (function () {
   "use strict";
-  const API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec"; // order backend (Apps Script). Empty = old payment forms.
-  const SDK = "https://sdk.cashfree.com/js/v3/cashfree.js";
-  // ---- UPI (Cashfree closed our account in Nov 2026; customers now pay straight to this UPI ID) ----
+  const API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec"; // order backend (Apps Script)
+  // ---- UPI: customers pay straight to this UPI ID ----
   // the UPI ID itself is set once, at the top of jt-site.js (window.JT_UPI)
   const upiCfg = () => (window.JT_UPI_OFF ? { id: "", name: "Jyotish Tark" } : window.JT_UPI || { id: "", name: "Jyotish Tark" });
   const PRICES = { kp: { inr: 49, usd: 19 }, nm: { inr: 99, usd: 19 }, sampurna: { inr: 99, usd: 49 }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 99, usd: 12 }, vp: { inr: 99, usd: 19 }, career: { inr: 29, usd: 0 }, gochar: { inr: 29, usd: 0 }, sadesati: { inr: 29, usd: 0 }, upay: { inr: 29, usd: 0 }, vivah: { inr: 399, usd: 24 }, prem: { inr: 299, usd: 19 } };
@@ -85,12 +83,6 @@ window.JTCheckout = (function () {
   const verify = (oid) => post("verify", { order_id: oid });
   const lookup = (oid, phone) => post("lookup", { order_id: oid, phone });
   const lead = (type, data) => { if (!enabled()) return Promise.resolve(); return post("lead", Object.assign({ type, page: location.pathname }, data || {})).catch(() => { /* */ }); };
-  function loadSdk() {
-    return new Promise((res, rej) => {
-      if (window.Cashfree) return res(window.Cashfree);
-      const s = document.createElement("script"); s.src = SDK; s.onload = () => res(window.Cashfree); s.onerror = () => rej(new Error("sdk")); document.head.appendChild(s);
-    });
-  }
 
   // ---------- contact modal + pay ----------
   const CSS = `.jco{position:fixed;inset:0;z-index:2147483100;background:rgba(20,10,5,.7);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Mukta,system-ui,sans-serif}
@@ -179,7 +171,7 @@ window.JTCheckout = (function () {
       catch (e) { r = { ok: false, error: "network" }; }
       if (!r || !r.ok) {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
-        err.textContent = r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : r && r.error === "cashfree" && r.currency === "USD" ? T("USD भुगतान अभी उपलब्ध नहीं — ₹ में भुगतान करें (विदेशी कार्ड भी चलते हैं)।", "USD checkout is not available right now — please pay in ₹ (international cards work).") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
+        err.textContent = r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
         ga("checkout_error", { product, e: r && r.error });
         // server problem → still let the customer pay by UPI and send the screenshot on WhatsApp (we send the report)
         if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner|offer_wait)$/.test(String(r.error || "")))) {
@@ -200,8 +192,7 @@ window.JTCheckout = (function () {
         if (!ok) { go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay"); err.textContent = T("भुगतान पेज नहीं खुल सका — इंटरनेट जाँचें।", "Checkout could not open — check your connection."); }
         return;
       }
-      try { const cf = (await loadSdk())({ mode: r.mode === "sandbox" ? "sandbox" : "production" }); cf.checkout({ paymentSessionId: r.payment_session_id, redirectTarget: "_self" }); }
-      catch (e) { go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay"); err.textContent = T("भुगतान पेज नहीं खुल सका — इंटरनेट जाँचें।", "Checkout could not open — check your connection."); }
+      { go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay"); err.textContent = T("भुगतान पेज नहीं खुल सका — इंटरनेट जाँचें।", "Checkout could not open — check your connection."); }
     });
     setTimeout(() => { const f = ov.querySelector(opts.question ? "#jcoQ" : "#jcoPh"); if (f) f.focus(); }, 50);
   }
@@ -321,7 +312,7 @@ window.JTCheckout = (function () {
     }, 90000);
   }
 
-  /* After Cashfree sends the customer back (?jtpaid=…&order_id=…): confirm with the backend,
+  /* After payment the customer comes back (?jtpaid=…&order_id=…): confirm with the backend,
      then call onPaid(order, orderId) with the birth details saved at checkout. */
   function confirm(product, onPaid, lang) {
     css();
@@ -370,7 +361,7 @@ window.JTCheckout = (function () {
   if (!window.JTQR) { try { const s = document.createElement("script"); s.src = "jt-qr.js?v=1"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } }
   capturePartner();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
-  /* start(product, body) — create the order and open Cashfree straight away (for pages that collect
+  /* start(product, body) — create the order and open the payment screen straight away (for pages that collect
      the contact details themselves). Resolves with the server reply
      when no redirect happens (error, cod, free). */
   async function start(product, b) {
@@ -381,8 +372,7 @@ window.JTCheckout = (function () {
     ga("begin_checkout", { value: r.amount || 0, currency: "INR", items: [{ item_name: product }] });
     if (r.razorpay) { const ok = await openRazorpay(r, product, b && b.lang === "en", () => { /* closed */ }); return ok ? Object.assign({ redirect: true }, r) : { ok: false, error: "sdk" }; }
     if (r.upi) { css(); const ov = document.createElement("div"); ov.className = "jco"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); document.body.appendChild(ov); upiScreen(ov, r, product, b && b.lang === "en"); return Object.assign({ redirect: true }, r); }
-    try { const cf = (await loadSdk())({ mode: r.mode === "sandbox" ? "sandbox" : "production" }); cf.checkout({ paymentSessionId: r.payment_session_id, redirectTarget: "_self" }); return Object.assign({ redirect: true }, r); }
-    catch (e) { return { ok: false, error: "sdk" }; }
+    return { ok: false, error: "sdk" };
   }
   return { OFFER, offerOn, offerAmt, API, enabled, pay, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
 })();

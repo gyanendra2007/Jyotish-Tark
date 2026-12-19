@@ -1,8 +1,8 @@
-/* Jyotish Tark — KP page: form, place search, free KP chart PDF, ₹49 paid report via Cashfree,
+/* Jyotish Tark — KP page: form, place search, free KP chart PDF, ₹49 paid report via UPI,
    owner promo code (100% off) and automatic delivery after payment (?jtpaid=kp). */
 (function () {
   "use strict";
-  const PAY = "https://payments.cashfree.com/forms/jyotishtarkkp";
+  const PAY = "#jtpay-jyotishtarkkp";
   const WA = "919236491389", KEY = "jt-kp-order";
   // SHA-256 of the owner's promo code (the code itself is not stored in the page)
   const PROMO_HASH = "f0bc24ddac32c6f318381a0fec3ae4e09d23557a0ef3049d0f7b9bb2835da189";
@@ -182,7 +182,7 @@
     });
   }
 
-  // ---------- after Cashfree payment ----------
+  // ---------- after payment ----------
   function afterPay() {
     if (CO()) {
       CO().confirm("kp", (so, oid) => {

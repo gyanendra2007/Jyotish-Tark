@@ -1,6 +1,6 @@
 /* ==========================================================================
    JYOTISH TARK — KUNDALI PAYMENT SCREEN
-   Payments go straight to our UPI ID (window.JT_UPI in jt-site.js); Cashfree closed our account in Nov 2026.
+   Payments go straight to our UPI ID (window.JT_UPI in jt-site.js).
    Default: the ₹99 Sampurna Kundali.
    An order may carry its own amount / product / delivery (e.g. the ₹99
    sampurna kundali from sampurna-preview.js).
@@ -27,7 +27,7 @@ window.JT_PAY = Object.assign({
   }
 
   const amt = (o) => (o && o.amount) || P.amount;
-  // per-order link (e.g. Cashfree form for the sampurna kundali); the global link only for the default product
+  // per-order link (e.g. the sampurna kundali); the global link only for the default product
   const payLink = (o) => (o && o.payLink) || P.onlinePayLink;
   const inr = (n) => Number(n).toLocaleString("en-IN");
 
@@ -93,7 +93,7 @@ window.JT_PAY = Object.assign({
     </div>`;
     host.querySelector("#jtpOnline").addEventListener("click", (ev) => {
       if (window.JTUPIBox) { ev.preventDefault(); ev.stopPropagation(); window.JTUPIBox({ amount: amt(order), title: order.product || P.product, msg: whatsappText(order) + "\n\nमैंने ₹" + amt(order) + " UPI से भेजे हैं — स्क्रीनशॉट साथ में।" }); }
-      try { if (window.gtag) window.gtag("event", "cashfree_open", { value: amt(order), currency: "INR", item_name: order.product || P.product }); } catch (e) { /* ignore */ }
+      try { if (window.gtag) window.gtag("event", "upi_open", { value: amt(order), currency: "INR", item_name: order.product || P.product }); } catch (e) { /* ignore */ }
     });
     try { sessionStorage.setItem("jt-last-order", JSON.stringify(order)); } catch (e) { /* ignore */ }
     host.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -1,6 +1,6 @@
 /* Jyotish Tark — automatic delivery of the ₹99 Sampurna Kundali.
-   The preview saves the customer's details in this browser before sending them to Cashfree.
-   Cashfree's success redirect brings them back to kundali-form.html?jtpaid=sampurna; this script
+   The preview saves the customer's details in this browser before payment.
+   After payment the checkout brings them back to kundali-form.html?jtpaid=sampurna; this script
    rebuilds the chart from the saved details and opens the full report with a PDF button. */
 (function () {
   "use strict";

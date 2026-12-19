@@ -2,17 +2,9 @@
 
 This makes payments verified (no free reports by typing a link), records every
 order in a Google Sheet, runs partner codes and lets customers re-open reports.
-Everything is free: Google Sheets + Apps Script, and Cashfree's normal API.
+Everything is free: Google Sheets + Apps Script. Customers pay straight to the UPI ID.
 
-## 1. Cashfree API keys
-1. Cashfree dashboard → **Developers → API Keys** (Payment Gateway, **Production**).
-2. Keep the **App ID** and **Secret Key** open — you will paste them in step 3.
-   Do not send the secret to anyone, including on WhatsApp.
-3. For USD prices: ask Cashfree support to enable **International payments**
-   for your account. Until then visitors abroad can still pay in ₹ with
-   international cards.
-
-## 2. Google Sheet + script
+## 1. Google Sheet + script
 1. Open sheets.new (signed in to the Google account you want the orders in).
    Name it **Jyotish Tark Orders**.
 2. **Extensions → Apps Script**. Delete everything in `Code.gs` and paste the
@@ -21,29 +13,20 @@ Everything is free: Google Sheets + Apps Script, and Cashfree's normal API.
    permissions Google asks for. The sheet now has the tabs *Dashboard, Orders,
    Partners, Leads*.
 
-## 3. Secret keys (never in the code)
-Apps Script → **Project Settings** (gear) → **Script properties** → add:
+## 2. Secret keys (never in the code)
+Apps Script → **Project Settings** (gear) → **Script properties**. Add only the keys the sections below ask for
+(SMS_KEY, GEMINI_KEY, GOOGLE_CLIENT_ID …). Never paste a secret in chat, email or the website.
 
-| Property   | Value                         |
-|------------|-------------------------------|
-| CF_APP_ID  | your Cashfree App ID          |
-| CF_SECRET  | your Cashfree Secret Key      |
-| CF_MODE    | production                    |
-
-## 4. Publish
+## 3. Publish
 1. **Deploy → New deployment → Web app**.
 2. Execute as: **Me**. Who has access: **Anyone**.
 3. Deploy, and copy the **Web app URL** (ends in `/exec`).
 4. Send that URL to Claude. It goes into `jt-checkout.js` (`const API = "…"`) and
    from then on all report payments are verified.
 
-## 5. Cashfree return domain
-Cashfree may ask you to whitelist the domain **jyotishtark.in** for checkout
-(Developers → Whitelisting). Add it if a payment page shows a domain error.
-
 ## Daily use
-- **Orders** — every report order. `Status` becomes PAID only after Cashfree
-  confirms. Name, phone, birth details and the code used are all here.
+- **Orders** — every report order. `Status` becomes PAID only after the UPI
+  payment is confirmed. Name, phone, birth details and the code used are all here.
 - **Dashboard** — this month's revenue, sales by product, referral codes with
   their number of paid friends (3 = one free report) and partner commission.
 - **Partners** — add one row per partner:
@@ -59,7 +42,7 @@ Deploy → **Manage deployments** → edit (pencil) → Version: **New version**
 Deploy. The URL stays the same.
 
 
-## UPI mode (since Nov 2026 — Cashfree closed the account)
+## UPI mode (since Nov 2026)
 
 `PAY_MODE = "upi"` at the top of Code.gs. Customers pay straight to your UPI ID
 (set once at the top of `jt-site.js`: `window.JT_UPI = { id: "...", name: "..." }`).

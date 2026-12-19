@@ -1,5 +1,5 @@
 /* Jyotish Tark — shared behaviour: mobile menu, share bar, help bot, offer card. Loaded on every page. */
-// ---- UPI payments (Cashfree closed our account in Nov 2026). Put the UPI ID here — one place for the whole site. ----
+// ---- UPI payments. Put the UPI ID here — one place for the whole site. ----
 // base folder of the site (pages in /en/ load scripts from the parent folder)
 window.JT_BASE = (function () { try { var c = document.currentScript; return c && c.src ? c.src.replace(/jt-site\.js[^\/]*$/, "") : ""; } catch (e) { return ""; } })();
 window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Singh Tomar" };
@@ -249,18 +249,18 @@ window.JT_UPI_OFF = false;
   }
   window.JTUPIBox = upiBox;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  // any leftover link to an old Cashfree payment form opens the UPI box instead
+  // payment links (#jtpay-<plan>) open the UPI box
   document.addEventListener("click", function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href*="payments.cashfree.com/forms/"]') : null;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#jtpay-"]') : null;
     if (!a || e.defaultPrevented) return;          // the page's own checkout already handled this click
-    var slug = (a.getAttribute("href").split("/forms/")[1] || "").split(/[?#]/)[0].toLowerCase(), f = UPI_FORMS[slug] || [0, "भुगतान"];
+    var slug = (a.getAttribute("href").split("#jtpay-")[1] || "").split(/[?#]/)[0].toLowerCase(), f = UPI_FORMS[slug] || [0, "भुगतान"];
     // report links (KP, numerology, sampurna, prashna …) open the report checkout, which asks for the mobile number
     if (window.JTCheckout && window.JTCheckout.enabled && window.JTCheckout.enabled() && /^(jyotishtark(kp|numerology|prashna)|sampurnakundali)/.test(slug)) return;
     e.preventDefault();
     upiBox({ amount: f[0], title: f[1] });
   });
 
-  var PAY = {a15: "https://payments.cashfree.com/forms/audiocall15", a30: "https://payments.cashfree.com/forms/audiocall30", a60: "https://payments.cashfree.com/forms/audiocall60", v30: "https://payments.cashfree.com/forms/videocall30", v60: "https://payments.cashfree.com/forms/videocall60", k15: "https://payments.cashfree.com/forms/call15kundali", k30: "https://payments.cashfree.com/forms/call30kundali", rem: "https://payments.cashfree.com/forms/remedy", p1: "https://payments.cashfree.com/forms/personalmeeting", p2: "https://payments.cashfree.com/forms/homevisit"};
+  var PAY = {a15: "#jtpay-audiocall15", a30: "#jtpay-audiocall30", a60: "#jtpay-audiocall60", v30: "#jtpay-videocall30", v60: "#jtpay-videocall60", k15: "#jtpay-call15kundali", k30: "#jtpay-call30kundali", rem: "#jtpay-remedy", p1: "#jtpay-personalmeeting", p2: "#jtpay-homevisit"};
   var PLANS = [
     { id: "f5", g: "free", t: "पहली कॉल · 5 मिनट (एक नंबर पर एक बार)", p: "मुफ़्त" },
     { id: "a15", g: "call", t: "ऑडियो कॉल · 15 मिनट", p: "₹301" },
@@ -694,8 +694,8 @@ window.JT_UPI_OFF = false;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=39";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
-(function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=4";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=40";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=5";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=11";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
 /* gentle motion on every page: sections and cards rise in as you scroll, numbers count up,
