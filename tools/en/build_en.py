@@ -122,13 +122,13 @@ HOME = f'''<main id="main"><style>{JH_CSS}
     <h1 class="jh-h">Your kundali, <span>in your language</span></h1>
     <p class="lead">Vedic astrology with reason, in plain English — free kundali, kundali matching, horoscope and panchang, and a direct talk with astrologer Gyanendra Singh Tomar when you need it.</p>
     <div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a><a class="jh-btn s" href="consultation.html">Talk to the astrologer</a></div>
-    <ul class="jh-chips"><li>Since 2020</li><li>100+ happy clients</li><li>Hindi &amp; English</li><li>40+ free tools</li></ul>
+    <ul class="jh-chips"><li>Since 2020</li><li>125+ happy clients</li><li>Hindi &amp; English</li><li>40+ free tools</li></ul>
   </div>
   <div class="jh-arch"><div class="fr"><picture><source srcset="../images/ui/gyanendra-namaste.webp" type="image/webp"><img src="../images/ui/gyanendra-namaste.jpg" alt="Astrologer Gyanendra Singh Tomar" width="720" height="720" fetchpriority="high"></picture></div>
   <div class="nm"><b>Gyanendra Singh Tomar</b><small>Vedic astrologer, Lucknow</small></div></div></div>
 </section>
 <div class="jhB-form"><div class="jh-wrap">{HOME_FORM}</div></div>
-<div class="jh-trust"><ul><li>Serving since <b>2020</b></li><li><b>100+</b> happy clients</li><li>Consultations on WhatsApp, audio &amp; video</li><li>English &amp; Hindi</li></ul></div>
+<div class="jh-trust"><ul><li>Serving since <b>2020</b></li><li><b>125+</b> happy clients</li><li>Consultations on WhatsApp, audio &amp; video</li><li>English &amp; Hindi</li></ul></div>
 
 <section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">OUR SERVICES</span><h2 class="jh-h">For every question you carry</h2><p>Start with a free tool; go deeper with a detailed report or a direct conversation.</p></div><div class="jh-grid">
 {card('kundali-form.html', '../images/ui/card-kundali', 'Free birth chart', 'Lagna, navamsa, planets, dasha and a 12-chapter reading.', 'Free', alt='Birth chart')}
@@ -163,7 +163,7 @@ if('IntersectionObserver' in window){{var io=new IntersectionObserver(function(e
   <div><span class="jh-k">FOUNDER</span><h2 class="jh-h">Gyanendra Singh Tomar</h2>
   <p>A Vedic astrologer from Lucknow and an MBBS student. Studying science shaped a logical way of thinking — which is why this platform is called <b>“Jyotish Tark”</b> (astrology with reasoning): ancient knowledge, presented with logic and care.</p>
   <p>He has studied Parashari and Jaimini astrology, KP, Lal Kitab, Ashtakavarga and numerology. The aim is never to frighten you, but to give clear and honest guidance on career, marriage and life decisions.</p>
-  <ul class="jh-chips"><li>Since 2020</li><li>100+ happy clients</li><li>20+ career guidance</li><li>30+ marriage guidance</li></ul>
+  <ul class="jh-chips"><li>Since 2020</li><li>125+ happy clients</li><li>20+ career guidance</li><li>30+ marriage guidance</li></ul>
   <div class="jh-cta" style="margin-top:18px"><a class="jh-btn p" href="consultation.html">Book a consultation</a><a class="jh-btn s" href="../about.html">Read more</a></div></div>
 </div></section>
 
