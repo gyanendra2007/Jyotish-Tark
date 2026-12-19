@@ -19,8 +19,8 @@ PLANS = [("f5", "पहली कॉल · 5 मिनट", "First call · 5 min
          ("a60", "ऑडियो · 1 घंटा", "Audio · 1 hour", 901, "पूरी कुंडली पर विस्तार से", "The whole chart in detail"),
          ("v30", "वीडियो · 30 मिनट", "Video · 30 min", 1101, "स्क्रीन पर चार्ट दिखाकर", "Chart shown on screen"),
          ("v60", "वीडियो · 1 घंटा", "Video · 1 hour", 2101, "कुंडली, दशा, उपाय विस्तार से", "Chart, dasha, remedies in depth"),
-         ("k15", "15 मिनट + सम्पूर्ण कुंडली", "15 min + Full Kundali", 1301, "35+ पेज की रिपोर्ट के साथ", "With the 35+ page report"),
-         ("k30", "30 मिनट + सम्पूर्ण कुंडली", "30 min + Full Kundali", 1501, "रिपोर्ट की हर बात समझें", "Go through the whole report"),
+         ("k15", "15 मिनट + सम्पूर्ण कुंडली", "15 min + Full Kundali", 399, "35+ पेज की रिपोर्ट के साथ", "With the 35+ page report"),
+         ("k30", "30 मिनट + सम्पूर्ण कुंडली", "30 min + Full Kundali", 599, "रिपोर्ट की हर बात समझें", "Go through the whole report"),
          ("rem", "उपाय — केवल संदेश", "Remedies — message only", 199, "WhatsApp पर लिखित उपाय, कॉल नहीं", "Written remedies on WhatsApp, no call")]
 
 def block(en):

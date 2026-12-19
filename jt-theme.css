@@ -146,7 +146,7 @@ html body :is(.place-autocomplete-item:hover, .place-autocomplete-item.active-it
 html body :is(.primary-button, .download-btn, .filter-btn.active, .filter-btn:hover, .activity-btn.active-pill, .activity-btn:hover, .tarot-mode-btn.active, .mode-tab.active, .rashi-pill.active-rashi-pill, .rashi-pill:hover) {
   background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; border-color: var(--jt-maroon) !important;
 }
-html body :is(.primary-button, .download-btn, .filter-btn.active, .tarot-mode-btn.active, .mode-tab.active, .rashi-pill.active-rashi-pill) * { color: #FFFFFF !important; }
+html body :is(.primary-button, .download-btn, .filter-btn.active, .tarot-mode-btn.active, .mode-tab.active, .rashi-pill.active-rashi-pill, .activity-btn.active-pill, .activity-btn:hover, .rashi-pill:hover, .filter-btn:hover) * { color: #FFFFFF !important; }
 html body .primary-button::before { display: none !important; }
 html body .secondary-button { background: transparent !important; color: var(--jt-maroon) !important; border-color: var(--jt-maroon) !important; }
 html body .secondary-button:hover { background: var(--jt-maroon) !important; color: #FFFFFF !important; }
@@ -618,3 +618,10 @@ html body .jt-mobile-nav a.jt-mt.jt-mt-offer { grid-column: 1 / -1; justify-cont
 html body .jt-mobile-nav a.jt-mt.jt-mt-offer i { background: #fff; }
 @media (min-width: 1024px) and (max-width: 1100px) { html[lang="en"] body .jt-header .jt-brand-text { display: none; } }
 .jt-mgrid > a.jt-mt-c:last-child { grid-column: 1 / -1; justify-content: center; }
+
+/* muhurat checker tiles: clear contrast (Dec 2026) — maroon icon on white, white icon on the selected tile */
+html body .activity-btn { border: 1.5px solid #D9C6A0 !important; box-shadow: 0 1px 3px rgba(43,24,16,.08) !important; }
+html body .activity-btn i { color: #7A1F1F !important; }
+html body .activity-btn span { color: #2B1810 !important; font-weight: 700 !important; }
+html body .activity-btn.active-pill { border-color: #B8892B !important; box-shadow: 0 0 0 3px rgba(184,137,43,.35), 0 6px 16px rgba(122,31,31,.25) !important; }
+html body .activity-btn.active-pill i, html body .activity-btn.active-pill span, html body .activity-btn:hover i, html body .activity-btn:hover span { color: #FFFFFF !important; }

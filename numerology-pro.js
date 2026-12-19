@@ -1,4 +1,4 @@
-/* Jyotish Tark — ₹299 detailed numerology report (20+ A4 pages, Hindi or English).
+/* Jyotish Tark — ₹99 detailed numerology report (20+ A4 pages, Hindi or English).
    Uses the calculations of numerology-tools.js (window.JT_NM) and the texts of
    numerology-content.js (NM_CONTENT) + numerology-pro-content.js (NM_PRO).
    window.JTNumPro.build({ dob, name, lang, orderId }) → complete printable HTML document. */

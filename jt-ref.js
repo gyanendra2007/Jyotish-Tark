@@ -10,11 +10,11 @@
    ========================================================================== */
 window.JTRef = (function () {
   "use strict";
-  // Set a form link once it exists in Cashfree; a product without a link shows no friend discount.
+  // Dec 2026: prices are already low (₹49/₹99), so there is no friend discount — links are empty on purpose.
   const FORMS = {
-    kp: { link: "https://payments.cashfree.com/forms/jyotishtarkkpref", price: 269, full: 299, name: "KP रिपोर्ट" },
-    nm: { link: "https://payments.cashfree.com/forms/jyotishtarknumerologyref", price: 269, full: 299, name: "अंक ज्योतिष रिपोर्ट" },
-    sampurna: { link: "https://payments.cashfree.com/forms/sampurnakundaliref", price: 991, full: 1101, name: "सम्पूर्ण कुंडली" }
+    kp: { link: "", price: 49, full: 49, name: "KP रिपोर्ट" },
+    nm: { link: "", price: 99, full: 99, name: "अंक ज्योतिष रिपोर्ट" },
+    sampurna: { link: "", price: 99, full: 99, name: "सम्पूर्ण कुंडली" }
   };
   const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html" };
   const WA = "919236491389";

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JYOTISH TARK — ₹1,101 SAMPURNA KUNDALI: printable A4 report (Hindi)
+   JYOTISH TARK — ₹99 SAMPURNA KUNDALI: printable A4 report (Hindi)
    Built from the same calculations as the free dossier on kundali-form.html:
    window.__jyotishLastCtx, window.__jtVedicData, FreeReport._internal.buildModel
    and the chapter sections the dossier has just rendered.
@@ -489,7 +489,7 @@
 
     const base = new URL(".", location.href).href;
     if (opts.coverOnly) {
-      // just the cover page — used as a thumbnail in the ₹1,101 preview (no report content)
+      // just the cover page — used as a thumbnail in the ₹99 preview (no report content)
       return `<!doctype html><html lang="hi"><head><meta charset="utf-8"><base href="${esc(base)}">
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600;700&display=swap">
       <style>${CSS} html,body{margin:0;background:#4A110E;overflow:hidden} .page-wrap{width:210mm;margin:0!important;padding:0!important;box-shadow:none!important} .cover{margin:0!important}</style></head><body><div class="page-wrap">${cover}</div></body></html>`;

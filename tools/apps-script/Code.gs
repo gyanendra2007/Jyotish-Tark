@@ -53,19 +53,19 @@ const SITE = "https://jyotishtark.in/";
 
 // product → page, prices (INR always; USD only where an English report exists)
 const PRODUCTS = {
-  kp:       { name: "KP report",          page: "kp-astrology.html",       inr: 299,  usd: 19 },
-  nm:       { name: "Numerology report",  page: "numerology.html",         inr: 299,  usd: 19 },
-  sampurna: { name: "Sampurna Kundali",   page: "kundali-form.html",       inr: 1101, usd: 49 },
+  kp:       { name: "KP report",          page: "kp-astrology.html",       inr: 49,  usd: 19 },
+  nm:       { name: "Numerology report",  page: "numerology.html",         inr: 99,  usd: 19 },
+  sampurna: { name: "Sampurna Kundali",   page: "kundali-form.html",       inr: 99, usd: 49 },
   prashna:  { name: "One question",       page: "kundali-se-poochho.html", inr: 101,  usd: 9 },
-  mobile:   { name: "Mobile number report", page: "mobile-number-numerology.html", inr: 199, usd: 12 },
-  vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 299, usd: 19 },
+  mobile:   { name: "Mobile number report", page: "mobile-number-numerology.html", inr: 99, usd: 12 },
+  vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 99, usd: 19 },
   vivah:    { name: "Marriage match report", page: "vivah-milan-report.html", inr: 399, usd: 24 },
   prem:     { name: "Love life report",   page: "prem-report.html",        inr: 299,  usd: 19 },
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
-// ---- website offer: OFF since 18 Dec 2026 (the ₹2 anniversary offer is given only on WhatsApp) ----
-// The live copy is https://jyotishtark.in/offer.json (read every 5 min); "products": [] keeps it off.
-const OFFER_FALLBACK = { id: "", start: "2026-12-16T00:00:00+05:30", end: "2026-12-18T23:59:00+05:30", inr: 0, intl_inr: 0, usd: 0, products: [] };  // website offer off (₹2 offer only on WhatsApp)
+// ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
+// The live copy is https://jyotishtark.in/offer.json (read every 5 min): "prices" = ₹ per product, so prices change without a redeploy.
+const OFFER_FALLBACK = {"id": "price-dec26", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp"], "prices": {"kp": 49, "nm": 99, "sampurna": 99, "mobile": 99, "vp": 99}};  // same as offer.json
 function offerCfg() {
   const c = CacheService.getScriptCache(); let t = c.get("offercfg");
   if (!t) { try { const r = UrlFetchApp.fetch(SITE + "offer.json?t=" + Math.floor(Date.now() / 300000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) { t = r.getContentText(); c.put("offercfg", t, 300); } } catch (x) { /* fallback */ } }
@@ -154,7 +154,7 @@ function create(b) {
   if (!off && /^JT[A-HJ-NP-Z2-9]{5}$/.test(rc) && rc !== String(b.own || "").toUpperCase()) { off = FRIEND_OFF; ctype = "referral"; code = rc; }
   let amount = cur === "USD" ? Math.round(list * (100 - off)) / 100 : Math.round(list * (100 - off) / 100);
   const ofr = offerFor(b.product);
-  if (ofr) { off = 0; if (ctype !== "partner") { ctype = "offer"; code = ofr.id; } amount = cur === "USD" ? Number(ofr.usd) : Number(b.intl ? ofr.intl_inr : ofr.inr); }
+  if (ofr) { off = 0; if (ctype !== "partner") { ctype = "offer"; code = ofr.id; } amount = ofr.prices && ofr.prices[b.product] ? Number(ofr.prices[b.product]) : Number(b.intl ? ofr.intl_inr : ofr.inr); }
   const oid = "JT" + b.product.toUpperCase() + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyMMddHHmmss") + rand(4);
   const extra = clip(typeof b.extra === "string" ? b.extra : JSON.stringify(b.extra || {}), 4000);
   const row = [new Date(), oid, b.product, "CREATED", amount, cur, list, off ? off + "%" : "", ctype, code, partner,
@@ -684,8 +684,8 @@ const CONSULT = {
   a60: { hi: "ऑडियो कॉल · 1 घंटा", en: "Audio call · 1 hour", min: 60, inr: 901 },
   v30: { hi: "वीडियो कॉल · 30 मिनट", en: "Video call · 30 min", min: 30, inr: 1101 },
   v60: { hi: "वीडियो कॉल · 1 घंटा", en: "Video call · 1 hour", min: 60, inr: 2101 },
-  k15: { hi: "15 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "15 min audio call + full kundali", min: 15, inr: 1301 },
-  k30: { hi: "30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "30 min audio call + full kundali", min: 30, inr: 1501 }
+  k15: { hi: "15 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "15 min audio call + full kundali", min: 15, inr: 399 },
+  k30: { hi: "30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "30 min audio call + full kundali", min: 30, inr: 599 }
 };
 function setupBooking() { CalendarApp.getDefaultCalendar().getName(); MailApp.getRemainingDailyQuota(); Logger.log("Booking is ready: Calendar and email are allowed."); }
 function istParts(ms) { const d = new Date(ms + IST); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: d.getUTCDay() }; }

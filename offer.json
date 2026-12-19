@@ -1,1 +1,23 @@
-{"id": "", "start": "2026-12-16T00:00:00+05:30", "end": "2026-12-18T23:59:00+05:30", "inr": 0, "intl_inr": 0, "usd": 0, "products": [], "note": "Website offer switched off on 18 Dec 2026; the ₹2 offer is given only on WhatsApp."}
+{
+ "id": "price-dec26",
+ "start": "2026-12-19T00:00:00+05:30",
+ "end": "2030-01-01T00:00:00+05:30",
+ "inr": 99,
+ "intl_inr": 49,
+ "usd": 0,
+ "products": [
+  "kp",
+  "nm",
+  "sampurna",
+  "mobile",
+  "vp"
+ ],
+ "prices": {
+  "kp": 49,
+  "nm": 99,
+  "sampurna": 99,
+  "mobile": 99,
+  "vp": 99
+ },
+ "note": "New low prices from 19 Dec 2026 (not a time-limited offer). 'prices' is per product; the older server reads inr / intl_inr (the website sends intl only for kp)."
+}

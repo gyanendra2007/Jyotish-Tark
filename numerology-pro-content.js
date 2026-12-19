@@ -1,4 +1,4 @@
-/* Jyotish Tark — extra content for the ₹299 detailed numerology report.
+/* Jyotish Tark — extra content for the ₹99 detailed numerology report.
    Plain, careful wording; one language per report. Soul urge / personality use Chaldean values of
    vowels / consonants (as on the rest of the site); pinnacles and challenges follow the usual
    life-path cycle method. */

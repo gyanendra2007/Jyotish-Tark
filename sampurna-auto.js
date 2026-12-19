@@ -1,4 +1,4 @@
-/* Jyotish Tark — automatic delivery of the ₹1,101 Sampurna Kundali.
+/* Jyotish Tark — automatic delivery of the ₹99 Sampurna Kundali.
    The preview saves the customer's details in this browser before sending them to Cashfree.
    Cashfree's success redirect brings them back to kundali-form.html?jtpaid=sampurna; this script
    rebuilds the chart from the saved details and opens the full report with a PDF button. */
@@ -43,9 +43,9 @@
   function noOrder() {
     overlay(T(`<h2>भुगतान के लिए धन्यवाद 🙏</h2>
       <p>इस फ़ोन/ब्राउज़र में आपका जन्म विवरण नहीं मिला (शायद भुगतान किसी दूसरे फ़ोन या ब्राउज़र से हुआ)। चिंता न करें — WhatsApp पर अपना नाम भेजें, आपकी सम्पूर्ण कुंडली वहीं भेज दी जाएगी।</p>
-      <a class="jtx-btn g" href="${waLink("नमस्ते, मैंने सम्पूर्ण कुंडली (₹1,101) का भुगतान किया है। कृपया मेरी कुंडली भेजें।")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`, `<h2>Thank you for your payment 🙏</h2>
+      <a class="jtx-btn g" href="${waLink("नमस्ते, मैंने सम्पूर्ण कुंडली (₹99) का भुगतान किया है। कृपया मेरी कुंडली भेजें।")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`, `<h2>Thank you for your payment 🙏</h2>
       <p>Your birth details were not found on this phone/browser (perhaps you paid from another phone or browser). Don’t worry — send your name on WhatsApp and your Full Kundali Report will be sent to you there.</p>
-      <a class="jtx-btn g" href="${waLink("Hello, I have paid for the Full Kundali Report (₹1,101, English). Please send my report.")}" target="_blank" rel="noopener">Message on WhatsApp</a>`));
+      <a class="jtx-btn g" href="${waLink("Hello, I have paid for the Full Kundali Report (₹99, English). Please send my report.")}" target="_blank" rel="noopener">Message on WhatsApp</a>`));
   }
 
   function fail(msg) {
@@ -111,7 +111,7 @@
     try {
       if (!order.delivered) {
         order.delivered = Date.now(); localStorage.setItem(KEY, JSON.stringify(order));
-        if (window.gtag) window.gtag("event", "purchase", { transaction_id: order.o || "", value: order.promo === 100 ? 0 : order.promo === 50 ? 550 : order.ref ? 991 : 1101, currency: "INR", items: [{ item_name: "Sampurna Kundali" }] });
+        if (window.gtag) window.gtag("event", "purchase", { transaction_id: order.o || "", value: order.promo === 100 ? 0 : 99, currency: "INR", items: [{ item_name: "Sampurna Kundali" }] });
       }
     } catch (e) { /* ignore */ }
   }

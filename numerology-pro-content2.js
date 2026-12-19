@@ -1,4 +1,4 @@
-/* Jyotish Tark — deeper chapters for the ₹299 numerology report (by birth number 1–9).
+/* Jyotish Tark — deeper chapters for the ₹99 numerology report (by birth number 1–9).
    Traditional numerology traits only (planet rulers as on the rest of the site). No predictions about
    a partner's looks, caste, city or the exact year of marriage — only temperament and relationship
    patterns, which is what numerology actually describes. */

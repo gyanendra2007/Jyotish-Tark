@@ -20,7 +20,7 @@
   <link rel="alternate" hreflang="en" href="https://jyotishtark.in/en/kundali-form.html">
   <link rel="alternate" hreflang="hi" href="https://jyotishtark.in/kundali-form.html">
   <link rel="alternate" hreflang="x-default" href="https://jyotishtark.in/kundali-form.html">
-  <meta name="description" content="Make your free birth chart in English with your name, date, time and place of birth — lagna chart, navamsa (D9), planet positions, panchang, ashtakavarga, mahadasha and PDF. 35+ page Full Kundali Report for ₹1,101.">
+  <meta name="description" content="Make your free birth chart in English with your name, date, time and place of birth — lagna chart, navamsa (D9), planet positions, panchang, ashtakavarga, mahadasha and PDF. 35+ page Full Kundali Report for ₹99.">
   <meta name="keywords" content="free kundali online in english, birth chart calculator, vedic birth chart, navamsa d9 chart, dashamsa d10 chart, ashtakavarga calculator, mahadasha antardasha, jyotish tark">
   <meta name="author" content="Gyanendra Singh Tomar - Jyotish Tark">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -86,7 +86,7 @@
         {
           "@type": "Offer",
           "name": "Full Kundali Report (35+ page PDF)",
-          "price": "1101",
+          "price": "99",
           "priceCurrency": "INR",
           "url": "https://jyotishtark.in/sampurna-kundali.html"
         }
@@ -419,8 +419,8 @@
     @page { size: A4 portrait; margin: 8mm; }
   </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
-  <link rel="stylesheet" href="jt-theme.css?v=22">
-  <script src="jt-site.js?v=66" defer></script>
+  <link rel="stylesheet" href="jt-theme.css?v=23">
+  <script src="jt-site.js?v=67" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -487,7 +487,7 @@
       <button type="button" id="tabSampurna" onclick="jtGoSampurna()" class="mode-tab flex-1 max-w-lg py-3.5 px-5 rounded-2xl border border-amber-400/60 glass-card flex items-center gap-3.5 text-left text-gray-300 hover:text-white">
         <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 text-amber-300 text-xl"><i class="fas fa-file-pdf"></i></div>
         <div class="min-w-0">
-          <div class="font-bold text-sm md:text-lg">Full Kundali Report (₹1,101)</div>
+          <div class="font-bold text-sm md:text-lg">Full Kundali Report (₹99)</div>
           <div class="text-[11px] md:text-xs text-gray-400">35+ page PDF</div>
         </div>
       </button>
@@ -581,96 +581,12 @@
           </p>
         </div>
 
-        <!-- ADVANCED OPTIONAL DRAWER -->
-        <div class="rounded-2xl border border-white/15 bg-slate-900/50 p-4">
-          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-purple-300"><i class="fas fa-sliders-h mr-1.5"></i>Advanced Option (For Existing Printed Kundali)</span>
-              <p class="text-xs text-gray-400 mt-0.5">Want to manually select your Rashi/Navamsa placements or override your active Mahadasha?</p>
-            </div>
-            <div class="flex flex-wrap gap-2.5 w-full md:w-auto">
-              <label for="enableChartToggle" class="flex-1 md:flex-none flex items-center justify-center cursor-pointer bg-slate-950 px-3.5 py-2 rounded-xl border border-amber-400/40 hover:border-amber-300 transition text-xs font-bold text-amber-300">
-                <input type="checkbox" id="enableChartToggle" class="sr-only" onchange="toggleChartDetailsPanel(this.checked)">
-                <i class="fas fa-table mr-1.5"></i> <span id="chartToggleText">Enter Planets Manually</span>
-              </label>
-              <label for="enableDashaToggle" class="flex-1 md:flex-none flex items-center justify-center cursor-pointer bg-slate-950 px-3.5 py-2 rounded-xl border border-purple-400/40 hover:border-purple-300 transition text-xs font-bold text-purple-300">
-                <input type="checkbox" id="enableDashaToggle" class="sr-only" onchange="toggleDashaDetailsPanel(this.checked)">
-                <i class="fas fa-hourglass-half mr-1.5"></i> <span id="dashaToggleText">Select Dasha Manually</span>
-              </label>
-            </div>
-          </div>
-
-          <div id="planetaryInputPanel" class="hidden mt-5 pt-5 border-t border-white/15 space-y-4">
-            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-purple-400/30 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
-              <div class="text-xs text-gray-300">
-                <strong class="text-amber-300">Smart Nakshatra Filter:</strong> Picking a planet's D1 Rashi narrows its Nakshatra dropdown to the 3 stars inside that Rashi, and syncs Ketu 180° opposite Rahu.
-              </div>
-              <div class="flex gap-2 w-full lg:w-auto shrink-0">
-                <button type="button" onclick="copyD1ToD9All()" class="flex-1 lg:flex-none px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 text-xs font-bold transition">
-                  <i class="fas fa-copy mr-1"></i> Copy D1 → D9
-                </button>
-                <button type="button" onclick="fillDemoPlanetaryValues()" class="flex-1 lg:flex-none px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold transition">
-                  <i class="fas fa-magic mr-1"></i> Load Sample Chart
-                </button>
-              </div>
-            </div>
-
-            <div class="rounded-2xl md:border md:border-white/20 overflow-hidden">
-              <table class="w-full text-left border-collapse planet-matrix-table">
-                <thead>
-                  <tr class="bg-slate-950 text-amber-300 text-xs uppercase tracking-wider border-b border-white/20">
-                    <th class="py-3 px-4">Planet / point</th>
-                    <th class="py-3 px-4">Sign in D1</th>
-                    <th class="py-3 px-4">Nakshatra</th>
-                    <th class="py-3 px-4">Sign in D9 (navamsa)</th>
-                    <th class="py-3 px-4 text-center">Retrograde</th>
-                  </tr>
-                </thead>
-                <tbody id="planetaryMatrixRows" class="md:divide-y md:divide-white/10 text-xs md:text-sm md:bg-slate-900/90"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="dashaInputPanel" class="hidden mt-5 pt-5 border-t border-white/15">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
-              <div>
-                <label for="currentMD" class="form-label"><i class="fas fa-sun text-amber-400 mr-1.5"></i>Current mahadasha</label>
-                <select id="currentMD" class="form-input">
-                  <option value="auto">✨ Auto-Calculate from Birth Details</option>
-                  <option value="Sun">Sun mahadasha (6 yrs)</option>
-                  <option value="Moon">Moon mahadasha (10 yrs)</option>
-                  <option value="Mars">Mars mahadasha (7 yrs)</option>
-                  <option value="Rahu">Rahu mahadasha (18 yrs)</option>
-                  <option value="Jupiter">Jupiter mahadasha (16 yrs)</option>
-                  <option value="Saturn">Saturn mahadasha (19 yrs)</option>
-                  <option value="Mercury">Mercury mahadasha (17 yrs)</option>
-                  <option value="Ketu">Ketu mahadasha (7 yrs)</option>
-                  <option value="Venus">Venus mahadasha (20 yrs)</option>
-                </select>
-              </div>
-              <div>
-                <label for="currentAD" class="form-label"><i class="fas fa-clock text-purple-400 mr-1.5"></i>Current antardasha</label>
-                <select id="currentAD" class="form-input">
-                  <option value="auto">✨ Auto-Calculate Sub-Period</option>
-                  <option value="Sun">Sun antardasha</option>
-                  <option value="Moon">Moon antardasha</option>
-                  <option value="Mars">Mars antardasha</option>
-                  <option value="Rahu">Rahu antardasha</option>
-                  <option value="Jupiter">Jupiter antardasha</option>
-                  <option value="Saturn">Saturn antardasha</option>
-                  <option value="Mercury">Mercury antardasha</option>
-                  <option value="Ketu">Ketu antardasha</option>
-                  <option value="Venus">Venus antardasha</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
 
         <div class="text-center pt-1">
           <button type="submit" class="primary-button w-full md:w-auto text-base sm:text-lg md:text-xl px-8 sm:px-12 py-4 shadow-2xl">
             <i class="fas fa-compass mr-2.5"></i> <span id="submitBtnText">Generate My Vedic Kundali & Life Dossier</span>
           </button>
+          <button type="button" id="spPayNowBtn" class="hidden w-full md:w-auto text-base sm:text-lg md:text-xl px-8 sm:px-12 py-4 mt-3 md:mt-0 md:ml-3 rounded-full font-extrabold shadow-2xl" style="background:#15803D;color:#fff;border:0" onclick="jtPayNow()"><i class="fas fa-indian-rupee-sign mr-2"></i> Pay ₹99</button>
           <p class="text-xs text-gray-400 mt-2.5">
             Includes Royal Page-1 Janampatri (D1+D9 Charts + Panchang), Graha Spashta, Age-to-Complete Roadmap & Dasha Timeline.
           </p>
@@ -700,9 +616,7 @@
                 </div>
               </div>
 
-              <button type="button" id="downloadPdfBtn" onclick="downloadServerPdfDossier()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold text-xs md:text-sm transition flex items-center justify-center shadow-lg">
-                <i class="fas fa-file-pdf mr-2 text-base"></i> <span id="pdfBtnLabel">Download Royal Kundali PDF</span>
-              </button>
+              <button type="button" data-sp-open class="flex-1 sm:flex-none px-5 py-2.5 text-xs md:text-sm rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold flex items-center justify-center shadow-lg"><i class="fas fa-file-pdf mr-2"></i> Full Kundali PDF — ₹99</button>
 
               <button type="button" onclick="shareMyDossierOnWhatsApp()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs md:text-sm transition flex items-center justify-center shadow-lg">
                 <i class="fab fa-whatsapp mr-1.5 text-base"></i> Share Reading
@@ -743,7 +657,7 @@
               <a href="en/kundali-form.html#chapter-love" class="chapter-nav-pill">6. Relationships</a>
               <a href="en/kundali-form.html#chapter-partner" class="chapter-nav-pill">7. Marriage (7H & D9)</a>
               <a href="en/kundali-form.html#chapter-childbirth" class="chapter-nav-pill text-emerald-300 border-emerald-400/40">8. Progeny (5H & D7)</a>
-              <a href="en/kundali-form.html#sampurnaWorkspaceContainer" data-sp-open class="chapter-nav-pill text-amber-300 border-amber-400/40">₹1,101 Full Kundali Report</a>
+              <a href="en/kundali-form.html#sampurnaWorkspaceContainer" data-sp-open class="chapter-nav-pill text-amber-300 border-amber-400/40">₹99 Full Kundali Report</a>
               <a href="en/kundali-form.html#chapter-planets" class="chapter-nav-pill">9. All 9 Planets</a>
               <a href="en/kundali-form.html#chapter-lagnas" class="chapter-nav-pill">10. Special Lagnas & SAV (337)</a>
               <a href="en/kundali-form.html#chapter-timephase" class="chapter-nav-pill text-cyan-300 border-cyan-400/40">11. Age Roadmap & Dasha</a>
@@ -913,7 +827,7 @@
             <div class="bg-slate-950/95 p-6 md:p-7 rounded-2xl border-2 border-amber-400/60 shadow-2xl text-center">
               <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">35+ pages · 17 chapters</span>
               <h4 class="text-xl font-bold text-white mt-2">Full Kundali Report</h4>
-              <div class="text-3xl font-extrabold text-amber-400 mt-2">₹1,101</div>
+              <div class="text-3xl font-extrabold text-amber-400 mt-2">₹99</div>
               <p class="text-xs md:text-sm text-gray-300 mt-1">PDF once the payment is confirmed · career, money, marriage, dasha, varshphal 2027 and remedies</p>
               <button type="button" data-sp-open class="mt-4 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2">Preview my report</button>
               <a href="en/sampurna-kundali.html" class="mt-2 inline-block text-xs font-bold text-amber-300 underline">See a sample report</a>
@@ -941,13 +855,11 @@
         <!-- Bottom Action Bar (Server PDF Download + Share) -->
         <div class="p-5 rounded-2xl bg-slate-900/95 border border-amber-400/40 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
           <div>
-            <h4 class="font-bold text-white text-base">Save Your Complete Vedic Kundali Report as a High-Resolution PDF</h4>
-            <p class="text-xs text-gray-300">Generates a Royal A4 Janampatri with D1+D9 charts & Panchang on Page 1, followed by your Graha Spashta, Age Roadmap, and 12 chapters.</p>
+            <h4 class="font-bold text-white text-base">Your 35+ page Full Kundali PDF — just ₹99</h4>
+            <p class="text-xs text-gray-300">Career, money, marriage, dasha dates, transits and remedies — opens on this page once payment is confirmed.</p>
           </div>
           <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-            <button type="button" onclick="downloadServerPdfDossier()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold text-sm flex items-center justify-center shadow-lg transition">
-              <i class="fas fa-file-pdf mr-2"></i> Download Royal Kundali PDF
-            </button>
+            <button type="button" data-sp-open class="flex-1 sm:flex-none px-5 py-3 text-sm rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold flex items-center justify-center shadow-lg"><i class="fas fa-file-pdf mr-2"></i> Full Kundali PDF — ₹99</button>
             <button type="button" onclick="shareMyDossierOnWhatsApp()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center shadow-lg transition">
               <i class="fab fa-whatsapp mr-2"></i> Share on WhatsApp
             </button>
@@ -958,11 +870,11 @@
     </div>
 
     <!-- MANUAL BOOKING FORM WORKSPACE -->
-    <!-- ₹1,101 SAMPURNA KUNDALI WORKSPACE (own screen; the birth-details form moves here) -->
+    <!-- ₹99 SAMPURNA KUNDALI WORKSPACE (own screen; the birth-details form moves here) -->
     <div id="sampurnaWorkspaceContainer" class="hidden glass-card rounded-3xl p-4 sm:p-6 md:p-10 max-w-4xl mx-auto border-2 border-amber-400/60 no-print">
       <div class="text-center mb-6">
         <span class="px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase">35+ pages · 17 chapters · PDF</span>
-        <h2 class="text-3xl md:text-4xl font-bold text-white mt-2">Full Kundali Report — ₹1,101</h2>
+        <h2 class="text-3xl md:text-4xl font-bold text-white mt-2">Full Kundali Report — ₹99</h2>
         <p class="text-gray-300 mt-2 text-sm md:text-base">Enter your birth details. Once your chart is calculated, a preview opens right here — a few lines of every chapter unlocked, the rest in the full report. After the payment is confirmed, the full PDF is sent to you on WhatsApp. <a href="en/sampurna-kundali.html" class="text-amber-300 underline font-bold">See a sample</a></p>
       </div>
       <div class="mb-5 max-w-sm"><label for="spMarital" class="form-label">Marital status <span class="text-red-400">*</span></label>
@@ -977,19 +889,11 @@
   <section class="max-w-6xl mx-auto px-4 py-12 no-print">
     <div class="text-center"><h2 class="text-3xl md:text-4xl font-bold text-white mb-6 section-title">Sample Kundali Report</h2></div>
     <p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Both samples are real reports in English, made by the same tools that make yours — for an example person (Aarav Sharma, born 21 March 1994, 07:45, Lucknow).</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between">
-        <img src="sample-en-free.webp" alt="English sample of the free kundali: lagna chart, Chandra chart and planet positions" width="520" height="256" class="w-full h-64 object-cover" style="object-position:top" loading="lazy" decoding="async">
-        <div class="p-6">
-          <h3 class="text-xl font-bold text-white mb-2">Free Kundali — English sample</h3>
-          <p class="text-gray-300 mb-4 text-sm">11 pages: lagna, Chandra and navamsa charts, planet positions, panchang, yogas, your current dasha and a life-area snapshot. You get this free above.</p>
-          <div class="flex flex-wrap gap-3"><a href="en/sample-kundali-free.pdf" target="_blank" rel="noopener" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>View sample PDF</a><a href="en/sample-kundali-free.pdf" download="JyotishTark_Free_Kundali_Sample_English.pdf" class="pdf-download-btn"><i class="fas fa-download mr-2"></i>Download</a></div>
-        </div>
-      </div>
+    <div class="grid grid-cols-1 gap-8 max-w-xl mx-auto">
       <div class="glass-card rounded-2xl overflow-hidden border border-amber-400/40 flex flex-col justify-between">
         <img src="sample-en-full.webp" alt="English sample of the Full Kundali Report: cover and contents" width="520" height="320" class="w-full h-64 object-cover" style="object-position:top" loading="lazy" decoding="async">
         <div class="p-6">
-          <h3 class="text-xl font-bold text-amber-300 mb-2">Full Kundali Report (₹1,101) — English sample</h3>
+          <h3 class="text-xl font-bold text-amber-300 mb-2">Full Kundali Report (₹99) — English sample</h3>
           <p class="text-gray-300 mb-4 text-sm">The complete detailed report — 17 chapters: charts, planet positions, the 12 houses, career, money, marriage, children, health, dasha and the next 10 years, yogas, doshas, Varshphal 2027 and remedies. Yours comes as a PDF once the payment is confirmed.</p>
           <div class="flex flex-wrap gap-3"><a href="en/sample-kundali-full.pdf" target="_blank" rel="noopener" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>View full sample PDF</a><a href="en/sampurna-kundali.html" class="pdf-download-btn"><i class="fas fa-info-circle mr-2"></i>About the report</a></div>
         </div>
@@ -1004,7 +908,7 @@
         <h3 class="font-semibold text-lg text-amber-300 hindi">Q: I don't know my birth time. Can I still see my kundali?</h3>
         <p class="mt-2 text-gray-300 text-sm hindi">A: Yes. With only your name and date of birth, instead of guessing a lagna, we show a reading based on the actual Sun, Moon and nakshatras of your birth day. When you add the birth time and city, the rising sign (D1), navamsa (D9), dashamsa (D10), saptamsa (D7), Sripati chalit and Vimshottari mahadasha are calculated.</p>
         <h3 class="font-semibold text-lg text-amber-300 mt-6">Q: How much does the personal Kundali consultation cost?</h3>
-        <p class="mt-2 text-gray-300 text-sm">A: Our online Kundali analyzer is free to read and export. The detailed Sampurna Kundali (35+ pages, PDF instantly after payment) is ₹1,101. Consultation calls are listed on the <a href="en/consultation.html" class="text-amber-300 underline">consultation page</a>.</p>
+        <p class="mt-2 text-gray-300 text-sm">A: Our online Kundali analyzer is free to read and export. The detailed Sampurna Kundali (35+ pages, PDF instantly after payment) is ₹99. Consultation calls are listed on the <a href="en/consultation.html" class="text-amber-300 underline">consultation page</a>.</p>
       </div>
       <div>
         <h3 class="font-semibold text-lg text-amber-300">Q: How soon do I get the Full Kundali Report?</h3>
@@ -1045,7 +949,7 @@
         <h2>Services</h2>
         <ul>
           <li><a href="en/kundali-form.html">Free birth chart (kundali)</a></li>
-          <li><a href="en/sampurna-kundali.html">Full Kundali Report · ₹1,101</a></li><li><a href="en/consultation.html">Consultation · first call free</a></li>
+          <li><a href="en/sampurna-kundali.html">Full Kundali Report · ₹99</a></li><li><a href="en/consultation.html">Consultation · first call free</a></li>
           <li><a href="en/rashifal.html">Horoscope</a></li>
           <li><a href="en/weekly-rashifal.html">Weekly horoscope</a></li><li><a href="en/masik-rashifal-december-2026.html">Monthly horoscope</a></li><li><a href="en/gochar-2027.html">Transits 2027</a></li><li><a href="kundali-se-poochho.html">Ask your kundali (Hindi)</a></li><li><a href="en/my-report.html">Get my report again</a></li><li><a href="en/aaj-ka-panchang-delhi.html">City panchang</a></li><li><a href="rashi-jodi.html">Sign compatibility (Hindi)</a></li><li><a href="en/grah-bhav-phal.html">Planets in houses</a></li><li><a href="en/nakshatra-list.html">27 nakshatras</a></li><li><a href="rashi.html">12 signs (Hindi)</a></li><li><a href="en/tyohar-2026.html">Festivals 2026</a></li><li><a href="en/tyohar-2027.html">Festivals 2027</a></li><li><a href="vivah-muhurat-2026.html">Marriage muhurat 2026 (Hindi)</a></li><li><a href="en/vivah-muhurat-2027.html">Marriage muhurat 2027</a></li><li><a href="en/griha-pravesh-muhurat-2027.html">Griha pravesh muhurat 2027</a></li><li><a href="en/shubh-muhurat-2027.html">Shubh muhurat 2027</a></li><li><a href="en/bhakti-sangrah.html">Bhakti collection (Hindi)</a></li>
           <li><a href="en/panchang.html">Panchang &amp; muhurat (Hindi)</a></li>
@@ -1094,18 +998,18 @@
   <script src="timing-engine.js?v=2" defer></script>
   <script src="narrative-rules.js" defer></script>
   <script src="kundali-engine.js?v=6" defer></script>
-  <script src="free-report.js?v=11" defer></script>
   <script src="jt-promo-en.js?v=7" defer></script>
-  <script src="jt-ref.js?v=3" defer></script>
-  <script src="jt-checkout.js?v=36" defer></script>
-  <script src="sampurna-preview-en.js?v=3" defer></script>
+  <script src="jt-ref.js?v=4" defer></script>
+  <script src="jt-checkout.js?v=37" defer></script>
+  <script src="free-report.js?v=12" defer></script>
+  <script src="sampurna-preview-en.js?v=4" defer></script>
   <script src="sampurna-names.js?v=1" defer></script>
   <script src="jt-life.js?v=1" defer></script>
   <script src="sampurna-analysis-en.js?v=2" defer></script>
-  <script src="sampurna-report-en.js?v=3" defer></script>
+  <script src="sampurna-report-en.js?v=4" defer></script>
   <script src="jt-upay.js?v=4" defer></script>
-  <script src="sampurna-admin.js?v=3" defer></script>
-  <script src="sampurna-auto.js?v=5" defer></script>
+  <script src="sampurna-admin.js?v=4" defer></script>
+  <script src="sampurna-auto.js?v=6" defer></script>
 
   <script>
     // ========================================================================
@@ -1930,10 +1834,17 @@
       }
     }
 
-    // Workspaces: 'instant' (free dossier), 'sampurna' (₹1,101 preview), 'manual' (removed).
-    // The birth-details form is shared: it moves into the ₹1,101 screen and back.
+    // Workspaces: 'instant' (free dossier), 'sampurna' (₹99 preview), 'manual' (removed).
+    // The birth-details form is shared: it moves into the ₹99 screen and back.
     var __jtFormHome = null;
     window.__jtWorkspace = 'instant';
+    // "₹99 भुगतान करें": same checks and preview as the preview button, then the payment box opens by itself
+    function jtPayNow() {
+      const f = document.getElementById('lifeDossierForm'); if (!f) return;
+      window.__jtPayNow = Date.now();
+      if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+    window.jtPayNow = jtPayNow;
     function switchWorkspaceMode(mode) {
       const box = {
         instant:  document.getElementById('instantWorkspaceContainer'),
@@ -1959,7 +1870,8 @@
         if (t) t.classList.toggle('active', k === mode);
       });
       window.__jtWorkspace = mode;
-      // ₹1,101 kundali: birth time and city are compulsory
+      const payNow = document.getElementById('spPayNowBtn'); if (payNow) payNow.classList.toggle('hidden', mode !== 'sampurna');
+      // ₹99 kundali: birth time and city are compulsory
       const strict = mode === 'sampurna';
       ['birthTime', 'birthPlace'].forEach((id) => { const el = document.getElementById(id); if (el) { el.required = strict; if (!strict) el.setCustomValidity(''); } });
       document.querySelectorAll('#lifeDossierForm .jt-opt').forEach((el) => el.classList.toggle('hidden', strict));
@@ -2068,8 +1980,8 @@
   </script>
 <div id="jt-reviews" data-limit="4"></div>
     <script src="reviews-data.js?v=5"></script>
-    <script src="jt-reviews-en.js?v=8" defer></script>
-    <script src="jt-payment.js?v=6" defer></script>
+    <script src="jt-reviews-en.js?v=9" defer></script>
+    <script src="jt-payment.js?v=7" defer></script>
 <script>(function(){try{var q=new URLSearchParams(location.search);if(!q.get("lang")){var r=document.getElementById("reportLang");if(r)r.value="en";}}catch(e){}})();</script>
 </body>
 </html>

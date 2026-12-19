@@ -1,7 +1,7 @@
-/* Jyotish Tark — ₹199 mobile number numerology report.
+/* Jyotish Tark — ₹99 mobile number numerology report.
    Uses the same calculation as the free check (window.JT_NM.numCalc in numerology-tools.js),
    so the paid report never disagrees with the free result.
-   - JTMobileReport.after(data)  → shows the ₹199 offer under the free result
+   - JTMobileReport.after(data)  → shows the ₹99 offer under the free result
    - JTMobileReport.build(o)     → complete printable A4 HTML (cover + 8 chapters)
    - ?jtpaid=mobile&order_id=…   → verifies payment, then opens the report with a PDF button
    Tone: safe and calm — no number is called "unlucky", no one is told they must change it;
@@ -295,8 +295,8 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.6pt}ta
       const o = read(); if (!o) return;
       const { name, dob, lang } = o;
       ga("mobile_report_click", { score: d.score });
-      if (window.JTCheckout && window.JTCheckout.enabled()) window.JTCheckout.pay("mobile", o, { title: T("मोबाइल नंबर रिपोर्ट — ₹199", "Mobile number report — ₹199"), lang });
-      else location.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T(`नमस्ते, मुझे ₹199 की मोबाइल नंबर रिपोर्ट चाहिए। नंबर: ${d.digits}, नाम: ${name}, जन्मतिथि: ${dob}`, `Hello, I want the ₹199 mobile number report. Number: ${d.digits}, name: ${name}, DOB: ${dob}`));
+      if (window.JTCheckout && window.JTCheckout.enabled()) window.JTCheckout.pay("mobile", o, { title: T("मोबाइल नंबर रिपोर्ट — ₹99", "Mobile number report — ₹99"), lang });
+      else location.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T(`नमस्ते, मुझे ₹99 की मोबाइल नंबर रिपोर्ट चाहिए। नंबर: ${d.digits}, नाम: ${name}, जन्मतिथि: ${dob}`, `Hello, I want the ₹99 mobile number report. Number: ${d.digits}, name: ${name}, DOB: ${dob}`));
     });
   }
 

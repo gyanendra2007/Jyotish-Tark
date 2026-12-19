@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JYOTISH TARK — ₹1,101 SAMPURNA KUNDALI PREVIEW (traditional patri style)
+   JYOTISH TARK — ₹99 SAMPURNA KUNDALI PREVIEW (traditional patri style)
    Shown below the free dossier on kundali-form.html. Visible parts use the
    visitor's real computed chart; locked parts show only placeholder bars —
    the real 30-page report is prepared after payment, so nothing hidden here
@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   const RO = window.JTRef && window.JTRef.offer("sampurna");
-  const PRICE = RO ? RO.price : 1101;
+  const PRICE = RO ? RO.price : 99;
   const PAY_LINK = (window.JTRef && window.JTRef.link("sampurna")) || "https://payments.cashfree.com/forms/sampurnakundali";
   const RASHI = [null, "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
   const PL = { Asc: "लग्न", Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
@@ -218,7 +218,7 @@
     return { html: out.join(""), order: { name: ctx.name, dob: ctx.dob, tob: tob, pob: pob } };
   }
 
-  // The ₹1,101 preview lives in its own workspace (#sampurnaWorkspaceContainer);
+  // The ₹99 preview lives in its own workspace (#sampurnaWorkspaceContainer);
   // the free dossier only gets a small link card to it.
   const EN_PAGE = /\/en\//.test(location.pathname);
   function teaser() {
@@ -227,7 +227,7 @@
       card = document.createElement("article");
       card.id = "chapter-sampurna";
       card.className = "no-print";
-      card.innerHTML = `<div class="sp" style="border-width:2px"><div class="sp-ok" style="margin:14px;flex-wrap:wrap"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7A1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><div style="flex:1;min-width:200px"><b>${EN_PAGE ? "Your Full Kundali Report (₹1,101) preview is ready" : "आपकी सम्पूर्ण कुंडली (₹1,101) का प्रीव्यू तैयार है"}</b><span>${EN_PAGE ? "35+ pages · 17 chapters · PDF in English" : "35+ पेज · 17 अध्याय · भुगतान की पुष्टि होते ही PDF — अलग पेज पर देखें"}</span></div><button type="button" class="sp-btn" style="max-width:260px;margin:0" data-sp-open>${EN_PAGE ? "See preview" : "प्रीव्यू देखें"}</button></div></div>`;
+      card.innerHTML = `<div class="sp" style="border-width:2px"><div class="sp-ok" style="margin:14px;flex-wrap:wrap"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7A1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><div style="flex:1;min-width:200px"><b>${EN_PAGE ? "Your Full Kundali Report (₹99) preview is ready" : "आपकी सम्पूर्ण कुंडली (₹99) का प्रीव्यू तैयार है"}</b><span>${EN_PAGE ? "35+ pages · 17 chapters · PDF in English" : "35+ पेज · 17 अध्याय · भुगतान की पुष्टि होते ही PDF — अलग पेज पर देखें"}</span></div><button type="button" class="sp-btn" style="max-width:260px;margin:0" data-sp-open>${EN_PAGE ? "See preview" : "प्रीव्यू देखें"}</button></div></div>`;
     }
     const dk = document.getElementById("chapter-planets");
     const out = document.getElementById("masterDossierOutput");
@@ -286,10 +286,8 @@
       try { localStorage.setItem("jt-sampurna-order", JSON.stringify({ o: oid + (off === 100 ? "-P" : "-H"), n: o.name || "", g: (document.getElementById("userGender") || {}).value || "", m: (document.getElementById("spMarital") || {}).value || "", d: o.dob || "", t: o.tob || "", p: o.pob || "", lat: pl.dataset.lat || "", lng: pl.dataset.lng || "", ts: Date.now(), promo: off })); } catch (e) { /* ignore */ }
       if (off === 100) { msg.textContent = "कोड लागू — आपकी सम्पूर्ण कुंडली बन रही है…"; setTimeout(() => { location.href = (EN_PAGE ? "en/" : "") + "kundali-form.html?jtpaid=sampurna"; }, 500); return false; }
     }, EN_PAGE ? "en" : "hi");
-    host.querySelector("#spHandBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      if (typeof window.switchWorkspaceMode === "function") window.switchWorkspaceMode("manual");
-    });
+    // "₹99 भुगतान करें" on the form: the preview is built first (same checks), then payment opens straight away
+    if (window.__jtPayNow && Date.now() - window.__jtPayNow < 60000) { window.__jtPayNow = 0; setTimeout(() => pay.click(), 150); }
     if (window.__jtWorkspace === "sampurna") {
       const ws = document.getElementById("sampurnaWorkspaceContainer");
       if (ws) ws.classList.add("sp-has-preview");

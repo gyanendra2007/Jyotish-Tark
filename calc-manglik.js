@@ -55,7 +55,7 @@
         <a class="jc-btn l" href="guna-milan-calculator.html">❤️ गुण मिलान करें</a>
         <a class="jc-btn l" href="consultation.html">ज्योतिषी से पूछें</a>
       </div>
-      <div class="jc-up"><b>पूरी कुण्डली चाहिए?</b> विवाह का समय, जीवनसाथी, करियर और 25 वर्ष की दशा — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹299 →</a></div>
+      <div class="jc-up"><b>पूरी कुण्डली चाहिए?</b> विवाह का समय, जीवनसाथी, करियर और 25 वर्ष की दशा — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹49 →</a></div>
       <p class="jc-note">यह गणना लग्न, चंद्र और शुक्र — तीनों से 1, 4, 7, 8, 12 भाव के पारंपरिक नियम पर है। कुछ परंपराएँ 2रे भाव को भी गिनती हैं। विवाह जैसे निर्णय में पूरी कुण्डली मिलान करवाएँ।</p>`;
     $("#mgShare").addEventListener("click", () => C.share({ title: "मंगल दोष जाँच", sub: o.name || "", big: lvl === "none" ? "✓" : lvl === "mild" ? "आंशिक" : "मांगलिक", bigSize: lvl === "none" ? 160 : 90, bigSub: title, lines: rows.map(([a, h, f]) => `${a}: मंगल ${C.ov(h)} भाव — ${f ? "दोष" : "ठीक"}`).concat(M.cancel.length && lvl !== "none" ? [`${M.cancel.length} परिहार (दोष कम करने वाले कारक)`] : []) }, "manglik-result"));
     $("#mgRes").scrollIntoView({ behavior: "smooth", block: "start" });

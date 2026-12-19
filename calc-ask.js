@@ -158,7 +158,7 @@
       <div class="ak-log" id="akLog"><div class="ak-bot">🙏 नमस्ते ${esc(K.o.name.split(" ")[0])} जी, आपकी कुंडली तैयार है। नीचे से कोई प्रश्न चुनें — हर उत्तर आपकी अपनी कुंडली के के.पी. सब-लॉर्ड और दशा से निकाला जाता है।</div></div>
       <div class="ak-chips" id="akChips">${ORDER.map((k) => `<button type="button" class="ak-q" data-q="${k}">${Q[k].t}</button>`).join("")}</div>
       <form class="ak-row" id="akFree"><input id="akTxt" type="text" placeholder="या लिखें: जैसे “शादी कब होगी”" aria-label="अपना प्रश्न लिखें"><button class="jc-btn" type="submit">पूछें</button></form>
-      <div class="jc-up" style="margin-top:14px"><b>पूरा विश्लेषण चाहिए?</b> सब विषय एक PDF में — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹299 →</a><br><b>आपका प्रश्न सूची में नहीं?</b> सीधे ज्योतिषी से पूछें — <a href="${ASK_LINK}" target="_blank" rel="noopener" id="akPaid">एक प्रश्न ₹101 →</a> <small>(उत्तर 24 घंटे में WhatsApp पर)</small></div>`;
+      <div class="jc-up" style="margin-top:14px"><b>पूरा विश्लेषण चाहिए?</b> सब विषय एक PDF में — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹49 →</a><br><b>आपका प्रश्न सूची में नहीं?</b> सीधे ज्योतिषी से पूछें — <a href="${ASK_LINK}" target="_blank" rel="noopener" id="akPaid">एक प्रश्न ₹101 →</a> <small>(उत्तर 24 घंटे में WhatsApp पर)</small></div>`;
     $("#akEdit").addEventListener("click", () => { $("#akForm").hidden = false; ch.hidden = true; });
     ch.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => ask(b.dataset.q, b.textContent)));
     $("#akFree").addEventListener("submit", (e) => {

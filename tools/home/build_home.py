@@ -16,7 +16,7 @@ FORM = '''<form class="jh-form" id="homeQuickKundaliForm" onsubmit="launchKundal
   <div class="row"><div><label for="homeUserDob">जन्म तिथि</label><input type="date" id="homeUserDob" required></div>
   <div><label for="homeUserLang">भाषा</label><select id="homeUserLang"><option value="hi">हिंदी</option><option value="en">English</option></select></div></div>
   <button type="submit" class="jh-btn p">कुंडली देखें →</button>
-  <div class="alt"><a href="kundali-form.html">जन्म समय व स्थान के साथ पूरी कुंडली</a><a href="sampurna-kundali.html">सम्पूर्ण कुंडली ₹1,101</a></div>
+  <div class="alt"><a href="kundali-form.html">जन्म समय व स्थान के साथ पूरी कुंडली</a><a href="sampurna-kundali.html">सम्पूर्ण कुंडली ₹99</a></div>
 </form>'''
 
 HERO_TEXT = '''<div class="jh-hero-t">
@@ -51,7 +51,7 @@ SERVICES = '<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><spa
     card('kundali-milan.html', 'images/ui/card-milan', 'कुंडली मिलान', '36 गुण, मंगल दोष और नाड़ी दोष — शादी से पहले।', 'मुफ़्त', alt='कुंडली मिलान'),
     '<a class="jh-card" href="vivah-milan-report.html"><div class="im" aria-hidden="true" style="background:#F6E7C9"><svg viewBox="0 0 320 200" width="100%" height="100%"><circle cx="135" cy="112" r="44" fill="none" stroke="#7A1F1F" stroke-width="10"/><circle cx="185" cy="112" r="44" fill="none" stroke="#B8892B" stroke-width="10"/><path d="M150 52l10-16 10 16-10 10z" fill="#E9C46A" stroke="#7A1F1F" stroke-width="2"/></svg></div><div class="bd"><h3>विवाह मिलान रिपोर्ट</h3><p>गुण मिलान + दोनों का मंगल दोष + आप दोनों के लिए 2027 के मुहूर्त — एक PDF।</p><div class="ft"><span class="pr">₹399</span><span class="go">देखें →</span></div></div></a>',
     '<a class="jh-card" href="prem-report.html"><div class="im" aria-hidden="true" style="background:#F6E7C9"><svg viewBox="0 0 320 200" width="100%" height="100%"><path d="M160 170C96 128 72 100 72 72a40 40 0 0 1 88-18 40 40 0 0 1 88 18c0 28-24 56-88 98z" fill="#7A1F1F" stroke="#E9C46A" stroke-width="3"/></svg></div><div class="bd"><h3>प्रेम जीवन रिपोर्ट</h3><p>लव मैरिज या अरेंज्ड, प्रेम का अनुकूल समय, जीवनसाथी और विवाह का समय।</p><div class="ft"><span class="pr">₹299</span><span class="go">देखें →</span></div></div></a>',
-    card('sampurna-kundali.html', 'images/ui/card-career', 'सम्पूर्ण कुंडली', '35+ पेज की PDF: करियर, धन, विवाह, दशा और उपाय।', '₹1,101', alt='सम्पूर्ण कुंडली — करियर व भविष्य'),
+    card('sampurna-kundali.html', 'images/ui/card-career', 'सम्पूर्ण कुंडली', '35+ पेज की PDF: करियर, धन, विवाह, दशा और उपाय।', '₹99', alt='सम्पूर्ण कुंडली — करियर व भविष्य'),
     card('consultation.html', 'images/ui/gyanendra', 'ज्योतिषी से बात', 'ऑडियो या वीडियो कॉल — पहली 5 मिनट मुफ़्त।', '₹301 से', alt='ज्योतिषी ज्ञानेंद्र सिंह तोमर'),
     card('numerology.html', '', 'अंक ज्योतिष', 'मूलांक, भाग्यांक और नाम का अंक — मुफ़्त कैलकुलेटर।', 'मुफ़्त'),
 ]) + '</div></div></section>'

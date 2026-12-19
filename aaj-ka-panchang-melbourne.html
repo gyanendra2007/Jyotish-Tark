@@ -295,8 +295,8 @@
     </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="rashi.css?v=5">
-  <link rel="stylesheet" href="jt-theme.css?v=22">
-  <script src="jt-site.js?v=66" defer></script>
+  <link rel="stylesheet" href="jt-theme.css?v=23">
+  <script src="jt-site.js?v=67" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -352,31 +352,6 @@
         </ol>
     </nav>
 
-    <!-- LIVE MUHURAT RADAR & COUNTDOWN BAR -->
-    <section class="max-w-6xl mx-4 md:mx-auto mt-4">
-        <div id="live-radar-box" class="radar-neutral rounded-2xl p-4 md:px-8 md:py-5 flex flex-col md:flex-row items-center justify-between gap-4 transition-all duration-500">
-            <div class="flex items-center space-x-4">
-                <div class="relative flex items-center justify-center">
-                    <span id="radar-pulse" class="pulse-dot bg-amber-400"></span>
-                    <span id="radar-dot" class="h-3 w-3 rounded-full bg-amber-400 absolute"></span>
-                </div>
-                <div>
-                    <div class="text-xs uppercase tracking-wider text-gray-300 font-semibold flex items-center gap-2">
-                        <span id="radar-loc">LIVE COSMIC RADAR (MELBOURNE · Melbourne time)</span>
-                        <span id="live-clock" class="text-amber-300 font-mono">--:--:--</span>
-                    </div>
-                    <h2 id="radar-status-title" class="text-lg md:text-xl font-bold text-white mt-0.5">
-                        Calculating current planetary window...
-                    </h2>
-                </div>
-            </div>
-            <div class="bg-slate-900/80 px-5 py-2.5 rounded-xl border border-white/10 text-center min-w-[210px]">
-                <div id="radar-timer-label" class="text-xs text-gray-400 uppercase">Window Countdown</div>
-                <div id="radar-countdown" class="text-2xl font-mono font-bold text-amber-300">--h --m --s</div>
-            </div>
-        </div>
-    </section>
-
     <!-- Hero, Date Switcher & Action Buttons -->
     <section class="cosmic-bg rounded-2xl shadow-2xl max-w-6xl mx-4 md:mx-auto mt-6 p-6 md:p-10 text-center relative overflow-hidden">
         <div class="relative z-10">
@@ -410,148 +385,6 @@
                 <div class="flex items-center bg-slate-800 px-3 py-1.5 rounded-xl border border-gray-600">
                     <i class="fas fa-calendar-alt text-amber-300 mr-2 text-sm"></i>
                     <input type="date" id="datePicker" min="2020-01-01" max="2035-12-31" onchange="onDatePickerChange(this.value)" class="bg-transparent text-white text-sm focus:outline-none cursor-pointer" />
-                </div>
-            </div>
-
-            <!-- Audio Panchang & WhatsApp Status Generator Buttons -->
-            <div class="flex flex-wrap items-center justify-center gap-4">
-                <button onclick="speakPanchang()" id="audioBtn" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-sm shadow-lg transition flex items-center gap-2">
-                    <i class="fas fa-volume-high text-lg"></i> <span>आज का पंचांग सुनें (30 Sec Audio)</span>
-                </button>
-                <button onclick="downloadStatusCard()" class="px-6 py-3 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg transition flex items-center gap-2 border border-emerald-400/40">
-                    <i class="fab fa-whatsapp text-lg"></i> <span>Download WhatsApp Status Card</span>
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Cross-Linking Conversion Bridge: Kundali & Rashifal Banner -->
-    <section class="max-w-6xl mx-auto px-4 mt-6">
-        <div class="glass-card p-5 rounded-2xl border-l-4 border-amber-400 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="space-y-1">
-                <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">
-                    <i class="fas fa-star mr-1"></i> व्यक्तिगत जन्म कुंडली एवं गोचर
-                </span>
-                <h2 class="text-lg md:text-xl font-bold text-white">
-                    क्या आप जानते हैं कि आज का गोचर आपकी व्यक्तिगत कुंडली में कौन सा भाव सक्रिय कर रहा है?
-                </h2>
-                <p class="text-xs md:text-sm text-gray-300">
-                    पंचांग सामान्य मुहूर्त बताता है, जबकि आपकी लग्न कुंडली और महादशा आपके व्यक्तिगत लाभ का निर्धारण करती है।
-                </p>
-            </div>
-            <div class="flex flex-wrap gap-2.5 shrink-0">
-                <a href="rashifal.html" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-amber-400/30 transition flex items-center gap-1.5">
-                    <i class="fas fa-sun"></i> आज का राशिफल देखें
-                </a>
-                <a href="kundali-form.html" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-95 text-white font-bold text-xs shadow-lg transition flex items-center gap-1.5">
-                    <i class="fas fa-scroll"></i> फ्री 45-Min कुंडली डॉसियर →
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- PERSONAL CHANDRA & TARA BALA CALCULATOR -->
-    <section class="max-w-6xl mx-auto px-4 mt-8">
-        <div class="glass-card rounded-2xl p-6 md:p-8 border-l-4 border-purple-500">
-            <div class="mb-6">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full">
-                    ✨ Personalized Vedic Meter
-                </span>
-                <h2 class="text-2xl md:text-3xl font-bold text-white mt-2">
-                    आज का तारा बल और चंद्र बल (Your Personal Day Score)
-                </h2>
-                <p class="text-gray-300 text-sm mt-1">
-                    अपनी जन्म राशि और जन्म नक्षत्र चुनें — हमारा सिस्टम आपकी पसंद याद रखेगा और प्रतिदिन आपका व्यक्तिगत कॉस्मिक स्कोर दिखाएगा:
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                <div>
-                    <label class="block text-xs font-semibold text-amber-300 uppercase mb-2">1. आपकी जन्म राशि (Moon Sign)</label>
-                    <select id="userRashiSelect" onchange="calculatePersonalLuck()" class="w-full bg-slate-900/90 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400 text-sm">
-                        <option value="">-- अपनी राशि चुनें --</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-amber-300 uppercase mb-2">2. आपका जन्म नक्षत्र (Birth Star)</label>
-                    <select id="userNakshatraSelect" onchange="calculatePersonalLuck()" class="w-full bg-slate-900/90 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400 text-sm">
-                        <option value="">-- अपना नक्षत्र चुनें (Optional) --</option>
-                    </select>
-                </div>
-                <div>
-                    <button onclick="calculatePersonalLuck()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition text-sm">
-                        <i class="fas fa-bolt mr-2"></i> अपना आज का भाग्य जांचें
-                    </button>
-                </div>
-            </div>
-
-            <!-- Output Box for Personal Luck -->
-            <div id="personal-luck-result" class="hidden mt-6 p-5 rounded-xl bg-slate-900/80 border border-white/15">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
-                    <div class="text-center p-4 rounded-xl bg-white/5 border border-white/10">
-                        <div class="text-xs text-gray-400 uppercase">आपका कॉस्मिक स्कोर</div>
-                        <div id="luck-score-badge" class="text-4xl font-extrabold text-amber-300 my-1">--%</div>
-                        <div id="luck-verdict-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-full inline-block">--</div>
-                    </div>
-                    <div class="md:col-span-3 space-y-2 text-sm">
-                        <div id="chandra-bala-text" class="text-gray-200"></div>
-                        <div id="tara-bala-text" class="text-gray-200"></div>
-                        <div id="personal-remedy-text" class="text-amber-300 font-medium pt-1 border-t border-white/10"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- INTERACTIVE "WHAT DO YOU WANT TO DO TODAY?" FILTER -->
-    <section class="max-w-6xl mx-auto px-4 mt-8">
-        <div class="glass-card rounded-2xl p-6 md:p-8 text-center">
-            <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">
-                आज आप क्या करना चाहते हैं? (Instant Muhurat Checker)
-            </h2>
-            <p class="text-gray-300 text-sm mb-6">
-                किसी भी कार्य पर क्लिक करें और जानें कि चयनित तिथि, वार और नक्षत्र उसके लिए शास्त्र सम्मत शुभ हैं या नहीं:
-            </p>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-                <button onclick="selectActivity('vehicle')" id="btn-act-vehicle" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
-                    <i class="fas fa-car text-2xl text-amber-300"></i>
-                    <span class="text-xs font-semibold">वाहन / गैजेट खरीद</span>
-                </button>
-                <button onclick="selectActivity('finance')" id="btn-act-finance" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
-                    <i class="fas fa-coins text-2xl text-amber-300"></i>
-                    <span class="text-xs font-semibold">लोन / धन लेन-देन</span>
-                </button>
-                <button onclick="selectActivity('travel')" id="btn-act-travel" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
-                    <i class="fas fa-plane-departure text-2xl text-amber-300"></i>
-                    <span class="text-xs font-semibold">यात्रा एवं दिशा शूल</span>
-                </button>
-                <button onclick="selectActivity('property')" id="btn-act-property" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
-                    <i class="fas fa-house-chimney text-2xl text-amber-300"></i>
-                    <span class="text-xs font-semibold">प्रॉपर्टी / गृह कार्य</span>
-                </button>
-                <button onclick="selectActivity('career')" id="btn-act-career" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
-                    <i class="fas fa-briefcase text-2xl text-amber-300"></i>
-                    <span class="text-xs font-semibold">नया व्यापार / जॉब</span>
-                </button>
-                <button onclick="selectActivity('medical')" id="btn-act-medical" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
-                    <i class="fas fa-scissors text-2xl text-amber-300"></i>
-                    <span class="text-xs font-semibold">बाल/नाखून व स्वास्थ्य</span>
-                </button>
-            </div>
-
-            <!-- Activity Verdict Display -->
-            <div id="activity-verdict-box" class="bg-slate-900/85 border border-white/15 rounded-xl p-5 text-left flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex items-start gap-4">
-                    <div id="act-icon-badge" class="text-3xl mt-1">🚗</div>
-                    <div>
-                        <h3 id="act-title" class="text-lg font-bold text-white">वाहन / गैजेट खरीद मुहूर्त</h3>
-                        <p id="act-desc" class="text-gray-300 text-sm mt-1">जानकारी लोड हो रही है...</p>
-                    </div>
-                </div>
-                <div class="bg-white/5 px-5 py-3 rounded-xl border border-white/10 text-center min-w-[140px]">
-                    <div class="text-xs text-gray-400">अनुकूलता (Score)</div>
-                    <div id="act-score" class="text-2xl font-extrabold text-emerald-400">--%</div>
                 </div>
             </div>
         </div>
@@ -681,6 +514,138 @@
         </div>
     </section>
 
+    <!-- LIVE MUHURAT RADAR & COUNTDOWN BAR -->
+    <section class="max-w-6xl mx-4 md:mx-auto mt-4">
+        <div id="live-radar-box" class="radar-neutral rounded-2xl p-4 md:px-8 md:py-5 flex flex-col md:flex-row items-center justify-between gap-4 transition-all duration-500">
+            <div class="flex items-center space-x-4">
+                <div class="relative flex items-center justify-center">
+                    <span id="radar-pulse" class="pulse-dot bg-amber-400"></span>
+                    <span id="radar-dot" class="h-3 w-3 rounded-full bg-amber-400 absolute"></span>
+                </div>
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-gray-300 font-semibold flex items-center gap-2">
+                        <span id="radar-loc">LIVE COSMIC RADAR (MELBOURNE · Melbourne time)</span>
+                        <span id="live-clock" class="text-amber-300 font-mono">--:--:--</span>
+                    </div>
+                    <h2 id="radar-status-title" class="text-lg md:text-xl font-bold text-white mt-0.5">
+                        Calculating current planetary window...
+                    </h2>
+                </div>
+            </div>
+            <div class="bg-slate-900/80 px-5 py-2.5 rounded-xl border border-white/10 text-center min-w-[210px]">
+                <div id="radar-timer-label" class="text-xs text-gray-400 uppercase">Window Countdown</div>
+                <div id="radar-countdown" class="text-2xl font-mono font-bold text-amber-300">--h --m --s</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE "WHAT DO YOU WANT TO DO TODAY?" FILTER -->
+    <section class="max-w-6xl mx-auto px-4 mt-8">
+        <div class="glass-card rounded-2xl p-6 md:p-8 text-center">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">
+                आज आप क्या करना चाहते हैं? (Instant Muhurat Checker)
+            </h2>
+            <p class="text-gray-300 text-sm mb-6">
+                किसी भी कार्य पर क्लिक करें और जानें कि चयनित तिथि, वार और नक्षत्र उसके लिए शास्त्र सम्मत शुभ हैं या नहीं:
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+                <button onclick="selectActivity('vehicle')" id="btn-act-vehicle" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
+                    <i class="fas fa-car text-2xl text-amber-300"></i>
+                    <span class="text-xs font-semibold">वाहन / गैजेट खरीद</span>
+                </button>
+                <button onclick="selectActivity('finance')" id="btn-act-finance" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
+                    <i class="fas fa-coins text-2xl text-amber-300"></i>
+                    <span class="text-xs font-semibold">लोन / धन लेन-देन</span>
+                </button>
+                <button onclick="selectActivity('travel')" id="btn-act-travel" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
+                    <i class="fas fa-plane-departure text-2xl text-amber-300"></i>
+                    <span class="text-xs font-semibold">यात्रा एवं दिशा शूल</span>
+                </button>
+                <button onclick="selectActivity('property')" id="btn-act-property" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
+                    <i class="fas fa-house-chimney text-2xl text-amber-300"></i>
+                    <span class="text-xs font-semibold">प्रॉपर्टी / गृह कार्य</span>
+                </button>
+                <button onclick="selectActivity('career')" id="btn-act-career" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
+                    <i class="fas fa-briefcase text-2xl text-amber-300"></i>
+                    <span class="text-xs font-semibold">नया व्यापार / जॉब</span>
+                </button>
+                <button onclick="selectActivity('medical')" id="btn-act-medical" class="activity-btn p-3.5 rounded-xl flex flex-col items-center justify-center gap-2 text-white">
+                    <i class="fas fa-scissors text-2xl text-amber-300"></i>
+                    <span class="text-xs font-semibold">बाल/नाखून व स्वास्थ्य</span>
+                </button>
+            </div>
+
+            <!-- Activity Verdict Display -->
+            <div id="activity-verdict-box" class="bg-slate-900/85 border border-white/15 rounded-xl p-5 text-left flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div id="act-icon-badge" class="text-3xl mt-1">🚗</div>
+                    <div>
+                        <h3 id="act-title" class="text-lg font-bold text-white">वाहन / गैजेट खरीद मुहूर्त</h3>
+                        <p id="act-desc" class="text-gray-300 text-sm mt-1">जानकारी लोड हो रही है...</p>
+                    </div>
+                </div>
+                <div class="bg-white/5 px-5 py-3 rounded-xl border border-white/10 text-center min-w-[140px]">
+                    <div class="text-xs text-gray-400">अनुकूलता (Score)</div>
+                    <div id="act-score" class="text-2xl font-extrabold text-emerald-400">--%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PERSONAL CHANDRA & TARA BALA CALCULATOR -->
+    <section class="max-w-6xl mx-auto px-4 mt-8">
+        <div class="glass-card rounded-2xl p-6 md:p-8 border-l-4 border-purple-500">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full">
+                    ✨ Personalized Vedic Meter
+                </span>
+                <h2 class="text-2xl md:text-3xl font-bold text-white mt-2">
+                    आज का तारा बल और चंद्र बल (Your Personal Day Score)
+                </h2>
+                <p class="text-gray-300 text-sm mt-1">
+                    अपनी जन्म राशि और जन्म नक्षत्र चुनें — हमारा सिस्टम आपकी पसंद याद रखेगा और प्रतिदिन आपका व्यक्तिगत कॉस्मिक स्कोर दिखाएगा:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label class="block text-xs font-semibold text-amber-300 uppercase mb-2">1. आपकी जन्म राशि (Moon Sign)</label>
+                    <select id="userRashiSelect" onchange="calculatePersonalLuck()" class="w-full bg-slate-900/90 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400 text-sm">
+                        <option value="">-- अपनी राशि चुनें --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-amber-300 uppercase mb-2">2. आपका जन्म नक्षत्र (Birth Star)</label>
+                    <select id="userNakshatraSelect" onchange="calculatePersonalLuck()" class="w-full bg-slate-900/90 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400 text-sm">
+                        <option value="">-- अपना नक्षत्र चुनें (Optional) --</option>
+                    </select>
+                </div>
+                <div>
+                    <button onclick="calculatePersonalLuck()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition text-sm">
+                        <i class="fas fa-bolt mr-2"></i> अपना आज का भाग्य जांचें
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Box for Personal Luck -->
+            <div id="personal-luck-result" class="hidden mt-6 p-5 rounded-xl bg-slate-900/80 border border-white/15">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
+                    <div class="text-center p-4 rounded-xl bg-white/5 border border-white/10">
+                        <div class="text-xs text-gray-400 uppercase">आपका कॉस्मिक स्कोर</div>
+                        <div id="luck-score-badge" class="text-4xl font-extrabold text-amber-300 my-1">--%</div>
+                        <div id="luck-verdict-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-full inline-block">--</div>
+                    </div>
+                    <div class="md:col-span-3 space-y-2 text-sm">
+                        <div id="chandra-bala-text" class="text-gray-200"></div>
+                        <div id="tara-bala-text" class="text-gray-200"></div>
+                        <div id="personal-remedy-text" class="text-amber-300 font-medium pt-1 border-t border-white/10"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Dynamic Astrologer's Cosmic Guidance -->
     
 
@@ -697,6 +662,18 @@
 
     <!-- WHATSAPP STATUS SHAREABLE GRAPHIC CARD PREVIEW -->
     <section class="max-w-4xl mx-auto px-4 py-8">
+        <div class="mb-6">
+
+            <!-- Audio Panchang & WhatsApp Status Generator Buttons (moved down, Dec 2026) -->
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="speakPanchang()" id="audioBtn" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-sm shadow-lg transition flex items-center gap-2">
+                    <i class="fas fa-volume-high text-lg"></i> <span>आज का पंचांग सुनें (30 Sec Audio)</span>
+                </button>
+                <button onclick="downloadStatusCard()" class="px-6 py-3 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg transition flex items-center gap-2 border border-emerald-400/40">
+                    <i class="fab fa-whatsapp text-lg"></i> <span>Download WhatsApp Status Card</span>
+                </button>
+            </div>
+        </div>
         <div class="text-center mb-4">
             <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">📲 Daily Viral Share Card</span>
             <h3 class="text-2xl font-bold text-white">WhatsApp एवं Instagram Status कार्ड</h3>
@@ -747,6 +724,31 @@
         </div>
     </section>
 
+    <!-- Cross-Linking Conversion Bridge: Kundali & Rashifal Banner -->
+    <section class="max-w-6xl mx-auto px-4 mt-6">
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-amber-400 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                    <i class="fas fa-star mr-1"></i> व्यक्तिगत जन्म कुंडली एवं गोचर
+                </span>
+                <h2 class="text-lg md:text-xl font-bold text-white">
+                    क्या आप जानते हैं कि आज का गोचर आपकी व्यक्तिगत कुंडली में कौन सा भाव सक्रिय कर रहा है?
+                </h2>
+                <p class="text-xs md:text-sm text-gray-300">
+                    पंचांग सामान्य मुहूर्त बताता है, जबकि आपकी लग्न कुंडली और महादशा आपके व्यक्तिगत लाभ का निर्धारण करती है।
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+                <a href="rashifal.html" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-amber-400/30 transition flex items-center gap-1.5">
+                    <i class="fas fa-sun"></i> आज का राशिफल देखें
+                </a>
+                <a href="kundali-form.html" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-95 text-white font-bold text-xs shadow-lg transition flex items-center gap-1.5">
+                    <i class="fas fa-scroll"></i> फ्री 45-Min कुंडली डॉसियर →
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- Comprehensive Synchronized 4-Column Master Footer -->
     </main>
 
@@ -791,7 +793,7 @@
         <h2>सेवाएं</h2>
         <ul>
           <li><a href="kundali-form.html">मुफ़्त जन्म कुंडली</a></li>
-          <li><a href="sampurna-kundali.html">सम्पूर्ण कुंडली · ₹1,101</a></li><li><a href="consultation.html">परामर्श · पहली कॉल मुफ़्त</a></li>
+          <li><a href="sampurna-kundali.html">सम्पूर्ण कुंडली · ₹99</a></li><li><a href="consultation.html">परामर्श · पहली कॉल मुफ़्त</a></li>
           <li><a href="rashifal.html">राशिफल</a></li>
           <li><a href="weekly-rashifal.html">साप्ताहिक राशिफल</a></li><li><a href="masik-rashifal-december-2026.html">मासिक राशिफल</a></li><li><a href="gochar-2027.html">गोचर 2027</a></li><li><a href="kundali-se-poochho.html">कुंडली से पूछो</a></li><li><a href="my-report.html">मेरी रिपोर्ट दोबारा पाएँ</a></li><li><a href="aaj-ka-panchang-delhi.html">शहर का पंचांग</a></li><li><a href="rashi-jodi.html">राशि जोड़ी</a></li><li><a href="grah-bhav-phal.html">ग्रह-भाव फल</a></li><li><a href="nakshatra-list.html">27 नक्षत्र</a></li><li><a href="rashi.html">12 राशियां</a></li><li><a href="tyohar-2026.html">त्योहार 2026</a></li><li><a href="tyohar-2027.html">त्योहार 2027</a></li><li><a href="vivah-muhurat-2026.html">विवाह मुहूर्त 2026</a></li><li><a href="vivah-muhurat-2027.html">विवाह मुहूर्त 2027</a></li><li><a href="griha-pravesh-muhurat-2027.html">गृह प्रवेश मुहूर्त 2027</a></li><li><a href="shubh-muhurat-2027.html">शुभ मुहूर्त 2027</a></li><li><a href="bhakti-sangrah.html">भक्ति संग्रह</a></li>
           <li><a href="panchang.html">पंचांग व मुहूर्त</a></li>

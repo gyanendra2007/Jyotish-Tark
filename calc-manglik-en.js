@@ -56,7 +56,7 @@
         <a class="jc-btn l" href="guna-milan-calculator.html">❤️ Do guna milan</a>
         <a class="jc-btn l" href="consultation.html">Ask the astrologer</a>
       </div>
-      <div class="jc-up"><b>Want the full kundali?</b> Time of marriage, spouse, career and 25 years of dasha — <a href="kp-astrology.html">KP detailed report ₹299 →</a></div>
+      <div class="jc-up"><b>Want the full kundali?</b> Time of marriage, spouse, career and 25 years of dasha — <a href="kp-astrology.html">KP detailed report ₹49 →</a></div>
       <p class="jc-note">This calculation uses the traditional rule of the 1st, 4th, 7th, 8th and 12th houses from the lagna, Moon and Venus. Some traditions also count the 2nd house. For a decision like marriage, get full kundali matching done.</p>`;
     $("#mgShare").addEventListener("click", () => C.share({ title: "Mangal dosha check", sub: o.name || "", big: lvl === "none" ? "✓" : lvl === "mild" ? "partial" : "manglik", bigSize: lvl === "none" ? 160 : 90, bigSub: title, lines: rows.map(([a, h, f]) => `${a}: Mars ${C.ov(h)} house — ${f ? "dosha" : "fine"}`).concat(M.cancel.length && lvl !== "none" ? [`${M.cancel.length} parihar (factors that reduce the dosha)`] : []) }, "manglik-result"));
     $("#mgRes").scrollIntoView({ behavior: "smooth", block: "start" });

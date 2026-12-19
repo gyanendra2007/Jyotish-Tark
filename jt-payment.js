@@ -1,8 +1,8 @@
 /* ==========================================================================
    JYOTISH TARK — KUNDALI PAYMENT SCREEN
    Payments go straight to our UPI ID (window.JT_UPI in jt-site.js); Cashfree closed our account in Nov 2026.
-   Default: the ₹1,101 Sampurna Kundali.
-   An order may carry its own amount / product / delivery (e.g. the ₹1,101
+   Default: the ₹99 Sampurna Kundali.
+   An order may carry its own amount / product / delivery (e.g. the ₹99
    sampurna kundali from sampurna-preview.js).
    Edit only the settings block below.
    ========================================================================== */

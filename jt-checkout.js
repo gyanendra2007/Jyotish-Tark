@@ -14,7 +14,7 @@ window.JTCheckout = (function () {
   // ---- UPI (Cashfree closed our account in Nov 2026; customers now pay straight to this UPI ID) ----
   // the UPI ID itself is set once, at the top of jt-site.js (window.JT_UPI)
   const upiCfg = () => (window.JT_UPI_OFF ? { id: "", name: "Jyotish Tark" } : window.JT_UPI || { id: "", name: "Jyotish Tark" });
-  const PRICES = { kp: { inr: 299, usd: 19 }, nm: { inr: 299, usd: 19 }, sampurna: { inr: 1101, usd: 49 }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 199, usd: 12 }, vp: { inr: 299, usd: 19 }, vivah: { inr: 399, usd: 24 }, prem: { inr: 299, usd: 19 } };
+  const PRICES = { kp: { inr: 49, usd: 19 }, nm: { inr: 99, usd: 19 }, sampurna: { inr: 99, usd: 49 }, prashna: { inr: 101, usd: 9 }, mobile: { inr: 99, usd: 12 }, vp: { inr: 99, usd: 19 }, vivah: { inr: 399, usd: 24 }, prem: { inr: 299, usd: 19 } };
   const PAGE = { kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html" };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -175,7 +175,7 @@ window.JTCheckout = (function () {
       go.disabled = true; go.textContent = T("कृपया रुकें…", "Please wait…"); err.textContent = "";
       const extra = Object.assign({}, d.extra || {}, q ? { question: q } : {});
       let r;
-      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { product, intl: nri(), currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
+      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { product, intl: product === "kp", currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
       catch (e) { r = { ok: false, error: "network" }; }
       if (!r || !r.ok) {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
@@ -359,7 +359,7 @@ window.JTCheckout = (function () {
      when no redirect happens (error, cod, free). */
   async function start(product, b) {
     let r;
-    if (offerOn(product) && !(await offerReady())) return { ok: false, error: "offer_wait" }; try { r = await post("create", Object.assign({ product, intl: nri(), currency: "INR" }, b)); } catch (e) { r = { ok: false, error: "network" }; }
+    if (offerOn(product) && !(await offerReady())) return { ok: false, error: "offer_wait" }; try { r = await post("create", Object.assign({ product, intl: product === "kp", currency: "INR" }, b)); } catch (e) { r = { ok: false, error: "network" }; }
     if (!r || !r.ok || r.cod || r.free) return r;
     if (b && b.expect != null && Math.round(Number(r.amount)) !== Math.round(Number(b.expect))) return { ok: false, error: "price", amount: r.amount, order_id: r.order_id };
     ga("begin_checkout", { value: r.amount || 0, currency: "INR", items: [{ item_name: product }] });
