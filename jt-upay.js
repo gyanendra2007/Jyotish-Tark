@@ -197,7 +197,7 @@
     Mars: {
       day: ["मंगलवार, सुबह", "Tuesday morning"],
       mantra: [["ॐ अं अंगारकाय नमः", "Om Am Angarakaya Namah"], ["ॐ क्रां क्रीं क्रौं सः भौमाय नमः (बीज मंत्र)", "Om Kraam Kreem Kraum Sah Bhaumaya Namah (beeja mantra)"], ["ॐ अंगारकाय विद्महे शक्तिहस्ताय धीमहि तन्नो भौमः प्रचोदयात् (मंगल गायत्री)", "Om Angarakaya Vidmahe Shaktihastaya Dhimahi Tanno Bhaumah Prachodayat (Mangal Gayatri)"], ["धरणीगर्भसम्भूतं विद्युत्कान्तिसमप्रभम्। कुमारं शक्तिहस्तं तं मंगलं प्रणमाम्यहम्॥", "Dharani-garbha-sambhutam vidyut-kanti-samaprabham, kumaram shakti-hastam tam mangalam pranamamyaham"]],
-      path: [["हनुमान चालीसा (रोज़ या मंगलवार को 7 बार)", "Hanuman Chalisa (daily, or 7 times on Tuesday)"], ["मंगलवार को सुंदरकांड", "Sundarkand on Tuesdays"], ["ऋणमोचक मंगल स्तोत्र (क़र्ज़ हो तो)", "Rina-mochaka Mangal Stotra (if there is debt)"], ["स्कंद षष्ठी कवच / कार्तिकेय पूजा", "Skanda Shashti Kavacham / Kartikeya worship"]],
+      path: [["हनुमान चालीसा (रोज़ या मंगलवार को 7 बार)", "Hanuman Chalisa (daily, or 7 times on Tuesday)"], ["मंगलवार को सुंदरकांड", "Sundarkand on Tuesdays"], ["ऋणमोचक मंगल स्तोत्र (क़र्ज़ हो तो)", "Rina-mochaka Mangal Stotra (if there is debt)"], ["स्कंद षष्ठी कवच / कार्तिकेय पूजा", "Skanda Shashti Kavacham / Kartikeya worship"], ["मंगल चण्डिका स्तोत्र (मंगलवार)", "Mangal Chandika Stotra (Tuesday)"]],
       vrat: ["मंगलवार का व्रत — एक समय मीठा भोजन, नमक नहीं; हनुमान जी को सिंदूर-चमेली का तेल।", "Tuesday fast — one sweet meal, no salt; sindoor and jasmine oil to Hanuman."],
       dan: [["लाल मसूर की दाल", "red lentils (masoor)"], ["गुड़ और लाल वस्त्र", "jaggery and red cloth"], ["रक्तदान (स्वास्थ्य ठीक हो तो)", "blood donation (if your health allows)"], ["तांबे की वस्तु", "a copper item"]],
       seva: [["भाई-बहनों और साथियों से मेल; उनकी मदद", "keep peace with siblings and colleagues; help them"], ["सैनिकों, पुलिस या खिलाड़ियों की मदद", "support soldiers, police or sportspeople"]],
@@ -346,7 +346,7 @@
   var DOSHA = {
     manglik: { t: ["मांगलिक दोष", "Manglik dosha"], o: [
       ["मंगलवार को हनुमान चालीसा/सुंदरकांड और हनुमान जी को सिंदूर-चमेली का तेल।", "Hanuman Chalisa or Sundarkand on Tuesday; sindoor and jasmine oil to Hanuman."],
-      ["मंगल चंडिका स्तोत्र या \"ॐ अं अंगारकाय नमः\" 108 बार।", "The Mangal Chandika Stotra or \"Om Am Angarakaya Namah\" 108 times."],
+      ["मंगलवार को मंगल चण्डिका स्तोत्र (jyotishtark.in/mangal-chandika-stotra.html) या \"ॐ अं अंगारकाय नमः\" 108 बार।", "The Mangal Chandika Stotra on Tuesday (jyotishtark.in/mangal-chandika-stotra.html) or \"Om Am Angarakaya Namah\" 108 times."],
       ["मंगलवार को लाल मसूर, गुड़ का दान; रक्तदान (स्वास्थ्य ठीक हो तो)।", "Donate red lentils and jaggery on Tuesday; donate blood if healthy."],
       ["विवाह से पहले दोनों कुंडलियों का मिलान — दोनों मांगलिक हों तो दोष का असर संतुलित माना जाता है।", "Match both charts before marriage — when both are Manglik, the effect is traditionally considered balanced."]] },
     kaalsarp: { t: ["कालसर्प योग", "Kaal Sarp yoga"], o: [
