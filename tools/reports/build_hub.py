@@ -26,7 +26,7 @@ ROWS = [
  ('vivah-milan-report.html', '₹399', '₹399', 'विवाह मिलान रिपोर्ट', 'Marriage Match Report', 'दो कुंडलियों का मिलान', 'Matching two charts', 'गुण मिलान, मंगल दोष, दोनों की दशा', 'guna milan, Mangal dosha, both dashas', True),
  ('consultation.html', '₹301 से', 'from ₹301', 'परामर्श (कॉल)', 'Consultation (call)', 'ज्योतिषी से सीधे बात', 'Talk to the astrologer', 'ऑडियो/वीडियो कॉल — पहली 5 मिनट की कॉल मुफ़्त', 'audio or video call — first 5-minute call free', True),
 ]
-HAS_EN = {'kundali-se-poochho.html': False}
+HAS_EN = {}
 PICK = [
  ('शादी कब होगी?', 'When will I marry?', 'vivah-samay-report.html'),
  ('नौकरी, व्यापार या करियर बदलना', 'Job, business or a career change', 'career-report.html'),
@@ -58,7 +58,9 @@ def page(en):
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": title, "url": url,
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": 'https://jyotishtark.in/' + ('en/' if en and HAS_EN.get(r[0], True) else '') + r[0], "name": r[4 if en else 3]} for i, r in enumerate(ROWS)]}
     head = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', head, count=1, flags=re.S)
-    link = lambda p: ('en/' + p if en and HAS_EN.get(p, True) else p)
+    # en/reports.html has no <base>: English pages are siblings, Hindi-only pages are one level up
+    EN_HAVE = lambda p: os.path.exists(os.path.join(ROOT, 'en', p))
+    link = lambda p: (p if EN_HAVE(p) else '../' + p) if en else p
     trs = ''.join(f'<tr><td><a href="{link(r[0])}"><b>{esc(r[4] if en else r[3])}</b></a></td><td style="white-space:nowrap"><b>{esc(r[2] if en else r[1])}</b></td><td>{esc(r[6] if en else r[5])}</td><td>{esc(r[8] if en else r[7])}</td><td>{T("हाँ", "Yes") if r[9] else T("नहीं", "No")}</td></tr>' for r in ROWS)
     picks = ''.join(f'<li><b>{esc(p[1] if en else p[0])}</b> → <a href="{link(p[2])}">{esc(next((r[4] if en else r[3]) for r in ROWS if r[0] == p[2]))}</a></li>' for p in PICK)
     home = 'https://jyotishtark.in/' + ('en/' if en else '')

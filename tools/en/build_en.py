@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=23">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=75" defer></script>
+  <script src="../jt-site.js?v=76" defer></script>
 </head>
 <body>'''
 

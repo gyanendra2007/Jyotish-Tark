@@ -10,7 +10,7 @@ ROWS = [  # (name, link, what, usd)
  ('2027 Yearly Report', 'en/mera-2027.html', 'month by month 2027 from dasha and transit', 12),
  ('Kundali Milan Patra', 'en/vivah-milan-report.html', 'two charts: 36-guna table, Nadi/Bhakoot, Mangal dosha for both, remedies', 5),
  ('Marriage Match Report', 'en/vivah-milan-report.html', 'the full 15–20 page match report with 2027 wedding muhurats', 15),
- ('Written answer to one question', 'kundali-se-poochho.html', 'the astrologer reads your chart and answers one question in writing on WhatsApp', 8),
+ ('Written answer to one question', 'en/kundali-se-poochho.html', 'the astrologer reads your chart and answers one question in writing on WhatsApp', 8),
  ('Audio / video call — 30 min', 'en/consultation.html', 'talk to astrologer Gyanendra Singh Tomar directly (WhatsApp call)', 20),
  ('Audio / video call — 60 min', 'en/consultation.html', 'a detailed chart reading', 35),
 ]
@@ -31,7 +31,7 @@ def build():
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": r[0]} for i, r in enumerate(ROWS)]}
     head = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', head, count=1, flags=re.S)
     wa = 'https://wa.me/' + WA + '?text=' + urllib.parse.quote("Hello, I am outside India and would like to order: ____ (report or call).\nName:\nDate of birth:\nTime of birth:\nPlace of birth (city, country):\nI'd like to pay by PayPal / Wise.")
-    trs = ''.join(f'<tr><td><a href="{r[1]}"><b>{esc(r[0])}</b></a><br><span style="color:#7A1F1F;font-size:1.1em"><b>${r[3]}</b></span></td><td>{esc(r[2])}</td></tr>' for r in ROWS)
+    trs = ''.join(f'<tr><td><a href="{r[1][3:] if r[1].startswith("en/") else "../" + r[1]}"><b>{esc(r[0])}</b></a><br><span style="color:#7A1F1F;font-size:1.1em"><b>${r[3]}</b></span></td><td>{esc(r[2])}</td></tr>' for r in ROWS)
     main = f'''<main id="main" class="rs-page sk-page">
     <nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/en/">Home</a> / <span>Outside India</span></nav>
     <section class="rs-hero"><div>
