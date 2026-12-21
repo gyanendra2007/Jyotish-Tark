@@ -1,4 +1,4 @@
-/* Jyotish Tark — automatic delivery of the ₹99 detailed numerology report.
+/* Jyotish Tark — automatic delivery of the ₹199 detailed numerology report.
    The paid card saves name + date of birth + language in this browser before payment;
    After payment the checkout brings the customer to numerology.html?jtpaid=nm, where the
    report is built and shown with a PDF button. */
@@ -35,7 +35,7 @@
     ov.innerHTML = `<div class="jtx-card" aria-live="polite">${html}</div>`;
   }
   function help(title, msg) {
-    overlay(`<h2>${title}</h2><p>${msg}</p><a class="jtx-btn g" href="${wa(T("नमस्ते, मैंने ₹99 अंक ज्योतिष रिपोर्ट का भुगतान किया है। कृपया मेरी रिपोर्ट भेजें।", "Hello, I have paid for the ₹99 numerology report. Please send my report."))}" target="_blank" rel="noopener">${T("WhatsApp पर संदेश भेजें", "Message us on WhatsApp")}</a>`);
+    overlay(`<h2>${title}</h2><p>${msg}</p><a class="jtx-btn g" href="${wa(T("नमस्ते, मैंने ₹199 अंक ज्योतिष रिपोर्ट का भुगतान किया है। कृपया मेरी रिपोर्ट भेजें।", "Hello, I have paid for the ₹199 numerology report. Please send my report."))}" target="_blank" rel="noopener">${T("WhatsApp पर संदेश भेजें", "Message us on WhatsApp")}</a>`);
   }
   function printHtml(html, frame) {
     let w = null;

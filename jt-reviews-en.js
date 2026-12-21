@@ -199,7 +199,7 @@
         <label class="jtr-f"><span>Your name *</span><input name="name" required maxlength="60" autocomplete="name"></label>
         <label class="jtr-f"><span>City</span><input name="city" maxlength="40" autocomplete="address-level2"></label>
         <label class="jtr-f"><span>Which service did you take?</span><select name="service">
-          <option>Free kundali</option><option>Full Kundali Report (₹99)</option><option>Personal consultation</option>
+          <option>Free kundali</option><option>Full Kundali Report (₹299)</option><option>Personal consultation</option>
           <option>Numerology</option><option>Other</option></select></label>
         <div class="jtr-f"><span>Rating *</span><div class="jtr-rate" role="radiogroup" aria-label="Rating">
           ${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="false" aria-label="${n} stars" data-v="${n}">★</button>`).join("")}</div></div>
@@ -265,7 +265,7 @@
         <form data-step="2" hidden novalidate>
           <div class="jtr-me" data-me></div>
           <div class="jtr-f"><span>Rating *</span><div class="jtr-rate" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="false" aria-label="${n} stars" data-v="${n}">★</button>`).join("")}</div></div>
-          <label class="jtr-f"><span>Which service did you take?</span><select name="service"><option>Free kundali</option><option>Full Kundali Report (₹99)</option><option>KP detailed report</option><option>Numerology report</option><option>Question to the astrologer</option><option>Consultation</option><option>Free calculator</option><option>Other</option></select></label>
+          <label class="jtr-f"><span>Which service did you take?</span><select name="service"><option>Free kundali</option><option>Full Kundali Report (₹299)</option><option>KP detailed report</option><option>Numerology report</option><option>Question to the astrologer</option><option>Consultation</option><option>Free calculator</option><option>Other</option></select></label>
           <label class="jtr-f"><span>City</span><input name="city" maxlength="40" autocomplete="address-level2"></label>
           <label class="jtr-f"><span>Your experience * (at least 15 characters)</span><textarea name="text" required maxlength="1500"></textarea></label>
           <div class="jtr-row"><button type="button" class="jtr-btn jtr-x" data-jtr-close>Cancel</button><button type="submit" class="jtr-btn jtr-btn-w">Send review</button></div>

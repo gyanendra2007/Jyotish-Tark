@@ -86,7 +86,7 @@
       ${P0 ? `<h3>Numerology: your Personal Year ${py} — “${P0[0]}”</h3><p>${P0[1]} <b>Lucky colour for 2027:</b> ${P0[2]}.</p>` : ""}
       <div class="jc-act"><button class="jc-btn" type="button" id="yrShare">📲 Share my 2027 card</button><a class="jc-btn l" href="en/${SLUG[R - 1]}-rashifal-2027.html">${R0} Horoscope 2027 in detail</a></div>
       <div id="vpHost"></div>
-      <div class="jc-up"><b>Everyone shares a sign, but not a kundali.</b> How is your own dasha in 2027? — <a href="kp-astrology.html">KP detailed report ₹49 →</a> · <a href="numerology.html#nm-sample">Numerology report →</a></div>
+      <div class="jc-up"><b>Everyone shares a sign, but not a kundali.</b> How is your own dasha in 2027? — <a href="kp-astrology.html">KP detailed report ₹99 →</a> · <a href="numerology.html#nm-sample">Numerology report →</a></div>
       <p class="jc-note">This is worked out from the real 2027 planetary transits (Lahiri ayanamsa) seen from your Moon sign. It is general guidance, not a guarantee.</p>`;
     $("#yrShare").addEventListener("click", () => C.share({ title: "My 2027 ✨", sub: `${o.name ? o.name + " · " : ""}${R0}`, big: theme.replace("Year of ", ""), bigSize: theme.length > 14 ? 70 : 84, bigSub: "— a year of", lines: [`Good months: ${best.map((x) => MON[x.i]).join(", ")}`, `Careful: ${hard.map((x) => MON[x.i]).join(", ")}`].concat(P0 ? [`Personal Year ${py} — ${P0[0]} · colour: ${P0[2]}`] : []), foot: "See yours too — free “Your 2027”" }, "mera-2027"));
     if (window.JTVarshphal) window.JTVarshphal.offer($("#vpHost"), () => { const r = C.read("yr", { name: true, time: true, place: true }); return mode === "birth" ? r : { o: {}, miss: ["the name in the \"Birth details\" tab", "time of birth", "place of birth"] }; });

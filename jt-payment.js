@@ -1,8 +1,8 @@
 /* ==========================================================================
    JYOTISH TARK — KUNDALI PAYMENT SCREEN
    Payments go straight to our UPI ID (window.JT_UPI in jt-site.js).
-   Default: the ₹99 Sampurna Kundali.
-   An order may carry its own amount / product / delivery (e.g. the ₹99
+   Default: the ₹299 Sampurna Kundali.
+   An order may carry its own amount / product / delivery (e.g. the ₹299
    sampurna kundali from sampurna-preview.js).
    Edit only the settings block below.
    ========================================================================== */

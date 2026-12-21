@@ -1,4 +1,4 @@
-/* Jyotish Tark — KP page: form, place search, free KP chart PDF, ₹49 paid report via UPI,
+/* Jyotish Tark — KP page: form, place search, free KP chart PDF, ₹99 paid report via UPI,
    owner promo code (100% off) and automatic delivery after payment (?jtpaid=kp). */
 (function () {
   "use strict";
@@ -196,7 +196,7 @@
     try { order = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { order = null; }
     if (order && Date.now() - (order.ts || 0) > 30 * 864e5) order = null;
     if (!order || !order.dob || !order.time || isNaN(order.lat)) {
-      overlay(`<h2>भुगतान के लिए धन्यवाद 🙏</h2><p>इस फ़ोन/ब्राउज़र में आपका जन्म विवरण नहीं मिला (शायद भुगतान किसी दूसरे फ़ोन से हुआ)। WhatsApp पर अपना नाम, जन्मतिथि, समय और स्थान भेजें — रिपोर्ट वहीं भेज दी जाएगी।</p><a class="jtx-btn g" href="${wa("नमस्ते, मैंने ₹49 KP रिपोर्ट का भुगतान किया है। मेरा विवरण: ")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`);
+      overlay(`<h2>भुगतान के लिए धन्यवाद 🙏</h2><p>इस फ़ोन/ब्राउज़र में आपका जन्म विवरण नहीं मिला (शायद भुगतान किसी दूसरे फ़ोन से हुआ)। WhatsApp पर अपना नाम, जन्मतिथि, समय और स्थान भेजें — रिपोर्ट वहीं भेज दी जाएगी।</p><a class="jtx-btn g" href="${wa("नमस्ते, मैंने ₹99 KP रिपोर्ट का भुगतान किया है। मेरा विवरण: ")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a>`);
       return;
     }
     buildAndShow(order, true, order.oid);

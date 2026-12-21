@@ -1138,7 +1138,7 @@
       `• Spread: ${modeObj.titleEn}\n` +
       `• Cards Drawn: ${cardNamesEn}\n` +
       `• Probability Score: ${prob}%\n` +
-      `I want to book my ₹99 Sampurna Kundali to understand these planetary blocks.`
+      `I want to book my ₹299 Sampurna Kundali to understand these planetary blocks.`
     );
     const waUrl = `https://wa.me/919236491389?text=${waText}`;
 

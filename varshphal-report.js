@@ -7,7 +7,9 @@
    - ?jtpaid=vp&order_id=…          → verifies payment and opens the report */
 (function () {
   "use strict";
-  const PRICE = 299, WA = "919236491389", KEY = "jt-vp-order", YEAR = 2027;
+  // New Year price: ₹99 until 5 Jan 2027 (IST), then the normal ₹199
+  const VP_END = Date.parse("2027-01-06T00:00:00+05:30"), VP_OFF = Date.now() < VP_END;
+  const PRICE = VP_OFF ? 99 : 199, WA = "919236491389", KEY = "jt-vp-order", YEAR = 2027;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* ignore */ } };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
@@ -191,7 +193,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
       <ul><li>2027 में आपकी <b>महादशा-अंतर्दशा</b> और हर दौर का असर</li><li>गुरु, शनि, राहु का गोचर — <b>लग्न और चंद्र दोनों से</b>; साढ़ेसाती / ढैय्या</li><li><b>12 महीनों का फल</b> — हर महीने की 5 अच्छी तारीखें आपके नक्षत्र से</li><li>करियर, धन, रिश्ते, सेहत, पढ़ाई और दशा के अनुसार सरल उपाय</li></ul>
       <p class="vp-sm" style="margin:0 0 8px">रिपोर्ट के लिए ऊपर फ़ॉर्म में <b>नाम, जन्म समय और जन्म स्थान</b> भरें।</p>
       <p class="vp-err" id="vpErr" aria-live="polite"></p>
-      <div class="vp-row"><span class="vp-price">₹${PRICE}</span><button type="button" class="vp-buy" id="vpBuy">₹${PRICE} में रिपोर्ट पाएँ →</button></div><div data-promo></div>
+      <div class="vp-row"><span class="vp-price">${VP_OFF ? '<s style="font-size:.6em;color:#8A7A6A;font-weight:500">₹199</s> ' : ""}₹${PRICE}</span><button type="button" class="vp-buy" id="vpBuy">₹${PRICE} में रिपोर्ट पाएँ →</button></div><div data-promo></div>${VP_OFF ? '<p class="vp-sm" style="margin:6px 0 0"><b>नए साल का दाम ₹99 — 5 जनवरी 2027 तक</b>, फिर ₹199।</p>' : ""}
       <p class="vp-sm">UPI, कार्ड, नेट बैंकिंग · भुगतान के तुरंत बाद इसी पेज पर रिपोर्ट खुलेगी · बाद में "मेरी रिपोर्ट" पेज से दोबारा पाएँ</p></div>`;
     const old = document.getElementById("vpOffer"); if (old) old.remove();
     host.appendChild(box);

@@ -52,28 +52,28 @@ const SITE = "https://jyotishtark.in/";
 
 // product → page, prices (INR always; USD only where an English report exists)
 const PRODUCTS = {
-  kp:       { name: "KP report",          page: "kp-astrology.html",       inr: 49,  usd: 19 },
-  nm:       { name: "Numerology report",  page: "numerology.html",         inr: 99,  usd: 19 },
-  sampurna: { name: "Sampurna Kundali",   page: "kundali-form.html",       inr: 99, usd: 49 },
+  kp:       { name: "KP report",          page: "kp-astrology.html",       inr: 99,  usd: 19 },
+  nm:       { name: "Numerology report",  page: "numerology.html",         inr: 199,  usd: 19 },
+  sampurna: { name: "Sampurna Kundali",   page: "kundali-form.html",       inr: 299, usd: 49 },
   prashna:  { name: "One question",       page: "kundali-se-poochho.html", inr: 101,  usd: 9 },
-  mobile:   { name: "Mobile number report", page: "mobile-number-numerology.html", inr: 99, usd: 12 },
-  vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 99, usd: 19 },
+  mobile:   { name: "Mobile number report", page: "mobile-number-numerology.html", inr: 199, usd: 12 },
+  vp:       { name: "Varshphal 2027 report", page: "mera-2027.html", inr: 199, usd: 19 },
   vivah:    { name: "Marriage match report", page: "vivah-milan-report.html", inr: 399, usd: 24 },
   prem:     { name: "Love life report",   page: "prem-report.html",        inr: 299,  usd: 19 },
-  career:   { name: "Career report",       page: "kundali-form.html",       inr: 29,  usd: null },
-  gochar:   { name: "Jupiter-Saturn transit report", page: "kundali-form.html", inr: 29, usd: null },
-  sadesati: { name: "Sade Sati report",    page: "kundali-form.html",       inr: 29,  usd: null },
-  upay:     { name: "Remedies report",     page: "kundali-form.html",       inr: 29,  usd: null },
+  career:   { name: "Career report",       page: "kundali-form.html",       inr: 99,  usd: null },
+  gochar:   { name: "Jupiter-Saturn transit report", page: "kundali-form.html", inr: 99, usd: null },
+  sadesati: { name: "Sade Sati report",    page: "kundali-form.html",       inr: 99,  usd: null },
+  upay:     { name: "Remedies report",     page: "kundali-form.html",       inr: 99,  usd: null },
   milan:    { name: "Kundali Milan Patra",  page: "vivah-milan-report.html", inr: 49,  usd: null },
-  vsamay:   { name: "Marriage timing report", page: "kundali-form.html",     inr: 29,  usd: null },
-  santan:   { name: "Children report",     page: "kundali-form.html",       inr: 29,  usd: null },
-  videsh:   { name: "Foreign travel & settlement report", page: "kundali-form.html", inr: 29, usd: null },
-  shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 29,  usd: null },
+  vsamay:   { name: "Marriage timing report", page: "kundali-form.html",     inr: 99,  usd: null },
+  santan:   { name: "Children report",     page: "kundali-form.html",       inr: 99,  usd: null },
+  videsh:   { name: "Foreign travel & settlement report", page: "kundali-form.html", inr: 99, usd: null },
+  shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 99,  usd: null },
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
 // The live copy is https://jyotishtark.in/offer.json (read every 5 min): "prices" = ₹ per product, so prices change without a redeploy.
-const OFFER_FALLBACK = {"id": "price-dec26", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp", "career", "gochar", "sadesati", "upay", "vsamay", "santan", "videsh", "shiksha", "milan"], "prices": {"kp": 49, "nm": 99, "sampurna": 99, "mobile": 99, "vp": 99, "career": 29, "gochar": 29, "sadesati": 29, "upay": 29, "vsamay": 29, "santan": 29, "videsh": 29, "shiksha": 29, "milan": 49}, "note": "Prices from 19 Dec 2026 (not a time-limited offer). 'prices' = ₹ per product (server reads it live). Older server: inr / intl_inr (the site sends intl only for kp).", "catalog": {"vsamay": {"name": "Marriage timing report", "page": "kundali-form.html", "inr": 29}, "santan": {"name": "Children report", "page": "kundali-form.html", "inr": 29}, "videsh": {"name": "Foreign travel & settlement report", "page": "kundali-form.html", "inr": 29}, "shiksha": {"name": "Education report", "page": "kundali-form.html", "inr": 29}, "milan": {"name": "Kundali Milan Patra", "page": "vivah-milan-report.html", "inr": 49}}};  // same as offer.json
+const OFFER_FALLBACK = {"id": "price-dec26b", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp", "career", "gochar", "sadesati", "upay", "vsamay", "santan", "videsh", "shiksha", "milan"], "prices": {"kp": 99, "nm": 199, "sampurna": 299, "mobile": 199, "vp": 99, "career": 99, "gochar": 99, "sadesati": 99, "upay": 99, "vsamay": 99, "santan": 99, "videsh": 99, "shiksha": 99, "milan": 49}, "note": "Prices from 19 Dec 2026 (not a time-limited offer). 'prices' = ₹ per product (server reads it live). Older server: inr / intl_inr (the site sends intl only for kp).", "catalog": {"vsamay": {"name": "Marriage timing report", "page": "kundali-form.html", "inr": 99}, "santan": {"name": "Children report", "page": "kundali-form.html", "inr": 99}, "videsh": {"name": "Foreign travel & settlement report", "page": "kundali-form.html", "inr": 99}, "shiksha": {"name": "Education report", "page": "kundali-form.html", "inr": 99}, "milan": {"name": "Kundali Milan Patra", "page": "vivah-milan-report.html", "inr": 49}}, "until": {"vp": "2027-01-06T00:00:00+05:30"}};  // same as offer.json
 // A product from the list above, or a new one from offer.json "catalog" (so new reports need no redeploy).
 function PROD(id) {
   if (Object.prototype.hasOwnProperty.call(PRODUCTS, id)) return PRODUCTS[id];
@@ -92,6 +92,7 @@ function offerCfg() {
 function offerFor(product) {
   const o = offerCfg(), now = Date.now();
   if (now < new Date(o.start).getTime() || now >= new Date(o.end).getTime()) return null;
+  if (o.until && o.until[product] && now >= new Date(o.until[product]).getTime()) return null;  // that product's offer price has ended
   return (o.products || []).indexOf(product) >= 0 ? o : null;
 }
 // promo codes: SHA-256 of the UPPER-CASE code → % off (same list as jt-promo.js)
@@ -676,7 +677,7 @@ const CONSULT = {
   v30: { hi: "वीडियो कॉल · 30 मिनट", en: "Video call · 30 min", min: 30, inr: 1101 },
   v60: { hi: "वीडियो कॉल · 1 घंटा", en: "Video call · 1 hour", min: 60, inr: 2101 },
   k15: { hi: "15 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "15 min audio call + full kundali", min: 15, inr: 399 },
-  k30: { hi: "30 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "30 min audio call + full kundali", min: 30, inr: 599 }
+  k30: { hi: "सम्पूर्ण कुंडली + ज्योतिषी की जाँच + 30 मिनट कॉल", en: "Full kundali + astrologer review + 30 min call", min: 30, inr: 1101 }
 };
 function setupBooking() { CalendarApp.getDefaultCalendar().getName(); MailApp.getRemainingDailyQuota(); Logger.log("Booking is ready: Calendar and email are allowed."); }
 function istParts(ms) { const d = new Date(ms + IST); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: d.getUTCDay() }; }

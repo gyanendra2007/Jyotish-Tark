@@ -216,7 +216,7 @@
     email: "jyotishtark@gmail.com",
     acharyaHi: "आचार्य ज्ञानेन्द्र सिंह तोमर",
     acharyaEn: "Acharya Gyanendra Singh Tomar",
-    fullPrice: "₹99",
+    fullPrice: "₹299",
     fullPriceStrike: ""
   };
 

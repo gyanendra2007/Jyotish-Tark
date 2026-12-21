@@ -254,7 +254,7 @@
     const S = sections(M);
     const one = (D.nat.split(/[।.]/)[0] + (hi() ? "।" : ".")) + " " + (C2.LIFE2 ? H2(C2.LIFE2[p.lp] || C2.LIFE2[p.bhagyank]).split(/[।.]/)[0] + (hi() ? "।" : ".") : "");
     const waText = L(`मेरी अंक ज्योतिष रिपोर्ट: मूलांक ${p.mulank} (${pl(p.mulank)}), भाग्यांक ${p.lp}${nn ? `, नामांक ${nn.root}` : ""}। आप भी देखें: https://jyotishtark.in/numerology.html`, `My numerology: birth number ${p.mulank} (${pl(p.mulank)}), life path ${p.lp}${nn ? `, name number ${nn.root}` : ""}. Try yours: https://jyotishtark.in/numerology.html`);
-    const paidMsg = `नमस्ते, मुझे ₹99 वाली विस्तृत अंक ज्योतिष रिपोर्ट और नाम सुधार चाहिए।\nनाम: ${M.name || "-"}\nजन्मतिथि: ${p.d}-${p.mo}-${p.y}\nमूलांक ${p.mulank}, भाग्यांक ${p.lp}${nn ? `, नामांक ${nn.root}` : ""}`;
+    const paidMsg = `नमस्ते, मुझे ₹199 वाली विस्तृत अंक ज्योतिष रिपोर्ट और नाम सुधार चाहिए।\nनाम: ${M.name || "-"}\nजन्मतिथि: ${p.d}-${p.mo}-${p.y}\nमूलांक ${p.mulank}, भाग्यांक ${p.lp}${nn ? `, नामांक ${nn.root}` : ""}`;
     out.innerHTML = `<div class="nm-res nm-main">
       <div class="nm-mhead"><small>${L("अंक ज्योतिष रिपोर्ट", "Numerology report")}</small><h3>${M.name ? esc(M.name) : L("आपकी रिपोर्ट", "Your report")}</h3><span>${L("जन्मतिथि", "Date of birth")}: ${p.d}-${p.mo}-${p.y}</span></div>
       <div class="nm-tiles">
@@ -264,17 +264,17 @@
         ${tile(L(`व्यक्तिगत वर्ष ${Y}`, `Personal year ${Y}`), py, PM[py][hi() ? 0 : 1], L("इस साल का विषय", "This year's theme"))}
       </div>
       <p class="nm-oneline"><b>${L("एक लाइन में", "In one line")}:</b> ${one}</p>
-      <div class="nm-upsell"><span><b>${L("17 पेज की विस्तृत रिपोर्ट — ₹99", "17-page detailed report — ₹99")}</b> · ${L("स्वभाव, करियर, विवाह, 12 महीने का फल, नाम सुधार", "nature, career, marriage, 12-month forecast, name correction")}</span><a href="#nm-paid-card">${L("नमूना देखें व बनवाएँ ↓", "See sample & order ↓")}</a></div>
+      <div class="nm-upsell"><span><b>${L("17 पेज की विस्तृत रिपोर्ट — ₹199", "17-page detailed report — ₹199")}</b> · ${L("स्वभाव, करियर, विवाह, 12 महीने का फल, नाम सुधार", "nature, career, marriage, 12-month forecast, name correction")}</span><a href="#nm-paid-card">${L("नमूना देखें व बनवाएँ ↓", "See sample & order ↓")}</a></div>
       <div class="nm-today"><span>${L("आज का आपका अंक", "Your number today")}</span><b>${M.pdToday}</b><p>${C2.PD ? H2(C2.PD[M.pdToday]) : ""}</p></div>
       ${S.map(([t, h]) => `<div class="nm-card"><h4>${t}</h4>${h}</div>`).join("")}
       <div class="nm-paid" id="nm-paid-card">
-        <div><span class="nm-paid-tag">${L("विस्तृत रिपोर्ट · ₹99", "Detailed report · ₹99")}</span>
+        <div><span class="nm-paid-tag">${L("विस्तृत रिपोर्ट · ₹199", "Detailed report · ₹199")}</span>
         <h4>${L("17 पेज की विस्तृत अंक ज्योतिष रिपोर्ट + नाम सुधार", "17-page detailed numerology report + name correction")}</h4>
         <ul><li>${L("19 अध्याय — जीवनसाथी, आत्मांक, बाह्यांक, कर्म अंक, जीवन के चार चरण, 9 वर्ष का चक्र", "19 chapters — life partner, soul urge, personality, karmic numbers, life stages, 9-year cycle")}</li><li>${L("नाम सुधार के विकल्प, मोबाइल नंबर, शुभ तारीख़ें और उपाय", "Name spelling options, mobile number, lucky dates and remedies")}</li><li>${L("भुगतान के तुरंत बाद इसी पेज पर PDF — इंतज़ार नहीं", "PDF on this page right after payment — no waiting")}</li></ul>
         <div class="nm-smp-mini" aria-label="${L("नमूना पेज", "Sample pages")}">${[1, 2, 3, 4, 5, 6, 7].map((k) => `<a href="#nm-sample"><img src="images/nm-sample-${hi() ? "hi" : "en"}-${k}.webp" width="74" height="105" alt="" loading="lazy"></a>`).join("")}</div>
         <div class="nm-plang" role="radiogroup" aria-label="${L("रिपोर्ट की भाषा", "Report language")}"><span>${L("रिपोर्ट की भाषा", "Report language")}:</span>
           <label><input type="radio" name="nmProLang" value="hi"${hi() ? " checked" : ""}> हिंदी</label><label><input type="radio" name="nmProLang" value="en"${hi() ? "" : " checked"}> English</label></div></div>
-        <div><a class="nm-btn nm-wa" href="${(window.JTRef && window.JTRef.link("nm")) || "#jtpay-jyotishtarknumerology"}" data-paid>${window.JTCheckout && window.JTCheckout.enabled() && window.JTCheckout.currency("nm") === "USD" ? `Pay ${window.JTCheckout.price("nm").txt}` : window.JTRef && window.JTRef.offer("nm") ? L("₹89 का भुगतान करें (मित्र छूट)", "Pay ₹89 (friend offer)") : L("₹99 का भुगतान करें", "Pay ₹99")}</a>${window.JTRef ? window.JTRef.note("nm", LANG) : ""}
+        <div><a class="nm-btn nm-wa" href="${(window.JTRef && window.JTRef.link("nm")) || "#jtpay-jyotishtarknumerology"}" data-paid>${window.JTCheckout && window.JTCheckout.enabled() && window.JTCheckout.currency("nm") === "USD" ? `Pay ${window.JTCheckout.price("nm").txt}` : window.JTRef && window.JTRef.offer("nm") ? L("₹89 का भुगतान करें (मित्र छूट)", "Pay ₹89 (friend offer)") : L("₹199 का भुगतान करें", "Pay ₹199")}</a>${window.JTRef ? window.JTRef.note("nm", LANG) : ""}
         <p class="nm-small" style="margin:.4rem 0 0">${M.name ? L("रिपोर्ट इसी नाम और जन्मतिथि से बनेगी। भुगतान उसी फ़ोन/ब्राउज़र से करें।", "The report uses this name and date of birth. Pay from this same phone/browser.") : L("विस्तृत रिपोर्ट के लिए ऊपर अपना पूरा नाम भी लिखें।", "For the detailed report, also enter your full name above.")} <a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(paidMsg)}" target="_blank" rel="noopener">${L("सहायता", "Help")}</a></p><div data-promo></div></div>
       </div>
       <div class="nm-actions">
@@ -399,7 +399,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
     9: [["ऊर्जा और साहस", "मंगल का यह नंबर जोश और तेज़ी देता है।", "खेल, सुरक्षा, ज़मीन-जायदाद, इंजीनियरिंग", "ग़ुस्से में बात न करें।"], ["Energy and courage", "A Mars number — it brings drive and speed.", "Sports, security, property, engineering", "Don't talk in anger."]]
   };
   const PURPOSE = { business: [5, 6, 1, 3], job: [1, 3, 5, 8], creative: [6, 2, 3, 5], personal: [] };
-  // pure calculation shared by the free check and the ₹99 mobile report (mobile-report.js)
+  // pure calculation shared by the free check and the ₹199 mobile report (mobile-report.js)
   function numCalc(digits, dob, name, purpose) {
     purpose = PURPOSE[purpose] ? purpose : "personal";
     const D = digits.split("").map(Number), total = D.reduce((a, b) => a + b, 0), r = root(total) || 9;
@@ -536,7 +536,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
     }));
     if (LANG !== "hi") applyLang(); else document.querySelectorAll("[data-nm-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-nm-lang") === "hi")));
   }
-  // shared with numerology-pro.js (the ₹99 detailed report)
+  // shared with numerology-pro.js (the ₹199 detailed report)
   window.JT_NM = {
     withLang(l, fn) { const o = LANG; LANG = l === "en" ? "en" : "hi"; try { return fn(); } finally { LANG = o; } },
     lang: () => LANG, MT, model, sections, nameSuggestions, nameNum, match, root, master, sumDigits, reduceSteps, compound, cName, cText,

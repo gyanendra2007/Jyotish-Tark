@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=23">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=71" defer></script>
+  <script src="../jt-site.js?v=73" defer></script>
 </head>
 <body>'''
 
@@ -106,7 +106,7 @@ HOME_FORM = '''<form class="jh-form" id="enQuick">
   <div class="row"><div><label for="enDob">Date of birth</label><input type="date" id="enDob" required></div>
   <div><label for="enLang">Report language</label><select id="enLang"><option value="en">English</option><option value="hi">हिंदी</option></select></div></div>
   <button type="submit" class="jh-btn p">See my kundali →</button>
-  <div class="alt"><a href="kundali-form.html">Full chart with birth time &amp; place</a><a href="sampurna-kundali.html">Full report ₹99</a></div>
+  <div class="alt"><a href="kundali-form.html">Full chart with birth time &amp; place</a><a href="sampurna-kundali.html">Full report ₹299</a></div>
 </form>
 <script>document.getElementById('enQuick').addEventListener('submit',function(e){e.preventDefault();var n=document.getElementById('enName').value.trim(),d=document.getElementById('enDob').value,l=document.getElementById('enLang').value;if(!n||!d)return;
 try{localStorage.setItem('jt_prefill_dossier',JSON.stringify({name:n,dob:d,lang:l,autoRun:true}));}catch(x){}
@@ -122,18 +122,18 @@ HOME = f'''<main id="main"><style>{JH_CSS}
     <h1 class="jh-h">Your kundali, <span>in your language</span></h1>
     <p class="lead">Vedic astrology with reason, in plain English — free kundali, kundali matching, horoscope and panchang, and a direct talk with astrologer Gyanendra Singh Tomar when you need it.</p>
     <div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a><a class="jh-btn s" href="consultation.html">Talk to the astrologer</a></div>
-    <ul class="jh-chips"><li>Since 2020</li><li>125+ happy clients</li><li>Hindi &amp; English</li><li>40+ free tools</li></ul>
+    <ul class="jh-chips"><li>Since Dec 2024</li><li>125+ happy clients</li><li>Hindi &amp; English</li><li>40+ free tools</li></ul>
   </div>
   <div class="jh-arch"><div class="fr"><picture><source srcset="../images/ui/gyanendra-namaste.webp" type="image/webp"><img src="../images/ui/gyanendra-namaste.jpg" alt="Astrologer Gyanendra Singh Tomar" width="720" height="720" fetchpriority="high"></picture></div>
   <div class="nm"><b>Gyanendra Singh Tomar</b><small>Vedic astrologer, Lucknow</small></div></div></div>
 </section>
 <div class="jhB-form"><div class="jh-wrap">{HOME_FORM}</div></div>
-<div class="jh-trust"><ul><li>Serving since <b>2020</b></li><li><b>125+</b> happy clients</li><li>Consultations on WhatsApp, audio &amp; video</li><li>English &amp; Hindi</li></ul></div>
+<div class="jh-trust"><ul><li>Serving since <b>Dec 2024</b></li><li><b>125+</b> happy clients</li><li>Consultations on WhatsApp, audio &amp; video</li><li>English &amp; Hindi</li></ul></div>
 
 <section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">OUR SERVICES</span><h2 class="jh-h">For every question you carry</h2><p>Start with a free tool; go deeper with a detailed report or a direct conversation.</p></div><div class="jh-grid">
 {card('kundali-form.html', '../images/ui/card-kundali', 'Free birth chart', 'Lagna, navamsa, planets, dasha and a 12-chapter reading.', 'Free', alt='Birth chart')}
 {card('guna-milan-calculator.html', '../images/ui/card-milan', 'Kundali matching', '36-point guna milan, manglik and nadi dosha — before marriage.', 'Free', alt='Kundali matching')}
-{card('sampurna-kundali.html', '../images/ui/card-career', 'Full Kundali Report', '35+ page PDF in English: career, money, marriage, dasha timeline and remedies.', '₹99', alt='Full kundali report')}
+{card('sampurna-kundali.html', '../images/ui/card-career', 'Full Kundali Report', '35+ page PDF in English: career, money, marriage, dasha timeline and remedies.', '₹299', alt='Full kundali report')}
 {card('consultation.html', '../images/ui/gyanendra', 'Talk to the astrologer', 'Audio or video call — the first 5 minutes are free.', 'From ₹301', alt='Astrologer Gyanendra Singh Tomar')}
 {card('numerology.html', '', 'Numerology', 'Birth number, life path, name number and your mobile number — free calculators.', 'Free')}
 {card('mobile-number-numerology.html', 'MOBILE', 'Mobile number numerology', 'Does your mobile number suit your birth number? Free check, simple remedies.', 'Free')}
@@ -163,13 +163,13 @@ if('IntersectionObserver' in window){{var io=new IntersectionObserver(function(e
   <div><span class="jh-k">FOUNDER</span><h2 class="jh-h">Gyanendra Singh Tomar</h2>
   <p>A Vedic astrologer from Lucknow and an MBBS student. Studying science shaped a logical way of thinking — which is why this platform is called <b>“Jyotish Tark”</b> (astrology with reasoning): ancient knowledge, presented with logic and care.</p>
   <p>He has studied Parashari and Jaimini astrology, KP, Lal Kitab, Ashtakavarga and numerology. The aim is never to frighten you, but to give clear and honest guidance on career, marriage and life decisions.</p>
-  <ul class="jh-chips"><li>Since 2020</li><li>125+ happy clients</li><li>20+ career guidance</li><li>30+ marriage guidance</li></ul>
+  <ul class="jh-chips"><li>Since Dec 2024</li><li>125+ happy clients</li><li>20+ career guidance</li><li>30+ marriage guidance</li></ul>
   <div class="jh-cta" style="margin-top:18px"><a class="jh-btn p" href="consultation.html">Book a consultation</a><a class="jh-btn s" href="../about.html">Read more</a></div></div>
 </div></section>
 
 <section class="jh-sec"><div class="jh-wrap" style="max-width:860px"><div class="jh-st"><span class="jh-k">FAQ</span><h2 class="jh-h">Common questions</h2></div>
 <div class="rs-faq">
-<details><summary>Is the birth chart really free?</summary><p>Yes. The online kundali with lagna chart, navamsa, planets, dasha and a 12-chapter reading is free, and you can save it as a PDF on your phone. Paid options are the 35+ page Full Kundali Report (₹99) and consultations.</p></details>
+<details><summary>Is the birth chart really free?</summary><p>Yes. The online kundali with lagna chart, navamsa, planets, dasha and a 12-chapter reading is free, and you can save it as a PDF on your phone. Paid options are the 35+ page Full Kundali Report (₹299) and consultations.</p></details>
 <details><summary>Can I get my reading in English?</summary><p>Yes — the free kundali reading is available in English (choose “English” as the report language), and consultations are in English or Hindi. The 35+ page Full Kundali Report PDF is currently in Hindi.</p></details>
 <details><summary>I live outside India. How do I pay?</summary><p>We accept only Indian payments (₹ by Indian UPI). If you have an Indian UPI account you can pay directly; otherwise please contact the astrologer on WhatsApp.</p></details>
 <details><summary>Does astrology guarantee results?</summary><p>No. Astrology offers guidance, not guarantees. For health, legal or financial decisions please consult a qualified doctor, lawyer or financial adviser.</p></details>
@@ -188,8 +188,8 @@ PLANS = [('First call', '5 minutes', 'Free', 'For first-time callers — tell us
          ('Audio call', '1 hour', '₹901', 'A detailed discussion of your whole chart.'),
          ('Video call', '30 minutes', '₹1,101', 'Face to face, with your chart shown on screen.'),
          ('Video call', '1 hour', '₹2,101', 'Whole chart, dasha and remedies in detail.')]
-COMBOS = [('15-min audio call + Full Kundali Report', '₹399', 'The 35+ page Full Kundali Report and a 15-minute call about it.'),
-          ('30-min audio call + Full Kundali Report', '₹599', 'The full report and a 30-minute call to go through it.'),
+COMBOS = [
+          ('Full Kundali + astrologer’s review + 30-min call', '₹1,101', 'The astrologer personally reviews your Full Kundali Report, adds his own notes, then explains it on a 30-minute audio call.'),
           ('Remedies by message', '₹199', 'Remedies based on your chart, sent as a WhatsApp message — no call.')]
 def plan_card(t, d, p, s):
     msg = f'Hello, I would like to book: {t} · {d} ({p}). My name, date, time and place of birth are:'
@@ -204,7 +204,7 @@ CONSULT = f'''<main id="main" class="rs-page fx-page">
   </div></section>
   <section class="rs-sec"><h2>Audio and video calls</h2><div class="fx-two" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{''.join(plan_card(*p) for p in PLANS)}</div></section>
   <section class="rs-sec"><h2>Calls with the Full Kundali Report, and remedies</h2><div class="fx-two" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{''.join(plan_card(t, '', p, s).replace('<h3 style="margin:0"></h3>', '') for t, p, s in COMBOS)}</div>
-    <p class="rs-note">Only want a report? <a href="sampurna-kundali.html">Full Kundali Report ₹99</a> · or start free: <a href="kundali-form.html">birth chart</a>.</p></section>
+    <p class="rs-note">Only want a report? <a href="sampurna-kundali.html">Full Kundali Report ₹299</a> · or start free: <a href="kundali-form.html">birth chart</a>.</p></section>
   <section class="rs-sec"><h2>In-person meetings (by appointment)</h2><div class="fx-two">
     {plan_card('In person — Lucknow', 'By appointment', '₹11,000', 'Meet the astrologer face to face in Lucknow.')}
     {plan_card('Astrologer at your place', 'By appointment', '₹21,000', 'Gyanendra Singh Tomar visits your home or place — no extra travel charge.')}
@@ -264,7 +264,7 @@ SAMPURNA = f'''<main id="main" class="rs-page fx-page">
     <p class="rs-note"><b>Language:</b> when you order from the English page, the full report PDF is written in English. A Hindi version is available on the Hindi page.</p></section>
   <section class="rs-sec" id="compare"><h2>Free and Full kundali — compared</h2>
     <div class="vm-table-wrap"><table class="vm-table"><thead><tr><th scope="col"></th><th scope="col">Free kundali</th><th scope="col">Full Kundali Report</th></tr></thead><tbody>
-    <tr><td>Price</td><td>₹0</td><td>₹99</td></tr>
+    <tr><td>Price</td><td>₹0</td><td>₹299</td></tr>
     <tr><td>When</td><td>Instantly, on screen</td><td>PDF once the payment is confirmed</td></tr>
     <tr><td>Made by</td><td>Our online kundali tool</td><td>35+ page detailed report</td></tr>
     <tr><td>Likely timing of marriage</td><td>—</td><td>Yes</td></tr>
@@ -274,18 +274,18 @@ SAMPURNA = f'''<main id="main" class="rs-page fx-page">
   <section class="rs-sec" id="how"><h2>How to order</h2><ol class="fx-steps">
     <li><strong>Make your kundali</strong> on the <a href="kundali-form.html">free kundali page</a> with name, date, time and place of birth.</li>
     <li><strong>See the preview</strong> of the full report below your free reading.</li>
-    <li><strong>Pay ₹99</strong> by Indian UPI (outside India? please contact us on WhatsApp).</li>
+    <li><strong>Pay ₹299</strong> by Indian UPI (outside India? please contact us on WhatsApp).</li>
     <li><strong>Send the screenshot</strong> on WhatsApp — once the payment is confirmed, your report link opens the full PDF.</li></ol></section>
   <section class="rs-sec" id="faq"><h2>Frequently asked questions</h2><div class="rs-faq">
     <details><summary>What if I don't know my birth time?</summary><p>Without the birth time the lagna and houses cannot be fixed. With the dates of 3–4 major life events the astrologer can do birth-time rectification — mention it on WhatsApp when you order.</p></details>
     <details><summary>How is it different from the free kundali?</summary><p>The free kundali gives the lagna chart, planets, panchang and a summary of the main areas of life. The full report covers every topic in detail — divisional charts, likely timing of marriage, dasha dates, varshphal 2027 and remedies.</p></details>
     <details><summary>Does the report guarantee the future?</summary><p>No. Astrology gives guidance, not guarantees. For health, legal or financial decisions please consult the right professional.</p></details>
   </div></section>
-  <section class="rs-band" aria-label="Start"><div><h2>Make your kundali now</h2><p>Free kundali instantly; the Full Kundali Report for ₹99.</p></div>
+  <section class="rs-band" aria-label="Start"><div><h2>Make your kundali now</h2><p>Free kundali instantly; the Full Kundali Report for ₹299.</p></div>
     <div class="rs-row"><a class="rs-btn ivory" href="kundali-form.html">Make free kundali</a><a class="rs-btn ghost" href="consultation.html">Talk to the astrologer</a></div></section>
 </main>'''
-page('sampurna-kundali.html', 'sampurna-kundali.html', 'sampurna-kundali.html', 'Full Kundali Report in English — 35+ Page PDF, ₹99 | Jyotish Tark',
-     'A 35+ page birth chart report in English: lagna and navamsa, planets, career, money, marriage, dasha dates, varshphal 2027 and remedies. ₹99.', SAMPURNA)
+page('sampurna-kundali.html', 'sampurna-kundali.html', 'sampurna-kundali.html', 'Full Kundali Report in English — 35+ Page PDF, ₹299 | Jyotish Tark',
+     'A 35+ page birth chart report in English: lagna and navamsa, planets, career, money, marriage, dasha dates, varshphal 2027 and remedies. ₹299.', SAMPURNA)
 
 # ------------------------------------------------------------------ sections that are in Hindi only
 # Each gets a short English page that says what the section has and that it is in Hindi for now.

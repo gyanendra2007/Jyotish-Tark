@@ -8,7 +8,9 @@
    - ?jtpaid=vp&order_id=…          → verifies payment and opens the report */
 (function () {
   "use strict";
-  const PRICE = 299, WA = "919236491389", KEY = "jt-vp-order", YEAR = 2027;
+  // New Year price: ₹99 until 5 Jan 2027 (IST), then the normal ₹199
+  const VP_END = Date.parse("2027-01-06T00:00:00+05:30"), VP_OFF = Date.now() < VP_END;
+  const PRICE = VP_OFF ? 99 : 199, WA = "919236491389", KEY = "jt-vp-order", YEAR = 2027;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* ignore */ } };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
@@ -192,7 +194,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
       <ul><li>Your <b>Mahadasha-antardasha</b> in 2027 and the effect of each period</li><li>Transits of Jupiter, Saturn and Rahu — <b>from both the ascendant and the Moon</b>; Sade Sati / Dhaiya</li><li><b>All 12 months</b> — 5 good dates every month from your nakshatra</li><li>Career, money, relationships, health, studies, and simple remedies for your dasha</li></ul>
       <p class="vp-sm" style="margin:0 0 8px">For the report, fill in your <b>name, time of birth and place of birth</b> in the form above.</p>
       <p class="vp-err" id="vpErr" aria-live="polite"></p>
-      <div class="vp-row"><span class="vp-price">₹${PRICE}</span><button type="button" class="vp-buy" id="vpBuy">Get the report for ₹${PRICE} →</button></div><div data-promo></div>
+      <div class="vp-row"><span class="vp-price">${VP_OFF ? '<s style="font-size:.6em;color:#8A7A6A;font-weight:500">₹199</s> ' : ""}₹${PRICE}</span><button type="button" class="vp-buy" id="vpBuy">Get the report for ₹${PRICE} →</button></div><div data-promo></div>${VP_OFF ? '<p class="vp-sm" style="margin:6px 0 0"><b>New Year price ₹99 until 5 January 2027</b> — then ₹199.</p>' : ""}
       <p class="vp-sm">Pay by UPI · the report opens on this page as soon as the payment is confirmed · get it again later from the “My report” page · report in English</p></div>`;
     const old = document.getElementById("vpOffer"); if (old) old.remove();
     host.appendChild(box);

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jyotish Tark — timing chapters for the ₹29 focused reports (Dec 2026)
+   Jyotish Tark — timing chapters for the ₹99 focused reports (Dec 2026)
    vsamay (marriage timing), santan (children), videsh (foreign travel / settlement),
    shiksha (education). Vedic Parashari: whole-sign houses from the Lagna, Vimshottari
    dasha (antardasha level) and Jupiter–Saturn ("double") transit.
