@@ -385,6 +385,27 @@ def hero_hi():
     h = v2.HERO_B.replace('<div class="jh-cta">', ask_html('hi') + '<div class="jh-cta">', 1)
     return h
 
+
+# New Year / 2027 season strip (shown above everything else on the home page; edit or remove after January)
+SEASON_CSS = (".jh-season{max-width:1100px;margin:14px auto 0;padding:0 16px}.jh-season>div{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:stretch}"
+  ".jh-s1{padding:18px;border-radius:16px;background:linear-gradient(135deg,#7A1F1F,#4A1010);color:#fff}.jh-s1 b{display:block;font-size:22px;line-height:1.3}.jh-s1 p{margin:6px 0 12px;color:#F3E2C4;font-size:15px}"
+  ".jh-s1 a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#E8B34A;color:#2B1810;font-weight:800;text-decoration:none}.jh-s1 s{opacity:.7}"
+  ".jh-s2{padding:14px 16px;border-radius:16px;background:#FFFBF4;border:1px solid #E5D3AE}.jh-s2 b{color:#7A1F1F}.jh-s2 ul{margin:6px 0 0;padding-left:18px;line-height:1.8}"
+  "@media(max-width:720px){.jh-season>div{grid-template-columns:1fr}}")
+CSS3 = CSS3 + '\n' + SEASON_CSS + '\n'
+def season(en):
+    T = (lambda h, e: e) if en else (lambda h, e: h)
+    P = '' 
+    return (f'<section class="jh-season" aria-label="{T("2027 विशेष", "2027 special")}"><div>'
+      f'<div class="jh-s1"><b>{T("आपका 2027 कैसा रहेगा?", "How will your 2027 go?")}</b>'
+      f'<p>{T("आपकी अपनी कुंडली से — महीने-वार दशा, गुरु-शनि गोचर और हर महीने के शुभ दिन।", "From your own kundali — month-by-month dasha, Jupiter–Saturn transits and good dates every month.")}'
+      f'<span data-until="2027-01-06T00:00:00+05:30"><br><b style="display:inline;font-size:15px">{T("नए साल का दाम: <s>₹199</s> ₹99 — 5 जनवरी 2027 तक", "New Year price: <s>₹199</s> ₹99 — until 5 January 2027")}</b></span></p>'
+      f'<a href="mera-2027.html">{T("मेरा 2027 देखें →", "See my 2027 →")}</a></div>'
+      f'<div class="jh-s2"><b>{T("नए साल के ज़रूरी दिन", "Key dates for the New Year")}</b><ul>'
+      + (f'<li><a href="kharmas-2027.html">खरमास कब खत्म — 14 जनवरी</a></li><li><a href="makar-sankranti-2027.html">मकर संक्रांति 2027 — 15 जनवरी</a></li><li><a href="lohri-2027.html">लोहड़ी 2027</a></li><li><a href="vivah-muhurat-2027.html">विवाह मुहूर्त 2027</a></li>' if not en else
+         f'<li><a href="../kharmas-2027.html">When Kharmas ends — 14 January</a></li><li><a href="../makar-sankranti-2027.html">Makar Sankranti 2027 — 15 January</a></li><li><a href="../lohri-2027.html">Lohri 2027</a></li><li><a href="../vivah-muhurat-2027.html">Wedding muhurats 2027</a></li>')
+      + '</ul></div></div></section>')
+
 def build_hi():
     src = rd('index.html')
     a = src.index('<main id="main">') + len('<main id="main">'); b = src.index('</main>')
@@ -403,6 +424,7 @@ def build_hi():
 <style>{css}</style>
 <div class="jh">
 {hero_hi()}
+{season(False)}
 {v2.TRUST}
 {today_html('hi')}
 {REPORTS_HI}
@@ -473,7 +495,7 @@ def build_en():
     faq = faq.replace('The 35+ page Full Kundali Report PDF is currently in Hindi.', 'The paid reports (Full Kundali, Love Life, Marriage Match) also come in English when you order from the English pages.')
     hero = re.sub(r'<form class="jh-ask".*?</p>(?=<div class="jh-cta">)', '', hero, flags=re.S)
     hero = hero.replace('<div class="jh-cta">', ask_html('en') + '<div class="jh-cta">', 1)
-    main = ('\n' + hero + '\n' + today_html('en') + '\n' + REPORTS_EN + '\n' + services + '\n' + TOOLS_ENH + '\n' + founder +
+    main = ('\n' + hero + '\n' + season(True) + '\n' + today_html('en') + '\n' + REPORTS_EN + '\n' + services + '\n' + TOOLS_ENH + '\n' + founder +
             '\n<div id="jt-reviews"></div>\n' + faq + '\n<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><details class="jh-more"><summary>♈ All 12 signs</summary>' + rashi + '</details></div></section>\n' + today_js('en') + '\n</div>\n')
     src = src[:a] + main + src[b:]
     # cut every earlier copy of the v3 CSS: from the first marker of any version up to the end of the style block

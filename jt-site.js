@@ -726,7 +726,7 @@ window.JT_UPI_OFF = false;
       });
     }
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
