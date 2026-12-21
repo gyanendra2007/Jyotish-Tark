@@ -192,13 +192,17 @@ window.JTVivahReport = (function () {
     rem.push(L("विवाह के बाद हर शुक्रवार को साथ में थोड़ा समय और घर में स्वच्छता-सुगंध — शुक्र (दाम्पत्य सुख) प्रसन्न रहता है।", "After marriage, a little time together every Friday and a clean, fragrant home — Venus (married happiness) stays pleased."));
     add(L("उपाय और अंतिम सलाह", "Remedies and final advice"), `
       <ol>${rem.map((x) => `<li>${x}</li>`).join("")}</ol>
-      ${noteBox(L("हमारी ईमानदार राय", "Our honest view"), `<p>${L("ज्योतिष दिशा दिखाता है, फ़ैसला नहीं करता। आपसी समझ, सम्मान, स्वास्थ्य और दोनों परिवारों का साथ — विवाह की सफलता में इनका स्थान सबसे ऊपर है। इस रिपोर्ट को उसी के साथ पढ़ें।", "Astrology shows the way; it does not decide. Mutual understanding, respect, health and the support of both families come first in a successful marriage. Read this report alongside them.")}</p><p>${L("किसी बिंदु पर प्रश्न हो तो WhatsApp +91 92364 91389 पर अपना रिपोर्ट क्रमांक भेजें।", "For any question, send your report number on WhatsApp +91 92364 91389.")}</p>`)}`);
+      ${noteBox(L("हमारी ईमानदार राय", "Our honest view"), `<p>${L("ज्योतिष दिशा दिखाता है, फ़ैसला नहीं करता। आपसी समझ, सम्मान, स्वास्थ्य और दोनों परिवारों का साथ — विवाह की सफलता में इनका स्थान सबसे ऊपर है। इस रिपोर्ट को उसी के साथ पढ़ें।", "Astrology shows the way; it does not decide. Mutual understanding, respect, health and the support of both families come first in a successful marriage. Read this report alongside them.")}</p><p>${(o.brand && o.brand.name ? L("किसी बिंदु पर प्रश्न हो तो " + esc(o.brand.name) + (o.brand.phone ? " (" + esc(o.brand.phone) + ")" : "") + " से संपर्क करें।", "For any question, contact " + esc(o.brand.name) + (o.brand.phone ? " (" + esc(o.brand.phone) + ")" : "") + ".") : L("किसी बिंदु पर प्रश्न हो तो WhatsApp +91 92364 91389 पर अपना रिपोर्ट क्रमांक भेजें।", "For any question, send your report number on WhatsApp +91 92364 91389."))}</p>`)}`);
 
     return wrap();
 
     function wrap() {
-      const title = L("विवाह मिलान रिपोर्ट", "Marriage Match Report");
-      const ftr = `Jyotish Tark  ·  Marriage Match Report  ·  ${String(o.boy.name || "").replace(/["\\\n]/g, "")} & ${String(o.girl.name || "").replace(/["\\\n]/g, "")}`;
+      // o.brand = { name, phone, city, credit } prints the report under a marriage bureau's own name;
+      // o.short keeps only the summary, ashtakoot, Mangal dosha and remedies (a 3–4 page "milan patra").
+      const BR = o.brand && o.brand.name ? o.brand : null, BN = BR ? esc(BR.name) : "", BP = BR && BR.phone ? esc(BR.phone) : "";
+      if (o.short) { const keep = [L("सारांश — एक नज़र में", "Summary at a glance"), L("अष्टकूट गुण मिलान", "Ashtakoot guna milan"), L("मंगल दोष — दोनों की जाँच", "Mangal dosha — both checked"), L("उपाय और अंतिम सलाह", "Remedies and final advice")]; for (let i = CH.length - 1; i >= 0; i--) if (keep.indexOf(CH[i][0]) < 0) CH.splice(i, 1); }
+      const title = o.short ? L("कुण्डली मिलान पत्र", "Kundali Milan Patra") : L("विवाह मिलान रिपोर्ट", "Marriage Match Report");
+      const ftr = `${BR ? String(BR.name).replace(/["\\\n]/g, "") : "Jyotish Tark"}  ·  ${o.short ? "Kundali Milan" : "Marriage Match Report"}  ·  ${String(o.boy.name || "").replace(/["\\\n]/g, "")} & ${String(o.girl.name || "").replace(/["\\\n]/g, "")}`;
       const pgCss = `@page{@bottom-left{content:"${ftr}";font:500 8pt Mukta,sans-serif;color:#9A7B4F}@bottom-right{content:"${L("पृष्ठ", "Page")} " counter(page) " / " counter(pages);font:500 8pt Mukta,sans-serif;color:#9A7B4F}}@page:first{@bottom-left{content:none}@bottom-right{content:none}}`;
       const extra = `.cvc2{display:flex;gap:6mm;justify-content:center}.cvc2 .cvc{width:78mm}.pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:2mm 0 4mm}.pair>div{border:1px solid #E5D3AE;border-top:3px solid #B8892B;background:#FFFBF4;padding:3mm 4mm}.pair p{margin:.6mm 0;text-align:left;font-size:9.6pt}.pair .pl{color:#B8892B;font-weight:700;font-size:8.6pt;letter-spacing:.06em}.pair .pn{font-family:'Tiro Devanagari Hindi',serif;font-size:15pt;color:#5A1414}.score{text-align:center;margin:3mm 0}.score b{font-family:'Tiro Devanagari Hindi',serif;font-size:36pt;color:#7A1F1F;font-weight:400}.score span{font-size:12pt;color:#7A5A3A;margin-left:2mm}.st{display:inline-flex;width:6mm;height:6mm;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:9pt}.st-ok{background:#DCFCE7;color:#14532D}.st-care{background:#FEF3C7;color:#7A4A06}.st-bad{background:#FEE2E2;color:#7F1D1D}.lock{border:1.5px dashed #B8892B;padding:4mm 5mm;margin:5mm 0;text-align:center;color:#5A1414}`;
       const numD = (n) => (hi ? String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[d]) : String(n));
@@ -207,21 +211,21 @@ window.JTVivahReport = (function () {
       const body = CH.map((x, i) => `<section class="ch"><p class="chn"><span>${L("भाग", "Part")} ${numD(i + 1)}</span>${x[2] ? `<i>${x[2]}</i>` : ""}</p><h2>${x[0]}</h2>${x[1]}</section>`).join("");
       const rno = o.orderId ? String(o.orderId) : "—";
       const out = `<!doctype html><html lang="${hi ? "hi" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} — ${bn} & ${gn} — Jyotish Tark</title>
+<title>${esc(title)} — ${bn} & ${gn} — ${BR ? BN : "Jyotish Tark"}</title>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>${R.CSS()}${extra}${pgCss}</style></head><body>
-<section class="cover"><div class="cvt"><p>॥ श्री गणेशाय नमः ॥</p><b>${L("ज्योतिष तर्क", "Jyotish Tark")}</b><small>${L("कुण्डली मिलान · मंगल दोष · विवाह मुहूर्त", "Kundali milan · Mangal dosha · Wedding muhurat")}</small></div>
+<section class="cover"><div class="cvt"><p>॥ श्री गणेशाय नमः ॥</p><b>${BR ? BN : L("ज्योतिष तर्क", "Jyotish Tark")}</b><small>${BR && BR.city ? esc(BR.city) + " · " : ""}${o.short ? L("कुण्डली मिलान · मंगल दोष", "Kundali milan · Mangal dosha") : L("कुण्डली मिलान · मंगल दोष · विवाह मुहूर्त", "Kundali milan · Mangal dosha · Wedding muhurat")}</small></div>
   <h1>${esc(title)}</h1>
-  <p class="sub">${paid ? L("गुण मिलान, दोनों की मंगल दोष जाँच, दोनों की कुण्डली में विवाह योग और आप दोनों के लिए 2027 के मुहूर्त", "Guna milan, Mangal dosha for both, marriage in both charts and 2027 muhurats chosen for you both") : L("नमूना — सारांश", "Preview — summary")}</p>
+  <p class="sub">${o.short ? L("अष्टकूट गुण मिलान, दोनों की मंगल दोष जाँच और उपाय", "Ashtakoot guna milan, Mangal dosha for both, and remedies") : paid ? L("गुण मिलान, दोनों की मंगल दोष जाँच, दोनों की कुण्डली में विवाह योग और आप दोनों के लिए 2027 के मुहूर्त", "Guna milan, Mangal dosha for both, marriage in both charts and 2027 muhurats chosen for you both") : L("नमूना — सारांश", "Preview — summary")}</p>
   <div class="cvc2"><div class="cvc">${B.d1}<p>${bn}</p></div><div class="cvc">${G.d1}<p>${gn}</p></div></div>
   <p class="nm">${bn} &nbsp;♥&nbsp; ${gn}</p>
   <table class="cvd"><tbody><tr><td>${L("गुण", "Gunas")}<b>${num(tot)} / 36</b></td><td>${L("मंगल दोष", "Mangal dosha")}<b>${mangK === "ok" ? L("संतुलित / नहीं", "balanced / none") : mangK === "care" ? L("कम प्रभाव", "reduced") : L("विचार ज़रूरी", "needs thought")}</b></td><td>${L("निष्कर्ष", "Verdict")}<b>${overall[1]}</b></td></tr></tbody></table>
-  <p class="cft">jyotishtark.in · WhatsApp +91 92364 91389 · ${L("क्रमांक", "No.")} ${esc(rno)} · ${dmy(now.getTime())}</p>
+  <p class="cft">${BR ? (BP ? BP + " · " : "") : "jyotishtark.in · WhatsApp +91 92364 91389 · "}${L("क्रमांक", "No.")} ${esc(rno)} · ${dmy(now.getTime())}</p>
 </section>
-${paid ? `<section class="toc"><h2>${L("विषय-सूची", "Contents")}</h2><div class="tocg">${tocCol(CH.slice(0, half), 0)}${tocCol(CH.slice(half), half)}</div></section>` : ""}
+${paid && !o.short ? `<section class="toc"><h2>${L("विषय-सूची", "Contents")}</h2><div class="tocg">${tocCol(CH.slice(0, half), 0)}${tocCol(CH.slice(half), half)}</div></section>` : ""}
 ${body}
 ${paid ? "" : `<div class="lock ch">${L("पूरी रिपोर्ट (लगभग 15–20 पृष्ठ) भुगतान के बाद तुरंत खुलती है और PDF में डाउनलोड होती है।", "The full report (about 15–20 pages) opens right after payment and downloads as a PDF.")}</div>`}
-<section class="close">${R.stamp(96)}<div><p><b>${L("ज्योतिषी ज्ञानेंद्र सिंह तोमर · ज्योतिष तर्क, लखनऊ", "Astrologer Gyanendra Singh Tomar · Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 92364 91389 · ${L("तैयार", "Prepared")}: ${dmy(now.getTime())}</p>
+<section class="close">${BR ? "" : R.stamp(96)}<div><p><b>${BR ? BN : L("ज्योतिषी ज्ञानेंद्र सिंह तोमर · ज्योतिष तर्क, लखनऊ", "Astrologer Gyanendra Singh Tomar · Jyotish Tark, Lucknow")}</b><br>${BR ? (BP ? BP + " · " : "") + (BR.credit === false ? "" : L("गणना: ज्योतिष तर्क (jyotishtark.in)", "Calculation: Jyotish Tark (jyotishtark.in)") + " · ") : "jyotishtark.in · WhatsApp +91 92364 91389 · "}${L("तैयार", "Prepared")}: ${dmy(now.getTime())}</p>
 <p class="sm">${L("यह रिपोर्ट ज्योतिषीय गणना पर आधारित पारंपरिक मार्गदर्शन है। यह किसी परिणाम की गारंटी नहीं है और चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है। राशि, नक्षत्र, गुण मिलान, मंगल दोष और मुहूर्त लाहिड़ी अयनांश से हैं (हमारी मुफ़्त कुंडली की तरह); जीवनसाथी और विवाह-समय के भाग के.पी. अयनांश से।", "This report is traditional guidance based on astrological calculation. It does not guarantee any outcome and is not a substitute for medical, legal or financial advice. The rashi chart, nakshatra, guna milan, Mangal dosha and muhurats use the Lahiri ayanamsa (as in our free kundali); the partner and marriage-timing parts use the KP ayanamsa.")}</p></div></section>
 </body></html>`;
       return hi ? out : out.replace(/।/g, ".");
