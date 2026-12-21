@@ -266,9 +266,16 @@
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
         (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
-      if (!S.pro && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|will i|\bmy\b|\bwhen\b)/i.test(q)) {
+      if (!S.pro && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
         S.pro = 1;
-        wait.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;font-size:13.5px;line-height:1.5">✍️ ' + T("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + ' <a href="' + esc(ROOT + "kundali-se-poochho.html?q=" + encodeURIComponent(q.slice(0, 300)) + "#calc") + '"><b>' + T("₹101 में पूछें →", "Ask for ₹101 →") + "</b></a></p>");
+        // the offer speaks the visitor's language: Hindi script or Hinglish → Hindi, else English
+        var hiQ = /[ऀ-ॿ]/.test(q) || /\b(mera|meri|mere|mujhe|kab|hoga|hogi|kya|hai|kaise|shaadi|naukri|pyaar|kar|ki|ka)\b/i.test(q);
+        var L2 = function (h, e) { return hiQ ? h : e; };
+        var d = (S.chart && S.chart.det) || {}; if (!d.dob) { try { var me = JSON.parse(localStorage.getItem("jt_me") || "{}"); d = { name: me.name || "", dob: me.dob || "", time: me.time || "", place: me.place || "" }; } catch (e) { d = {}; } }
+        var det = [d.name, d.dob, d.time, d.place].filter(Boolean).join(", ");
+        var wmsg = L2("नमस्ते, मुझे ज्योतिषी से एक प्रश्न का लिखित उत्तर चाहिए (₹101)।\nप्रश्न: ", "Hello, I would like the astrologer’s written answer to one question (₹101).\nQuestion: ") + q.slice(0, 500) +
+          "\n" + (det ? L2("मेरा जन्म विवरण: ", "My birth details: ") + det : L2("नाम, जन्म तिथि, समय, स्थान: ", "Name, date, time and place of birth: "));
+        wait.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;font-size:13.5px;line-height:1.5">✍️ ' + L2("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + ' <a target="_blank" rel="noopener" data-ai-pro href="https://wa.me/919236491389?text=' + encodeURIComponent(wmsg) + '"><b>' + L2("₹101 — WhatsApp पर पूछें →", "₹101 — ask on WhatsApp →") + "</b></a></p>");
         try { if (window.gtag) window.gtag("event", "ai_pro_offer", {}); } catch (e) { /* */ }
       }
       S.hist.push({ r: "u", t: q }, { r: "a", t: j.text }); persist(); chips();
@@ -284,7 +291,7 @@
 
   function useChart(o) {
     return chartReady().then(function () {
-      S.chart = { sum: summary({ dob: o.dob, time: o.time || "12:00", lat: +o.lat, lng: +o.lng, place: o.place }) + (o.time ? "" : "\n(Birth time not given — 12:00 noon used, so the ascendant and houses may be wrong.)"), label: o.name || "" };
+      S.chart = { sum: summary({ dob: o.dob, time: o.time || "12:00", lat: +o.lat, lng: +o.lng, place: o.place }) + (o.time ? "" : "\n(Birth time not given — 12:00 noon used, so the ascendant and houses may be wrong.)"), label: o.name || "", det: { name: o.name || "", dob: o.dob || "", time: o.time || "", place: o.place || "" } };
       persist(); if (root && root.isConnected) chips();
     });
   }
