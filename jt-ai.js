@@ -213,7 +213,7 @@
       '<div class="jt-ai-chips" style="margin-top:6px"><button type="button" data-q="' + esc(q) + '">' + T("बिना कुंडली के पूछें", "Ask without my chart") + "</button></div>");
     chartForm();
   }
-  function reset() { S.hist = []; persist(); pendingQ = ""; }
+  function reset() { S.hist = []; S.pro = 0; persist(); pendingQ = ""; }
   function acctToken() { try { var a = JSON.parse(localStorage.getItem("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function chips() {
     var c = root.querySelector(".jt-ai-chips"), sug = !S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : [];
@@ -266,6 +266,11 @@
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
         (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
+      if (!S.pro && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|will i|\bmy\b|\bwhen\b)/i.test(q)) {
+        S.pro = 1;
+        wait.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;font-size:13.5px;line-height:1.5">✍️ ' + T("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + ' <a href="' + esc(ROOT + "kundali-se-poochho.html?q=" + encodeURIComponent(q.slice(0, 300)) + "#calc") + '"><b>' + T("₹101 में पूछें →", "Ask for ₹101 →") + "</b></a></p>");
+        try { if (window.gtag) window.gtag("event", "ai_pro_offer", {}); } catch (e) { /* */ }
+      }
       S.hist.push({ r: "u", t: q }, { r: "a", t: j.text }); persist(); chips();
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {

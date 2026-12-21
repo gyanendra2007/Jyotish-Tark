@@ -7,6 +7,8 @@
   C.css();
   const YR = 365.25 * 864e5;
   const ASK_LINK = "#jtpay-jyotishtarkprashna";
+  // a question brought here from the AI helper (?q=…) is offered to the astrologer for a written answer
+  const PREQ = (new URLSearchParams(location.search).get("q") || "").trim().slice(0, 300);
   const CSS = `.ak-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ak-q{border:1.5px solid #D9C6A0;background:#fff;border-radius:999px;padding:.5rem .9rem;font:inherit;font-size:15px;font-weight:600;color:#5A1414;cursor:pointer;min-height:44px}
   .ak-q:hover,.ak-q:focus-visible{background:#FBF0D6;outline:none;border-color:#7A1F1F}
   .ak-log{display:flex;flex-direction:column;gap:10px;margin:12px 0}.ak-me{align-self:flex-end;max-width:85%;background:#7A1F1F;color:#fff;border-radius:16px 16px 4px 16px;padding:.55rem .9rem;font-weight:600}
@@ -18,7 +20,7 @@
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
   const host = $("#calcHost");
-  host.innerHTML = `<form id="akForm" class="jc-f" novalidate>${C.fields("ak", { nameReq: true })}
+  host.innerHTML = (PREQ ? `<div class="jc-up" style="margin:0 0 12px"><b>आपका प्रश्न:</b> “${esc(PREQ)}”<br>नीचे अपना जन्म विवरण भरें — फिर यह प्रश्न ज्योतिषी से लिखित उत्तर के लिए भेज सकते हैं (₹101)।</div>` : "") + `<form id="akForm" class="jc-f" novalidate>${C.fields("ak", { nameReq: true })}
       <label>लिंग<select id="akG"><option value="m">पुरुष</option><option value="f">स्त्री</option></select></label>
       <label>वैवाहिक स्थिति<select id="akS"><option value="single">अविवाहित</option><option value="married">विवाहित</option></select></label>
       <div class="jc-full"><button class="jc-btn" type="submit">🔮 मेरी कुंडली खोलें</button><p class="jc-note">जन्म समय और स्थान ज़रूरी हैं — उत्तर कस्प के उप-स्वामी से निकलते हैं, जो कुछ मिनटों में बदल सकते हैं।</p><p class="jc-err" id="akErr" hidden></p></div>
@@ -169,6 +171,7 @@
     });
     $("#akPaid").addEventListener("click", (e) => { C.track("ask_paid_click", {}); paidAsk(e); });
     C.track("ask_open", { age: Math.floor(K.age) });
+    if (PREQ) say(PREQ, `<p>यह प्रश्न ज्योतिषी ज्ञानेन्द्र सिंह तोमर आपकी कुंडली देखकर ख़ुद पढ़ेंगे और 24 घंटे के भीतर WhatsApp पर लिखकर उत्तर देंगे।</p><p><a class="ak-paid jc-btn" href="${ASK_LINK}">✍️ ज्योतिषी से लिखित उत्तर — ₹101</a></p>`);
     ch.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   // ₹101 question: verified checkout when the order backend is live, else the UPI box
@@ -176,7 +179,7 @@
     const CO = window.JTCheckout; if (!CO || !CO.enabled()) return;
     e.preventDefault();
     const o = K ? K.o : {};
-    CO.pay("prashna", { name: o.name || "", dob: o.dob || "", time: o.time || "", place: o.place || "", lat: o.lat, lng: o.lng, gender: K ? (K.female ? "female" : "male") : "", marital: K && K.married ? "married" : "single", lang: "hi" }, { question: true, title: "ज्योतिषी से एक प्रश्न" });
+    CO.pay("prashna", { name: o.name || "", dob: o.dob || "", time: o.time || "", place: o.place || "", lat: o.lat, lng: o.lng, gender: K ? (K.female ? "female" : "male") : "", marital: K && K.married ? "married" : "single", lang: "hi" }, { question: true, qtext: PREQ, title: "ज्योतिषी से एक प्रश्न" });
   }
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a.ak-paid"); if (a) paidAsk(e); });
   function say(q, html) {

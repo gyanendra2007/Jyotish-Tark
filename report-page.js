@@ -11,9 +11,10 @@
   const PEN = document.documentElement.lang === "en", T = (h, e) => (PEN ? e : h);
   const FORM = () => $("rpForm");
   const PROD = () => (FORM() && FORM().dataset.product) || "prem";
+  const PAIR = () => PROD() === "vivah" || PROD() === "milan";   // two-person reports
   const KEY = () => "jt-" + PROD() + "-order";
-  const NAME = { vivah: ["विवाह मिलान रिपोर्ट", "Marriage Match Report"], prem: ["प्रेम जीवन रिपोर्ट", "Love Life Report"] };
-  const PRICE = { vivah: 399, prem: 299 };
+  const NAME = { vivah: ["विवाह मिलान रिपोर्ट", "Marriage Match Report"], milan: ["कुंडली मिलान पत्र", "Kundali Milan Patra"], prem: ["प्रेम जीवन रिपोर्ट", "Love Life Report"] };
+  const PRICE = { vivah: 399, milan: 49, prem: 299 };
 
   const CSS = `
   .jtx-ov{position:fixed;inset:0;z-index:300;background:rgba(20,10,5,.78);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Mukta',system-ui,sans-serif}
@@ -47,7 +48,7 @@
 
   function viewer(html, o, paid) {
     css(); closeOverlay(); document.documentElement.classList.add("jtx-on");
-    const en = o.lang === "en", L = (h, e) => (en ? e : h), nm = NAME[PROD()][en ? 1 : 0], who = PROD() === "vivah" ? `${o.boy.name} & ${o.girl.name}` : o.name;
+    const en = o.lang === "en", L = (h, e) => (en ? e : h), nm = NAME[PROD()][en ? 1 : 0], who = PAIR() ? `${o.boy.name} & ${o.girl.name}` : o.name;
     const v = document.createElement("div");
     v.className = "jtx-view";
     v.innerHTML = `<div class="jtx-top"><b>${paid ? L(`आपकी ${nm} तैयार है 🙏`, `Your ${nm} is ready 🙏`) : L(`${nm} — नमूना`, `${nm} — preview`)}<small>${esc(who)}${paid ? L(" · PDF डाउनलोड करके रख लें", " · download the PDF and keep it") : ""}</small></b>
@@ -88,7 +89,7 @@
     const f = FORM(); if (!f) return null;
     const lang = (f.querySelector("input[name=rpLang]:checked") || {}).value || (PEN ? "en" : "hi"), miss = [];
     let o;
-    if (PROD() === "vivah") {
+    if (PAIR()) {
       const boy = person("b", T("वर", "Groom"), miss), girl = person("g", T("वधू", "Bride"), miss);
       o = { boy, girl, lang };
     } else {
@@ -139,7 +140,7 @@
   }
 
   function make(o, paid, orderId) {
-    if (PROD() === "vivah") return window.JTVivahReport.build({ boy: o.boy, girl: o.girl, lang: o.lang, paid, orderId });
+    if (PAIR()) return window.JTVivahReport.build({ boy: o.boy, girl: o.girl, lang: o.lang, paid, orderId, short: PROD() === "milan" });
     return window.JTKPReport.build(Object.assign({}, o, { paid: true, preview: !paid, focus: "love", orderId }));
   }
   function buildAndShow(o, paid, orderId) {
@@ -158,7 +159,7 @@
     try { localStorage.setItem(KEY(), JSON.stringify(order)); } catch (e) { /* ignore */ }
     return order;
   }
-  const det = (o) => PROD() === "vivah"
+  const det = (o) => PAIR()
     ? { name: `${o.boy.name} & ${o.girl.name}`.slice(0, 100), dob: o.boy.dob, time: o.boy.time, place: o.boy.place, lat: o.boy.lat, lng: o.boy.lng, gender: "male", marital: "single", lang: o.lang, extra: { boy: o.boy.name, girl: o.girl } }
     : { name: o.name, dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng, gender: o.gender, marital: o.status, lang: o.lang };
 
@@ -167,7 +168,7 @@
     saveOrder(o);
     const p = PROD(), en = o.lang === "en";
     if (CO()) { CO().pay(p, det(o), { title: NAME[p][en ? 1 : 0], lang: PEN ? "en" : "hi" }); return; }
-    const d = det(o), msg = `नमस्ते, मुझे ${NAME[p][0]} (₹${PRICE[p]}) चाहिए।\n${p === "vivah" ? `वर: ${o.boy.name}, ${o.boy.dob} ${o.boy.time}, ${o.boy.place}\nवधू: ${o.girl.name}, ${o.girl.dob} ${o.girl.time}, ${o.girl.place}` : `नाम: ${d.name}, ${d.dob} ${d.time}, ${d.place}`}\nभाषा: ${en ? "English" : "हिंदी"}`;
+    const d = det(o), msg = `नमस्ते, मुझे ${NAME[p][0]} (₹${PRICE[p]}) चाहिए।\n${PAIR() ? `वर: ${o.boy.name}, ${o.boy.dob} ${o.boy.time}, ${o.boy.place}\nवधू: ${o.girl.name}, ${o.girl.dob} ${o.girl.time}, ${o.girl.place}` : `नाम: ${d.name}, ${d.dob} ${d.time}, ${d.place}`}\nभाषा: ${en ? "English" : "हिंदी"}`;
     if (window.JTUPIBox) window.JTUPIBox({ amount: PRICE[p], title: NAME[p][0], msg, note: "JT " + p });
     else location.href = wa(msg);
   }
@@ -201,7 +202,10 @@
       else startPay();
     });
     const pay = $("rpPay");
-    if (pay) pay.addEventListener("click", (e) => { e.preventDefault(); ga(PROD() + "_pay_click"); startPay(); });
+    if (pay) pay.addEventListener("click", (e) => { e.preventDefault(); if (FORM()) FORM().dataset.product = "vivah"; ga(PROD() + "_pay_click"); startPay(); });
+    // the short ₹49 milan patra (guna milan, Mangal dosha, remedies) from the same form
+    const pay49 = $("rpPay49");
+    if (pay49) pay49.addEventListener("click", (e) => { e.preventDefault(); if (FORM()) FORM().dataset.product = "milan"; ga("milan_pay_click"); startPay(); });
   }
 
   function afterPay() {
@@ -211,7 +215,7 @@
     CO().confirm(PROD(), (so, oid) => {
       const lg = so.lang || lang, ex = so.extra || {};
       let o;
-      if (PROD() === "vivah") {
+      if (PAIR()) {
         const g = ex.girl || {};
         o = { lang: lg, boy: { name: ex.boy || String(so.name || "").split(" & ")[0], dob: so.dob, time: so.time, place: so.place, lat: Number(so.lat), lng: Number(so.lng) }, girl: { name: g.name, dob: g.dob, time: g.time, place: g.place, lat: Number(g.lat), lng: Number(g.lng) } };
         if (!o.girl.dob || isNaN(o.girl.lat)) { try { const s = JSON.parse(localStorage.getItem(KEY()) || "null"); if (s && s.girl) o.girl = s.girl; } catch (e) { /* ignore */ } }
@@ -221,6 +225,7 @@
   }
 
   function start() {
+    if (new URLSearchParams(location.search).get("jtpaid") === "milan" && FORM() && FORM().dataset.product === "vivah") FORM().dataset.product = "milan";
     init();
     if (new URLSearchParams(location.search).get("jtpaid") === PROD()) afterPay();
   }
