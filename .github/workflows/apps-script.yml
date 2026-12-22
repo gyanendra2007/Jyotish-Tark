@@ -1,0 +1,64 @@
+# Deploys tools/apps-script/Code.gs to the live Apps Script web app whenever it changes on main.
+# Keeps the same web-app URL (the deployment id below), so the website needs no change.
+# One-time setup: repository secrets CLASPRC_JSON and APPS_SCRIPT_ID — see tools/apps-script/SETUP.md.
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ["tools/apps-script/Code.gs"]
+  workflow_dispatch:
+
+concurrency: apps-script-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEPLOYMENT_ID: AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax check Code.gs
+        run: cp tools/apps-script/Code.gs /tmp/code-check.js && node --check /tmp/code-check.js
+
+      - name: Is deploying set up?
+        id: cfg
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SID: ${{ secrets.APPS_SCRIPT_ID }}
+        run: |
+          if [ -z "$CLASPRC" ] || [ -z "$SID" ]; then
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets CLASPRC_JSON / APPS_SCRIPT_ID are not set yet, so Code.gs was checked but not deployed. See tools/apps-script/SETUP.md."
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push Code.gs and update the live deployment
+        if: steps.cfg.outputs.ready == 'yes'
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SID: ${{ secrets.APPS_SCRIPT_ID }}
+        run: |
+          set -euo pipefail
+          npm install -g @google/clasp@2.4.2 >/dev/null
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          mkdir -p /tmp/gas && cd /tmp/gas
+          printf '{"scriptId":"%s","rootDir":"."}' "$SID" > .clasp.json
+          # start from the live project, so its manifest (web-app access, scopes, time zone) and any other files stay as they are
+          clasp pull
+          ls -la
+          if [ ! -f Code.js ]; then
+            echo "::error::The live project has no file named 'Code' — not deploying, to avoid two copies of the server code. Rename the server file to Code in the Apps Script editor."
+            exit 1
+          fi
+          cp "$GITHUB_WORKSPACE/tools/apps-script/Code.gs" Code.js
+          clasp push --force
+          clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "github ${GITHUB_SHA::7}"
+          echo "Deployed ${GITHUB_SHA::7} to the live web app."

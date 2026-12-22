@@ -144,3 +144,14 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - **AI chat without limit, only for you:** Apps Script → Project Settings → Script properties → add `OWNER_KEY` = any long secret (e.g. `jt-virat-2026-xyz`). Then open `https://jyotishtark.in/?jtowner=<that secret>` once in each browser/phone you use. That browser never hits the free limit or the per-hour limit. `?jtowner=off` removes it. Don't share the link.
 - **AI free for everyone (e.g. a launch week):** script property `AI_FREE_ALL` = `1`; delete it to switch back.
 - **Any report free (₹299 Sampurna or any ₹99 report):** open `kundali-form.html?jtadmin=1`, enter the admin passcode, fill the birth details, pick the report in the **रिपोर्ट** box at the bottom, then **रिपोर्ट बनाएँ** → save as PDF.
+
+## Automatic deploy of Code.gs (23 Dec 2026)
+After this one-time setup, every change to `tools/apps-script/Code.gs` on main goes live by itself (GitHub Actions → "Deploy Apps Script"); the web-app URL stays the same.
+1. Turn on the Apps Script API: https://script.google.com/home/usersettings → **Google Apps Script API: On**.
+2. On your computer (needs Node.js): `npm install -g @google/clasp@2.4.2`, then `clasp login` and sign in with the Google account that owns the script.
+3. Open the file `.clasprc.json` in your home folder (Windows: `C:\Users\<you>\.clasprc.json`) and copy all of it.
+4. GitHub → repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLASPRC_JSON` = what you copied.
+5. Apps Script editor → ⚙ Project Settings → copy **Script ID** → new secret `APPS_SCRIPT_ID` = that ID.
+6. GitHub → Actions → "Deploy Apps Script" → **Run workflow** once to check it (green tick = live).
+Safety: the job checks the syntax first, starts from the live project (so its settings stay), and stops if the live server file is not named `Code`.
+AI answer style and the tarot rules are in `ai-prompt.txt` on the website (picked up within 15 minutes), so most AI changes need no deploy at all.
