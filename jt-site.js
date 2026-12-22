@@ -648,7 +648,7 @@ window.JT_UPI_OFF = false;
     var m = /^[a-z]{1,4}(Name|Dob|Time|Place|Gender|Status)$/.exec(id); if (!m) return null;
     return { Name: "name", Dob: "dob", Time: "time", Place: "place", Gender: "gender", Status: "status" }[m[1]];
   }
-  function mePair(el) { return /^(b|g|boy|girl|groom|bride|p2|par|cp|vb|vg)[A-Z]/.test(el.id) && !/^(bhr)/.test(el.id); }
+  function mePair(el) { return /^(b|g|boy|girl|groom|bride|p2|par|cp|vb|vg|na|mu)[A-Z]/.test(el.id) && !/^(bhr)/.test(el.id); }
   function meGet() { try { return JSON.parse(localStorage.getItem(ME_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function meSet(o) { try { localStorage.setItem(ME_KEY, JSON.stringify(o)); } catch (e) { /* private mode */ } }
   function fieldKey(el) { return "jt_f:" + el.id; }
@@ -732,9 +732,9 @@ window.JT_UPI_OFF = false;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=43";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=44";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
-(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=11";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
+(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=12";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
 /* gentle motion on every page: sections and cards rise in as you scroll, numbers count up,
    a thin reading-progress bar on long pages. Nothing is hidden without JS or with reduced motion. */

@@ -20,7 +20,8 @@
       er.hidden = true; e.submitter && (e.submitter.disabled = true);
       try {
         const r = await CO.lookup(oid, ph);
-        if (r && r.ok && r.paid && PAGE[r.order.product]) { location.href = `${PAGE[r.order.product]}?jtpaid=${r.order.product}&order_id=${encodeURIComponent(oid)}`; return; }
+        const go = r && r.ok && r.paid ? (CO.pageFor ? CO.pageFor(r.order.product, false) : PAGE[r.order.product]) : "";   // every product the checkout knows
+        if (go) { location.href = `${go}?jtpaid=${r.order.product}&order_id=${encodeURIComponent(oid)}`; return; }
         er.textContent = r && r.error === "phone" ? "यह मोबाइल नंबर इस ऑर्डर से मेल नहीं खाता।" : r && r.error === "not found" ? "यह ऑर्डर नंबर नहीं मिला — दोबारा जाँचें।" : "इस ऑर्डर का भुगतान पूरा नहीं दिखता। मदद के लिए WhatsApp करें: 92364 91389";
       } catch (x) { er.textContent = "इंटरनेट की समस्या — दोबारा कोशिश करें।"; }
       er.hidden = false; e.submitter && (e.submitter.disabled = false);

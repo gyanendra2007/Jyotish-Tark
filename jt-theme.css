@@ -625,3 +625,6 @@ html body .activity-btn i { color: #7A1F1F !important; }
 html body .activity-btn span { color: #2B1810 !important; font-weight: 700 !important; }
 html body .activity-btn.active-pill { border-color: #B8892B !important; box-shadow: 0 0 0 3px rgba(184,137,43,.35), 0 6px 16px rgba(122,31,31,.25) !important; }
 html body .activity-btn.active-pill i, html body .activity-btn.active-pill span, html body .activity-btn:hover i, html body .activity-btn:hover span { color: #FFFFFF !important; }
+
+/* 360 px phones: keep the language and menu buttons on one row */
+@media (max-width: 379px) { html body .jt-header .jt-brand { gap: 6px; flex: 0 1 auto; min-width: 0; } html body .jt-header .jt-brand img { width: 36px; height: 36px; } html body .jt-header .jt-brand-hi { font-size: 18px; } html body .jt-header .jt-brand-en { font-size: 9px; letter-spacing: .04em; white-space: nowrap; } }

@@ -52,7 +52,7 @@
       <input id="naSearch" type="search" placeholder="नाम खोजें (हिंदी या English)" style="width:100%;font:inherit;border:1.5px solid #D9C6A0;border-radius:10px;padding:.55rem .75rem;min-height:46px;margin-bottom:8px">
       <div id="naList"></div>
       <div class="jc-act"><button class="jc-btn" type="button" id="naShare">📲 शेयर करें</button><a class="jc-btn l" href="numerology.html">नाम का अंक (नामांक) देखें</a></div>
-      <div class="jc-up"><b>नाम की स्पेलिंग अंक ज्योतिष से भी शुभ हो?</b> विस्तृत अंक ज्योतिष रिपोर्ट में नाम सुधार के विकल्प मिलते हैं — <a href="numerology.html#nm-sample">रिपोर्ट का नमूना देखें →</a></div>`;
+      <div class="jc-up"><b>नाम चुनना आसान करें</b> — आपके शिशु के चरण और अंक के क्रम में अर्थ सहित नाम, और उसकी कुंडली से नामकरण मुहूर्त: <a href="shishu-naam-report.html">₹199 की शिशु नाम रिपोर्ट →</a></div><div class="jc-up"><b>नाम की स्पेलिंग अंक ज्योतिष से भी शुभ हो?</b> विस्तृत अंक ज्योतिष रिपोर्ट में नाम सुधार के विकल्प मिलते हैं — <a href="numerology.html#nm-sample">रिपोर्ट का नमूना देखें →</a></div>`;
     let g = "b";
     const draw = () => {
       const q = ($("#naSearch").value || "").trim().toLowerCase();

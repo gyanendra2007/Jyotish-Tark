@@ -65,7 +65,7 @@ def page(code, en):
     head = re.sub(r'(property="og:url" content=")[^"]*', r'\g<1>' + url, head)
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Service", "name": re.sub(r'<[^>]+>', '', L['h1']), "description": L['d'], "url": url, "areaServed": "IN", "provider": {"@id": "https://jyotishtark.in/#organization"},
-         "offers": {"@type": "Offer", "price": "29", "priceCurrency": "INR", "url": url}},
+         "offers": {"@type": "Offer", "price": "99", "priceCurrency": "INR", "url": url}},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in L['faq']]}]}
     head = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', head, count=1, flags=re.S)
     T = (lambda h, e: e) if en else (lambda h, e: h)

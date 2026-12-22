@@ -273,7 +273,7 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.6pt}ta
       <p class="mr-err" id="mrErr" aria-live="polite"></p>
       <div class="mr-row"><span class="mr-price">₹${PRICE}<s>₹499</s></span><button type="button" class="mr-buy" id="mrBuy">${T(`₹${PRICE} में रिपोर्ट पाएँ →`, `Get the report for ₹${PRICE} →`)}</button></div>
       <div data-promo></div>
-      <p class="mr-sm">${T("UPI, कार्ड, नेट बैंकिंग · भुगतान के तुरंत बाद इसी पेज पर रिपोर्ट खुलेगी · बाद में 'मेरी रिपोर्ट' पेज से दोबारा डाउनलोड करें", "UPI, card, net banking · the report opens on this page right after paying · download again later from 'My report'")}</p></div>`;
+      <p class="mr-sm">${T("UPI से भुगतान · भुगतान के तुरंत बाद इसी पेज पर रिपोर्ट खुलेगी · बाद में 'मेरी रिपोर्ट' पेज से दोबारा डाउनलोड करें", "Pay by UPI · the report opens on this page right after paying · download again later from 'My report'")}</p></div>`;
     const old = document.getElementById("mrOffer"); if (old) old.remove();
     const anchor = out.querySelector(".nm-actions");
     if (anchor) anchor.parentNode.insertBefore(box, anchor); else out.appendChild(box);

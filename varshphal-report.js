@@ -194,7 +194,8 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
       <p class="vp-sm" style="margin:0 0 8px">रिपोर्ट के लिए ऊपर फ़ॉर्म में <b>नाम, जन्म समय और जन्म स्थान</b> भरें।</p>
       <p class="vp-err" id="vpErr" aria-live="polite"></p>
       <div class="vp-row"><span class="vp-price">${VP_OFF ? '<s style="font-size:.6em;color:#8A7A6A;font-weight:500">₹199</s> ' : ""}₹${PRICE}</span><button type="button" class="vp-buy" id="vpBuy">₹${PRICE} में रिपोर्ट पाएँ →</button></div><div data-promo></div>${VP_OFF ? '<p class="vp-sm" style="margin:6px 0 0"><b>नए साल का दाम ₹99 — 5 जनवरी 2027 तक</b>, फिर ₹199।</p>' : ""}
-      <p class="vp-sm">UPI, कार्ड, नेट बैंकिंग · भुगतान के तुरंत बाद इसी पेज पर रिपोर्ट खुलेगी · बाद में "मेरी रिपोर्ट" पेज से दोबारा पाएँ</p></div>`;
+      <p class="vp-sm"><b>पूरे परिवार के लिए?</b> <a href="family-varshphal-2027.html">4 सदस्यों का वर्षफल ₹299 में →</a></p>
+      <p class="vp-sm">UPI से भुगतान · भुगतान के तुरंत बाद इसी पेज पर रिपोर्ट खुलेगी · बाद में "मेरी रिपोर्ट" पेज से दोबारा पाएँ</p></div>`;
     const old = document.getElementById("vpOffer"); if (old) old.remove();
     host.appendChild(box);
     const read = () => {
@@ -251,6 +252,6 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
     }, "hi");
   }
 
-  window.JTVarshphal = { offer, build, compute, PRICE };
+  window.JTVarshphal = { offer, build, compute, PRICE, T: { RASHI, NAK, MON, VAR, PN, ORD, LORD, HOUSE, DASHA, REM, FAV, W } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(deliver, 60)); else setTimeout(deliver, 60);
 })();

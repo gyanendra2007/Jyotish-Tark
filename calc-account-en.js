@@ -21,7 +21,8 @@
       er.hidden = true; e.submitter && (e.submitter.disabled = true);
       try {
         const r = await CO.lookup(oid, ph);
-        if (r && r.ok && r.paid && PAGE[r.order.product]) { location.href = `${PAGE[r.order.product]}?jtpaid=${r.order.product}&order_id=${encodeURIComponent(oid)}`; return; }
+        const go = r && r.ok && r.paid ? (CO.pageFor ? CO.pageFor(r.order.product, true) : PAGE[r.order.product]) : "";   // every product the checkout knows
+        if (go) { location.href = `${go}?jtpaid=${r.order.product}&order_id=${encodeURIComponent(oid)}`; return; }
         er.textContent = r && r.error === "phone" ? "This mobile number does not match this order." : r && r.error === "not found" ? "This order number was not found — please check again." : "Payment for this order does not look complete. For help, WhatsApp: 92364 91389";
       } catch (x) { er.textContent = "Internet problem — please try again."; }
       er.hidden = false; e.submitter && (e.submitter.disabled = false);

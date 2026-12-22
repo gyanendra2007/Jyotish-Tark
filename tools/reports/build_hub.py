@@ -24,9 +24,16 @@ ROWS = [
  ('kundali-se-poochho.html', '₹101', '₹101', 'एक प्रश्न पूछें', 'Ask one question', 'बस एक सवाल का जवाब', 'Just one question answered', 'आपके एक प्रश्न का लिखित उत्तर', 'a written answer to one question', True),
  ('prem-report.html', '₹299', '₹299', 'प्रेम जीवन रिपोर्ट', 'Love Life Report', 'प्रेम और रिश्ते', 'Love and relationships', 'प्रेम, रिश्ते, जीवनसाथी का स्वभाव', 'love, relationships, the partner’s nature', True),
  ('vivah-milan-report.html', '₹399', '₹399', 'विवाह मिलान रिपोर्ट', 'Marriage Match Report', 'दो कुंडलियों का मिलान', 'Matching two charts', 'गुण मिलान, मंगल दोष, दोनों की दशा', 'guna milan, Mangal dosha, both dashas', True),
+ ('mera-mahina.html', '₹49 / महीना, ₹499 / 12 महीने', '₹49 a month, ₹499 for 12', 'मेरा महीना', 'My Month (in Hindi)', 'यह महीना मेरे लिए कैसा है?', 'How is this month for me?', 'शुभ-सावधानी दिनों का कैलेंडर, दशा, गोचर, उपाय — आपकी कुंडली से', 'a calendar of good and careful days, dasha, transits, remedy — from your chart', True),
+ ('family-varshphal-2027.html', '₹299', '₹299', 'परिवार वर्षफल 2027', 'Family Varshphal 2027 (in Hindi)', 'पूरे परिवार का 2027 कैसा रहेगा?', 'How will 2027 go for the whole family?', '2 से 4 सदस्य, सबका अलग वर्षफल PDF', '2 to 4 members, a separate PDF for each', True),
+ ('vyaktigat-muhurat.html', '₹251', '₹251', 'व्यक्तिगत मुहूर्त', 'Personal Muhurat (in Hindi)', 'गृह प्रवेश, वाहन, दुकान, मुंडन कब करूँ?', 'When should I move in, buy a vehicle or open a shop?', 'आपकी कुंडली और शहर से चुनी तारीख़ें और समय', 'dates and times chosen from your chart and city', True),
+ ('shishu-naam-report.html', '₹199', '₹199', 'शिशु नाम रिपोर्ट', 'Baby Name Report (in Hindi)', 'बच्चे का नाम किस अक्षर से रखें?', 'Which letter should our baby’s name start with?', 'सही अक्षर, अर्थ सहित नाम, नामकरण मुहूर्त', 'the right letter, names with meanings, naming muhurat', True),
+ ('gift-kundali.html', '₹499', '₹499', 'गिफ्ट कुंडली', 'Gift Kundali (in Hindi)', 'किसी अपने को भेंट देनी है', 'A gift for someone', 'आपके संदेश का पन्ना + सम्पूर्ण कुंडली + वर्षफल 2027', 'a page with your message + Full Kundali + Varshphal 2027', True),
+ ('janm-samay-sudhaar.html', '₹1,101', '₹1,101', 'जन्म समय सुधार', 'Birth Time Correction (in Hindi)', 'जन्म का सही समय पता नहीं', 'I am not sure of my birth time', 'ज्योतिषी द्वारा घटनाओं से सबसे संभावित समय (अनुमान)', 'the astrologer’s best estimate from life events', False),
+ ('dukaan-calendar-2027.html', '₹1,499', '₹1,499', 'दुकान का 2027 कैलेंडर', 'Shop Calendar 2027 (in Hindi)', 'दुकान के नाम वाला पंचांग कैलेंडर', 'A Panchang calendar with my shop’s name', '14 पन्ने, छपाई के लिए PDF — नाम, लोगो, फ़ोन सहित', '14 print-ready pages with name, logo and phone', False),
  ('consultation.html', '₹301 से', 'from ₹301', 'परामर्श (कॉल)', 'Consultation (call)', 'ज्योतिषी से सीधे बात', 'Talk to the astrologer', 'ऑडियो/वीडियो कॉल — पहली 5 मिनट की कॉल मुफ़्त', 'audio or video call — first 5-minute call free', True),
 ]
-HAS_EN = {}
+HAS_EN = {k: False for k in ('mera-mahina.html', 'family-varshphal-2027.html', 'vyaktigat-muhurat.html', 'shishu-naam-report.html', 'gift-kundali.html', 'janm-samay-sudhaar.html', 'dukaan-calendar-2027.html')}
 PICK = [
  ('शादी कब होगी?', 'When will I marry?', 'vivah-samay-report.html'),
  ('नौकरी, व्यापार या करियर बदलना', 'Job, business or a career change', 'career-report.html'),
@@ -36,6 +43,9 @@ PICK = [
  ('बस सही उपाय चाहिए', 'I only want the right remedies', 'upay-report.html'),
  ('जीवन के हर पहलू पर पूरी रिपोर्ट', 'A full report on every area of life', 'sampurna-kundali.html'),
  ('दो लोगों की कुंडली मिलानी है', 'Matching two people’s charts', 'vivah-milan-report.html'),
+ ('बच्चे का नाम रखना है', 'Naming a baby', 'shishu-naam-report.html'),
+ ('गृह प्रवेश, वाहन या दुकान का मुहूर्त', 'A date to move in, buy a vehicle or open a shop', 'vyaktigat-muhurat.html'),
+ ('हर महीने का अपना हाल', 'My own reading every month', 'mera-mahina.html'),
  ('किसी उलझन पर सीधी बात', 'Talk through a problem directly', 'consultation.html'),
 ]
 

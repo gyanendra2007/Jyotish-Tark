@@ -14,8 +14,8 @@ window.JTCheckout = (function () {
   const upiCfg = () => (window.JT_UPI_OFF ? { id: "", name: "Jyotish Tark" } : window.JT_UPI || { id: "", name: "Jyotish Tark" });
   // Varshphal 2027: ₹99 until 5 Jan 2027 (IST), then ₹199
   const VP_END = Date.parse("2027-01-06T00:00:00+05:30");
-  const PRICES = { kp: { inr: 99, usd: 0 }, nm: { inr: 199, usd: 0 }, sampurna: { inr: 299, usd: 0 }, premium: { inr: 1101, usd: 0 }, prashna: { inr: 101, usd: 0 }, mobile: { inr: 199, usd: 0 }, vp: { inr: Date.now() < VP_END ? 99 : 199, usd: 0 }, career: { inr: 99, usd: 0 }, gochar: { inr: 99, usd: 0 }, sadesati: { inr: 99, usd: 0 }, upay: { inr: 99, usd: 0 }, vsamay: { inr: 99, usd: 0 }, santan: { inr: 99, usd: 0 }, videsh: { inr: 99, usd: 0 }, shiksha: { inr: 99, usd: 0 }, milan: { inr: 49, usd: 0 }, vivah: { inr: 399, usd: 0 }, prem: { inr: 299, usd: 0 } };
-  const PAGE = { milan: "vivah-milan-report.html", kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html", career: "kundali-form.html", gochar: "kundali-form.html", sadesati: "kundali-form.html", upay: "kundali-form.html", shiksha: "kundali-form.html", videsh: "kundali-form.html", santan: "kundali-form.html", vsamay: "kundali-form.html" };
+  const PRICES = { kp: { inr: 99, usd: 0 }, nm: { inr: 199, usd: 0 }, sampurna: { inr: 299, usd: 0 }, premium: { inr: 1101, usd: 0 }, prashna: { inr: 101, usd: 0 }, mobile: { inr: 199, usd: 0 }, vp: { inr: Date.now() < VP_END ? 99 : 199, usd: 0 }, career: { inr: 99, usd: 0 }, gochar: { inr: 99, usd: 0 }, sadesati: { inr: 99, usd: 0 }, upay: { inr: 99, usd: 0 }, vsamay: { inr: 99, usd: 0 }, santan: { inr: 99, usd: 0 }, videsh: { inr: 99, usd: 0 }, shiksha: { inr: 99, usd: 0 }, milan: { inr: 49, usd: 0 }, vivah: { inr: 399, usd: 0 }, prem: { inr: 299, usd: 0 }, upgrade: { inr: 200, usd: 0 }, family: { inr: 299, usd: 0 }, mahina: { inr: 499, usd: 0 }, mahinaek: { inr: 49, usd: 0 }, naam: { inr: 199, usd: 0 }, muhurat: { inr: 251, usd: 0 }, gift: { inr: 499, usd: 0 }, calendar: { inr: 1499, usd: 0 } };
+  const PAGE = { milan: "vivah-milan-report.html", kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html", career: "kundali-form.html", gochar: "kundali-form.html", sadesati: "kundali-form.html", upay: "kundali-form.html", shiksha: "kundali-form.html", videsh: "kundali-form.html", santan: "kundali-form.html", vsamay: "kundali-form.html", upgrade: "kundali-form.html", gift: "kundali-form.html", family: "family-varshphal-2027.html", mahina: "mera-mahina.html", mahinaek: "mera-mahina.html", naam: "shishu-naam-report.html", muhurat: "vyaktigat-muhurat.html", calendar: "dukaan-calendar-2027.html" };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
@@ -57,7 +57,7 @@ window.JTCheckout = (function () {
   }
   // a slim strip so a visitor who came through a partner link sees the discount before paying
   // English pages that have their own copy of a product page (the report then comes in English)
-  const EN_PAGE = { milan: "en/vivah-milan-report.html", kp: "en/kp-astrology.html", sampurna: "en/kundali-form.html", vp: "en/mera-2027.html", nm: "en/numerology.html", mobile: "en/mobile-number-numerology.html", vivah: "en/vivah-milan-report.html", prem: "en/prem-report.html", career: "en/kundali-form.html", gochar: "en/kundali-form.html", sadesati: "en/kundali-form.html", upay: "en/kundali-form.html", shiksha: "en/kundali-form.html", videsh: "en/kundali-form.html", santan: "en/kundali-form.html", vsamay: "en/kundali-form.html" };
+  const EN_PAGE = { milan: "en/vivah-milan-report.html", kp: "en/kp-astrology.html", sampurna: "en/kundali-form.html", vp: "en/mera-2027.html", nm: "en/numerology.html", mobile: "en/mobile-number-numerology.html", vivah: "en/vivah-milan-report.html", prem: "en/prem-report.html", career: "en/kundali-form.html", gochar: "en/kundali-form.html", sadesati: "en/kundali-form.html", upay: "en/kundali-form.html", shiksha: "en/kundali-form.html", videsh: "en/kundali-form.html", santan: "en/kundali-form.html", vsamay: "en/kundali-form.html", upgrade: "en/kundali-form.html" };
   const pageFor = (product, en) => (en && EN_PAGE[product]) || PAGE[product] || "";
   const PAGE_PRODUCT = { "kp-astrology.html": "kp", "numerology.html": "nm", "kundali-form.html": "sampurna", "mobile-number-numerology.html": "mobile", "mera-2027.html": "vp", "kundali-se-poochho.html": "prashna", "vivah-milan-report.html": "vivah", "prem-report.html": "prem" };
   function banner() {
@@ -175,11 +175,12 @@ window.JTCheckout = (function () {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
         err.textContent = r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
         ga("checkout_error", { product, e: r && r.error });
+        if (opts.onFree && st.promo && st.promoOff >= 100 && r && r.error === "unknown product") { ov.remove(); opts.onFree(); return; }
         // server problem → still let the customer pay by UPI and send the screenshot on WhatsApp (we send the report)
         if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner|offer_wait)$/.test(String(r.error || "")))) {
-          const nm = { kp: "KP रिपोर्ट", nm: "अंक ज्योतिष रिपोर्ट", sampurna: "सम्पूर्ण कुंडली", prashna: "एक प्रश्न", mobile: "मोबाइल नंबर रिपोर्ट", vp: "वर्षफल 2027 रिपोर्ट", vivah: "विवाह मिलान रिपोर्ट", prem: "प्रेम जीवन रिपोर्ट" }[product] || product;
+          const nm = { kp: "KP रिपोर्ट", nm: "अंक ज्योतिष रिपोर्ट", sampurna: "सम्पूर्ण कुंडली", prashna: "एक प्रश्न", mobile: "मोबाइल नंबर रिपोर्ट", vp: "वर्षफल 2027 रिपोर्ट", vivah: "विवाह मिलान रिपोर्ट", prem: "प्रेम जीवन रिपोर्ट", milan: "कुंडली मिलान पत्र", career: "करियर रिपोर्ट", gochar: "गुरु-शनि गोचर रिपोर्ट", sadesati: "साढ़ेसाती रिपोर्ट", upay: "उपाय रिपोर्ट", vsamay: "विवाह समय रिपोर्ट", santan: "संतान रिपोर्ट", videsh: "विदेश योग रिपोर्ट", shiksha: "शिक्षा रिपोर्ट", upgrade: "सम्पूर्ण कुंडली (अपग्रेड)", family: "परिवार वर्षफल 2027", mahina: "मेरा महीना (12 महीने)", mahinaek: "मेरा महीना (1 महीना)", naam: "शिशु नाम रिपोर्ट", muhurat: "व्यक्तिगत मुहूर्त रिपोर्ट", gift: "गिफ्ट कुंडली", calendar: "दुकान का 2027 कैलेंडर" }[product] || product;
           const amt = price(product, curOff()).v;
-          const msg = `नमस्ते, मैंने ${nm} के लिए ₹${amt} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nनाम: ${d.name || ""}\nजन्म तिथि: ${d.dob || ""}${d.time ? "\nजन्म समय: " + d.time : ""}${d.place ? "\nजन्म स्थान: " + d.place : ""}${q ? "\nप्रश्न: " + q : ""}\nमोबाइल: ${phone}\n(jyotishtark.in से)`;
+          const msg = `नमस्ते, मैंने ${nm} के लिए ₹${amt} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nनाम: ${d.name || ""}\nजन्म तिथि: ${d.dob || ""}${d.time ? "\nजन्म समय: " + d.time : ""}${d.place ? "\nजन्म स्थान: " + d.place : ""}${q ? "\nप्रश्न: " + q : ""}\nमोबाइल: ${phone}\n(jyotishtark.in से)${opts.waNote ? "\n" + opts.waNote : ""}`;
           ov.remove();
           window.JTUPIBox({ amount: amt, title: nm, msg, note: "JT " + product });
           return;
@@ -188,7 +189,7 @@ window.JTCheckout = (function () {
       }
       ga("begin_checkout", { value: r.amount || 0, currency: r.currency || pr.c, items: [{ item_name: product }] });
       if (r.free) { location.href = `${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(r.order_id)}`; return; }
-      if (r.upi) { upiScreen(ov, r, product, en); return; }
+      if (r.upi) { upiScreen(ov, r, product, en, price(product, curOff()).v); return; }
       if (r.razorpay) {
         const ok = await openRazorpay(r, product, en, () => { go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay"); });
         if (!ok) { go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay"); err.textContent = T("भुगतान पेज नहीं खुल सका — इंटरनेट जाँचें।", "Checkout could not open — check your connection."); }
@@ -203,12 +204,12 @@ window.JTCheckout = (function () {
      "भुगतान हो गया" and the report opens at once (the order is noted as "UPI — not checked" so it
      can be matched with the bank SMS later). Only Indian payments: customers outside India are asked
      to contact us on WhatsApp. */
-  function upiScreen(ov, r, product, en) {
+  function upiScreen(ov, r, product, en, seen) {
     const T = (h, e) => (en ? e : h), oid = r.order_id, amt = Math.floor(Number(r.amount) || 0);  // exact rupees, no paise (Dec 2026)
     const rs = String(amt);
     const back = `${SITE_ROOT()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(oid)}`;
     const waL = (t) => `https://wa.me/919236491389?text=${encodeURIComponent(t)}`;
-    const NAME = { milan: "Kundali Milan Patra", kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report", career: "Career Report", gochar: "Jupiter–Saturn Transit Report", sadesati: "Sade Sati Report", upay: "Remedies Report", shiksha: "Education Report", videsh: "Foreign Yoga Report", santan: "Children Report", vsamay: "Marriage Timing Report" }[product] || product;
+    const NAME = { milan: "Kundali Milan Patra", kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report", career: "Career Report", gochar: "Jupiter–Saturn Transit Report", sadesati: "Sade Sati Report", upay: "Remedies Report", shiksha: "Education Report", videsh: "Foreign Yoga Report", santan: "Children Report", vsamay: "Marriage Timing Report", upgrade: "Full Kundali (upgrade)", family: "Family Varshphal 2027", mahina: "Mera Mahina (12 months)", mahinaek: "Mera Mahina (1 month)", naam: "Baby Name Report", muhurat: "Personal Muhurat Report", gift: "Gift Kundali", calendar: "Shop Calendar 2027" }[product] || product;
     let tzIndia = true; try { tzIndia = /Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) { /* */ }
     ls.set("jt_upi_last", JSON.stringify({ o: oid, p: product, a: amt, t: Date.now() }));
     ga("upi_shown", { product, value: amt, currency: "INR", abroad: tzIndia ? 0 : 1 });
@@ -227,6 +228,7 @@ window.JTCheckout = (function () {
     const uri = `upi://pay?pa=${String(UPI_ID).replace(/[^A-Za-z0-9.\-_@]/g, "")}&pn=${encodeURIComponent(UPI_NAME)}&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent(oid)}`;
     const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
     const upiPart = `<h3>${T("UPI से भुगतान करें", "Pay by UPI")}</h3>
+      ${seen != null && amt > Math.round(seen) ? `<p class="sm" style="color:#B42318!important;font-weight:700">${T(`इस रिपोर्ट पर कोड की छूट लागू नहीं हुई — सही कीमत ₹${rs} है।`, `The code discount does not apply to this report — the price is ₹${rs}.`)}</p>` : ""}
       <p class="jco-p" style="margin:2px 0">₹${rs}</p><p class="sm">${esc(NAME)} · ${T("ऑर्डर", "Order")}: ${esc(oid)}</p>
       ${mobile ? `<a class="app" href="${uri}" data-app>${T(`UPI ऐप से ₹${rs} भुगतान करें`, `Pay ₹${rs} in your UPI app`)}</a><p class="sm">PhonePe · Google Pay · Paytm · BHIM</p>` : ""}
       <div class="qr">${window.JTQR ? window.JTQR(uri, 200) : ""}</div>
@@ -376,5 +378,5 @@ window.JTCheckout = (function () {
     if (r.upi) { css(); const ov = document.createElement("div"); ov.className = "jco"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); document.body.appendChild(ov); upiScreen(ov, r, product, b && b.lang === "en"); return Object.assign({ redirect: true }, r); }
     return { ok: false, error: "sdk" };
   }
-  return { OFFER, offerOn, offerAmt, API, enabled, pay, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, PRICES };
+  return { OFFER, offerOn, offerAmt, API, enabled, pay, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, pageFor, PRICES };
 })();

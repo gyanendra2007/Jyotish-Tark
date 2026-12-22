@@ -7,12 +7,13 @@
   const q = new URLSearchParams(location.search);
   // the ₹299 Sampurna Kundali and the ₹99 focused reports (career, gochar, sadesati, upay, vsamay, santan, videsh, shiksha) are delivered here
   const PROD = q.get("jtpaid");
-  if (!/^(sampurna|career|gochar|sadesati|upay|vsamay|santan|videsh|shiksha)$/.test(PROD || "") || q.has("jtadmin")) return;
-  const FOCUS = PROD === "sampurna" ? "" : PROD;
+  if (!/^(sampurna|upgrade|gift|career|gochar|sadesati|upay|vsamay|santan|videsh|shiksha)$/.test(PROD || "") || q.has("jtadmin")) return;
+  const FULL = /^(sampurna|upgrade|gift)$/.test(PROD);   // upgrade = ₹200 more after a ₹99 report; gift = Sampurna with a gift cover + Varshphal 2027
+  const FOCUS = FULL ? "" : PROD;
   const WA = "919236491389";
   const KEY = "jt-sampurna-order";  // the preview saves the details here for every product
   const EN = document.documentElement.lang === "en", T = (h, e) => (EN ? e : h);
-  const RN = { sampurna: ["सम्पूर्ण कुंडली", "Full Kundali Report", 299], career: ["करियर रिपोर्ट", "Career Report", 99], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report", 99], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report", 99], upay: ["उपाय रिपोर्ट", "Remedies Report", 99], vsamay: ["विवाह समय रिपोर्ट", "Marriage Timing Report", 99], santan: ["संतान रिपोर्ट", "Children Report", 99], videsh: ["विदेश योग रिपोर्ट", "Foreign Yoga Report", 99], shiksha: ["शिक्षा रिपोर्ट", "Education Report", 99] }[PROD];
+  const RN = { sampurna: ["सम्पूर्ण कुंडली", "Full Kundali Report", 299], upgrade: ["सम्पूर्ण कुंडली", "Full Kundali Report", 200], gift: ["गिफ्ट कुंडली", "Gift Kundali", 499], career: ["करियर रिपोर्ट", "Career Report", 99], gochar: ["गुरु-शनि गोचर रिपोर्ट", "Jupiter–Saturn Transit Report", 99], sadesati: ["शनि साढ़ेसाती रिपोर्ट", "Sade Sati Report", 99], upay: ["उपाय रिपोर्ट", "Remedies Report", 99], vsamay: ["विवाह समय रिपोर्ट", "Marriage Timing Report", 99], santan: ["संतान रिपोर्ट", "Children Report", 99], videsh: ["विदेश योग रिपोर्ट", "Foreign Yoga Report", 99], shiksha: ["शिक्षा रिपोर्ट", "Education Report", 99] }[PROD];
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let order = null;
   try { order = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { order = null; }
@@ -70,6 +71,31 @@
     window.handleDossierSubmit(null);
   }
 
+  // ---------- gift cover (first page of the gift kundali) ----------
+  function giftCover(html) {
+    const g = order.gift || {}; if (PROD !== "gift") return html;
+    const c = `<section style="width:210mm;height:296mm;margin:0 auto;box-sizing:border-box;padding:22mm 20mm;page-break-after:always;break-after:page;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#FFFBF2;border:4mm double #B8892B;color:#4A1010;font-family:Mukta,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="font-size:48px;line-height:1.3;font-family:'Tiro Devanagari Hindi',serif;color:#B8892B">॥ श्री गणेशाय नमः ॥</div><div style="margin-top:22px;font-size:24px">${esc(g.occ || "शुभकामनाओं सहित")}</div><div style="margin-top:26px;font-size:20px;color:#6B5444">यह जन्म कुंडली सप्रेम भेंट</div><div style="font-size:46px;font-weight:800;color:#7A1F1F;line-height:1.35">${esc(order.n)}</div><div style="font-size:20px;color:#6B5444">को</div>${g.msg ? `<div style="margin:30px 0;max-width:140mm;font-size:22px;line-height:1.7;padding:16px 22px;border-top:1px solid #C9A227;border-bottom:1px solid #C9A227">${esc(g.msg)}</div>` : ""}<div style="margin-top:20px;font-size:20px;color:#6B5444">सप्रेम</div><div style="font-size:30px;font-weight:700;color:#7A1F1F">${esc(g.from || "")}</div><div style="margin-top:34px;font-size:15px;color:#8A7A6A">ज्योतिष तर्क · jyotishtark.in</div></section>`;
+    return html.replace(/(<body[^>]*>)/, (m) => m + c);
+  }
+  // the gift also carries the 2027 Varshphal; its script is loaded only here
+  function giftVarshphal(btn) {
+    btn.disabled = true; btn.textContent = "बन रहा है…";
+    const load = (src, ok) => { const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = () => { btn.disabled = false; btn.textContent = "दोबारा दबाएँ"; }; document.head.appendChild(x); };
+    const go = () => { try { const h = window.JTVarshphal.build({ name: order.n, dob: order.d, time: order.t, lat: +order.lat, lng: +order.lng, place: order.p, oid: order.o }); btn.disabled = false; btn.textContent = "वर्षफल 2027 PDF"; const u = URL.createObjectURL(new Blob([h], { type: "text/html" })), w = window.open(u, "_blank"); if (w) w.addEventListener("load", () => setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* */ } }, 900)); else location.href = u; } catch (e) { btn.disabled = false; btn.textContent = "WhatsApp करें"; } };
+    if (window.JTVarshphal && window.JTKP) go(); else load("kp-engine.js?v=3", () => load("varshphal-report.js?v=6", go));
+  }
+  // ₹99 report open → the full report for ₹200 more, with the birth details already known
+  function upgradeBar(v) {
+    if (FULL || !window.JTCheckout || !window.JTCheckout.enabled()) return;
+    const b = document.createElement("div"); b.id = "jtxUp"; b.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 12px;background:#FFF6E6;color:#2B1810;font:600 15px/1.4 Mukta,system-ui,sans-serif;border-bottom:1px solid #E5C98A";
+    b.innerHTML = `<span style="flex:1 1 230px">${T("बाकी विषय भी देखने हैं? सभी 17 अध्याय — ₹299 की जगह सिर्फ़ <b>₹200 और</b>।", "Want the other topics too? All 17 chapters — just <b>₹200 more</b> instead of ₹299.")}</span><button type="button" class="jtx-btn" style="min-height:44px">${T("₹200 में पूरी कुंडली", "Full report for ₹200")}</button><button type="button" aria-label="${T("हटाएँ", "Dismiss")}" style="min-width:44px;min-height:44px;border:0;background:transparent;font-size:20px;color:#7A1F1F;cursor:pointer">×</button>`;
+    v.insertBefore(b, v.querySelector("iframe"));
+    const bt = b.querySelectorAll("button");
+    bt[1].addEventListener("click", () => b.remove());
+    bt[0].addEventListener("click", () => { try { if (window.gtag) window.gtag("event", "upgrade_click", { from: PROD }); } catch (e) { /* */ }
+      window.JTCheckout.pay("upgrade", { name: order.n, dob: order.d, time: order.t, place: order.p, lat: order.lat, lng: order.lng, gender: order.g, marital: order.m, lang: EN ? "en" : "hi", extra: { from: PROD, order: order.o || "" } }, { title: T("सम्पूर्ण कुंडली — ₹200 और", "Full Kundali Report — ₹200 more"), lang: EN ? "en" : "hi" }); });
+  }
+
   function printHtml(html, frame) {
     // A separate tab prints most reliably on phones; fall back to the on-page frame.
     let w = null;
@@ -84,7 +110,7 @@
   function show() {
     if (shown) return;
     let html;
-    try { html = window.JTSampurnaReport.build({ orderId: order.o || "", gender: order.g === "female" ? "female" : "male", status: order.m || "single", focus: FOCUS }); }
+    try { html = window.JTSampurnaReport.build({ orderId: order.o || "", gender: order.g === "female" ? "female" : "male", status: order.m || "single", focus: FOCUS }); html = giftCover(html); }
     catch (e) { fail(e.message || String(e)); return; }
     shown = true;
     const ov = document.getElementById("jtxOv"); if (ov) ov.remove();
@@ -101,6 +127,8 @@
       <iframe title="${RN[0]}"></iframe>`;
     document.body.appendChild(v);
     const fr = v.querySelector("iframe");
+    upgradeBar(v);
+    if (PROD === "gift") { const gb = document.createElement("button"); gb.type = "button"; gb.className = "jtx-btn g"; gb.id = "jtxVp"; gb.textContent = "वर्षफल 2027 PDF"; gb.addEventListener("click", () => giftVarshphal(gb)); v.querySelector("#jtxPdf").after(gb); }
     fr.addEventListener("load", () => {
       // fit the A4 pages to a phone screen (screen only; printing keeps full size)
       try { const w = fr.clientWidth; if (w < 820) { const s = fr.contentDocument.createElement("style"); s.textContent = `@media screen{html{zoom:${(w / 820).toFixed(3)}}}`; fr.contentDocument.head.appendChild(s); } } catch (e) { /* ignore */ }
@@ -123,7 +151,7 @@
   function start() {
     if (window.JTCheckout && window.JTCheckout.enabled() && !window.__spVerified) {
       window.JTCheckout.confirm(PROD, (so, oid) => {
-        order = { o: oid, n: so.name, g: so.gender, m: so.status || "single", d: so.dob, t: so.time, p: so.place, lat: String(so.lat), lng: String(so.lng), ts: Date.now(), promo: Number(so.amount) === 0 ? 100 : 0 };
+        order = { o: oid, n: so.name, g: so.gender, m: so.status || "single", d: so.dob, t: so.time, p: so.place, lat: String(so.lat), lng: String(so.lng), ts: Date.now(), promo: Number(so.amount) === 0 ? 100 : 0, gift: (so.extra && so.extra.gift) || null };
         try { localStorage.setItem(KEY, JSON.stringify(order)); } catch (e) { /* ignore */ }
         window.__spVerified = true; start();
       }, EN ? "en" : "hi");

@@ -24,7 +24,7 @@
     if (IDX) return Promise.resolve(IDX);
     if (loading) return loading;
     loading = new Promise(function (res) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "search-index.js?v=22"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "search-index.js?v=23"; s.async = true;
       s.onload = function () { IDX = (window.JT_SEARCH || []).map(prep); res(IDX); };
       s.onerror = function () { IDX = []; res(IDX); };
       document.head.appendChild(s);

@@ -112,7 +112,7 @@ function band(h, p, waMsg, btn) {
       </div>
       <div class="rs-row">
         <a class="rs-btn ivory" href="${WA(waMsg)}" target="_blank" rel="noopener">${btn}</a>
-        <a class="rs-btn ghost" href="panchang.html">आज का पंचांग</a>
+        <a class="rs-btn ghost" href="vyaktigat-muhurat.html?kaam=${/वाहन/.test(h) ? "vahan" : /मुंडन/.test(h) ? "mundan" : /नामकरण/.test(h) ? "namkaran" : "griha"}">₹251 — अपनी कुंडली से मुहूर्त चुनें</a>
       </div>
     </section>`;
 }
