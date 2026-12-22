@@ -648,3 +648,19 @@ html body label.jr-consent { color: #E8FFF1 !important; }
 html body .jcp-all { background: #FFFBF4; border-color: #E8DCC4; }
 html body .jcp-all summary { color: #7A1F1F; } html body .jcp-g { color: #7A1F1F; }
 html body .jcp-all a { color: #7A1F1F; }
+
+/* ===== theme button in the header (jt-site.js) ===== */
+.jt-tw{position:relative;flex:0 0 auto;margin-left:auto}
+#jtTheme{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--jt-line);border-radius:50%;background:#FFFFFF;color:var(--jt-maroon);cursor:pointer}
+#jtTheme:hover{background:#FBF1DC}
+.jt-thmenu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:200px;width:max-content;padding:6px;border:1px solid #E2CFA6;border-radius:14px;background:#FFFFFF;box-shadow:0 14px 34px rgba(43,24,16,.22)}
+.jt-thmenu[hidden]{display:none}
+.jt-thmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#2B1810;font:600 16px/1.2 Mukta,system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.jt-thmenu button:hover{background:#FBF1DC}
+.jt-thmenu button[aria-checked=true]{background:#7A1F1F;color:#FFFFFF}
+#jtTheme:focus-visible,.jt-thmenu button:focus-visible{outline:3px solid #C2410C;outline-offset:2px}
+html body .jt-header .jt-tw ~ .jt-lang{margin-left:8px}
+@media (max-width:639px){html body .jt-header .jt-header-row{column-gap:0!important}html body .jt-header .jt-lang{margin-right:8px!important}html body .jt-header .jt-menu-btn{margin-left:0!important}}
+@media (min-width:761px){html body .jt-header .jt-tw{order:4;margin-left:8px}}
+.jt-thmenu svg{flex:none}
+@media (max-width:359px){#jtTheme,html body .jt-header .jt-menu-btn{width:40px;height:44px}html body .jt-header .jt-lang{min-width:40px;padding:0 6px;margin-right:4px!important}html body .jt-header .jt-tw ~ .jt-lang{margin-left:4px}html body .jt-header .jt-brand-en{display:none}html body .jt-header .jt-brand-hi{font-size:17px}}
