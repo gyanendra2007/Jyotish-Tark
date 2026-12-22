@@ -2973,4 +2973,15 @@
   <url><loc>https://jyotishtark.in/en/gift-kundali.html</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://jyotishtark.in/en/janm-samay-sudhaar.html</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://jyotishtark.in/en/dukaan-calendar-2027.html</loc><lastmod>2026-12-22</lastmod></url>
+  <!-- web stories -->
+  <url>
+    <loc>https://jyotishtark.in/stories/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>daily</changefreq>
+  </url>
+  <url>
+    <loc>https://jyotishtark.in/stories/rashifal-2026-12-23.html</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <!-- /web stories -->
 </urlset>

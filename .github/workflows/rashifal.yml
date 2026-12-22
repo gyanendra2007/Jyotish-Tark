@@ -1,6 +1,7 @@
 name: Rashifal auto-update
 # Weekly rashifal every Sunday evening (IST), monthly rashifal and the menu page at the turn of the month.
-# The daily run is a safety net: it changes nothing when everything is already current.
+# The daily run is a safety net: it changes nothing when everything is already current. It also publishes
+# that day's rashifal Web Story (stories/), checked with the AMP validator first.
 on:
   schedule:
     - cron: '37 14 * * 0'   # Sunday 20:07 IST
@@ -20,6 +21,17 @@ jobs:
         with: { node-version: 20 }
       - name: Make the pages that are due
         run: python3 tools/auto/update_rashifal.py
+      - name: Today's rashifal Web Story (Google Discover)
+        run: |
+          npm install --no-save --silent astronomy-engine@2.1.19 amphtml-validator
+          cp sitemap.xml "$RUNNER_TEMP/sitemap.bak"; cp stories/index.html "$RUNNER_TEMP/index.bak" 2>/dev/null || true
+          node tools/webstory/make.js
+          d=$(TZ=Asia/Kolkata date +%F)
+          if ! npx amphtml-validator "stories/rashifal-$d.html"; then
+            echo "::error::Today's web story is not valid AMP, so it is not published (the rest of the site update goes ahead)."
+            rm -f "stories/rashifal-$d.html"; cp "$RUNNER_TEMP/sitemap.bak" sitemap.xml; [ -f "$RUNNER_TEMP/index.bak" ] && cp "$RUNNER_TEMP/index.bak" stories/index.html
+          fi
+          rm -rf node_modules package-lock.json
       - name: Commit
         id: commit
         run: |
