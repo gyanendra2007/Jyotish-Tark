@@ -14,6 +14,8 @@ for f in HINDI_ONLY: EN_PAGES[f] = 'en/' + f
 for f in os.listdir(D):
     if f.endswith('.json') and f != 'common.json': EN_PAGES[f[:-5] + '.html'] = 'en/' + f[:-5] + '.html'
 
+EN_PAGES['reports.html'] = 'en/reports.html'
+
 def load(p):
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
 

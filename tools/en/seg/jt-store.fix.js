@@ -1,0 +1,1 @@
+module.exports = { replace: [[/<html lang="hi">/, '<html lang="en">'], [/marital: "", lang: "hi", extra/, 'marital: "", lang: "en", extra'], [/title: opts\.title, lang: "hi"/, 'title: opts.title, lang: "en"'], [/\}, "hi"\);\n    return true;/, '}, "en");\n    return true;']] };

@@ -253,6 +253,6 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
   }
 
   function styled(o) { const h = build(o); return window.JTDesign ? window.JTDesign.apply(h, "ivory", "P") : h; }
-  window.JTVarshphal = { offer, build: styled, compute, PRICE };
+  window.JTVarshphal = { offer, build: styled, compute, PRICE, T: { RASHI, NAK, MON, VAR, PN, ORD, LORD, HOUSE, DASHA, REM, FAV, W } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(deliver, 60)); else setTimeout(deliver, 60);
 })();
