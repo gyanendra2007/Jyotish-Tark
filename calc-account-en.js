@@ -44,10 +44,10 @@
       if (!r || !r.ok) { er.textContent = "The code or PIN is not correct."; er.hidden = false; return; }
       let disc = typeof r.discountPct === "number" ? r.discountPct : null;
       if (disc === null) { try { const c = await CO.post("partnerCheck", { code }); if (c && c.ok && typeof c.discount === "number") disc = c.discount; } catch (e2) { /* ignore */ } }
-      const link = (pg) => `https://jyotishtark.in/${pg}?p=${encodeURIComponent(code)}`;
+      const link = (pg) => { const [u, h] = pg.split("#"); return `https://jyotishtark.in/${u}?p=${encodeURIComponent(code)}${h ? "#" + h : ""}`; };
       $("#ptR").innerHTML = `<div class="jc-big ok"><div class="v">${r.count}</div><div class="t"><b>Hello ${esc(r.name)}</b><br>With your code <b>${r.count}</b> paid — sales ₹${r.sales.toLocaleString("en-IN")}, your commission (${r.commissionPct}% on reports) <b>₹${r.commission.toLocaleString("en-IN")}</b>.</div></div>
         <h3>Your links${disc ? ` (customer gets ${disc}% off)` : ""}</h3><div class="jc-tw"><table class="jc-tbl"><tbody>
-        ${[["Home page", ""], ["Full Kundali ₹299", "kundali-form.html"], ["KP report ₹99", "kp-astrology.html"], ["Numerology report ₹199", "numerology.html"], ["Mobile number report ₹199", "mobile-number-numerology.html"], ["Guna milan (free)", "guna-milan-calculator.html"]].map(([t, pg]) => `<tr><td>${t}</td><td style="word-break:break-all"><code>${link(pg)}</code></td></tr>`).join("")}</tbody></table></div>
+        ${[["Home page", ""], ["Full Kundali ₹299", "kundali-form.html#sampurna"], ["KP report ₹99", "kp-astrology.html"], ["Numerology report ₹199", "numerology.html"], ["Mobile number report ₹199", "mobile-number-numerology.html"], ["Guna milan (free)", "guna-milan-calculator.html"]].map(([t, pg]) => `<tr><td>${t}</td><td style="word-break:break-all"><code>${link(pg)}</code></td></tr>`).join("")}</tbody></table></div>
         <h3>Recent sales</h3>${r.rows.length ? `<div class="jc-tw"><table class="jc-tbl"><thead><tr><th>Date</th><th>Product</th><th>Amount</th><th>Commission</th></tr></thead><tbody>${r.rows.map((x) => `<tr><td>${esc(x.date)}</td><td>${esc(x.product)}</td><td>${x.currency === "USD" ? "$" : "₹"}${x.amount}</td><td>${x.currency === "USD" ? "$" : "₹"}${x.commission}</td></tr>`).join("")}</tbody></table></div>` : "<p>No sales yet — send the links above to your customers.</p>"}
         <p class="jc-note">The commission for every confirmed sale is sent by UPI in 1–2 days.</p>`;
       C.track("partner_dash", { code });

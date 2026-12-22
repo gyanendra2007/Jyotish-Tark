@@ -26,5 +26,11 @@
     if (!topic) return; // jt-site.js opens the booking box; nothing to add
     var n = 0; (function fill() { var q = document.querySelector(".jt-bot-form textarea[name=q]"); if (q) { if (!q.value) q.value = topic; return; } if (++n < 30) setTimeout(fill, 100); })();
   });
-  draw();
+  // consultation.html#plan-k30 opens with that call already chosen (the price boxes on report pages link here)
+  function fromHash() {
+    var m = /^#plan-([a-z]+\d*)$/.exec(location.hash), b = m && R.querySelector('.cpx-p[data-plan="' + m[1] + '"]'); if (!b) return;
+    R.querySelectorAll(".cpx-p").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); plan = b; draw();
+    setTimeout(function () { R.scrollIntoView({ block: "start" }); }, 80);
+  }
+  draw(); fromHash(); window.addEventListener("hashchange", fromHash);
 })();
