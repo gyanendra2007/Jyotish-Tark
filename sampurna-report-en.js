@@ -558,5 +558,5 @@
       </div><script>(function(){var mm=96/25.4;function k(){document.querySelectorAll(".bx,.two,table.kv,.akshar,.pl,.hs,.yg,.ad,.pbox,.yr,table.sub,ol.rank li").forEach(function(e){if(e.getBoundingClientRect().height<70*mm)e.classList.add("keep")});}if(document.readyState==="complete")k();else window.addEventListener("load",k);})();<\/script></body></html>`;
   }
 
-  window.JTSampurnaReport = { build, CH: CHAPTERS, FOCUS };
+  window.JTSampurnaReport = { build: (o) => { const h = build(o); return window.JTDesign ? window.JTDesign.apply(h, o && o.focus ? "ivory" : "maroon", "S") : h; }, CH: CHAPTERS, FOCUS };
 })();

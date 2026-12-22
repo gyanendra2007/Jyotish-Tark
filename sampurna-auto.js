@@ -82,7 +82,7 @@
     btn.disabled = true; btn.textContent = "बन रहा है…";
     const load = (src, ok) => { const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = () => { btn.disabled = false; btn.textContent = "दोबारा दबाएँ"; }; document.head.appendChild(x); };
     const go = () => { try { const h = window.JTVarshphal.build({ name: order.n, dob: order.d, time: order.t, lat: +order.lat, lng: +order.lng, place: order.p, oid: order.o }); btn.disabled = false; btn.textContent = "वर्षफल 2027 PDF"; const u = URL.createObjectURL(new Blob([h], { type: "text/html" })), w = window.open(u, "_blank"); if (w) w.addEventListener("load", () => setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* */ } }, 900)); else location.href = u; } catch (e) { btn.disabled = false; btn.textContent = "WhatsApp करें"; } };
-    if (window.JTVarshphal && window.JTKP) go(); else load("kp-engine.js?v=3", () => load("varshphal-report.js?v=6", go));
+    if (window.JTVarshphal && window.JTKP) go(); else load("kp-engine.js?v=3", () => load("varshphal-report.js?v=7", go));
   }
   // ₹99 report open → the full report for ₹200 more, with the birth details already known
   function upgradeBar(v) {

@@ -265,5 +265,5 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.8pt;br
 @media screen{body{background:#EDE6DA}.wrap{width:210mm;margin:0 auto}.ch,.close{background:#fff;padding:12mm 13mm;margin:6mm 0;box-shadow:0 2px 12px rgba(0,0,0,.15)}}
 @media print{.wrap{width:auto}}`;
 
-  window.JTNumPro = { build };
+  window.JTNumPro = { build: (o) => { const h = build(o); return window.JTDesign ? window.JTDesign.apply(h, "night", "N") : h; } };
 })();

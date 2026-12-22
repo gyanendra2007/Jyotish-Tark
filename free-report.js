@@ -1930,7 +1930,7 @@
     const total = pages.length;
     const html = pages.map((p, i) => shell(m, i + 1, total, p.title, p.sub, p.body, p.cover)).join("");
 
-    return `<!DOCTYPE html>
+    const htmlDoc = `<!DOCTYPE html>
 <html lang="${LANG}">
 <head>
 <meta charset="UTF-8">
@@ -1945,6 +1945,7 @@ ${html}
 <script>${FIT_SCRIPT}<\/script>
 </body>
 </html>`;
+    return window.JTDesign ? window.JTDesign.apply(htmlDoc, "ivory", "F") : htmlDoc;
   }
 
   // ==========================================================================

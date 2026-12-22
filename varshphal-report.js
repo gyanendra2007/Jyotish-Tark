@@ -244,7 +244,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
       (function wait() {
         if (!(window.JTKP && window.Astronomy && window.BirthChartCalculator)) { if (++tries < 80) setTimeout(wait, 150); return; }
         let html;
-        try { if (!o.dob || !o.time || isNaN(o.lat)) throw new Error("data"); html = build(o); }
+        try { if (!o.dob || !o.time || isNaN(o.lat)) throw new Error("data"); html = styled(o); }
         catch (e) { alert("रिपोर्ट अपने-आप नहीं बन सकी। आपका भुगतान सुरक्षित है — कृपया WhatsApp करें: 92364 91389 (ऑर्डर " + oid + ")"); return; }
         viewer(html, o);
         if (!(saved && saved.oid === oid)) { ls.set(KEY, JSON.stringify(Object.assign({}, o, { ts: Date.now() }))); ga("purchase", { value: Number(so.amount) || PRICE, currency: "INR", transaction_id: oid, items: [{ item_name: "Varshphal 2027" }] }); }
@@ -252,6 +252,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
     }, "hi");
   }
 
-  window.JTVarshphal = { offer, build, compute, PRICE, T: { RASHI, NAK, MON, VAR, PN, ORD, LORD, HOUSE, DASHA, REM, FAV, W } };
+  function styled(o) { const h = build(o); return window.JTDesign ? window.JTDesign.apply(h, "ivory", "P") : h; }
+  window.JTVarshphal = { offer, build: styled, compute, PRICE, T: { RASHI, NAK, MON, VAR, PN, ORD, LORD, HOUSE, DASHA, REM, FAV, W } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(deliver, 60)); else setTimeout(deliver, 60);
 })();

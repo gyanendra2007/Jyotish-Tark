@@ -334,7 +334,7 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.6pt}ta
       (function wait() {
         if (!(window.JT_NM && window.JT_NM.numCalc && window.NM_CONTENT)) { if (++tries < 60) setTimeout(wait, 150); return; }
         let html;
-        try { html = build(o); } catch (e) {
+        try { html = styled(o); } catch (e) {
           alert(o.lang === "en" ? "The report could not be made automatically. Your payment is safe — please WhatsApp +91 92364 91389." : "रिपोर्ट अपने-आप नहीं बन सकी। आपका भुगतान सुरक्षित है — कृपया WhatsApp करें: 92364 91389");
           return;
         }
@@ -344,6 +344,7 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.6pt}ta
     }, saved && saved.lang);
   }
 
-  window.JTMobileReport = { after, build, PRICE };
+  function styled(o) { const h = build(o); return window.JTDesign ? window.JTDesign.apply(h, "night", "N") : h; }
+  window.JTMobileReport = { after, build: styled, PRICE };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(deliver, 60)); else setTimeout(deliver, 60);
 })();

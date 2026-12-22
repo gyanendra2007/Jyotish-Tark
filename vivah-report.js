@@ -231,5 +231,5 @@ ${paid ? "" : `<div class="lock ch">${L("पूरी रिपोर्ट (ल
       return hi ? out : out.replace(/।/g, ".");
     }
   }
-  return { build };
+  return { build: (o) => { const h = build(o); return window.JTDesign ? window.JTDesign.apply(h, "maroon", "K") : h; } };
 })();

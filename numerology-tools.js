@@ -323,7 +323,7 @@
     const dstr = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
     const title = L("अंक ज्योतिष रिपोर्ट", "Numerology Report");
     const box = (lbl, n, sub) => `<div class="cb"><small>${lbl}</small><b>${n}</b><span>${sub}</span></div>`;
-    const doc = `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — ${esc(M.name || "")} — Jyotish Tark</title>
+    let doc = `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — ${esc(M.name || "")} — Jyotish Tark</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 @page{size:A4;margin:16mm 14mm 16mm}
@@ -376,6 +376,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
 </div>
 <script>document.fonts&&document.fonts.ready.then(function(){setTimeout(function(){try{window.print()}catch(e){}},500)});</script>
 </body></html>`;
+    if (window.JTDesign) doc = window.JTDesign.apply(doc, "night", "N");
     const w = window.open("", "_blank");
     if (w) { w.document.open(); w.document.write(doc); w.document.close(); return; }
     // popup blocked: print through a hidden frame

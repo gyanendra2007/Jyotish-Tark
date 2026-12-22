@@ -42,7 +42,7 @@ def build():
       <h2>नमूना देखें</h2>
       <p>नीचे काल्पनिक नामों (राहुल–प्रिया) का नमूना है — "आपका ब्यूरो" की जगह आपका नाम, शहर और नंबर छपेगा।</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap"><img src="images/bureau/milan-patra-1.webp" alt="कुंडली मिलान पत्र का कवर पृष्ठ — ब्यूरो के नाम सहित" width="280" loading="lazy" style="border:1px solid #E5D3AE;max-width:46%;height:auto"><img src="images/bureau/milan-patra-2.webp" alt="मिलान पत्र का सारांश पृष्ठ — 36 में से गुण, नाड़ी, भकूट, मंगल दोष" width="280" loading="lazy" style="border:1px solid #E5D3AE;max-width:46%;height:auto"></div>
-      <ul><li><a href="samples/bureau-milan-patra-sample.pdf" target="_blank" rel="noopener">मिलान पत्र का पूरा नमूना (PDF, 4 पृष्ठ)</a></li><li><a href="samples/bureau-vivah-report-sample.pdf" target="_blank" rel="noopener">पूरी विवाह मिलान रिपोर्ट का नमूना (PDF, 16 पृष्ठ)</a></li></ul>
+      <ul><li><a href="samples/bureau-milan-patra-sample.pdf" target="_blank" rel="noopener">मिलान पत्र का पूरा नमूना (PDF, 4 पृष्ठ)</a></li><li><a href="samples/bureau-vivah-report-sample.pdf" target="_blank" rel="noopener">पूरी विवाह मिलान रिपोर्ट का नमूना (PDF, 15 पृष्ठ)</a></li></ul>
     </section>
 
     <section class="rs-sec" id="price">

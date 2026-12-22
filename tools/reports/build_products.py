@@ -14,7 +14,7 @@ def ver(f, default='1'):
             m = re.search(r'["\'/ ]' + re.escape(f) + r'\?v=(\d+)', open(q, encoding='utf-8').read())
             if m: return m.group(1)
     return default
-BASE = ['birth-chart-calculator.js', 'kp-engine.js', 'kp-extra.js', 'jt-calc.js', 'jt-promo.js', 'jt-checkout.js', 'jt-store.js']
+BASE = ['birth-chart-calculator.js', 'kp-engine.js', 'kp-extra.js', 'jt-calc.js', 'jt-promo.js', 'jt-checkout.js', 'jt-design.js', 'jt-store.js']
 PAY = 'भुगतान UPI से (QR या UPI ऐप)। भुगतान की पुष्टि होते ही रिपोर्ट इसी पेज पर खुलती है और PDF में सेव हो जाती है। दिक्कत हो तो ऑर्डर नंबर के साथ WhatsApp करें: +91 92364 91389।'
 P = {
  'mera-mahina': dict(price='499', js=['varshphal-report.js', 'panchang-engine.js', 'jt-p-mahina.js'],

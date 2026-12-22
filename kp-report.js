@@ -825,5 +825,5 @@ table.kv2{border:1px solid #E5D3AE;margin:2.5mm 0 4mm;font-size:9.8pt}table.kv2 
 .fin{text-align:center;font-size:9pt;color:#5B4B37;margin-top:6mm}
 .close{margin-top:8mm;display:flex;gap:6mm;align-items:center;border-top:1.5px solid #B8892B;padding-top:5mm;break-inside:avoid}.close p{text-align:left}`;
 
-  window.JTKPReport = { build, CSS: () => CSS, stamp: (n) => stampSvg(n) };
+  window.JTKPReport = { build: (o) => { const h = build(o); return typeof h === "string" && window.JTDesign ? window.JTDesign.apply(h, "maroon", "K") : h; }, CSS: () => CSS, stamp: (n) => stampSvg(n) };
 })();
