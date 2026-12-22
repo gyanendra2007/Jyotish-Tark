@@ -811,29 +811,38 @@ window.JT_UPI_OFF = false;
       });
     }
   }
-  // ---------- light / dark theme: follows the device unless the visitor picks one (menu on phones, footer everywhere) ----------
+  // ---------- light / dark theme: follows the device unless the visitor picks one with the button in the header ----------
   var DM = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
   function themePref(v) { try { if (v === "auto") localStorage.removeItem("jt_theme"); else if (v) localStorage.setItem("jt_theme", v); return localStorage.getItem("jt_theme") || "auto"; } catch (e) { return "auto"; } }
   function themeApply() {
     var p = themePref(), h = document.documentElement, d = p === "auto" ? !!(DM && DM.matches) : p === "dark";
     h.classList.toggle("jtd", d); h.style.colorScheme = d ? "dark" : "light";
     if (d) { if (window.JTDark) window.JTDark.run(); else if (!document.querySelector('script[src*="jt-dark.js"]')) { var s = document.createElement("script"); s.src = "/jt-dark.js?v=4"; document.head.appendChild(s); } }
-    document.querySelectorAll(".jt-thm button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === p)); });
+    document.querySelectorAll(".jt-thmenu button").forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.v === p)); });
+    var tb = document.getElementById("jtTheme"); if (tb) tb.innerHTML = THI[d ? "dark" : "light"];
   }
+  var svg = function (p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
+  var THI = { light: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), dark: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'), auto: svg('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>') };
   function themeUI() {
-    if (!/jt-theme\*\//.test(document.head.innerHTML)) return;   // pages with their own look
-    var st = document.createElement("style");
-    st.textContent = ".jt-thm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0;font:600 14px/1.2 Mukta,system-ui,sans-serif}.jt-thm span{margin-right:4px}.jt-thm button{min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid #B8892B;background:transparent;color:inherit;font:inherit;cursor:pointer}.jt-thm button[aria-pressed=true]{background:#7A1F1F;border-color:#7A1F1F;color:#fff}.jt-footer .jt-thm{color:#E8DCC4;margin:0 0 12px}@media print{.jt-thm{display:none}}";
-    document.head.appendChild(st);
-    var mk = function () { var d = document.createElement("div"); d.className = "jt-thm no-print"; d.setAttribute("role", "group"); d.setAttribute("aria-label", EN ? "Theme" : "थीम");
-      d.innerHTML = "<span>" + (EN ? "Theme" : "थीम") + "</span>" + [["auto", EN ? "Device" : "फ़ोन जैसी"], ["light", EN ? "☀️ Light" : "☀️ लाइट"], ["dark", EN ? "🌙 Dark" : "🌙 डार्क"]].map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("");
-      d.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; themePref(b.dataset.v); themeApply(); try { if (window.gtag) window.gtag("event", "theme", { v: b.dataset.v }); } catch (x) { /* */ } }); return d; };
-    var f = document.querySelector(".jt-footer-bottom .jt-wrap"), m = document.getElementById("mobileNav");
-    if (f) f.insertBefore(mk(), f.firstChild); if (m) m.appendChild(mk());
+    var row = document.querySelector(".jt-header-row"), lang = document.getElementById("jtLang");
+    if (!row || !lang || document.getElementById("jtTheme") || !/jt-theme\*\//.test(document.head.innerHTML)) return;   // pages with their own look
+    var w = document.createElement("div"); w.className = "jt-tw no-print";
+    w.innerHTML = '<button type="button" id="jtTheme" aria-haspopup="menu" aria-expanded="false" aria-controls="jtThemeMenu" aria-label="' + (EN ? "Theme: light or dark" : "थीम: लाइट या डार्क") + '"></button><div class="jt-thmenu" id="jtThemeMenu" role="menu" hidden>' +
+      [["light", EN ? "Light" : "लाइट"], ["dark", EN ? "Dark" : "डार्क"], ["auto", EN ? "Same as device" : "फ़ोन जैसी"]].map(function (x) { return '<button type="button" role="menuitemradio" data-v="' + x[0] + '">' + THI[x[0]] + "<span>" + x[1] + "</span></button>"; }).join("") + "</div>";
+    row.insertBefore(w, lang);
+    var b = w.firstChild, m = w.lastChild, show = function (on) { m.hidden = !on; b.setAttribute("aria-expanded", String(on)); };
+    b.addEventListener("click", function () { show(m.hidden); if (!m.hidden) (m.querySelector("[aria-checked=true]") || m.firstChild).focus(); });
+    m.addEventListener("click", function (e) { var t = e.target.closest("button"); if (!t) return; themePref(t.dataset.v); themeApply(); show(false); b.focus(); try { if (window.gtag) window.gtag("event", "theme", { v: t.dataset.v }); } catch (x) { /* */ } });
+    document.addEventListener("click", function (e) { if (!w.contains(e.target)) show(false); });
+    w.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { show(false); b.focus(); return; }
+      if (m.hidden || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+      e.preventDefault(); var l = [].slice.call(m.children), k = l.indexOf(document.activeElement); l[(k + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus();
+    });
     if (DM && DM.addEventListener) DM.addEventListener("change", themeApply);
     themeApply();
   }
-  function init() { try { themeUI(); } catch (e) {} if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { themeUI(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
