@@ -251,6 +251,7 @@
       upay: () => { const ys = m.yogas || [], cs = m.cons || []; return sec(1, "योग-दोष की झलक", "", `<p class="sp-t">आपकी कुंडली में <b style="color:#7A1F1F">${ys.length} शुभ योग</b>${cs.length ? ` और <b>${cs.length} ध्यान देने योग्य बातें</b>` : ""} मिलीं।</p>` + bars([90, 74]) + lock("हर ग्रह के लिए बल बढ़ाएँ या शांत करें, मंत्र, दान, व्रत, रत्न-विचार और गोचर के उपाय"), true); }
     };
     out.push((T[FOCUS] || T.career)());
+    out.push('<div id="spAITeaser" class="no-print"></div>');   // 2–3 lines written from this chart by the AI (see aiTeaser)
     const ds = m.dasha;
     out.push(sec(2, "दशा — अभी और आगे", "", ds && ds.md && ds.ad ? `<p class="sp-t">अभी चल रही: <b style="color:#7A1F1F">${PL[ds.md.lord]} महादशा</b> (${my(ds.md.start)} – ${my(ds.md.end)}) · <b style="color:#7A1F1F">${PL[ds.ad.lord]} अंतर्दशा</b> (${my(ds.ad.start)} – ${my(ds.ad.end)})</p>${bars([88, 70])}${lock("हर अंतर्दशा का फल और अगले 10 वर्ष — वर्षवार")}` : `${bars([90, 70])}${lock("दशा की सटीक तारीखें जन्म समय से निकलती हैं")}`));
     out.push(`<section class="sp-cta"><p class="k">पूरी ${esc(FNAME[0])} — PDF में</p><p class="p">₹99</p>
@@ -279,6 +280,24 @@
     else if (out && !card.parentNode) out.appendChild(card);
   }
 
+  // ₹99 preview: before payment, the AI writes 2–3 lines from facts already shown here (topic house + dasha);
+  // rules: REPORT TEASER in ai-prompt.txt. Quietly absent if the AI is off or the free questions are used.
+  function aiTeaser(host, ctx) {
+    const box = host.querySelector("#spAITeaser"); if (!box || !window.JTAIL) return;
+    const secs = [].slice.call(host.querySelectorAll(".sp-sec")).filter((s) => !s.classList.contains("sp-real")).slice(0, 2);
+    const clean = (t) => String(t || "").replace(/\s+/g, " ").trim();
+    const facts = secs.map((s) => {
+      const c = s.cloneNode(true); c.querySelectorAll(".sp-lock,.sp-bars,svg").forEach((n) => n.remove());
+      const h = c.querySelector("h3"), lines = [h ? "## " + clean(h.textContent) : ""];
+      c.querySelectorAll(".sp-kv > div").forEach((d) => { const k = d.querySelector("small"), v = d.querySelector("b"); if (k && v) lines.push("- " + clean(k.textContent) + ": " + clean(v.textContent)); });
+      c.querySelectorAll("p").forEach((pp) => { const t = clean(pp.textContent); if (t) lines.push(t); });
+      return lines.filter(Boolean).join("\n");
+    }).filter(Boolean).join("\n");
+    if (!facts) return;
+    window.JTAIL.block(box, { mode: "teaser", persona: { vsamay: "meera", santan: "meera", upay: "devvrat", sadesati: "devvrat", gochar: "devvrat" }[FOCUS] || "arjun",
+      lang: "hi", title: "✨ आपकी कुंडली से एक झलक", q: FNAME[0] + " के लिए मेरी कुंडली की एक झलक बताइए।",
+      ctx: "READING LANGUAGE: Hindi in Devanagari.\nReport: " + FNAME[1] + " (₹99)\nName: " + (ctx.name || "(not given)") + "\nFacts from this visitor's chart:\n" + facts.slice(0, 1800) });
+  }
   function mount(ctx) {
     const host = document.getElementById("spPreviewHost");
     if (!host) return;
@@ -287,6 +306,7 @@
     css();
     teaser();
     host.innerHTML = `<div class="sp">${res.html}</div>`;
+    if (FOCUS) aiTeaser(host, ctx);
     try {
       const cv = host.querySelector("#spCover");
       if (cv && window.JTSampurnaReport) {

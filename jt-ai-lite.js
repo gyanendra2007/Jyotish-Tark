@@ -6,6 +6,7 @@
   "use strict";
   var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var ABROAD = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return !!z && !/^Asia\/(Kolkata|Calcutta|Kathmandu)$/.test(z); } catch (e) { return false; } })();
   var SID = (function () { var x = ls("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls("jt-ai-sid", x); } return x || "anon"; })();
   function token() { try { var a = JSON.parse(ls("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function orders() { try { return JSON.parse(ls("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
@@ -27,7 +28,7 @@
   function ask(o) {
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "ai", mode: o.mode, q: o.q, ctx: o.ctx, lang: o.lang === "en" ? "en" : "hi", hist: [],
-        page: location.pathname.split("/").slice(-2).join("/"), sid: SID, token: token(), aiq: orders(), owner: ls("jt-owner") || undefined })
+        page: location.pathname.split("/").slice(-2).join("/"), sid: SID, token: token(), aiq: orders(), owner: ls("jt-owner") || undefined, persona: o.persona, abroad: ABROAD || undefined })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !j.text) throw new Error((j && j.error) || "no answer");
       return String(j.text).replace(/\n?[ \t]*\**SUGGEST\**:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").trim();
@@ -46,8 +47,9 @@
     var box = host.firstElementChild;
     ask(o).then(function (t) {
       box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t);
+      if (o.onDone) try { o.onDone(t); } catch (e) { /* */ }
       try { if (window.gtag) window.gtag("event", "ai_block", { mode: o.mode }); } catch (e) { /* */ }
-    }).catch(function () { host.innerHTML = ""; });   // the card above is complete on its own
+    }).catch(function (e) { host.innerHTML = ""; if (o.onFail) try { o.onFail(e); } catch (x) { /* */ } });   // the page is complete without it
   }
-  window.JTAIL = { block: block, ask: ask };
+  window.JTAIL = { block: block, ask: ask, abroad: ABROAD };
 })();

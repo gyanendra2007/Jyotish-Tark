@@ -42,6 +42,12 @@ window.JTCheckout = (function () {
     return post("offer", {}).then((r) => (offerOk = !!(r && r.ok && r.live))).catch(() => false);
   }
   const currency = () => "INR"; // everyone pays in ₹; foreign cards are converted by the card's bank
+  // prices shown to visitors outside India (Dec 2026). Payment itself stays in ₹ until Razorpay international
+  // payments are switched on; then set USD_CHARGE = true and add the same $ amounts to Code.gs PRODUCTS.
+  const USD_CHARGE = false;
+  const USD_SHOW = { aiq: 1, milan: 5, kp: 9, career: 9, gochar: 9, sadesati: 9, upay: 9, vsamay: 9, santan: 9, videsh: 9, shiksha: 9, vp: 9, prashna: 9, nm: 12, mobile: 12, sampurna: 15, prem: 15, vivah: 19, premium: 49, mahinaauto: 4 };
+  const usdFor = (p, qty) => { if (p === "aiq") { const q = Number(qty) || 1; return q >= 10 ? 7 : q >= 5 ? 4 : q; } return USD_SHOW[p] || 0; };
+  void USD_CHARGE;
     const price = (p, off) => { if (offerOn(p)) { const o = PRICES[p].inr; return { c: "INR", v: offerAmt(), txt: "₹" + OFFER.inr, base: "₹" + o.toLocaleString("en-IN"), offer: true }; } const c = currency(p), base = c === "USD" ? PRICES[p].usd : PRICES[p].inr, v = off ? (c === "USD" ? Math.round(base * (100 - off)) / 100 : Math.round(base * (100 - off) / 100)) : base; return { c, v, txt: c === "USD" ? "$" + v : "₹" + v.toLocaleString("en-IN"), base: c === "USD" ? "$" + base : "₹" + base.toLocaleString("en-IN") }; };
   const setCurrency = (c) => { ls.set("jt_cur", c); };
 
@@ -127,6 +133,7 @@ window.JTCheckout = (function () {
     ov.innerHTML = `<div class="jco-c"><h3>${esc(opts.title || T("भुगतान", "Payment"))}</h3>
       <div data-price></div>
       ${opts.note ? `<p>${opts.note}</p>` : ""}${opts.promo || product === SUB ? "" : `<label for="jcoCd">${T("कूपन / पार्टनर कोड (अगर है)", "Coupon / partner code (if any)")}</label><div class="jco-cd"><input id="jcoCd" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="${T("जैसे DEV20", "e.g. DEV20")}" value="${esc(st.pt ? st.pt.c : "")}"><button type="button" data-cd>${T("लागू करें", "Apply")}</button></div><p class="jco-cm" aria-live="polite"></p>`}
+      ${nri() && usdFor(product, opts.qty) ? `<p class="jco-cur" style="font-weight:700">${T("भारत के बाहर के लिए कीमत: $" + usdFor(product, opts.qty), "Price outside India: $" + usdFor(product, opts.qty))}</p>` : ""}
       ${nri() ? `<p class="jco-cur">${T(`भारत के बाहर हैं? यहाँ केवल भारतीय UPI से भुगतान होता है। विदेश से भुगतान के लिए <a href="https://wa.me/919236491389?text=${encodeURIComponent("नमस्ते, मैं भारत के बाहर से रिपोर्ट लेना चाहता/चाहती हूँ।")}" target="_blank" rel="noopener">WhatsApp करें</a> (PayPal / Wise)। <a href="https://jyotishtark.in/en/international.html" target="_blank" rel="noopener">USD में कीमतें</a>`, `Outside India? Only Indian UPI payments are accepted here. To pay from abroad by PayPal or Wise, <a href="https://wa.me/919236491389?text=${encodeURIComponent("Hello, I am outside India and want a report.")}" target="_blank" rel="noopener">WhatsApp us</a> · <a href="https://jyotishtark.in/en/international.html" target="_blank" rel="noopener">prices in USD</a>.`)}</p>` : ""}
       ${opts.question ? `<label for="jcoQ">${T("आपका प्रश्न", "Your question")}</label><textarea id="jcoQ" rows="3" maxlength="600" placeholder="${T("जैसे: मेरी सरकारी नौकरी कब लगेगी?", "e.g. When will I get a government job?")}">${esc(opts.qtext || "")}</textarea>` : ""}
       <label for="jcoPh">${T("मोबाइल नंबर (WhatsApp)", "Mobile number (WhatsApp)")}</label><input id="jcoPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX" value="${esc(saved.p || "")}">

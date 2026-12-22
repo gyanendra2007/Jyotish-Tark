@@ -18,6 +18,7 @@
 
   // same browser id, owner key and paid orders as the site chat, so the free count is shared
   var SID = (function () { var x = ls("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls("jt-ai-sid", x); } return x || "anon"; })();
+  var ABROAD = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return !!z && !/^Asia\/(Kolkata|Calcutta|Kathmandu)$/.test(z); } catch (e) { return false; } })();
   function owner() { return ls("jt-owner") || undefined; }
   function token() { try { var a = JSON.parse(ls("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function orders() { try { return JSON.parse(ls("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
@@ -116,7 +117,7 @@
   }
   function ask(q, hist, ctx, lang) {
     return post({ action: "ai", mode: "tarot", q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
-      sid: SID, token: token(), aiq: orders(), owner: owner() })
+      sid: SID, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined })
       .then(function (j) { if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
   }
 
@@ -219,6 +220,7 @@
       f.addEventListener("submit", function (e) { e.preventDefault(); var q = t.value.trim(); if (q) follow(q, host); });
       t.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } });
     }
+    w.querySelectorAll("a[href]").forEach(function (a) { a.addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "ai_link_click", { link_url: a.getAttribute("href"), persona: "tara" }); } catch (e) { /* */ } }); });
     w.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", function () { follow(b.getAttribute("data-q"), host); }); });
   }
 
@@ -279,7 +281,7 @@
       if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
       var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
       save(); ss("jt-aiq-from", location.pathname);                       // the site brings the visitor back here after paying
-      loadScript("jt-checkout.js?v=49").then(function () {
+      loadScript("jt-checkout.js?v=50").then(function () {
         return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: en() ? "en" : "hi", extra: { qty: qty } });
       }).then(function (r) {
         if (r && r.order_id) addOrder(r.order_id);
