@@ -662,6 +662,9 @@ window.JT_UPI_OFF = false;
       var p = new URLSearchParams(location.search), oid = p.get("order_id") || "";
       if (p.get("jtpaid") !== "aiq" || !/^JTAIQ\d{12}[A-Z0-9]{4}$/.test(oid)) return;
       var a = JSON.parse(localStorage.getItem("jt-aiq") || "[]"); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10)));
+      // paid from another page (e.g. the tarot reading): go back there; that page finishes the answer itself
+      var from = sessionStorage.getItem("jt-aiq-from") || "";
+      if (/^\/[A-Za-z0-9\/_.\-]{1,120}\.html$/.test(from)) { if (location.pathname !== from) { location.replace(from + location.search); return; } sessionStorage.removeItem("jt-aiq-from"); return; }
       var q = sessionStorage.getItem("jt-aiq-q") || ""; sessionStorage.removeItem("jt-aiq-q");
       setTimeout(function () { askFn(q || (document.documentElement.lang === "en" ? "Thank you, I have paid." : "धन्यवाद, मैंने भुगतान कर दिया है।")); }, 600);
     } catch (e) { /* */ }
