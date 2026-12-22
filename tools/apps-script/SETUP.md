@@ -132,3 +132,10 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - A chosen time is held for 20 minutes (sheet *Bookings*, Status HOLD) and becomes BOOKED when the payment is confirmed; it also goes into Google Calendar. Busy or all-day events in the calendar close those times.
 - MISSED = paid after the hold ran out and the time was gone; the customer picks another time on the confirmation page.
 - Cancelling a website booking does not return money by itself: refund it in Razorpay → Payments.
+
+## Jyotish AI: 3 free questions, then ₹11 each (23 Dec 2026)
+- Every visitor (or signed-in account) gets 3 free AI answers. After that the chat shows a payment card: 1, 5 or 10 questions at ₹11 each, paid through the normal checkout (product `aiq`). After paying, the page reopens the chat and asks the saved question again.
+- Counts are in the sheet **AI Quota** (`sid:` / `acct:` = free answers used, `ord:<order id>` = paid answers used from that order). To give someone more free questions, lower their number there.
+- Script property `AI_FREE_ALL` = `1` turns the limit off for everyone (for a promotion or if something goes wrong).
+- **AI Users**: birth details of visitors who ticked "keep my birth details". **AI Events**: life events (month-year) they chose to share — this is the data for checking and improving the engine. Delete a row if a visitor asks.
+- After pasting the new Code.gs: Deploy → Manage deployments → Edit → New version (same URL).

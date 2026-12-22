@@ -65,7 +65,7 @@
   }
   function ready() {
     var list = [[function () { return window.Astronomy; }, "astronomy.min.js?v=1"], [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"],
-      [function () { return window.JTKP; }, "kp-engine.js?v=3"], [function () { return window.JTE; }, "jt-engine.js?v=1"]];
+      [function () { return window.JTKP; }, "kp-engine.js?v=3"], [function () { return window.JTE; }, "jt-engine.js?v=2"]];
     return list.reduce(function (p, x) { return p.then(function () { return x[0]() ? null : script(x[1]); }); }, Promise.resolve());
   }
 

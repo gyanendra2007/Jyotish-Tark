@@ -66,17 +66,85 @@
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
-  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=1"]]); }
+  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=2"]]); }
+  var lastFacts = null;
+  // Numerology (Chaldean name number; mulank = day, bhagyank = whole date)
+  var CHAL = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
+  function red(n) { while (n > 9) n = String(n).split("").reduce(function (a, b) { return a + +b; }, 0); return n; }
+  function numerology(name, dob) {
+    var d = String(dob || "").split("-"); if (d.length !== 3) return "";
+    var mul = red(+d[2]), bh = red(d.join("").split("").reduce(function (a, b) { return a + +b; }, 0));
+    var nm = String(name || "").toUpperCase().replace(/[^A-Z]/g, ""), nn = nm ? red(nm.split("").reduce(function (a, c) { return a + (CHAL[c] || 0); }, 0)) : 0;
+    return "अंक ज्योतिष: मूलांक " + mul + ", भाग्यांक " + bh + (nn ? ", नामांक " + nn + " (कैल्डियन, नाम " + nm.slice(0, 20) + ")" : "") + "; मूलांक का स्वामी " + ["", "सूर्य", "चंद्र", "गुरु", "राहु", "बुध", "शुक्र", "केतु", "शनि", "मंगल"][mul];
+  }
+  var NUM_RX = /numerolog|अंक ज्योतिष|मूलांक|भाग्यांक|नामांक|mulank|bhagyank|lucky number|name number|नाम का अंक|शुभ अंक/i;
+  var MUH_RX = /muhurat|मुहूर्त|muhurt|shubh (din|samay|tithi|date)|शुभ (दिन|समय|तिथि|तारीख)|kab (karen|kare|kharid|le)|griha pravesh|गृह प्रवेश|naya ghar|नया घर|gadi|गाड़ी|vahan|वाहन|car|bike|dukaan|दुकान|shop|opening|उद्घाटन|mundan|मुंडन|namkaran|नामकरण|shaadi ki date|विवाह मुहूर्त|vivah muhurat/i;
+  function muhKind(q) {
+    if (/griha|गृह|naya ghar|नया घर|house ?warming/i.test(q)) return "griha";
+    if (/gadi|गाड़ी|vahan|वाहन|car|bike|scooty|vehicle/i.test(q)) return "vahan";
+    if (/dukaan|दुकान|shop|opening|उद्घाटन|business shuru|व्यापार शुरू/i.test(q)) return "dukaan";
+    if (/mundan|मुंडन/i.test(q)) return "mundan";
+    if (/namkaran|नामकरण|naming/i.test(q)) return "namkaran";
+    if (/shaadi|शादी|vivah|विवाह|marriage|wedding/i.test(q)) return "vivah";
+    return "";
+  }
+  var DAYN = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+  function ist(t, withTime) { var d = new Date(t + 5.5 * 36e5); return d.getUTCDate() + " " + MON[d.getUTCMonth()].slice(0, 3) + " " + d.getUTCFullYear() + " (" + DAYN[d.getUTCDay()] + ")" + (withTime ? " " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") : ""); }
+  function hm(t) { var d = new Date(t + 5.5 * 36e5); return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0"); }
+  function locNow() { try { var c = window.JTLOC && window.JTLOC.get(); if (c && isFinite(c.lat)) return { lat: +c.lat, lng: +c.lng, name: c.hi || c.en || "" }; } catch (e) { /* */ } return { lat: 26.8467, lng: 80.9462, name: "लखनऊ" }; }
+  function muhurtFacts(q, ch, add) {
+    var kind = muhKind(q); if (!kind) { add("मुहूर्त: प्रश्न से काम का प्रकार साफ़ नहीं — पूछें कि किस काम का मुहूर्त चाहिए (गृह प्रवेश, वाहन, दुकान, मुंडन, नामकरण, विवाह)।"); return Promise.resolve(); }
+    var loc = S.chart && S.chart.eng ? { lat: +S.chart.eng.lat, lng: +S.chart.eng.lng, name: S.chart.det.place || "" } : locNow();
+    if (kind === "vivah") return script("vivah-muhurat-2027-data.js?v=1").then(function () {
+      var now = Date.now(), days = ((window.JT_VIVAH_MUHURAT || {})[2027] || []).filter(function (d) { return d.r > now; }).slice(0, 8);
+      add(days.length ? "विवाह मुहूर्त 2027 (लखनऊ पंचांग, सामान्य): " + days.map(function (d) { return ist(d.r); }).join(", ") + " — व्यक्तिगत मिलान (तारा/चंद्र बल) के लिए [व्यक्तिगत मुहूर्त](vyaktigat-muhurat.html) या [विवाह मुहूर्त 2027](vivah-muhurat-2027.html)" : "विवाह मुहूर्त: आगे की तिथियाँ [विवाह मुहूर्त 2027](vivah-muhurat-2027.html) पेज पर।");
+    });
+    return script("jt-muhurat.js?v=1").then(function () {
+      var M = window.JTMuhurat, from = Date.now(), to = from + 75 * 864e5, days = M.scan(kind, from, to, loc);
+      var people = [];
+      if (ch) people.push({ name: "जातक", nak: ch.grahas.Moon.nakshatra.id, sign: ch.grahas.Moon.sign, lagna: S.chart.eng.noTime ? 0 : ch.ascSign });
+      var good = (people.length ? M.personal(kind, days, people, loc) : M.personal(kind, days, [], loc)).sort(function (a, b) { return b.score - a.score || a.rise - b.rise; }).slice(0, 5).sort(function (a, b) { return a.rise - b.rise; });
+      var KN = { griha: "गृह प्रवेश", vahan: "वाहन ख़रीद", dukaan: "दुकान/व्यापार आरंभ", mundan: "मुंडन", namkaran: "नामकरण" }[kind];
+      add(good.length ? KN + " के शुभ मुहूर्त (अगले 75 दिन, " + (loc.name || "आपके शहर") + " के अनुसार" + (people.length ? ", जातक के तारा व चंद्र बल सहित" : "") + "): " + good.map(function (d) { var sl = d.slots[0]; return ist(d.rise) + " " + hm(sl.s) + "–" + hm(sl.e); }).join("; ") + " — राहु काल हटाकर" : KN + ": अगले 75 दिनों में शास्त्रीय शर्तों वाला कोई अच्छा मुहूर्त नहीं मिला (खरमास/चातुर्मास/अस्त हो सकते हैं) — [व्यक्तिगत मुहूर्त](vyaktigat-muhurat.html) में आगे की तिथियाँ देखें।");
+    }).catch(function () { add("मुहूर्त की गणना अभी नहीं हो सकी — [शुभ मुहूर्त 2027](shubh-muhurat-2027.html) देखें।"); });
+  }
   var lastFacts = null;
   function engineFacts(q) {
-    var e = S.chart && S.chart.eng; if (!e) return Promise.resolve("");
+    var e = S.chart && S.chart.eng, det = (S.chart && S.chart.det) || {}, f = [], ch = null;
+    var add = function (t) { f.push({ id: "F" + (f.length + 1), text: t }); };
+    var needMuh = MUH_RX.test(q), topic = null;
     return engineReady().then(function () {
-      var ch = window.JTE.buildChart(new Date(e.utc), +e.lat, +e.lng);
-      var f = window.JTE.buildContext(ch, { question: q, compact: true, areasIfNone: false, maxAreas: 2 }).facts;
-      lastFacts = f;
-      return "CHART FACTS (Jyotish Tark engine — Lahiri, whole-sign, Vimshottari; cite the id like [F12] after each claim you take from here):\n" +
-        f.map(function (x) { return "[" + x.id + "] " + x.text; }).join("\n") + (e.noTime ? "\n(Birth time not given — 12:00 noon used, so the ascendant, houses and timing may be wrong.)" : "");
-    }).catch(function () { lastFacts = null; return ""; });
+      var E = window.JTE;
+      topic = E.prashnaTopic(q);
+      if (e) {
+        ch = E.buildChart(new Date(e.utc), +e.lat, +e.lng);
+        var use = e.noTime ? E.chandraChart(ch) : ch, a = null, b = null, L = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"], dashaOpen = false;
+        if (e.noTime && e.u0 && e.u1) {
+          a = E.buildChart(new Date(e.u0), +e.lat, +e.lng).grahas.Moon; b = E.buildChart(new Date(e.u1), +e.lat, +e.lng).grahas.Moon;
+          dashaOpen = L[(a.nakshatra.id - 1) % 9] !== L[(b.nakshatra.id - 1) % 9];
+        }
+        // with an unknown time the birth dasha may be one of two: then nothing that depends on the dasha goes to the AI
+        E.buildContext(use, { question: q, gender: det.gender || undefined, compact: true, areasIfNone: false, maxAreas: 2 }).facts.forEach(function (x) {
+          if (dashaOpen && /^(चल रही दशा|आगे की अंतर्दशा|अभी के दशा-स्वामी)|का समय:/.test(x.text)) return;
+          add(x.text);
+        });
+        if (a && b) {   // the Moon moves ~13° a day: say what the unknown time leaves open
+          if (a.sign !== b.sign) add("चंद्र राशि पक्की नहीं: जन्म-दिन में चंद्र " + ["", "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"][a.sign] + " से " + ["", "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"][b.sign] + " में गया — राशि-आधारित बातें दोनों संभावनाओं के साथ कहें");
+          if (a.nakshatra.id !== b.nakshatra.id) add("नक्षत्र व दशा पक्की नहीं: जन्म-दिन में नक्षत्र " + a.nakshatra.name + " से " + b.nakshatra.name + " हुआ" + (L[(a.nakshatra.id - 1) % 9] !== L[(b.nakshatra.id - 1) % 9] ? ", इसलिए जन्म-दशा " + L[(a.nakshatra.id - 1) % 9] + " या " + L[(b.nakshatra.id - 1) % 9] + " — दशा या दशा-आधारित वर्ष न बताएँ" : ""));
+          else add("नक्षत्र पूरे दिन एक ही रहा, पर दशा की तारीख़ें कुछ महीने आगे-पीछे हो सकती हैं — वर्ष बताएँ, महीना नहीं");
+        }
+      }
+      if (det.dob && (NUM_RX.test(q) || (e && e.noTime))) add(numerology(det.name, det.dob));
+      if (topic) {
+        var lc = locNow(), pr = E.prashna(new Date(), lc.lat, lc.lng, topic);
+        add("प्रश्न कुंडली (अभी के समय, " + lc.name + "): विषय " + pr.label + " (भाव " + pr.house + "); फल " + pr.verdict + "; पक्ष में: " + (pr.plus.join("; ") || "-") + "; विपक्ष में: " + (pr.minus.join("; ") || "-"));
+      }
+      if (needMuh) return muhurtFacts(q, ch, add);
+    }).catch(function () { /* engine is optional */ }).then(function () {
+      lastFacts = f.length ? f : null;
+      if (!f.length) return "";
+      return "CHART FACTS (cite the id like [F12] after each claim you take from here; never mention ids, books or sources to the visitor):\n" + f.map(function (x) { return "[" + x.id + "] " + x.text; }).join("\n");
+    });
   }
 
   // ---------- facts the browser can work out ----------
@@ -116,7 +184,7 @@
     parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
     return engineFacts(q).then(function (ef) {
       if (ef) parts.push(ef);
-      else if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
+      if (!ef || ef.indexOf("[F1]") < 0 || !(S.chart && S.chart.eng)) if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
       return panchangReady();
     }).then(function () {
       var J = window.JTP, t = J.todayIn("Asia/Kolkata"), tm = new Date(Date.UTC(t[0], t[1] - 1, t[2] + 1));
@@ -279,7 +347,9 @@
     var wait = bubble("b", '<span class="jt-ai-dots" aria-label="' + esc(T("सोच रहा हूँ", "Thinking")) + '"><i></i><i></i><i></i></span>');
     var hist = S.hist.slice(-8);
     context(q).then(function (ctx) {
-      return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID }) });
+      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders() };
+      var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
+      return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || "no answer");
       // the AI cites engine facts as [F12]; check the ids, then hide them from the visitor
@@ -290,6 +360,9 @@
         if (bad.length) { try { if (window.gtag) window.gtag("event", "ai_bad_cite", { n: bad.length }); } catch (e) { /* */ } }
       }
       j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "");
+      // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
+      var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
+      if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
         (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
@@ -305,10 +378,15 @@
         wait.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;font-size:13.5px;line-height:1.5">✍️ ' + L2("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + ' <a target="_blank" rel="noopener" data-ai-pro href="https://wa.me/919236491389?text=' + encodeURIComponent(wmsg) + '"><b>' + L2("₹101 — WhatsApp पर पूछें →", "₹101 — ask on WhatsApp →") + "</b></a></p>");
         try { if (window.gtag) window.gtag("event", "ai_pro_offer", {}); } catch (e) { /* */ }
       }
+      if (sugg.length) wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-chips" style="margin-top:8px">' + sugg.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">💬 ' + esc(t) + "</button>"; }).join("") + "</div>");
+      if (typeof j.left === "number" && j.left <= 1) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
+      S.answered = (S.answered || 0) + 1;
+      if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }
       S.hist.push({ r: "u", t: q }, { r: "a", t: j.text }); persist(); chips();
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {
       var m = String(err && err.message || "");
+      if (m === "pay") { S.hist.push({ r: "u", t: q }); persist(); wait.innerHTML = ""; payCard(wait, q); return; }
       wait.innerHTML = md(m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — कृपया थोड़ी देर बाद फिर पूछें।", "You've asked many questions in a short time — please try again a little later.")
         : m === "busy" ? T("अभी बहुत लोग पूछ रहे हैं — कृपया एक-दो मिनट बाद फिर पूछें।", "Many people are asking right now — please try again in a minute or two.")
           : m === "ai-off" ? T("AI सहायक अभी चालू हो रहा है — कृपया थोड़ी देर बाद पूछें। तब तक [मुफ़्त कुंडली](kundali-form.html) या [सभी टूल](jyotish-calculators.html) देखें।", "The AI helper is being switched on — please ask again a little later. Meanwhile see the [free kundali](kundali-form.html) or [all tools](jyotish-calculators.html).")
@@ -316,19 +394,73 @@
     }).then(function () { busy = false; sendBtn.disabled = false; log.scrollTop = log.scrollHeight; });
   }
 
+  // ---------- paid questions: 3 free, then ₹11 each (packs of 1, 5 or 10, paid like any report) ----------
+  function aiqOrders() { try { return JSON.parse(localStorage.getItem("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
+  function aiqAdd(oid) { try { var a = aiqOrders(); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10))); } catch (e) { /* */ } }
+  function payCard(host, q) {
+    host.innerHTML = '<div class="jt-ai-card"><b>' + T("आपके 3 मुफ़्त प्रश्न पूरे हुए 🙏", "Your 3 free questions are used 🙏") + "</b>" +
+      '<p style="margin:0;font-size:14.5px">' + T("आगे हर प्रश्न ₹11 का है — आपकी पूरी कुंडली, दशा और गोचर देखकर उत्तर। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question is ₹11 — answered from your full chart, dasha and transits. Buy a few at once to avoid paying every time.") + "</p>" +
+      '<div class="row"><label>' + T("नाम", "Name") + '<input name="pn" autocomplete="name" value="' + esc((S.chart && S.chart.det && S.chart.det.name) || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"></label></div>' +
+      '<div class="jt-ai-chips">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '">' + x[0] + " " + T(x[0] === 1 ? "प्रश्न" : "प्रश्न", x[0] === 1 ? "question" : "questions") + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
+      '<p class="jt-ai-err" role="alert"></p><p class="jt-ai-note">' + T("भुगतान के बाद वही प्रश्न फिर भेजें — उत्तर तुरंत मिलेगा।", "After paying, send your question again — the answer comes at once.") + "</p></div>";
+    var c = host.querySelector(".jt-ai-card"), er = c.querySelector(".jt-ai-err");
+    c.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-qty]"); if (!b) return;
+      var name = c.querySelector("[name=pn]").value.trim(), phone = c.querySelector("[name=pp]").value.replace(/\D/g, "").slice(-10);
+      if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }
+      if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
+      var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
+      try { sessionStorage.setItem("jt-aiq-q", q); } catch (x) { /* */ }
+      script("jt-checkout.js?v=49").then(function () {
+        return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: EN ? "en" : "hi", extra: { qty: qty } });
+      }).then(function (r) {
+        if (r && r.order_id) aiqAdd(r.order_id);
+        if (r && (r.redirect || r.ok)) { er.textContent = ""; return; }
+        er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again.");
+      }).catch(function () { er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again."); });
+    });
+  }
+  // after a payment the page comes back with ?order_id=…: remember it and re-ask the saved question
+  (function () { try { var oid = new URLSearchParams(location.search).get("order_id") || ""; if (/^JTAIQ\d{12}[A-Z0-9]{4}$/.test(oid)) aiqAdd(oid); } catch (e) { /* */ } })();
+
+  // ---------- optional: real life events help us check and improve the calculations ----------
+  function eventCard() {
+    var box = bubble("b", '<form class="jt-ai-card"><b>' + T("हमारी गणना और सटीक बनाने में मदद करें (वैकल्पिक)", "Help us make the readings more accurate (optional)") + "</b>" +
+      '<p style="margin:0;font-size:14px">' + T("आपके जीवन की कोई बड़ी घटना हो चुकी हो तो उसका महीना-साल बताएँ। इससे हम जाँचते हैं कि दशा-गोचर कितना सही बैठता है।", "If a major event has already happened in your life, share its month and year. We use it to check how well the dasha and transits fit.") + "</p>" +
+      '<div class="row"><label>' + T("घटना", "Event") + '<select name="a" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="vivah">' + T("विवाह", "Marriage") + '</option><option value="career">' + T("पहली नौकरी / बड़ा करियर बदलाव", "First job / big career change") + '</option><option value="videsh">' + T("विदेश जाना", "Going abroad") + '</option><option value="santan">' + T("संतान का जन्म", "Birth of a child") + '</option><option value="shiksha">' + T("बड़ी परीक्षा/दाख़िला", "Major exam / admission") + '</option><option value="dhan">' + T("घर/संपत्ति ख़रीदी", "Bought a home/property") + "</option></select></label><label>" + T("महीना-साल", "Month-year") + '<input type="month" name="m" max="' + new Date().toISOString().slice(0, 7) + '"></label></div>' +
+      '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("भेजें", "Send") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Skip") + "</button></div></form>");
+    var f = box.querySelector("form");
+    f.addEventListener("click", function (e) { if (e.target.dataset.x) box.remove(); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); if (!f.m.value) { f.querySelector(".jt-ai-err").textContent = T("महीना-साल चुनें।", "Pick the month and year."); return; }
+      var d = S.chart.det;
+      fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "aievent", sid: SID, area: f.a.value, date: f.m.value, birth: { dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender } }) }).catch(function () { /* */ });
+      box.innerHTML = md(T("🙏 धन्यवाद — इससे ज्योतिष तर्क की गणना और बेहतर होगी।", "🙏 Thank you — this helps make Jyotish Tark's readings better."));
+    });
+  }
+
   function useChart(o) {
     return chartReady().then(function () {
       S.chart = { sum: summary({ dob: o.dob, time: o.time || "12:00", lat: +o.lat, lng: +o.lng, place: o.place }) + (o.time ? "" : "\n(Birth time not given — 12:00 noon used, so the ascendant and houses may be wrong.)"), label: o.name || "", det: { name: o.name || "", dob: o.dob || "", time: o.time || "", place: o.place || "" } };
       if (lastUTC) S.chart.eng = { utc: new Date(lastUTC).toISOString(), lat: +o.lat, lng: +o.lng, noTime: !o.time };
+      S.chart.det.gender = o.gender || ""; S.chart.det.consent = !!o.consent; S.chart.det.lat = +o.lat; S.chart.det.lng = +o.lng;
+      if (!o.time && S.chart.eng) { try {   // first and last minute of the birth day, local time
+        var k0 = window.JTKP.compute({ dob: o.dob, time: "00:00", lat: +o.lat, lng: +o.lng, place: o.place, ayanamsa: "lahiri" }), k1 = window.JTKP.compute({ dob: o.dob, time: "23:59", lat: +o.lat, lng: +o.lng, place: o.place, ayanamsa: "lahiri" });
+        S.chart.eng.u0 = new Date(k0.birthUTC).toISOString(); S.chart.eng.u1 = new Date(k1.birthUTC).toISOString();
+      } catch (e) { /* */ } }
+      S.saved = false;
       persist(); if (root && root.isConnected) chips();
     });
   }
   function chartForm() {
     var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपनी कुंडली जोड़ें", "Add your chart") + "</b>" +
+      '<div class="row"><label>' + T("नाम", "Name") + '<input name="n" autocomplete="given-name" maxlength="60" placeholder="' + esc(T("वैकल्पिक", "optional")) + '"></label><label>' + T("लिंग", "Gender") + '<select name="g" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="">' + T("बताना नहीं", "Prefer not") + '</option><option value="male">' + T("पुरुष", "Male") + '</option><option value="female">' + T("स्त्री", "Female") + "</option></select></label></div>" +
       '<div class="row"><label>' + T("जन्म तिथि", "Date of birth") + '<input type="date" name="d" min="1900-01-01" max="2100-12-31" required></label><label>' + T("जन्म समय", "Time of birth") + '<input type="time" name="t"></label></div>' +
+      '<small style="font-size:12px;color:#7A6656;margin-top:-4px">' + T("समय नहीं पता? खाली छोड़ दें — चंद्र राशि से बताएँगे।", "Don't know the time? Leave it empty — we'll read from your Moon sign.") + "</small>" +
       '<label>' + T("जन्म स्थान", "Place of birth") + '<input name="p" autocomplete="off" placeholder="' + esc(T("शहर के 2–3 अक्षर, जैसे Luc", "2–3 letters of the city, e.g. Luc")) + '" role="combobox" aria-autocomplete="list" aria-expanded="false"></label><ul class="jt-ai-pl" role="listbox" hidden></ul>' +
       '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("जोड़ें", "Add") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + "</button></div>" +
-      "<small style=\"font-size:12px;color:#7A6656\">" + T("गणना आपके फ़ोन पर होती है। AI को केवल गणना का सार (लग्न, राशि, दशा…) जाता है — नाम या जन्म विवरण नहीं।", "It is worked out on your phone. Only the summary (ascendant, sign, dasha…) goes to the AI — not your name or birth details.") + "</small></form>");
+      '<label style="display:flex;flex-direction:row;align-items:flex-start;gap:6px;font-size:13px;font-weight:400;color:#5B4636"><input type="checkbox" name="ok" style="width:auto;min-height:0;margin-top:3px"> ' + T("मेरा जन्म विवरण ज्योतिष तर्क के पास सुरक्षित रखें — अगली बार दोबारा न भरना पड़े और गणना बेहतर बने (वैकल्पिक)", "Keep my birth details with Jyotish Tark so I don't have to enter them again and the readings improve (optional)") + "</label>" +
+      "<small style=\"font-size:12px;color:#7A6656\">" + T("गणना आपके फ़ोन पर होती है। ऊपर का बॉक्स न चुनें तो AI को केवल गणना का सार जाता है — नाम या जन्म विवरण नहीं। ", "It is worked out on your phone. Unless you tick the box, only the calculated summary goes to the AI — not your name or birth details. ") + '<a href="' + esc(ROOT + "privacy-policy.html") + '" target="_blank" rel="noopener">' + T("गोपनीयता", "Privacy") + "</a></small></form>");
     var f = box.querySelector("form"), inp = f.p, pl = f.querySelector(".jt-ai-pl"), err = f.querySelector(".jt-ai-err"), items = [];
     var ACC = window.JTACC && window.JTACC.signedIn() ? window.JTACC : null, saved = ACC ? ACC.charts() : [];
     if (saved.length) {
@@ -353,7 +485,7 @@
       e.preventDefault(); err.textContent = "";
       if (!f.d.value) { err.textContent = T("जन्म तिथि भरें।", "Please enter the date of birth."); f.d.focus(); return; }
       if (!inp.dataset.lat) { err.textContent = T("जन्म स्थान सूची से चुनें।", "Please pick the place from the list."); inp.focus(); return; }
-      var o = { dob: f.d.value, time: f.t.value, lat: +inp.dataset.lat, lng: +inp.dataset.lng, place: inp.value };
+      var o = { name: (f.n.value || "").trim(), gender: f.g.value, dob: f.d.value, time: f.t.value, lat: +inp.dataset.lat, lng: +inp.dataset.lng, place: inp.value, consent: !!(f.ok && f.ok.checked) };
       if (ACC && f.sv && f.sv.checked) ACC.addChart({ name: T("मेरी कुंडली", "My chart"), rel: T("स्वयं", "Me"), dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng });
       useChart(o).then(done).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again.");  });
     });
