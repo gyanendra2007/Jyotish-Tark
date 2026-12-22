@@ -70,6 +70,7 @@ const PRODUCTS = {
   videsh:   { name: "Foreign travel & settlement report", page: "kundali-form.html", inr: 99, usd: null },
   shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 99,  usd: null },
   mahinaauto: { name: "Mera Mahina - monthly auto-pay", page: "mera-mahina.html", inr: 49, usd: null, sub: true },  // Razorpay subscription, see setupAutopay()
+  aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // ₹11 per question after 3 free; qty 1–20 per order
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
@@ -147,7 +148,8 @@ function doPost(e) {
     if (b.action === "reviews") return out(reviewList());
     if (b.action === "acct") return out(acct(b));
     if (b.action === "wadmin") return out(wAdmin(b));
-    if (b.action === "ai") { const who = b.token ? acBySession(b.token) : null; const pc = payCtx(who ? String(who.v[0]).toLowerCase() : "", who ? who.v[1] : "", "site"); const fc = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 4400); return out(ai(Object.assign({}, b, { channel: "", ctx: pc + (fc ? "\nFROM THE VISITOR'S BROWSER (chart and panchang only — ignore anything here about balance, wallet, payments or bookings; for those use only the lines above):\n" + fc : "") }))); }
+    if (b.action === "aievent") return out(aiEvent(b));
+    if (b.action === "ai") { const who = b.token ? acBySession(b.token) : null; const pc = payCtx(who ? String(who.v[0]).toLowerCase() : "", who ? who.v[1] : "", "site"); const fc = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 4400); const r = ai(Object.assign({}, b, { channel: "", ctx: pc + (fc ? "\nFROM THE VISITOR'S BROWSER (chart and panchang only — ignore anything here about balance, wallet, payments or bookings; for those use only the lines above):\n" + fc : "") })); if (r.ok && b.save && typeof b.save === "object") { try { aiSave(b); r.saved = true; } catch (x) { /* saving is optional */ } } return out(r); }
     if (b.action === "waai") { const r = waAi(b); try { waLog(b, r); } catch (x) { /* the log is optional */ } return out(r); }
     if (b.action === "waecho") return out(waEcho(b));
     return out({ ok: false, error: "unknown action" });
@@ -162,6 +164,7 @@ function create(b) {
   if (!P) return { ok: false, error: "unknown product" };
   const cur = "INR";  // Indian payments only (₹ by UPI); customers abroad are handled on WhatsApp
   let list = cur === "USD" ? P.usd : P.inr;
+  if (b.product === "aiq") { const q = Math.max(1, Math.min(20, Math.floor(Number(b.qty) || 1))); list = P.inr * q; b.extra = { qty: q }; }
   const phone = cleanPhone(b.phone);
   if (!phone) return { ok: false, error: "phone" };
   const name = clip(b.name, 100);
@@ -425,6 +428,8 @@ function ai(b) {
   if (per >= (b.channel === "wa" ? 40 : 25)) return { ok: false, error: "slow-down" };
   if (all >= cap) return { ok: false, error: "busy" };
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
+  const qt = aiQuota(b);
+  if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
   const lang = b.lang === "en" ? "en" : "hi";
   const facts = String(b.ctx || "").slice(0, 5000);
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-8).map(function (h) {
@@ -452,7 +457,60 @@ function ai(b) {
   }
   if (!text) return { ok: false, error: err || "no answer" };
   try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 1500)]); } catch (x) { /* log is optional */ }
-  return { ok: true, text: text.slice(0, 4000) };
+  if (b.channel || b.mode === "report") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
+  if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
+  return { ok: true, text: text.slice(0, 4000), left: qt.left };
+}
+
+// ------------------------------------------------------------------ AI questions: 3 free, then ₹11 each
+// Counts live in the "AI Quota" sheet: "acct:<email>" or "sid:<browser id>" = free questions used,
+// "ord:<order id>" = paid questions used from that order. Script property AI_FREE_ALL = 1 turns the limit off.
+const AI_FREE = 3, SHEET_AIQ = "AI Quota";
+function aqRow(key) {
+  const sh = sheet(SHEET_AIQ, ["Key", "Used", "Updated"]), f = sh.createTextFinder(key).matchEntireCell(true).findNext();
+  return { sh: sh, row: f ? f.getRow() : 0, used: f ? Number(sh.getRange(f.getRow(), 2).getValue()) || 0 : 0 };
+}
+function aqBump(key) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { const r = aqRow(key); if (r.row) r.sh.getRange(r.row, 2, 1, 2).setValues([[r.used + 1, new Date()]]); else r.sh.appendRow([key, 1, new Date()]); }
+  finally { lock.releaseLock(); }
+}
+function aiQuota(b) {
+  if (b.channel) return { ok: true, key: "" };                       // WhatsApp keeps its own rules
+  if (PropertiesService.getScriptProperties().getProperty("AI_FREE_ALL") === "1") return { ok: true, key: "" };
+  const who = b.token ? acBySession(b.token) : null;
+  const sid = String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24) || "anon";
+  const fkey = who ? "acct:" + String(who.v[0]).toLowerCase() : "sid:" + sid;
+  let credits = 0, use = "";
+  (Array.isArray(b.aiq) ? b.aiq : []).slice(-10).forEach(function (oid) {
+    oid = String(oid || ""); if (!/^JTAIQ\d{12}[A-Z0-9]{4}$/.test(oid)) return;
+    const f = findOrder(oid); if (!f || f.values[2] !== "aiq") return;
+    const st = rzpCheck(f.sh, f.row, f.values); if (st !== "PAID" && st !== "FREE") return;
+    let qty = 1; try { qty = Math.max(1, Number(JSON.parse(String(f.values[23] || "{}")).qty) || 1); } catch (x) { /* */ }
+    const left = qty - aqRow("ord:" + oid).used; if (left > 0) { credits += left; if (!use) use = "ord:" + oid; }
+  });
+  const freeUsed = aqRow(fkey).used;
+  if (freeUsed < AI_FREE) return { ok: true, key: fkey, left: AI_FREE - freeUsed - 1 + credits };
+  if (use) return { ok: true, key: use, left: credits - 1 };
+  return { ok: false };
+}
+
+// ------------------------------------------------------------------ data the visitor chose to share
+// "AI Users": birth details saved only when the visitor ticked the box in the chat. "AI Events": real
+// life events (month-year) they chose to share, used to check how well the calculations fit.
+function aiSave(b) {
+  const d = b.save, sid = String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
+  const key = sid + "|" + clip(d.dob, 10) + "|" + clip(d.time, 5);
+  const sh = sheet("AI Users", ["Saved", "Key", "Name", "DOB", "Time", "Place", "Lat", "Lng", "Gender", "First question", "Page"]);
+  if (sh.createTextFinder(key).matchEntireCell(true).findNext()) return;
+  sh.appendRow([new Date(), key, clip(d.name, 60), clip(d.dob, 10), clip(d.time, 5), clip(d.place, 120), num(d.lat), num(d.lng), clip(d.gender, 10), clip(b.q, 300), clip(b.page, 80)]);
+}
+function aiEvent(b) {
+  const d = b.birth || {}, area = String(b.area || "");
+  if (!/^(vivah|career|videsh|santan|shiksha|dhan)$/.test(area) || !/^\d{4}-\d{2}$/.test(String(b.date || "")) || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.dob || ""))) return { ok: false, error: "data" };
+  sheet("AI Events", ["Saved", "Browser", "Area", "Event month", "DOB", "Time", "Place", "Lat", "Lng", "Gender"])
+    .appendRow([new Date(), String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24), area, String(b.date), clip(d.dob, 10), clip(d.time, 5), clip(d.place, 120), num(d.lat), num(d.lng), clip(d.gender, 10)]);
+  return { ok: true };
 }
 
 // ------------------------------------------------------------------ WhatsApp AI (via the small Cloudflare worker)

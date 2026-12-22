@@ -216,7 +216,7 @@ window.JT_UPI_OFF = false;
     a15: "calla", a30: "callb", a60: "callc", v30: "videoa", v60: "videob", k30: "kpack", rem: "remedy", p1: "meet", p2: "visit" };
   function loadCheckout() {
     if (window.JTCheckout) return Promise.resolve(window.JTCheckout);
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=48"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=49"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
   }
   function loadSlots() {
     if (window.JTSlots) return Promise.resolve(window.JTSlots);
@@ -567,6 +567,7 @@ window.JT_UPI_OFF = false;
     });
     window.jtBotOpen = open;
     window.JT_ASK = function (q) { sh.open(); hideOffer(false); cur = "home"; if (window.JTAI && body.querySelector(".jt-ai")) window.JTAI.ask(q); else ai(q); };
+    aiAfterPay(window.JT_ASK);
     aiNudge(btn, function (q) { sh.open(); hideOffer(false); cur = "home"; if (window.JTAI && body.querySelector(".jt-ai")) window.JTAI.ask(q); else ai(q); });
   }
 
@@ -655,12 +656,22 @@ window.JT_UPI_OFF = false;
     f.parentNode.insertBefore(d, f);
     d.querySelector("[data-chan]").addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "channel_follow_click", { page: location.pathname }); } catch (e) { /* */ } });
   }
+  // back from paying for AI questions (?jtpaid=aiq&order_id=…): keep the order, reopen the chat with the saved question
+  function aiAfterPay(askFn) {
+    try {
+      var p = new URLSearchParams(location.search), oid = p.get("order_id") || "";
+      if (p.get("jtpaid") !== "aiq" || !/^JTAIQ\d{12}[A-Z0-9]{4}$/.test(oid)) return;
+      var a = JSON.parse(localStorage.getItem("jt-aiq") || "[]"); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10)));
+      var q = sessionStorage.getItem("jt-aiq-q") || ""; sessionStorage.removeItem("jt-aiq-q");
+      setTimeout(function () { askFn(q || (document.documentElement.lang === "en" ? "Thank you, I have paid." : "धन्यवाद, मैंने भुगतान कर दिया है।")); }, 600);
+    } catch (e) { /* */ }
+  }
   var aiP = null;
   function loadAI() {
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=17"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=18"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -678,6 +689,7 @@ window.JT_UPI_OFF = false;
     }
     sh = aiShell({ btnId: "jtAiEnBtn", panelId: "jtAiEn", onOpen: function () { go(); }, onNew: function () { go("", true); } });
     window.JTAI_OPEN = go; window.JT_ASK = function (q) { go(q); };
+    aiAfterPay(window.JT_ASK);
     aiNudge(sh.fab, function (q) { go(q); });
   }
   function enHelpWa() {
@@ -848,7 +860,7 @@ window.JT_UPI_OFF = false;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=48";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=49";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=15";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
