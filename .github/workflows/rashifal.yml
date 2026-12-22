@@ -1,0 +1,52 @@
+name: Rashifal auto-update
+# Weekly rashifal every Sunday evening (IST), monthly rashifal and the menu page at the turn of the month.
+# The daily run is a safety net: it changes nothing when everything is already current.
+on:
+  schedule:
+    - cron: '37 14 * * 0'   # Sunday 20:07 IST
+    - cron: '47 18 * * *'   # every day 00:17 IST
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: { group: rashifal, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Make the pages that are due
+        run: python3 tools/auto/update_rashifal.py
+      - name: Commit
+        id: commit
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to publish"; exit 0; fi
+          git diff --cached --name-only -- '*.html' | sed 's#^#https://jyotishtark.in/#' > "$RUNNER_TEMP/urls.txt"
+          git config user.name "gyanendra2007"
+          git config user.email "gyanendra2007@users.noreply.github.com"
+          git commit -q -m "Auto-update rashifal pages"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; [ $i = 3 ] && exit 1; sleep 10; done
+          echo "done=1" >> "$GITHUB_OUTPUT"
+      - name: Publish (a push by this job does not start GitHub Pages by itself)
+        if: steps.commit.outputs.done == '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+      - name: Check the live page and tell search engines
+        if: steps.commit.outputs.done == '1'
+        env: { KEY: 1774c7c7632b479c308c65ef626b03ec }
+        run: |
+          want=$(grep -o '<title>[^<]*' weekly-rashifal.html)
+          for i in $(seq 1 24); do
+            if curl -s "https://jyotishtark.in/weekly-rashifal.html?t=$i$RANDOM" | grep -qF "$want"; then echo "live: $want"; ok=1; break; fi; sleep 20
+          done
+          [ "$ok" = 1 ] || { echo "The new page is not live"; exit 1; }
+          python3 - <<'PY' || true
+          import json, os, urllib.request
+          urls = open(os.environ["RUNNER_TEMP"] + "/urls.txt").read().split()
+          body = json.dumps({"host": "jyotishtark.in", "key": os.environ["KEY"], "keyLocation": f"https://jyotishtark.in/{os.environ['KEY']}.txt", "urlList": urls}).encode()
+          print("IndexNow:", urllib.request.urlopen(urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"}), timeout=30).status)
+          PY

@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
 from tpl import translate, load
 from strings import strings
+from compose import compose
 SLUGS = ['mesh', 'vrishabh', 'mithun', 'kark', 'singh', 'kanya', 'tula', 'vrishchik', 'dhanu', 'makar', 'kumbh', 'meen']
 DEV = re.compile('[ऀ-ॿ]')
 common = json.load(open(os.path.join(ROOT, 'tools/en/dict/common.json'), encoding='utf-8'))
@@ -17,7 +18,7 @@ TPL = load()
 
 def tr(t):
     if common.get(t): return common[t]
-    return translate(t, TPL)
+    return translate(t, TPL) or compose(t)   # compose: any planet/house/day combination of the weekly and monthly pages
 
 missing = set()
 PAGES = sys.argv[1:] or [f'{s}-rashifal-2027.html' for s in SLUGS]

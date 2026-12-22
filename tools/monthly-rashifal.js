@@ -48,7 +48,8 @@ PL.forEach((p) => {
     if (b.sign !== a.sign) {
       let lo = new Date(days[i].getTime() - 12 * 36e5), hi = new Date(days[i].getTime() + 12 * 36e5);
       for (let k = 0; k < 7; k++) { const md = new Date((lo.getTime() + hi.getTime()) / 2); const hh = String(md.getUTCHours()).padStart(2, "0") + ":" + String(md.getUTCMinutes()).padStart(2, "0"); if (at(md, hh)[p].sign === b.sign) hi = md; else lo = md; }
-      events.push({ p, i: hi.getUTCDate() - 1, from: a.sign, to: b.sign, date: hi, txt: `${dl(hi)} — ${PN[p]} ${RASHI[b.sign - 1]} राशि में प्रवेश करेंगे` });
+      if (hi >= days[0]) events.push({ p, i: hi.getUTCDate() - 1,   // a change late on the last day of the month before belongs to that month
+        from: a.sign, to: b.sign, date: hi, txt: `${dl(hi)} — ${PN[p]} ${RASHI[b.sign - 1]} राशि में प्रवेश करेंगे` });
     }
     if (p !== "Rahu" && b.retro !== a.retro) events.push({ p, i, retro: b.retro, txt: `${dl(days[i])} — ${PN[p]} ${b.retro ? "वक्री" : "मार्गी"} होंगे (${RASHI[b.sign - 1]} राशि में)` });
     a = b;
@@ -70,7 +71,7 @@ const ranges = (list) => {   // consecutive days → "3–5 दिसंबर"
 // ---------- per rashi ----------
 function phase(R, p) {     // a fast planet that changes sign this month: before / after
   const e = events.find((x) => x.p === p && x.to);
-  const h0 = hFrom(R, first[p].sign);
+  const h0 = hFrom(R, e ? e.from : first[p].sign);
   if (!e) return `${PN[p]} पूरे महीने ${ov(h0)} भाव में — ${GEN[p][h0 - 1]}।`;
   const h1 = hFrom(R, e.to);
   return `${dl(e.date)} तक ${PN[p]} ${ov(h0)} भाव में (${GEN[p][h0 - 1]}), फिर ${ov(h1)} भाव में — ${GEN[p][h1 - 1]}।`;
@@ -94,7 +95,7 @@ function forRashi(R) {
   const money = `${phase(R, "Mars")} ${monP ? `${PN[monP]} ${ov(H[monP])} भाव से धन के मामलों में सहारा मिलेगा।` : expP ? `${PN[expP]} ${ov(H[expP])} भाव में होने से ख़र्च पर नज़र रखें।` : "आय-व्यय सामान्य रहेगा; बचत की योजना बनाएँ।"}`;
   const loveBad = ["Mars", "Rahu", "Saturn"].find((p) => [5, 7].includes(H[p]));
   const ve = events.find((x) => x.p === "Venus" && x.to);
-  const love = ve ? `${dl(ve.date)} तक ${PN.Venus} ${ov(hFrom(R, first.Venus.sign))} भाव में (${LOVEV[hFrom(R, first.Venus.sign) - 1]}), फिर ${ov(hFrom(R, ve.to))} भाव में — ${LOVEV[hFrom(R, ve.to) - 1]}।` : `${PN.Venus} ${ov(H.Venus)} भाव में — ${LOVEV[H.Venus - 1]}।`;
+  const love = ve ? `${dl(ve.date)} तक ${PN.Venus} ${ov(hFrom(R, ve.from))} भाव में (${LOVEV[hFrom(R, ve.from) - 1]}), फिर ${ov(hFrom(R, ve.to))} भाव में — ${LOVEV[hFrom(R, ve.to) - 1]}।` : `${PN.Venus} ${ov(H.Venus)} भाव में — ${LOVEV[H.Venus - 1]}।`;
   const loveX = loveBad ? ` ${PN[loveBad]} ${ov(H[loveBad])} भाव में होने से रिश्तों में धैर्य और साफ़ बातचीत रखें।` : "";
   const hp = ["Mars", "Saturn", "Sun", "Rahu"].find((p) => [1, 8, 12, 6].includes(H[p]) && !fav(p, H[p]));
   const BODY = { Mars: "चोट, बुखार और रक्तचाप", Saturn: "जोड़ों, कमर और थकान", Sun: "आँखों, सिर और ऊर्जा", Rahu: "नींद, पेट और बेचैनी" };

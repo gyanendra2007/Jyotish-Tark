@@ -59,7 +59,7 @@ SERVICES = '<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><spa
 RASHI = [('mesh', 'मेष'), ('vrishabh', 'वृषभ'), ('mithun', 'मिथुन'), ('kark', 'कर्क'), ('singh', 'सिंह'), ('kanya', 'कन्या'), ('tula', 'तुला'), ('vrishchik', 'वृश्चिक'), ('dhanu', 'धनु'), ('makar', 'मकर'), ('kumbh', 'कुंभ'), ('meen', 'मीन')]
 RASHI_SEC = '<section class="jh-sec jh-rashi"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">राशिफल</span><h2 class="jh-h">अपनी राशि चुनें</h2><p>2027 का वार्षिक राशिफल — करियर, धन, विवाह और उपाय।</p></div><div class="jh-rgrid">' + ''.join(
     f'<a class="jh-r" href="{k}-rashifal-2027.html"><img src="images/ui/rashi-{k}.webp" alt="" width="240" height="240" loading="lazy"><span>{h}</span></a>' for k, h in RASHI) + \
-    '</div><div class="jh-links"><a class="jh-btn s" href="weekly-rashifal.html">साप्ताहिक राशिफल</a><a class="jh-btn s" href="masik-rashifal-december-2026.html">मासिक राशिफल</a><a class="jh-btn s" href="gochar-2027.html">गोचर 2027</a></div></div></section>'
+    '</div><div class="jh-links"><a class="jh-btn s" href="weekly-rashifal.html">साप्ताहिक राशिफल</a><a class="jh-btn s" href="masik-rashifal.html">मासिक राशिफल</a><a class="jh-btn s" href="gochar-2027.html">गोचर 2027</a></div></div></section>'
 
 PANCHANG = '''<section class="jh-sec" style="padding-top:0"><div class="jh-wrap"><div class="jh-pan" id="jhPan">
   <img src="images/ui/panchang-banner.webp" alt="" width="1600" height="679" loading="lazy">

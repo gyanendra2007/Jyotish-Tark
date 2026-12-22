@@ -93,7 +93,7 @@ PL.forEach((p) => {
       let lo = new Date(days[i].getTime() - 12 * 36e5), hi = new Date(days[i].getTime() + 12 * 36e5);
       for (let k = 0; k < 7; k++) { const md = new Date((lo.getTime() + hi.getTime()) / 2); const hh = String(md.getUTCHours()).padStart(2, "0") + ":" + String(md.getUTCMinutes()).padStart(2, "0"); if (at(md, hh)[p].sign === b.sign) hi = md; else lo = md; }
       const hr = hi.getUTCHours(), when = `${hi.getUTCDate()} ${MON[hi.getUTCMonth()]} (${hr < 12 ? "सुबह" : hr < 17 ? "दोपहर" : hr < 20 ? "शाम" : "रात"})`;
-      events.push({ p, i, txt: `${when} — ${PN[p]} ${RASHI[b.sign - 1]} राशि में प्रवेश करेंगे` });
+      if (hi >= mon) events.push({ p, i, txt: `${when} — ${PN[p]} ${RASHI[b.sign - 1]} राशि में प्रवेश करेंगे` });
     }
     if (!["Rahu"].includes(p) && b.retro !== a.retro) events.push({ p, i, txt: `${label(days[i])} — ${PN[p]} ${b.retro ? "वक्री" : "मार्गी"} होंगे (${RASHI[b.sign - 1]} राशि में)` });
     a = b;
@@ -153,6 +153,7 @@ const out = [...Array(12)].map((_, i) => forRashi(i + 1));
 // ---------- page ----------
 const SRC = fs.readFileSync(path.join(ROOT, "kp-astrology.html"), "utf8");
 const HEAD_TOP = SRC.slice(0, SRC.indexOf("<title>"));
+const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=1"])[0], THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=24"])[0];   // same versions as the rest of the site
 const HEADER = SRC.slice(SRC.indexOf('<header class="jt-header'), SRC.indexOf("</header>") + 9).replace(/ aria-current="page"/g, "");
 const FOOTER = SRC.slice(SRC.indexOf('<footer class="jt-footer'), SRC.indexOf("</footer>") + 9);
 const ICONS = SRC.split("\n").filter((l) => /rel="icon"|apple-touch-icon/.test(l)).map((l) => l.trim()).join("\n");
@@ -190,8 +191,8 @@ const html = `${HEAD_TOP}<title>${esc(title)}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
-    <link rel="stylesheet" href="jt-theme.css?v=22">
-    <script src="jt-site.js?v=77" defer></script>
+    <link rel="stylesheet" href="${THEME}">
+    <script src="${SITEJS}" defer></script>
     ${ICONS}
     <style>
     .wr{--mr:#7A1F1F;--mrd:#5A1414;--ln:#E8DCC4;--ink:#2B1810;--bd:#4A3628;--mu:#6B5444;color:var(--ink);font-family:'Mukta',system-ui,sans-serif;font-size:17px;line-height:1.65}
@@ -236,9 +237,9 @@ ${HEADER}
       ${moonDays.map((x) => `<tr><td>${DAY[x.dow]}, ${label(x.t)}</td><td>${RASHI[x.sign - 1]}</td><td>${x.change ? `${x.change.time} के आसपास ${RASHI[x.change.to - 1]} में` : "—"}</td></tr>`).join("")}</tbody></table></div>
     </div>
     <div class="wr-grid">${out.map(card).join("")}</div>
-    <div class="wr-cta"><b>अपनी कुंडली के अनुसार सटीक भविष्य?</b> राशिफल सबके लिए एक जैसा होता है; आपकी दशा और ग्रह अलग हैं — <a href="kundali-form.html">मुफ़्त कुंडली बनाएँ</a> · <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹299</a> · <a href="rashifal.html">आज का राशिफल</a></div>
+    <div class="wr-cta"><b>अपनी कुंडली के अनुसार सटीक भविष्य?</b> राशिफल सबके लिए एक जैसा होता है; आपकी दशा और ग्रह अलग हैं — <a href="kundali-form.html">मुफ़्त कुंडली बनाएँ</a> · <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹99</a> · <a href="rashifal.html">आज का राशिफल</a></div>
     <div class="wr-faq"><h2 style="font-size:1.4rem;color:#5A1414">अक्सर पूछे जाने वाले प्रश्न</h2>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-    <p style="font-size:14px;color:#6B5444;margin:16px 0 28px">यह राशिफल चंद्र राशि से गोचर (KP अयनांश, लखनऊ के समय) पर आधारित सामान्य मार्गदर्शन है, गारंटी नहीं। अगला राशिफल हर सोमवार से पहले अपडेट होता है।</p>
+    <p style="font-size:14px;color:#6B5444;margin:16px 0 28px">यह राशिफल चंद्र राशि से गोचर (KP अयनांश, लखनऊ के समय) पर आधारित सामान्य मार्गदर्शन है, गारंटी नहीं। अगला राशिफल हर रविवार शाम अपने-आप अपडेट होता है।</p>
   </div>
 </main>
 ${FOOTER}
