@@ -139,6 +139,7 @@
     const area = (k) => (m.areas || []).find((a) => a.key === k);
     const firstLine = (k) => { const a = area(k); return a && a.lines && a.lines[0] ? strip(a.lines[0]) : ""; };
     const out = [];
+    if (FOCUS) return buildFocus(ctx, m, { tob, pob, dobTxt, firstLine });
 
     out.push(`<div class="sp-top"><p class="sp-om">॥ श्री गणेशाय नमः ॥</p><h2>सम्पूर्ण जन्म कुंडली</h2><p>${esc(ctx.name)} · ज्योतिष तर्क, लखनऊ</p><span class="sp-pill">35+ पेज · 17 अध्याय · PDF</span></div>`);
     out.push(`<div class="sp-ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg><div><b>आपकी कुंडली की गणना पूरी हो गई है</b><span>हर अध्याय की कुछ बातें नीचे खुली हैं — पूरी रिपोर्ट ₹${PRICE.toLocaleString("en-IN")} में, भुगतान की पुष्टि होते ही।</span></div></div>`);
@@ -223,6 +224,44 @@
     return { html: out.join(""), order: { name: ctx.name, dob: ctx.dob, tob: tob, pob: pob } };
   }
 
+  // ---------- ₹99 focused report: its own preview (only what this report contains) ----------
+  const FPAGES = { 1: 2, 2: 2, 7: 1, 8: 2, 9: 2, 10: 1, 11: 1, 13: 2, 14: 4, 15: 2, 16: 1, 17: 2, T: 2, S: 2 };
+  const FEXTRA = { T: { vsamay: "विवाह का समय — दशा व गुरु-शनि गोचर, विस्तार से", santan: "संतान का समय — दशा व गोचर, विस्तार से", videsh: "विदेश का समय — दशा व गोचर, विस्तार से", shiksha: "पढ़ाई व परीक्षा का समय — दशा व गोचर, विस्तार से" }, S: "साढ़ेसाती व ढैय्या — सभी तारीखें, हर चरण का असर" };
+  function buildFocus(ctx, m, x) {
+    const F = (window.JTSampurnaReport && window.JTSampurnaReport.FOCUS || {})[FOCUS] || { only: [1, 2, 14, 15, 17] };
+    const CHS = (window.JTSampurnaReport && window.JTSampurnaReport.CH) || [];
+    const full = m.full, out = [];
+    const toc = F.only.map((k) => k === "T" ? FEXTRA.T[FOCUS] : k === "S" ? FEXTRA.S : CHS[k - 1]).filter(Boolean);
+    // measured on real PDFs (Dec 2026: 17–22 pages); stated a little low so the promise is never bigger than the file
+    const pages = { vsamay: 20, santan: 20, videsh: 20, shiksha: 20, career: 20, gochar: 18, upay: 18, sadesati: 16 }[FOCUS] || 2 + F.only.reduce((n, k) => n + (FPAGES[k] || 1), 0);
+    out.push(`<div class="sp-top"><p class="sp-om">॥ श्री गणेशाय नमः ॥</p><h2>${esc(FNAME[0])}</h2><p>${esc(ctx.name)} · ज्योतिष तर्क, लखनऊ</p><span class="sp-pill">₹99 · लगभग ${pages} पेज · ${toc.length} अध्याय · PDF</span></div>`);
+    out.push(`<div class="sp-ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg><div><b>आपकी ${esc(FNAME[0])} की गणना पूरी हो गई है</b><br>नीचे इसकी झलक है — पूरी रिपोर्ट ₹99 में, भुगतान की पुष्टि होते ही इसी पेज पर।</div></div>`);
+    out.push(`<section class="sp-sec hl sp-real"><h3>आपको मिलने वाली रिपोर्ट</h3><div class="sp-real-in"><div class="sp-cov" id="spCover" aria-label="आपकी रिपोर्ट का मुख-पृष्ठ"></div>
+      <div class="sp-toc"><p class="sp-t"><b>विषय सूची — ${toc.length} अध्याय, लगभग ${pages} पेज (A4 PDF)</b></p><ol>${toc.map((t) => `<li><span>${esc(t)}</span></li>`).join("")}</ol></div></div></section>`);
+    const kv = (rows) => `<div class="sp-kv" style="margin-bottom:10px">${rows.filter(Boolean).map((r) => `<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join("")}</div>`;
+    const houseKv = (h, kar) => full ? kv([[`${["", "प्रथम", "द्वितीय", "तृतीय", "चतुर्थ", "पंचम", "षष्ठ", "सप्तम", "अष्टम", "नवम", "दशम", "एकादश", "द्वादश"][h]} भाव`, `${RASHI[rashiOfHouse(m.ascR, h)]} राशि`], [`भावेश`, `${PL[m.lordOf(h)]} · ${ORD[m.house(m.lordOf(h))]} भाव`], [`भाव में ग्रह`, m.occupants(h).length ? m.occupants(h).map((k) => PL[k]).join(", ") : "कोई नहीं"], ...kar.map((k) => [`${PL[k]} (कारक)`, `${ORD[m.house(k)]} भाव, ${RASHI[m.sg(k)]}`])]) : `<p class="sp-t">जन्म समय के बिना भाव नहीं बनते — चंद्र राशि ${RASHI[m.moonR]} से संकेत रिपोर्ट में मिलेंगे।</p>`;
+    const T = {
+      vsamay: () => sec(1, "विवाह भाव की झलक", "", houseKv(7, ["Venus", "Jupiter"]) + (x.firstLine("marriage") ? `<p class="sp-t">${esc(x.firstLine("marriage"))}</p>` : "") + bars([90, 74]) + lock("विवाह के सबसे संभावित वर्ष-महीने (दशा + गुरु-शनि का दोहरा गोचर), मांगलिक विचार, जीवनसाथी का स्वभाव और उपाय"), true),
+      santan: () => sec(1, "संतान भाव की झलक", "", houseKv(5, ["Jupiter"]) + (x.firstLine("children") ? `<p class="sp-t">${esc(x.firstLine("children"))}</p>` : "") + bars([90, 74]) + lock("संतान के योग, सप्तांश (D7), अनुकूल समय (दशा + गोचर) और उपाय"), true),
+      videsh: () => sec(1, "विदेश योग की झलक", "", houseKv(12, ["Rahu"]) + bars([90, 74]) + lock("विदेश यात्रा, पढ़ाई-नौकरी व बसने के योग, अनुकूल समय और उपाय"), true),
+      shiksha: () => sec(1, "शिक्षा की झलक", "", houseKv(5, ["Mercury", "Jupiter"]) + (x.firstLine("education") ? `<p class="sp-t">${esc(x.firstLine("education"))}</p>` : "") + bars([90, 74]) + lock("अनुकूल विषय, पढ़ाई की बाधाएँ, परीक्षा व उच्च शिक्षा का अनुकूल समय"), true),
+      career: () => sec(1, "करियर भाव की झलक", "", houseKv(10, ["Sun", "Saturn"]) + (x.firstLine("career") ? `<p class="sp-t">${esc(x.firstLine("career"))}</p>` : "") + bars([90, 74]) + lock("नौकरी या व्यापार, अनुकूल क्षेत्र, दशमांश (D10), तरक्की और बदलाव के वर्ष"), true),
+      gochar: () => { const t = m.transit || {}; return sec(1, "अभी का गोचर (चंद्र राशि से)", "", kv([["चंद्र राशि", RASHI[m.moonR]], ["शनि", `चंद्र से ${t.satFromMoon || "—"}वाँ भाव`], ["गुरु", `चंद्र से ${t.jupFromMoon || "—"}वाँ भाव`]]) + bars([90, 74]) + lock("गुरु, शनि व राहु का भाव-वार गोचर, हर बदलाव की तारीख़, अगले 10 वर्ष और उपाय"), true); },
+      sadesati: () => { const ss = (m.transit || {}).sadeSati || {}; const st = ss.current ? `अभी चल रही है (${my(ss.current.start)} – ${my(ss.current.end)})` : ss.next ? `अगली ${my(ss.next.start)} से` : "—"; return sec(1, "साढ़ेसाती की झलक", "", kv([["चंद्र राशि", RASHI[m.moonR]], ["साढ़ेसाती", st]]) + bars([90, 74]) + lock("तीनों चरणों की तारीख़ें, ढैय्या, आपकी कुंडली में शनि और चरण-वार उपाय"), true); },
+      upay: () => { const ys = m.yogas || [], cs = m.cons || []; return sec(1, "योग-दोष की झलक", "", `<p class="sp-t">आपकी कुंडली में <b style="color:#7A1F1F">${ys.length} शुभ योग</b>${cs.length ? ` और <b>${cs.length} ध्यान देने योग्य बातें</b>` : ""} मिलीं।</p>` + bars([90, 74]) + lock("हर ग्रह के लिए बल बढ़ाएँ या शांत करें, मंत्र, दान, व्रत, रत्न-विचार और गोचर के उपाय"), true); }
+    };
+    out.push((T[FOCUS] || T.career)());
+    const ds = m.dasha;
+    out.push(sec(2, "दशा — अभी और आगे", "", ds && ds.md && ds.ad ? `<p class="sp-t">अभी चल रही: <b style="color:#7A1F1F">${PL[ds.md.lord]} महादशा</b> (${my(ds.md.start)} – ${my(ds.md.end)}) · <b style="color:#7A1F1F">${PL[ds.ad.lord]} अंतर्दशा</b> (${my(ds.ad.start)} – ${my(ds.ad.end)})</p>${bars([88, 70])}${lock("हर अंतर्दशा का फल और अगले 10 वर्ष — वर्षवार")}` : `${bars([90, 70])}${lock("दशा की सटीक तारीखें जन्म समय से निकलती हैं")}`));
+    out.push(`<section class="sp-cta"><p class="k">पूरी ${esc(FNAME[0])} — PDF में</p><p class="p">₹99</p>
+      <ol><li>नीचे ₹99 का सुरक्षित ऑनलाइन भुगतान करें</li><li>भुगतान की पुष्टि होते ही रिपोर्ट इसी पेज पर खुलेगी और PDF डाउनलोड होगी</li></ol>
+      <button type="button" class="sp-btn" id="spPayBtn">₹99 भुगतान करें — ${esc(FNAME[0])}</button><div id="spPromoHost"></div>
+      <p class="sp-t" style="font-size:14px;margin-top:10px">पूरे जीवन के 17 अध्याय (स्वभाव, करियर, धन, विवाह, संतान, स्वास्थ्य, दशा, योग-दोष, उपाय) एक साथ चाहिए? <a href="kundali-form.html#sampurna">सम्पूर्ण कुंडली ₹299 →</a></p></section>
+      <div class="sp-pay" id="spPayHost" aria-live="polite"></div>
+      <p class="sp-foot">ज्योतिष मार्गदर्शन है, गारंटी नहीं। स्वास्थ्य संबंधी किसी भी विषय में डॉक्टर की सलाह सबसे पहले।</p>`);
+    return { html: out.join(""), order: { name: ctx.name, dob: ctx.dob, tob: x.tob, pob: x.pob } };
+  }
+
   // The ₹299 preview lives in its own workspace (#sampurnaWorkspaceContainer);
   // the free dossier only gets a small link card to it.
   const EN_PAGE = /\/en\//.test(location.pathname);
@@ -253,7 +292,7 @@
       if (cv && window.JTSampurnaReport) {
         const fr = document.createElement("iframe");
         fr.title = "मुख-पृष्ठ"; fr.setAttribute("tabindex", "-1"); fr.setAttribute("aria-hidden", "true");
-        fr.srcdoc = window.JTSampurnaReport.build({ coverOnly: true, gender: (document.getElementById("userGender") || {}).value === "female" ? "female" : "male", status: (document.getElementById("spMarital") || {}).value || "single" });
+        fr.srcdoc = window.JTSampurnaReport.build({ coverOnly: true, focus: FOCUS || undefined, gender: (document.getElementById("userGender") || {}).value === "female" ? "female" : "male", status: (document.getElementById("spMarital") || {}).value || "single" });
         cv.appendChild(fr);
         const fit = () => { fr.style.transform = `scale(${(cv.clientWidth / 794).toFixed(4)})`; };
         fit(); window.addEventListener("resize", fit);
@@ -271,7 +310,7 @@
       const order = Object.assign({ orderId: window.JTPay.newOrderId(), amount: PRICE, payLink: PAY_LINK, product: "सम्पूर्ण कुंडली", delivery: "भुगतान की पुष्टि होते ही इसी पेज पर पूरी कुंडली बन जाएगी — PDF डाउनलोड करें।" }, res.order);
       const pl = document.getElementById("birthPlace") || { dataset: {} };
       const g = (document.getElementById("userGender") || {}).value || "";
-      const u = new URLSearchParams({ jtadmin: "1", o: order.orderId, n: order.name || "", g: g, m: (document.getElementById("spMarital") || {}).value || "", d: order.dob || "", t: order.tob || "", p: order.pob || "", lat: pl.dataset.lat || "", lng: pl.dataset.lng || "" });
+      const u = new URLSearchParams({ jtadmin: "1", report: FOCUS, o: order.orderId, n: order.name || "", g: g, m: (document.getElementById("spMarital") || {}).value || "", d: order.dob || "", t: order.tob || "", p: order.pob || "", lat: pl.dataset.lat || "", lng: pl.dataset.lng || "" });
       order.adminLink = "https://jyotishtark.in/" + (EN_PAGE ? "en/" : "") + "kundali-form.html?" + u.toString();
       // saved in this browser so the report can be built automatically when the customer comes back after paying
       try { localStorage.setItem("jt-sampurna-order", JSON.stringify({ o: order.orderId, n: order.name || "", g: g, m: u.get("m"), d: order.dob || "", t: order.tob || "", p: order.pob || "", lat: pl.dataset.lat || "", lng: pl.dataset.lng || "", ref: RO ? window.JTRef.code() : "", ts: Date.now() })); } catch (e) { /* ignore */ }

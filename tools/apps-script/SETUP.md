@@ -133,9 +133,14 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - MISSED = paid after the hold ran out and the time was gone; the customer picks another time on the confirmation page.
 - Cancelling a website booking does not return money by itself: refund it in Razorpay → Payments.
 
-## Jyotish AI: 3 free questions, then ₹11 each (23 Dec 2026)
-- Every visitor (or signed-in account) gets 3 free AI answers. After that the chat shows a payment card: 1, 5 or 10 questions at ₹11 each, paid through the normal checkout (product `aiq`). After paying, the page reopens the chat and asks the saved question again.
+## Jyotish AI: 11 free questions, then ₹11 each (23 Dec 2026)
+- Every browser gets 11 free AI answers, and every signed-in Google account gets its own 11. After that the chat shows a payment card: 1, 5 or 10 questions at ₹11 each, paid through the normal checkout (product `aiq`). After paying, the page reopens the chat and asks the saved question again.
 - Counts are in the sheet **AI Quota** (`sid:` / `acct:` = free answers used, `ord:<order id>` = paid answers used from that order). To give someone more free questions, lower their number there.
 - Script property `AI_FREE_ALL` = `1` turns the limit off for everyone (for a promotion or if something goes wrong).
 - **AI Users**: birth details of visitors who ticked "keep my birth details". **AI Events**: life events (month-year) they chose to share — this is the data for checking and improving the engine. Delete a row if a visitor asks.
 - After pasting the new Code.gs: Deploy → Manage deployments → Edit → New version (same URL).
+
+## Owner: use everything free (23 Dec 2026)
+- **AI chat without limit, only for you:** Apps Script → Project Settings → Script properties → add `OWNER_KEY` = any long secret (e.g. `jt-virat-2026-xyz`). Then open `https://jyotishtark.in/?jtowner=<that secret>` once in each browser/phone you use. That browser never hits the free limit or the per-hour limit. `?jtowner=off` removes it. Don't share the link.
+- **AI free for everyone (e.g. a launch week):** script property `AI_FREE_ALL` = `1`; delete it to switch back.
+- **Any report free (₹299 Sampurna or any ₹99 report):** open `kundali-form.html?jtadmin=1`, enter the admin passcode, fill the birth details, pick the report in the **रिपोर्ट** box at the bottom, then **रिपोर्ट बनाएँ** → save as PDF.

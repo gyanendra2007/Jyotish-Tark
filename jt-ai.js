@@ -21,6 +21,7 @@
   function load(k, d) { try { var v = JSON.parse(sessionStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   var S = load("jt-ai", { hist: [], chart: null });
+  var OWNER = (function () { try { var k = new URLSearchParams(location.search).get("jtowner"); if (k === "off") localStorage.removeItem("jt-owner"); else if (k) localStorage.setItem("jt-owner", k.slice(0, 80)); return localStorage.getItem("jt-owner") || ""; } catch (e) { return ""; } })();
   var SID = (function () { try { var x = localStorage.getItem("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("jt-ai-sid", x); } return x; } catch (e) { return "anon"; } })();
   function persist() { S.hist = S.hist.slice(-20); save("jt-ai", S); }
 
@@ -347,11 +348,11 @@
     var wait = bubble("b", '<span class="jt-ai-dots" aria-label="' + esc(T("सोच रहा हूँ", "Thinking")) + '"><i></i><i></i><i></i></span>');
     var hist = S.hist.slice(-8);
     context(q).then(function (ctx) {
-      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders() };
+      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders(), owner: OWNER || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok) throw new Error((j && j.error) || "no answer");
+      if (!j || !j.ok) { if (j && j.free) S.free = Number(j.free); throw new Error((j && j.error) || "no answer"); }
       // the AI cites engine facts as [F12]; check the ids, then hide them from the visitor
       var raw = j.text, cites = (raw.match(/F\d+/g) || []);
       if (lastFacts && cites.length) {
@@ -394,11 +395,11 @@
     }).then(function () { busy = false; sendBtn.disabled = false; log.scrollTop = log.scrollHeight; });
   }
 
-  // ---------- paid questions: 3 free, then ₹11 each (packs of 1, 5 or 10, paid like any report) ----------
+  // ---------- paid questions: 11 free (per browser, or per signed-in account), then ₹11 each (packs of 1, 5 or 10, paid like any report) ----------
   function aiqOrders() { try { return JSON.parse(localStorage.getItem("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
   function aiqAdd(oid) { try { var a = aiqOrders(); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10))); } catch (e) { /* */ } }
   function payCard(host, q) {
-    host.innerHTML = '<div class="jt-ai-card"><b>' + T("आपके 3 मुफ़्त प्रश्न पूरे हुए 🙏", "Your 3 free questions are used 🙏") + "</b>" +
+    host.innerHTML = '<div class="jt-ai-card"><b>' + T("आपके " + (S.free || 11) + " मुफ़्त प्रश्न पूरे हुए 🙏", "Your " + (S.free || 11) + " free questions are used 🙏") + "</b>" +
       '<p style="margin:0;font-size:14.5px">' + T("आगे हर प्रश्न ₹11 का है — आपकी पूरी कुंडली, दशा और गोचर देखकर उत्तर। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question is ₹11 — answered from your full chart, dasha and transits. Buy a few at once to avoid paying every time.") + "</p>" +
       '<div class="row"><label>' + T("नाम", "Name") + '<input name="pn" autocomplete="name" value="' + esc((S.chart && S.chart.det && S.chart.det.name) || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"></label></div>' +
       '<div class="jt-ai-chips">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '">' + x[0] + " " + T(x[0] === 1 ? "प्रश्न" : "प्रश्न", x[0] === 1 ? "question" : "questions") + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +

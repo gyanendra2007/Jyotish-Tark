@@ -391,7 +391,7 @@
   </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=30">
-  <script src="jt-site.js?v=89" defer></script>
+  <script src="jt-site.js?v=90" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -987,14 +987,14 @@
   <script src="jt-checkout.js?v=49" defer></script>
   <script src="jt-design.js?v=1" defer></script>
   <script src="free-report.js?v=15" defer></script>
-  <script src="sampurna-preview.js?v=27" defer></script>
+  <script src="sampurna-preview.js?v=29" defer></script>
   <script src="sampurna-names.js?v=1" defer></script>
   <script src="jt-life.js?v=1" defer></script>
   <script src="sampurna-analysis.js?v=7" defer></script>
   <script src="jt-focus-timing.js?v=1" defer></script>
   <script src="sampurna-report.js?v=14" defer></script>
   <script src="jt-upay.js?v=8" defer></script>
-  <script src="sampurna-admin.js?v=4" defer></script>
+  <script src="sampurna-admin.js?v=5" defer></script>
   <script src="sampurna-auto.js?v=13" defer></script>
 
   <script>
@@ -1851,7 +1851,7 @@
       if (form && !__jtFormHome) __jtFormHome = { parent: form.parentNode, next: form.nextSibling };
       if (form && slot && mode === 'sampurna' && form.parentNode !== slot) {
         slot.appendChild(form);
-        if (label) { if (!label.dataset.orig) label.dataset.orig = label.textContent; label.textContent = 'सम्पूर्ण कुंडली का प्रीव्यू देखें'; }
+        if (label) { if (!label.dataset.orig) label.dataset.orig = label.textContent; label.textContent = (window.JT_FOCUS_NAME ? window.JT_FOCUS_NAME + ' की झलक देखें' : 'सम्पूर्ण कुंडली का प्रीव्यू देखें'); }
       } else if (form && __jtFormHome && mode === 'instant' && form.parentNode !== __jtFormHome.parent) {
         __jtFormHome.parent.insertBefore(form, __jtFormHome.next);
         if (label && label.dataset.orig) label.textContent = label.dataset.orig;
@@ -1934,13 +1934,15 @@
                     videsh: ['विदेश योग रिपोर्ट', 'विदेश यात्रा, पढ़ाई-नौकरी व बसने के योग, अनुकूल समय (दशा + गोचर) और उपाय'],
                     shiksha: ['शिक्षा रिपोर्ट', 'शिक्षा व बुद्धि, रुचि के विषय, पढ़ाई की बाधाएँ, परीक्षा-उच्च शिक्षा का अनुकूल समय और उपाय'] }[r];
         if (!R) return;
+        window.JT_FOCUS_NAME = R[0];
         setTimeout(() => jtGoSampurna(), 60);
         const ws = document.getElementById('sampurnaWorkspaceContainer');
-        if (ws && !document.getElementById('jtFocusNote')) {
-          const d = document.createElement('div'); d.id = 'jtFocusNote';
-          d.style.cssText = 'margin:0 0 16px;padding:14px 16px;border:2px solid #15803D;border-radius:14px;background:#F0FDF4;color:#14532D;font-size:16px;line-height:1.5';
-          d.innerHTML = '<b style="font-size:19px">' + R[0] + ' — ₹99</b><br>इसमें: ' + R[1] + '. नीचे जन्म विवरण भरें, फिर “₹99 भुगतान करें” दबाएँ।';
-          ws.insertBefore(d, ws.firstChild);
+        if (ws) {   // the ₹99 report gets its own heading — not the ₹299 Sampurna one
+          const hd = ws.querySelector('.text-center.mb-6');
+          if (hd) hd.innerHTML = '<span class="px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold uppercase">₹99 · PDF · भुगतान के तुरंत बाद</span>' +
+            '<h2 class="text-3xl md:text-4xl font-bold text-white mt-2">' + R[0] + ' — ₹99</h2>' +
+            '<p class="text-gray-300 mt-2 text-sm md:text-base">इसमें: ' + R[1] + '। अपना जन्म विवरण भरें — गणना होते ही यहीं इस रिपोर्ट की झलक खुलेगी।</p>' +
+            '<p class="text-gray-400 mt-2 text-xs md:text-sm">पूरे जीवन के 17 अध्याय चाहिए? <a href="kundali-form.html#sampurna" class="underline text-amber-300">सम्पूर्ण कुंडली ₹299</a></p>';
         }
         const b = document.getElementById('spPayNowBtn');
         if (b) b.innerHTML = '<i class="fas fa-indian-rupee-sign mr-2"></i> ₹99 भुगतान करें';

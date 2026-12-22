@@ -425,7 +425,8 @@ function ai(b) {
   // limits: 25 questions per visitor per hour, and a daily cap for the whole site
   const cache = CacheService.getScriptCache(), day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd");
   const per = Number(cache.get("ai:s:" + sid) || 0), all = Number(cache.get("ai:d:" + day) || 0), cap = Number(pr.getProperty("AI_DAILY_MAX") || 1500);
-  if (per >= (b.channel === "wa" ? 40 : 25)) return { ok: false, error: "slow-down" };
+  const isOwner = String(pr.getProperty("OWNER_KEY") || "").length >= 8 && String(b.owner || "") === String(pr.getProperty("OWNER_KEY"));
+  if (!isOwner && per >= (b.channel === "wa" ? 40 : 25)) return { ok: false, error: "slow-down" };
   if (all >= cap) return { ok: false, error: "busy" };
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
   const qt = aiQuota(b);
@@ -445,7 +446,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) }] }, contents: contents, generationConfig: { maxOutputTokens: 1000 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3000 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -456,16 +457,17 @@ function ai(b) {
     if (!text) err = "empty answer" + (c && c.finishReason ? " (" + c.finishReason + ")" : "");
   }
   if (!text) return { ok: false, error: err || "no answer" };
-  try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 1500)]); } catch (x) { /* log is optional */ }
+  try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
   if (b.channel || b.mode === "report") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
   if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
-  return { ok: true, text: text.slice(0, 4000), left: qt.left };
+  return { ok: true, text: text.slice(0, 7000), left: qt.left };
 }
 
-// ------------------------------------------------------------------ AI questions: 3 free, then ₹11 each
+// ------------------------------------------------------------------ AI questions: 11 free, then ₹11 each
 // Counts live in the "AI Quota" sheet: "acct:<email>" or "sid:<browser id>" = free questions used,
-// "ord:<order id>" = paid questions used from that order. Script property AI_FREE_ALL = 1 turns the limit off.
-const AI_FREE = 3, SHEET_AIQ = "AI Quota";
+// "ord:<order id>" = paid questions used from that order. Script property AI_FREE_ALL = 1 turns the limit off for everyone;
+// script property OWNER_KEY lets the owner's own browser ask without limit (open the site once with ?jtowner=<OWNER_KEY>).
+const AI_FREE = 11, SHEET_AIQ = "AI Quota";
 function aqRow(key) {
   const sh = sheet(SHEET_AIQ, ["Key", "Used", "Updated"]), f = sh.createTextFinder(key).matchEntireCell(true).findNext();
   return { sh: sh, row: f ? f.getRow() : 0, used: f ? Number(sh.getRange(f.getRow(), 2).getValue()) || 0 : 0 };
@@ -477,7 +479,10 @@ function aqBump(key) {
 }
 function aiQuota(b) {
   if (b.channel) return { ok: true, key: "" };                       // WhatsApp keeps its own rules
-  if (PropertiesService.getScriptProperties().getProperty("AI_FREE_ALL") === "1") return { ok: true, key: "" };
+  const pp = PropertiesService.getScriptProperties();
+  if (pp.getProperty("AI_FREE_ALL") === "1") return { ok: true, key: "" };
+  const ok = String(pp.getProperty("OWNER_KEY") || "");
+  if (ok.length >= 8 && String(b.owner || "") === ok) return { ok: true, key: "", owner: true };
   const who = b.token ? acBySession(b.token) : null;
   const sid = String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24) || "anon";
   const fkey = who ? "acct:" + String(who.v[0]).toLowerCase() : "sid:" + sid;
