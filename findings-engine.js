@@ -409,8 +409,9 @@
 
     // Rule 1: Mars in Own Sign (Aries/Scorpio) or Exalted (Capricorn) or Debilitated (Cancer)
     if ([1, 8, 10, 4].includes(marsRashi)) {
-      cancelEn.push(`Mars is placed in ${RASHI_NAMES_EN[marsRashi]} (own/exalted/special sign)`);
-      cancelHi.push(`मंगल ${RASHI_NAMES_HI[marsRashi]} राशि (स्व/उच्च/विशेष राशि) में स्थित है`);
+      const kind = marsRashi === 10 ? ["exalted", "उच्च"] : marsRashi === 4 ? ["debilitated — listed as an exception in the traditional parihar rules", "नीच — पारंपरिक परिहार-नियमों में इसे अपवाद माना गया है"] : ["own sign", "स्वराशि"];
+      cancelEn.push(`Mars is placed in ${RASHI_NAMES_EN[marsRashi]} (${kind[0]})`);
+      cancelHi.push(`मंगल ${RASHI_NAMES_HI[marsRashi]} राशि (${kind[1]}) में स्थित है`);
     }
     // Rule 2: Benefic Ascendant (Cancer or Leo — Mars is Yogakaraka!)
     if ([4, 5].includes(ascRashi)) {

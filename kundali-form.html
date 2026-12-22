@@ -976,9 +976,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 
   <!-- Load Order: 1. Calculator -> 2. Analyzer -> 3. Findings -> 4. Timing -> 5. Narrative Rules -> 6. Master Engine -->
-  <script src="birth-chart-calculator.js?v=2" defer></script>
+  <script src="birth-chart-calculator.js?v=3" defer></script>
   <script src="vedic-chart-analyzer.js?v=3" defer></script>
-  <script src="findings-engine.js" defer></script>
+  <script src="findings-engine.js?v=2" defer></script>
   <script src="timing-engine.js?v=2" defer></script>
   <script src="narrative-rules.js" defer></script>
   <script src="kundali-engine.js?v=6" defer></script>
@@ -986,11 +986,11 @@
   <script src="jt-ref.js?v=6" defer></script>
   <script src="jt-checkout.js?v=48" defer></script>
   <script src="jt-design.js?v=1" defer></script>
-  <script src="free-report.js?v=14" defer></script>
+  <script src="free-report.js?v=15" defer></script>
   <script src="sampurna-preview.js?v=27" defer></script>
   <script src="sampurna-names.js?v=1" defer></script>
   <script src="jt-life.js?v=1" defer></script>
-  <script src="sampurna-analysis.js?v=6" defer></script>
+  <script src="sampurna-analysis.js?v=7" defer></script>
   <script src="jt-focus-timing.js?v=1" defer></script>
   <script src="sampurna-report.js?v=14" defer></script>
   <script src="jt-upay.js?v=8" defer></script>
@@ -1268,18 +1268,20 @@
       const btnText = document.getElementById("submitBtnText");
       const origText = btnText ? btnText.textContent : "Generate My Vedic Kundali & Life Dossier";
 
-      if (time && !manualOn && typeof window.BirthChartCalculator !== "undefined" && typeof window.VedicChartAnalyzer !== "undefined") {
+      // Without a birth time we still use real planet positions (noon, ascendant marked unconfirmed) —
+      // never a chart guessed from the name or date.
+      if (!manualOn && typeof window.BirthChartCalculator !== "undefined" && typeof window.VedicChartAnalyzer !== "undefined") {
         if (btn) btn.disabled = true;
         if (btnText) btnText.textContent = "Computing Sidereal Ephemeris & Divisional Charts...";
 
         try {
           const birthChart = await window.BirthChartCalculator.calculateChart({
-            name, dob, time, place, lat: explicitLat, lng: explicitLng, timeAccuracy: accuracy
+            name, dob, time: time || "12:00", place, lat: explicitLat, lng: explicitLng, timeAccuracy: time ? accuracy : "rough"
           });
           const lang = document.getElementById("reportLang").value;
           const vedicData = window.VedicChartAnalyzer.analyze(birthChart, { lang, userName: name });
 
-          if (accuracy === "rough") {
+          if (!time || accuracy === "rough") {
             vedicData.chart.Asc.lagnaConfidence = "unconfirmed";
           } else if (accuracy === "approx") {
             vedicData.chart.Asc.lagnaConfidence = "approximate";
@@ -1297,11 +1299,11 @@
           renderEnhancedChartsAndTables();
           refreshViralWidgetsFromCtx();
         } catch (err) {
-          console.warn("Exact astronomy calculation fallback:", err);
+          console.warn("Astronomy calculation failed:", err);
           window.__jtVedicData = null;
-          window.__jtMode = "derived";
-          window.generateCompleteLifeDossier(null);
-          refreshViralWidgetsFromCtx();
+          alert(document.getElementById("reportLang") && document.getElementById("reportLang").value === "en"
+            ? "Sorry, the chart could not be calculated. Please check the date and place and try again."
+            : "क्षमा करें, कुंडली की गणना नहीं हो सकी। जन्म तिथि और स्थान जाँचकर फिर से कोशिश करें।");
         } finally {
           if (btn) btn.disabled = false;
           if (btnText) btnText.textContent = origText;
@@ -1309,8 +1311,12 @@
         return;
       }
 
+      if (!manualOn) { // calculation files did not load — do not show a guessed chart
+        alert("कुंडली की गणना-फ़ाइलें लोड नहीं हुईं — इंटरनेट जाँचकर पेज फिर से खोलें। / The calculation files did not load — please check the connection and reload.");
+        return;
+      }
       window.__jtVedicData = null;
-      window.__jtMode = manualOn ? "manual" : "derived";
+      window.__jtMode = "manual";
       window.generateCompleteLifeDossier(null);
       renderEnhancedChartsAndTables();
       refreshViralWidgetsFromCtx();

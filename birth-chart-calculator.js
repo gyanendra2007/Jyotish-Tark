@@ -471,13 +471,15 @@
   // 4. TRUE LAHIRI CHITRAPAKSHA AYANAMSA (Calibrated to JHora / Spica 180°)
   // ==========================================================================
   function lahiriAyanamsa(date) {
+    // Lahiri (Chitrapaksha) — mean ayanamsa fitted to Swiss Ephemeris SE_SIDM_LAHIRI (residual < 0.001")
+    // plus nutation in longitude (4 terms), as in the Jyotish Tark engine. The older linear formula ran ~14" low.
     const jd = date.getTime() / 86400000 + 2440587.5;
-    const T = (jd - 2451545.0) / 36525.0; // Julian centuries from J2000.0
-    // IAU Precession + Nutation in Longitude correction for True Chitrapaksha
-    const omega = (125.04452 - 1934.136261 * T) * Math.PI / 180.0;
-    const nutationDeg = (-17.20 * Math.sin(omega)) / 3600.0;
-    const meanLahiri = 23.853056 + (50.290966 * T * 100) / 3600.0 + (0.000111 * T * T);
-    const ayan = meanLahiri + nutationDeg;
+    const T = (jd - 2451545.0) / 36525.0;
+    const mean = 23.857092355961186 + 1.3968879581066238 * T + 0.0003070836094132222 * T * T + 2.39054011011503e-9 * T * T * T;
+    const d2r = Math.PI / 180;
+    const om = (125.04452 - 1934.136261 * T) * d2r, Ls = (280.4665 + 36000.7698 * T) * d2r, Lm = (218.3165 + 481267.8813 * T) * d2r;
+    const nutationDeg = (-17.2 * Math.sin(om) - 1.32 * Math.sin(2 * Ls) - 0.23 * Math.sin(2 * Lm) + 0.21 * Math.sin(2 * om)) / 3600;
+    const ayan = mean + nutationDeg;
     return ((ayan % 360) + 360) % 360;
   }
 
@@ -563,10 +565,14 @@
 
     let gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0) +
                0.000387933 * T * T - (T * T * T) / 38710000.0;
-    gmst = ((gmst % 360) + 360) % 360;
+    // apparent sidereal time and true obliquity (nutation in longitude and obliquity), as in the engine
+    const om = (125.04452 - 1934.136261 * T) * Math.PI / 180, Ls = (280.4665 + 36000.7698 * T) * Math.PI / 180, Lm = (218.3165 + 481267.8813 * T) * Math.PI / 180;
+    const dpsi = (-17.2 * Math.sin(om) - 1.32 * Math.sin(2 * Ls) - 0.23 * Math.sin(2 * Lm) + 0.21 * Math.sin(2 * om)) / 3600;
+    const deps = (9.2 * Math.cos(om) + 0.57 * Math.cos(2 * Ls) + 0.1 * Math.cos(2 * Lm) - 0.09 * Math.cos(2 * om)) / 3600;
+    const obl = 23.4392911 - 0.0130042 * T - 0.000000164 * T * T + 0.0000005036 * T * T * T + deps;
+    gmst = (((gmst + dpsi * Math.cos(obl * Math.PI / 180)) % 360) + 360) % 360;
 
     const lst = ((gmst + lng) % 360 + 360) % 360; // RAMC in degrees
-    const obl = 23.4392911 - 0.0130042 * T;
 
     const lstRad = lst * Math.PI / 180.0;
     const oblRad = obl * Math.PI / 180.0;
@@ -750,8 +756,12 @@
     const ayan = lahiriAyanamsa(birthUTC);
 
     const sidereal = {};
+    // the mean node carries no nutation, so it takes the mean ayanamsa (true ayanamsa minus nutation)
+    const Tn = (birthUTC.getTime() / 86400000 + 2440587.5 - 2451545.0) / 36525.0, omN = (125.04452 - 1934.136261 * Tn) * Math.PI / 180;
+    const nutN = (-17.2 * Math.sin(omN) - 1.32 * Math.sin(2 * (280.4665 + 36000.7698 * Tn) * Math.PI / 180) - 0.23 * Math.sin(2 * (218.3165 + 481267.8813 * Tn) * Math.PI / 180) + 0.21 * Math.sin(2 * omN)) / 3600;
     Object.keys(tropical).forEach(k => {
-      sidereal[k] = ((tropical[k] - ayan) % 360 + 360) % 360;
+      const a = (k === "Rahu" || k === "Ketu") && nodeType !== "true" ? ayan - nutN : ayan;
+      sidereal[k] = ((tropical[k] - a) % 360 + 360) % 360;
     });
 
     const houseData = computeAscendantAndSripatiHouses(birthUTC, geo.lat, geo.lng, ayan);
