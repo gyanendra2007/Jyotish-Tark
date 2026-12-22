@@ -21,17 +21,19 @@ jobs:
         with: { node-version: 20 }
       - name: Make the pages that are due
         run: python3 tools/auto/update_rashifal.py
-      - name: Today's rashifal Web Story (Google Discover)
+      - name: Web Stories — today's rashifal, and festival / eclipse / transit stories that are due (Google Discover)
         run: |
           npm install --no-save --silent astronomy-engine@2.1.19 amphtml-validator
-          cp sitemap.xml "$RUNNER_TEMP/sitemap.bak"; cp stories/index.html "$RUNNER_TEMP/index.bak" 2>/dev/null || true
           node tools/webstory/make.js
-          d=$(TZ=Asia/Kolkata date +%F)
-          if ! npx amphtml-validator "stories/rashifal-$d.html"; then
-            echo "::error::Today's web story is not valid AMP, so it is not published (the rest of the site update goes ahead)."
-            rm -f "stories/rashifal-$d.html"; cp "$RUNNER_TEMP/sitemap.bak" sitemap.xml; [ -f "$RUNNER_TEMP/index.bak" ] && cp "$RUNNER_TEMP/index.bak" stories/index.html
-          fi
-          rm -rf node_modules package-lock.json
+          bad=0
+          while read -r f; do
+            [ -z "$f" ] && continue
+            if ! npx amphtml-validator "stories/$f"; then echo "::error::stories/$f is not valid AMP, so it is not published."; git checkout -- "stories/$f" 2>/dev/null || rm -f "stories/$f"; bad=1; fi
+          done < stories/.written
+          [ "$bad" = 1 ] && node tools/webstory/make.js --reindex
+          # self-test: one festival, eclipse and transit story checked every day, so a broken template shows up long before its date
+          node tools/webstory/make.js --selftest "$RUNNER_TEMP/st" && for f in "$RUNNER_TEMP"/st/*.html; do npx amphtml-validator "$f" || echo "::warning::Upcoming event story template failed AMP check: $(basename "$f")"; done
+          rm -rf node_modules package-lock.json stories/.written
       - name: Commit
         id: commit
         run: |

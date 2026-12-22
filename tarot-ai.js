@@ -69,6 +69,7 @@
       '<p class="tt-ai-hint"></p>';
     tp.closest("fieldset").insertAdjacentElement("beforebegin", box);
     ta = $("#ttAiQ");
+    if (window.JTVoice) window.JTVoice.attach(ta, { lang: en() ? "en" : "hi", label: T("बोलकर पूछें", "Speak your question") });
     // a link from a tarot topic page (tarot.html?q=love_return) opens with that question written in
     var fromLink = A.state.q !== "custom" && /[?&]q=/.test(location.search) ? A.questionText() : "";
     ta.value = fromLink || ss("jt-tarot-q") || "";
@@ -160,7 +161,7 @@
 
   var CSS = ".tt-ai-gone{display:none!important}.tt-ai-open #jtBotBtn,.tt-ai-open .jtx-fab,.tt-ai-open .jt-ai-nudge{display:none!important}" +
     ".tt-ai-q{width:100%;box-sizing:border-box;min-height:92px;padding:12px 14px;border:1.5px solid #D9C6A0;border-radius:12px;font:inherit;font-size:17px;line-height:1.5;background:#fff;color:#2B1810;resize:vertical}" +
-    ".tt-ai-q:focus{outline:none;border-color:#B8892B;box-shadow:0 0 0 3px rgba(184,137,43,.18)}.tt-ai-hint{margin:6px 2px 0;font-size:14px;color:#6B5444}" +
+    "#ttAiAsk .jtv{margin-top:8px}.tt-ai-q:focus{outline:none;border-color:#B8892B;box-shadow:0 0 0 3px rgba(184,137,43,.18)}.tt-ai-hint{margin:6px 2px 0;font-size:14px;color:#6B5444}" +
     ".tt-ai{margin-top:18px}.tt-ai h4{margin:16px 0 6px;font-size:18px;color:#7A1F1F}.tt-ai p{margin:0 0 10px;line-height:1.7;font-size:16.5px}.tt-ai ul{margin:0 0 10px 20px;line-height:1.7}.tt-ai a{color:#7A1F1F;font-weight:700}" +
     ".tt-ai-load{display:flex;gap:12px;align-items:center;padding:18px 4px;color:#6B5444;font-size:16px}.tt-ai-load i{width:26px;height:26px;border-radius:50%;border:3px solid #E8DCC4;border-top-color:#B8892B;animation:ttaispin 1s linear infinite}" +
     "@keyframes ttaispin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.tt-ai-load i{animation:none}}" +
@@ -214,6 +215,7 @@
     var f = w.querySelector(".tt-ai-f");
     if (f) {
       var t = f.querySelector("textarea");
+      if (window.JTVoice) window.JTVoice.attach(t, { lang: (R && R.lang) || (en() ? "en" : "hi"), before: f.querySelector("button") });
       f.addEventListener("submit", function (e) { e.preventDefault(); var q = t.value.trim(); if (q) follow(q, host); });
       t.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } });
     }
