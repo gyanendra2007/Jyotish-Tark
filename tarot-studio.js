@@ -152,6 +152,8 @@
     return el;
   }
 
+  window.JT_TAROT_FACE = (card, reversed, lang) => { const keep = S.lang; if (lang) S.lang = lang; try { return makeCard({ card, reversed, flipped: true }); } finally { S.lang = keep; } };
+
   // ---------- helpers ----------
   const L = () => UI[S.lang];
   function setStatus(pair) {
