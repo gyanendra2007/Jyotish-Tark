@@ -64,6 +64,20 @@
     return need([astro, [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"],
       [function () { return window.JTKP; }, "kp-engine.js?v=3"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, "jt-calc.js?v=4"]]);
   }
+  // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
+  // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
+  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=1"]]); }
+  var lastFacts = null;
+  function engineFacts(q) {
+    var e = S.chart && S.chart.eng; if (!e) return Promise.resolve("");
+    return engineReady().then(function () {
+      var ch = window.JTE.buildChart(new Date(e.utc), +e.lat, +e.lng);
+      var f = window.JTE.buildContext(ch, { question: q, compact: true, areasIfNone: false, maxAreas: 2 }).facts;
+      lastFacts = f;
+      return "CHART FACTS (Jyotish Tark engine — Lahiri, whole-sign, Vimshottari; cite the id like [F12] after each claim you take from here):\n" +
+        f.map(function (x) { return "[" + x.id + "] " + x.text; }).join("\n") + (e.noTime ? "\n(Birth time not given — 12:00 noon used, so the ascendant, houses and timing may be wrong.)" : "");
+    }).catch(function () { lastFacts = null; return ""; });
+  }
 
   // ---------- facts the browser can work out ----------
   var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -100,8 +114,11 @@
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
     lastDraw = drawTarot();
     parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
-    if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
-    return panchangReady().then(function () {
+    return engineFacts(q).then(function (ef) {
+      if (ef) parts.push(ef);
+      else if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
+      return panchangReady();
+    }).then(function () {
       var J = window.JTP, t = J.todayIn("Asia/Kolkata"), tm = new Date(Date.UTC(t[0], t[1] - 1, t[2] + 1));
       parts.push("TODAY: " + pday(J, t[0], t[1], t[2]));
       parts.push("TOMORROW: " + pday(J, tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate()));
@@ -114,8 +131,10 @@
   var NAK = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishtha", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"];
   var PLS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
   function ym(t) { var d = new Date(t); return MON[d.getUTCMonth()].slice(0, 3) + " " + d.getUTCFullYear(); }
+  var lastUTC = null;
   function summary(o) {
     var r = window.JTCalc.chart(o), c = r.c, X = r.X, P = r.P, now = new Date();
+    lastUTC = c.birthUTC;
     var lag = c.cusps[1].sign, m = P.Moon, pada = Math.floor((((m.lon % (40 / 3)) + 40 / 3) % (40 / 3)) / (10 / 3)) + 1;
     var lines = ["Method: Vedic Parashari — Lahiri ayanamsa, whole-sign houses from the ascendant, Vimshottari dasha (same as the site's free kundali). Do not use KP.", "Ascendant (lagna): " + RAS[lag - 1], "Moon sign (rashi): " + RAS[m.sign - 1] + "; birth nakshatra: " + NAK[m.nak - 1] + " pada " + pada, "Sun sign (sidereal): " + RAS[P.Sun.sign - 1]];
     lines.push("Planets (sign, house from ascendant): " + PLS.map(function (p) { return p + " " + RAS[P[p].sign - 1] + " h" + X.rh[p] + (P[p].retro && p !== "Rahu" && p !== "Ketu" ? " (R)" : ""); }).join("; "));
@@ -263,6 +282,14 @@
       return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID }) });
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || "no answer");
+      // the AI cites engine facts as [F12]; check the ids, then hide them from the visitor
+      var raw = j.text, cites = (raw.match(/F\d+/g) || []);
+      if (lastFacts && cites.length) {
+        var ids = {}; lastFacts.forEach(function (x) { ids[x.id] = 1; });
+        var bad = cites.filter(function (c) { return !ids[c]; });
+        if (bad.length) { try { if (window.gtag) window.gtag("event", "ai_bad_cite", { n: bad.length }); } catch (e) { /* */ } }
+      }
+      j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "");
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
         (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
@@ -292,6 +319,7 @@
   function useChart(o) {
     return chartReady().then(function () {
       S.chart = { sum: summary({ dob: o.dob, time: o.time || "12:00", lat: +o.lat, lng: +o.lng, place: o.place }) + (o.time ? "" : "\n(Birth time not given — 12:00 noon used, so the ascendant and houses may be wrong.)"), label: o.name || "", det: { name: o.name || "", dob: o.dob || "", time: o.time || "", place: o.place || "" } };
+      if (lastUTC) S.chart.eng = { utc: new Date(lastUTC).toISOString(), lat: +o.lat, lng: +o.lng, noTime: !o.time };
       persist(); if (root && root.isConnected) chips();
     });
   }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>कुंडली विश्लेषण रिपोर्ट (प्रीव्यू) — ज्योतिष तर्क</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{--mr:#7A1F1F;--gd:#B8892B;--iv:#FBF6EC;--ln:#E8DCC4;--ink:#2B1810;--mu:#6B5444;--ok:#2F6B3A;--mid:#9A6A12;--low:#9B1C1C}
+*{box-sizing:border-box}body{margin:0;background:#F3EBDD;color:var(--ink);font:17px/1.6 Mukta,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 0}header.top a{color:var(--mr);font-weight:800;text-decoration:none;font-size:20px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(43,24,16,.06)}
+h1.pt{font:700 26px/1.3 'Tiro Devanagari Hindi',serif;color:var(--mr);margin:4px 0 6px}
+form{display:grid;gap:10px}label{display:grid;gap:4px;font-weight:600;color:#5A1414;font-size:15px}
+input,select{min-height:46px;padding:8px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,system-ui,sans-serif;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.row{grid-template-columns:1fr}}
+.pl{list-style:none;margin:-6px 0 0;padding:0;border:1px solid var(--ln);border-radius:10px;background:#fff;max-height:200px;overflow:auto}.pl li{padding:9px 12px;cursor:pointer}.pl li:hover{background:#FFF3D6}
+button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--mr);color:#fff;font:700 16px Mukta,system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.6}
+button.alt{background:#fff;color:var(--mr);border:2px solid var(--mr)}
+.err{color:var(--low);margin:0;font-size:14px}.note{font-size:13.5px;color:var(--mu);margin:0}
+#er-tools{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:#F3EBDD}
+/* report */
+.pg{background:#fff;border:1px solid var(--ln);border-radius:6px;margin:16px 0;padding:34px 38px;box-shadow:0 10px 30px rgba(43,24,16,.08)}
+.pg h2{font:700 24px/1.3 'Tiro Devanagari Hindi',serif;color:var(--mr);margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--gd)}
+.pg h3{font:700 19px/1.35 Mukta,sans-serif;color:#4A1230;margin:18px 0 8px}
+.cover{text-align:center;background:radial-gradient(600px 300px at 50% 0,#FCEFD4,transparent 70%),#FFFCF5;border:3px double var(--gd);min-height:640px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.cover .om{font-size:56px;color:var(--gd);line-height:1}.cover .brand{margin:0;letter-spacing:.2em;color:var(--mu);font-weight:700}
+.cover h1{font:700 38px/1.25 'Tiro Devanagari Hindi',serif;color:var(--mr);margin:6px 0}.cover .nm{font:700 26px Mukta;margin:8px 0 0}.cover .bd{color:var(--mu);margin:0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px auto 8px;max-width:560px}.trio div{border:1px solid var(--ln);border-radius:14px;padding:12px;background:#fff}.trio small{display:block;color:var(--mu)}.trio b{font-size:20px;color:var(--mr)}
+.meth{font-size:13px;color:var(--mu)}.warn{color:var(--low);font-weight:600}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:12px}.charts figure{margin:0;text-align:center}.charts figcaption{font-weight:700;color:#4A1230;margin-top:4px}
+svg text.n{font:600 15px Mukta;fill:#9A6A12;text-anchor:middle;dominant-baseline:middle}svg text.g{font:700 17px Mukta;fill:#7A1F1F;text-anchor:middle;dominant-baseline:middle}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 10px}table.t th{background:#F6EAD3;color:#4A1230;text-align:left;padding:6px 8px;border-bottom:2px solid var(--gd)}table.t td{padding:6px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+tr.running td{background:#FFF4D6;font-weight:700}tr.past td{color:#9a8a7a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.small{font-size:13.5px;color:var(--mu)}.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;vertical-align:middle}.pill.ok{background:var(--ok)}.pill.mid{background:var(--mid)}.pill.low{background:var(--low)}
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:150px;margin:10px 0}.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.bar i{display:block;width:70%;border-radius:4px 4px 0 0}.bar i.ok{background:var(--ok)}.bar i.mid{background:#C8A04A}.bar i.low{background:#C0504D}.bar b{font-size:13px}.bar small{color:var(--mu);font-size:12px}
+.area{border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:10px 0;break-inside:avoid}.area h3{margin:2px 0 6px}
+ul.f{margin:4px 0;padding-left:20px;font-size:14px}ul.f li.p::marker{content:"＋ ";color:var(--ok)}ul.f li.n::marker{content:"－ ";color:var(--low)}
+.when{margin:6px 0 0;font-size:14.5px}.ai{margin-top:8px;padding:10px 12px;background:#FFFBF0;border-left:3px solid var(--gd);border-radius:6px}.ai p{margin:0 0 6px}
+.disc{margin-top:18px;padding:10px 12px;border:1px dashed var(--gd);border-radius:10px;font-weight:600;color:#4A1230}
+@media(max-width:640px){.pg{padding:20px 16px}.charts,.two{grid-template-columns:1fr}.trio{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}header.top,.card,#er-tools{display:none!important}
+.pg{box-shadow:none;border:0;border-radius:0;margin:0;padding:0 2mm;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto}
+.cover{min-height:265mm;border:3px double var(--gd);padding:10mm}.charts,.two{grid-template-columns:1fr 1fr}.trio{grid-template-columns:repeat(3,1fr)}
+tr,li,.area{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="index.html">ॐ ज्योतिष तर्क</a></header>
+  <div class="card">
+    <h1 class="pt">कुंडली विश्लेषण रिपोर्ट</h1>
+    <p class="note">नया इंजन (प्रीव्यू): योग भंग सहित और ग्रंथ-प्रमाण के साथ, जीवन के 7 क्षेत्र, संभावित अवधि, जैमिनी चर दशा। गणना आपके फ़ोन/कंप्यूटर पर होती है।</p>
+    <form id="er-form" novalidate>
+      <label>नाम (वैकल्पिक)<input name="n" autocomplete="off" maxlength="60"></label>
+      <div class="row"><label>जन्म तिथि<input name="d" type="date" required></label><label>जन्म समय<input name="t" type="time"></label></div>
+      <label>जन्म स्थान<input name="p" autocomplete="off" placeholder="शहर के 2–3 अक्षर, जैसे Luc"></label><ul class="pl" id="er-pl" hidden></ul>
+      <label>लिंग (विवाह के कारक के लिए)<select name="g"><option value="">बताना नहीं चाहते</option><option value="male">पुरुष</option><option value="female">स्त्री</option></select></label>
+      <p class="err" id="er-err" role="alert"></p>
+      <button type="submit">रिपोर्ट बनाएँ</button>
+    </form>
+  </div>
+  <div id="er-tools" hidden><button id="er-print" type="button">📄 PDF डाउनलोड / प्रिंट</button><button id="er-ai" class="alt" type="button">✨ AI व्याख्या जोड़ें</button></div>
+  <div id="er-out" hidden></div>
+</div>
+<script src="engine-report.js?v=1"></script>
+</body>
+</html>
