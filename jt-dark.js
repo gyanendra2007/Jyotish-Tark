@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   if (window.JTDark) return;
-  var VER = "4", H = document.documentElement;
+  var VER = "7", H = document.documentElement;
   // ---------- colours ----------
   var NAMES = { white: [255, 255, 255], black: [0, 0, 0], gold: [255, 215, 0], orange: [255, 165, 0], red: [255, 0, 0], green: [0, 128, 0], gray: [128, 128, 128], grey: [128, 128, 128], ivory: [255, 255, 240] };
   var BG = { "251,246,236": "#171011", "243,233,214": "#1F1517", "255,255,255": "#251A1B", "122,31,31": "#8C2A2A", "90,20,20": "#6A1D1D", "43,24,16": "#100B0B" };
@@ -88,11 +88,13 @@
     return o;
   }
   function sel(t) { return split(t, ",").map(function (s) { s = s.trim(); if (/^html(?![\w-])/i.test(s)) return "html.jtd" + s.slice(4); if (/^:root/.test(s)) return "html.jtd" + s; return "html.jtd " + s; }).join(","); }
+  var ASIS = /\.jtx-(orb|dot|fab|head|hb)\b|\.jh-ask \.o\b/;   // the Jyotish AI button and its bar are dark and gold already
+  function asis(css) { return split(css, ";").filter(function (d) { return /^\s*(background|color|border|box-shadow)/.test(d); }).join(";"); }
   function rules(list) {
     var o = "";
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
-      if (r.selectorText !== undefined && r.style) { if (r.selectorText.indexOf(".jtd") >= 0) continue; var d = decls(r.style.cssText); if (d) o += sel(r.selectorText) + "{" + d + "}"; }
+      if (r.selectorText !== undefined && r.style) { if (r.selectorText.indexOf(".jtd") >= 0) continue; var d = ASIS.test(r.selectorText) ? asis(r.style.cssText) : decls(r.style.cssText); if (d) o += sel(r.selectorText) + "{" + d + "}"; }
       else if (r.media && r.cssRules) { var mt = r.media.mediaText; if (/print|prefers-color-scheme/.test(mt)) continue; var x = rules(r.cssRules); if (x) o += "@media " + mt + "{" + x + "}"; }
       else if (r.conditionText && r.cssRules) { var y = rules(r.cssRules); if (y) o += "@supports " + r.conditionText + "{" + y + "}"; }
     }
@@ -122,9 +124,10 @@
   function rule(css) { if (!live) { live = document.createElement("style"); live.setAttribute("data-jd", "live"); done.add(live); live.textContent = "@media screen{}"; document.head.appendChild(live); } try { var g = live.sheet.cssRules[0]; g.insertRule(css, g.cssRules.length); } catch (e) { /* */ } }
   function inline(e) {
     var st = e.getAttribute("style") || "", fl = e.getAttribute("fill") || "", sk = e.getAttribute("stroke") || "", key = "", d = "";
+    // a small empty round element with its own colour is a colour sample (lucky colour): it keeps that colour
     if (st && /#[0-9a-f]{3}|rgb|var\(|white|black|--|gold/i.test(st)) { key = st; }
     if ((fl || sk) && e.namespaceURI === "http://www.w3.org/2000/svg") key += "|" + fl + "|" + sk + "|" + e.tagName;
-    if (!key || e.matches(KEEP)) { if (e.hasAttribute("data-jdi")) e.removeAttribute("data-jdi"); return; }
+    if (!key || e.matches(KEEP) || (st && !e.firstChild && /(^|[\s-])(rounded-full|dot|swatch|lucky-color)([\s-]|$)|50%/.test(e.className + " " + st))) { if (e.hasAttribute("data-jdi")) e.removeAttribute("data-jdi"); return; }
     if (seen[key] === undefined) {
       if (st) d = decls(st, true);
       if (/^(#|rgb|white|black)/i.test(fl)) d += "fill:" + cv(fl, /^(rect|polygon)$/i.test(e.tagName) ? "b" : "t") + ";";

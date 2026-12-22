@@ -254,7 +254,7 @@ html body tbody[class*="divide-white"] > tr, html body [class*="divide-white"] >
    SHARED HEADER
    ========================================================================== */
 .jt-wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-.jt-header { position: sticky; top: 0; z-index: 60; background: rgba(251, 246, 236, .97); border-bottom: 1px solid var(--jt-line); font-family: var(--jt-sans); }
+.jt-header { position: sticky; top: 0; z-index: 60; background: #FBF6EC; border-bottom: 1px solid var(--jt-line); font-family: var(--jt-sans); }
 .jt-header-row { display: flex; align-items: center; gap: 18px; min-height: 72px; }
 .jt-brand { display: flex; align-items: center; gap: 11px; text-decoration: none !important; color: var(--jt-ink) !important; flex-shrink: 0; }
 .jt-brand img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--jt-gold); background: #FFFFFF; object-fit: cover; }
@@ -543,7 +543,7 @@ html, body { overflow-x: clip; max-width: 100%; }
   html body .jt-header .jt-brand { margin-right: 0; }
   html body .jt-header .jts-bar { margin-left: 10px; }
 }
-html body .jt-nav > a, html body .jt-mega-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 14px !important; border-radius: 999px; font: 500 16px/1 inherit; font-family: inherit; color: var(--jt-ink) !important; background: transparent; border: 1px solid transparent; cursor: pointer; white-space: nowrap; box-shadow: none; transition: background-color .2s, border-color .2s, color .2s; }
+html body .jt-nav > a, html body .jt-mega-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 14px !important; border-radius: 999px; font-family: var(--jt-sans); font-weight: 500; font-size: 16px; line-height: 1; color: var(--jt-ink) !important; background: transparent; border: 1px solid transparent; cursor: pointer; white-space: nowrap; box-shadow: none; transition: background-color .2s, border-color .2s, color .2s; }
 html body .jt-nav > a:hover, html body .jt-mega-btn:hover, html body .jt-mega-btn[aria-expanded="true"] { background: #fff; border-color: #EADBC0; color: var(--jt-maroon) !important; }
 html body .jt-nav > a[aria-current="page"], html body .jt-mega.is-cur > .jt-mega-btn { background: #FFF6E4; border-color: #E2CFA6; color: var(--jt-maroon) !important; box-shadow: none; border-radius: 999px; }
 html body .jt-nav > a.jt-nav-cta { background: var(--jt-maroon); border-color: var(--jt-maroon); color: #fff !important; margin-left: 6px; }
@@ -636,3 +636,15 @@ a.jt-lk-a::after{content:"\00a0→";display:inline-block;text-decoration:none;tr
 .jh-card:hover .go,.jh-rp:hover .go,.jh-tl:hover b,.jh-tl:hover .ar,.jh-mrg a:hover b,.jh-art a:hover h3{color:#1D4ED8;text-decoration:underline;text-underline-offset:3px}.jh-tl:hover .ar{text-decoration:none}}
 a.jt-lk:focus-visible{outline:3px solid #C2410C;outline-offset:2px;border-radius:3px}
 @media print{a.jt-lk-a::after{content:none}}
+
+/* ===== 22 Dec 2026: one help button only (Jyotish AI); small repairs seen in the dark theme ===== */
+html body .whatsapp-float, html body .whatsapp-popup { display: none !important; }
+html body table.kp-t th { color: #FFFFFF; }
+html body .nm-form { align-items: start; }
+@media (min-width: 560px) { html body .nm-form > .nm-btn, html body .nm-form > button { margin-top: 29px; } }
+html[lang="en"] body .jt-nav .jt-mega-btn { font-size: 14px !important; }
+@media (min-width: 1400px) { html[lang="en"] body .jt-nav .jt-mega-btn { font-size: 15px !important; } }
+html body label.jr-consent { color: #E8FFF1 !important; }
+html body .jcp-all { background: #FFFBF4; border-color: #E8DCC4; }
+html body .jcp-all summary { color: #7A1F1F; } html body .jcp-g { color: #7A1F1F; }
+html body .jcp-all a { color: #7A1F1F; }

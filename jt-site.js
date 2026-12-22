@@ -817,7 +817,7 @@ window.JT_UPI_OFF = false;
   function themeApply() {
     var p = themePref(), h = document.documentElement, d = p === "auto" ? !!(DM && DM.matches) : p === "dark";
     h.classList.toggle("jtd", d); h.style.colorScheme = d ? "dark" : "light";
-    if (d) { if (window.JTDark) window.JTDark.run(); else if (!document.querySelector('script[src*="jt-dark.js"]')) { var s = document.createElement("script"); s.src = "/jt-dark.js?v=1"; document.head.appendChild(s); } }
+    if (d) { if (window.JTDark) window.JTDark.run(); else if (!document.querySelector('script[src*="jt-dark.js"]')) { var s = document.createElement("script"); s.src = "/jt-dark.js?v=4"; document.head.appendChild(s); } }
     document.querySelectorAll(".jt-thm button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === p)); });
   }
   function themeUI() {

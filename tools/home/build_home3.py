@@ -224,7 +224,7 @@ L = {
  ),
  'en': dict(
    pre='../', ex=['When will I get married?', 'Should I change my job?', 'When is Rahu kaal today?'],
-   ph=['Type your worry — e.g. When will I get married?', 'e.g. When will I get a job?', 'e.g. What to do in sade sati?', 'e.g. What is good to do today?'],
+   ph=['Type your question — e.g. When will I get married?', 'e.g. When will I get a job?', 'e.g. What to do in sade sati?', 'e.g. What is good to do today?'],
    ask_lbl='Ask Jyotish AI', ask_btn='Ask', ex_lbl='People ask:',
    today_k='TODAY · <span id="jtCity">LUCKNOW</span>', today_h='Your day today', today_p="Today's panchang and the Moon's transit over your sign — changes every day.",
    pan_k="TODAY'S PANCHANG", full_pan='See the full panchang', pan_href='panchang.html',
