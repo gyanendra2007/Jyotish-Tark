@@ -1,0 +1,294 @@
+/* Jyotish Tark — tarot page: the visitor writes their own question, draws cards in the studio,
+   and the reading is written fresh for that question and those cards by the site's reading service
+   (same backend and same free / ₹11 question count as the site chat). Follow-up questions about the
+   same cards continue below the reading.
+   Safety net: the studio's own written reading (tarot-ask.js) is always built first and kept hidden;
+   it is shown whenever the service is off, busy, slow or out of free questions, so the free tool never breaks.
+   Loaded after tarot-ask.js and before tarot-studio.js; the studio calls JT_TAROT_AI.enhance(). */
+(function () {
+  "use strict";
+  var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
+  var KEEP = "jt-tarot-ai";                 // sessionStorage: the open reading, so it survives a payment redirect
+  var en = function () { return window.JT_TAROT_LANG === "en"; };
+  var T = function (h, e) { return en() ? e : h; };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  // same browser id, owner key and paid orders as the site chat, so the free count is shared
+  var SID = (function () { var x = ls("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls("jt-ai-sid", x); } return x || "anon"; })();
+  function owner() { return ls("jt-owner") || undefined; }
+  function token() { try { var a = JSON.parse(ls("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
+  function orders() { try { return JSON.parse(ls("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
+  function addOrder(oid) { var a = orders(); if (a.indexOf(oid) < 0) a.push(oid); ls("jt-aiq", JSON.stringify(a.slice(-10))); }
+
+  // ---------- topic of a free-text question (used for the backup reading and the card headings) ----------
+  var TOPIC_RX = [
+    ["nazar", /nazar|नज़र|नजर|टोना|tona|jadu|जादू|black ?magic|बुरी|negativ|evil/i],
+    ["marriage", /shaadi|shadi|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल/i],
+    ["love", /love|pyaar|pyar|प्यार|प्रेम|prem|\bex\b|एक्स|crush|gf|bf|girlfriend|boyfriend|relationship|रिश्त|breakup|ब्रेकअप|वापस आ|wapas|feel|महसूस|dil|दिल/i],
+    ["career", /job|naukri|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection/i],
+    ["money", /paisa|पैसा|पैसे|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन/i],
+    ["study", /exam|परीक्षा|pariksha|padhai|पढ़ाई|पढाई|result|रिज़ल्ट|college|कॉलेज|neet|jee|upsc|admission|study/i],
+    ["family", /family|परिवार|parivar|mummy|papa|माँ|पिता|bhai|भाई|behen|बहन|ghar me|घर में|saas/i]
+  ];
+  function topicOf(q) { for (var i = 0; i < TOPIC_RX.length; i++) if (TOPIC_RX[i][1].test(q)) return TOPIC_RX[i][0]; return "life"; }
+
+  // ---------- question box (replaces the topic + ready-made question lists) ----------
+  var EX = {
+    hi: ["क्या वो मुझसे सच में प्यार करता है?", "क्या इस साल मेरी सरकारी नौकरी लगेगी?", "मेरा एक्स वापस आएगा या मुझे आगे बढ़ना चाहिए?", "क्या मुझे यह बिज़नेस शुरू करना चाहिए?", "मेरी शादी की बात आगे बढ़ेगी या नहीं?"],
+    en: ["Does he really love me?", "Will I get a government job this year?", "Will my ex come back or should I move on?", "Should I start this business?", "Will my marriage talks move forward?"]
+  };
+  var box, ta, exTimer;
+  function syncState() {
+    var A = window.JT_ASK; if (!A || !ta) return;
+    var q = ta.value.replace(/\s+/g, " ").trim();
+    A.state.q = "custom"; A.state.custom = q; A.state.topic = topicOf(q); A.state.person = null;
+    ss("jt-tarot-q", q);
+  }
+  function labels() {
+    if (!box) return;
+    $(".tt-ai-lg", box).textContent = T("अपना प्रश्न लिखें", "Write your question");
+    $(".tt-ai-hint", box).textContent = T("जो मन में है, खुलकर लिखें — किसके बारे में, कब से, क्या चाहते हैं। जितना साफ़ लिखेंगे, उत्तर उतना सटीक होगा।",
+      "Write what is on your mind — who it is about, since when, what you hope for. The clearer you write, the more precise the answer.");
+    var ex = EX[en() ? "en" : "hi"], i = 0;
+    clearInterval(exTimer);
+    ta.placeholder = T("जैसे: ", "e.g. ") + ex[0];
+    exTimer = setInterval(function () { if (document.activeElement !== ta && !ta.value) ta.placeholder = T("जैसे: ", "e.g. ") + ex[(++i) % ex.length]; }, 3500);
+  }
+  function mountAsk() {
+    var A = window.JT_ASK, form = $("#ttForm"), tp = $("#ttTopics"), qs = $("#ttQs");
+    if (!A || !form || !tp || !qs || $("#ttAiAsk")) return;
+    tp.closest("fieldset").hidden = true; qs.closest("fieldset").hidden = true;
+    var pb = $("#ttPersonBox"); if (pb) pb.classList.add("tt-ai-gone");
+    box = document.createElement("fieldset");
+    box.className = "tt-step"; box.id = "ttAiAsk";
+    box.innerHTML = '<legend><b>1</b><span class="tt-ai-lg"></span></legend>' +
+      '<textarea id="ttAiQ" class="tt-ai-q" rows="3" maxlength="300" enterkeyhint="done"></textarea>' +
+      '<p class="tt-ai-hint"></p>';
+    tp.closest("fieldset").insertAdjacentElement("beforebegin", box);
+    ta = $("#ttAiQ");
+    // a link from a tarot topic page (tarot.html?q=love_return) opens with that question written in
+    var fromLink = A.state.q !== "custom" && /[?&]q=/.test(location.search) ? A.questionText() : "";
+    ta.value = fromLink || ss("jt-tarot-q") || "";
+    ta.addEventListener("input", syncState);
+    ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); } });
+    document.querySelectorAll(".tt-lang button").forEach(function (b) { b.addEventListener("click", function () { setTimeout(labels, 0); }); });
+    var step1 = document.querySelector(".tt-steps li span"); if (step1) { step1.setAttribute("data-tt-hi", "प्रश्न लिखें"); step1.setAttribute("data-tt-en", "Write your question"); step1.textContent = T("प्रश्न लिखें", "Write your question"); }
+    // the studio re-renders the hidden lists on language change; keep our question as the active one
+    var orig = A.render; A.render = function () { orig.apply(A, arguments); syncState(); };
+    labels(); syncState();
+  }
+
+  // ---------- markdown (bold, lists, mini-headings, links to our own pages only) ----------
+  function href(u) {
+    if (/^https:\/\/(www\.)?jyotishtark\.in\//.test(u)) return u;
+    if (/^(\.\.\/)?(en\/)?[a-z0-9\-]+\.html([?#][\w=&\-#]*)?$/i.test(u)) return u;
+    return "";
+  }
+  function md(t) {
+    var out = [], list = false;
+    esc(t).split(/\n/).forEach(function (l) {
+      l = l.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, a, u) { var h = href(u.replace(/&amp;/g, "&")); return h ? '<a href="' + esc(h) + '">' + a + "</a>" : a; });
+      var b = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (b) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + b[1] + "</li>"); return; }
+      if (list) { out.push("</ul>"); list = false; }
+      if (!l.trim()) return;
+      if (/^#{1,4}\s/.test(l)) { out.push("<h4>" + l.replace(/^#+\s*/, "") + "</h4>"); return; }
+      if (/^<b>[^<]{2,80}<\/b>:?$/.test(l.trim())) { out.push("<h4>" + l.trim().replace(/^<b>|<\/b>:?$/g, "") + "</h4>"); return; }
+      out.push("<p>" + l + "</p>");
+    });
+    if (list) out.push("</ul>");
+    return out.join("");
+  }
+  function split(text) {   // answer text + the SUGGEST follow-up questions
+    var m = String(text || "").match(/\n?[ \t]*\**SUGGEST\**:\**([\s\S]*)$/i), sug = [];
+    if (m) { sug = m[1].split("|").map(function (s) { return s.replace(/[*_]/g, "").trim(); }).filter(function (s) { return s && s.length < 80; }).slice(0, 3); text = text.slice(0, m.index); }
+    return { text: String(text).replace(/\[F\d+\]/g, "").trim(), sug: sug };
+  }
+
+  // ---------- talking to the backend ----------
+  function post(body) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function ask(q, hist) {
+    return post({ action: "ai", mode: "tarot", q: q, hist: hist, ctx: R.ctx, lang: R.lang, page: location.pathname.split("/").slice(-2).join("/"),
+      sid: SID, token: token(), aiq: orders(), owner: owner() })
+      .then(function (j) { if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
+  }
+
+  // ---------- the reading ----------
+  // R = the open reading: {sig, q, name, lang, ctx, cards:[[name, rev]], thread:[{r,t}], sug, state:"wait|ok|fb|pay", pend}
+  var R = null;
+  function cardCtx(info) {
+    var hi = info.lang !== "en";
+    var lines = ["TAROT CARDS (drawn by the visitor just now, in spread order; " + info.picked.length + "-card spread):"];
+    info.picked.forEach(function (p, i) {
+      var c = p.card, rev = !!p.reversed, clip = function (s) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
+      var mean = rev ? (hi ? c.reversedHi : c.reversedEn) || c.reversedEn : (hi ? c.uprightHi : c.uprightEn) || c.uprightEn;
+      lines.push((i + 1) + ". Position: " + info.pos[i] + " — " + c.nameEn + " (" + String(c.nameHi || "").replace(/\s*\(.*$/, "") + ")" + (rev ? " REVERSED" : " upright") +
+        (c.element ? "; element " + c.element : "") + (c.grahaEn ? "; graha " + c.grahaEn : "") + "; meaning: " + clip(mean) +
+        (c.feelingsEn && /love|marriage/.test(info.topic) ? "; feelings: " + clip(c.feelingsEn) : "") + (c.careerEn && /career|money/.test(info.topic) ? "; work: " + clip(c.careerEn) : ""));
+    });
+    var band = info.prob >= 72 ? "favourable" : info.prob >= 48 ? "mixed — possible with effort or conditions" : "unfavourable for now";
+    lines.push("Favourability meter shown on the page: " + info.prob + "% (" + band + ") — your answer must agree with it.");
+    lines.push("Topic (guessed from the words): " + info.topic + (info.name ? "; visitor's name: " + info.name : ""));
+    return lines.join("\n").slice(0, 4800);
+  }
+  function save() { try { ss(KEEP, JSON.stringify(R)); } catch (e) { /* too big: fine */ } }
+
+  var CSS = ".tt-ai-gone{display:none!important}.tt-ai-open #jtBotBtn,.tt-ai-open .jtx-fab,.tt-ai-open .jt-ai-nudge{display:none!important}" +
+    ".tt-ai-q{width:100%;box-sizing:border-box;min-height:92px;padding:12px 14px;border:1.5px solid #D9C6A0;border-radius:12px;font:inherit;font-size:17px;line-height:1.5;background:#fff;color:#2B1810;resize:vertical}" +
+    ".tt-ai-q:focus{outline:none;border-color:#B8892B;box-shadow:0 0 0 3px rgba(184,137,43,.18)}.tt-ai-hint{margin:6px 2px 0;font-size:14px;color:#6B5444}" +
+    ".tt-ai{margin-top:18px}.tt-ai h4{margin:16px 0 6px;font-size:18px;color:#7A1F1F}.tt-ai p{margin:0 0 10px;line-height:1.7;font-size:16.5px}.tt-ai ul{margin:0 0 10px 20px;line-height:1.7}.tt-ai a{color:#7A1F1F;font-weight:700}" +
+    ".tt-ai-load{display:flex;gap:12px;align-items:center;padding:18px 4px;color:#6B5444;font-size:16px}.tt-ai-load i{width:26px;height:26px;border-radius:50%;border:3px solid #E8DCC4;border-top-color:#B8892B;animation:ttaispin 1s linear infinite}" +
+    "@keyframes ttaispin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.tt-ai-load i{animation:none}}" +
+    ".tt-ai-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.tt-ai-chips button{padding:8px 12px;border:1px solid #D9C6A0;border-radius:999px;background:#FFFBF2;color:#2B1810;font:inherit;font-size:14.5px;cursor:pointer;text-align:left}" +
+    ".tt-ai-chips button:hover{border-color:#B8892B;background:#FEF3C7}" +
+    ".tt-ai-u{margin:14px 0 8px;padding:10px 14px;border-radius:12px 12px 4px 12px;background:#F3E8D2;font-weight:600;margin-left:auto;max-width:90%;width:fit-content}" +
+    ".tt-ai-more{margin-top:14px;border-top:1px dashed #D9C6A0;padding-top:12px}.tt-ai-more h3{margin:0 0 4px;font-size:18px;color:#7A1F1F}" +
+    ".tt-ai-f{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.tt-ai-f textarea{flex:1;min-height:48px;max-height:140px;padding:11px 12px;border:1.5px solid #D9C6A0;border-radius:12px;font:inherit;font-size:16px;resize:none}" +
+    ".tt-ai-f button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#7A1F1F;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.tt-ai-f button:disabled{opacity:.6}" +
+    ".tt-ai-pay{margin:12px 0;padding:14px;border:2px solid #B8892B;border-radius:14px;background:#FFFBF2}.tt-ai-pay b{font-size:17px;color:#7A1F1F}.tt-ai-pay .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}" +
+    ".tt-ai-pay label{flex:1 1 140px;font-size:14px;font-weight:600}.tt-ai-pay input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border:1px solid #B9A88E;border-radius:10px;font:inherit;font-size:16px}" +
+    ".tt-ai-err{color:#B91C1C;font-weight:600;min-height:18px;margin:6px 0 0}";
+
+  function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
+  function chipsHTML(list) { return list.length ? '<div class="tt-ai-chips">' + list.map(function (s) { return '<button type="button" data-q="' + esc(s) + '">💬 ' + esc(s) + "</button>"; }).join("") + "</div>" : ""; }
+
+  // draw the reading area from R (used for a fresh reading, a language switch, and after a payment redirect)
+  function paint(host) {
+    document.documentElement.classList.add("tt-ai-open");              // the site's floating chat button would cover the ask box
+    var w = host.querySelector(".tt-ai");
+    if (!w) { w = el('<section class="tt-panel tt-ai" aria-live="polite"></section>'); var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", w); else host.prepend(w); }
+    var fb = host.querySelector(".tt-ai-fb");
+    if (fb) fb.hidden = R.state !== "fb" && !(R.state === "pay" && R.thread.length < 2);
+    w.hidden = R.state === "fb";
+    var h = "";
+    R.thread.forEach(function (m, i) {
+      if (m.r === "u" && i > 0) h += '<p class="tt-ai-u">' + esc(m.t) + "</p>";
+      if (m.r === "a") h += md(m.t);
+    });
+    if (R.state === "wait") h += '<div class="tt-ai-load"><i></i><span>' + esc(R.thread.length < 2 ? T("आपके कार्ड और प्रश्न को ध्यान से पढ़ा जा रहा है…", "Reading your cards for your question…") : T("उत्तर लिखा जा रहा है…", "Writing the answer…")) + "</span></div>";
+    if (R.state === "pay") h += '<div class="tt-ai-payhost"></div>';
+    if (R.state === "ok" || R.state === "err") {
+      h += chipsHTML(R.sug || []);
+      if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>";
+      h += '<div class="tt-ai-more"><h3>' + esc(T("इन्हीं कार्ड्स से और पूछें", "Ask more about these cards")) + '</h3><form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
+        esc(T("जैसे: यह कब तक होगा? मुझे क्या करना चाहिए?", "e.g. When will this happen? What should I do?")) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
+    }
+    w.innerHTML = h;
+    if (R.state === "pay") payCard(w.querySelector(".tt-ai-payhost"));
+    var f = w.querySelector(".tt-ai-f");
+    if (f) {
+      var t = f.querySelector("textarea");
+      f.addEventListener("submit", function (e) { e.preventDefault(); var q = t.value.trim(); if (q) follow(q, host); });
+      t.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } });
+    }
+    w.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", function () { follow(b.getAttribute("data-q"), host); }); });
+  }
+
+  function run(host, q) {
+    var first = R.thread.length === 0;
+    var hist = R.thread.slice(-8).map(function (m) { return { r: m.r, t: m.t.slice(0, 900) }; });
+    var shown = first ? (R.name ? (en() ? "My name is " : "मेरा नाम ") + R.name + (en() ? ". " : " है। ") : "") + q : q;
+    R.state = "wait"; R.pend = q; paint(host);
+    if (!first) R.thread.push({ r: "u", t: q });
+    ask(shown, hist).then(function (j) {
+      var s = split(j.text);
+      if (first) R.thread.push({ r: "u", t: q });
+      R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = ""; save(); paint(host);
+      try { if (window.gtag) window.gtag("event", first ? "tarot_ai_reading" : "tarot_ai_followup", { page_location: location.href }); } catch (e) { /* */ }
+    }).catch(function (e) {
+      var m = String(e && e.message || "");
+      if (!first) R.thread.pop();
+      if (m === "pay") { R.free = Number(e.free) || 11; R.state = "pay"; save(); paint(host); return; }
+      if (first) { R.state = "fb"; R.pend = ""; save(); paint(host); return; }      // backup reading, quietly
+      R.state = "err"; R.err = m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — थोड़ी देर बाद फिर पूछें।", "Too many questions in a short time — please ask again a little later.")
+        : T("अभी उत्तर नहीं आ सका — एक मिनट बाद फिर पूछें।", "Couldn't answer just now — please ask again in a minute."); paint(host);
+    });
+  }
+  function follow(q, host) { if (R && R.state !== "wait") run(host, q); }
+
+  // ---------- ₹11 per question after the free ones (same product and count as the site chat) ----------
+  function payCard(host) {
+    var firstOne = R.thread.length < 2;
+    host.innerHTML = '<div class="tt-ai-pay"><b>' + esc(firstOne
+      ? T("आपके " + R.free + " मुफ़्त विस्तृत उत्तर पूरे हुए 🙏", "Your " + R.free + " free in-depth answers are used 🙏")
+      : T("आपके " + R.free + " मुफ़्त प्रश्न पूरे हुए 🙏", "Your " + R.free + " free questions are used 🙏")) + "</b>" +
+      '<p style="margin:6px 0 0">' + esc(firstOne
+        ? T("ऊपर आपके कार्ड्स की संक्षिप्त रीडिंग है। आपके प्रश्न के लिए लिखी गई पूरी, विस्तृत रीडिंग और आगे के प्रश्न — ₹11 प्रति प्रश्न।", "A short reading of your cards is below. A full reading written for your question, and further questions — ₹11 per question.")
+        : T("इन्हीं कार्ड्स पर आगे हर प्रश्न ₹11 का है। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question on these cards is ₹11. Buy a few together to avoid paying each time.")) + "</p>" +
+      '<div class="row"><label>' + esc(T("नाम", "Name")) + '<input name="pn" autocomplete="name" value="' + esc(R.name || "") + '"></label><label>' + esc(T("मोबाइल", "Mobile")) + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"></label></div>' +
+      '<div class="tt-ai-chips">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '">' + x[0] + " " + esc(T("प्रश्न", x[0] === 1 ? "question" : "questions")) + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
+      '<p class="tt-ai-err" role="alert"></p><p style="margin:4px 0 0;font-size:14px;color:#6B5444">' + esc(T("भुगतान के बाद आपका उत्तर यहीं अपने-आप आ जाएगा।", "After paying, your answer appears right here.")) + "</p></div>";
+    var c = host.firstElementChild, er = c.querySelector(".tt-ai-err");
+    c.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-qty]"); if (!b) return;
+      var name = c.querySelector("[name=pn]").value.trim(), phone = c.querySelector("[name=pp]").value.replace(/\D/g, "").slice(-10);
+      if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }
+      if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
+      var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
+      save(); ss("jt-aiq-from", location.pathname);                       // the site brings the visitor back here after paying
+      loadScript("jt-checkout.js?v=49").then(function () {
+        return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: en() ? "en" : "hi", extra: { qty: qty } });
+      }).then(function (r) {
+        if (r && r.order_id) addOrder(r.order_id);
+        if (r && r.redirect) return;                                     // leaving for the payment page; resume() picks up on return
+        if (r && r.ok) { er.textContent = ""; retry(); return; }
+        er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again.");
+      }).catch(function () { er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again."); });
+    });
+  }
+  function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); run(host, R.pend || R.q); }
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      if (window.JTCheckout) return ok();
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + src; s.onload = function () { ok(); }; s.onerror = function () { no(new Error("load")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // called by tarot-studio.js each time it draws the reading area
+  function enhance(host, info) {
+    if (!host || !info || !info.picked || !info.picked.length || !window.fetch) return;
+    var sig = info.q + "|" + info.picked.map(function (p) { return p.card.id + (p.reversed ? "r" : ""); }).join(",");
+    // keep the studio's own reading as the hidden backup
+    var fb = document.createElement("div"); fb.className = "tt-ai-fb"; fb.hidden = true;
+    [".tt-analysis", ".tt-overall", ".tt-advice"].forEach(function (s) { var n = host.querySelector(s); if (n) fb.appendChild(n); });
+    var nx = host.querySelector(".tt-next"); if (nx) nx.remove();          // ready-made question chips: not used any more
+    var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", fb); else host.prepend(fb);
+    if (R && R.sig === sig) { paint(host); return; }                      // same draw (e.g. language switch): no new request
+    info.topic = topicOf(info.q);
+    R = { sig: sig, q: info.q, name: info.name || "", lang: info.lang === "en" ? "en" : "hi", ctx: cardCtx(info), thread: [], sug: [], state: "wait", pend: "",
+      cards: info.picked.map(function (p) { return [p.card.nameEn, String(p.card.nameHi || "").replace(/\s*\(.*$/, ""), !!p.reversed]; }) };
+    run(host, info.q);
+  }
+
+  // back from a payment page: rebuild the open reading and answer the question that was waiting
+  function resume() {
+    var p; try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var oid = p.get("order_id") || "";
+    if (p.get("jtpaid") !== "aiq" || !/^JTAIQ\d{12}[A-Z0-9]{4}$/.test(oid)) return;
+    addOrder(oid); ss("jt-aiq-from", null);
+    try { history.replaceState(null, "", location.pathname); } catch (e) { /* */ }
+    var saved = null; try { saved = JSON.parse(ss(KEEP) || "null"); } catch (e) { saved = null; }
+    var host = $("#ttReading"); if (!saved || !host) return;
+    R = saved; window.JT_TAROT_LANG = R.lang;
+    host.innerHTML = '<section class="tt-panel tt-verdict"><div><p class="tt-q">“' + esc(R.q) + '”</p><h2>' + esc(T("आपके कार्ड", "Your cards")) + '</h2><p>' +
+      R.cards.map(function (c) { return "🃏 " + esc(en() ? c[0] : c[1]) + (c[2] ? " <small>(" + esc(T("उल्टा", "reversed")) + ")</small>" : ""); }).join(" · ") + "</p></div></section>";
+    host.hidden = false;
+    setTimeout(function () { host.scrollIntoView({ block: "start" }); }, 300);
+    run(host, R.pend || R.q);
+  }
+
+  function start() {
+    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    mountAsk();
+    resume();
+  }
+  window.JT_TAROT_AI = { enhance: enhance, topicOf: topicOf };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 0); }); else setTimeout(start, 0);
+})();
