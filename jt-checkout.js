@@ -19,6 +19,8 @@ window.JTCheckout = (function () {
   // the astrologer's own time and work (prices live in offer.json "catalog"); after payment they open payment-done.html
   const SERVICES = ["calla", "callb", "callc", "videoa", "videob", "kpack", "remedy", "samay", "meet", "visit"];
   SERVICES.forEach((k) => { PAGE[k] = "payment-done.html"; });
+  // ₹49 every month by auto-pay (Razorpay subscription); no codes, no plain-UPI way
+  const SUB = "mahinaauto"; PAGE[SUB] = "mera-mahina.html"; PRICES[SUB] = { inr: 49, usd: 0 };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
@@ -117,13 +119,13 @@ window.JTCheckout = (function () {
     const ref = window.JTRef ? window.JTRef.code() : "", own = window.JTRef ? (ls.get("jt_ref_me") || "") : "", pt = partner();
     // one discount at a time: promo code > partner code > friend referral (the server applies the same order)
     const st = { promo: opts.promo || "", promoOff: 0, pt: pt && pt.d != null ? pt : null };
-    const curOff = () => (st.promo ? st.promoOff : st.pt ? st.pt.d : ref ? 10 : 0);
+    const curOff = () => (product === SUB ? 0 : st.promo ? st.promoOff : st.pt ? st.pt.d : ref ? 10 : 0);
     const off = curOff();
     const pr = price(product, off), saved = JSON.parse(ls.get("jt_contact") || "{}");
     const ov = document.createElement("div"); ov.className = "jco"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
     ov.innerHTML = `<div class="jco-c"><h3>${esc(opts.title || T("भुगतान", "Payment"))}</h3>
       <div data-price></div>
-      ${opts.promo ? "" : `<label for="jcoCd">${T("कूपन / पार्टनर कोड (अगर है)", "Coupon / partner code (if any)")}</label><div class="jco-cd"><input id="jcoCd" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="${T("जैसे DEV20", "e.g. DEV20")}" value="${esc(st.pt ? st.pt.c : "")}"><button type="button" data-cd>${T("लागू करें", "Apply")}</button></div><p class="jco-cm" aria-live="polite"></p>`}
+      ${opts.note ? `<p>${opts.note}</p>` : ""}${opts.promo || product === SUB ? "" : `<label for="jcoCd">${T("कूपन / पार्टनर कोड (अगर है)", "Coupon / partner code (if any)")}</label><div class="jco-cd"><input id="jcoCd" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="${T("जैसे DEV20", "e.g. DEV20")}" value="${esc(st.pt ? st.pt.c : "")}"><button type="button" data-cd>${T("लागू करें", "Apply")}</button></div><p class="jco-cm" aria-live="polite"></p>`}
       ${nri() ? `<p class="jco-cur">${T(`भारत के बाहर हैं? यहाँ केवल भारतीय UPI से भुगतान होता है। विदेश से भुगतान के लिए <a href="https://wa.me/919236491389?text=${encodeURIComponent("नमस्ते, मैं भारत के बाहर से रिपोर्ट लेना चाहता/चाहती हूँ।")}" target="_blank" rel="noopener">WhatsApp करें</a> (PayPal / Wise)। <a href="https://jyotishtark.in/en/international.html" target="_blank" rel="noopener">USD में कीमतें</a>`, `Outside India? Only Indian UPI payments are accepted here. To pay from abroad by PayPal or Wise, <a href="https://wa.me/919236491389?text=${encodeURIComponent("Hello, I am outside India and want a report.")}" target="_blank" rel="noopener">WhatsApp us</a> · <a href="https://jyotishtark.in/en/international.html" target="_blank" rel="noopener">prices in USD</a>.`)}</p>` : ""}
       ${opts.question ? `<label for="jcoQ">${T("आपका प्रश्न", "Your question")}</label><textarea id="jcoQ" rows="3" maxlength="600" placeholder="${T("जैसे: मेरी सरकारी नौकरी कब लगेगी?", "e.g. When will I get a government job?")}">${esc(opts.qtext || "")}</textarea>` : ""}
       <label for="jcoPh">${T("मोबाइल नंबर (WhatsApp)", "Mobile number (WhatsApp)")}</label><input id="jcoPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX" value="${esc(saved.p || "")}">
@@ -178,6 +180,7 @@ window.JTCheckout = (function () {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
         err.textContent = r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
         ga("checkout_error", { product, e: r && r.error });
+        if (product === SUB) { if (!/^(phone|name)$/.test(String((r && r.error) || ""))) err.textContent = T("ऑटो-पे अभी नहीं खुल सका। कुछ देर बाद कोशिश करें, या एक बार वाला भुगतान (₹49 या ₹499) चुनें।", "Auto-pay could not open. Try again in a while, or choose a one-time payment."); return; }
         if (opts.onFree && st.promo && st.promoOff >= 100 && r && r.error === "unknown product") { ov.remove(); opts.onFree(); return; }
         // server problem → still let the customer pay by UPI and send the screenshot on WhatsApp (we send the report)
         if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner|offer_wait)$/.test(String(r.error || "")))) {
@@ -285,14 +288,14 @@ window.JTCheckout = (function () {
     let done = false;
     const go = () => { if (done) return; done = true; location.href = back; };
     try {
-      const rz = new R({
-        key: r.key_id, order_id: r.rzp_order_id, amount: Math.round((Number(r.amount) || 0) * 100), currency: r.currency || "INR",
+      const rz = new R(Object.assign(r.rzp_sub_id ? { subscription_id: r.rzp_sub_id } : { order_id: r.rzp_order_id, amount: Math.round((Number(r.amount) || 0) * 100), currency: r.currency || "INR" }, r.slot ? { timeout: 900 } : {}, {
+        key: r.key_id,
         name: "Jyotish Tark", description: r.desc || product, image: SITE_ROOT() + "logo.png",
         prefill: { name: r.name || "", contact: r.phone || "", email: r.email || "" },
         notes: { order: r.order_id }, theme: { color: "#7A1F1F" },
         handler: () => { ga("rzp_success", { product }); go(); },
         modal: { ondismiss: () => { ga("rzp_dismiss", { product }); if (onClose) onClose(); verify(r.order_id).then((v) => { if (v && v.ok && v.paid) go(); }).catch(() => { /* */ }); } }
-      });
+      }));
       rz.on("payment.failed", () => ga("rzp_failed", { product }));
       rz.open();
       return true;
@@ -314,10 +317,12 @@ window.JTCheckout = (function () {
       document.body.appendChild(b); ga("rzp_resume", {});
     }).catch(() => { /* */ });
   }
-  /* A consultation, remedy or meeting: o = {product, name, phone, email, msg, amount}. Resolves true when the Razorpay window opened;
+  /* A consultation, remedy or meeting: o = {product, name, phone, email, msg, amount, slot (chosen call time, ms)}. Resolves true when the
+     Razorpay window opened; "slot" when somebody else has just taken that time;
      false → the caller shows the plain UPI box. The server decides the price. */
   async function service(o) {
-    let r; try { r = await post("create", { product: o.product, name: o.name, phone: o.phone, email: o.email || "", lang: "hi", extra: { msg: String(o.msg || "").slice(0, 1400) } }); } catch (e) { return false; }
+    let r; try { r = await post("create", { product: o.product, name: o.name, phone: o.phone, email: o.email || "", lang: "hi", slot: o.slot || 0, extra: { msg: String(o.msg || "").slice(0, 1400) } }); } catch (e) { return false; }
+    if (r && r.error === "slot") return "slot";
     if (!r || !r.ok || !r.razorpay || Math.round(r.amount) !== Math.round(o.amount)) return false;
     ga("begin_checkout", { value: r.amount, currency: "INR", items: [{ item_name: o.product }] });
     return openRazorpay(r, o.product, false, o.onClose);
@@ -384,7 +389,7 @@ window.JTCheckout = (function () {
       verify(oid).then((r) => {
         if (r && r.ok && r.paid) { ov.remove(); ga("purchase_verified", { product, transaction_id: oid }); try { const k = "jt-buy-" + oid; if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); const o = r.order || {}, amt = Number(o.amount) || ((PRICES[product] || {}).inr || 0); if (amt > 0) ga("purchase", { transaction_id: oid, value: amt, currency: o.currency || "INR", items: [{ item_name: product, price: amt, quantity: 1 }] }); } } catch (e) { /* ignore */ } onPaid(r.order, oid); if (SERVICES.indexOf(product) < 0) askReview(oid, lang === "en"); return; }
         if (r && r.ok === false) { fail(T("यह ऑर्डर नहीं मिला", "Order not found"), T("इस ऑर्डर नंबर का कोई भुगतान नहीं मिला। अगर आपका पैसा कटा है तो भुगतान का स्क्रीनशॉट WhatsApp पर भेजें।", "No payment was found for this order number. If money was deducted, send the payment screenshot on WhatsApp.")); return; }
-        if (r && r.ok && /^UPI/.test(r.status || "")) { waiting(); return; }
+        if (r && r.ok && /^(UPI|SUB_WAIT)/.test(r.status || "")) { waiting(); return; }
         if (tries++ < 5) { setTimeout(run, 3000); return; }
         fail(T("भुगतान अभी पूरा नहीं हुआ", "Payment not completed yet"), T("भुगतान की पुष्टि अभी नहीं मिली। कुछ मिनट बाद “दोबारा जाँचें” दबाएँ। पैसा कट गया हो तो WhatsApp करें।", "The payment is not confirmed yet. Tap “Check again” in a few minutes. If money was deducted, WhatsApp us."));
       }).catch(() => { if (tries++ < 5) setTimeout(run, 3000); else fail(T("इंटरनेट की समस्या", "Connection problem"), T("पुष्टि नहीं हो सकी — इंटरनेट जाँचकर दोबारा कोशिश करें।", "Could not confirm — check your connection and try again.")); });

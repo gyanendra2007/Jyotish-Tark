@@ -30,7 +30,8 @@
       '<p style="margin:0 0 8px;color:#7A6656">ग्राहक ने UPI से भुगतान किया है (पिछले 3 दिन)। बैंक/UPI ऐप में यही राशि आ गई हो, तभी “✓ पैसे मिल गए” दबाइए — रिपोर्ट खुल जाएगी, फिर WhatsApp पर लिंक भेजिए।</p><div id="up"><p class="e">लोड हो रहा है…</p></div>' +
       '<h2>✅ हाल में पक्के हुए</h2><div class="c" id="rc"><p class="e">…</p></div>' +
       '<h2>💬 WhatsApp चैट</h2><div id="ch"><p class="e">…</p></div>' +
-      '<h2>📅 आने वाली बुकिंग (पुरानी)</h2><div id="bk"><p class="e">…</p></div>';
+      '<h2>📅 आने वाली कॉल</h2><div id="bk"><p class="e">…</p></div>' +
+      '<h2>🕐 कॉल के खुले समय</h2><div id="hr"><p class="e">…</p></div>';
     host.onclick = click;
     load();
   }
@@ -54,6 +55,39 @@
             else out.textContent = "✗ " + (r && r.error);
           });
         };
+      });
+    }).catch(function () { box.innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
+  }
+  // hours when customers may book a call; empty = the website offers no times (they are fixed on WhatsApp)
+  var DN = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"], HRS = null;
+  function rng(l, k) { l = l || []; return [0, 1].map(function (i) { var r = l[i] || ["", ""]; return '<span style="display:inline-flex;gap:4px;align-items:center"><input type="time" step="1800" name="' + k + "_" + i + 'a" value="' + r[0] + '" aria-label="से" style="width:122px;padding:0 6px"> – <input type="time" step="1800" name="' + k + "_" + i + 'b" value="' + r[1] + '" aria-label="तक" style="width:122px;padding:0 6px"></span>'; }).join(" "); }
+  function dmy(d) { return d.split("-").reverse().join("-"); }
+  function loadHr(msg) {
+    var box = host.querySelector("#hr");
+    (msg ? Promise.resolve(null) : call("hours")).then(function (r) {
+      if (!msg) { if (!r || !r.ok || !r.hours) { box.innerHTML = '<p class="er">समय लोड नहीं हुए (नया Code.gs deploy किया?)</p>'; return; } HRS = r.hours; HRS.free = r.free; }
+      var any = HRS.w.some(function (x) { return x.length; }) || Object.keys(HRS.x).length;
+      box.innerHTML = '<form class="c" novalidate><p style="margin:0 0 10px"><b class="' + (any ? "ok" : "er") + '">' + (any ? "✓ बुकिंग चालू — अगले 14 दिन में " + (HRS.free || 0) + " समय खाली" : "अभी बंद — ग्राहक को कोई समय नहीं दिखता, समय WhatsApp पर तय होता है") + '</b><small>भारतीय समय लिखें। हर दिन दो हिस्से दे सकते हैं (जैसे 7:00–9:00 और 18:00–21:00)। जिस दिन कॉल नहीं लेनी, उसे ख़ाली छोड़ें। Google Calendar में जो समय व्यस्त है वह अपने-आप हट जाता है।</small></p>' +
+        [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<div class="r" style="padding:8px 0;border-top:1px solid #F0E6D2"><b style="flex:0 0 84px">' + DN[d] + "</b>" + rng(HRS.w[d], "w" + d) + "</div>"; }).join("") +
+        '<h3 style="margin:14px 0 4px;font-size:18px">इन तारीखों पर छुट्टी (जैसे परीक्षा)</h3><div class="r" id="ofl">' + (HRS.off.map(function (d) { return '<button type="button" class="l" data-a="ofx" data-d="' + d + '">' + dmy(d) + " ✕</button>"; }).join("") || "<small>कोई नहीं</small>") + '</div><div class="r" style="margin-top:8px"><input type="date" name="od1" aria-label="से" style="width:165px"> <span>से</span> <input type="date" name="od2" aria-label="तक" style="width:165px"><button type="button" class="l" data-a="ofa">छुट्टी जोड़ें</button></div>' +
+        '<h3 style="margin:14px 0 4px;font-size:18px">किसी एक तारीख का अलग समय</h3><div class="r">' + (Object.keys(HRS.x).map(function (d) { return '<button type="button" class="l" data-a="xx" data-d="' + d + '">' + dmy(d) + " · " + HRS.x[d].map(function (r) { return r.join("–"); }).join(", ") + " ✕</button>"; }).join("") || "<small>कोई नहीं</small>") + '</div><div class="r" style="margin-top:8px"><input type="date" name="xd" aria-label="तारीख" style="width:165px"><input type="time" step="1800" name="xa" aria-label="से" style="width:122px"> – <input type="time" step="1800" name="xb" aria-label="तक" style="width:122px"><button type="button" class="l" data-a="xa">जोड़ें</button></div>' +
+        '<p style="margin:16px 0 0"><button type="submit" style="width:100%">समय सेव करें</button></p><p class="' + (msg && msg[0] === "✗" ? "er" : "ok") + '" role="status" style="margin:8px 0 0">' + esc(msg || "") + "</p></form>";
+      var f = box.querySelector("form");
+      function read() { for (var d = 0; d < 7; d++) HRS.w[d] = [0, 1].map(function (i) { return [f["w" + d + "_" + i + "a"].value, f["w" + d + "_" + i + "b"].value]; }).filter(function (r) { return r[0] || r[1]; }); }
+      function wrong() { for (var d = 0; d < 7; d++) for (var i = 0; i < HRS.w[d].length; i++) { var r = HRS.w[d][i]; if (!r[0] || !r[1] || r[0] >= r[1]) return DN[d]; } return ""; }
+      f.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-a]"); if (!b) return; e.stopPropagation(); read(); var a = b.dataset.a, note = "नीचे “समय सेव करें” दबाएँ, तभी लागू होगा।";
+        if (a === "ofx") HRS.off = HRS.off.filter(function (d) { return d !== b.dataset.d; });
+        else if (a === "xx") delete HRS.x[b.dataset.d];
+        else if (a === "ofa") { var p = f.od1.value, q = f.od2.value || p; if (!p || q < p) { loadHr("✗ छुट्टी की तारीख ठीक से चुनें"); return; } for (var t = Date.parse(p + "T00:00:00Z"), n = 0; t <= Date.parse(q + "T00:00:00Z") && n < 90; t += 864e5, n++) { var k = new Date(t).toISOString().slice(0, 10); if (HRS.off.indexOf(k) < 0) HRS.off.push(k); } HRS.off.sort(); }
+        else if (a === "xa") { if (!f.xd.value || !f.xa.value || !f.xb.value || f.xa.value >= f.xb.value) { loadHr("✗ तारीख और समय ठीक से भरें"); return; } (HRS.x[f.xd.value] = HRS.x[f.xd.value] || []).push([f.xa.value, f.xb.value]); }
+        else return;
+        loadHr(note);
+      });
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); read(); var w = wrong(); if (w) { loadHr("✗ " + w + " का समय ठीक करें (शुरू का समय पहले हो)"); return; }
+        var b = f.querySelector("[type=submit]"); b.disabled = true; b.textContent = "सेव हो रहा है…";
+        call("hours", { hours: { w: HRS.w, off: HRS.off, x: HRS.x } }).then(function (r) { if (r && r.ok) { HRS = r.hours; HRS.free = r.free; loadHr("✓ सेव हो गया"); } else loadHr("✗ सेव नहीं हुआ"); }).catch(function () { loadHr("✗ इंटरनेट की समस्या"); });
       });
     }).catch(function () { box.innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
   }
@@ -95,7 +129,7 @@
     });
   }
   function load() {
-    loadBk(); loadChats();
+    loadBk(); loadHr(); loadChats();
     act("pending").then(function (r) {
       if (!r || !r.ok) { if (r && r.error === "key") { key(""); return login("यह key सही नहीं है।"); } host.querySelector("#up").innerHTML = '<p class="er">लोड नहीं हो सका।</p>'; return; }
       var ago = function (t) { var m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " मिनट पहले" : m < 1440 ? Math.round(m / 60) + " घंटे पहले" : Math.round(m / 1440) + " दिन पहले"; };
@@ -124,7 +158,7 @@
     } else if (a === "bot") { var on = b.dataset.on === "1"; call("wbot", { number: b.dataset.n, on: on }).then(function () { openChat(b.dataset.n); });
     } else if (a === "bc") {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "पक्का? दोबारा दबाएँ"; return; }
-      b.disabled = true; call("bcancel", { id: b.dataset.id }).then(function (r) { b.textContent = r && r.ok ? "✓ रद्द" : "✗ " + (r && r.error); setTimeout(loadBk, 1500); });
+      b.disabled = true; call("bcancel", { id: b.dataset.id }).then(function (r) { b.textContent = r && r.ok ? "✓ रद्द" + (r.site ? " — ग्राहक को WhatsApp पर बताएँ; पैसे लौटाने हों तो Razorpay → Payments → Refund" : "") : "✗ " + (r && r.error); setTimeout(loadBk, r && r.site ? 9000 : 1500); });
     }
   }
   main();

@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
   function buy(product, o, extra, opts) {
     ls.set("jt-st-" + product, { o, extra, t: Date.now() }); ga(product + "_pay_click");
     if (!co()) { location.href = wa(`नमस्ते, मुझे ${opts.title} चाहिए।`); return; }
-    co().pay(product, { name: o.name, dob: o.dob || "", time: o.time || "", place: o.place || "", lat: o.lat, lng: o.lng, gender: o.gender || "", marital: "", lang: "hi", extra }, { title: opts.title, lang: "hi", waNote: opts.waNote || "", onFree: opts.free });
+    co().pay(product, { name: o.name, dob: o.dob || "", time: o.time || "", place: o.place || "", lat: o.lat, lng: o.lng, gender: o.gender || "", marital: "", lang: "hi", extra }, { title: opts.title, lang: "hi", waNote: opts.waNote || "", note: opts.note || "", onFree: opts.free });
   }
   /* deliver([products], cb(person, extra, orderId, product, order)) — after payment */
   function deliver(products, cb) {

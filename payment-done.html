@@ -25,15 +25,16 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
     <link rel="stylesheet" href="jt-theme.css?v=25">
-    <script src="jt-site.js?v=81" defer></script>
+    <script src="jt-site.js?v=82" defer></script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <script src="jt-checkout.js?v=45" defer></script>
+    <script src="jt-checkout.js?v=46" defer></script>
+    <script src="jt-slots.js?v=1" defer></script>
 <link rel="stylesheet" href="jt-calc.css?v=1">
 </head>
-<body class="min-h-screen">
+<body data-no-offer class="min-h-screen">
 <header class="jt-header no-print">
     <div class="jt-wrap jt-header-row">
       <a class="jt-brand" href="https://jyotishtark.in/" aria-label="Jyotish Tark — होम">
@@ -68,14 +69,46 @@
   <div class="jc-wrap"><div class="jc-card" id="pd" aria-live="polite" style="margin:22px 0 32px"><h2>ऑर्डर देखा जा रहा है…</h2><p>यह पेज भुगतान के बाद अपने-आप खुलता है। भुगतान हो गया है और कुछ नहीं दिख रहा, तो अपना ऑर्डर नंबर या स्क्रीनशॉट WhatsApp पर भेजें।</p><p><a class="jc-btn" href="https://wa.me/919236491389?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%88%E0%A4%82%E0%A4%A8%E0%A5%87%20%E0%A4%AD%E0%A5%81%E0%A4%97%E0%A4%A4%E0%A4%BE%E0%A4%A8%20%E0%A4%95%E0%A4%BF%E0%A4%AF%E0%A4%BE%20%E0%A4%B9%E0%A5%88%E0%A5%A4" target="_blank" rel="noopener">WhatsApp पर मदद</a></p></div></div>
 </main>
 <script>
-/* a consultation / remedy / meeting was paid: confirm with the server, then one button sends the details on WhatsApp */
+/* a consultation / remedy / meeting was paid: confirm with the server; a call shows its booked time (it can be changed here), or free times to choose from */
 addEventListener("load", function () {
   var T = { calla: "ऑडियो कॉल · 15 मिनट", callb: "ऑडियो कॉल · 30 मिनट", callc: "ऑडियो कॉल · 1 घंटा", videoa: "वीडियो कॉल · 30 मिनट", videob: "वीडियो कॉल · 1 घंटा", kpack: "सम्पूर्ण कुंडली + ज्योतिषी की जाँच + 30 मिनट कॉल", remedy: "उपाय (WhatsApp संदेश)", samay: "जन्म समय सुधार", meet: "व्यक्तिगत भेंट · लखनऊ", visit: "ज्योतिषी आपके स्थान पर" };
+  var MIN = { calla: 15, callb: 30, callc: 60, videoa: 30, videob: 60, kpack: 30 }, S = window.JTSlots, pd = document.getElementById("pd");
   var p = new URLSearchParams(location.search).get("jtpaid"), esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   if (!T[p] || !window.JTCheckout) return;
   JTCheckout.confirm(p, function (o, oid) {
     var a = Number(o.amount) || 0, m = (o.extra && o.extra.msg) || "नमस्ते, मैंने " + T[p] + " के लिए ₹" + a + " का भुगतान कर दिया है।\nनाम: " + (o.name || "");
-    document.getElementById("pd").innerHTML = '<h2>✓ ₹' + a.toLocaleString("en-IN") + ' का भुगतान मिल गया</h2><p><b>' + T[p] + '</b><br>' + esc(o.name) + ' · ऑर्डर नंबर <b>' + esc(oid) + '</b></p><p>' + (p === "remedy" ? "अब नीचे दबाकर अपना विवरण भेजें। उपाय WhatsApp पर ही भेजे जाएँगे।" : p === "samay" ? "अब नीचे दबाकर अपना विवरण भेजें। सुधारे हुए समय का उत्तर WhatsApp पर मिलेगा।" : "अब नीचे दबाकर अपना विवरण भेजें। ज्योतिषी जी वहीं समय तय करेंगे।") + '</p><p><a class="jc-btn" style="background:#15803D" target="_blank" rel="noopener" href="https://wa.me/919236491389?text=' + encodeURIComponent(m + "\nऑर्डर: " + oid) + '">WhatsApp पर विवरण भेजें</a></p><p class="jc-note">ऑर्डर नंबर सँभालकर रखें। कोई भी सवाल हो तो इसी नंबर के साथ लिखें।</p>';
+    var wa = function (t, label, cls) { return '<a class="jc-btn' + (cls || "") + '"' + (cls ? "" : ' style="background:#15803D"') + ' target="_blank" rel="noopener" href="https://wa.me/919236491389?text=' + encodeURIComponent(t + "\nऑर्डर: " + oid) + '">' + label + "</a>"; };
+    var top = '<h2>✓ ₹' + a.toLocaleString("en-IN") + ' का भुगतान मिल गया</h2><p><b>' + T[p] + '</b><br>' + esc(o.name) + ' · ऑर्डर नंबर <b>' + esc(oid) + '</b></p>';
+    var foot = '<p class="jc-note">यह पेज सेव कर लें या ऑर्डर नंबर सँभालकर रखें। कोई भी सवाल हो तो इसी नंबर के साथ लिखें।</p>';
+    function booked(b, can) {
+      var at = S.label(b.start);
+      pd.innerHTML = '<h2>✓ आपकी कॉल बुक हो गई</h2><p style="margin:12px 0;padding:14px 16px;border-radius:12px;background:#EDF8EF;border:1px solid #A9D5B2;color:#14532D;font-size:21px;font-weight:700;line-height:1.4">' + at + '<br><span style="font-size:15px;font-weight:500">भारतीय समय · ' + T[p] + '</span></p><p>इस समय ज्योतिषी जी आपके WhatsApp नंबर <b>' + esc(o.phone) + '</b> पर ' + (/^video/.test(p) ? "वीडियो " : "") + 'कॉल करेंगे। ₹' + a.toLocaleString("en-IN") + ' मिल गए · ऑर्डर नंबर <b>' + esc(oid) + '</b></p>' +
+        '<p>जन्म विवरण और अपने प्रश्न पहले भेज दें, ताकि कॉल में पूरा समय बात के लिए मिले।</p><p style="display:flex;flex-wrap:wrap;gap:10px">' + wa(m + "\nकॉल का समय: " + at, "WhatsApp पर विवरण भेजें") + '<button type="button" class="jc-btn l" data-ics>कैलेंडर में जोड़ें</button>' + (can ? '<button type="button" class="jc-btn l" data-mv>समय बदलें</button>' : "") + '</p><div data-pk></div>' + (can ? '<p class="jc-note">समय कॉल से 4 घंटे पहले तक यहीं बदल सकते हैं।</p>' : "") + foot;
+      pd.querySelector("[data-ics]").addEventListener("click", function () { S.ics(b.start, MIN[p], "ज्योतिष तर्क — " + T[p], "ऑर्डर: " + oid + "\n" + location.href); });
+      var mv = pd.querySelector("[data-mv]"); if (mv) mv.addEventListener("click", function () { mv.disabled = true; picker(pd.querySelector("[data-pk]"), "नया समय पक्का करें", function () { mv.disabled = false; }); });
+    }
+    // free times → one button fixes the chosen one. With no free times the box stays empty and WhatsApp remains.
+    function picker(box, btn, empty, why) {
+      box.innerHTML = "<p>खाली समय देख रहे हैं…</p>";
+      S.load(p).then(function (t) {
+        if (!t.length) { box.innerHTML = empty ? "<p>अभी कोई खाली समय नहीं दिख रहा। WhatsApp पर लिख दें, समय तय हो जाएगा।</p>" : ""; if (empty) empty(); return; }
+        box.innerHTML = '<div style="margin:12px 0;padding:14px;border:1px solid #E8DCC4;border-radius:12px;background:#fff">' + (why ? '<p style="color:#B42318;font-weight:700">' + why + "</p>" : "") + '<div data-s></div><p role="alert" data-e style="color:#B42318;font-weight:600;min-height:1.4em;margin:8px 0"></p><button type="button" class="jc-btn" data-ok>' + btn + "</button></div>";
+        var pk = S.mount(box.querySelector("[data-s]"), t), e = box.querySelector("[data-e]"), ok = box.querySelector("[data-ok]");
+        ok.addEventListener("click", function () {
+          if (!pk.value()) { e.textContent = "कृपया एक समय चुनें।"; return; }
+          e.textContent = ""; ok.disabled = true; ok.textContent = "कृपया रुकें…";
+          JTCheckout.post("bookpick", { order_id: oid, start: pk.value() }).then(function (r) {
+            if (r && r.ok) { booked(r.booking, r.can_pick); pd.scrollIntoView({ block: "start" }); return; }
+            if (r && r.error === "slot") { picker(box, btn, empty, "यह समय अभी-अभी भर गया। दूसरा चुनें।"); return; }
+            ok.disabled = false; ok.textContent = btn; e.textContent = r && r.error === "late" ? "अब यहाँ से समय नहीं बदल सकता। कृपया WhatsApp करें।" : "समय पक्का नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें।";
+          }).catch(function () { ok.disabled = false; ok.textContent = btn; e.textContent = "इंटरनेट की समस्या। दोबारा कोशिश करें।"; });
+        });
+      });
+    }
+    if (o.booking && S) { booked(o.booking, o.can_pick); return; }
+    var can = MIN[p] && o.can_pick && S;
+    pd.innerHTML = top + '<div data-pk></div><p>' + (p === "remedy" ? "अब नीचे दबाकर अपना विवरण भेजें। उपाय WhatsApp पर ही भेजे जाएँगे।" : p === "samay" ? "अब नीचे दबाकर अपना विवरण भेजें। सुधारे हुए समय का उत्तर WhatsApp पर मिलेगा।" : MIN[p] ? "अपना विवरण नीचे दबाकर भेजें। समय यहाँ न चुना हो तो ज्योतिषी जी वहीं तय करेंगे।" : "अब नीचे दबाकर अपना विवरण भेजें। ज्योतिषी जी वहीं समय तय करेंगे।") + "</p><p>" + wa(m, "WhatsApp पर विवरण भेजें") + "</p>" + foot;
+    if (can) picker(pd.querySelector("[data-pk]"), "यह समय पक्का करें");
   }, "hi");
 });
 </script>

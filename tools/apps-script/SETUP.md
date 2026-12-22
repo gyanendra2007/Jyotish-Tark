@@ -122,3 +122,13 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - Consultations: the booking box shows the UPI QR for the fee; the customer sends the screenshot on WhatsApp and you
   fix the call time there. The free 5-minute call goes straight to WhatsApp.
 - Old wallet balances: the Wallet sheet is kept as a record. If any customer still has paid balance, refund it to them by UPI.
+
+
+## Call times and monthly auto-pay (Dec 2026)
+1. Paste the new `Code.gs`, then **Manage deployments → Edit → New version**.
+2. Run `setupBooking` once (allows Calendar) and `setupRazorpay` once (10-minute check + tries to make the auto-pay plan).
+3. Open `wallet-admin.html` → **कॉल के खुले समय** and save the hours when you take calls (India time). Until then the website shows no times and works as before (time fixed on WhatsApp).
+4. Auto-pay (₹49 a month, `mera-mahina.html`) needs **Subscriptions** switched on by Razorpay. If the log says "Auto-pay is not on yet", ask Razorpay to activate it (with UPI), then run `setupAutopay`. The button appears by itself after that.
+- A chosen time is held for 20 minutes (sheet *Bookings*, Status HOLD) and becomes BOOKED when the payment is confirmed; it also goes into Google Calendar. Busy or all-day events in the calendar close those times.
+- MISSED = paid after the hold ran out and the time was gone; the customer picks another time on the confirmation page.
+- Cancelling a website booking does not return money by itself: refund it in Razorpay → Payments.

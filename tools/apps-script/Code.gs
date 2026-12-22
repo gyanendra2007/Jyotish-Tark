@@ -69,6 +69,7 @@ const PRODUCTS = {
   santan:   { name: "Children report",     page: "kundali-form.html",       inr: 99,  usd: null },
   videsh:   { name: "Foreign travel & settlement report", page: "kundali-form.html", inr: 99, usd: null },
   shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 99,  usd: null },
+  mahinaauto: { name: "Mera Mahina - monthly auto-pay", page: "mera-mahina.html", inr: 49, usd: null, sub: true },  // Razorpay subscription, see setupAutopay()
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
@@ -133,6 +134,10 @@ function doPost(e) {
     if (b.action === "claim") return out(claim(String(b.order_id || "")));
     if (b.action === "utr") return out(utr(String(b.order_id || ""), String(b.utr || "")));
     if (b.action === "verify") return out(verify(String(b.order_id || "")));
+    if (b.action === "slots") return out({ ok: true, slots: CALLS[b.product] ? bkSlots(CALLS[b.product], 700) : [] });
+    if (b.action === "bookpick") return out(bkPick(String(b.order_id || ""), Number(b.start)));
+    if (b.action === "subinfo") return out({ ok: true, on: !!subPlan(), months: SUB_MONTHS });
+    if (b.action === "subcancel") return out(subCancel(String(b.order_id || "").trim().toUpperCase(), String(b.phone || "")));
     if (b.action === "offer") { const o = offerCfg(), now = Date.now(); return out({ ok: true, id: o.id, live: now >= new Date(o.start).getTime() && now < new Date(o.end).getTime(), start: o.start, end: o.end, inr: o.inr, intl_inr: o.intl_inr, products: o.products }); }
     if (b.action === "lookup") return out(lookup(String(b.order_id || ""), String(b.phone || "")));
     if (b.action === "partner") return out(partnerStats(String(b.code || ""), String(b.pin || "")));
@@ -170,7 +175,7 @@ function create(b) {
   if (!off && pc) { const row = partnerRow(pc); if (row && row.active) { off = row.disc; ctype = "partner"; code = pc; partner = pc; commPct = row.comm; } }
   const rc = String(b.ref || "").trim().toUpperCase();
   if (!off && /^JT[A-HJ-NP-Z2-9]{5}$/.test(rc) && rc !== String(b.own || "").toUpperCase()) { off = FRIEND_OFF; ctype = "referral"; code = rc; }
-  if (P.svc) { off = 0; ctype = ""; code = ""; partner = ""; commPct = 0; }  // codes are for reports, not for the astrologer's time
+  if (P.svc || P.sub) { off = 0; ctype = ""; code = ""; partner = ""; commPct = 0; }  // codes are for reports, not for the astrologer's time
   let amount = cur === "USD" ? Math.round(list * (100 - off)) / 100 : Math.round(list * (100 - off) / 100);
   const ofr = offerFor(b.product);
   if (ofr) {
@@ -184,6 +189,15 @@ function create(b) {
   const row = [new Date(), oid, b.product, "CREATED", amount, cur, list, off ? off + "%" : "", ctype, code, partner,
     partner ? round2(amount * commPct / 100) : "", name, phone, clip(b.email, 100), clip(b.dob, 10), clip(b.time, 5), clip(b.place, 120),
     num(b.lat), num(b.lng), clip(b.gender, 10), clip(b.marital, 12), b.lang === "en" ? "en" : "hi", extra, "", "", clip(b.own, 7)];
+
+  if (P.sub) return subStart(b, P, row, oid, amount, name, phone);
+
+  // a call with a chosen time: the time is held for HOLD_MIN minutes while the customer pays
+  let slot = 0;
+  if (P.svc && CALLS[b.product] && Number(b.slot)) {
+    slot = Number(b.slot);
+    if (!bkHold(CALLS[b.product], slot, oid, name, phone, extra, amount)) return { ok: false, error: "slot" };
+  }
 
   if (off >= 100) { row[3] = "FREE"; row[24] = new Date(); sheet(SHEET_ORDERS, HEAD).appendRow(row); return { ok: true, free: true, order_id: oid }; }
 
@@ -201,7 +215,7 @@ function create(b) {
     } else {
     row[3] = "CREATED"; row[25] = "RZP " + r.json.id; sheet(SHEET_ORDERS, HEAD).appendRow(row);
     return { ok: true, razorpay: true, order_id: oid, rzp_order_id: r.json.id, key_id: keyId, amount: amount, currency: cur, list: list,
-      name: name, phone: phone, email: validEmail(b.email) ? b.email : "", desc: P.name, test: /^rzp_test_/.test(keyId) };
+      name: name, phone: phone, email: validEmail(b.email) ? b.email : "", desc: P.name, test: /^rzp_test_/.test(keyId), slot: slot };
     }
   }
   if (PM === "upi") {
@@ -224,9 +238,16 @@ function verify(oid) {
   const f = findOrder(oid);
   if (!f) return { ok: false, error: "not found" };
   const v = f.values;
+  if (/^SUB /.test(String(v[25]))) {
+    const st = subCheck(f.sh, f.row, v);
+    if (st.paid < 1) return { ok: true, paid: false, status: /^(authenticated|active)$/.test(st.status) ? "SUB_WAIT" : v[3] };
+    return { ok: true, paid: true, order: Object.assign(details(v), { sub: st }) };
+  }
   const status = rzpCheck(f.sh, f.row, v);
   if (status !== "PAID" && status !== "FREE") return { ok: true, paid: false, status: status };
-  return { ok: true, paid: true, order: details(v) };
+  const o = details(v);
+  if (CALLS[v[2]]) { v[3] = "PAID"; const bk = bkSettle(v); o.booking = bk && bk.status === "BOOKED" ? bk : null; o.can_pick = bkCanPick(bk); }
+  return { ok: true, paid: true, order: o };
 }
 
 // asks Razorpay about one order; when it is paid the row becomes PAID and you get an email (once)
@@ -241,8 +262,10 @@ function rzpCheck(sh, rowNo, v) {
   if (first) try {
     const P = PROD(v[2]) || { name: v[2], page: "" }, ph = String(v[13]).replace(/\D/g, ""), wa = ph.length === 10 ? "91" + ph : ph;
     let x = {}; try { x = JSON.parse(v[23] || "{}"); } catch (e2) { x = {}; }
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "✅ Razorpay ₹" + v[4] + " — " + P.name + " — " + v[12],
-      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (P.svc ? "\n\nThis is a service: fix the time with the customer on WhatsApp." + (x.msg ? "\n\n" + x.msg : "") : "\nThe report opens for the customer by itself.") +
+    let bk = null; if (CALLS[v[2]]) { try { v[3] = "PAID"; bk = bkSettle(v); } catch (e3) { bk = null; } }
+    const booked = bk && bk.status === "BOOKED" ? bk : null;
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (booked ? "📅 " + booked.label_en + " — ₹" : "✅ Razorpay ₹") + v[4] + " — " + P.name + " — " + v[12],
+      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (booked ? "\n\n📅 CALL TIME: " + booked.label_en + " (India time). It is in your Google Calendar. Move or cancel: " + SITE + "wallet-admin.html" : P.svc ? "\n\nNo time is fixed yet: " + (CALLS[v[2]] ? "the customer can pick one on their page, or fix it on WhatsApp." : "fix it with the customer on WhatsApp.") : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : "") +
       "\n\nWhatsApp: https://wa.me/" + wa + "\nCustomer's link: " + SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + v[1]);
   } catch (x) { /* the sheet row is the record */ }
   return "PAID";
@@ -258,8 +281,8 @@ function rzpSweep() {
   const n = Math.min(150, last - 1), first = last - n + 1, rows = sh.getRange(first, 1, n, HEAD.length).getValues(), now = Date.now(); let asked = 0;
   for (let i = rows.length - 1; i >= 0 && asked < 40; i--) {
     const age = now - new Date(rows[i][0]).getTime(); if (age > 24 * 3600e3) break;
-    if (age < 3 * 60e3 || !/^(CREATED|ATTEMPTED)$/.test(String(rows[i][3])) || !/RZP order_/.test(String(rows[i][25]))) continue;
-    asked++; rzpCheck(sh, first + i, rows[i]);
+    if (age < 3 * 60e3 || !/^(CREATED|ATTEMPTED)$/.test(String(rows[i][3])) || !/(RZP order_|SUB sub_)/.test(String(rows[i][25]))) continue;
+    asked++; if (/^SUB /.test(String(rows[i][25]))) subCheck(sh, first + i, rows[i]); else rzpCheck(sh, first + i, rows[i]);
   }
 }
 // Run once from the editor after adding the two keys: says whether Razorpay accepts them, and starts the 10-minute check.
@@ -272,6 +295,67 @@ function setupRazorpay() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "rzpSweep") ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("rzpSweep").timeBased().everyMinutes(10).create();
   Logger.log("✅ Keys are correct (" + (/^rzp_live_/.test(id) ? "LIVE" : "TEST") + "). Payment mode now: " + payMode() + ". Unfinished orders are checked every 10 minutes.");
+  setupAutopay();
+}
+
+// ------------------------------------------------------------------ monthly auto-pay (Razorpay Subscriptions) for "Mera Mahina"
+// ₹49 a month, at most SUB_MONTHS charges, the customer can stop it any time. The website shows the button only after
+// setupAutopay() has made the plan, so nothing appears until Razorpay has switched Subscriptions on for the account.
+const SUB_MONTHS = 12;
+function subPlan() {
+  const pr = PropertiesService.getScriptProperties(), id = String(pr.getProperty("RZP_KEY_ID") || ""), m = String(pr.getProperty("RZP_PLAN_MAHINA") || "").split("|");
+  return payMode() === "razorpay" && /^rzp_live_/.test(id) && m[0] === id && /^plan_/.test(m[1] || "") ? m[1] : "";
+}
+function setupAutopay() {
+  const pr = PropertiesService.getScriptProperties(), id = String(pr.getProperty("RZP_KEY_ID") || "");
+  if (subPlan()) { Logger.log("✅ Auto-pay (₹49 a month) is ready — the button is on mera-mahina.html."); return; }
+  const P = PRODUCTS.mahinaauto, r = rzp("post", "/plans", { period: "monthly", interval: 1, item: { name: "Mera Mahina", amount: P.inr * 100, currency: "INR", description: "Monthly report from your own kundali" } });
+  if (r.code >= 300 || !r.json.id) {
+    Logger.log("⏳ Auto-pay is not on yet: " + ((r.json.error && r.json.error.description) || r.code) + ". In the Razorpay dashboard open Subscriptions and ask for it to be activated (with UPI), then run setupAutopay again. Everything else works.");
+    return;
+  }
+  pr.setProperty("RZP_PLAN_MAHINA", id + "|" + r.json.id);
+  Logger.log(/^rzp_live_/.test(id) ? "✅ Auto-pay plan made — the ₹49 a month button now appears on mera-mahina.html." : "Plan made with TEST keys — the button appears only with live keys.");
+}
+function subStart(b, P, row, oid, amount, name, phone) {
+  const plan = subPlan(); if (!plan) return { ok: false, error: "sub off" };
+  const r = rzp("post", "/subscriptions", { plan_id: plan, total_count: SUB_MONTHS, quantity: 1, customer_notify: true, notes: { order: oid, name: clip(name, 60), phone: clip(phone, 20) } });
+  if (r.code >= 300 || !r.json.id) { rzpAlert("Auto-pay: " + ((r.json && r.json.error && r.json.error.description) || "HTTP " + r.code)); return { ok: false, error: "sub off" }; }
+  row[25] = "SUB " + r.json.id + " P0 created"; sheet(SHEET_ORDERS, HEAD).appendRow(row);
+  return { ok: true, razorpay: true, order_id: oid, rzp_sub_id: r.json.id, key_id: PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID"), amount: amount, currency: "INR", name: name, phone: phone, email: validEmail(b.email) ? b.email : "", desc: "Mera Mahina - Rs " + amount + " a month" };
+}
+// how many months are paid, and is it still running? The last known answer is kept in the sheet in case Razorpay does not reply.
+function subCheck(sh, rowNo, v) {
+  const m = String(v[25]).match(/^SUB (sub_[A-Za-z0-9]+) P(\d+) (\w+)/); if (!m) return { status: "", paid: 0, total: SUB_MONTHS };
+  const c = CacheService.getScriptCache(), k = "sub:" + m[1]; let j = null;
+  if (v[3] === "PAID") { try { j = JSON.parse(c.get(k) || "null"); } catch (x) { j = null; } }
+  if (!j) {
+    const r = rzp("get", "/subscriptions/" + m[1]);
+    j = r.code === 200 && r.json.status ? { status: String(r.json.status), paid: Number(r.json.paid_count) || 0, next: Number(r.json.charge_at) || 0 } : null;
+    if (j) c.put(k, JSON.stringify(j), 120); else j = { status: m[3], paid: Number(m[2]), next: 0 };
+  }
+  const note = "SUB " + m[1] + " P" + j.paid + " " + j.status;
+  if (note !== v[25]) { sh.getRange(rowNo, 26).setValue(note); v[25] = note; }
+  if (j.paid > 0 && v[3] !== "PAID") {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000); let first = false;
+    try { if (sh.getRange(rowNo, 4).getValue() !== "PAID") { first = true; sh.getRange(rowNo, 4).setValue("PAID"); sh.getRange(rowNo, 25).setValue(new Date()); SpreadsheetApp.flush(); } } finally { lock.releaseLock(); }
+    v[3] = "PAID";
+    if (first) try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "🔁 New auto-pay: ₹" + v[4] + " a month — " + v[12], v[12] + " (" + v[13] + ") started Mera Mahina, ₹" + v[4] + " a month, at most " + SUB_MONTHS + " months.\nOrder: " + v[1] + "\nCustomer's link: " + SITE + "mera-mahina.html?jtpaid=mahinaauto&order_id=" + v[1]); } catch (x) { /* */ }
+  }
+  return { status: j.status, paid: j.paid, next: j.next, total: SUB_MONTHS, live: /^(authenticated|active)$/.test(j.status) };
+}
+// the customer stops the auto-pay (order number + the same mobile number); the months already paid stay open
+function subCancel(oid, phone) {
+  const f = findOrder(oid); if (!f || !/^SUB /.test(String(f.values[25]))) return { ok: false, error: "not found" };
+  const a = String(f.values[13]).replace(/\D/g, "").slice(-10), b = String(phone).replace(/\D/g, "").slice(-10);
+  if (b.length < 8 || a !== b) return { ok: false, error: "phone" };
+  const id = String(f.values[25]).match(/sub_[A-Za-z0-9]+/)[0], r = rzp("post", "/subscriptions/" + id + "/cancel", { cancel_at_cycle_end: 0 });
+  try { CacheService.getScriptCache().remove("sub:" + id); } catch (x) { /* */ }
+  const now = rzp("get", "/subscriptions/" + id), st = String((now.json && now.json.status) || "");
+  if (!/^(cancelled|completed|expired)$/.test(st) && r.code >= 300) return { ok: false, error: "try again" };
+  f.sh.getRange(f.row, 26).setValue("SUB " + id + " P" + (Number(now.json.paid_count) || 0) + " " + (st || "cancelled"));
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Auto-pay stopped — " + f.values[12], f.values[12] + " (" + f.values[13] + ") stopped the monthly auto-pay. Order: " + oid + "\nNothing for you to do."); } catch (x) { /* */ }
+  return { ok: true, paid: Number(now.json.paid_count) || 0 };
 }
 
 // ------------------------------------------------------------------ lookup (resend)
@@ -280,7 +364,7 @@ function lookup(oid, phone) {
   if (!f) return { ok: false, error: "not found" };
   const want = String(f.values[13]).replace(/\D/g, "").slice(-10), got = phone.replace(/\D/g, "").slice(-10);
   if (!got || want !== got) return { ok: false, error: "phone" };
-  if (f.values[3] !== "PAID" && f.values[3] !== "FREE") return verify(oid.trim().toUpperCase());
+  if ((f.values[3] !== "PAID" && f.values[3] !== "FREE") || /^SUB /.test(String(f.values[25]))) return verify(oid.trim().toUpperCase());
   return { ok: true, paid: true, order: details(f.values) };
 }
 
@@ -594,7 +678,7 @@ function payCtx(email, name, channel) {
     (R ? "Payment is online through Razorpay's secure checkout (UPI apps, cards, net banking); it is confirmed by itself, no screenshot is needed. Reports: on the report page fill the birth details, tap buy, enter the mobile number, pay in the window that opens → the report opens on that page. "
        : "Payment goes straight to our UPI ID " + upiId() + " (" + upiName() + "). Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the amount appears → pay from any UPI app → tap “I have paid — open my report”; the report opens there once the payment is confirmed (usually minutes); after 10 minutes a WhatsApp button appears to send the screenshot. ") +
     "A bought report can be opened again at " + site + "my-report.html with the order number and phone. " +
-    "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → pay the fee → send the ready message on WhatsApp → the astrologer fixes the call time there (7 AM–11 PM India time). The first 5-minute call is free (no payment). " +
+    "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → choose a free time if times are shown (India time) → pay the fee → the booking is confirmed on the page; if no times are shown, the astrologer fixes the call time on WhatsApp after payment. A chosen time can be changed on the same confirmation page up to 4 hours before the call. The first 5-minute call is free (no payment). " +
     "Only Indian payments in ₹ are accepted. Customers outside India should contact the astrologer on WhatsApp. Never invent bank or UPI details. If money was deducted but the report did not open, ask for the order number on WhatsApp. There is no discount offer on the website; if someone mentions the ₹2 anniversary offer from an ad, tell them to message on WhatsApp (+91 92364 91389) about it.";
 }
 
@@ -713,13 +797,16 @@ function acct(b) {
 
 
 // ------------------------------------------------------------------ consultation booking (website + WhatsApp)
-// Free time: every day 07:00–23:00 IST, at least BK_NOTICE_H hours ahead, up to BK_DAYS days ahead,
-// minus anything busy in the owner's Google Calendar and other bookings (+15 min gap after each).
+// Free time: only the hours the owner opened on wallet-admin.html (India time), at least BK_NOTICE_H hours ahead, up to BK_DAYS
+// days ahead, minus anything busy in the owner's Google Calendar (an all-day event closes the day) and other bookings (+15 min gap).
+// No hours opened = the website offers no times and the time is fixed on WhatsApp, as before.
+// Website: the time is held while the customer pays (Status HOLD) and becomes BOOKED when Razorpay confirms the payment.
+// The rest of this part (wallet, WhatsApp steps) is the older way of booking:
 // Paid from the wallet at booking. Customer may cancel up to BK_NOTICE_H hours before (money back to the wallet).
 // The owner can move or cancel a booking from wallet-admin.html. Run setupBooking() once to allow Calendar + email.
 const SHEET_BOOK = "Bookings";
 const BHEAD = ["Created", "Booking ID", "Email", "Name", "WhatsApp", "Type", "Minutes", "Start (IST)", "End (IST)", "Amount", "Currency", "Status", "Calendar event", "Details", "Channel"];
-const BK_OPEN = 7, BK_CLOSE = 23, BK_NOTICE_H = 4, BK_DAYS = 7, BK_GAP = 15, BK_STEP = 30, IST = 330 * 60000;
+const HOLD_MIN = 20, BK_NOTICE_H = 4, BK_DAYS = 14, BK_GAP = 15, BK_STEP = 30, IST = 330 * 60000;
 const CONSULT = {
   f5:  { hi: "पहली कॉल · 5 मिनट (मुफ़्त, एक बार)", en: "First call · 5 min (free, once)", min: 5,  inr: 0 },
   a15: { hi: "ऑडियो कॉल · 15 मिनट", en: "Audio call · 15 min", min: 15, inr: 301 },
@@ -730,6 +817,7 @@ const CONSULT = {
   k15: { hi: "15 मिनट ऑडियो कॉल + सम्पूर्ण कुंडली", en: "15 min audio call + full kundali", min: 15, inr: 399 },
   k30: { hi: "सम्पूर्ण कुंडली + ज्योतिषी की जाँच + 30 मिनट कॉल", en: "Full kundali + astrologer review + 30 min call", min: 30, inr: 1101 }
 };
+const CALLS = { calla: "a15", callb: "a30", callc: "a60", videoa: "v30", videob: "v60", kpack: "k30" };  // website product → call type
 function setupBooking() { CalendarApp.getDefaultCalendar().getName(); MailApp.getRemainingDailyQuota(); Logger.log("Booking is ready: Calendar and email are allowed."); }
 function istParts(ms) { const d = new Date(ms + IST); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: d.getUTCDay() }; }
 function istMs(y, m, d, h, mi) { return Date.UTC(y, m, d, h, mi) - IST; }
@@ -739,31 +827,110 @@ function bkLabel(ms, en) {
   return en ? DAY_EN[p.dow] + " " + p.d + " " + MON_EN[p.m] + ", " + t : DAY_HI[p.dow] + "वार " + p.d + "/" + (p.m + 1) + ", " + t;
 }
 function bkRows() { return sheet(SHEET_BOOK, BHEAD).getDataRange().getValues(); }
-function bkBusy(from, to) {
+// opening hours: {w: [7 days, Sunday first, each a list of ["18:00","21:00"]], off: ["2027-01-10"], x: {"2027-01-12": [["10:00","12:00"]]}}
+function bkHours() {
+  let o = null; try { o = JSON.parse(PropertiesService.getScriptProperties().getProperty("BK_HOURS") || "null"); } catch (x) { o = null; }
+  return bkCleanHours(o);
+}
+function bkCleanHours(o) {
+  o = o || {}; const T = /^([01]\d|2[0-3]):[0-5]\d$/, D = /^\d{4}-\d{2}-\d{2}$/;
+  const R = function (l) { return (Array.isArray(l) ? l : []).filter(function (r) { return r && T.test(r[0]) && T.test(r[1]) && r[0] < r[1]; }).slice(0, 4).map(function (r) { return [r[0], r[1]]; }); };
+  const w = []; for (let i = 0; i < 7; i++) w.push(R(o.w && o.w[i]));
+  const today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd"), x = {};
+  Object.keys(o.x || {}).filter(function (k) { return D.test(k) && k >= today; }).sort().slice(0, 60).forEach(function (k) { const r = R(o.x[k]); if (r.length) x[k] = r; });
+  return { w: w, off: (Array.isArray(o.off) ? o.off : []).filter(function (d) { return D.test(d) && d >= today; }).sort().slice(0, 90), x: x };
+}
+function bkBusy(from, to, skip) {   // skip = {id, ev}: a booking that is being moved does not block itself
   const busy = [];
-  try { CalendarApp.getDefaultCalendar().getEvents(new Date(from), new Date(to)).forEach(function (e) { if (e.isAllDayEvent && e.isAllDayEvent() && /free|available/i.test(e.getTitle())) return; busy.push([e.getStartTime().getTime(), e.getEndTime().getTime()]); }); } catch (x) { /* calendar not allowed yet: bookings sheet still counts */ }
-  const v = bkRows(), ids = {};
-  for (let i = 1; i < v.length; i++) if (v[i][11] === "BOOKED") {
+  try { CalendarApp.getDefaultCalendar().getEvents(new Date(from), new Date(to)).forEach(function (e) { if (skip && skip.ev && e.getId && e.getId() === skip.ev) return; if (e.isAllDayEvent && e.isAllDayEvent() && /free|available/i.test(e.getTitle())) return; busy.push([e.getStartTime().getTime(), e.getEndTime().getTime()]); }); } catch (x) { /* calendar not allowed yet: bookings sheet still counts */ }
+  const v = bkRows(), now = Date.now();
+  for (let i = 1; i < v.length; i++) if (v[i][11] === "BOOKED" || (v[i][11] === "HOLD" && now - new Date(v[i][0]).getTime() < HOLD_MIN * 60000)) {
+    if (skip && v[i][1] === skip.id) continue;
     const a = new Date(v[i][7]).getTime(), z = new Date(v[i][8]).getTime();
     if (z > from && a < to) busy.push([a, z]);
   }
   return busy;
 }
-function bkSlots(type, n) {
+function bkSlots(type, n, skip) {
   const C = CONSULT[type]; if (!C) return [];
-  const now = Date.now(), from = now + BK_NOTICE_H * 3600000, to = now + BK_DAYS * 864e5, busy = bkBusy(from - 3 * 3600000, to + 3 * 3600000), out = [];
-  const p0 = istParts(from);
+  const H = bkHours(); if (!Object.keys(H.x).length && !H.w.some(function (r) { return r.length; })) return [];
+  const now = Date.now(), from = now + BK_NOTICE_H * 3600000, to = now + BK_DAYS * 864e5, busy = bkBusy(from - 3 * 3600000, to + 3 * 3600000, skip), out = [];
+  const p0 = istParts(from), p2 = function (x) { return ("0" + x).slice(-2); }, G = BK_GAP * 60000;
   for (let day = 0; day <= BK_DAYS && out.length < (n || 60); day++) {
-    for (let h = BK_OPEN; h < BK_CLOSE; h++) for (let mi = 0; mi < 60; mi += BK_STEP) {
-      const st = istMs(p0.y, p0.m, p0.d + day, h, mi), en = st + C.min * 60000;
-      if (st < from || st > to) continue;
-      const close = istMs(p0.y, p0.m, p0.d + day, BK_CLOSE, 0); if (en > close) continue;
-      const clash = busy.some(function (b) { return st < b[1] + BK_GAP * 60000 && en + BK_GAP * 60000 > b[0]; });
-      if (!clash) out.push(st);
-      if (out.length >= (n || 60)) break;
-    }
+    const d0 = istMs(p0.y, p0.m, p0.d + day, 0, 0), q = istParts(d0), key = q.y + "-" + p2(q.m + 1) + "-" + p2(q.d);
+    if (H.off.indexOf(key) >= 0) continue;
+    const seen = {};
+    (H.x[key] || H.w[q.dow]).forEach(function (r) {
+      const at = function (t) { return d0 + (Number(t.slice(0, 2)) * 60 + Number(t.slice(3))) * 60000; }, close = at(r[1]);
+      for (let st = at(r[0]); st + C.min * 60000 <= close; st += BK_STEP * 60000) {
+        const en = st + C.min * 60000;
+        if (st < from || st > to || seen[st]) continue;
+        if (!busy.some(function (b) { return st < b[1] + G && en + G > b[0]; })) { seen[st] = 1; out.push(st); }
+      }
+    });
   }
-  return out;
+  return out.sort(function (a, b) { return a - b; }).slice(0, n || 60);
+}
+// ---- website bookings: the order number is kept in the Channel column as "site <order>"
+function bkOfOrder(oid) { const v = bkRows(); for (let i = v.length - 1; i >= 1; i--) if (v[i][14] === "site " + oid) return { row: i + 1, v: v[i] }; return null; }
+function bkAppend(type, start, status, oid, name, phone, details, amt) {
+  const C = CONSULT[type], id = "JTB" + Utilities.formatDate(new Date(), "Asia/Kolkata", "MMdd") + rand(4), ph = String(phone).replace(/\D/g, "");
+  let msg = String(details || ""); try { msg = JSON.parse(msg).msg || ""; } catch (x) { /* plain text */ }
+  sheet(SHEET_BOOK, BHEAD).appendRow([new Date(), id, "", clip(name, 80), "'" + (ph.length === 10 ? "91" + ph : ph), type, C.min, new Date(start), new Date(start + C.min * 60000), amt, "INR", status, "", clip(msg, 1500), "site " + oid]);
+}
+function bkHold(type, start, oid, name, phone, details, amt) {
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    // the same person trying again: their earlier unpaid hold does not block them
+    const v = bkRows(), ph = String(phone).replace(/\D/g, "").slice(-10), sh = sheet(SHEET_BOOK, BHEAD);
+    for (let i = 1; i < v.length; i++) if (v[i][11] === "HOLD" && String(v[i][4]).replace(/\D/g, "").slice(-10) === ph) sh.getRange(i + 1, 12).setValue("RELEASED");
+    if (bkSlots(type, 700).indexOf(start) < 0) return false;
+    bkAppend(type, start, "HOLD", oid, name, phone, details, amt); SpreadsheetApp.flush();
+    return true;
+  } finally { lock.releaseLock(); }
+}
+function bkEvent(v) {   // puts a booking row into the Google Calendar; returns the event id
+  try {
+    const e = CalendarApp.getDefaultCalendar().createEvent("🔮 " + (CONSULT[v[5]] || {}).hi + " — " + clip(v[3], 40), new Date(v[7]), new Date(v[8]),
+      { description: "Booking " + v[1] + "\nWhatsApp: +" + String(v[4]).replace(/\D/g, "") + "\n" + String(v[13] || "").slice(0, 900) + "\n\nMove or cancel: " + SITE + "wallet-admin.html" });
+    e.addPopupReminder(30); return e.getId();
+  } catch (x) { return ""; }
+}
+// after payment: the held time becomes a booking. If the hold ran out and somebody else took the time → "MISSED" (the customer picks another).
+function bkSettle(o) {
+  if (!CALLS[o[2]] || o[3] !== "PAID") return null;
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const f = bkOfOrder(o[1]); if (!f) return null;
+    if (f.v[11] === "HOLD" || f.v[11] === "RELEASED") {
+      const a = new Date(f.v[7]).getTime(), z = new Date(f.v[8]).getTime(), sh = sheet(SHEET_BOOK, BHEAD);
+      const ok = a > Date.now() && !bkBusy(a - 3600000, z + 3600000, { id: f.v[1] }).some(function (b) { return a < b[1] && z > b[0]; });
+      f.v[11] = ok ? "BOOKED" : "MISSED"; if (ok) f.v[12] = bkEvent(f.v);
+      sh.getRange(f.row, 12, 1, 2).setValues([[f.v[11], f.v[12]]]); SpreadsheetApp.flush();
+    }
+    return bkOut(f.v);
+  } finally { lock.releaseLock(); }
+}
+// a paid call: may the customer (still) choose or change the time himself?
+function bkCanPick(b) { return !b || b.status === "MISSED" || (b.status === "BOOKED" && b.start - Date.now() > BK_NOTICE_H * 3600000); }
+function bkPick(oid, start) {
+  if (!/^JT[A-Z]+\d{12}[A-Z0-9]{4}$/.test(oid) || !(start > 0)) return { ok: false, error: "order" };
+  const o = findOrder(oid); if (!o || o.values[3] !== "PAID" || !CALLS[o.values[2]]) return { ok: false, error: "not found" };
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const type = CALLS[o.values[2]], sh = sheet(SHEET_BOOK, BHEAD); let f = bkOfOrder(oid); const was = f && f.v[11] === "BOOKED";
+    if (!bkCanPick(f ? bkOut(f.v) : null)) return { ok: false, error: "late" };
+    if (bkSlots(type, 700, f ? { id: f.v[1], ev: f.v[12] } : null).indexOf(start) < 0) return { ok: false, error: "slot" };
+    if (!f) { bkAppend(type, start, "HOLD", oid, o.values[12], o.values[13], o.values[23], o.values[4]); SpreadsheetApp.flush(); f = bkOfOrder(oid); }
+    f.v[7] = new Date(start); f.v[8] = new Date(start + CONSULT[type].min * 60000); f.v[11] = "BOOKED";
+    let moved = false;
+    if (was && f.v[12]) try { const e = CalendarApp.getDefaultCalendar().getEventById(f.v[12]); if (e) { e.setTime(f.v[7], f.v[8]); moved = true; } } catch (x) { /* */ }
+    if (!moved) f.v[12] = bkEvent(f.v);
+    sh.getRange(f.row, 8, 1, 2).setValues([[f.v[7], f.v[8]]]); sh.getRange(f.row, 12, 1, 2).setValues([[f.v[11], f.v[12]]]); SpreadsheetApp.flush();
+    const b = bkOut(f.v);
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "📅 " + (was ? "Call time CHANGED" : "Call time chosen") + ": " + b.label_en + " — " + b.name, b.title_en + "\n" + b.label_en + " (India time)\n" + b.name + " · https://wa.me/" + String(b.wa).replace(/\D/g, "") + "\nOrder: " + oid + "\n\n" + String(f.v[13] || "") + "\n\nMove or cancel: " + SITE + "wallet-admin.html"); } catch (x) { /* */ }
+    return { ok: true, booking: b, can_pick: bkCanPick(b) };
+  } finally { lock.releaseLock(); }
 }
 function bkFreeUsed(email, phone) {
   const v = bkRows(), ph = String(phone || "").replace(/\D/g, "").slice(-10);
@@ -812,13 +979,13 @@ function bkCancel(id, by, email, phone) {
     if (by === "customer") {
       const ph = String(phone || "").replace(/\D/g, "").slice(-10);
       const mine = (email && String(f.v[2]).toLowerCase() === email) || (ph && String(f.v[4]).replace(/\D/g, "").slice(-10) === ph);
-      if (!mine) return { ok: false, error: "not found" };
+      if (!mine || /^site /.test(String(f.v[14]))) return { ok: false, error: "not found" };  // website bookings are moved from the customer's own page
       if (new Date(f.v[7]).getTime() - Date.now() < BK_NOTICE_H * 3600000) return { ok: false, error: "late" };
     }
     const sh = sheet(SHEET_BOOK, BHEAD); sh.getRange(f.row, 12).setValue("CANCELLED by " + by);
-    const amt = Number(f.v[9]) || 0; if (amt) wAdd(f.v[2], "INR", amt, "refund", f.v[1] + " · booking cancelled by " + by);
+    const site = /^site /.test(String(f.v[14])), amt = site ? 0 : Number(f.v[9]) || 0; if (amt) wAdd(f.v[2], "INR", amt, "refund", f.v[1] + " · booking cancelled by " + by);
     try { if (f.v[12]) { const e = CalendarApp.getDefaultCalendar().getEventById(f.v[12]); if (e) e.deleteEvent(); } } catch (x) { /* */ }
-    return { ok: true, refunded: amt, booking: bkOut(sh.getRange(f.row, 1, 1, BHEAD.length).getValues()[0]) };
+    return { ok: true, refunded: amt, site: site, booking: bkOut(sh.getRange(f.row, 1, 1, BHEAD.length).getValues()[0]) };
   } finally { lock.releaseLock(); }
 }
 function bkMove(id, start) {
@@ -969,6 +1136,7 @@ function wAdmin(b) {
     } finally { lock.releaseLock(); }
   }
   if (op === "bookings") { const bv = bkRows(), now = Date.now(), list = []; for (let i = 1; i < bv.length; i++) if (bv[i][11] === "BOOKED" && new Date(bv[i][8]).getTime() > now - 6 * 3600000) list.push(bkOut(bv[i])); list.sort(function (x, y) { return x.start - y.start; }); return { ok: true, bookings: list }; }
+  if (op === "hours") { if (b.hours) PropertiesService.getScriptProperties().setProperty("BK_HOURS", JSON.stringify(bkCleanHours(b.hours))); return { ok: true, hours: bkHours(), free: bkSlots("a30", 700).length }; }
   if (op === "bmove") return bkMove(b.id, b.start);
   if (op === "bcancel") return bkCancel(b.id, "owner", "", "");
   if (op === "chats") return { ok: true, chats: waChats() };

@@ -1,5 +1,6 @@
 /* Jyotish Tark — "मेरा महीना": a personal month report from the subscriber's own chart.
-   mahina = 12 months for ₹499 (one payment), mahinaek = one month for ₹49. The order link opens the current month's report;
+   mahina = 12 months for ₹499 (one payment), mahinaek = one month for ₹49, mahinaauto = ₹49 every month by auto-pay (at most 12 times;
+   the button appears only when the server says Razorpay Subscriptions is ready). The order link opens the current month's report;
    the first month is counted from the order date that is part of the order number. */
 (function () {
   "use strict";
@@ -69,7 +70,7 @@
 
   // ---------- form ----------
   host.className = "jc pst";
-  host.innerHTML = `<div class="jc-card"><h2>अपना जन्म विवरण भरें</h2><form id="mhF" class="jc-f" novalidate>${C.fields("mh", { nameReq: true })}<div class="jc-full"><p class="jc-err" id="mhErr" hidden></p><div class="pst-row"><button class="jc-btn" type="submit">₹499 — पूरे 12 महीने</button><button class="jc-btn l" type="button" id="mhOne">₹49 — सिर्फ़ 1 महीना</button><button class="jc-btn l" type="button" id="mhFree">मुफ़्त झलक</button></div><p class="jc-note">एक बार का भुगतान। अपने-आप पैसा नहीं कटता और अपने-आप नवीनीकरण भी नहीं होता।</p></div></form><div id="mhRes" class="jc-res" aria-live="polite"></div></div>`;
+  host.innerHTML = `<div class="jc-card"><h2>अपना जन्म विवरण भरें</h2><form id="mhF" class="jc-f" novalidate>${C.fields("mh", { nameReq: true })}<div class="jc-full"><p class="jc-err" id="mhErr" hidden></p><div class="pst-row"><button class="jc-btn" type="submit">₹499 — पूरे 12 महीने</button><button class="jc-btn l" type="button" id="mhOne">₹49 — सिर्फ़ 1 महीना</button><button class="jc-btn l" type="button" id="mhFree">मुफ़्त झलक</button></div><p class="jc-note">ये दोनों एक बार के भुगतान हैं। अपने-आप पैसा नहीं कटता।</p><div id="mhAuto" hidden style="margin-top:14px;padding:14px;border:1px solid #E8DCC4;border-radius:12px;background:#FBF6EC"><p style="margin:0 0 4px"><b>या हर महीने ₹49 — ऑटो-पे से</b></p><p class="jc-note" style="margin:0 0 10px">पहले ₹49 अभी, फिर हर महीने ₹49 अपने-आप कटते हैं। ज़्यादा से ज़्यादा 12 महीने (कुल ₹588), उसके बाद अपने-आप बंद। जब चाहें इसी पेज से या अपने UPI ऐप से बंद करें। पूरा साल एक साथ लेना सस्ता है: ₹499।</p><button class="jc-btn l" type="button" id="mhSub">₹49 हर महीने — ऑटो-पे शुरू करें</button></div></div></form><div id="mhRes" class="jc-res" aria-live="polite"></div></div>`;
   C.placeSearch($("#mhPlace"), $("#mhPlaceList"));
   const read = () => { const { o, miss } = C.read("mh", { name: true, time: true, place: true }); return S.err($("#mhErr"), miss) ? null : o; };
   const nowI = () => { const d = new Date(Date.now() + IST); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; };
@@ -78,12 +79,22 @@
   const go = (p, name) => { const o = read(); if (!o) return; S.buy(p, o, {}, { title: name, free: () => open(o, "", p) }); };
   $("#mhF").addEventListener("submit", (e) => { e.preventDefault(); go("mahina", "मेरा महीना — 12 महीने"); });
   $("#mhOne").addEventListener("click", () => go("mahinaek", "मेरा महीना — 1 महीना"));
+  $("#mhSub").addEventListener("click", () => { const o = read(); if (!o) return; S.buy("mahinaauto", o, {}, { title: "मेरा महीना — ₹49 हर महीने", note: "आज ₹49, फिर हर महीने ₹49 अपने-आप कटेंगे (ज़्यादा से ज़्यादा 12 बार)। जब चाहें बंद कर सकते हैं।" }); });
+  const co = window.JTCheckout;
+  if (co && co.enabled() && !/[?&]jtpaid=/.test(location.search)) co.post("subinfo", {}).then((r) => { if (r && r.ok && r.on) { $("#mhAuto").hidden = false; const b = $("#band"); if (b) b.hidden = false; } }).catch(() => { /* the two one-time buttons stay */ });
+  // stop the auto-pay: order number + the same mobile number
+  const stop = (oid, phone) => co.post("subcancel", { order_id: oid, phone }).then((r) => (r && r.ok ? "" : r && r.error === "phone" ? "मोबाइल नंबर इस ऑर्डर से मेल नहीं खाता।" : r && r.error === "not found" ? "इस ऑर्डर नंबर का ऑटो-पे नहीं मिला।" : "अभी बंद नहीं हो सका। दोबारा कोशिश करें, या WhatsApp करें: 92364 91389")).catch(() => "इंटरनेट की समस्या। दोबारा कोशिश करें।");
+  const DONE = "✓ ऑटो-पे बंद हो गया। अब आगे पैसे नहीं कटेंगे। जिन महीनों के पैसे दे चुके हैं, उनकी रिपोर्ट इसी लिंक पर खुलती रहेगी।";
+  const bf = $("#bandF");
+  if (bf) bf.addEventListener("submit", (e) => { e.preventDefault(); const m = bf.querySelector("[role=status]"), b = bf.querySelector("button"); if (!bf.o.value.trim() || !bf.p.value.trim()) { m.textContent = "ऑर्डर नंबर और मोबाइल नंबर, दोनों लिखें।"; return; } b.disabled = true; m.textContent = "बंद कर रहे हैं…"; stop(bf.o.value.trim(), bf.p.value.trim()).then((x) => { b.disabled = false; m.textContent = x || DONE; if (!x) S.ga("mahina_auto_stop"); }); });
   $("#mhFree").addEventListener("click", () => { const o = read(); if (!o) return; $("#mhRes").innerHTML = "<p>गणना हो रही है…</p>"; S.ga("mahina_preview");
     C.ready(() => setTimeout(() => { const b = begin(nowI()), R = calc(o, b.y, b.m), g = R.days.filter((d) => d.r === 2); $("#mhRes").innerHTML = `<div class="jc-big ok"><div class="v">${g.length}</div><div class="t"><b>${C.MON[b.m - 1]} ${b.y} में ${g.length} दिन आपके लिए ख़ास अच्छे हैं</b><br>पहले दो: ${list(g.slice(0, 2))}</div></div><p>पूरी रिपोर्ट में हर दिन का रंग-कैलेंडर, सावधानी के दिन, आपकी चल रही दशा, ग्रहों का असर, काम-धन-रिश्तों के संकेत और महीने का उपाय मिलता है।</p>`; }, 50), () => { $("#mhRes").innerHTML = `<p class="jc-err">पेज पूरा लोड नहीं हुआ — दोबारा कोशिश करें।</p>`; }); });
 
   // ---------- subscriber's own page ----------
-  function open(o, oid, prod) {
-    const st = begin(S.orderDate(oid) || nowI()), N = prod === "mahina" ? 12 : 1, t = nowI(), idx = (t.y - st.y) * 12 + t.m - st.m;
+  // auto-pay: every paid month opens; while the auto-pay is running the next month opens on time even if its charge comes a few days later
+  function open(o, oid, prod, so) {
+    const au = prod === "mahinaauto" ? (so && so.sub) || { paid: 1 } : null;
+    const st = begin(S.orderDate(oid) || nowI()), N = prod === "mahina" ? 12 : au ? Math.min(12, Math.max(1, au.paid + (au.live ? 1 : 0))) : 1, t = nowI(), idx = (t.y - st.y) * 12 + t.m - st.m;
     const od = S.orderDate(oid) || nowI(), first = od.d >= 16 ? -1 : 0;   // -1 = the free rest of the order month
     const last = Math.max(0, Math.min(N - 1, idx + (t.d >= 24 ? 1 : 0))), M = (i) => { const k = st.m - 1 + i; return { y: st.y + Math.floor(k / 12), m: ((k % 12) + 12) % 12 + 1 }; };
     const link = location.origin + location.pathname + location.search, em = M(N - 1);
@@ -91,13 +102,16 @@
       if (!o.dob || !o.time || isNaN(o.lat)) throw new Error("data");
       const docs = []; for (let i = last; i >= first; i--) { const q = M(i); docs.push({ label: `${C.MON[q.m - 1]} ${q.y}`, html: () => build(o, q.y, q.m, oid) }); }
       docs[0].html = docs[0].html();
-      const sub = N === 1 ? "PDF डाउनलोड करके रख लें।" : `आपकी सदस्यता ${C.MON[st.m - 1]} ${st.y} से ${C.MON[em.m - 1]} ${em.y} तक है। यही लिंक हर महीने नई रिपोर्ट खोलेगा — नया महीना 24 तारीख़ से दिखता है।`;
-      S.show("मेरा महीना", docs, { oid, sub, extra: N > 1 && oid && last < N - 1 ? `<a class="pst-b l" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("मेरा महीना — मेरी हर महीने की रिपोर्ट का लिंक (संभालकर रखें):\n" + link)}">लिंक WhatsApp पर रखें</a><button type="button" class="pst-b l" data-ics>हर महीने याद दिलाएँ</button>` : "", onOpen: (v) => {
+      const nx = au && au.live && au.next ? new Date(au.next * 1000 + IST) : null;
+      const sub = au ? (au.live ? `ऑटो-पे चालू है — ${au.paid} महीने के पैसे मिले${nx && au.paid < 12 ? `, अगला ₹49 लगभग ${nx.getUTCDate()} ${C.MON[nx.getUTCMonth()]} को` : ""}। नया महीना 24 तारीख़ से इसी लिंक पर दिखता है।` : /^(pending|halted)$/.test(au.status) ? "इस महीने का ऑटो-पे नहीं हो सका, इसलिए नई रिपोर्ट रुकी है। अपने UPI ऐप में बैलेंस और ऑटो-पे देखें।" : "ऑटो-पे बंद है, आगे पैसे नहीं कटेंगे। भुगतान किए हुए महीनों की रिपोर्ट यहाँ खुलती रहेगी।") : N === 1 ? "PDF डाउनलोड करके रख लें।" : `आपकी सदस्यता ${C.MON[st.m - 1]} ${st.y} से ${C.MON[em.m - 1]} ${em.y} तक है। यही लिंक हर महीने नई रिपोर्ट खोलेगा — नया महीना 24 तारीख़ से दिखता है।`;
+      S.show("मेरा महीना", docs, { oid, sub, extra: (N > 1 && oid && last < N - 1) || (au && au.live) ? `<a class="pst-b l" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("मेरा महीना — मेरी हर महीने की रिपोर्ट का लिंक (संभालकर रखें):\n" + link)}">लिंक WhatsApp पर रखें</a><button type="button" class="pst-b l" data-ics>हर महीने याद दिलाएँ</button>${au && au.live ? `<button type="button" class="pst-b l" data-stop>ऑटो-पे बंद करें</button>` : ""}` : "", onOpen: (v) => {
+        const sb = v.querySelector("[data-stop]");
+        if (sb) sb.addEventListener("click", () => { if (sb.dataset.sure !== "1") { sb.dataset.sure = "1"; sb.textContent = "पक्का? बंद करने के लिए फिर दबाएँ"; return; } sb.disabled = true; sb.textContent = "बंद कर रहे हैं…"; stop(oid, so.phone).then((x) => { v.querySelector(".pst-t small").textContent = x || DONE; if (x) { sb.disabled = false; sb.textContent = "ऑटो-पे बंद करें"; } else { sb.remove(); S.ga("mahina_auto_stop"); } }); });
         const b = v.querySelector("[data-ics]"); if (!b) return;
-        b.addEventListener("click", () => { const n = M(last + 1), z = (a, c) => `${a}${p2(c)}`, ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jyotish Tark//Mera Mahina//HI", "BEGIN:VEVENT", `UID:${oid}@jyotishtark.in`, `DTSTAMP:${z(t.y, t.m)}${p2(t.d)}T000000Z`, `DTSTART;TZID=Asia/Kolkata:${z(n.y, n.m)}01T080000`, "DURATION:PT15M", `RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=${Math.max(1, N - 1 - last)}`, "SUMMARY:मेरा महीना — नई रिपोर्ट देखें", `DESCRIPTION:${link}`, `URL:${link}`, "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:मेरा महीना", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "mera-mahina.ics"; document.body.appendChild(a); a.click(); a.remove(); S.ga("mahina_ics"); });
+        b.addEventListener("click", () => { const n = M(last + 1), z = (a, c) => `${a}${p2(c)}`, ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jyotish Tark//Mera Mahina//HI", "BEGIN:VEVENT", `UID:${oid}@jyotishtark.in`, `DTSTAMP:${z(t.y, t.m)}${p2(t.d)}T000000Z`, `DTSTART;TZID=Asia/Kolkata:${z(n.y, n.m)}01T080000`, "DURATION:PT15M", `RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=${Math.max(1, (au ? 12 : N) - 1 - last)}`, "SUMMARY:मेरा महीना — नई रिपोर्ट देखें", `DESCRIPTION:${link}`, `URL:${link}`, "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:मेरा महीना", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "mera-mahina.ics"; document.body.appendChild(a); a.click(); a.remove(); S.ga("mahina_ics"); });
       } });
     }, oid);
   }
-  S.deliver(["mahina", "mahinaek"], (p, ex, oid, prod) => open(p, oid, prod));
+  S.deliver(["mahina", "mahinaek", "mahinaauto"], (p, ex, oid, prod, so) => open(p, oid, prod, so));
   window.JTPMahina = { build, calc };
 })();
