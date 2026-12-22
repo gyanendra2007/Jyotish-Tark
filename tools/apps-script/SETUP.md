@@ -60,17 +60,16 @@ You can also type `PAID` in the Status column by hand.
 Google will ask once for permission to send email — allow it. Keep the same deployment so the /exec URL stays the same.
 
 
-## Razorpay (automatic payments)
+## Razorpay (automatic payments) — the normal way to pay since 22 Dec 2026
 
-1. Razorpay Dashboard → switch to **Test mode** → Account & Settings → **API Keys** → Generate key.
-2. Apps Script → ⚙️ Project Settings → **Script properties** → add `RZP_KEY_ID` (rzp_test_…) and `RZP_KEY_SECRET`.
-   The secret stays only here — never in the code, the website or a chat.
-3. Paste the new Code.gs → Save → Deploy → Manage deployments → ✏️ Edit → **New version** → Deploy.
-4. Test on the website with **your own number (9236491389)** — only that number gets the test checkout;
-   all other customers keep getting UPI. In the test checkout pay with UPI ID `success@razorpay`.
-   The report should open by itself, and the Orders sheet row should say PAID.
-5. After Razorpay approves the account: generate **Live** keys and replace both Script properties. No code change.
-   From then on every customer gets Razorpay checkout (UPI, cards, net banking) and reports unlock automatically.
+1. Script properties: `RZP_KEY_ID` (rzp_live_…), `RZP_KEY_SECRET`. The secret stays only there.
+2. Paste the new Code.gs → Save → Deploy → Manage deployments → ✏️ Edit → **New version** → Deploy.
+3. Choose the function `setupRazorpay` → Run → allow. The log says whether the keys are correct; it also starts a check every
+   10 minutes that finds people who paid but closed the page.
+4. Script property `PAY_MODE` = `upi` switches everyone back to the UPI QR at once; delete it (or set `razorpay`) to return.
+5. If Razorpay refuses an order, the customer is shown the UPI QR and you get an email.
+6. Consultations, remedies, meetings and birth-time correction are in offer.json → `catalog` (`svc: true`) and open payment-done.html.
+With rzp_test_ keys only the owner's number sees the test checkout.
 
 ## Automatic UPI confirmation with the bank SMS (iPhone Shortcut)
 

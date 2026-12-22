@@ -17,6 +17,6 @@
     if (S.err($("#smErr"), miss)) return;
     S.ga("samay_pay_click");
     const msg = `नमस्ते, मैंने जन्म समय सुधार के लिए ₹1101 UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nनाम: ${v("#smName")}\nजन्मतिथि: ${v("#smDob").split("-").reverse().join("-")}\nअंदाज़न समय: ${v("#sm1T")} (± ${v("#smR")} मिनट)\nजन्म स्थान: ${v("#smPlace")}\nघटनाएँ:\n${ev.join("\n")}${v("#smMsg") ? "\nऔर: " + v("#smMsg") : ""}`;
-    if (window.JTUPIBox) window.JTUPIBox({ amount: 1101, title: "जन्म समय सुधार", msg, note: "JT Samay" }); else location.href = S.wa(msg);
+    if (window.JTUPIBox) window.JTUPIBox({ amount: 1101, title: "जन्म समय सुधार", msg, note: "JT Samay", svc: "samay", name: v("#smName") }); else location.href = S.wa(msg);
   });
 })();

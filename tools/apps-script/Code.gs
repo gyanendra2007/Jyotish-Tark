@@ -34,13 +34,13 @@
 // How customers pay:
 //   "razorpay" = Razorpay checkout, confirmed automatically (needs RZP_KEY_ID / RZP_KEY_SECRET in Script properties)
 //   "upi"      = straight to your UPI ID; you confirm each payment with one tap in an email
-// Default: Razorpay when its keys are set, otherwise UPI. A Script property PAY_MODE overrides this.
+// Default: Razorpay when its keys are set, otherwise UPI. Script property PAY_MODE = upi switches back to UPI at once (no redeploy).
 function payMode() {
   const pr = PropertiesService.getScriptProperties();
   const want = String(pr.getProperty("PAY_MODE") || "").toLowerCase();
   const rzp = !!(pr.getProperty("RZP_KEY_ID") && pr.getProperty("RZP_KEY_SECRET"));
-  // Dec 2026: customers pay straight to our UPI ID (no wallet, no gateway). Razorpay only if PAY_MODE = razorpay.
-  return want === "razorpay" && rzp ? "razorpay" : "upi";
+  // 22 Dec 2026: Razorpay is the normal way to pay; UPI (QR, confirmed by hand) is the spare way.
+  return rzp && want !== "upi" ? "razorpay" : "upi";
 }
 // this web app's own /exec address (used in the "mark paid" email link). Redeploy with
 // Manage deployments → Edit → New version so the address stays the same.
@@ -73,13 +73,13 @@ const PRODUCTS = {
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
 // The live copy is https://jyotishtark.in/offer.json (read every 5 min): "prices" = ₹ per product, so prices change without a redeploy.
-const OFFER_FALLBACK = {"id": "price-dec26b", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp", "career", "gochar", "sadesati", "upay", "vsamay", "santan", "videsh", "shiksha", "milan"], "prices": {"kp": 99, "nm": 199, "sampurna": 299, "mobile": 199, "vp": 99, "career": 99, "gochar": 99, "sadesati": 99, "upay": 99, "vsamay": 99, "santan": 99, "videsh": 99, "shiksha": 99, "milan": 49}, "note": "Prices from 19 Dec 2026 (not a time-limited offer). 'prices' = ₹ per product (server reads it live). Older server: inr / intl_inr (the site sends intl only for kp).", "catalog": {"vsamay": {"name": "Marriage timing report", "page": "kundali-form.html", "inr": 99}, "santan": {"name": "Children report", "page": "kundali-form.html", "inr": 99}, "videsh": {"name": "Foreign travel & settlement report", "page": "kundali-form.html", "inr": 99}, "shiksha": {"name": "Education report", "page": "kundali-form.html", "inr": 99}, "milan": {"name": "Kundali Milan Patra", "page": "vivah-milan-report.html", "inr": 49}, "upgrade": {"name": "Sampurna upgrade", "page": "kundali-form.html", "inr": 200}, "family": {"name": "Family Varshphal 2027", "page": "family-varshphal-2027.html", "inr": 299}, "mahina": {"name": "Mera Mahina - 12 months", "page": "mera-mahina.html", "inr": 499}, "mahinaek": {"name": "Mera Mahina - 1 month", "page": "mera-mahina.html", "inr": 49}, "naam": {"name": "Baby name report", "page": "shishu-naam-report.html", "inr": 199}, "muhurat": {"name": "Personal muhurat report", "page": "vyaktigat-muhurat.html", "inr": 251}, "gift": {"name": "Gift Kundali", "page": "kundali-form.html", "inr": 499}, "calendar": {"name": "Shop calendar 2027", "page": "dukaan-calendar-2027.html", "inr": 1499}}, "until": {"vp": "2027-01-06T00:00:00+05:30"}};  // same as offer.json
+const OFFER_FALLBACK = {"id": "price-dec26b", "start": "2026-12-19T00:00:00+05:30", "end": "2030-01-01T00:00:00+05:30", "inr": 99, "intl_inr": 49, "usd": 0, "products": ["kp", "nm", "sampurna", "mobile", "vp", "career", "gochar", "sadesati", "upay", "vsamay", "santan", "videsh", "shiksha", "milan"], "prices": {"kp": 99, "nm": 199, "sampurna": 299, "mobile": 199, "vp": 99, "career": 99, "gochar": 99, "sadesati": 99, "upay": 99, "vsamay": 99, "santan": 99, "videsh": 99, "shiksha": 99, "milan": 49}, "note": "Prices from 19 Dec 2026 (not a time-limited offer). 'prices' = ₹ per product (server reads it live). Older server: inr / intl_inr (the site sends intl only for kp).", "catalog": {"vsamay": {"name": "Marriage timing report", "page": "kundali-form.html", "inr": 99}, "santan": {"name": "Children report", "page": "kundali-form.html", "inr": 99}, "videsh": {"name": "Foreign travel & settlement report", "page": "kundali-form.html", "inr": 99}, "shiksha": {"name": "Education report", "page": "kundali-form.html", "inr": 99}, "milan": {"name": "Kundali Milan Patra", "page": "vivah-milan-report.html", "inr": 49}, "upgrade": {"name": "Sampurna upgrade", "page": "kundali-form.html", "inr": 200}, "family": {"name": "Family Varshphal 2027", "page": "family-varshphal-2027.html", "inr": 299}, "mahina": {"name": "Mera Mahina - 12 months", "page": "mera-mahina.html", "inr": 499}, "mahinaek": {"name": "Mera Mahina - 1 month", "page": "mera-mahina.html", "inr": 49}, "naam": {"name": "Baby name report", "page": "shishu-naam-report.html", "inr": 199}, "muhurat": {"name": "Personal muhurat report", "page": "vyaktigat-muhurat.html", "inr": 251}, "gift": {"name": "Gift Kundali", "page": "kundali-form.html", "inr": 499}, "calendar": {"name": "Shop calendar 2027", "page": "dukaan-calendar-2027.html", "inr": 1499}, "calla": {"name": "Audio call 15 min", "page": "payment-done.html", "inr": 301, "svc": true}, "callb": {"name": "Audio call 30 min", "page": "payment-done.html", "inr": 501, "svc": true}, "callc": {"name": "Audio call 1 hour", "page": "payment-done.html", "inr": 901, "svc": true}, "videoa": {"name": "Video call 30 min", "page": "payment-done.html", "inr": 1101, "svc": true}, "videob": {"name": "Video call 1 hour", "page": "payment-done.html", "inr": 2101, "svc": true}, "kpack": {"name": "Sampurna Kundali + review + 30 min call", "page": "payment-done.html", "inr": 1101, "svc": true}, "remedy": {"name": "Remedies by message", "page": "payment-done.html", "inr": 199, "svc": true}, "samay": {"name": "Birth time correction", "page": "payment-done.html", "inr": 1101, "svc": true}, "meet": {"name": "Personal meeting, Lucknow", "page": "payment-done.html", "inr": 11000, "svc": true}, "visit": {"name": "Astrologer visits your place", "page": "payment-done.html", "inr": 21000, "svc": true}}, "until": {"vp": "2027-01-06T00:00:00+05:30"}};  // same as offer.json
 // A product from the list above, or a new one from offer.json "catalog" (so new reports need no redeploy).
 function PROD(id) {
   if (Object.prototype.hasOwnProperty.call(PRODUCTS, id)) return PRODUCTS[id];
   try {
     const c = offerCfg().catalog, x = c && Object.prototype.hasOwnProperty.call(c, id) ? c[id] : null;
-    if (x && /^[a-z0-9-]+\.html$/.test(String(x.page)) && Number(x.inr) > 0) return { name: String(x.name || id).slice(0, 60), page: String(x.page), inr: Number(x.inr), usd: null };
+    if (x && /^[a-z0-9-]+\.html$/.test(String(x.page)) && Number(x.inr) > 0) return { name: String(x.name || id).slice(0, 60), page: String(x.page), inr: Number(x.inr), usd: null, svc: x.svc === true };
   } catch (e) { /* no catalog */ }
   return undefined;
 }
@@ -170,6 +170,7 @@ function create(b) {
   if (!off && pc) { const row = partnerRow(pc); if (row && row.active) { off = row.disc; ctype = "partner"; code = pc; partner = pc; commPct = row.comm; } }
   const rc = String(b.ref || "").trim().toUpperCase();
   if (!off && /^JT[A-HJ-NP-Z2-9]{5}$/.test(rc) && rc !== String(b.own || "").toUpperCase()) { off = FRIEND_OFF; ctype = "referral"; code = rc; }
+  if (P.svc) { off = 0; ctype = ""; code = ""; partner = ""; commPct = 0; }  // codes are for reports, not for the astrologer's time
   let amount = cur === "USD" ? Math.round(list * (100 - off)) / 100 : Math.round(list * (100 - off) / 100);
   const ofr = offerFor(b.product);
   if (ofr) {
@@ -194,10 +195,14 @@ function create(b) {
   if (PM === "razorpay") {
     const r = rzp("post", "/orders", { amount: Math.round(amount * 100), currency: cur, receipt: oid,
       notes: { product: b.product, name: clip(name, 60), phone: clip(phone, 20), code: code ? ctype + " " + code : "" } });
-    if (r.code >= 300 || !r.json.id) return { ok: false, error: "razorpay", detail: (r.json && r.json.error && r.json.error.description) || r.code, currency: cur };
+    if (r.code >= 300 || !r.json.id) {
+      // Razorpay refused (wrong key, account on hold, network): the customer still pays by UPI, and you get one email an hour about it
+      rzpAlert((r.json && r.json.error && r.json.error.description) || "HTTP " + r.code); PM = "upi";
+    } else {
     row[3] = "CREATED"; row[25] = "RZP " + r.json.id; sheet(SHEET_ORDERS, HEAD).appendRow(row);
     return { ok: true, razorpay: true, order_id: oid, rzp_order_id: r.json.id, key_id: keyId, amount: amount, currency: cur, list: list,
       name: name, phone: phone, email: validEmail(b.email) ? b.email : "", desc: P.name, test: /^rzp_test_/.test(keyId) };
+    }
   }
   if (PM === "upi") {
     // exact rupees (no paise) — the customer taps "I have paid" and the order is confirmed by you (email / owner page) or by the WhatsApp screenshot
@@ -219,16 +224,54 @@ function verify(oid) {
   const f = findOrder(oid);
   if (!f) return { ok: false, error: "not found" };
   const v = f.values;
-  let status = v[3];
-  const rz = String(v[25] || "").match(/RZP (order_[A-Za-z0-9]+)/);
-  if (status !== "PAID" && status !== "FREE" && rz) {
-    const r = rzp("get", "/orders/" + rz[1]);
-    const st = r.json && r.json.status;   // created | attempted | paid
-    if (st === "paid") { status = "PAID"; f.sh.getRange(f.row, 4).setValue("PAID"); f.sh.getRange(f.row, 25).setValue(new Date()); }
-    else if (st) f.sh.getRange(f.row, 4).setValue(st === "attempted" ? "ATTEMPTED" : "CREATED");
-  }
+  const status = rzpCheck(f.sh, f.row, v);
   if (status !== "PAID" && status !== "FREE") return { ok: true, paid: false, status: status };
   return { ok: true, paid: true, order: details(v) };
+}
+
+// asks Razorpay about one order; when it is paid the row becomes PAID and you get an email (once)
+function rzpCheck(sh, rowNo, v) {
+  const rz = String(v[25] || "").match(/RZP (order_[A-Za-z0-9]+)/);
+  if (v[3] === "PAID" || v[3] === "FREE" || !rz) return v[3];
+  const r = rzp("get", "/orders/" + rz[1]), st = r.json && r.json.status;   // created | attempted | paid
+  if (st !== "paid") { const n = st === "attempted" ? "ATTEMPTED" : "CREATED"; if (st && n !== v[3]) sh.getRange(rowNo, 4).setValue(n); return st ? n : v[3]; }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let first = false;
+  try { if (sh.getRange(rowNo, 4).getValue() !== "PAID") { first = true; sh.getRange(rowNo, 4).setValue("PAID"); sh.getRange(rowNo, 25).setValue(new Date()); SpreadsheetApp.flush(); } } finally { lock.releaseLock(); }
+  if (first) try {
+    const P = PROD(v[2]) || { name: v[2], page: "" }, ph = String(v[13]).replace(/\D/g, ""), wa = ph.length === 10 ? "91" + ph : ph;
+    let x = {}; try { x = JSON.parse(v[23] || "{}"); } catch (e2) { x = {}; }
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "✅ Razorpay ₹" + v[4] + " — " + P.name + " — " + v[12],
+      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (P.svc ? "\n\nThis is a service: fix the time with the customer on WhatsApp." + (x.msg ? "\n\n" + x.msg : "") : "\nThe report opens for the customer by itself.") +
+      "\n\nWhatsApp: https://wa.me/" + wa + "\nCustomer's link: " + SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + v[1]);
+  } catch (x) { /* the sheet row is the record */ }
+  return "PAID";
+}
+function rzpAlert(why) {
+  try { const c = CacheService.getScriptCache(); if (c.get("rzp:alert")) return; c.put("rzp:alert", "1", 3600);
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "⚠️ Razorpay did not accept an order — customers are being shown UPI", "Razorpay said: " + why + "\n\nCheck the two keys in Script properties (RZP_KEY_ID, RZP_KEY_SECRET) and the account status in the Razorpay dashboard. Until it is fixed, customers pay by UPI and you confirm by hand.");
+  } catch (x) { /* */ }
+}
+// Someone paid but closed the page before coming back: this finds such orders every 10 minutes.
+function rzpSweep() {
+  const sh = sheet(SHEET_ORDERS, HEAD), last = sh.getLastRow(); if (last < 2) return;
+  const n = Math.min(150, last - 1), first = last - n + 1, rows = sh.getRange(first, 1, n, HEAD.length).getValues(), now = Date.now(); let asked = 0;
+  for (let i = rows.length - 1; i >= 0 && asked < 40; i--) {
+    const age = now - new Date(rows[i][0]).getTime(); if (age > 24 * 3600e3) break;
+    if (age < 3 * 60e3 || !/^(CREATED|ATTEMPTED)$/.test(String(rows[i][3])) || !/RZP order_/.test(String(rows[i][25]))) continue;
+    asked++; rzpCheck(sh, first + i, rows[i]);
+  }
+}
+// Run once from the editor after adding the two keys: says whether Razorpay accepts them, and starts the 10-minute check.
+function setupRazorpay() {
+  const pr = PropertiesService.getScriptProperties(), id = String(pr.getProperty("RZP_KEY_ID") || ""), sec = String(pr.getProperty("RZP_KEY_SECRET") || "");
+  if (!id || !sec) { Logger.log("❌ RZP_KEY_ID or RZP_KEY_SECRET is missing in Script properties (check the spelling)."); return; }
+  if (id !== id.trim() || sec !== sec.trim()) { Logger.log("❌ There is a space before or after a key — remove it."); return; }
+  const r = rzp("get", "/orders?count=1");
+  if (r.code !== 200) { Logger.log("❌ Razorpay did not accept the keys: " + ((r.json.error && r.json.error.description) || r.code)); return; }
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "rzpSweep") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("rzpSweep").timeBased().everyMinutes(10).create();
+  Logger.log("✅ Keys are correct (" + (/^rzp_live_/.test(id) ? "LIVE" : "TEST") + "). Payment mode now: " + payMode() + ". Unfinished orders are checked every 10 minutes.");
 }
 
 // ------------------------------------------------------------------ lookup (resend)
@@ -546,10 +589,13 @@ function panchangFacts() {
 // What both AIs (website + WhatsApp) know about paying. Straight UPI, no wallet.
 function payCtx(email, name, channel) {
   const wa = channel === "wa", site = "https://jyotishtark.in/";
-  return "HOW PAYING WORKS: there is no wallet, balance or top-up — every report and consultation is paid separately, straight to our UPI ID " + upiId() + " (" + upiName() + "). " +
-    "Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the amount appears → pay from any UPI app → tap “I have paid — open my report”; that page checks the payment and the report opens there by itself once confirmed (usually minutes). If it takes more than 10 minutes, a WhatsApp button appears to send the screenshot. and the link also comes on WhatsApp; it can be opened again at " + site + "my-report.html with the order number and phone. " +
-    "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → pay the fee by UPI → send the screenshot on WhatsApp → the astrologer fixes the call time there (7 AM–11 PM India time). The first 5-minute call is free (no payment). " +
-    "Only Indian payments (₹ by UPI) are accepted. Customers outside India should contact the astrologer on WhatsApp. Never invent bank or UPI details. There is no discount offer on the website; if someone mentions the ₹2 anniversary offer from an ad, tell them to message on WhatsApp (+91 92364 91389) about it.";
+  const R = payMode() === "razorpay";
+  return "HOW PAYING WORKS: there is no wallet, balance or top-up — every report and consultation is paid separately. " +
+    (R ? "Payment is online through Razorpay's secure checkout (UPI apps, cards, net banking); it is confirmed by itself, no screenshot is needed. Reports: on the report page fill the birth details, tap buy, enter the mobile number, pay in the window that opens → the report opens on that page. "
+       : "Payment goes straight to our UPI ID " + upiId() + " (" + upiName() + "). Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the amount appears → pay from any UPI app → tap “I have paid — open my report”; the report opens there once the payment is confirmed (usually minutes); after 10 minutes a WhatsApp button appears to send the screenshot. ") +
+    "A bought report can be opened again at " + site + "my-report.html with the order number and phone. " +
+    "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → pay the fee → send the ready message on WhatsApp → the astrologer fixes the call time there (7 AM–11 PM India time). The first 5-minute call is free (no payment). " +
+    "Only Indian payments in ₹ are accepted. Customers outside India should contact the astrologer on WhatsApp. Never invent bank or UPI details. If money was deducted but the report did not open, ask for the order number on WhatsApp. There is no discount offer on the website; if someone mentions the ₹2 anniversary offer from an ad, tell them to message on WhatsApp (+91 92364 91389) about it.";
 }
 
 // ------------------------------------------------------------------ weekly AI summary (email to you)

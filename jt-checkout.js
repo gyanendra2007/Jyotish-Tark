@@ -16,6 +16,9 @@ window.JTCheckout = (function () {
   const VP_END = Date.parse("2027-01-06T00:00:00+05:30");
   const PRICES = { kp: { inr: 99, usd: 0 }, nm: { inr: 199, usd: 0 }, sampurna: { inr: 299, usd: 0 }, premium: { inr: 1101, usd: 0 }, prashna: { inr: 101, usd: 0 }, mobile: { inr: 199, usd: 0 }, vp: { inr: Date.now() < VP_END ? 99 : 199, usd: 0 }, career: { inr: 99, usd: 0 }, gochar: { inr: 99, usd: 0 }, sadesati: { inr: 99, usd: 0 }, upay: { inr: 99, usd: 0 }, vsamay: { inr: 99, usd: 0 }, santan: { inr: 99, usd: 0 }, videsh: { inr: 99, usd: 0 }, shiksha: { inr: 99, usd: 0 }, milan: { inr: 49, usd: 0 }, vivah: { inr: 399, usd: 0 }, prem: { inr: 299, usd: 0 }, upgrade: { inr: 200, usd: 0 }, family: { inr: 299, usd: 0 }, mahina: { inr: 499, usd: 0 }, mahinaek: { inr: 49, usd: 0 }, naam: { inr: 199, usd: 0 }, muhurat: { inr: 251, usd: 0 }, gift: { inr: 499, usd: 0 }, calendar: { inr: 1499, usd: 0 } };
   const PAGE = { milan: "vivah-milan-report.html", kp: "kp-astrology.html", nm: "numerology.html", sampurna: "kundali-form.html", prashna: "kundali-se-poochho.html", mobile: "mobile-number-numerology.html", vp: "mera-2027.html", vivah: "vivah-milan-report.html", prem: "prem-report.html", career: "kundali-form.html", gochar: "kundali-form.html", sadesati: "kundali-form.html", upay: "kundali-form.html", shiksha: "kundali-form.html", videsh: "kundali-form.html", santan: "kundali-form.html", vsamay: "kundali-form.html", upgrade: "kundali-form.html", gift: "kundali-form.html", family: "family-varshphal-2027.html", mahina: "mera-mahina.html", mahinaek: "mera-mahina.html", naam: "shishu-naam-report.html", muhurat: "vyaktigat-muhurat.html", calendar: "dukaan-calendar-2027.html" };
+  // the astrologer's own time and work (prices live in offer.json "catalog"); after payment they open payment-done.html
+  const SERVICES = ["calla", "callb", "callc", "videoa", "videob", "kpack", "remedy", "samay", "meet", "visit"];
+  SERVICES.forEach((k) => { PAGE[k] = "payment-done.html"; });
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
@@ -277,19 +280,47 @@ window.JTCheckout = (function () {
     let R; try { R = await loadRazorpay(); } catch (e) { return false; }
     if (!R) return false;
     const back = `${SITE_ROOT()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(r.order_id)}`;
+    // if the page is closed after paying in a UPI app, the next visit finds this order again (see resume())
+    ls.set("jt_rzp_last", JSON.stringify({ o: r.order_id, u: back, t: Date.now() }));
+    let done = false;
+    const go = () => { if (done) return; done = true; location.href = back; };
     try {
       const rz = new R({
         key: r.key_id, order_id: r.rzp_order_id, amount: Math.round((Number(r.amount) || 0) * 100), currency: r.currency || "INR",
         name: "Jyotish Tark", description: r.desc || product, image: SITE_ROOT() + "logo.png",
         prefill: { name: r.name || "", contact: r.phone || "", email: r.email || "" },
         notes: { order: r.order_id }, theme: { color: "#7A1F1F" },
-        handler: () => { ga("rzp_success", { product }); location.href = back; },
-        modal: { ondismiss: () => { ga("rzp_dismiss", { product }); if (onClose) onClose(); } }
+        handler: () => { ga("rzp_success", { product }); go(); },
+        modal: { ondismiss: () => { ga("rzp_dismiss", { product }); if (onClose) onClose(); verify(r.order_id).then((v) => { if (v && v.ok && v.paid) go(); }).catch(() => { /* */ }); } }
       });
       rz.on("payment.failed", () => ga("rzp_failed", { product }));
       rz.open();
       return true;
     } catch (e) { return false; }
+  }
+  /* Paid, but never came back to the page (UPI app stayed open, browser closed): ask the server once and offer the link. */
+  function resume() {
+    let x = null; try { x = JSON.parse(ls.get("jt_rzp_last") || "null"); } catch (e) { x = null; }
+    if (!x || !x.o || orderParam()) { if (x && x.o === orderParam()) ls.set("jt_rzp_last", ""); return; }
+    if (Date.now() - x.t > 2 * 864e5) { ls.set("jt_rzp_last", ""); return; }
+    verify(x.o).then((v) => {
+      if (!v || !v.ok || !v.paid || document.getElementById("jcoRes")) return;
+      const en = document.documentElement.lang === "en", b = document.createElement("div");
+      b.id = "jcoRes"; b.setAttribute("role", "status");
+      b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483050;max-width:460px;margin:0 auto;background:#14532D;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:600 16px/1.5 Mukta,system-ui,sans-serif";
+      b.innerHTML = `${en ? "Your payment has been received ✓" : "आपका भुगतान मिल गया है ✓"}<div style="display:flex;gap:8px;margin-top:8px"><a style="flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:#fff;color:#14532D;font-weight:700;text-decoration:none">${en ? "Open it now" : "अभी खोलें"}</a><button type="button" style="min-width:46px;min-height:46px;border:1.5px solid rgba(255,255,255,.6);border-radius:10px;background:transparent;color:#fff;font:inherit;cursor:pointer" aria-label="${en ? "Close" : "बंद करें"}">×</button></div>`;
+      const a = b.querySelector("a"); a.href = String(x.u).indexOf(SITE_ROOT()) === 0 ? x.u : SITE_ROOT() + "my-report.html";
+      a.addEventListener("click", () => ls.set("jt_rzp_last", "")); b.querySelector("button").addEventListener("click", () => { ls.set("jt_rzp_last", ""); b.remove(); });
+      document.body.appendChild(b); ga("rzp_resume", {});
+    }).catch(() => { /* */ });
+  }
+  /* A consultation, remedy or meeting: o = {product, name, phone, email, msg, amount}. Resolves true when the Razorpay window opened;
+     false → the caller shows the plain UPI box. The server decides the price. */
+  async function service(o) {
+    let r; try { r = await post("create", { product: o.product, name: o.name, phone: o.phone, email: o.email || "", lang: "hi", extra: { msg: String(o.msg || "").slice(0, 1400) } }); } catch (e) { return false; }
+    if (!r || !r.ok || !r.razorpay || Math.round(r.amount) !== Math.round(o.amount)) return false;
+    ga("begin_checkout", { value: r.amount, currency: "INR", items: [{ item_name: o.product }] });
+    return openRazorpay(r, o.product, false, o.onClose);
   }
   const SITE_ROOT = () => { try { return location.origin.indexOf("http") === 0 ? location.origin + "/" : "https://jyotishtark.in/"; } catch (e) { return "https://jyotishtark.in/"; } };
 
@@ -351,7 +382,7 @@ window.JTCheckout = (function () {
     const run = (quiet) => {
       if (!quiet) show(`<div class="jco-s" aria-hidden="true"></div><h3>${T("भुगतान की पुष्टि हो रही है…", "Confirming your payment…")}</h3><p>${T("कृपया यह पेज बंद न करें।", "Please keep this page open.")}</p>`);
       verify(oid).then((r) => {
-        if (r && r.ok && r.paid) { ov.remove(); ga("purchase_verified", { product, transaction_id: oid }); try { const k = "jt-buy-" + oid; if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); const o = r.order || {}, amt = Number(o.amount) || ((PRICES[product] || {}).inr || 0); if (amt > 0) ga("purchase", { transaction_id: oid, value: amt, currency: o.currency || "INR", items: [{ item_name: product, price: amt, quantity: 1 }] }); } } catch (e) { /* ignore */ } onPaid(r.order, oid); askReview(oid, lang === "en"); return; }
+        if (r && r.ok && r.paid) { ov.remove(); ga("purchase_verified", { product, transaction_id: oid }); try { const k = "jt-buy-" + oid; if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); const o = r.order || {}, amt = Number(o.amount) || ((PRICES[product] || {}).inr || 0); if (amt > 0) ga("purchase", { transaction_id: oid, value: amt, currency: o.currency || "INR", items: [{ item_name: product, price: amt, quantity: 1 }] }); } } catch (e) { /* ignore */ } onPaid(r.order, oid); if (SERVICES.indexOf(product) < 0) askReview(oid, lang === "en"); return; }
         if (r && r.ok === false) { fail(T("यह ऑर्डर नहीं मिला", "Order not found"), T("इस ऑर्डर नंबर का कोई भुगतान नहीं मिला। अगर आपका पैसा कटा है तो भुगतान का स्क्रीनशॉट WhatsApp पर भेजें।", "No payment was found for this order number. If money was deducted, send the payment screenshot on WhatsApp.")); return; }
         if (r && r.ok && /^UPI/.test(r.status || "")) { waiting(); return; }
         if (tries++ < 5) { setTimeout(run, 3000); return; }
@@ -364,6 +395,7 @@ window.JTCheckout = (function () {
 
   if (!window.JTQR) { try { const s = document.createElement("script"); s.src = "jt-qr.js?v=1"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } }
   capturePartner();
+  setTimeout(resume, 2500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
   /* start(product, body) — create the order and open the payment screen straight away (for pages that collect
      the contact details themselves). Resolves with the server reply
@@ -378,5 +410,5 @@ window.JTCheckout = (function () {
     if (r.upi) { css(); const ov = document.createElement("div"); ov.className = "jco"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); document.body.appendChild(ov); upiScreen(ov, r, product, b && b.lang === "en"); return Object.assign({ redirect: true }, r); }
     return { ok: false, error: "sdk" };
   }
-  return { OFFER, offerOn, offerAmt, API, enabled, pay, start, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, pageFor, PRICES };
+  return { OFFER, offerOn, offerAmt, API, enabled, pay, start, service, SERVICES, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, pageFor, PRICES };
 })();
