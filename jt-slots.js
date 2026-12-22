@@ -4,10 +4,12 @@
    All times are India time, whatever the phone's own time zone is. */
 window.JTSlots = (function () {
   "use strict";
+  var EN = document.documentElement.lang === "en", L = function (h, e) { return EN ? e : h; };
   var IST = 330 * 6e4, WD = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"], MO = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+  if (EN) { WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]; MO = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]; }
   var P = function (ms) { var d = new Date(ms + IST); return { k: d.toISOString().slice(0, 10), d: d.getUTCDate(), m: d.getUTCMonth(), w: d.getUTCDay(), h: d.getUTCHours(), n: d.getUTCMinutes() }; };
-  function time(ms) { var p = P(ms), h = ((p.h + 11) % 12) + 1; return (p.h < 12 ? "सुबह " : p.h < 16 ? "दोपहर " : p.h < 20 ? "शाम " : "रात ") + h + ":" + ("0" + p.n).slice(-2); }
-  function day(ms) { var p = P(ms), t = P(Date.now()).k, t2 = P(Date.now() + 864e5).k; return p.k === t ? "आज" : p.k === t2 ? "कल" : WD[p.w]; }
+  function time(ms) { var p = P(ms), h = ((p.h + 11) % 12) + 1; if (EN) return h + ":" + ("0" + p.n).slice(-2) + (p.h < 12 ? " AM" : " PM"); return (p.h < 12 ? "सुबह " : p.h < 16 ? "दोपहर " : p.h < 20 ? "शाम " : "रात ") + h + ":" + ("0" + p.n).slice(-2); }
+  function day(ms) { var p = P(ms), t = P(Date.now()).k, t2 = P(Date.now() + 864e5).k; return p.k === t ? L("आज", "Today") : p.k === t2 ? L("कल", "Tomorrow") : WD[p.w]; }
   function label(ms) { var p = P(ms); return WD[p.w] + ", " + p.d + " " + MO[p.m] + " · " + time(ms); }
   function css() {
     if (document.getElementById("jts-l-css")) return; var s = document.createElement("style"); s.id = "jts-l-css";
@@ -26,7 +28,7 @@ window.JTSlots = (function () {
     css(); var days = {}, keys = [], cur = "", val = 0;
     times.forEach(function (t) { var k = P(t).k; if (!days[k]) { days[k] = []; keys.push(k); } days[k].push(t); });
     cur = keys[0];
-    el.innerHTML = '<div class="jsl"><p class="jsl-h">कॉल का समय चुनें <small>(भारतीय समय)</small></p><div class="jsl-d" role="group" aria-label="दिन"></div><div class="jsl-t" role="group" aria-label="समय"></div></div>';
+    el.innerHTML = '<div class="jsl"><p class="jsl-h">' + L("कॉल का समय चुनें <small>(भारतीय समय)</small>", "Choose a call time <small>(India time, IST)</small>") + '</p><div class="jsl-d" role="group" aria-label="' + L("दिन", "Day") + '"></div><div class="jsl-t" role="group" aria-label="' + L("समय", "Time") + '"></div></div>';
     var D = el.querySelector(".jsl-d"), T = el.querySelector(".jsl-t");
     D.innerHTML = keys.map(function (k) { var t = days[k][0], p = P(t); return '<button type="button" data-k="' + k + '">' + day(t) + "<small>" + p.d + " " + MO[p.m] + "</small></button>"; }).join("");
     function draw() {

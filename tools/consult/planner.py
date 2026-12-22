@@ -36,16 +36,16 @@ def block(en):
             '<div class="cpx-card cpx-3"><h3><i>3</i>%s</h3><p>%s</p></div></div>'
             '<aside class="cpx-sum" aria-live="polite"><h3>%s</h3><dl><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd id="cpxT">—</dd><dt>%s</dt><dd id="cpxP">%s</dd><dt>%s</dt><dd class="cpx-g">%s</dd></dl>'
             '<p class="cpx-tot"><span>%s</span><b id="cpxR">₹301</b></p><button type="button" class="cpx-go" id="cpxGo"%s>%s →</button><p class="cpx-note">%s</p></aside></div></section>\n'
-            '<script src="%sjt-consult-plan.js?v=1" defer></script>\n<!-- cpx:end -->') % (
+            '<script src="%sjt-consult-plan.js?v=3" defer></script>\n<!-- cpx:end -->') % (
         'en' if en else 'hi', T('पहली 5 मिनट निःशुल्क', 'First 5 minutes free'), T('3 आसान चरणों में परामर्श बुक करें', 'Book a consultation in 3 easy steps'),
         T('बिना डर, बिना महँगे रत्न के दबाव — आपकी कुंडली पर साफ़ और व्यावहारिक बात।', 'No fear, no pressure to buy costly gemstones — clear, practical talk about your chart.'),
         T('अपना मुख्य विषय चुनें', 'Choose your main topic'), topics, T('कॉल की अवधि और माध्यम चुनें', 'Choose the call length and mode'), plans,
         T('विवरण और समय', 'Details and time'),
-        T('अगले बॉक्स में नाम, WhatsApp नंबर और जन्म विवरण भरें, फिर खाली समय चुनें (सुबह 7 से रात 11 बजे, कम से कम 4 घंटे बाद, 7 दिन तक)। भुगतान वॉलेट बैलेंस से होता है; 4 घंटे पहले तक रद्द करने पर पूरा पैसा वॉलेट में वापस।',
-          'Tap the button and send the ready WhatsApp message with your name and birth details; the time is fixed there (7 AM – 11 PM India time).'),
+        T('अगले बॉक्स में कॉल का खाली समय चुनें, नाम और जन्म विवरण भरें और ऑनलाइन भुगतान करें। भुगतान होते ही बुकिंग पक्की। कोई समय ठीक न लगे तो भुगतान के बाद WhatsApp पर तय करें।',
+          'In the box that opens, pick a free time (India time), fill your name, WhatsApp number and birth details, and pay online. If no time suits you, it can be fixed on WhatsApp after payment.'),
         T('बुकिंग सारांश', 'Booking summary'), T('ज्योतिषी', 'Astrologer'), T('ज्ञानेंद्र सिंह तोमर', 'Gyanendra Singh Tomar'), T('विषय', 'Topic'), T('पैकेज', 'Package'), T('ऑडियो · 15 मिनट', 'Audio · 15 min'),
         T('बोनस', 'Bonus'), T('पहली बार: 5 मिनट मुफ़्त', 'First time: 5 min free'), T('कुल शुल्क', 'Total'),
-        '' if en else ' data-jt-bot="plan:a15"', T('समय चुनें और बुक करें', 'Book on WhatsApp'),
+        '' if en else ' data-jt-bot="plan:a15"', T('समय चुनें और बुक करें', 'Choose a time and pay'),
         T('100% गोपनीय · कॉल से पहले आपकी कुंडली तैयार रखी जाती है।', '100% private · your chart is prepared before the call.'), '../' if en else '')
 
 CSS = '''<style id="cpx-css">

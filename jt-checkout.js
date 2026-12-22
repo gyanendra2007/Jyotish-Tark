@@ -63,6 +63,7 @@ window.JTCheckout = (function () {
   // a slim strip so a visitor who came through a partner link sees the discount before paying
   // English pages that have their own copy of a product page (the report then comes in English)
   const EN_PAGE = { milan: "en/vivah-milan-report.html", kp: "en/kp-astrology.html", sampurna: "en/kundali-form.html", vp: "en/mera-2027.html", nm: "en/numerology.html", mobile: "en/mobile-number-numerology.html", vivah: "en/vivah-milan-report.html", prem: "en/prem-report.html", career: "en/kundali-form.html", gochar: "en/kundali-form.html", sadesati: "en/kundali-form.html", upay: "en/kundali-form.html", shiksha: "en/kundali-form.html", videsh: "en/kundali-form.html", santan: "en/kundali-form.html", vsamay: "en/kundali-form.html", upgrade: "en/kundali-form.html" };
+  SERVICES.forEach((k) => { EN_PAGE[k] = "en/payment-done.html"; });
   const pageFor = (product, en) => (en && EN_PAGE[product]) || PAGE[product] || "";
   const PAGE_PRODUCT = { "kp-astrology.html": "kp", "numerology.html": "nm", "kundali-form.html": "sampurna", "mobile-number-numerology.html": "mobile", "mera-2027.html": "vp", "kundali-se-poochho.html": "prashna", "vivah-milan-report.html": "vivah", "prem-report.html": "prem" };
   function banner() {
@@ -184,9 +185,9 @@ window.JTCheckout = (function () {
         if (opts.onFree && st.promo && st.promoOff >= 100 && r && r.error === "unknown product") { ov.remove(); opts.onFree(); return; }
         // server problem → still let the customer pay by UPI and send the screenshot on WhatsApp (we send the report)
         if (window.JTUPIBox && !(r && /^(phone|name|promo|item|partner|offer_wait)$/.test(String(r.error || "")))) {
-          const nm = { kp: "KP रिपोर्ट", nm: "अंक ज्योतिष रिपोर्ट", sampurna: "सम्पूर्ण कुंडली", prashna: "एक प्रश्न", mobile: "मोबाइल नंबर रिपोर्ट", vp: "वर्षफल 2027 रिपोर्ट", vivah: "विवाह मिलान रिपोर्ट", prem: "प्रेम जीवन रिपोर्ट", milan: "कुंडली मिलान पत्र", career: "करियर रिपोर्ट", gochar: "गुरु-शनि गोचर रिपोर्ट", sadesati: "साढ़ेसाती रिपोर्ट", upay: "उपाय रिपोर्ट", vsamay: "विवाह समय रिपोर्ट", santan: "संतान रिपोर्ट", videsh: "विदेश योग रिपोर्ट", shiksha: "शिक्षा रिपोर्ट", upgrade: "सम्पूर्ण कुंडली (अपग्रेड)", family: "परिवार वर्षफल 2027", mahina: "मेरा महीना (12 महीने)", mahinaek: "मेरा महीना (1 महीना)", naam: "शिशु नाम रिपोर्ट", muhurat: "व्यक्तिगत मुहूर्त रिपोर्ट", gift: "गिफ्ट कुंडली", calendar: "दुकान का 2027 कैलेंडर" }[product] || product;
+          const nm = en ? (r && r.desc) || EN_NAME[product] || "Report" : { kp: "KP रिपोर्ट", nm: "अंक ज्योतिष रिपोर्ट", sampurna: "सम्पूर्ण कुंडली", prashna: "एक प्रश्न", mobile: "मोबाइल नंबर रिपोर्ट", vp: "वर्षफल 2027 रिपोर्ट", vivah: "विवाह मिलान रिपोर्ट", prem: "प्रेम जीवन रिपोर्ट", milan: "कुंडली मिलान पत्र", career: "करियर रिपोर्ट", gochar: "गुरु-शनि गोचर रिपोर्ट", sadesati: "साढ़ेसाती रिपोर्ट", upay: "उपाय रिपोर्ट", vsamay: "विवाह समय रिपोर्ट", santan: "संतान रिपोर्ट", videsh: "विदेश योग रिपोर्ट", shiksha: "शिक्षा रिपोर्ट", upgrade: "सम्पूर्ण कुंडली (अपग्रेड)", family: "परिवार वर्षफल 2027", mahina: "मेरा महीना (12 महीने)", mahinaek: "मेरा महीना (1 महीना)", naam: "शिशु नाम रिपोर्ट", muhurat: "व्यक्तिगत मुहूर्त रिपोर्ट", gift: "गिफ्ट कुंडली", calendar: "दुकान का 2027 कैलेंडर" }[product] || product;
           const amt = price(product, curOff()).v;
-          const msg = `नमस्ते, मैंने ${nm} के लिए ₹${amt} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nनाम: ${d.name || ""}\nजन्म तिथि: ${d.dob || ""}${d.time ? "\nजन्म समय: " + d.time : ""}${d.place ? "\nजन्म स्थान: " + d.place : ""}${q ? "\nप्रश्न: " + q : ""}\nमोबाइल: ${phone}\n(jyotishtark.in से)${opts.waNote ? "\n" + opts.waNote : ""}`;
+          const msg = en ? `Hello, I have paid ₹${amt} by UPI for: ${nm} (screenshot attached).\nName: ${d.name || ""}\nDate of birth: ${d.dob || ""}${d.time ? "\nTime of birth: " + d.time : ""}${d.place ? "\nPlace of birth: " + d.place : ""}${q ? "\nQuestion: " + q : ""}\nMobile: ${phone}\n(from jyotishtark.in, English)` : `नमस्ते, मैंने ${nm} के लिए ₹${amt} UPI से भेजे हैं (स्क्रीनशॉट साथ में)।\nनाम: ${d.name || ""}\nजन्म तिथि: ${d.dob || ""}${d.time ? "\nजन्म समय: " + d.time : ""}${d.place ? "\nजन्म स्थान: " + d.place : ""}${q ? "\nप्रश्न: " + q : ""}\nमोबाइल: ${phone}\n(jyotishtark.in से)${opts.waNote ? "\n" + opts.waNote : ""}`;
           ov.remove();
           window.JTUPIBox({ amount: amt, title: nm, msg, note: "JT " + product });
           return;
@@ -210,12 +211,13 @@ window.JTCheckout = (function () {
      "भुगतान हो गया" and the report opens at once (the order is noted as "UPI — not checked" so it
      can be matched with the bank SMS later). Only Indian payments: customers outside India are asked
      to contact us on WhatsApp. */
+  const EN_NAME = { milan: "Kundali Milan Patra", kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report", career: "Career Report", gochar: "Jupiter–Saturn Transit Report", sadesati: "Sade Sati Report", upay: "Remedies Report", shiksha: "Education Report", videsh: "Foreign Yoga Report", santan: "Children Report", vsamay: "Marriage Timing Report", upgrade: "Full Kundali (upgrade)", family: "Family Varshphal 2027", mahina: "Mera Mahina (12 months)", mahinaek: "Mera Mahina (1 month)", naam: "Baby Name Report", muhurat: "Personal Muhurat Report", gift: "Gift Kundali", calendar: "Shop Calendar 2027" };
   function upiScreen(ov, r, product, en, seen) {
     const T = (h, e) => (en ? e : h), oid = r.order_id, amt = Math.floor(Number(r.amount) || 0);  // exact rupees, no paise (Dec 2026)
     const rs = String(amt);
     const back = `${SITE_ROOT()}${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(oid)}`;
     const waL = (t) => `https://wa.me/919236491389?text=${encodeURIComponent(t)}`;
-    const NAME = { milan: "Kundali Milan Patra", kp: "KP Report", nm: "Numerology Report", sampurna: "Sampurna Kundali", prashna: "One Question", mobile: "Mobile Number Report", vp: "Varshphal 2027", vivah: "Marriage Match Report", prem: "Love Life Report", career: "Career Report", gochar: "Jupiter–Saturn Transit Report", sadesati: "Sade Sati Report", upay: "Remedies Report", shiksha: "Education Report", videsh: "Foreign Yoga Report", santan: "Children Report", vsamay: "Marriage Timing Report", upgrade: "Full Kundali (upgrade)", family: "Family Varshphal 2027", mahina: "Mera Mahina (12 months)", mahinaek: "Mera Mahina (1 month)", naam: "Baby Name Report", muhurat: "Personal Muhurat Report", gift: "Gift Kundali", calendar: "Shop Calendar 2027" }[product] || product;
+    const NAME = EN_NAME[product] || product;
     let tzIndia = true; try { tzIndia = /Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) { /* */ }
     ls.set("jt_upi_last", JSON.stringify({ o: oid, p: product, a: amt, t: Date.now() }));
     ga("upi_shown", { product, value: amt, currency: "INR", abroad: tzIndia ? 0 : 1 });
@@ -321,11 +323,11 @@ window.JTCheckout = (function () {
      Razorpay window opened; "slot" when somebody else has just taken that time;
      false → the caller shows the plain UPI box. The server decides the price. */
   async function service(o) {
-    let r; try { r = await post("create", { product: o.product, name: o.name, phone: o.phone, email: o.email || "", lang: "hi", slot: o.slot || 0, extra: { msg: String(o.msg || "").slice(0, 1400) } }); } catch (e) { return false; }
+    let r; try { r = await post("create", { product: o.product, name: o.name, phone: o.phone, email: o.email || "", lang: o.lang === "en" ? "en" : "hi", slot: o.slot || 0, extra: { msg: String(o.msg || "").slice(0, 1400) } }); } catch (e) { return false; }
     if (r && r.error === "slot") return "slot";
     if (!r || !r.ok || !r.razorpay || Math.round(r.amount) !== Math.round(o.amount)) return false;
     ga("begin_checkout", { value: r.amount, currency: "INR", items: [{ item_name: o.product }] });
-    return openRazorpay(r, o.product, false, o.onClose);
+    return openRazorpay(r, o.product, o.lang === "en", o.onClose);
   }
   const SITE_ROOT = () => { try { return location.origin.indexOf("http") === 0 ? location.origin + "/" : "https://jyotishtark.in/"; } catch (e) { return "https://jyotishtark.in/"; } };
 

@@ -1,6 +1,6 @@
 /* Consultation page planner (tools/consult/planner.py writes the HTML): pick a topic and a call, see the summary.
    Hindi: the button carries data-jt-bot="plan:<id>" so jt-site.js opens its booking box; the topic goes into the question box.
-   English: the button opens WhatsApp with a ready message. */
+   English: paid calls open the booking and payment box (JTBook in jt-site.js); the free call opens WhatsApp. */
 (function () {
   var R = document.getElementById("plan"); if (!R || !R.classList.contains("cpx")) return;
   var EN = R.getAttribute("data-lang") === "en", go = document.getElementById("cpxGo"), topic = "", plan = R.querySelector(".cpx-p[aria-pressed=true]");
@@ -9,6 +9,7 @@
     document.getElementById("cpxT").textContent = topic || "—";
     document.getElementById("cpxP").textContent = plan.getAttribute("data-name");
     document.getElementById("cpxR").textContent = money(+plan.getAttribute("data-price"));
+    if (EN) go.textContent = +plan.getAttribute("data-price") ? "Choose a time and pay →" : "Book on WhatsApp →";
     if (!EN) go.setAttribute("data-jt-bot", "plan:" + plan.getAttribute("data-plan"));
   }
   R.addEventListener("click", function (e) {
@@ -20,6 +21,7 @@
   go.addEventListener("click", function () {
     try { if (window.gtag) window.gtag("event", "consult_plan", { plan: plan.getAttribute("data-plan"), topic: topic }); } catch (x) { /* */ }
     if (EN) {
+      if (window.JTBook && window.JTBook(plan.getAttribute("data-plan"), topic)) return; // paid calls: time + payment on this page
       window.open("https://wa.me/919236491389?text=" + encodeURIComponent("Hello, I would like to book: " + plan.getAttribute("data-name") + " (" + money(+plan.getAttribute("data-price")) + ")" + (topic ? "\nTopic: " + topic : "") + "\nMy name, date, time and place of birth:"), "_blank", "noopener");
       return;
     }

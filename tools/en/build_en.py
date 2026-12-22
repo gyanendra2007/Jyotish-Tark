@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=26">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=84" defer></script>
+  <script src="../jt-site.js?v=85" defer></script>
 <script>/*jt-theme*/(function(){{try{{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){{h.classList.add("jtd");document.write("<script src='/jt-dark.js?v=1'></scr"+"ipt>")}}}}catch(e){{}}}})()</script>
 </head>
 <body>'''
@@ -193,6 +193,8 @@ COMBOS = [
           ('Full Kundali + astrologer’s review + 30-min call', '₹1,101', 'The astrologer personally reviews your Full Kundali Report, adds his own notes, then explains it on a 30-minute audio call.'),
           ('Remedies by message', '₹199', 'Remedies based on your chart, sent as a WhatsApp message — no call.')]
 def plan_card(t, d, p, s):
+    pid = {'First call|5 minutes': '', 'Audio call|15 minutes': 'a15', 'Audio call|30 minutes': 'a30', 'Audio call|1 hour': 'a60', 'Video call|30 minutes': 'v30', 'Video call|1 hour': 'v60'}.get(t + '|' + d, 'k30' if t.startswith('Full Kundali +') else 'rem' if t.startswith('Remedies') else '')
+    if pid: return f'<div class="rs-card" style="display:flex;flex-direction:column;gap:6px"><p class="rs-kicker" style="margin:0">{t}</p><h3 style="margin:0">{d}</h3><p style="font-size:28px;font-weight:800;color:#7A1F1F;margin:0">{p}</p><p style="margin:0">{s}</p><a class="rs-btn" style="margin-top:auto" href="consultation.html#plan-{pid}" data-jt-book="{pid}">{"Pay and get remedies" if pid == "rem" else "Choose a time and pay"}</a></div>'
     msg = f'Hello, I would like to book: {t} · {d} ({p}). My name, date, time and place of birth are:'
     return f'<div class="rs-card" style="display:flex;flex-direction:column;gap:6px"><p class="rs-kicker" style="margin:0">{t}</p><h3 style="margin:0">{d}</h3><p style="font-size:28px;font-weight:800;color:#7A1F1F;margin:0">{p}</p><p style="margin:0">{s}</p><a class="rs-btn" style="margin-top:auto" href="{wa(msg)}" target="_blank" rel="noopener">Book on WhatsApp</a></div>'
 CONSULT = f'''<main id="main" class="rs-page fx-page">
@@ -200,7 +202,7 @@ CONSULT = f'''<main id="main" class="rs-page fx-page">
   <section class="rs-hero fx-hero"><div>
     <p class="rs-kicker">TALK DIRECTLY TO ASTROLOGER GYANENDRA SINGH TOMAR</p>
     <h1>Astrology consultation — <span>first 5 minutes free</span></h1>
-    <p class="rs-lead">Talk about your chart, career, marriage, children, business or any confusion on an audio or video call, in English or Hindi. The first 5-minute call is free; other calls are paid in advance and the time is fixed on WhatsApp.</p>
+    <p class="rs-lead">Talk about your chart, career, marriage, children, business or any confusion on an audio or video call, in English or Hindi. The first 5-minute call is free; for other calls you pick a free time, pay online, and the booking is confirmed at once.</p>
     <p class="fx-date">✓ First 5 minutes free · ✓ English or Hindi · ✓ WhatsApp audio / video</p>
   </div></section>
   <section class="rs-sec"><h2>Audio and video calls</h2><div class="fx-two" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{''.join(plan_card(*p) for p in PLANS)}</div></section>
@@ -211,13 +213,13 @@ CONSULT = f'''<main id="main" class="rs-page fx-page">
     {plan_card('Astrologer at your place', 'By appointment', '₹21,000', 'Gyanendra Singh Tomar visits your home or place — no extra travel charge.')}
   </div><p class="rs-note">In-person meetings are paid in advance when the appointment is confirmed. The payment is not refundable, but the date can be changed with 48 hours’ notice.</p></section>
   <section class="rs-sec"><h2>How booking works</h2><ol class="fx-steps">
-    <li><strong>Choose an option</strong> above and tap “Book on WhatsApp”.</li>
-    <li><strong>Send your details</strong>: name, date of birth, time of birth and place of birth.</li>
-    <li><strong>Pay</strong>: by Indian UPI only; if you are outside India, please contact us on WhatsApp. (The free 5-minute call needs no payment.)</li>
-    <li><strong>Get your time slot</strong> on WhatsApp, at a time that suits you (we are in IST, UTC+5:30).</li></ol></section>
+    <li><strong>Choose an option</strong> above and tap “Choose a time and pay”.</li>
+    <li><strong>Pick a free time and fill your details</strong>: name, WhatsApp number, date, time and place of birth. Times are India time (IST, UTC+5:30).</li>
+    <li><strong>Pay online</strong>: UPI, Indian cards or net banking. The booking is confirmed as soon as you pay. (The free 5-minute call needs no payment.) Outside India, message us on WhatsApp to pay by PayPal or Wise.</li>
+    <li><strong>Take the call</strong>: the astrologer calls you on WhatsApp at that time. You can change the time on your booking page up to 4 hours before. If no time is shown or none suits you, the time is fixed on WhatsApp after payment.</li></ol></section>
   <section class="rs-sec" id="faq"><h2>Frequently asked questions</h2><div class="rs-faq">
     <details><summary>What does “first 5 minutes free” mean?</summary><p>First-time callers get one free 5-minute call — once per mobile number. Tell us your concern; for a detailed discussion choose any paid call.</p></details>
-    <details><summary>When do I pay?</summary><p>Except for the free first call, every consultation is paid in advance. Payment is by Indian UPI only; if you are outside India, please contact us on WhatsApp.</p></details>
+    <details><summary>When do I pay?</summary><p>Except for the free first call, every consultation is paid in advance, online on this page (UPI, Indian cards or net banking). You choose the call time while paying. If you are outside India, please message us on WhatsApp to pay by PayPal or Wise.</p></details>
     <details><summary>Can I change my appointment date?</summary><p>Yes. In-person appointments can be moved with 48 hours’ notice. The advance payment is not refunded — only the date can be changed.</p></details>
     <details><summary>What should I keep ready for the call?</summary><p>Your date of birth, the exact time of birth (as accurate as possible), place of birth, and your two or three main questions.</p></details>
     <details><summary>Does a consultation guarantee results?</summary><p>No. Astrology offers guidance, not guarantees. For health, legal or financial decisions please consult a doctor, lawyer or financial adviser. Full terms: <a href="../terms-of-service.html">Terms</a> · <a href="../cancellation.html">Cancellation</a> · <a href="../refund.html">Refund</a></p></details>

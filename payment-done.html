@@ -18,6 +18,9 @@
     <meta name="keywords" content="jyotish tark report download, my kundali report">
     <meta name="author" content="Gyanendra Singh Tomar - Jyotish Tark">
     <meta name="robots" content="noindex">
+  <link rel="alternate" hreflang="hi" href="https://jyotishtark.in/payment-done.html">
+  <link rel="alternate" hreflang="en" href="https://jyotishtark.in/en/payment-done.html">
+  <link rel="alternate" hreflang="x-default" href="https://jyotishtark.in/payment-done.html">
   <link rel="canonical" href="https://jyotishtark.in/payment-done.html">
     <meta property="og:url" content="https://jyotishtark.in/payment-done.html"><meta property="og:type" content="website"><meta property="og:image" content="https://jyotishtark.in/logo.png">
     <meta property="og:locale" content="hi_IN"><meta property="og:site_name" content="Jyotish Tark"><meta name="twitter:card" content="summary_large_image">
@@ -25,13 +28,13 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
     <link rel="stylesheet" href="jt-theme.css?v=26">
-    <script src="jt-site.js?v=84" defer></script>
+    <script src="jt-site.js?v=85" defer></script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <script src="jt-checkout.js?v=46" defer></script>
-    <script src="jt-slots.js?v=1" defer></script>
+    <script src="jt-checkout.js?v=47" defer></script>
+    <script src="jt-slots.js?v=2" defer></script>
 <link rel="stylesheet" href="jt-calc.css?v=1">
 <script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=1"></scr'+'ipt>')}}catch(e){}})()</script>
 </head>
@@ -73,44 +76,46 @@
 /* a consultation / remedy / meeting was paid: confirm with the server; a call shows its booked time (it can be changed here), or free times to choose from */
 addEventListener("load", function () {
   var T = { calla: "ऑडियो कॉल · 15 मिनट", callb: "ऑडियो कॉल · 30 मिनट", callc: "ऑडियो कॉल · 1 घंटा", videoa: "वीडियो कॉल · 30 मिनट", videob: "वीडियो कॉल · 1 घंटा", kpack: "सम्पूर्ण कुंडली + ज्योतिषी की जाँच + 30 मिनट कॉल", remedy: "उपाय (WhatsApp संदेश)", samay: "जन्म समय सुधार", meet: "व्यक्तिगत भेंट · लखनऊ", visit: "ज्योतिषी आपके स्थान पर" };
+  var EN = document.documentElement.lang === "en", L = function (h, e) { return EN ? e : h; };
+  if (EN) T = { calla: "Audio call · 15 minutes", callb: "Audio call · 30 minutes", callc: "Audio call · 1 hour", videoa: "Video call · 30 minutes", videob: "Video call · 1 hour", kpack: "Full Kundali + astrologer’s review + 30-minute call", remedy: "Remedies (WhatsApp message)", samay: "Birth time correction", meet: "In-person meeting · Lucknow", visit: "Astrologer at your place" };
   var MIN = { calla: 15, callb: 30, callc: 60, videoa: 30, videob: 60, kpack: 30 }, S = window.JTSlots, pd = document.getElementById("pd");
   var p = new URLSearchParams(location.search).get("jtpaid"), esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   if (!T[p] || !window.JTCheckout) return;
   JTCheckout.confirm(p, function (o, oid) {
-    var a = Number(o.amount) || 0, m = (o.extra && o.extra.msg) || "नमस्ते, मैंने " + T[p] + " के लिए ₹" + a + " का भुगतान कर दिया है।\nनाम: " + (o.name || "");
-    var wa = function (t, label, cls) { return '<a class="jc-btn' + (cls || "") + '"' + (cls ? "" : ' style="background:#15803D"') + ' target="_blank" rel="noopener" href="https://wa.me/919236491389?text=' + encodeURIComponent(t + "\nऑर्डर: " + oid) + '">' + label + "</a>"; };
-    var top = '<h2>✓ ₹' + a.toLocaleString("en-IN") + ' का भुगतान मिल गया</h2><p><b>' + T[p] + '</b><br>' + esc(o.name) + ' · ऑर्डर नंबर <b>' + esc(oid) + '</b></p>';
-    var foot = '<p class="jc-note">यह पेज सेव कर लें या ऑर्डर नंबर सँभालकर रखें। कोई भी सवाल हो तो इसी नंबर के साथ लिखें।</p>';
+    var a = Number(o.amount) || 0, m = (o.extra && o.extra.msg) || (EN ? "Hello, I have paid ₹" + a + " for: " + T[p] + "\nName: " : "नमस्ते, मैंने " + T[p] + " के लिए ₹" + a + " का भुगतान कर दिया है।\nनाम: ") + (o.name || "");
+    var wa = function (t, label, cls) { return '<a class="jc-btn' + (cls || "") + '"' + (cls ? "" : ' style="background:#15803D"') + ' target="_blank" rel="noopener" href="https://wa.me/919236491389?text=' + encodeURIComponent(t + L("\nऑर्डर: ", "\nOrder: ") + oid) + '">' + label + "</a>"; };
+    var top = '<h2>✓ ₹' + a.toLocaleString("en-IN") + '' + L(' का भुगतान मिल गया</h2>', ' received</h2>') + '<p><b>' + T[p] + '</b><br>' + esc(o.name) + L(' · ऑर्डर नंबर <b>', ' · order number <b>') + esc(oid) + '</b></p>';
+    var foot = '<p class="jc-note">' + L('यह पेज सेव कर लें या ऑर्डर नंबर सँभालकर रखें। कोई भी सवाल हो तो इसी नंबर के साथ लिखें।', 'Save this page or keep the order number. For any question, write to us with this number.') + '</p>';
     function booked(b, can) {
       var at = S.label(b.start);
-      pd.innerHTML = '<h2>✓ आपकी कॉल बुक हो गई</h2><p style="margin:12px 0;padding:14px 16px;border-radius:12px;background:#EDF8EF;border:1px solid #A9D5B2;color:#14532D;font-size:21px;font-weight:700;line-height:1.4">' + at + '<br><span style="font-size:15px;font-weight:500">भारतीय समय · ' + T[p] + '</span></p><p>इस समय ज्योतिषी जी आपके WhatsApp नंबर <b>' + esc(o.phone) + '</b> पर ' + (/^video/.test(p) ? "वीडियो " : "") + 'कॉल करेंगे। ₹' + a.toLocaleString("en-IN") + ' मिल गए · ऑर्डर नंबर <b>' + esc(oid) + '</b></p>' +
-        '<p>जन्म विवरण और अपने प्रश्न पहले भेज दें, ताकि कॉल में पूरा समय बात के लिए मिले।</p><p style="display:flex;flex-wrap:wrap;gap:10px">' + wa(m + "\nकॉल का समय: " + at, "WhatsApp पर विवरण भेजें") + '<button type="button" class="jc-btn l" data-ics>कैलेंडर में जोड़ें</button>' + (can ? '<button type="button" class="jc-btn l" data-mv>समय बदलें</button>' : "") + '</p><div data-pk></div>' + (can ? '<p class="jc-note">समय कॉल से 4 घंटे पहले तक यहीं बदल सकते हैं।</p>' : "") + foot;
-      pd.querySelector("[data-ics]").addEventListener("click", function () { S.ics(b.start, MIN[p], "ज्योतिष तर्क — " + T[p], "ऑर्डर: " + oid + "\n" + location.href); });
-      var mv = pd.querySelector("[data-mv]"); if (mv) mv.addEventListener("click", function () { mv.disabled = true; picker(pd.querySelector("[data-pk]"), "नया समय पक्का करें", function () { mv.disabled = false; }); });
+      pd.innerHTML = '<h2>' + L('✓ आपकी कॉल बुक हो गई', '✓ Your call is booked') + '</h2><p style="margin:12px 0;padding:14px 16px;border-radius:12px;background:#EDF8EF;border:1px solid #A9D5B2;color:#14532D;font-size:21px;font-weight:700;line-height:1.4">' + at + '<br><span style="font-size:15px;font-weight:500">' + L('भारतीय समय · ', 'India time (IST) · ') + '' + T[p] + '</span></p><p>' + (EN ? 'At this time the astrologer will ' + (/^video/.test(p) ? 'video call' : 'call') + ' you on your WhatsApp number <b>' + esc(o.phone) + '</b>. ₹' + a.toLocaleString("en-IN") + ' received · order number <b>' + esc(oid) + '</b>' : 'इस समय ज्योतिषी जी आपके WhatsApp नंबर <b>' + esc(o.phone) + '</b> पर ' + (/^video/.test(p) ? "वीडियो " : "") + 'कॉल करेंगे। ₹' + a.toLocaleString("en-IN") + ' मिल गए · ऑर्डर नंबर <b>' + esc(oid) + '</b>') + '</p>' +
+        '<p>' + L('जन्म विवरण और अपने प्रश्न पहले भेज दें, ताकि कॉल में पूरा समय बात के लिए मिले।', 'Send your birth details and questions beforehand, so the whole call can be spent talking.') + '</p><p style="display:flex;flex-wrap:wrap;gap:10px">' + wa(m + L("\nकॉल का समय: ", "\nCall time: ") + at, L("WhatsApp पर विवरण भेजें", "Send details on WhatsApp")) + '<button type="button" class="jc-btn l" data-ics>' + L('कैलेंडर में जोड़ें', 'Add to calendar') + '</button>' + (can ? '<button type="button" class="jc-btn l" data-mv>' + L('समय बदलें', 'Change the time') + '</button>' : "") + '</p><div data-pk></div>' + (can ? '<p class="jc-note">' + L('समय कॉल से 4 घंटे पहले तक यहीं बदल सकते हैं।', 'You can change the time here up to 4 hours before the call.') + '</p>' : "") + foot;
+      pd.querySelector("[data-ics]").addEventListener("click", function () { S.ics(b.start, MIN[p], L("ज्योतिष तर्क — ", "Jyotish Tark — ") + T[p], L("ऑर्डर: ", "Order: ") + oid + "\n" + location.href); });
+      var mv = pd.querySelector("[data-mv]"); if (mv) mv.addEventListener("click", function () { mv.disabled = true; picker(pd.querySelector("[data-pk]"), L("नया समय पक्का करें", "Confirm the new time"), function () { mv.disabled = false; }); });
     }
     // free times → one button fixes the chosen one. With no free times the box stays empty and WhatsApp remains.
     function picker(box, btn, empty, why) {
-      box.innerHTML = "<p>खाली समय देख रहे हैं…</p>";
+      box.innerHTML = L("<p>खाली समय देख रहे हैं…</p>", "<p>Looking for free times…</p>");
       S.load(p).then(function (t) {
-        if (!t.length) { box.innerHTML = empty ? "<p>अभी कोई खाली समय नहीं दिख रहा। WhatsApp पर लिख दें, समय तय हो जाएगा।</p>" : ""; if (empty) empty(); return; }
+        if (!t.length) { box.innerHTML = empty ? L("<p>अभी कोई खाली समय नहीं दिख रहा। WhatsApp पर लिख दें, समय तय हो जाएगा।</p>", "<p>No free time is showing right now. Write to us on WhatsApp and we will fix one.</p>") : ""; if (empty) empty(); return; }
         box.innerHTML = '<div style="margin:12px 0;padding:14px;border:1px solid #E8DCC4;border-radius:12px;background:#fff">' + (why ? '<p style="color:#B42318;font-weight:700">' + why + "</p>" : "") + '<div data-s></div><p role="alert" data-e style="color:#B42318;font-weight:600;min-height:1.4em;margin:8px 0"></p><button type="button" class="jc-btn" data-ok>' + btn + "</button></div>";
         var pk = S.mount(box.querySelector("[data-s]"), t), e = box.querySelector("[data-e]"), ok = box.querySelector("[data-ok]");
         ok.addEventListener("click", function () {
-          if (!pk.value()) { e.textContent = "कृपया एक समय चुनें।"; return; }
-          e.textContent = ""; ok.disabled = true; ok.textContent = "कृपया रुकें…";
+          if (!pk.value()) { e.textContent = L("कृपया एक समय चुनें।", "Please choose a time."); return; }
+          e.textContent = ""; ok.disabled = true; ok.textContent = L("कृपया रुकें…", "Please wait…");
           JTCheckout.post("bookpick", { order_id: oid, start: pk.value() }).then(function (r) {
             if (r && r.ok) { booked(r.booking, r.can_pick); pd.scrollIntoView({ block: "start" }); return; }
-            if (r && r.error === "slot") { picker(box, btn, empty, "यह समय अभी-अभी भर गया। दूसरा चुनें।"); return; }
-            ok.disabled = false; ok.textContent = btn; e.textContent = r && r.error === "late" ? "अब यहाँ से समय नहीं बदल सकता। कृपया WhatsApp करें।" : "समय पक्का नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें।";
-          }).catch(function () { ok.disabled = false; ok.textContent = btn; e.textContent = "इंटरनेट की समस्या। दोबारा कोशिश करें।"; });
+            if (r && r.error === "slot") { picker(box, btn, empty, L("यह समय अभी-अभी भर गया। दूसरा चुनें।", "This time was just taken. Choose another.")); return; }
+            ok.disabled = false; ok.textContent = btn; e.textContent = r && r.error === "late" ? L("अब यहाँ से समय नहीं बदल सकता। कृपया WhatsApp करें।", "The time can no longer be changed here. Please message us on WhatsApp.") : L("समय पक्का नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें।", "The time could not be confirmed. Try again or message us on WhatsApp.");
+          }).catch(function () { ok.disabled = false; ok.textContent = btn; e.textContent = L("इंटरनेट की समस्या। दोबारा कोशिश करें।", "Connection problem. Please try again."); });
         });
       });
     }
     if (o.booking && S) { booked(o.booking, o.can_pick); return; }
     var can = MIN[p] && o.can_pick && S;
-    pd.innerHTML = top + '<div data-pk></div><p>' + (p === "remedy" ? "अब नीचे दबाकर अपना विवरण भेजें। उपाय WhatsApp पर ही भेजे जाएँगे।" : p === "samay" ? "अब नीचे दबाकर अपना विवरण भेजें। सुधारे हुए समय का उत्तर WhatsApp पर मिलेगा।" : MIN[p] ? "अपना विवरण नीचे दबाकर भेजें। समय यहाँ न चुना हो तो ज्योतिषी जी वहीं तय करेंगे।" : "अब नीचे दबाकर अपना विवरण भेजें। ज्योतिषी जी वहीं समय तय करेंगे।") + "</p><p>" + wa(m, "WhatsApp पर विवरण भेजें") + "</p>" + foot;
-    if (can) picker(pd.querySelector("[data-pk]"), "यह समय पक्का करें");
-  }, "hi");
+    pd.innerHTML = top + '<div data-pk></div><p>' + (p === "remedy" ? L("अब नीचे दबाकर अपना विवरण भेजें। उपाय WhatsApp पर ही भेजे जाएँगे।", "Now tap below to send your details. The remedies are sent on WhatsApp.") : p === "samay" ? L("अब नीचे दबाकर अपना विवरण भेजें। सुधारे हुए समय का उत्तर WhatsApp पर मिलेगा।", "Now tap below to send your details. The corrected time is sent on WhatsApp.") : MIN[p] ? L("अपना विवरण नीचे दबाकर भेजें। समय यहाँ न चुना हो तो ज्योतिषी जी वहीं तय करेंगे।", "Tap below to send your details. If you have not chosen a time here, the astrologer will fix it there.") : L("अब नीचे दबाकर अपना विवरण भेजें। ज्योतिषी जी वहीं समय तय करेंगे।", "Now tap below to send your details. The astrologer will fix the time there.")) + "</p><p>" + wa(m, L("WhatsApp पर विवरण भेजें", "Send details on WhatsApp")) + "</p>" + foot;
+    if (can) picker(pd.querySelector("[data-pk]"), L("यह समय पक्का करें", "Confirm this time"));
+  }, EN ? "en" : "hi");
 });
 </script>
 <footer class="jt-footer no-print">
