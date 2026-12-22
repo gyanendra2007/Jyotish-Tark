@@ -252,14 +252,6 @@
       "Namaste 🙏 I'm the Jyotish Tark AI helper. Tell me what's on your mind and I'll tell you what you can do. You can also ask about today's panchang, festivals, services and prices." + (S.chart ? "\nYour chart is added — I'll answer from it." : "\nFor personal questions, press **✨ Add my chart** below and I'll look at your chart.")));
   }
 
-  var TOPICS = [
-    ["💼", "करियर व नौकरी", "Career & job", "मेरी कुंडली के अनुसार करियर और नौकरी के लिए मुझे क्या करना चाहिए?", "Going by my chart, what should I do for my career and job?", 1],
-    ["💍", "विवाह व प्रेम", "Marriage & love", "मेरे विवाह और रिश्तों के बारे में मेरी कुंडली क्या कहती है?", "What does my chart say about my marriage and relationships?", 1],
-    ["💰", "धन व व्यापार", "Money & business", "धन और व्यापार में बढ़त के लिए मुझे क्या करना चाहिए?", "What should I do to grow my money and business?", 1],
-    ["🪐", "दशा व साढ़ेसाती", "Dasha & sade sati", "अभी मेरी कौन-सी दशा चल रही है और क्या साढ़ेसाती है?", "Which dasha am I running now, and is sade sati on?", 1],
-    ["🌅", "आज का दिन", "Today", "आज कौन-सा काम शुभ है और राहुकाल कब है?", "What is good to do today, and when is Rahu kaal?", 0],
-    ["🃏", "टैरो: रिश्ता लौटेगा?", "Tarot: will they return?", "टैरो से बताइए — क्या मेरा पुराना रिश्ता वापस आएगा?", "Tell me with tarot — will my past relationship come back?", 0]
-  ];
   var WHEEL = (function () {
     var t = "";
     for (var i = 0; i < 12; i++) {
@@ -270,38 +262,16 @@
     return '<svg class="jt-ai-wheel" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="jtaiSun" cx="40%" cy="35%"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#E9B949"/><stop offset="1" stop-color="#B8892B"/></radialGradient></defs>' +
       '<g fill="none" stroke="#D4B06A" stroke-width=".9"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/>' + t + '</g><circle cx="50" cy="50" r="14" fill="url(#jtaiSun)"/><path d="M50 41l2.4 6.6 6.6 2.4-6.6 2.4L50 59l-2.4-6.6L41 50l6.6-2.4z" fill="#fff" opacity=".9"/></svg>';
   })();
-  function today(box) {
-    panchangReady().then(function () {
-      var J = window.JTP, t = J.todayIn("Asia/Kolkata"), x = J.day(t[0], t[1], t[2]), p = x.p, first = function (v) { return String(v || "").split(",")[0]; };
-      var fest = x.hasFestival && x.festivals.length ? x.festivals.slice(0, 2).join(", ") : "";
-      box.innerHTML = EN
-        ? '<b class="h">Today · ' + esc(x.dateEnglish) + " · Lucknow</b>" + (fest ? "<span>🎉 " + esc(fest) + "</span>" : "") +
-          "<span>🌙 Moon in <b>" + esc((String(p.moonSign).match(/\(([^)]+)\)/) || [0, p.moonSign])[1]) + "</b> · sunrise " + esc(p.sunrise) + "</span><span>⛔ Rahu kaal <b>" + esc(p.rahuKaal) + "</b> · ✨ Abhijit " + esc(p.abhijitMuhurat) + '</span><a href="' + esc(ROOT + "panchang.html") + '">Full panchang →</a>'
-        : '<b class="h">आज · ' + esc(x.dateHindi) + " · लखनऊ</b>" + (fest ? "<span>🎉 " + esc(fest) + "</span>" : "") +
-          "<span>📿 तिथि: <b>" + esc(first(p.tithi)) + "</b></span><span>⭐ नक्षत्र: <b>" + esc(first(p.nakshatra)) + "</b></span><span>⛔ राहुकाल <b>" + esc(p.rahuKaal) + "</b> · ✨ अभिजित " + esc(p.abhijitMuhurat) + '</span><a href="' + esc(ROOT + "panchang.html") + '">पूरा पंचांग देखें →</a>';
-    }).catch(function () { box.remove(); });
-  }
   function welcome() {
     var d = document.createElement("div"); d.className = "jt-ai-wel";
     d.innerHTML = WHEEL + "<h3>" + T("नमस्ते 🙏 मैं ज्योतिष AI हूँ", "Namaste 🙏 I'm Jyotish AI") + "</h3><p>" +
-      T("अपनी परेशानी या सवाल लिखिए — वैदिक ज्योतिष के हिसाब से बताऊँगा कि आपको क्या करना चाहिए। मुफ़्त, बिना लॉगिन।", "Tell me what's on your mind — I'll tell you what to do, going by Vedic astrology. Free, no login.") + "</p>" +
-      '<div class="jt-ai-today" aria-live="polite"><span class="jt-ai-sk" style="width:55%"></span><span class="jt-ai-sk" style="width:85%"></span><span class="jt-ai-sk" style="width:70%"></span></div>' +
-      '<p class="jt-ai-k">' + T("किस बारे में जानना है?", "What would you like to know?") + '</p><div class="jt-ai-topics">' +
-      TOPICS.map(function (x, i) { return '<button type="button" data-tp="' + i + '"><i aria-hidden="true">' + x[0] + "</i>" + esc(T(x[1], x[2])) + "</button>"; }).join("") + "</div>" +
+      T("मैं वैदिक ज्योतिष का AI सहायक हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?", "I'm an AI helper for Vedic astrology. How can I help you today?") + "</p><p>" +
+      T("करियर, विवाह, धन, दशा या आज का दिन — जो भी जानना हो, अपने शब्दों में लिखिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", "Career, marriage, money, your dasha or just today — ask in your own words. Your first " + (S.free || 11) + " questions are free, no login needed.") + "</p>" +
       (S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — सटीक उत्तर पाएँ", "Add my chart — get answers for you") + "</b><small>" +
         T("लग्न, राशि, दशा, साढ़ेसाती देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your ascendant, sign, dasha and sade sati. No name or phone asked.") + "</small></span></button>");
-    log.appendChild(d); today(d.querySelector(".jt-ai-today"));
+    log.appendChild(d);
   }
-  var pendingQ = "";
-  function topic(i) {
-    var x = TOPICS[i]; if (!x) return; var q = T(x[3], x[4]);
-    if (!x[5] || S.chart) return ask(q);
-    pendingQ = q;
-    bubble("b", md(T("यह आपकी कुंडली देखकर ठीक बता पाऊँगा — नीचे जन्म विवरण भरिए 👇", "I can answer this properly from your chart — fill in your birth details below 👇")) +
-      '<div class="jt-ai-chips" style="margin-top:6px"><button type="button" data-q="' + esc(q) + '">' + T("बिना कुंडली के पूछें", "Ask without my chart") + "</button></div>");
-    chartForm();
-  }
-  function reset() { S.hist = []; S.pro = 0; persist(); pendingQ = ""; }
+  function reset() { S.hist = []; S.pro = 0; persist(); }
   function acctToken() { try { var a = JSON.parse(localStorage.getItem("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function chips() {
     var c = root.querySelector(".jt-ai-chips"), sug = !S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : [];
@@ -331,10 +301,9 @@
     if (opts.q) ask(opts.q); else setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
   }
   function onClick(e) {
-    var b = e.target.closest("[data-q],[data-k],[data-ai],[data-tp]"); if (!b) return;
-    if (b.dataset.tp) return topic(+b.dataset.tp);
+    var b = e.target.closest("[data-q],[data-k],[data-ai]"); if (!b) return;
     if (b.dataset.ai === "back") { e.currentTarget.removeEventListener("click", onClick); hostEl = null; if (opts.back) opts.back(); return; }
-    if (b.dataset.q) { if (pendingQ) { pendingQ = ""; var cf = log.querySelector(".jt-ai-card"); if (cf) cf.closest(".jt-ai-m").remove(); b.closest(".jt-ai-chips").remove(); } return ask(b.dataset.q); }
+    if (b.dataset.q) return ask(b.dataset.q);
     var k = b.dataset.k;
     if (k === "book" && window.jtBotOpen) return window.jtBotOpen("book");
     if (k === "drop") { S.chart = null; persist(); chips(); bubble("b", md(T("आपकी कुंडली हटा दी गई।", "Your chart has been removed."))); return; }
@@ -493,7 +462,6 @@
     function done() {
         box.remove(); chips();
         var addc = log.querySelector(".jt-ai-addc"); if (addc) addc.remove();
-        if (pendingQ) { var pq = pendingQ; pendingQ = ""; bubble("b", md(T("✅ आपकी कुंडली जुड़ गई।", "✅ Your chart is added."))); return ask(pq); }
         bubble("b", md(T("✅ आपकी कुंडली जुड़ गई। अब पूछिए — जैसे “मेरा लग्न और राशि क्या है?” या “अभी कौन सी दशा चल रही है?”", "✅ Your chart is added. Now ask — e.g. “What are my ascendant and Moon sign?” or “Which dasha is running now?”")));
     }
     setTimeout(function () { try { f.d.focus(); } catch (e) { /* */ } }, 30);

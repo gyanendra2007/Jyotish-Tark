@@ -533,13 +533,13 @@ def tools_box(html, lg):
         a = html.find('<form class="jh-form" id="enQuick"')
     if 'id="jht"' in html:
         html = re.sub(r'<div class="jht-tabs".*?</div>', lambda m: bar, html, count=1, flags=re.S)
-        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=2', html)
+        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=4', html)
     if a < 0:
         return html
     b = html.index('</form>', a) + len('</form>')
     form = html[a:b].replace('<form class="jh-form" id=', '<form class="jh-form jht-k" data-p="k" id=', 1)
     pre = '../' if lg == 'en' else ''
-    box = '<div class="jht" id="jht" data-lang="%s">%s%s<div class="jht-x" hidden></div></div><script src="%sjt-home-tools.js?v=2" defer></script>' % (lg, bar, form, pre)
+    box = '<div class="jht" id="jht" data-lang="%s">%s%s<div class="jht-x" hidden></div></div><script src="%sjt-home-tools.js?v=4" defer></script>' % (lg, bar, form, pre)
     return html[:a] + box + html[b:]
 
 if __name__ == '__main__':
