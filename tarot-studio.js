@@ -379,6 +379,7 @@
     $("#ttAgain").addEventListener("click", () => { $("#ttTable").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); startTable(); });
     $("#ttChange").addEventListener("click", () => { $("#ttForm").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); });
     $$("[data-next]", box).forEach((b) => b.addEventListener("click", () => { if (A) A.pick(b.dataset.next); $("#ttForm").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }));
+    if (window.JT_TAROT_AI) { try { window.JT_TAROT_AI.enhance(box, { picked: S.picked, q, name, prob, lang: S.lang, pos: S.picked.map((p, i) => cleanPos(posLabel(i))) }); } catch (e) { /* the written reading stays */ } }
     const ringEl = $("#ttRing"), numEl = $("#ttRingNum");
     if (!animate || reduceMotion) { ringEl.style.setProperty("--p", prob); numEl.textContent = prob + "%"; }
     else {
