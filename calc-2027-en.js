@@ -77,6 +77,7 @@
     const R0 = C.RASHI[R - 1];
     $("#yrRes").innerHTML = `${note ? `<p class="jc-note">⚠️ ${esc(note)}</p>` : ""}
       <div class="jc-big${avg >= 0 ? " ok" : ""}"><div class="v" style="font-size:1.9rem">${theme}</div><div class="t"><b>${esc(nm)}’s 2027 (${R0})</b><br>At the start of the year Jupiter is in the ${ORD[jH - 1]} house from your sign (${JUP[jH - 1]}) and Saturn in the ${ORD[sH - 1]} house (${SAT[sH - 1]}).</div></div>
+      <div id="yrAI"></div>
       <h3>The big planet changes of 2027 and how they affect you</h3>${evRows.length ? `<ul>${evRows.join("")}</ul>` : "<p>Jupiter, Saturn and Rahu do not change sign in 2027 — the positions above hold all year.</p>"}
       <h3>Best months</h3><div class="jc-chips">${best.map((x) => `<span class="jc-chip" style="background:#E3F4E7;border-color:#4F9D63;color:#14532D">✨ ${MON[x.i]}</span>`).join("")}</div>
       <p class="jc-note">In these months the planets are in the most favourable houses for your sign — use them for new beginnings, interviews, purchases or auspicious events.</p>
@@ -90,6 +91,20 @@
       <p class="jc-note">This is worked out from the real 2027 planetary transits (Lahiri ayanamsa) seen from your Moon sign. It is general guidance, not a guarantee.</p>`;
     $("#yrShare").addEventListener("click", () => C.share({ title: "My 2027 ✨", sub: `${o.name ? o.name + " · " : ""}${R0}`, big: theme.replace("Year of ", ""), bigSize: theme.length > 14 ? 70 : 84, bigSub: "— a year of", lines: [`Good months: ${best.map((x) => MON[x.i]).join(", ")}`, `Careful: ${hard.map((x) => MON[x.i]).join(", ")}`].concat(P0 ? [`Personal Year ${py} — ${P0[0]} · colour: ${P0[2]}`] : []), foot: "See yours too — free “Your 2027”" }, "mera-2027"));
     if (window.JTVarshphal) window.JTVarshphal.offer($("#vpHost"), () => { const r = C.read("yr", { name: true, time: true, place: true }); return mode === "birth" ? r : { o: {}, miss: ["the name in the \"Birth details\" tab", "time of birth", "place of birth"] }; });
+    if (window.JTAIL) {
+      const strip = (h) => String(h).replace(/<[^>]+>/g, "");
+      const ctx = [
+        "READING LANGUAGE: English.",
+        "Name: " + (o.name || "(not given)") + "; Moon sign: " + R0 + (note ? " (" + note + ")" : ""),
+        "Year theme from the card: " + theme,
+        "At the start of 2027: Jupiter in house " + jH + " from their sign (" + JUP[jH - 1] + "); Saturn in house " + sH + " (" + SAT[sH - 1] + ")" + (ss ? "; Sade Sati applies during 2027" : ""),
+        "Big transits in 2027: " + (evRows.length ? evRows.map(strip).join(" | ") : "none — the year stays as above"),
+        "Best months: " + best.map((x) => MON[x.i]).join(", ") + "; caution months: " + hard.map((x) => MON[x.i]).join(", "),
+        P0 ? "Personal year (numerology) " + py + ": " + P0[0] + " — " + P0[1] + " Lucky colour: " + P0[2] : "Personal year: not known (no birth date)"
+      ].join("\n");
+      window.JTAIL.block($("#yrAI"), { mode: "year", lang: "en", ctx, title: "✨ Your personal 2027 message",
+        q: "Write my personal message about my 2027." });
+    }
     $("#yrRes").scrollIntoView({ behavior: "smooth", block: "start" });
     C.track("calc_2027", { rashi: R });
   }

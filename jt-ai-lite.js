@@ -1,0 +1,53 @@
+/* Jyotish Tark — small helper for page tools that show one AI-written block (e.g. the "Mera 2027" card).
+   Same backend, browser id, owner key and free / paid question count as the site chat.
+   JTAIL.block(host, { mode, q, ctx, lang, title }) → shows a loader, then the text; removes itself quietly on any error.
+   The rules for each mode live in ai-prompt.txt (e.g. "YEAR CARD"), so they can change without touching code. */
+(function () {
+  "use strict";
+  var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var SID = (function () { var x = ls("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls("jt-ai-sid", x); } return x || "anon"; })();
+  function token() { try { var a = JSON.parse(ls("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
+  function orders() { try { return JSON.parse(ls("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function md(t) {
+    var out = [], list = false;
+    esc(t).split(/\n/).forEach(function (l) {
+      l = l.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+      var b = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (b) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + b[1] + "</li>"); return; }
+      if (list) { out.push("</ul>"); list = false; }
+      if (!l.trim()) return;
+      if (/^#{1,4}\s/.test(l) || /^<b>[^<]{2,60}<\/b>:?$/.test(l.trim())) { out.push("<h4>" + l.trim().replace(/^#+\s*|^<b>|<\/b>:?$/g, "") + "</h4>"); return; }
+      out.push("<p>" + l + "</p>");
+    });
+    if (list) out.push("</ul>");
+    return out.join("");
+  }
+  function ask(o) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "ai", mode: o.mode, q: o.q, ctx: o.ctx, lang: o.lang === "en" ? "en" : "hi", hist: [],
+        page: location.pathname.split("/").slice(-2).join("/"), sid: SID, token: token(), aiq: orders(), owner: ls("jt-owner") || undefined })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.text) throw new Error((j && j.error) || "no answer");
+      return String(j.text).replace(/\n?[ \t]*\**SUGGEST\**:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").trim();
+    });
+  }
+  var CSS = ".jtl{margin:16px 0;padding:16px 18px;border:2px solid #E8C77A;border-radius:16px;background:linear-gradient(180deg,#FFFBF2,#FFF6E3)}" +
+    ".jtl>b{display:block;font-size:18px;color:#7A1F1F;margin-bottom:6px}.jtl h4{margin:12px 0 4px;font-size:17px;color:#7A1F1F}.jtl p{margin:0 0 8px;line-height:1.7}.jtl ul{margin:0 0 8px 20px;line-height:1.7}" +
+    ".jtl-load{display:flex;gap:10px;align-items:center;color:#6B5444}.jtl-load i{width:20px;height:20px;border-radius:50%;border:3px solid #E8DCC4;border-top-color:#B8892B;animation:jtlspin 1s linear infinite}" +
+    "@keyframes jtlspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.jtl-load i{animation:none}}";
+  function block(host, o) {
+    if (!host || !window.fetch) return;
+    if (!document.getElementById("jtlCss")) { var st = document.createElement("style"); st.id = "jtlCss"; st.textContent = CSS; document.head.appendChild(st); }
+    var en = o.lang === "en";
+    host.innerHTML = '<div class="jtl" aria-live="polite"><b>' + esc(o.title || "") + '</b><div class="jtl-load"><i></i><span>' +
+      esc(en ? "Writing your personal message…" : "आपका व्यक्तिगत संदेश लिखा जा रहा है…") + "</span></div></div>";
+    var box = host.firstElementChild;
+    ask(o).then(function (t) {
+      box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t);
+      try { if (window.gtag) window.gtag("event", "ai_block", { mode: o.mode }); } catch (e) { /* */ }
+    }).catch(function () { host.innerHTML = ""; });   // the card above is complete on its own
+  }
+  window.JTAIL = { block: block, ask: ask };
+})();

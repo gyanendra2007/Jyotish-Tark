@@ -76,6 +76,7 @@
     const R0 = C.RASHI[R - 1];
     $("#yrRes").innerHTML = `${note ? `<p class="jc-note">⚠️ ${esc(note)}</p>` : ""}
       <div class="jc-big${avg >= 0 ? " ok" : ""}"><div class="v" style="font-size:1.9rem">${theme}</div><div class="t"><b>${esc(nm)} का 2027 (${R0} राशि)</b><br>साल की शुरुआत में गुरु आपकी राशि से ${ORD[jH - 1]} भाव (${JUP[jH - 1]}) और शनि ${ORD[sH - 1]} भाव (${SAT[sH - 1]}) में।</div></div>
+      <div id="yrAI"></div>
       <h3>2027 के बड़े ग्रह-परिवर्तन और आप पर असर</h3>${evRows.length ? `<ul>${evRows.join("")}</ul>` : "<p>2027 में गुरु, शनि या राहु राशि नहीं बदलते — पूरा साल ऊपर वाली स्थिति रहेगी।</p>"}
       <h3>सबसे अच्छे महीने</h3><div class="jc-chips">${best.map((x) => `<span class="jc-chip" style="background:#E3F4E7;border-color:#4F9D63;color:#14532D">✨ ${MON[x.i]}</span>`).join("")}</div>
       <p class="jc-note">इन महीनों में ग्रह आपकी राशि के लिए सबसे अनुकूल भावों में हैं — नई शुरुआत, इंटरव्यू, ख़रीदारी या शुभ कार्य के लिए उपयोग करें।</p>
@@ -89,6 +90,20 @@
       <p class="jc-note">यह गणना 2027 के वास्तविक ग्रह-गोचर (लाहिड़ी अयनांश) को आपकी चंद्र राशि से देखकर की गई है। यह सामान्य मार्गदर्शन है, गारंटी नहीं।</p>`;
     $("#yrShare").addEventListener("click", () => C.share({ title: "मेरा 2027 ✨", sub: `${o.name ? o.name + " · " : ""}${R0} राशि`, big: theme.replace(" का वर्ष", ""), bigSize: theme.length > 14 ? 70 : 84, bigSub: "का वर्ष", lines: [`अच्छे महीने: ${best.map((x) => MON[x.i]).join(", ")}`, `सावधानी: ${hard.map((x) => MON[x.i]).join(", ")}`].concat(P0 ? [`पर्सनल ईयर ${py} — ${P0[0]} · रंग: ${P0[2]}`] : []), foot: "आप भी देखें — मुफ़्त “आपका 2027”" }, "mera-2027"));
     if (window.JTVarshphal) window.JTVarshphal.offer($("#vpHost"), () => { const r = C.read("yr", { name: true, time: true, place: true }); return mode === "birth" ? r : { o: {}, miss: ["\"जन्म विवरण\" टैब में नाम", "जन्म समय", "जन्म स्थान"] }; });
+    if (window.JTAIL) {
+      const strip = (h) => String(h).replace(/<[^>]+>/g, "");
+      const ctx = [
+        "READING LANGUAGE: Hindi in Devanagari.",
+        "Name: " + (o.name || "(not given)") + "; Moon sign: " + R0 + (note ? " (" + note + ")" : ""),
+        "Year theme from the card: " + theme,
+        "At the start of 2027: Jupiter in house " + jH + " from their sign (" + JUP[jH - 1] + "); Saturn in house " + sH + " (" + SAT[sH - 1] + ")" + (ss ? "; Sade Sati applies during 2027" : ""),
+        "Big transits in 2027: " + (evRows.length ? evRows.map(strip).join(" | ") : "none — the year stays as above"),
+        "Best months: " + best.map((x) => MON[x.i]).join(", ") + "; caution months: " + hard.map((x) => MON[x.i]).join(", "),
+        P0 ? "Personal year (numerology) " + py + ": " + P0[0] + " — " + P0[1] + " Lucky colour: " + P0[2] : "Personal year: not known (no birth date)"
+      ].join("\n");
+      window.JTAIL.block($("#yrAI"), { mode: "year", lang: "hi", ctx, title: "✨ आपके लिए 2027 का व्यक्तिगत संदेश",
+        q: "मेरे 2027 के बारे में मेरे लिए व्यक्तिगत संदेश लिखिए।" });
+    }
     $("#yrRes").scrollIntoView({ behavior: "smooth", block: "start" });
     C.track("calc_2027", { rashi: R });
   }

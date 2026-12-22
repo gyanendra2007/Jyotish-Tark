@@ -441,7 +441,10 @@ function ai(b) {
   const rep = b.mode === "report" ? "MODE: REPORT. You are writing one section of the visitor's printed kundali report, not a chat reply. Write 110–160 words in Hindi (Devanagari) about the area in the question, using only CHART FACTS, citing ids like [F12]. Speak of the person as 'जातक'. No greeting, no question back, no links, no prices or services, no tarot. Start with the verdict in plain words, then 2–3 reasons, then the likely supportive periods, then one practical, low-cost suggestion.\n" : "";
   // tarot.html: the visitor wrote their own question and drew real cards in the studio (listed in FACTS)
   // tarot.html: the visitor wrote their own question and drew real cards; the rules live in ai-prompt.txt ("TAROT PAGE")
-  const tar = b.mode === "tarot" ? "MODE: TAROT READING on the website's tarot page — follow the TAROT PAGE rules in your instructions exactly.\n\n" : "";
+  // page tools that use the AI: each mode's rules live in ai-prompt.txt under its heading, so they can change without a deploy
+  const MODES = { tarot: "MODE: TAROT READING on the website's tarot page — follow the TAROT PAGE rules in your instructions exactly.",
+    year: "MODE: YEAR CARD on the website's 'Mera 2027' page — follow the YEAR CARD rules in your instructions exactly." };
+  const tar = MODES[b.mode] ? MODES[b.mode] + "\n\n" : "";
   const note = rep + tar + (wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here; today's panchang IS in FACTS — answer panchang, muhurat and festival questions directly from it, then add the panchang link only as “more”). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "");
   const contents = hist.concat([{ role: "user", parts: [{ text: note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q }] }]);
   const models = String(pr.getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
@@ -461,7 +464,7 @@ function ai(b) {
   }
   if (!text) return { ok: false, error: err || "no answer" };
   try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
-  if (b.channel || b.mode === "report") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
+  if (b.channel || b.mode === "report" || b.mode === "year") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
   if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
   return { ok: true, text: text.slice(0, 7000), left: qt.left };
 }
