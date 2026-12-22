@@ -47,6 +47,8 @@ jobs:
           SID: ${{ secrets.APPS_SCRIPT_ID }}
         run: |
           set -euo pipefail
+          SID=$(printf '%s' "$SID" | tr -d '[:space:]"')      # a pasted ID often carries a space or line break
+          echo "Script ID: ${SID:0:6}…${SID: -4} (${#SID} characters)"
           npm install -g @google/clasp@2.4.2 >/dev/null
           printf '%s' "$CLASPRC" > ~/.clasprc.json
           mkdir -p /tmp/gas && cd /tmp/gas
