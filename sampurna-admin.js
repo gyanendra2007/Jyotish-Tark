@@ -1,4 +1,4 @@
-/* Jyotish Tark — private admin mode for the ₹299 Sampurna Kundali PDF.
+/* Jyotish Tark — private admin mode for the ₹299 Sampurna Kundali and the ₹99 focus-report PDFs.
    Opens only with kundali-form.html?jtadmin=1 (link in the customer's WhatsApp order message,
    or from sampurna-admin.html). A light passcode keeps casual visitors out; nothing is stored. */
 (function () {
@@ -81,6 +81,7 @@
     b.innerHTML = `<div style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div><b>सम्पूर्ण कुंडली PDF</b><small>${q.get("o") ? "ऑर्डर " + esc(q.get("o")) + " · " : ""}नक्षत्र चरण अक्षर: <b>${esc(syl)}</b></small></div>
         <button type="button" class="jta-btn l" id="jtaToggle" aria-expanded="true">छोटा करें</button></div>
       <div id="jtaBody" style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <label style="flex:0 0 210px">रिपोर्ट<select id="jtaReport" class="jta-in"><option value="">सम्पूर्ण कुंडली ₹299</option><option value="vsamay">विवाह समय ₹99</option><option value="career">करियर ₹99</option><option value="gochar">गुरु-शनि गोचर ₹99</option><option value="sadesati">शनि साढ़ेसाती ₹99</option><option value="upay">उपाय ₹99</option><option value="santan">संतान ₹99</option><option value="videsh">विदेश योग ₹99</option><option value="shiksha">शिक्षा ₹99</option></select></label>
         <label style="flex:0 0 150px">लिंग<select id="jtaGender" class="jta-in"><option value="male">पुरुष</option><option value="female">स्त्री</option></select></label>
         <label style="flex:0 0 190px">वैवाहिक स्थिति<select id="jtaStatus" class="jta-in"><option value="single">अविवाहित</option><option value="married">विवाहित</option><option value="divorced">तलाक़शुदा</option><option value="widowed">विधुर / विधवा</option></select></label>
         <label style="flex:1 1 320px">ज्योतिषी की टिप्पणी (खाली छोड़ें तो अपने-आप सामान्य, सावधान टिप्पणी छपेगी)<textarea id="jtaNote" placeholder="जैसे: 2027 के मध्य में करियर में बदलाव के अच्छे योग हैं…"></textarea></label>
@@ -88,13 +89,14 @@
     document.body.appendChild(b);
     const gs = b.querySelector("#jtaGender"), ms = b.querySelector("#jtaStatus");
     gs.value = g0 === "female" ? "female" : "male"; ms.value = m0;
+    const rs = b.querySelector("#jtaReport"); if (/^(career|gochar|sadesati|upay|vsamay|santan|videsh|shiksha)$/.test(q.get("report") || "")) rs.value = q.get("report");
     b.querySelector("#jtaToggle").addEventListener("click", (e) => { const body = b.querySelector("#jtaBody"); const open = body.style.display !== "none"; body.style.display = open ? "none" : "flex"; e.target.textContent = open ? "खोलें" : "छोटा करें"; e.target.setAttribute("aria-expanded", String(!open)); });
     b.querySelector("#jtaMake").addEventListener("click", make);
   }
 
   function make() {
     let html;
-    try { html = window.JTSampurnaReport.build({ note: document.getElementById("jtaNote").value, orderId: q.get("o") || "", gender: document.getElementById("jtaGender").value, status: document.getElementById("jtaStatus").value }); }
+    try { html = window.JTSampurnaReport.build({ note: document.getElementById("jtaNote").value, orderId: q.get("o") || "", gender: document.getElementById("jtaGender").value, status: document.getElementById("jtaStatus").value, focus: document.getElementById("jtaReport").value || undefined }); }
     catch (e) { alert(e.message || e); return; }
     const v = document.createElement("div");
     v.className = "jta-view";
