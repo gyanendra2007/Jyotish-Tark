@@ -398,7 +398,7 @@ window.JTCheckout = (function () {
   }
   const orderParam = () => { try { return new URLSearchParams(location.search).get("order_id") || ""; } catch (e) { return ""; } };
 
-  if (!window.JTQR) { try { const s = document.createElement("script"); s.src = "jt-qr.js?v=1"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } }
+  if (!window.JTQR) { try { const s = document.createElement("script"); s.src = "jt-qr.js?v=2"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } }
   capturePartner();
   setTimeout(resume, 2500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();

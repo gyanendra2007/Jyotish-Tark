@@ -20,7 +20,7 @@
 
 /* ---------- base ---------- */
 html body {
-  background: var(--jt-ivory) !important;
+  background-color: var(--jt-ivory) !important;
   background-image: none !important;
   color: var(--jt-ink) !important;
   font-family: var(--jt-sans) !important;
@@ -41,7 +41,7 @@ html body .review-card, html body .blog-card, html body .service-card, html body
 html body .product-card, html body .rashi-card, html body .panchang-card, html body .zodiac-card,
 html body .toc-item, html body .chapter-card, html body .quiz-card-btn, html body .tarot-mode-btn,
 html body .planet-matrix-table tr.planet-row-card, html body .tarot-slot-front {
-  background: var(--jt-card) !important;
+  background-color: var(--jt-card) !important;
   background-image: none !important;
   border-color: var(--jt-line) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
@@ -51,7 +51,7 @@ html body .planet-matrix-table tr.planet-row-card, html body .tarot-slot-front {
 html body .glass-card { border: 1px solid var(--jt-line) !important; }
 html body .chapter-card::before { background: var(--jt-gold) !important; }
 html body .cosmic-bg {
-  background: var(--jt-cream) !important; background-image: none !important;
+  background-color: var(--jt-cream) !important; background-image: none !important;
   border: 1px solid var(--jt-line); box-shadow: none !important;
 }
 html body .cosmic-bg::before, html body .cosmic-bg::after,
@@ -144,7 +144,7 @@ html body :is(.place-autocomplete-item:hover, .place-autocomplete-item.active-it
 
 /* ---------- buttons from page styles ---------- */
 html body :is(.primary-button, .download-btn, .filter-btn.active, .filter-btn:hover, .activity-btn.active-pill, .activity-btn:hover, .tarot-mode-btn.active, .mode-tab.active, .rashi-pill.active-rashi-pill, .rashi-pill:hover) {
-  background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; border-color: var(--jt-maroon) !important;
+  background-color: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; border-color: var(--jt-maroon) !important;
 }
 html body :is(.primary-button, .download-btn, .filter-btn.active, .tarot-mode-btn.active, .mode-tab.active, .rashi-pill.active-rashi-pill, .activity-btn.active-pill, .activity-btn:hover, .rashi-pill:hover, .filter-btn:hover) * { color: #FFFFFF !important; }
 html body .primary-button::before { display: none !important; }
@@ -153,10 +153,10 @@ html body .secondary-button:hover { background: var(--jt-maroon) !important; col
 html body :is(.filter-btn, .activity-btn, .rashi-pill, .chapter-nav-pill, .tarot-mode-btn, .mode-tab) {
   background: #FFFFFF; color: var(--jt-ink) !important; border: 1px solid var(--jt-line) !important;
 }
-html body .pdf-download-btn { background: var(--jt-saffron) !important; background-image: none !important; color: #FFFFFF !important; }
+html body .pdf-download-btn { background-color: var(--jt-saffron) !important; background-image: none !important; color: #FFFFFF !important; }
 html body .order-button { background: #15803D !important; color: #FFFFFF !important; }
 html body .order-button:hover { background: #166534 !important; }
-html body .price-tag { background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
+html body .price-tag { background-color: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
 html body .discount-badge { background: #B91C1C !important; background-image: none !important; color: #FFFFFF !important; }
 html body .free-item-badge, html body .benefit-icon { background: #15803D !important; background-image: none !important; color: #FFFFFF !important; }
 html body .original-price { color: var(--jt-muted) !important; }
@@ -164,10 +164,10 @@ html body .timer-text { color: #B91C1C !important; }
 html body .timer-numbers { color: var(--jt-ink) !important; }
 html body .service-benefits { background: #E6F2E8 !important; border-color: #9CCBA6 !important; }
 html body .product-image { background: var(--jt-cream) !important; }
-html body .blog-tag { background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
+html body .blog-tag { background-color: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
 html body .count-up { background: none !important; -webkit-text-fill-color: var(--jt-maroon) !important; color: var(--jt-maroon) !important; }
-html body :is(.number-circle, .testimonial-avatar, .reviewer-initial) { background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
-html body .feature-icon { background: var(--jt-cream) !important; background-image: none !important; color: var(--jt-maroon) !important; }
+html body :is(.number-circle, .testimonial-avatar, .reviewer-initial) { background-color: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+html body .feature-icon { background-color: var(--jt-cream) !important; background-image: none !important; color: var(--jt-maroon) !important; }
 html body .feature-icon * { color: var(--jt-maroon) !important; }
 html body :is(.zodiac-icon, .prediction-icon, .star-rating, .review-rating i) { color: var(--jt-saffron) !important; }
 html body .share-button { background: var(--jt-cream) !important; color: var(--jt-maroon) !important; }
@@ -180,7 +180,7 @@ html body .reviewer-info h4 { color: var(--jt-ink) !important; }
 html body .reviewer-info p { color: var(--jt-saffron) !important; }
 html body .reviewer-info span { color: var(--jt-muted) !important; }
 html body .review-card i.fa-quote-right { color: rgba(122, 31, 31, .08) !important; }
-html body .section-title::after { background: var(--jt-gold) !important; background-image: none !important; }
+html body .section-title::after { background-color: var(--jt-gold) !important; background-image: none !important; }
 html body .footer-links a:hover { color: var(--jt-saffron) !important; }
 
 /* ---------- article pages ---------- */
@@ -189,7 +189,7 @@ html body .article-content :is(p, li, td) { color: var(--jt-body); }
 html body .article-content :is(strong, b) { color: var(--jt-ink); }
 html body .article-content a { color: var(--jt-maroon) !important; text-decoration: underline; }
 html body .article-content h2 { color: var(--jt-maroon) !important; }
-html body .article-content h2::before { background: var(--jt-gold) !important; background-image: none !important; }
+html body .article-content h2::before { background-color: var(--jt-gold) !important; background-image: none !important; }
 html body .article-content h3 { color: #8A3B12 !important; }
 html body .article-content h4 { color: var(--jt-ink) !important; }
 html body .article-content blockquote { background: var(--jt-cream) !important; color: var(--jt-ink) !important; border-left-color: var(--jt-gold) !important; }
@@ -215,7 +215,7 @@ html body .quick-meta-item strong, html body .read-more-link { color: var(--jt-m
 html body .chapter-body { color: var(--jt-body) !important; }
 html body .chapter-body strong { color: var(--jt-maroon) !important; }
 html body .toc-page { background: #FBE9E5 !important; color: var(--jt-maroon) !important; }
-html body .download-hub { background: var(--jt-cream) !important; background-image: none !important; border-color: #D9B26A !important; }
+html body .download-hub { background-color: var(--jt-cream) !important; background-image: none !important; border-color: #D9B26A !important; }
 html body :is(.terms-content, .policy-section) :is(h2, h3) { color: var(--jt-maroon) !important; }
 html body :is(.terms-content li:before, .policy-list li::before) { color: var(--jt-gold) !important; }
 html body .jt-health-note { background: #FBEBD0 !important; border-color: #E8C98A !important; color: var(--jt-ink) !important; }
@@ -231,7 +231,7 @@ html body :is(.muhurat-inauspicious, .radar-red) { background: #FBE9E5 !importan
 html body .radar-neutral { background: #FBEBD0 !important; background-image: none !important; border-color: #D9B26A !important; }
 html body .rashi-card.highlighted-rashi { background: #FBEBD0 !important; background-image: none !important; border-color: var(--jt-saffron) !important; }
 html body .lucky-number { background: var(--jt-cream) !important; color: var(--jt-maroon) !important; }
-html body :is(.fan-card-back, .tarot-slot-back) { background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
+html body :is(.fan-card-back, .tarot-slot-back) { background-color: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
 html body .fan-card-border { border-color: rgba(245, 208, 138, .6) !important; }
 
 /* ---------- old dropdown (still on a few widgets) ---------- */
@@ -240,7 +240,7 @@ html body .dropdown-content a { color: var(--jt-ink) !important; border-color: v
 html body .dropdown-content a:hover { background: var(--jt-cream) !important; }
 
 /* ---------- WhatsApp popup ---------- */
-html body .whatsapp-header { background: var(--jt-maroon) !important; background-image: none !important; }
+html body .whatsapp-header { background-color: var(--jt-maroon) !important; background-image: none !important; }
 html body .whatsapp-header, html body .whatsapp-header * { color: #FFFFFF !important; }
 html body .whatsapp-body p, html body .whatsapp-body .text-gray-800 { color: var(--jt-ink) !important; }
 html body .whatsapp-body .text-gray-600 { color: var(--jt-muted) !important; }
@@ -314,26 +314,26 @@ html body :is(.tarot-slot-back, .fan-card-back) :is([class*="text-amber"], [clas
 
 /* dark "share as image" cards (panchang / rashifal) → maroon cards */
 html body :is(#whatsapp-card-capture, #rashi-share-card-capture, [style*="#1e1b4b"], [style*="#0f172a"]) {
-  background: var(--jt-maroon) !important; background-image: none !important; border-color: var(--jt-gold) !important;
+  background-color: var(--jt-maroon) !important; background-image: none !important; border-color: var(--jt-gold) !important;
 }
 html body :is(#whatsapp-card-capture, #rashi-share-card-capture, [style*="#1e1b4b"], [style*="#0f172a"]) :not(input):not(select):not(option) { color: #FFFFFF !important; border-color: rgba(245, 208, 138, .45) !important; }
 html body :is(#whatsapp-card-capture, #rashi-share-card-capture, [style*="#1e1b4b"], [style*="#0f172a"]) :is([class*="text-amber"], [class*="text-yellow"], .text-secondary) { color: #F5D08A !important; }
 html body :is(#whatsapp-card-capture, #rashi-share-card-capture, [style*="#1e1b4b"], [style*="#0f172a"]) :is([class*="bg-"], .glass-card) { background-color: rgba(255, 255, 255, .10) !important; background-image: none !important; }
 
 /* reviews widget (jt-reviews.js) */
-html body .jtr-wrap { background: var(--jt-card) !important; background-image: none !important; color: var(--jt-ink) !important; border-color: var(--jt-line) !important; }
+html body .jtr-wrap { background-color: var(--jt-card) !important; background-image: none !important; color: var(--jt-ink) !important; border-color: var(--jt-line) !important; }
 html body .jtr-wrap :is(h2, h3) { color: var(--jt-ink) !important; }
 html body .jtr-wrap p { color: var(--jt-body); }
 html body .jtr-badge { background: var(--jt-cream) !important; color: var(--jt-ink) !important; border-color: #D9B26A !important; }
 html body .jtr-card { background: var(--jt-ivory) !important; border-color: var(--jt-line) !important; }
-html body .jtr-av { background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
+html body .jtr-av { background-color: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
 html body .jtr-name { color: var(--jt-ink) !important; }
 html body :is(.jtr-meta, .jtr-src, .jtr-sub, .jtr-consent) { color: var(--jt-muted) !important; }
 html body .jtr-star { color: #CDBBA0 !important; }
 html body .jtr-star.on { color: var(--jt-saffron) !important; }
 html body :is(.jtr-text, .jtr-empty) { color: var(--jt-body) !important; }
 html body .jtr-btn-g { background: #FFFFFF !important; color: var(--jt-ink) !important; border: 1px solid var(--jt-line) !important; }
-html body .jtr-btn-w { background: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
+html body .jtr-btn-w { background-color: var(--jt-maroon) !important; background-image: none !important; color: #FFFFFF !important; }
 html body .jtr-box { background: #FFFFFF !important; color: var(--jt-ink) !important; border-color: var(--jt-line) !important; }
 html body .jtr-box :is(h2, h3, label, span, p) { color: var(--jt-ink); }
 html body .jtr-x { color: var(--jt-ink) !important; border-color: var(--jt-line) !important; }

@@ -208,7 +208,7 @@ window.JT_UPI_OFF = false;
   var UPI_FORMS = { audiocall15: [301, "ऑडियो कॉल · 15 मिनट"], audiocall30: [501, "ऑडियो कॉल · 30 मिनट"], audiocall60: [901, "ऑडियो कॉल · 1 घंटा"], videocall30: [1101, "वीडियो कॉल · 30 मिनट"], videocall60: [2101, "वीडियो कॉल · 1 घंटा"], call30kundali: [1101, "सम्पूर्ण कुंडली + ज्योतिषी की जाँच + 30 मिनट कॉल"], remedy: [199, "उपाय (WhatsApp संदेश)"], personalmeeting: [11000, "व्यक्तिगत भेंट"], homevisit: [21000, "ज्योतिषी आपके स्थान पर"], jyotishtarkkp: [299, "KP रिपोर्ट"], jyotishtarknumerology: [299, "अंक ज्योतिष रिपोर्ट"], sampurnakundali: [1101, "सम्पूर्ण कुंडली"], jyotishtarkprashna: [101, "एक प्रश्न"] };
   function loadQR(cb) {
     if (window.JTQR) { cb(); return; }
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-qr.js?v=1"; s.onload = cb; s.onerror = cb; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-qr.js?v=2"; s.onload = cb; s.onerror = cb; document.head.appendChild(s);
   }
   // consultation, remedy, meeting …: name + mobile, then the Razorpay window (confirmed by itself, opens payment-done.html).
   // If the server is on UPI or Razorpay does not open, the plain UPI box below appears instead.
@@ -799,7 +799,29 @@ window.JT_UPI_OFF = false;
       });
     }
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+  // ---------- light / dark theme: follows the device unless the visitor picks one (menu on phones, footer everywhere) ----------
+  var DM = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function themePref(v) { try { if (v === "auto") localStorage.removeItem("jt_theme"); else if (v) localStorage.setItem("jt_theme", v); return localStorage.getItem("jt_theme") || "auto"; } catch (e) { return "auto"; } }
+  function themeApply() {
+    var p = themePref(), h = document.documentElement, d = p === "auto" ? !!(DM && DM.matches) : p === "dark";
+    h.classList.toggle("jtd", d); h.style.colorScheme = d ? "dark" : "light";
+    if (d) { if (window.JTDark) window.JTDark.run(); else if (!document.querySelector('script[src*="jt-dark.js"]')) { var s = document.createElement("script"); s.src = "/jt-dark.js?v=1"; document.head.appendChild(s); } }
+    document.querySelectorAll(".jt-thm button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === p)); });
+  }
+  function themeUI() {
+    if (!/jt-theme\*\//.test(document.head.innerHTML)) return;   // pages with their own look
+    var st = document.createElement("style");
+    st.textContent = ".jt-thm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0;font:600 14px/1.2 Mukta,system-ui,sans-serif}.jt-thm span{margin-right:4px}.jt-thm button{min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid #B8892B;background:transparent;color:inherit;font:inherit;cursor:pointer}.jt-thm button[aria-pressed=true]{background:#7A1F1F;border-color:#7A1F1F;color:#fff}.jt-footer .jt-thm{color:#E8DCC4;margin:0 0 12px}@media print{.jt-thm{display:none}}";
+    document.head.appendChild(st);
+    var mk = function () { var d = document.createElement("div"); d.className = "jt-thm no-print"; d.setAttribute("role", "group"); d.setAttribute("aria-label", EN ? "Theme" : "थीम");
+      d.innerHTML = "<span>" + (EN ? "Theme" : "थीम") + "</span>" + [["auto", EN ? "Device" : "फ़ोन जैसी"], ["light", EN ? "☀️ Light" : "☀️ लाइट"], ["dark", EN ? "🌙 Dark" : "🌙 डार्क"]].map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("");
+      d.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; themePref(b.dataset.v); themeApply(); try { if (window.gtag) window.gtag("event", "theme", { v: b.dataset.v }); } catch (x) { /* */ } }); return d; };
+    var f = document.querySelector(".jt-footer-bottom .jt-wrap"), m = document.getElementById("mobileNav");
+    if (f) f.insertBefore(mk(), f.firstChild); if (m) m.appendChild(mk());
+    if (DM && DM.addEventListener) DM.addEventListener("change", themeApply);
+    themeApply();
+  }
+  function init() { try { themeUI(); } catch (e) {} if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

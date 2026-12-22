@@ -112,8 +112,8 @@ const HEAD_TOP = SRC.slice(0, SRC.indexOf("<title>"));
 const HEADER = SRC.slice(SRC.indexOf('<header class="jt-header'), SRC.indexOf("</header>") + 9).replace(/ aria-current="page"/g, "");
 const FOOTER = SRC.slice(SRC.indexOf('<footer class="jt-footer'), SRC.indexOf("</footer>") + 9);
 const ICONS = SRC.split("\n").filter((l) => /rel="icon"|apple-touch-icon/.test(l)).map((l) => l.trim()).join("\n");
-const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=83"])[0];
-const THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=25"])[0];
+const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=84"])[0];
+const THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=26"])[0];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const slug = `masik-rashifal-${MON_EN[M - 1]}-${Y}`;
 const url = `https://jyotishtark.in/${slug}.html`;
@@ -176,6 +176,7 @@ const html = `${HEAD_TOP}<title>${esc(title)}</title>
     .wr-cta{background:var(--mr);color:#FBF6EC;border-radius:16px;padding:16px 18px;margin:0 0 24px}.wr-cta a{color:#F1D99A;font-weight:700}
     @media (max-width:760px){.wr-grid{grid-template-columns:1fr}.wr-card dl{grid-template-columns:1fr}.wr-card dt{margin-top:4px}}
     </style>
+<script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=1"></scr'+'ipt>')}}catch(e){}})()</script>
 </head>
 <body class="min-h-screen">
 ${HEADER}
