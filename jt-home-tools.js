@@ -19,7 +19,7 @@
     return (loading[src] = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = PRE + src; s.async = false; s.onload = ok; s.onerror = function () { delete loading[src]; no(new Error(src)); }; document.head.appendChild(s); }));
   }
   function need(list) { return list.reduce(function (p, x) { return p.then(function () { return x[0]() ? null : script(x[1]); }); }, Promise.resolve()); }
-  var PLACES = [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=2"];
+  var PLACES = [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"];
   function chartReady() {
     return need([[function () { return window.Astronomy; }, "astronomy.min.js?v=1"], PLACES,
       [function () { return window.JTKP; }, "kp-engine.js?v=3"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, EN ? "jt-calc-en.js?v=4" : "jt-calc.js?v=4"]]);

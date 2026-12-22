@@ -13,9 +13,11 @@
   };
 
   function lahiri(date) {
-    var jd = date.getTime() / 86400000 + 2440587.5, T = (jd - 2451545.0) / 36525.0;
-    var om = (125.04452 - 1934.136261 * T) * Math.PI / 180.0;
-    return 23.853056 + (50.290966 * T * 100) / 3600.0 + 0.000111 * T * T + (-17.20 * Math.sin(om)) / 3600.0;
+    // Lahiri mean ayanamsa fitted to Swiss Ephemeris + 4-term nutation (same as the kundali engine)
+    var jd = date.getTime() / 86400000 + 2440587.5, T = (jd - 2451545.0) / 36525.0, r = Math.PI / 180.0;
+    var om = (125.04452 - 1934.136261 * T) * r, ls = (280.4665 + 36000.7698 * T) * r, lm = (218.3165 + 481267.8813 * T) * r;
+    return 23.857092355961186 + 1.3968879581066238 * T + 0.0003070836094132222 * T * T + 2.39054011011503e-9 * T * T * T +
+      (-17.2 * Math.sin(om) - 1.32 * Math.sin(2 * ls) - 0.23 * Math.sin(2 * lm) + 0.21 * Math.sin(2 * om)) / 3600.0;
   }
   function norm(x) { return ((x % 360) + 360) % 360; }
   function trop(body, d) { return norm(A.Ecliptic(A.GeoVector(body, d, true)).elon); }

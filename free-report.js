@@ -281,13 +281,13 @@
     return body === "Saturn" ? norm360(16.5 + d * 0.033459) : norm360(10.5 + d * 0.083091);
   }
 
-  function computeTransits(moonR, ascR) {
+  function computeTransits(moonR, ascR, dobMs) {
     const now = Date.now();
     const satNow = signOfLon(siderealLon("Saturn", new Date(now)));
     const jupNow = signOfLon(siderealLon("Jupiter", new Date(now)));
 
-    // Saturn scan: 8 years back → 31 years ahead, 5-day steps, merged across retrograde gaps
-    const step = 5 * DAY_MS, start = now - 8 * YEAR_MS, end = now + 31 * YEAR_MS;
+    // Saturn scan: 36 years back → 31 years ahead, 5-day steps, merged across retrograde gaps
+    const step = 5 * DAY_MS, start = now - 36 * YEAR_MS, end = now + 31 * YEAR_MS; // 36 years back so the previous Sade Sati is never cut short
     const samples = [];
     for (let t = start; t <= end; t += step) {
       samples.push({ t, h: houseFrom(moonR, signOfLon(siderealLon("Saturn", new Date(t)))) });
@@ -304,7 +304,7 @@
     const pick = (arr) => ({
       current: arr.find((b) => b.start <= now && b.end >= now) || null,
       next: arr.find((b) => b.start > now) || null,
-      prev: arr.slice().reverse().find((b) => b.end < now) || null
+      prev: arr.slice().reverse().find((b) => b.end < now && !(dobMs && b.end < dobMs)) || null
     });
     const ssBlocks = blocks((h) => h === 12 || h === 1 || h === 2);
     const ss = pick(ssBlocks);
@@ -378,7 +378,7 @@
       ak: ck.atmakaraka || (ctx.specialLagnas && ctx.specialLagnas.atmakarakaKey) || computeAK(chart),
       amk: ck.amatyakaraka || null,
       dk: ck.darakaraka || null,
-      transit: computeTransits(moonR, ascR)
+      transit: computeTransits(moonR, ascR, dobMs)
     };
     m.moonReliable = Boolean(full || (chart.isDobOnlyRealAstronomy && chart.meta && chart.moonShiftedSignThatDay === false));
     m.num = full ? null : buildNumModel(ctx);
@@ -614,8 +614,12 @@
           T("दुःस्थान का स्वामी दुःस्थान में — संकट और विरोध के बीच से अचानक उन्नति।", "A dusthana lord in a dusthana — sudden rise out of crisis and opposition."));
       } else if (y.category === "Neechabhanga Raja Yoga") {
         const k = y.planets[0];
-        add(y.id, 80, T(`नीचभंग राजयोग — ${PL_HI[k]}`, `Neechabhanga Raja Yoga — ${PL_EN[k]}`),
-          T(`${PL_HI[k]} नीच राशि में होकर भी शास्त्रीय भंग — संघर्ष के बाद ऊँचा उठने का योग।`, `${PL_EN[k]} is debilitated but cancelled — rising high after struggle.`));
+        // full cancellation only when both the sign lord and the exaltation-sign lord are in a kendra from the Moon (Phaladeepika, strict)
+        const kd = (p) => [1, 4, 7, 10].includes(houseFrom(m.moonR, m.sg(p))), dl = RASHI_LORD[m.sg(k)], xl = RASHI_LORD[EXALT[k]];
+        if (kd(dl) && kd(xl)) add(y.id, 80, T(`नीचभंग राजयोग — ${PL_HI[k]}`, `Neechabhanga Raja Yoga — ${PL_EN[k]}`),
+          T(`${PL_HI[k]} नीच राशि में होकर भी पूर्ण भंग (दोनों स्वामी चंद्र से केंद्र में) — संघर्ष के बाद ऊँचा उठने का योग।`, `${PL_EN[k]} is debilitated but fully cancelled (both lords in a kendra from the Moon) — rising high after struggle.`));
+        else add(y.id, 60, T(`नीचभंग (आंशिक) — ${PL_HI[k]}`, `Partial Neechabhanga — ${PL_EN[k]}`),
+          T(`${PL_HI[k]} नीच राशि में है; एक शास्त्रीय शर्त पूरी होने से नीचता का असर कम होता है, पर पूर्ण राजयोग नहीं — फल धीरे और मेहनत से।`, `${PL_EN[k]} is debilitated; one classical condition softens it, but it is not a full raja yoga — results come slowly, with effort.`));
       } else if (y.category === "Maha Parivartana Yoga") {
         const [a, b] = y.planets;
         add(y.id, 85, T(`महा परिवर्तन योग — ${PL_HI[a]} ⇄ ${PL_HI[b]}`, `Maha Parivartana Yoga — ${PL_EN[a]} ⇄ ${PL_EN[b]}`),
@@ -743,11 +747,11 @@
 
     // 4b. Shakata (Moon 6/8/12 from Jupiter) — same rule and wording as the paid report
     if (full) {
-      const jm = houseFrom(m.sg("Jupiter"), m.moonR), bh2 = [1, 4, 7, 10].includes(m.house("Jupiter")) || [1, 4, 7, 10].includes(m.house("Moon"));
+      const jm = houseFrom(m.sg("Jupiter"), m.moonR), bh2 = [1, 4, 7, 10].includes(m.house("Moon")), soft = !bh2 && [1, 4, 7, 10].includes(m.house("Jupiter"));
       if ([6, 8, 12].includes(jm)) add({
         key: "SHAKATA", sev: bh2 ? 1 : 2, dom: ["wealth"],
-        title: bh2 ? T("शकट योग — भंग सहित", "Shakata yoga — cancelled") : T("शकट योग", "Shakata yoga"),
-        basis: T(`चंद्र गुरु से ${HOUSE_ORD_HI[jm]} स्थान पर${bh2 ? (([1, 4, 7, 10].includes(m.house("Jupiter"))) ? "; गुरु लग्न से केंद्र में — योग भंग" : "; चंद्र लग्न से केंद्र में — योग भंग") : ""}`, `Moon ${ordEn(jm)} from Jupiter${bh2 ? "; Jupiter (or the Moon) in a kendra from Lagna cancels it" : ""}`),
+        title: bh2 ? T("शकट योग — भंग सहित", "Shakata yoga — cancelled") : soft ? T("शकट योग (हल्का)", "Shakata yoga (milder)") : T("शकट योग", "Shakata yoga"),
+        basis: T(`चंद्र गुरु से ${HOUSE_ORD_HI[jm]} स्थान पर${bh2 ? "; चंद्र लग्न से केंद्र में — फलदीपिका के अनुसार योग भंग" : soft ? "; गुरु लग्न से केंद्र में — आधुनिक मत में असर हल्का (फलदीपिका के अनुसार भंग नहीं)" : ""}`, `Moon ${ordEn(jm)} from Jupiter${bh2 ? "; the Moon in a kendra from Lagna cancels it (Phaladeepika)" : soft ? "; Jupiter in a kendra softens it in modern practice (not a cancellation in Phaladeepika)" : ""}`),
         effect: bh2 ? T("उतार-चढ़ाव का संकेत, पर भंग होने से असर बहुत हल्का।", "Indicates ups and downs, but the cancellation keeps it very mild.") : T("जीवन में उतार-चढ़ाव; नियमित बचत और गुरुजनों का सम्मान उपयोगी।", "Ups and downs in life; steady saving and respect for teachers help.")
       });
     }

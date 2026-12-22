@@ -200,7 +200,7 @@
     }
     function add_() {
       var f = host.querySelector("#jaAdd"), inp = f.p, ul = f.querySelector("ul"), er = f.querySelector(".ja-err"), items = [], ready = null;
-      var calc = function () { return ready || (ready = window.BirthChartCalculator ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = ROOT + "birth-chart-calculator.js?v=2"; s.onload = ok; s.onerror = no; document.head.appendChild(s); })); };
+      var calc = function () { return ready || (ready = window.BirthChartCalculator ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = ROOT + "birth-chart-calculator.js?v=3"; s.onload = ok; s.onerror = no; document.head.appendChild(s); })); };
       inp.addEventListener("focus", calc);
       inp.addEventListener("input", function () {
         delete inp.dataset.lat; var q = inp.value.trim();
