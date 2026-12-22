@@ -778,7 +778,7 @@ window.JT_UPI_OFF = false;
 /* referral link capture (?ref=) on any page */
 (function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=45";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
-(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=13";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
+(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=14";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
 /* gentle motion on every page: sections and cards rise in as you scroll, numbers count up,
    a thin reading-progress bar on long pages. Nothing is hidden without JS or with reduced motion. */
@@ -874,6 +874,10 @@ window.JT_UPI_OFF = false;
     }, 500);
   })();
 
+})();
+
+// Runs on every page (the block above stops early on most pages).
+(function () {
   // Remember the city a visitor picks on any panchang page, so the home card and panchang.html use it next time.
   (function () {
     function slugOf(h) { h = String(h || "").split("/").pop().replace(/\.html.*$/, ""); return h === "panchang" ? "lucknow" : h.indexOf("aaj-ka-panchang-") === 0 ? h.slice(16) : ""; }
@@ -881,4 +885,21 @@ window.JT_UPI_OFF = false;
     document.addEventListener("change", function (e) { if (e.target && e.target.id === "cityPick") keep(e.target.value); }, true);
     document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest(".jcp-l a"); if (a) keep(a.getAttribute("href")); }, true);
   })();
+
+  // Text links in the page body look like links (underline, blue on hover); a link that is alone in its list line also gets an arrow.
+  // Buttons, cards, chips and pictures are left as they are.
+  function markLinks() {
+    var m = document.querySelector("main") || document.body, as = m.querySelectorAll("a[href]"), jobs = [];
+    for (var i = 0; i < as.length && i < 900; i++) {
+      var a = as[i]; if (a.classList.contains("jt-lk") || a.closest("header,footer,nav,.jt-header,.jt-footer,[class*=crumb],[role=tablist],[role=dialog]")) continue;
+      if (a.querySelector("img,svg,picture,h1,h2,h3,h4,p,div,small,i,ul") || /^(#|javascript:)/.test(a.getAttribute("href"))) continue;
+      var t = a.textContent.trim(); if (t.length < 2) continue;
+      var c = getComputedStyle(a);
+      if (c.display !== "inline" || c.backgroundColor !== "rgba(0, 0, 0, 0)" || c.backgroundImage !== "none" || parseFloat(c.borderTopWidth) > 0 || parseFloat(c.paddingLeft) > 3 || c.position === "absolute") continue;
+      var rgb = (c.color.match(/\d+/g) || [0, 0, 0]).map(Number), li = a.parentNode;
+      jobs.push([a, 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 160, li.tagName === "LI" && li.textContent.trim() === t && !/[→↗›»↓⬇]$/.test(t)]);
+    }
+    jobs.forEach(function (j) { j[0].classList.add("jt-lk"); if (j[1]) j[0].classList.add("jt-lk-d"); if (j[2]) j[0].classList.add("jt-lk-a"); });
+  }
+  if (document.readyState === "complete") markLinks(); else window.addEventListener("load", markLinks);
 })();

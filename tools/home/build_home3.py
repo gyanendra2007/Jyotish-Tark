@@ -342,7 +342,7 @@ TOOLS = [('🔮','कुंडली से पूछो','नौकरी, श�
  ('🃏','टैरो','आज का कार्ड','tarot.html'),('🌌','जन्म-आकाश पोस्टर','प्रिंट वाला पोस्टर','birth-sky-poster.html')]
 TOOLS = [t for t in TOOLS if t[3] not in ('tarot.html', 'birth-sky-poster.html', 'nakshatra-personality.html', 'mobile-number-numerology.html')]
 TOOLS_HI = ('<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">मुफ़्त टूल</span><h2 class="jh-h">एक मिनट में जानिए</h2><p>बिना लॉगिन, बिना भुगतान — सब कुछ आपके फ़ोन पर गणना होता है।</p></div><div class="jh-tools">' +
-            ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span></a>' for e, t, s, h in TOOLS) +
+            ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span><em class="ar" aria-hidden="true">→</em></a>' for e, t, s, h in TOOLS) +
             '</div><div class="jh-links"><a class="jh-btn s" href="jyotish-calculators.html">सभी 40+ टूल देखें →</a></div></div></section>')
 
 ART = [('durga-saptashati-hindi-pdf.html','images/durga-saptashati-hero.jpg','मुफ़्त PDF','श्रीदुर्गासप्तशती — सम्पूर्ण 13 अध्याय, शुद्ध हिंदी PDF','कवच, अर्गला, कीलक सहित।'),
@@ -376,7 +376,7 @@ FOUNDER_HI = v2.FOUNDER.replace('<div class="jh-cta" style="margin-top:18px">', 
     '<a class="jh-btn s" href="about.html">पूरा परिचय</a>', '<a class="jh-btn s" href="about.html">पूरा परिचय</a><a class="jh-btn s" href="https://www.youtube.com/@jyotishtark" target="_blank" rel="noopener">YouTube</a>')
 
 def services_hi():
-    keep = ['href="kundali-form.html"', 'href="kundali-milan.html"', 'href="consultation.html"']
+    keep = ['href="kundali-form.html"', 'href="kundali-milan.html"', 'href="tarot.html"', 'href="consultation.html"']
     cards = re.findall(r'<a class="jh-card".*?</a>', v2.SERVICES, flags=re.S)
     head = v2.SERVICES[:v2.SERVICES.index('<a class="jh-card"')]
     return head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(c for c in cards if any(k in c[:80] for k in keep)) + '</div></div></section>'
@@ -391,6 +391,7 @@ SEASON_CSS = (".jh-season{max-width:1100px;margin:14px auto 0;padding:0 16px}.jh
   ".jh-s1{padding:18px;border-radius:16px;background:linear-gradient(135deg,#7A1F1F,#4A1010);color:#fff}.jh-s1 b{display:block;font-size:22px;line-height:1.3}.jh-s1 p{margin:6px 0 12px;color:#F3E2C4;font-size:15px}"
   ".jh-s1 a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#E8B34A;color:#2B1810;font-weight:800;text-decoration:none}.jh-s1 s{opacity:.7}"
   ".jh-s2{padding:14px 16px;border-radius:16px;background:#FFFBF4;border:1px solid #E5D3AE}.jh-s2 b{color:#7A1F1F}.jh-s2 ul{margin:6px 0 0;padding-left:18px;line-height:1.8}"
+  ".jh-tl .ar{margin-left:auto;font-style:normal;font-weight:700;color:var(--mr)}"
   "@media(max-width:720px){.jh-season>div{grid-template-columns:1fr}}")
 CSS3 = CSS3 + '\n' + SEASON_CSS + '\n'
 def season(en):
@@ -402,8 +403,8 @@ def season(en):
       f'<span data-until="2027-01-06T00:00:00+05:30"><br><b style="display:inline;font-size:15px">{T("नए साल का दाम: <s>₹199</s> ₹99 — 5 जनवरी 2027 तक", "New Year price: <s>₹199</s> ₹99 — until 5 January 2027")}</b></span></p>'
       f'<a href="mera-2027.html">{T("मेरा 2027 देखें →", "See my 2027 →")}</a>' + ('' if en else '<p style="margin:10px 0 0"><a href="family-varshphal-2027.html" style="background:transparent;padding:0;min-height:44px;color:#F9E7B8;text-decoration:underline">पूरे परिवार का 2027 — 4 लोग ₹299 में</a></p>') + f'</div>'
       f'<div class="jh-s2"><b>{T("नए साल के ज़रूरी दिन", "Key dates for the New Year")}</b><ul>'
-      + (f'<li><a href="kharmas-2027.html">खरमास कब खत्म — 14 जनवरी</a></li><li><a href="makar-sankranti-2027.html">मकर संक्रांति 2027 — 15 जनवरी</a></li><li><a href="lohri-2027.html">लोहड़ी 2027</a></li><li><a href="vivah-muhurat-2027.html">विवाह मुहूर्त 2027</a></li>' if not en else
-         f'<li><a href="../kharmas-2027.html">When Kharmas ends — 14 January</a></li><li><a href="../makar-sankranti-2027.html">Makar Sankranti 2027 — 15 January</a></li><li><a href="../lohri-2027.html">Lohri 2027</a></li><li><a href="../vivah-muhurat-2027.html">Wedding muhurats 2027</a></li>')
+      + (f'<li><a class="jt-lk jt-lk-a" href="kharmas-2027.html">खरमास कब खत्म — 14 जनवरी</a></li><li><a class="jt-lk jt-lk-a" href="makar-sankranti-2027.html">मकर संक्रांति 2027 — 15 जनवरी</a></li><li><a class="jt-lk jt-lk-a" href="lohri-2027.html">लोहड़ी 2027</a></li><li><a class="jt-lk jt-lk-a" href="vivah-muhurat-2027.html">विवाह मुहूर्त 2027</a></li>' if not en else
+         f'<li><a class="jt-lk jt-lk-a" href="../kharmas-2027.html">When Kharmas ends — 14 January</a></li><li><a class="jt-lk jt-lk-a" href="../makar-sankranti-2027.html">Makar Sankranti 2027 — 15 January</a></li><li><a class="jt-lk jt-lk-a" href="../lohri-2027.html">Lohri 2027</a></li><li><a class="jt-lk jt-lk-a" href="../vivah-muhurat-2027.html">Wedding muhurats 2027</a></li>')
       + '</ul></div></div></section>')
 
 def build_hi():
@@ -460,7 +461,7 @@ REPORTS_EN = '''<section class="jh-sec" style="background:#fff"><div class="jh-w
 <a class="jh-rp" href="vivah-milan-report.html"><span class="ic">💍</span><h3>Marriage Match Report</h3><div class="pr">₹399<small>15–20 pages</small></div><ul><li>36-point ashtakoot matching</li><li>Mangal dosha for both</li><li>How both dashas line up</li></ul><span class="go">See the report →</span></a>
 </div><div class="jh-mrp"><p class="jh-mrh">More reports</p><div class="jh-mrg"><a href="vivah-samay-report.html"><i aria-hidden="true">💑</i><span><b>Marriage Timing Report</b><small>When will I marry — dasha and double transit</small></span><em>₹99</em></a><a href="career-report.html"><i aria-hidden="true">💼</i><span><b>Career Report</b><small>Job or business, the right field, timing</small></span><em>₹99</em></a><a href="shiksha-report.html"><i aria-hidden="true">🎓</i><span><b>Education Report</b><small>Subjects, obstacles, exam timing</small></span><em>₹99</em></a><a href="videsh-yog-report.html"><i aria-hidden="true">✈️</i><span><b>Foreign Yoga Report</b><small>Travel, study, work or settling abroad</small></span><em>₹99</em></a><a href="santan-report.html"><i aria-hidden="true">👶</i><span><b>Children Report</b><small>Indications and good periods</small></span><em>₹99</em></a><a href="shani-sade-sati-report.html"><i aria-hidden="true">🪐</i><span><b>Sade Sati Report</b><small>Your dates, each phase, remedies</small></span><em>₹99</em></a><a href="guru-shani-gochar-report.html"><i aria-hidden="true">🌗</i><span><b>Jupiter–Saturn Transit Report</b><small>Jupiter, Saturn, Rahu on your houses</small></span><em>₹99</em></a><a href="upay-report.html"><i aria-hidden="true">🙏</i><span><b>Remedies Report</b><small>Mantra, charity, fasting, gemstone advice</small></span><em>₹99</em></a><a href="kp-astrology.html"><i aria-hidden="true">🎯</i><span><b>KP report</b><small>24 chapters — marriage, career, event timing</small></span><em>₹99</em></a><a href="numerology.html"><i aria-hidden="true">🔢</i><span><b>Numerology report</b><small>Birth, life path and name number in detail</small></span><em>₹199</em></a><a href="mera-2027.html"><i aria-hidden="true">✨</i><span><b>Varshphal 2027</b><small>Your whole 2027 from your kundali · ₹99 until 5 Jan, then ₹199</small></span><em>₹99</em></a><a href="mobile-number-numerology.html"><i aria-hidden="true">📱</i><span><b>Mobile number report</b><small>8 chapters, remedies without changing the number</small></span><em>₹199</em></a><a href="../kundali-se-poochho.html"><i aria-hidden="true">🔮</i><span><b>Ask one question</b><small>A direct answer from the astrologer in 24 hours (Hindi page)</small></span><em>₹101</em></a></div></div><div class="jh-links" style="margin-top:14px"><a class="jh-btn p" href="reports.html">Which report should I take? Compare all →</a></div><p class="jh-note">Want to talk instead? <a href="consultation.html">Consultations from ₹301</a> — the first 5 minutes are free.</p></div></section>'''
 
-TOOLS_EN = [('🔮','Ask your kundali','Job, marriage, abroad — tap a question','../kundali-se-poochho.html'),('❤️','Guna milan','36 gunas + a link for your partner','guna-milan-calculator.html'),
+TOOLS_EN = [('🔮','Answers from your kundali','Job, marriage, abroad — tap a question','kundali-se-poochho.html'),('❤️','Guna milan','36 gunas + a link for your partner','guna-milan-calculator.html'),
  ('🔥','Mangal dosha','Am I manglik?','manglik-dosh-calculator.html'),('🪐','Sade sati','When it runs, which phase','sade-sati-calculator.html'),
  ('✨','Your 2027','Good months + a 2027 card','mera-2027.html'),('🌟','Your nakshatra','Nature, career, love','nakshatra-personality.html'),
  ('👶','Name letters','Baby names by nakshatra','naam-akshar-calculator.html'),('🐍','Kaal sarp','Is it there, which type','kaal-sarp-dosh-calculator.html'),
@@ -468,7 +469,7 @@ TOOLS_EN = [('🔮','Ask your kundali','Job, marriage, abroad — tap a question
  ('🃏','Tarot','Today\'s card','tarot.html'),('🌌','Birth-sky poster','A printable poster (Hindi)','../birth-sky-poster.html')]
 TOOLS_EN = [t for t in TOOLS_EN if t[3] not in ('tarot.html', '../birth-sky-poster.html', 'nakshatra-personality.html', 'mobile-number-numerology.html')]
 TOOLS_ENH = ('<section class="jh-sec"><div class="jh-wrap"><div class="jh-st"><span class="jh-k">FREE TOOLS</span><h2 class="jh-h">Know in a minute</h2><p>No login, no payment — everything is worked out on your phone.</p></div><div class="jh-tools">' +
-            ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span></a>' for e, t, s, h in TOOLS_EN) +
+            ''.join(f'<a class="jh-tl" href="{h}"><i aria-hidden="true">{e}</i><span><b>{t}</b><small>{s}</small></span><em class="ar" aria-hidden="true">→</em></a>' for e, t, s, h in TOOLS_EN) +
             '</div><div class="jh-links"><a class="jh-btn s" href="jyotish-calculators.html">See all 40+ tools →</a></div></div></section>')
 
 def build_en():
@@ -487,6 +488,8 @@ def build_en():
     head = services[:services.index('<a class="jh-card"')]
     EN_FULL = '<a class="jh-card" href="sampurna-kundali.html"><div class="im"><picture><source srcset="../images/ui/card-career.webp" type="image/webp"><img src="../images/ui/card-career.jpg" alt="Full Kundali Report — career and future" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Full Kundali Report</h3><p>35+ page PDF: career, wealth, marriage, dashas and remedies.</p><div class="ft"><span class="pr">₹299</span><span class="go">Open →</span></div></div></a>'
     picked = [c for c in cards if any(k in c[:90] for k in keep)]
+    EN_TAROT = '<a class="jh-card" href="tarot.html"><div class="im"><picture><source srcset="../images/ui/card-tarot.webp" type="image/webp"><img src="../images/ui/card-tarot.jpg" alt="Tarot reading — sun, moon and star cards" loading="lazy" width="800" height="597"></picture></div><div class="bd"><h3>Tarot reading</h3><p>Pick your cards — for today, love, career or a yes/no answer.</p><div class="ft"><span class="pr">Free</span><span class="go">Open →</span></div></div></a>'
+    picked.insert(len(picked) - 1, EN_TAROT)
     services = head.replace('<section class="jh-sec">', '<section class="jh-sec jh-svc4">', 1) + ''.join(picked) + '</div></div></section>'
     rashi = re.search(r'<section[^>]*jh-rashi.*?</section>', m, flags=re.S).group(0)
     founder = pick(lambda x: 'jh-me' in x[:120])
@@ -519,21 +522,24 @@ def build_en():
     wr('en/index.html', src)
 
 def tools_box(html, lg):
-    """Wrap the hero's quick-kundali form in a tab box: Kundali · Gun Milan · KP · Numerology · My worry (jt-home-tools.js)."""
-    a = html.find('<form class="jh-form" id="homeQuickKundaliForm"')
-    if a < 0:
-        a = html.find('<form class="jh-form" id="enQuick"')
-    if a < 0 or 'id="jht"' in html:
-        return html
-    b = html.index('</form>', a) + len('</form>')
-    tabs = [('k', '🪐', 'मुफ़्त कुंडली', 'Free Kundali'), ('m', '❤️', 'गुण मिलान', 'Gun Milan'), ('kp', '🎯', 'KP कुंडली', 'KP chart'),
-            ('n', '🔢', 'अंक ज्योतिष', 'Numerology'), ('w', '🧭', 'मेरी चिंता', 'My worry')]
+    """Wrap the hero's quick-kundali form in a tab box: My question · Kundali · Gun Milan · KP · Numerology (jt-home-tools.js)."""
+    tabs = [('w', '💬', 'मेरा प्रश्न', 'My question'), ('k', '🪐', 'मुफ़्त कुंडली', 'Free Kundali'), ('m', '❤️', 'गुण मिलान', 'Gun Milan'), ('kp', '🎯', 'KP कुंडली', 'KP chart'),
+            ('n', '🔢', 'अंक ज्योतिष', 'Numerology')]
     bar = '<div class="jht-tabs" role="tablist" aria-label="%s">' % ('Free tools' if lg == 'en' else 'मुफ़्त टूल') + ''.join(
         '<button type="button" role="tab" data-t="%s" aria-selected="%s" tabindex="%s"><i aria-hidden="true">%s</i>%s</button>' % (t, 'true' if t == 'k' else 'false', '0' if t == 'k' else '-1', ic, en if lg == 'en' else hi)
         for t, ic, hi, en in tabs) + '</div>'
+    a = html.find('<form class="jh-form" id="homeQuickKundaliForm"')
+    if a < 0:
+        a = html.find('<form class="jh-form" id="enQuick"')
+    if 'id="jht"' in html:
+        html = re.sub(r'<div class="jht-tabs".*?</div>', lambda m: bar, html, count=1, flags=re.S)
+        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=2', html)
+    if a < 0:
+        return html
+    b = html.index('</form>', a) + len('</form>')
     form = html[a:b].replace('<form class="jh-form" id=', '<form class="jh-form jht-k" data-p="k" id=', 1)
     pre = '../' if lg == 'en' else ''
-    box = '<div class="jht" id="jht" data-lang="%s">%s%s<div class="jht-x" hidden></div></div><script src="%sjt-home-tools.js?v=1" defer></script>' % (lg, bar, form, pre)
+    box = '<div class="jht" id="jht" data-lang="%s">%s%s<div class="jht-x" hidden></div></div><script src="%sjt-home-tools.js?v=2" defer></script>' % (lg, bar, form, pre)
     return html[:a] + box + html[b:]
 
 if __name__ == '__main__':

@@ -628,3 +628,11 @@ html body .activity-btn.active-pill i, html body .activity-btn.active-pill span,
 
 /* 360 px phones: keep the language and menu buttons on one row */
 @media (max-width: 379px) { html body .jt-header .jt-brand { gap: 6px; flex: 0 1 auto; min-width: 0; } html body .jt-header .jt-brand img { width: 36px; height: 36px; } html body .jt-header .jt-brand-hi { font-size: 18px; } html body .jt-header .jt-brand-en { font-size: 9px; letter-spacing: .04em; white-space: nowrap; } }
+
+/* ===== text links (Dec 2026): underlined, blue under the cursor; jt-site.js marks them, "a" = also an arrow ===== */
+html body a.jt-lk{text-decoration:underline!important;text-decoration-thickness:1px;text-underline-offset:3px}
+a.jt-lk-a::after{content:"\00a0→";display:inline-block;text-decoration:none;transition:transform .15s}
+@media (hover:hover){html body a.jt-lk.jt-lk.jt-lk:hover{color:#1D4ED8!important}html body a.jt-lk.jt-lk.jt-lk-d:hover{color:#A9C8FF!important}a.jt-lk-a:hover::after{transform:translateX(3px)}
+.jh-card:hover .go,.jh-rp:hover .go,.jh-tl:hover b,.jh-tl:hover .ar,.jh-mrg a:hover b,.jh-art a:hover h3{color:#1D4ED8;text-decoration:underline;text-underline-offset:3px}.jh-tl:hover .ar{text-decoration:none}}
+a.jt-lk:focus-visible{outline:3px solid #C2410C;outline-offset:2px;border-radius:3px}
+@media print{a.jt-lk-a::after{content:none}}

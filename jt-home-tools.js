@@ -1,7 +1,7 @@
 /* Home page: one box, many tools (tabs).
    Kundali tab = the existing form. Other tabs (Gun Milan, KP, Numerology) take the details here and open the
    tool's own page with them filled in and the result already shown (jt-site.js reads sessionStorage "jt_pf").
-   "My worry" tab = a 3-step guide: pick a worry -> birth details -> 2 free insights from the real chart
+   "My question" tab = a 3-step guide: pick a topic -> birth details -> 2 free insights from the real chart
    (Vedic Parashari, the site's own engine) + the exact timing / remedies offered as the ₹199 / ₹301 options. */
 (function () {
   "use strict";
@@ -112,7 +112,7 @@
     }
   };
 
-  // ---------- "my worry": 3 steps ----------
+  // ---------- "my question": 3 steps ----------
   var W = [
     ["career", "💼", "करियर व नौकरी", "Career & job", 10],
     ["marriage", "💍", "विवाह व रिश्ता", "Marriage & relationship", 7],
@@ -121,9 +121,9 @@
     ["shani", "🪐", "शनि / राहु का असर", "Saturn / Rahu", 0]
   ];
   var worry = null;
-  var dots = function (n) { return '<ol class="jht-steps" aria-label="' + T("चरण", "Steps") + '">' + [1, 2, 3].map(function (i) { return '<li class="' + (i < n ? "d" : i === n ? "on" : "") + '"><b>' + i + "</b>" + [T("चिंता", "Worry"), T("जन्म विवरण", "Birth details"), T("मुफ़्त संकेत", "Free insights")][i - 1] + "</li>"; }).join("") + "</ol>"; };
+  var dots = function (n) { return '<ol class="jht-steps" aria-label="' + T("चरण", "Steps") + '">' + [1, 2, 3].map(function (i) { return '<li class="' + (i < n ? "d" : i === n ? "on" : "") + '"><b>' + i + "</b>" + [T("प्रश्न", "Question"), T("जन्म विवरण", "Birth details"), T("मुफ़्त संकेत", "Free insights")][i - 1] + "</li>"; }).join("") + "</ol>"; };
   function step1() {
-    return dots(1) + "<h2>" + T("आपकी चिंता क्या है?", "What is worrying you?") + '</h2><p class="sm">' + T("एक चुनें — आपकी असली कुंडली से 2 मुफ़्त संकेत मिलेंगे।", "Pick one — you get 2 free insights from your real birth chart.") + '</p><div class="jht-wy">' +
+    return dots(1) + "<h2>" + T("आपका प्रश्न किस बारे में है?", "What is your question about?") + '</h2><p class="sm">' + T("एक चुनें — आपकी असली कुंडली से 2 मुफ़्त संकेत मिलेंगे।", "Pick one — you get 2 free insights from your real birth chart.") + '</p><div class="jht-wy">' +
       W.map(function (w) { return '<button type="button" data-w="' + w[0] + '"><i>' + w[1] + "</i>" + T(w[2], w[3]) + "</button>"; }).join("") + "</div>";
   }
   function step2() {
@@ -190,7 +190,7 @@
       box.innerHTML = dots(3) + '<button type="button" class="jht-back" data-back="2">← ' + T("बदलें", "Change") + "</button><h2>" + T("आपके 2 मुफ़्त संकेत", "Your 2 free insights") + '</h2><p class="sm">' + esc(I.head) + " · " + T("वैदिक पाराशरी (लाहिरी) गणना", "Vedic Parashari (Lahiri) calculation") + '</p><ol class="jht-ins">' +
         I.out.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ol><div class="jht-lock"><b>🔒 ' + T("कब होगा — सटीक समय, और आपके लिए उपाय", "When — the exact timing, and remedies for you") + "</b><p>" +
         T("यह आपकी पूरी कुंडली, दशा और गोचर देखकर ज्योतिषी ज्ञानेंद्र सिंह तोमर खुद बताते हैं:", "Astrologer Gyanendra Singh Tomar works this out himself from your full chart, dasha and transits:") + '</p><div class="jht-cta">' +
-        b("rem", T("उपाय WhatsApp संदेश से — ₹199", "Remedies by WhatsApp message — ₹199"), "consultation.html") + b("a15", T("15 मिनट कॉल — ₹301", "15-minute call — ₹301"), "consultation.html") + b("f5", T("पहली 5 मिनट कॉल मुफ़्त", "First 5-minute call free"), "consultation.html") +
+        b("rem", T("उपाय WhatsApp संदेश से — ₹199", "Remedies by WhatsApp message — ₹199"), "consultation.html") + b("a15", T("15 मिनट कॉल — ₹301", "15-minute call — ₹301"), "consultation.html") + b("f5", T("पहली 5 मिनट कॉल मुफ़्त", "First 5-minute call free"), "consultation.html") + '<a class="jh-btn s" href="kundali-se-poochho.html">' + T("एक प्रश्न का लिखित उत्तर — ₹101", "Written answer to one question — ₹101") + "</a>" +
         '</div><button type="button" class="jht-ai">✨ ' + T("इसी कुंडली से AI से मुफ़्त पूछें", "Ask Jyotish AI free with this chart") + "</button></div>";
       ga("home_worry_result", { worry: worry });
       box.querySelector(".jht-ai").addEventListener("click", function () {
