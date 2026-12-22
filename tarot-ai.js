@@ -113,22 +113,41 @@
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
-  function ask(q, hist) {
-    return post({ action: "ai", mode: "tarot", q: q, hist: hist, ctx: R.ctx, lang: R.lang, page: location.pathname.split("/").slice(-2).join("/"),
+  function ask(q, hist, ctx, lang) {
+    return post({ action: "ai", mode: "tarot", q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
       sid: SID, token: token(), aiq: orders(), owner: owner() })
       .then(function (j) { if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
   }
+
+  // ---------- language, positions and a fresh draw for every new question ----------
+  function langOf(q, fallback) { return /[\u0900-\u097F]/.test(q) ? "hi" : (/[a-z]{3}/i.test(q) && !/\b(kya|meri|mera|mujhe|hoga|hogi|kab|kaise|shaadi|naukri|pyaar|wapas)\b/i.test(q) ? "en" : (fallback || "hi")); }
+  var POS3 = { hi: ["अभी की स्थिति", "रुकावट", "परिणाम"], en: ["Where things stand", "The obstacle", "The outcome"] };
+  function deck() { return (window.JT_TAROT && window.JT_TAROT.deck) || []; }
+  function byId(id) { var d = deck(); for (var i = 0; i < d.length; i++) if (d[i].id === id) return d[i]; return null; }
+  function rnd(n) { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } }
+  function draw3() {
+    var pool = deck().slice(), out = [];
+    for (var i = 0; i < 3 && pool.length; i++) { var c = pool.splice(rnd(pool.length), 1)[0]; out.push({ card: c, reversed: rnd(100) < 25 }); }   // same 1-in-4 reversal as the studio
+    return out;
+  }
+  function score(picked) {             // same weights as the studio's meter for 3 cards
+    var w = [0.25, 0.30, 0.45], t = 0;
+    picked.forEach(function (p, i) { var s = p.card.yesNoWeight || 50; if (p.reversed) s = s > 55 ? Math.max(25, s - 28) : Math.min(62, s + 14); t += s * w[i]; });
+    return Math.min(98, Math.max(18, Math.round(t)));
+  }
+  function cname(c, lang) { return lang === "en" ? c.nameEn : String(c.nameHi || c.nameEn).replace(/\s*\(.*$/, ""); }
 
   // ---------- the reading ----------
   // R = the open reading: {sig, q, name, lang, ctx, cards:[[name, rev]], thread:[{r,t}], sug, state:"wait|ok|fb|pay", pend}
   var R = null;
   function cardCtx(info) {
     var hi = info.lang !== "en";
-    var lines = ["TAROT CARDS (drawn by the visitor just now, in spread order; " + info.picked.length + "-card spread):"];
+    var lines = ["READING LANGUAGE: " + (hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
+      (info.follow ? "NEW QUESTION, NEW DRAW — fresh cards drawn just now for this question only (read these, not earlier cards)" : "TAROT CARDS (drawn by the visitor just now") + ", in spread order; " + info.picked.length + "-card spread):"];
     info.picked.forEach(function (p, i) {
       var c = p.card, rev = !!p.reversed, clip = function (s) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
       var mean = rev ? (hi ? c.reversedHi : c.reversedEn) || c.reversedEn : (hi ? c.uprightHi : c.uprightEn) || c.uprightEn;
-      lines.push((i + 1) + ". Position: " + info.pos[i] + " — " + c.nameEn + " (" + String(c.nameHi || "").replace(/\s*\(.*$/, "") + ")" + (rev ? " REVERSED" : " upright") +
+      lines.push((i + 1) + ". Heading to use: " + info.pos[i] + " — " + cname(c, info.lang) + (rev ? (hi ? " (उल्टा)" : " (reversed)") : "") + " [card: " + c.nameEn + (rev ? ", reversed" : ", upright") + "]" +
         (c.element ? "; element " + c.element : "") + (c.grahaEn ? "; graha " + c.grahaEn : "") + "; meaning: " + clip(mean) +
         (c.feelingsEn && /love|marriage/.test(info.topic) ? "; feelings: " + clip(c.feelingsEn) : "") + (c.careerEn && /career|money/.test(info.topic) ? "; work: " + clip(c.careerEn) : ""));
     });
@@ -153,7 +172,9 @@
     ".tt-ai-f button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#7A1F1F;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.tt-ai-f button:disabled{opacity:.6}" +
     ".tt-ai-pay{margin:12px 0;padding:14px;border:2px solid #B8892B;border-radius:14px;background:#FFFBF2}.tt-ai-pay b{font-size:17px;color:#7A1F1F}.tt-ai-pay .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}" +
     ".tt-ai-pay label{flex:1 1 140px;font-size:14px;font-weight:600}.tt-ai-pay input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border:1px solid #B9A88E;border-radius:10px;font:inherit;font-size:16px}" +
-    ".tt-ai-err{color:#B91C1C;font-weight:600;min-height:18px;margin:6px 0 0}";
+    ".tt-ai-err{color:#B91C1C;font-weight:600;min-height:18px;margin:6px 0 0}" +
+    ".tt-ai-draw{margin:4px 0 12px;padding:12px;border:1px solid #E8DCC4;border-radius:14px;background:#FFFBF2}.tt-ai-dl{display:block;font-size:14px;font-weight:700;color:#7A1F1F;margin-bottom:8px}" +
+    ".tt-ai-draw .tt-minis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.tt-ai-draw figure{margin:0;width:96px;text-align:center}.tt-ai-draw figcaption{font-size:13px;line-height:1.35;margin-top:6px}";
 
   function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
   function chipsHTML(list) { return list.length ? '<div class="tt-ai-chips">' + list.map(function (s) { return '<button type="button" data-q="' + esc(s) + '">💬 ' + esc(s) + "</button>"; }).join("") + "</div>" : ""; }
@@ -168,7 +189,11 @@
     w.hidden = R.state === "fb";
     var h = "";
     R.thread.forEach(function (m, i) {
-      if (m.r === "u" && i > 0) h += '<p class="tt-ai-u">' + esc(m.t) + "</p>";
+      if (m.r === "u" && i > 0) {
+        h += '<p class="tt-ai-u">' + esc(m.t) + "</p>";
+        if (m.d) h += '<div class="tt-ai-draw"><span class="tt-ai-dl">' + esc(m.l === "en" ? "New cards for this question · Signs " : "इस प्रश्न के लिए नए कार्ड · संकेत ") + m.p + "%</span>" +
+          '<div class="tt-minis">' + turnPicked(m).map(function (p, k) { return '<figure><div class="tt-mini" data-tc="' + i + ":" + k + '"></div><figcaption>' + esc(POS3[m.l][k]) + "<br><b>" + esc(cname(p.card, m.l)) + "</b>" + (p.reversed ? " <small>(" + esc(m.l === "en" ? "reversed" : "उल्टा") + ")</small>" : "") + "</figcaption></figure>"; }).join("") + "</div></div>";
+      }
       if (m.r === "a") h += md(m.t);
     });
     if (R.state === "wait") h += '<div class="tt-ai-load"><i></i><span>' + esc(R.thread.length < 2 ? T("आपके कार्ड और प्रश्न को ध्यान से पढ़ा जा रहा है…", "Reading your cards for your question…") : T("उत्तर लिखा जा रहा है…", "Writing the answer…")) + "</span></div>";
@@ -176,10 +201,15 @@
     if (R.state === "ok" || R.state === "err") {
       h += chipsHTML(R.sug || []);
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>";
-      h += '<div class="tt-ai-more"><h3>' + esc(T("इन्हीं कार्ड्स से और पूछें", "Ask more about these cards")) + '</h3><form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
-        esc(T("जैसे: यह कब तक होगा? मुझे क्या करना चाहिए?", "e.g. When will this happen? What should I do?")) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
+      h += '<div class="tt-ai-more"><h3>' + esc(T("एक और प्रश्न पूछें — उसके लिए नए कार्ड निकलेंगे", "Ask another question — new cards are drawn for it")) + '</h3><form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
+        esc(T("जैसे: यह कब तक होगा? क्या मुझे पहल करनी चाहिए?", "e.g. When will this happen? Should I make the first move?")) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
     }
     w.innerHTML = h;
+    w.querySelectorAll("[data-tc]").forEach(function (box) {
+      var ij = box.getAttribute("data-tc").split(":"), m = R.thread[+ij[0]], p = m && turnPicked(m)[+ij[1]];
+      if (p && window.JT_TAROT_FACE) { try { box.appendChild(window.JT_TAROT_FACE(p.card, p.reversed, m.l)); } catch (e) { /* names are shown anyway */ } }
+      else box.textContent = "🃏";
+    });
     if (R.state === "pay") payCard(w.querySelector(".tt-ai-payhost"));
     var f = w.querySelector(".tt-ai-f");
     if (f) {
@@ -190,27 +220,42 @@
     w.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", function () { follow(b.getAttribute("data-q"), host); }); });
   }
 
-  function run(host, q) {
+  // a later question: {r:"u", t, d:[[cardId, reversed]...], p: meter %, l: language}; drawn once, kept through a payment
+  function newTurn(q) {
+    var picked = draw3(), l = langOf(q, R.lang);
+    return { r: "u", t: q, d: picked.map(function (p) { return [p.card.id, !!p.reversed]; }), p: score(picked), l: l };
+  }
+  function turnPicked(u) { return (u.d || []).map(function (x) { return { card: byId(x[0]), reversed: x[1] }; }).filter(function (p) { return p.card; }); }
+  function run(host, q, turn) {
     var first = R.thread.length === 0;
-    var hist = R.thread.slice(-8).map(function (m) { return { r: m.r, t: m.t.slice(0, 900) }; });
-    var shown = first ? (R.name ? (en() ? "My name is " : "मेरा नाम ") + R.name + (en() ? ". " : " है। ") : "") + q : q;
-    R.state = "wait"; R.pend = q; paint(host);
-    if (!first) R.thread.push({ r: "u", t: q });
-    ask(shown, hist).then(function (j) {
+    var hist = R.thread.slice(-8).map(function (m) {
+      var t = m.t; if (m.r === "u" && m.d) t += " [" + turnPicked(m).map(function (p) { return p.card.nameEn + (p.reversed ? " reversed" : ""); }).join(", ") + "]";
+      return { r: m.r, t: t.slice(0, 900) };
+    });
+    var shown = first ? (R.name ? (R.lang === "en" ? "My name is " : "मेरा नाम ") + R.name + (R.lang === "en" ? ". " : " है। ") : "") + q : q;
+    var ctx = R.ctx, lang = R.lang;
+    if (!first) {
+      turn = turn || newTurn(q);
+      var pk = turnPicked(turn);
+      ctx = cardCtx({ picked: pk, pos: POS3[turn.l], prob: turn.p, topic: topicOf(q), name: R.name, lang: turn.l, follow: true }); lang = turn.l;
+      R.thread.push(turn);
+    }
+    R.state = "wait"; R.pend = first ? null : turn; paint(host);
+    ask(shown, hist, ctx, lang).then(function (j) {
       var s = split(j.text);
       if (first) R.thread.push({ r: "u", t: q });
-      R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = ""; save(); paint(host);
+      R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); paint(host);
       try { if (window.gtag) window.gtag("event", first ? "tarot_ai_reading" : "tarot_ai_followup", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (e) {
       var m = String(e && e.message || "");
       if (!first) R.thread.pop();
-      if (m === "pay") { R.free = Number(e.free) || 11; R.state = "pay"; save(); paint(host); return; }
-      if (first) { R.state = "fb"; R.pend = ""; save(); paint(host); return; }      // backup reading, quietly
+      if (m === "pay") { if (!first) R.pend = turn; R.free = Number(e.free) || 11; R.state = "pay"; save(); paint(host); return; }
+      if (first) { R.state = "fb"; R.pend = null; save(); paint(host); return; }    // backup reading, quietly
       R.state = "err"; R.err = m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — थोड़ी देर बाद फिर पूछें।", "Too many questions in a short time — please ask again a little later.")
         : T("अभी उत्तर नहीं आ सका — एक मिनट बाद फिर पूछें।", "Couldn't answer just now — please ask again in a minute."); paint(host);
     });
   }
-  function follow(q, host) { if (R && R.state !== "wait") run(host, q); }
+  function follow(q, host) { if (R && R.state !== "wait") run(host, q); }       // every new question gets its own fresh cards
 
   // ---------- ₹11 per question after the free ones (same product and count as the site chat) ----------
   function payCard(host) {
@@ -220,7 +265,7 @@
       : T("आपके " + R.free + " मुफ़्त प्रश्न पूरे हुए 🙏", "Your " + R.free + " free questions are used 🙏")) + "</b>" +
       '<p style="margin:6px 0 0">' + esc(firstOne
         ? T("ऊपर आपके कार्ड्स की संक्षिप्त रीडिंग है। आपके प्रश्न के लिए लिखी गई पूरी, विस्तृत रीडिंग और आगे के प्रश्न — ₹11 प्रति प्रश्न।", "A short reading of your cards is below. A full reading written for your question, and further questions — ₹11 per question.")
-        : T("इन्हीं कार्ड्स पर आगे हर प्रश्न ₹11 का है। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question on these cards is ₹11. Buy a few together to avoid paying each time.")) + "</p>" +
+        : T("आगे हर प्रश्न (नए कार्ड के साथ) ₹11 का है। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question (with its own new cards) is ₹11. Buy a few together to avoid paying each time.")) + "</p>" +
       '<div class="row"><label>' + esc(T("नाम", "Name")) + '<input name="pn" autocomplete="name" value="' + esc(R.name || "") + '"></label><label>' + esc(T("मोबाइल", "Mobile")) + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"></label></div>' +
       '<div class="tt-ai-chips">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '">' + x[0] + " " + esc(T("प्रश्न", x[0] === 1 ? "question" : "questions")) + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
       '<p class="tt-ai-err" role="alert"></p><p style="margin:4px 0 0;font-size:14px;color:#6B5444">' + esc(T("भुगतान के बाद आपका उत्तर यहीं अपने-आप आ जाएगा।", "After paying, your answer appears right here.")) + "</p></div>";
@@ -242,7 +287,7 @@
       }).catch(function () { er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again."); });
     });
   }
-  function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); run(host, R.pend || R.q); }
+  function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); if (R.pend) run(host, R.pend.t, R.pend); else run(host, R.q); }
   function loadScript(src) {
     return new Promise(function (ok, no) {
       if (window.JTCheckout) return ok();
@@ -262,7 +307,9 @@
     var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", fb); else host.prepend(fb);
     if (R && R.sig === sig) { paint(host); return; }                      // same draw (e.g. language switch): no new request
     info.topic = topicOf(info.q);
-    R = { sig: sig, q: info.q, name: info.name || "", lang: info.lang === "en" ? "en" : "hi", ctx: cardCtx(info), thread: [], sug: [], state: "wait", pend: "",
+    info.lang = langOf(info.q, info.lang === "en" ? "en" : "hi");
+    if (info.picked.length === 3) info.pos = POS3[info.lang];
+    R = { sig: sig, q: info.q, name: info.name || "", lang: info.lang, ctx: cardCtx(info), thread: [], sug: [], state: "wait", pend: null,
       cards: info.picked.map(function (p) { return [p.card.nameEn, String(p.card.nameHi || "").replace(/\s*\(.*$/, ""), !!p.reversed]; }) };
     run(host, info.q);
   }
@@ -281,7 +328,7 @@
       R.cards.map(function (c) { return "🃏 " + esc(en() ? c[0] : c[1]) + (c[2] ? " <small>(" + esc(T("उल्टा", "reversed")) + ")</small>" : ""); }).join(" · ") + "</p></div></section>";
     host.hidden = false;
     setTimeout(function () { host.scrollIntoView({ block: "start" }); }, 300);
-    run(host, R.pend || R.q);
+    if (R.pend && R.thread.length) run(host, R.pend.t, R.pend); else { R.thread = []; run(host, R.q); }
   }
 
   function start() {
