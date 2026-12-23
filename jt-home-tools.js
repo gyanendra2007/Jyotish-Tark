@@ -6,6 +6,10 @@
 (function () {
   "use strict";
   var R = document.getElementById("jht"); if (!R) return;
+  // phones: every field keeps to its grid cell (iPhone date/time inputs have a wide built-in size and overlapped the next column)
+  (function () { var st = document.createElement("style"); st.textContent = ".jht input,.jht select,.jhB-form input,.jhB-form select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}" +
+    ".jht-fs>*,.jht-fs label,.jht-fs div,.jhB-form .row>*,.jhB-form .jh-form>*{min-width:0}" +
+    "@supports (-webkit-touch-callout:none){.jht input[type=date],.jht input[type=time],.jhB-form input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}}"; document.head.appendChild(st); })();
   var EN = R.getAttribute("data-lang") === "en", PRE = EN ? "../" : "";
   var T = function (h, e) { return EN ? e : h; };
   var K = R.querySelector('[data-p="k"]'), X = R.querySelector(".jht-x");
