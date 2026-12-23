@@ -115,6 +115,7 @@
   var SGN = ["", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
   var GR = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
   var DR = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
+  function oth(n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
   function chartSheet(E, ch, fromMoon) {
     var sg = {}, out = [], asc = ch.ascSign, hs = function (x) { return ((x - asc + 12) % 12) + 1; };
     GR.forEach(function (g) { sg[g] = ch.grahas[g].sign; });
@@ -132,7 +133,7 @@
     }).join("; "));
     var mut = [], one = [];
     GR.forEach(function (a, i) { GR.forEach(function (b, j) { if (j <= i || sg[a] === sg[b]) return; var ab = aspects(a, b), ba = aspects(b, a);
-      if (ab && ba) mut.push(a + " ⇄ " + b); else if (ab) one.push(a + " → " + b + " (" + a + "'s " + nth(a, b) + "th aspect; " + b + " does NOT aspect " + a + ")"); else if (ba) one.push(b + " → " + a + " (" + b + "'s " + nth(b, a) + "th aspect; " + a + " does NOT aspect " + b + ")"); }); });
+      if (ab && ba) mut.push(a + " ⇄ " + b); else if (ab) one.push(a + " → " + b + " (" + a + "'s " + oth(nth(a, b)) + " aspect; " + b + " does NOT aspect " + a + ")"); else if (ba) one.push(b + " → " + a + " (" + b + "'s " + oth(nth(b, a)) + " aspect; " + a + " does NOT aspect " + b + ")"); }); });
     out.push("MUTUAL ASPECTS (both see each other): " + (mut.join("; ") || "none"));
     out.push("ONE-WAY ASPECTS between planets: " + (one.join("; ") || "none"));
     var ex = []; GR.slice(0, 7).forEach(function (a, i) { GR.slice(0, 7).forEach(function (b, j) { if (j > i && E.SIGN_LORD[sg[a]] === b && E.SIGN_LORD[sg[b]] === a) ex.push(a + " ⇄ " + b + " (sign exchange)"); }); });
@@ -142,8 +143,8 @@
       if (E.SIGN_LORD[sg[a]] === b && E.SIGN_LORD[sg[b]] === a) return "sign exchange";
       var ab = aspects(a, b), ba = aspects(b, a);
       if (ab && ba) return "mutual aspect";
-      if (ab) return a + "'s " + nth(a, b) + "th aspect falls on " + b + " (one-way)";
-      if (ba) return b + "'s " + nth(b, a) + "th aspect falls on " + a + " (one-way)";
+      if (ab) return a + "'s " + oth(nth(a, b)) + " aspect falls on " + b + " (one-way)";
+      if (ba) return b + "'s " + oth(nth(b, a)) + " aspect falls on " + a + " (one-way)";
       return "no direct link";
     }
     var yg = []; try { yg = E.findYogas(ch).filter(function (y) { return y.present && !y.cancelled; }); } catch (e) { yg = []; }
@@ -165,7 +166,7 @@
     try { out.push("FUNCTIONAL NATURE for this lagna: " + GR.slice(0, 7).map(function (g) { var f = E.functionalNature(asc, g) || {}; return g + " " + (f.nature || "neutral"); }).join(", ")); } catch (e) { /* */ }
     var LORD9 = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
     out.push("NAKSHATRAS: " + GR.map(function (g) { var n = ch.grahas[g].nakshatra; return n ? g + " " + n.name + " pada " + n.pada + " (star lord " + LORD9[(n.id - 1) % 9] + ")" : ""; }).filter(String).join("; "));
-    if (!fromMoon) out.push("FROM THE MOON (Chandra lagna " + SGN[sg.Moon] + "): " + GR.filter(function (g) { return g !== "Moon"; }).map(function (g) { return g + " " + nth("Moon", g) + "th"; }).join(", "));
+    if (!fromMoon) out.push("FROM THE MOON (Chandra lagna " + SGN[sg.Moon] + "): " + GR.filter(function (g) { return g !== "Moon"; }).map(function (g) { return g + " " + oth(nth("Moon", g)); }).join(", "));
     try {   // divisional charts: navamsa (marriage, inner strength), dashamsa (career), saptamsa (children)
       var V = function (key, label) {
         var a0 = ch.grahas.Asc && ch.grahas.Asc.vargas ? ch.grahas.Asc.vargas[key] : 0;
@@ -189,9 +190,49 @@
       if (run.length) out.push("DASHA NOW: mahadasha " + who(run[0].lord) + " " + ym(run[0].start) + " to " + ym(run[0].end) + (run[1] ? "; antardasha " + who(run[1].lord) + " " + ym(run[1].start) + " to " + ym(run[1].end) : "") + (run[2] ? "; pratyantar " + run[2].lord + " till " + ym(run[2].end) : ""));
       if (run[0]) { var kids = run[0].children || [], i0 = kids.indexOf(run[1]); out.push("NEXT ANTARDASHAS: " + kids.slice(i0 + 1, i0 + 6).map(function (k) { return run[0].lord + "–" + k.lord + " from " + ym(k.start) + " (" + k.lord + ": " + ownTxt(k.lord) + ", in H" + hs(sg[k.lord]) + ")"; }).join("; ")); }
     } catch (e) { /* */ }
+    var MAL = ["Sun", "Mars", "Saturn", "Rahu", "Ketu"], BEN = ["Jupiter", "Venus", "Mercury", "Moon"];
+    var hemmed = function (sign) { var b = ((sign + 10) % 12) + 1, f = (sign % 12) + 1, mb = GR.filter(function (g) { return sg[g] === b && MAL.indexOf(g) >= 0; }), mf = GR.filter(function (g) { return sg[g] === f && MAL.indexOf(g) >= 0; }); return mb.length && mf.length ? "papakartari (hemmed by " + mb.concat(mf).join(", ") + ")" : ""; };
+    var houseFrom = function (ref, n, label) {   // a house counted from a reference sign: lord, its placement, who sits there, malefic hemming
+      var sign = ((ref + n - 2) % 12) + 1, L = E.SIGN_LORD[sign], inside = GR.filter(function (g) { return sg[g] === sign; }), asp = GR.filter(function (g) { return sg[g] !== sign && (DR[g] || [7]).indexOf(((sign - sg[g] + 12) % 12) + 1) >= 0; });
+      return label + " " + SGN[sign] + ": lord " + L + " in " + oth(((sg[L] - sign + 12) % 12) + 1) + " from that house (H" + hs(sg[L]) + (dig(L) ? ", " + dig(L) : "") + ")" + (inside.length ? "; occupied by " + inside.join(", ") : "; empty") + (asp.length ? "; aspected by " + asp.join(", ") : "") + (hemmed(sign) ? "; " + hemmed(sign) : "");
+    };
+    try {   // Phaladeepika 5.1: livelihood from the 10th from lagna, Moon and Sun, and the navamsa-sign lord of each 10th lord
+      out.push("CAREER KEYS (Phaladeepika ch.5): " + [["lagna", asc], ["Moon", sg.Moon], ["Sun", sg.Sun]].map(function (r) {
+        var t = ((r[1] + 8) % 12) + 1, L = E.SIGN_LORD[t], nl = E.SIGN_LORD[ch.grahas[L].vargas.D9], inside = GR.filter(function (g) { return sg[g] === t; });
+        return "10th from " + r[0] + " " + SGN[t] + (inside.length ? " with " + inside.join(", ") : "") + ", its lord " + L + " in navamsa " + SGN[ch.grahas[L].vargas.D9] + " → livelihood signifier " + nl;
+      }).join("; ") + ". 11th from lagna: " + houseFrom(asc, 11, "").trim() + "; 2nd: " + houseFrom(asc, 2, "").trim());
+    } catch (e) { /* */ }
+    try {   // Phaladeepika ch.10 / BPHS: marriage — 7th from lagna and Moon, Venus, the 7th lord in D9, DK, UL
+      var dk = (ch.karakas || {}).DK, l7 = E.SIGN_LORD[((asc + 5) % 12) + 1];
+      out.push("MARRIAGE KEYS (Phaladeepika ch.10, BPHS): " + houseFrom(asc, 7, "7th from lagna") + " | " + houseFrom(sg.Moon, 7, "7th from Moon") + " | Venus H" + hs(sg.Venus) + " " + SGN[sg.Venus] + (dig("Venus") ? " " + dig("Venus") : "") + ", navamsa " + SGN[ch.grahas.Venus.vargas.D9] + ([4, 8, 12].indexOf(hs(sg.Venus)) >= 0 ? ", in a delicate house (4/8/12)" : "") + (hemmed(sg.Venus) ? ", " + hemmed(sg.Venus) : "") +
+        " | 7th lord " + l7 + " navamsa " + SGN[ch.grahas[l7].vargas.D9] + (dk ? " | darakaraka " + dk + " in " + SGN[sg[dk]] + " H" + hs(sg[dk]) + ", navamsa " + SGN[ch.grahas[dk].vargas.D9] : "") +
+        (ch.upapada ? " | upapada " + SGN[ch.upapada] + " H" + hs(ch.upapada) + "; 2nd from UL " + SGN[(ch.upapada % 12) + 1] + " (lasting of marriage) with " + (GR.filter(function (g) { return sg[g] === (ch.upapada % 12) + 1; }).join(", ") || "no planet") : ""));
+    } catch (e) { /* */ }
+    try {   // K.N. Rao, Jaimini chara dasha: sign periods that touch the darakaraka, upapada, A7 etc. (marriage windows)
+      if (!fromMoon && E.charaMarriageWindows) {
+        var now0 = new Date(), w = E.charaMarriageWindows(ch, now0, new Date(now0.getTime() + 15 * 365.25 * 864e5), { min: 2 }).slice(0, 4);
+        if (w.length) out.push("CHARA DASHA MARRIAGE WINDOWS (K.N. Rao's Jaimini method; confirm with the Vimshottari dasha and transits): " + w.map(function (x) { return new Date(x.start).toISOString().slice(0, 7) + " to " + new Date(x.end).toISOString().slice(0, 7) + " (" + SGN[x.md] + "–" + SGN[x.ad] + ")"; }).join("; "));
+      }
+    } catch (e) { /* */ }
+    try {   // Phaladeepika 12.1: children — 5th from lagna, Moon and Jupiter
+      out.push("CHILDREN KEYS (Phaladeepika ch.12): " + houseFrom(asc, 5, "5th from lagna") + " | " + houseFrom(sg.Moon, 5, "5th from Moon") + " | " + houseFrom(sg.Jupiter, 5, "5th from Jupiter") + " | Jupiter H" + hs(sg.Jupiter) + (dig("Jupiter") ? " " + dig("Jupiter") : "") + ", D7 " + SGN[ch.grahas.Jupiter.vargas.D7]);
+    } catch (e) { /* */ }
+    try {   // Phaladeepika ch.26: transits from the natal Moon, with vedha (obstruction) by other transiting planets
+      var GOOD = { Sun: [3, 6, 10, 11], Moon: [1, 3, 6, 7, 10, 11], Mars: [3, 6, 11], Mercury: [2, 4, 6, 8, 10, 11], Jupiter: [2, 5, 7, 9, 11], Venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], Saturn: [3, 6, 11], Rahu: [3, 6, 10, 11], Ketu: [3, 6, 10, 11] };
+      var VED = { Sun: [9, 12, 4, 5], Moon: [5, 9, 12, 2, 4, 8], Mars: [12, 9, 5], Mercury: [5, 3, 9, 1, 8, 12], Jupiter: [12, 4, 3, 10, 8], Venus: [8, 7, 1, 10, 9, 5, 11, 3, 6], Saturn: [12, 9, 5], Rahu: [9, 12, 4, 5], Ketu: [9, 12, 4, 5] };
+      var NOV = { Sun: "Saturn", Saturn: "Sun", Moon: "Mercury", Mercury: "Moon" };   // a father and son do not obstruct each other
+      var nowP = E.grahaPositions(new Date()), tsg = {}; GR.forEach(function (g) { tsg[g] = E.signOf(nowP[g].lon); });
+      var fromM = function (g) { return ((tsg[g] - sg.Moon + 12) % 12) + 1; };
+      out.push("GOCHAR TODAY from the natal Moon " + SGN[sg.Moon] + " (Phaladeepika ch.26, with vedha): " + GR.map(function (g) {
+        var h = fromM(g), i = GOOD[g].indexOf(h);
+        if (i < 0) return g + " " + oth(h) + " (" + SGN[tsg[g]] + ") unfavourable";
+        var vh = VED[g][i], by = GR.filter(function (o) { return o !== g && o !== NOV[g] && !((g === "Rahu" && o === "Ketu") || (g === "Ketu" && o === "Rahu")) && fromM(o) === vh; });
+        return g + " " + oth(h) + " (" + SGN[tsg[g]] + ") favourable" + (by.length ? " but OBSTRUCTED (vedha from the " + oth(vh) + " by " + by.join(", ") + ") so it gives little" : "");
+      }).join("; "));
+    } catch (e) { /* */ }
     try {   // where the slow planets are today, from the lagna and from the Moon, with their ashtakavarga points there
       var now = E.grahaPositions(new Date()), ms = sg.Moon;
-      out.push("TRANSITS TODAY: " + ["Saturn", "Jupiter", "Rahu", "Ketu"].map(function (g) { var t = E.signOf(now[g].lon); return g + " in " + SGN[t] + " (H" + hs(t) + " from lagna, " + (((t - ms + 12) % 12) + 1) + "th from Moon" + (AV && AV.bav[g] ? "; its bindus there " + AV.bav[g][t] + "/8, SAV " + savOf(t) : "") + ")"; }).join("; "));
+      out.push("TRANSITS TODAY: " + ["Saturn", "Jupiter", "Rahu", "Ketu"].map(function (g) { var t = E.signOf(now[g].lon); return g + " in " + SGN[t] + " (H" + hs(t) + " from lagna, " + oth(((t - ms + 12) % 12) + 1) + " from Moon" + (AV && AV.bav[g] ? "; its bindus there " + AV.bav[g][t] + "/8, SAV " + savOf(t) : "") + ")"; }).join("; "));
     } catch (e) { /* */ }
     return out;
   }

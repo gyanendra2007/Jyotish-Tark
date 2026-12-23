@@ -1,4 +1,6 @@
 User-agent: *
+Disallow: /experts/
+Disallow: /ai-call-prompt.txt
 Allow: /
 
 Sitemap: https://jyotishtark.in/sitemap.xml

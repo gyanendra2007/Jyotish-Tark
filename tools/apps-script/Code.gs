@@ -465,7 +465,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -542,6 +542,17 @@ const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the 
   "SAFETY: no guarantees on health, pregnancy, legal or money matters — advise a doctor or expert as well; never frighten; remedies simple and cheap, never costly puja or gems; never ask for phone, address or payment.\n" +
   "REPORTS: near the end you may mention once the ₹99 written report on the topic on the website.\n" +
   "TIME: the call has {{MIN}} minutes. When a note says [TIME] 1 minute left, finish your point and say goodbye warmly within 40 seconds.";
+// Each expert's rulebook (experts/<id>.txt on the site: rules from the classical books, in our own words), read every 15 min
+function expertRules(pid) {
+  if (!/^(arjun|meera|devvrat)$/.test(String(pid || ""))) return "";
+  const c = CacheService.getScriptCache(), k = "xr:" + pid; let t = c.get(k);
+  if (t === null) {
+    t = "";
+    try { const r = UrlFetchApp.fetch(SITE + "experts/" + pid + ".txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /RULEBOOK/.test(r.getContentText())) t = r.getContentText().slice(0, 14000); } catch (x) { /* none */ }
+    try { c.put(k, t, 900); } catch (x) { /* */ }
+  }
+  return t;
+}
 function callPrompt() {
   const c = CacheService.getScriptCache(); let t = c.get("call:prompt");
   if (!t) {
@@ -637,6 +648,7 @@ function callStart(b) {
   let voices = {}; try { voices = JSON.parse(pr.getProperty("CALL_VOICES") || "{}") || {}; } catch (x) { voices = {}; }
   const sys = callPrompt().replace(/\{\{NAME\}\}/g, P.n).replace(/\{\{FOCUS\}\}/g, P.f).replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : "Hindi (simple everyday Hindustani)")
     .replace(/\{\{MIN\}\}/g, String(Math.max(1, Math.round(allowed / 60)))) +
+    (expertRules(pid) ? "\n\n" + expertRules(pid) : "") +
     (P.g === "f" ? "\n\nGRAMMAR: you are a WOMAN. In Hindi always use feminine forms for yourself: मैं समझ गई, देख रही हूँ, बता रही हूँ, कहूँगी, मैंने देखा था (not समझ गया / रहा हूँ). Never slip into masculine forms." :
       "\n\nGRAMMAR: you are a MAN. In Hindi always use masculine forms for yourself: मैं समझ गया, देख रहा हूँ, बता रहा हूँ.") +
     "\n\nNow (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "EEEE d MMMM yyyy, HH:mm") +
