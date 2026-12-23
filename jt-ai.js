@@ -237,6 +237,9 @@
     ".jt-ai-pers button.cur i{box-shadow:0 0 0 2px #fff,0 0 0 4px #B8892B}.jt-ai-pers button[aria-pressed=true]{border-color:#B8892B;background:#FFF7E6}.jt-ai-pers .auto{align-self:center;padding:6px 9px;border:1px solid #E8DCC4;border-radius:999px;font-size:12px}" +
     ".jt-ai-who{display:flex;align-items:center;gap:7px;margin:0 0 6px}.jt-ai-who i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-style:normal;font-size:14px}.jt-ai-who b{font-size:14px;color:#7A1F1F}.jt-ai-who small{font-size:11.5px;color:#7A6656}" +
     ".jt-ai-f button:disabled{opacity:.55;cursor:default}.jt-ai-note{margin:0;font-size:12px;line-height:1.45;color:#7A6656}" +
+    ".jt-ai-m.jt-ai-wide{max-width:100%;width:100%;box-sizing:border-box}.jt-ai-card,.jt-ai-card *{box-sizing:border-box}.jt-ai-card{min-width:0;width:100%}" +
+    ".jt-ai-card input,.jt-ai-card select{width:100%;min-width:0;max-width:100%;display:block}.jt-ai-card input[type=date],.jt-ai-card input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}" +
+    ".jt-ai-card .row>*{min-width:0}.jt-ai-card input[type=checkbox]{width:20px!important;height:20px;min-height:0!important;padding:0;margin:2px 0 0;flex:0 0 20px;display:inline-block;border-radius:4px;accent-color:#15803D}" +
     ".jt-ai-card{border:1px solid #E8DCC4;background:#FFFCF6;border-radius:14px;padding:10px 12px;display:grid;gap:8px}.jt-ai-card label{display:grid;gap:3px;font-size:13.5px;font-weight:600;color:#5A1414}" +
     ".jt-ai-card input{min-height:42px;padding:8px 10px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff;color:#2B1810}.jt-ai-card .row{display:flex;gap:6px}.jt-ai-card .row>*{flex:1}" +
     ".jt-ai-pl{list-style:none;margin:0;padding:0;border:1px solid #E8DCC4;border-radius:10px;background:#fff;max-height:170px;overflow:auto}.jt-ai-pl li{padding:8px 10px;cursor:pointer;font-size:14px}.jt-ai-pl li:hover,.jt-ai-pl li[aria-selected=true]{background:#FFF3D6}" +
@@ -471,11 +474,14 @@
       '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("जोड़ें", "Add") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + "</button></div>" +
       '<label style="display:flex;flex-direction:row;align-items:flex-start;gap:6px;font-size:13px;font-weight:400;color:#5B4636"><input type="checkbox" name="ok" style="width:auto;min-height:0;margin-top:3px"> ' + T("मेरा जन्म विवरण ज्योतिष तर्क के पास सुरक्षित रखें — अगली बार दोबारा न भरना पड़े और गणना बेहतर बने (वैकल्पिक)", "Keep my birth details with Jyotish Tark so I don't have to enter them again and the readings improve (optional)") + "</label>" +
       "<small style=\"font-size:12px;color:#7A6656\">" + T("गणना आपके फ़ोन पर होती है। ऊपर का बॉक्स न चुनें तो AI को केवल गणना का सार जाता है — नाम या जन्म विवरण नहीं। ", "It is worked out on your phone. Unless you tick the box, only the calculated summary goes to the AI — not your name or birth details. ") + '<a href="' + esc(ROOT + "privacy-policy.html") + '" target="_blank" rel="noopener">' + T("गोपनीयता", "Privacy") + "</a></small></form>");
+    box.classList.add("jt-ai-wide");
     var f = box.querySelector("form"), inp = f.p, pl = f.querySelector(".jt-ai-pl"), err = f.querySelector(".jt-ai-err"), items = [];
-    var ACC = window.JTACC && window.JTACC.signedIn() ? window.JTACC : null, saved = ACC ? ACC.charts() : [];
+    var ACC = window.JTACC && window.JTACC.signedIn() ? window.JTACC : null;
+    var saved = (ACC ? ACC.charts() : []).filter(function (c) { return c && c.dob && !isNaN(parseFloat(c.lat)); });
+    var svLabel = function (c) { var d = String(c.dob || "").split("-").reverse().join("-"); return (c.name || c.rel || "") + (c.name || c.rel ? " · " : "") + d; };
     if (saved.length) {
       var sv = document.createElement("div"); sv.className = "jt-ai-chips"; sv.style.margin = "4px 0 6px";
-      sv.innerHTML = '<span style="font-size:13px;color:#7A6656;width:100%">' + T("आपकी सहेजी कुंडलियाँ:", "Your saved charts:") + "</span>" + saved.slice(0, 6).map(function (c, i) { return '<button type="button" data-sv="' + i + '">👤 ' + esc(c.name || c.dob) + "</button>"; }).join("");
+      sv.innerHTML = '<span style="font-size:13px;color:#7A6656;width:100%">' + T("आपकी सहेजी कुंडलियाँ:", "Your saved charts:") + "</span>" + saved.slice(0, 6).map(function (c, i) { return '<button type="button" data-sv="' + i + '">👤 ' + esc(svLabel(c)) + "</button>"; }).join("");
       f.insertBefore(sv, f.children[1]);
       sv.addEventListener("click", function (e) { var b = e.target.closest("[data-sv]"); if (!b) return; useChart(saved[+b.dataset.sv]).then(done).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again.");  }); });
     }
