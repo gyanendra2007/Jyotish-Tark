@@ -29,7 +29,7 @@
       if (listening) { stop(); return; }
       if (active) active();                              // stop any other box that is listening
       rec = new SR();
-      rec.lang = en ? "en-IN" : "hi-IN"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      rec.lang = o.lang === "bn" ? "bn-IN" : en ? "en-IN" : "hi-IN"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
       base = ta.value.replace(/\s+$/, ""); if (base) base += " ";
       rec.onresult = function (ev) {
         var txt = "";

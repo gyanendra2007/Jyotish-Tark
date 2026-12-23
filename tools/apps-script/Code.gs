@@ -423,7 +423,7 @@ function aiPrompt(lang) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
     if (t) { try { cache.put("ai:prompt", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
-  return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : "Hindi");
+  return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
 function ai(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
@@ -440,7 +440,7 @@ function ai(b) {
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
   const qt = aiQuota(b);
   if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
-  const lang = b.lang === "en" ? "en" : "hi";
+  const lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
   const facts = String(b.ctx || "").slice(0, 17000);
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-8).map(function (h) {
     return { role: h && h.r === "a" ? "model" : "user", parts: [{ text: String((h && h.t) || "").slice(0, 900) }] };
@@ -720,7 +720,7 @@ function callSettleOpen(b) {
 function callStart(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
   if (!key || pr.getProperty("CALL_OFF") === "1") return { ok: false, error: "off" };
-  const pid = CALL_PERS[b.persona] ? b.persona : "arjun", P = CALL_PERS[pid], lang = b.lang === "en" ? "en" : "hi";
+  const pid = CALL_PERS[b.persona] ? b.persona : "arjun", P = CALL_PERS[pid], lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
   callSettleOpen(b);
   const owner = callOwner(b), s = callSources(b);
   const day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), c = CacheService.getScriptCache();
@@ -737,10 +737,11 @@ function callStart(b) {
   const allowed = owner ? CALL_MAX_SEC : Math.min(CALL_MAX_SEC, s.total);
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 18000);
   let voices = {}; try { voices = JSON.parse(pr.getProperty("CALL_VOICES") || "{}") || {}; } catch (x) { voices = {}; }
-  const sys = callPrompt().replace(/\{\{NAME\}\}/g, P.n).replace(/\{\{FOCUS\}\}/g, P.f).replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : "Hindi (simple everyday Hindustani)")
+  const sys = callPrompt().replace(/\{\{NAME\}\}/g, P.n).replace(/\{\{FOCUS\}\}/g, P.f).replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (everyday spoken Kolkata Bengali, চলিত ভাষা — the Hindi examples in these rules only show the tone; say them in Bengali)" : "Hindi (simple everyday Hindustani)")
     .replace(/\{\{MIN\}\}/g, String(Math.max(1, Math.round(allowed / 60)))) +
     (expertRules(pid) ? "\n\n" + expertRules(pid) : "") +
-    (P.g === "f" ? "\n\nGRAMMAR: you are a WOMAN. In Hindi always use feminine forms for yourself: मैं समझ गई, देख रही हूँ, बता रही हूँ, कहूँगी, मैंने देखा था (not समझ गया / रहा हूँ). Never slip into masculine forms." :
+    (lang === "bn" ? "\n\nBENGALI: speak natural spoken Bengali throughout, always 'আপনি'; Bengali verbs have no gender, so just stay polite and warm; say Sanskrit astrology words the Bengali way (লগ্ন, রাশি, দশা, শনি, বৃহস্পতি)." :
+    P.g === "f" ? "\n\nGRAMMAR: you are a WOMAN. In Hindi always use feminine forms for yourself: मैं समझ गई, देख रही हूँ, बता रही हूँ, कहूँगी, मैंने देखा था (not समझ गया / रहा हूँ). Never slip into masculine forms." :
       "\n\nGRAMMAR: you are a MAN. In Hindi always use masculine forms for yourself: मैं समझ गया, देख रहा हूँ, बता रहा हूँ.") +
     "\n\nNow (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "EEEE d MMMM yyyy, HH:mm") +
     (facts ? "\n\nCHART FACTS (worked out by the website from the caller's own kundali, which they added themselves):\n" + facts : "\n\nCHART FACTS: none — the caller has not added a kundali.");
@@ -751,11 +752,11 @@ function callStart(b) {
   const sysI = { parts: [{ text: sys }] };
   const think = /thinking/i.test(model) ? { thinkingConfig: { thinkingLevel: "LOW" } } : {};   // CALL_MODEL = gemini-3.8-live-extended-thinking reasons a little before speaking
   const full = function (voice, lc, extra) {
-    return Object.assign({ model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }, lc ? { languageCode: "hi-IN" } : {}) }, think),
+    return Object.assign({ model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }, lc ? { languageCode: lang === "bn" ? "bn-IN" : "hi-IN" } : {}) }, think),
       systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } }, extra || {});
   };
   const tries = [];
-  if (lang === "hi") tries.push(full(vlist[0], true, { enableAffectiveDialog: true }), full(vlist[0], true));   // natural Hindi voice that follows the caller's mood
+  if (lang === "hi" || lang === "bn") tries.push(full(vlist[0], true, { enableAffectiveDialog: true }), full(vlist[0], true));   // natural Hindi voice that follows the caller's mood
   vlist.forEach(function (v) { tries.push(full(v, false)); });
   tries.push(
     { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"] }, think), systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {} },

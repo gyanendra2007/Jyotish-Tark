@@ -13,7 +13,8 @@
   var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
   var WS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=";
   var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase() === "en";
-  var T = function (h, e) { return EN ? e : h; };
+  var BN = (document.documentElement.getAttribute("lang") || "").toLowerCase() === "bn", BNX = window.JT_BN || {};
+  var T = function (h, e, b) { return BN ? (b || BNX[e] || (window.JT_BNT && window.JT_BNT(e)) || e) : EN ? e : h; };
   var BASE = (function () { var s = document.querySelector('script[src*="jt-call.js"]') || document.querySelector('script[src*="jt-site.js"]'); try { return new URL(".", s.src).href; } catch (e) { return location.origin + "/"; } })();
   var P = {
     arjun: { n: ["पंडित अर्जुन", "Pandit Arjun"], s: ["अर्जुन जी", "Arjun ji"], r: ["कुंडली · करियर · नौकरी · धन", "Kundali · career · jobs · money"], i: "☀️", c: "#C2410C" },
@@ -30,7 +31,7 @@
   function addCall(oid) { if (!/^JTAI(CALL|MIN)\d{12}[A-Z0-9]{4}$/.test(oid)) return; var a = calls(); if (a.indexOf(oid) < 0) a.push(oid); lsSet("jt-calls", JSON.stringify(a.slice(-10))); }
   function sid() { var x = lsGet("jt-ai-sid", ""); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); lsSet("jt-ai-sid", x); } return x; }
   function acct() { try { var a = JSON.parse(lsGet("jt-acct", "null")); return (a && a.token) || ""; } catch (e) { return ""; } }
-  function who() { return { dost: lsGet("jt-dost", "") || undefined, sid: sid(), owner: lsGet("jt-owner", "") || undefined, token: acct() || undefined, calls: calls(), lang: EN ? "en" : "hi" }; }
+  function who() { return { dost: lsGet("jt-dost", "") || undefined, sid: sid(), owner: lsGet("jt-owner", "") || undefined, token: acct() || undefined, calls: calls(), lang: BN ? "bn" : EN ? "en" : "hi" }; }
   function post(action, extra) {
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action }, who(), extra || {})) })
       .then(function (r) { return r.json(); });
@@ -51,6 +52,7 @@
   function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
   function minsText(sec) {
     var m = Math.floor(sec / 60), s = sec % 60;
+    if (BN) return (m ? m + " মিনিট" : "") + (s ? (m ? " " : "") + s + " সেকেন্ড" : "");
     return EN ? (m ? m + " min" : "") + (s ? (m ? " " : "") + s + " sec" : "") : (m ? m + " मिनट" : "") + (s ? (m ? " " : "") + s + " सेकंड" : "");
   }
   function b64(buf) { var u = new Uint8Array(buf), s = "", CH = 0x8000; for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(s); }
@@ -162,7 +164,7 @@
     er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
     track("call_buy_click", { product: product, minutes: product === "aicall" ? 10 : qty });
     script("jt-checkout.js?v=51").then(function () {
-      return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, lang: EN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
+      return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, lang: EN || BN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
     }).then(function (r) {
       if (r && r.order_id) addCall(r.order_id);
       if (r && (r.redirect || r.ok)) { er.textContent = T("भुगतान पूरा होते ही आप यहीं लौटेंगे और कॉल शुरू कर सकेंगे।", "After paying you come back here and can start the call."); return; }

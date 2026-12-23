@@ -10,8 +10,10 @@
   if (window.JTAI) return;
   var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
     var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase() === "en";
-  var T = function (h, e) { return EN ? e : h; };
-  var ROOT = (window.JT_EN && window.JT_EN.root) || location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
+  var BN = (document.documentElement.getAttribute("lang") || "").toLowerCase() === "bn", BNX = window.JT_BN || {};   // Bengali pages (/bn/): words from jt-bn.js
+  var T = function (h, e, b) { return BN ? (b || BNX[e] || (window.JT_BNT && window.JT_BNT(e)) || e) : EN ? e : h; };
+  var LANG = BN ? "bn" : EN ? "en" : "hi";
+  var ROOT = (window.JT_EN && window.JT_EN.root) || location.pathname.replace(/(\/en|\/bn)?\/[^\/]*$/, "/");
   var BASE = (function () {
     var s = document.querySelector('script[src*="jt-ai.js"]') || document.querySelector('script[src*="jt-site.js"]');
     try { return new URL(".", s.src).href; } catch (e) { return location.origin + ROOT; }
@@ -433,7 +435,7 @@
     var id = S.pfix && CALLP[S.pfix] ? S.pfix : "";
     if (!id) return;
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=5").then(function () {
+    script("jt-call.js?v=6").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function () { return context("", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); } });
@@ -499,8 +501,8 @@
     var P = S.pfix && PERS[S.pfix];
     if (P) {   // the chosen expert's own welcome
       d.innerHTML = '<div style="width:92px;height:92px;margin:4px auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;background:' + P.c + ';box-shadow:0 0 0 4px #fff,0 0 0 6px #E8C77A,0 10px 24px rgba(0,0,0,.18)" aria-hidden="true">' + P.i + "</div>" +
-        "<h3>" + T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ", "Namaste 🙏 I'm " + P.n[1]) + "</h3><p>" +
-        T(P.r[0] + " — जो भी मन में है, अपने शब्दों में पूछिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", P.r[1] + " — ask whatever is on your mind, in your own words. Your first " + (S.free || 11) + " questions are free, no login.") + "</p>" +
+        "<h3>" + T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ", "Namaste 🙏 I'm " + P.n[1], "নমস্কার 🙏 আমি " + (BNX[P.n[1]] || P.n[1])) + "</h3><p>" +
+        T(P.r[0] + " — जो भी मन में है, अपने शब्दों में पूछिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", P.r[1] + " — ask whatever is on your mind, in your own words. Your first " + (S.free || 11) + " questions are free, no login.", (BNX[P.r[1]] || P.r[1]) + " — মনে যা আছে নিজের ভাষায় জিজ্ঞেস করুন। প্রথম " + (S.free || 11) + "টি প্রশ্ন বিনামূল্যে, লগইন ছাড়াই।") + "</p>" +
         (CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="background:linear-gradient(120deg,#15803D,#16A34A);margin:0 0 12px;box-shadow:0 8px 20px rgba(21,128,61,.3)"><i aria-hidden="true">📞</i><span><b>' + T(P.n[0] + " से फ़ोन की तरह बात करें", "Talk to " + P.n[1] + " like a phone call") + "</b><small style=\"color:#DCFCE7\">" +
           T("₹99 में 10 मिनट · या ₹11/मिनट · पहली कॉल के 2 मिनट मुफ़्त", "₹99 for 10 min · or ₹11/min · first call 2 min free") + "</small></span></button>" : "") +
         '<div class="jt-ai-chips" style="justify-content:center;flex-wrap:wrap;margin:0 0 12px">' + (NEXTQ[S.pfix] || []).map(function (x) { var q = T(x[0], x[1]); return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + "</div>" +
@@ -510,7 +512,7 @@
     }
     d.innerHTML = WHEEL + "<h3>" + T("नमस्ते 🙏 मैं ज्योतिष AI हूँ", "Namaste 🙏 I'm Jyotish AI") + "</h3><p>" +
       T("मैं वैदिक ज्योतिष का AI सहायक हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?", "I'm an AI helper for Vedic astrology. How can I help you today?") + "</p><p>" +
-      T("करियर, विवाह, धन, दशा या आज का दिन — जो भी जानना हो, अपने शब्दों में लिखिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", "Career, marriage, money, your dasha or just today — ask in your own words. Your first " + (S.free || 11) + " questions are free, no login needed.") + "</p>" +
+      T("करियर, विवाह, धन, दशा या आज का दिन — जो भी जानना हो, अपने शब्दों में लिखिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", "Career, marriage, money, your dasha or just today — ask in your own words. Your first " + (S.free || 11) + " questions are free, no login needed.", "কেরিয়ার, বিয়ে, টাকাপয়সা, দশা বা আজকের দিন — যা জানতে চান নিজের ভাষায় লিখুন। প্রথম " + (S.free || 11) + "টি প্রশ্ন বিনামূল্যে, লগইন ছাড়াই।") + "</p>" +
       (S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — सटीक उत्तर पाएँ", "Add my chart — get answers for you") + "</b><small>" +
         T("लग्न, राशि, दशा, साढ़ेसाती देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your ascendant, sign, dasha and sade sati. No name or phone asked.") + "</small></span></button>");
     log.appendChild(d);
@@ -534,7 +536,7 @@
       '<textarea id="jtAiQ" rows="1" maxlength="700" placeholder="' + esc(T("अपना प्रश्न लिखें…", "Type your question…")) + '"></textarea><button type="submit" aria-label="' + esc(T("भेजें", "Send")) + '">➤</button></form>' +
       '<p class="jt-ai-note">' + T("AI से गलती हो सकती है; बड़े फ़ैसलों से पहले ज्योतिषी से बात करें। नाम या फ़ोन न लिखें।", "AI can make mistakes; talk to the astrologer before big decisions. Don't type your name or phone.") + "</p></div></div>";
     root = host.querySelector(".jt-ai"); log = root.querySelector(".jt-ai-log"); ta = root.querySelector("textarea"); sendBtn = root.querySelector(".jt-ai-f button");
-    script("jt-voice.js?v=1").then(function () { if (window.JTVoice) window.JTVoice.attach(ta, { lang: EN ? "en" : "hi", before: sendBtn }); }).catch(function () { /* typing still works */ });
+    script("jt-voice.js?v=2").then(function () { if (window.JTVoice) window.JTVoice.attach(ta, { lang: LANG, before: sendBtn }); }).catch(function () { /* typing still works */ });
     if (host.classList && opts.full) host.classList.add("jt-ai-host");
     takePagePersona();
     if (!S.hist.length) welcome();  // a returning visitor just sees the conversation, no second greeting
@@ -555,7 +557,7 @@
     var pb = e.target.closest("[data-pers]");
     if (pb) {
       var id = pb.dataset.pers; S.pfix = id === "auto" ? "" : id; if (S.pfix) S.plast = S.pfix; persist(); persBar();
-      if (S.pfix) { if (!S.hist.length) { mount(hostEl, Object.assign({}, opts, { q: "" })); return; } var P = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ — " + P.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P.n[1] + " — ask me about " + P.r[1].toLowerCase() + "."))); }
+      if (S.pfix) { if (!S.hist.length) { mount(hostEl, Object.assign({}, opts, { q: "" })); return; } var P = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ — " + P.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P.n[1] + " — ask me about " + P.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P.n[1]] || P.n[1]) + " — " + (BNX[P.r[1]] || P.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); }
       try { if (window.gtag) window.gtag("event", "ai_persona_pick", { persona: id }); } catch (x) { /* */ }
       return;
     }
@@ -572,7 +574,7 @@
   function ask(q) {
     q = String(q || "").trim();
     if (window.JT_AI_PERSONA && PERS[window.JT_AI_PERSONA] && window.JT_AI_PERSONA !== S.pfix && hostEl) { mount(hostEl, Object.assign({}, opts, { q: q })); return; }
-    if (!q) { maybeCall(); if (takePagePersona() && root) { var P1 = PERS[S.pfix]; persBar(); bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P1.n[0] + " हूँ — " + P1.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P1.n[1] + " — ask me about " + P1.r[1].toLowerCase() + "."))); if (ta) ta.focus(); } return; }
+    if (!q) { maybeCall(); if (takePagePersona() && root) { var P1 = PERS[S.pfix]; persBar(); bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P1.n[0] + " हूँ — " + P1.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P1.n[1] + " — ask me about " + P1.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P1.n[1]] || P1.n[1]) + " — " + (BNX[P1.r[1]] || P1.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); if (ta) ta.focus(); } return; }
     if (busy) return;
     if (q.length > 700) q = q.slice(0, 700);
     busy = true; sendBtn.disabled = true; ta.value = ""; ta.style.height = "";
@@ -581,7 +583,7 @@
     var hist = S.hist.slice(-8).map(function (h) { return { r: h.r, t: h.t }; });
     var pid = pickPersona(q); S.plast = pid; persBar();
     context(q).then(function (ctx) {
-      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
+      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     }).then(function (r) { return r.json(); }).then(function (j) {
@@ -663,7 +665,7 @@
       var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
       try { sessionStorage.setItem("jt-aiq-q", q); } catch (x) { /* */ }
       script("jt-checkout.js?v=51").then(function () {
-        return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: EN ? "en" : "hi", extra: { qty: qty } });
+        return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: EN || BN ? "en" : "hi", extra: { qty: qty } });
       }).then(function (r) {
         if (r && r.order_id) aiqAdd(r.order_id);
         if (r && (r.redirect || r.ok)) { er.textContent = ""; return; }

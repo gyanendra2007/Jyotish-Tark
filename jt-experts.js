@@ -7,7 +7,8 @@
    Shareable link: jyotishtark.in/?ask=meera opens the chat with that expert. No invented numbers on purpose. */
 (function () {
   "use strict";
-  var EN = document.documentElement.lang === "en" || /\/en\//.test(location.pathname), T = function (h, e) { return EN ? e : h; };
+  var BN = document.documentElement.lang === "bn", BNX = window.JT_BN || {};
+  var EN = document.documentElement.lang === "en" || /\/en\//.test(location.pathname), T = function (h, e) { return BN ? (BNX[e] || (window.JT_BNT && window.JT_BNT(e)) || e) : EN ? e : h; };
   var ROOT = (function () { var s = document.querySelector('script[src*="jt-site.js"]'); return s ? s.getAttribute("src").replace(/jt-site\.js.*$/, "") : ""; })();
   var X = {
     meera: { i: "💞", c: "#BE185D", n: ["आचार्या मीरा", "Acharya Meera"], s: ["मीरा जी", "Meera ji"], r: ["विवाह · प्रेम · मिलान · संतान", "Marriage · love · matching · children"],
@@ -47,7 +48,7 @@
     track("expert_click", { persona: id, from: location.pathname });
     var tq = document.getElementById("ttAiQ");
     if (id === "tara" && tq) { if (q) { tq.value = q; tq.dispatchEvent(new Event("input", { bubbles: true })); } tq.scrollIntoView({ behavior: "smooth", block: "center" }); tq.focus(); return; }   // already on the tarot page
-    if (id === "tara") { try { if (q) sessionStorage.setItem("jt-tarot-q", q); } catch (e) { /* */ } location.href = ROOT + (EN ? "en/" : "") + "tarot.html#ttForm"; return; }
+    if (id === "tara") { try { if (q) sessionStorage.setItem("jt-tarot-q", q); } catch (e) { /* */ } location.href = ROOT + (EN || BN ? "en/" : "") + "tarot.html#ttForm"; return; }
     window.JT_AI_PERSONA = id;
     if (window.JT_ASK) window.JT_ASK(q || "");
   }

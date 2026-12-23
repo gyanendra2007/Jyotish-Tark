@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-site="en" class="scroll-smooth">
+<head>
+  <base href="../">
+  <meta charset="UTF-8" />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VC4FKQ0TT4"></script>
+<script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-VC4FKQ0TT4');</script>
+<script src="jt-analytics.js?v=5" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chinese Zodiac Calculator: Find Your Animal, Element & Vedic Rashi (Free) | Jyotish Tark</title>
+  <meta name="description" content="Free Chinese zodiac calculator: enter your birth date to find your Chinese animal and element using the exact Chinese New Year, plus your Vedic Moon sign (rashi) and nakshatra.">
+  <meta name="author" content="Gyanendra Singh Tomar - Jyotish Tark">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <link rel="canonical" href="https://jyotishtark.in/en/chinese-zodiac-calculator.html">
+  <meta property="og:title" content="Chinese Zodiac Calculator: Find Your Animal, Element & Vedic Rashi (Free) | Jyotish Tark"><meta property="og:description" content="Free Chinese zodiac calculator: enter your birth date to find your Chinese animal and element using the exact Chinese New Year, plus your Vedic Moon sign (rashi) and nakshatra.">
+  <meta property="og:url" content="https://jyotishtark.in/en/chinese-zodiac-calculator.html"><meta property="og:type" content="article"><meta property="og:image" content="https://jyotishtark.in/images/ui/hero-desktop.jpg">
+  <meta property="og:locale" content="en_IN"><meta property="og:site_name" content="Jyotish Tark"><meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://jyotishtark.in/en/chinese-zodiac-calculator.html", "url": "https://jyotishtark.in/en/chinese-zodiac-calculator.html", "name": "Chinese Zodiac Calculator: Find Your Animal, Element & Vedic Rashi (Free) | Jyotish Tark", "inLanguage": "en", "description": "Free Chinese zodiac calculator: enter your birth date to find your Chinese animal and element using the exact Chinese New Year, plus your Vedic Moon sign (rashi) and nakshatra."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is my Chinese zodiac animal worked out?", "acceptedAnswer": {"@type": "Answer", "text": "From the Chinese lunar year you were born in. The year starts at Chinese New Year — the second new moon after the December solstice — so dates in January or early February may belong to the previous year's animal. This calculator works out that date astronomically for your birth year."}}, {"@type": "Question", "name": "What are the five elements in Chinese astrology?", "acceptedAnswer": {"@type": "Answer", "text": "Wood, Fire, Earth, Metal and Water. Each element rules two years in a row (Yang then Yin), so the full cycle of 12 animals × 5 elements repeats every 60 years."}}, {"@type": "Question", "name": "What is my Vedic rashi and why is it different?", "acceptedAnswer": {"@type": "Answer", "text": "Your Vedic rashi is the sidereal zodiac sign the Moon occupied at your birth. It changes about every 2¼ days, while the Chinese animal changes once a year. For an exact rashi, nakshatra and ascendant, add your birth time and place in our free kundali."}}, {"@type": "Question", "name": "Which is more accurate?", "acceptedAnswer": {"@type": "Answer", "text": "They answer different questions. The Chinese animal describes a broad generational temperament; a Vedic chart is cast for your exact birth minute and place, and is used to time personal events through dashas and transits."}}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="tailwind.css?v=1">
+  <link rel="stylesheet" href="jt-theme.css?v=30">
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="jt-site.js?v=107" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js" defer></script>
+  <script src="jt-engine.js?v=3" defer></script>
+  <script src="cz.js?v=1" defer></script>
+<style>
+.cz-hero{background:radial-gradient(120% 80% at 50% 0%,#5A1736 0%,#2A0D1C 75%);color:#FFF3D6;padding:40px 0 34px;text-align:center}.cz-hero h1{color:#FFF3D6!important;font-size:clamp(26px,5.5vw,40px);line-height:1.25;margin:0 0 10px}.cz-hero p{max-width:700px;margin:0 auto;color:#EBD9C0;font-size:17px;line-height:1.6}
+.cz-sec{padding:30px 0}.cz-sec h2{font-size:clamp(21px,4vw,28px);color:#7A1F1F;margin:0 0 12px}.cz-sec p,.cz-sec li{font-size:16.5px;line-height:1.7}
+.cz-tool{max-width:760px;margin:-22px auto 0;background:#FFFBF2;border:1px solid #EADFC9;border-radius:20px;padding:18px;box-shadow:0 14px 30px rgba(43,24,16,.12);position:relative}
+.cz-f{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.cz-f label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:#4A1230;font-size:14px;min-width:0}.cz-f small{font-weight:500;color:#6B5444}
+.cz-f input,.cz-f select{width:100%;box-sizing:border-box;min-width:0;padding:11px;border-radius:12px;border:1px solid #D9C7A3;font:16px Mukta,system-ui,sans-serif;background:#fff;color:#2B1810;-webkit-appearance:none;appearance:none}
+.cz-f button{padding:12px 18px;border-radius:12px;border:0;background:#7A1F1F;color:#fff;font:800 16px Mukta,system-ui,sans-serif;cursor:pointer}.cz-hint{grid-column:1/-1;margin:0;font-size:14px}
+.cz-card{margin:16px 0 0;padding:16px;border-radius:16px;background:#fff;border:1px solid #EADFC9;text-align:center}.cz-big{font-size:46px}.cz-card h3{margin:4px 0 8px;color:#7A1F1F;font-size:22px}.cz-stars{color:#D4A017;font-size:24px;margin:0}
+.cz-ved{margin:12px 0 0;padding:12px;border-radius:12px;background:#FFF6E3;text-align:left;font-size:15.5px;line-height:1.6}.cz-ved small{color:#6B5444}
+.cz-cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 0}.cz-cta a,.cz-cta button{padding:11px 16px;border-radius:999px;font:700 15.5px Mukta,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:0}.cz-cta a{background:#7A1F1F;color:#fff!important}.cz-cta button{background:#F5D98B;color:#4A1230}
+.cz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cz-a{background:#fff;border:1px solid #EADFC9;border-radius:16px;padding:14px}.cz-a b{color:#7A1F1F;font-size:17px}.cz-a .y{display:block;font-size:13px;color:#6B5444;margin:2px 0 6px}.cz-a p{margin:0;font-size:15px;line-height:1.55}
+.cz-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}.cz-tag.g{background:#DCFCE7;color:#166534}.cz-tag.w{background:#FEE2E2;color:#991B1B}
+.cz-faq details{background:#fff;border:1px solid #EADFC9;border-radius:14px;padding:12px 16px;margin:0 0 10px}.cz-faq summary{font-weight:700;cursor:pointer;color:#4A1230}.cz-err{color:#B91C1C;font-weight:600}
+.cz-links{display:flex;flex-wrap:wrap;gap:10px}.cz-links a{padding:9px 14px;border-radius:999px;border:1.5px solid #E8C77A;color:#7A1F1F;text-decoration:none;font-weight:700}
+@media (max-width:760px){.cz-f{grid-template-columns:1fr}.cz-grid{grid-template-columns:1fr 1fr}}@media (max-width:440px){.cz-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="jt-header no-print">
+    <div class="jt-wrap jt-header-row">
+      <a class="jt-brand" href="en/" aria-label="Jyotish Tark — Home">
+        <img src="logo.png" alt="" width="46" height="46">
+        <span class="jt-brand-text"><span class="jt-brand-hi">Jyotish Tark</span><span class="jt-brand-en">JYOTISH TARK · LUCKNOW</span></span>
+      </a>
+      <nav class="jt-nav" aria-label="Main menu">
+        <a href="en/kundali-form.html">Free Kundali</a>
+        <a href="en/rashifal.html">Horoscope</a>
+        <a href="en/panchang.html">Panchang</a>
+        <a href="en/tarot.html">Free Tarot</a>
+        <div class="jt-mega"><button type="button" class="jt-mega-btn" aria-expanded="false" aria-controls="jtMega">Tools<svg class="jt-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="jt-mega-panel" id="jtMega" hidden><div class="jt-mega-grid"><a class="jt-mc" href="en/guna-milan-calculator.html"><i aria-hidden="true">💞</i><b>Gun Milan</b><small>Match two kundalis</small></a><a class="jt-mc" href="en/numerology.html"><i aria-hidden="true">🔢</i><b>Numerology</b><small>Life path, name number</small></a><a class="jt-mc" href="en/kp-astrology.html"><i aria-hidden="true">🎯</i><b>KP Astrology</b><small>Precise timing</small></a><a class="jt-mc" href="en/mobile-number-numerology.html"><i aria-hidden="true">📱</i><b>Mobile number</b><small>Is your number lucky</small></a><a class="jt-mc" href="en/manglik-dosh-calculator.html"><i aria-hidden="true">🔥</i><b>Manglik check</b><small>Is Mangal dosha present</small></a><a class="jt-mc" href="en/sade-sati-calculator.html"><i aria-hidden="true">🪐</i><b>Sade Sati</b><small>Your Saturn period</small></a><a class="jt-mc" href="en/naam-akshar-calculator.html"><i aria-hidden="true">🔤</i><b>Name letters</b><small>Sign from a name</small></a><a class="jt-mc" href="en/kaal-sarp-dosh-calculator.html"><i aria-hidden="true">🐍</i><b>Kaal Sarp check</b><small>Is Kaal Sarp present</small></a></div><div class="jt-mega-foot"><a href="en/about.html">About</a><a href="en/contact.html">Contact</a><a href="en/consultation.html">Talk to the astrologer →</a></div></div></div>
+        <a href="en/blog.html">Articles</a>
+        <a class="jt-nav-cta" href="en/consultation.html">Consultation</a>
+      </nav>
+      <button type="button" class="jts-bar" data-jts-open aria-label="Search the website — chalisa, aarti, panchang, kundali"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>Search…</span></button>
+      <button id="menuToggle" class="jt-menu-btn" type="button" aria-label="Open menu" aria-controls="mobileNav" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+    <nav id="mobileNav" class="jt-mobile-nav hidden" aria-label="Mobile menu">
+      <a class="jt-mhome" href="en/">Home</a>
+      <div class="jt-mgrid"><a class="jt-mt" href="en/kundali-form.html"><i aria-hidden="true">🪐</i>Free Kundali</a><a class="jt-mt" href="en/rashifal.html"><i aria-hidden="true">♈</i>Horoscope</a><a class="jt-mt" href="en/panchang.html"><i aria-hidden="true">📅</i>Panchang</a><a class="jt-mt" href="en/tarot.html"><i aria-hidden="true">🃏</i>Free Tarot</a><a class="jt-mt" href="en/blog.html"><i aria-hidden="true">📰</i>Articles</a><a class="jt-mt jt-mt-c" href="en/consultation.html"><i aria-hidden="true">📞</i>Consultation</a></div>
+      <p class="jt-mh">Free tools</p><div class="jt-mgrid"><a class="jt-mt" href="en/guna-milan-calculator.html"><i aria-hidden="true">💞</i>Gun Milan</a><a class="jt-mt" href="en/numerology.html"><i aria-hidden="true">🔢</i>Numerology</a><a class="jt-mt" href="en/kp-astrology.html"><i aria-hidden="true">🎯</i>KP Astrology</a><a class="jt-mt" href="en/mobile-number-numerology.html"><i aria-hidden="true">📱</i>Mobile number</a><a class="jt-mt" href="en/manglik-dosh-calculator.html"><i aria-hidden="true">🔥</i>Manglik check</a><a class="jt-mt" href="en/sade-sati-calculator.html"><i aria-hidden="true">🪐</i>Sade Sati</a><a class="jt-mt" href="en/naam-akshar-calculator.html"><i aria-hidden="true">🔤</i>Name letters</a><a class="jt-mt" href="en/kaal-sarp-dosh-calculator.html"><i aria-hidden="true">🐍</i>Kaal Sarp check</a></div>
+      <div class="jt-mlinks"><a href="en/about.html">About</a><a href="en/contact.html">Contact</a></div>
+      <a class="jt-cta" href="https://wa.me/919236491389" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>Chat on WhatsApp</a>
+    </nav>
+  </header>
+<main id="main"><section class="cz-hero"><div class="jt-wrap"><h1>Chinese Zodiac Calculator — Your Animal, Element and Vedic Rashi</h1><p>Enter your date of birth to find your Chinese animal and element (checked against the exact Chinese New Year of your birth year) — and see your Vedic Moon sign and nakshatra side by side.</p></div></section>
+<section class="cz-sec"><div class="jt-wrap"><div class="cz-tool" data-cz="finder"></div></div></section>
+<section class="cz-sec"><div class="jt-wrap"><h2>The 12 animals in order</h2><p>Rat 🐀, Ox 🐂, Tiger 🐅, Rabbit 🐇, Dragon 🐉, Snake 🐍, Horse 🐎, Goat 🐐, Monkey 🐒, Rooster 🐓, Dog 🐕 and Pig 🐖. 2026 is the Fire Horse year and 2027 the Fire Goat (from 6 February 2027). Each animal also carries one of five elements — Wood, Fire, Earth, Metal, Water — and is either Yang or Yin.</p>
+<h2>Chinese animal vs Vedic Moon sign</h2><p>Many people enjoy knowing both. The Chinese animal is shared by everyone born in the same lunar year. Your Vedic Moon sign (rashi) and nakshatra come from the exact position of the Moon at your birth, and your ascendant (lagna) from the minute and place — which is why a Vedic kundali can describe you and time events personally.</p></div></section><section class="cz-sec"><div class="jt-wrap"><h2>Questions people ask</h2><div class="cz-faq"><details><summary>How is my Chinese zodiac animal worked out?</summary><p>From the Chinese lunar year you were born in. The year starts at Chinese New Year — the second new moon after the December solstice — so dates in January or early February may belong to the previous year's animal. This calculator works out that date astronomically for your birth year.</p></details><details><summary>What are the five elements in Chinese astrology?</summary><p>Wood, Fire, Earth, Metal and Water. Each element rules two years in a row (Yang then Yin), so the full cycle of 12 animals × 5 elements repeats every 60 years.</p></details><details><summary>What is my Vedic rashi and why is it different?</summary><p>Your Vedic rashi is the sidereal zodiac sign the Moon occupied at your birth. It changes about every 2¼ days, while the Chinese animal changes once a year. For an exact rashi, nakshatra and ascendant, add your birth time and place in our free kundali.</p></details><details><summary>Which is more accurate?</summary><p>They answer different questions. The Chinese animal describes a broad generational temperament; a Vedic chart is cast for your exact birth minute and place, and is used to time personal events through dashas and transits.</p></details></div></div></section><section class="cz-sec" style="background:#FFF6E3"><div class="jt-wrap"><h2>More from Jyotish Tark</h2><div class="cz-links"><a href="en/chinese-zodiac-2027.html">Chinese Zodiac 2027</a><a href="en/chinese-zodiac-calculator.html">Find your Chinese animal + Vedic rashi</a><a href="en/chinese-zodiac-compatibility.html">Chinese zodiac compatibility</a><a href="en/kundali-form.html">Free Vedic kundali</a><a href="en/rashifal-2027.html">Vedic horoscope 2027</a><a href="en/mera-2027.html">My 2027 (personal)</a><a href="en/gochar-2027.html">Planet transits 2027</a></div></div></section></main>
+<footer class="jt-footer no-print">
+    <div class="jt-footer-cta">
+      <div class="jt-wrap">
+        <div>
+          <p class="jt-big">Have a question? Talk to us directly.</p>
+          <p class="jt-small">WhatsApp or phone: +91 92364 91389 · In-person meetings by appointment only</p>
+        </div>
+        <a href="https://wa.me/919236491389?text=Namaste%2C%20I%20would%20like%20to%20book%20a%20consultation" target="_blank" rel="noopener">Book a consultation</a>
+      </div>
+    </div>
+    <div class="jt-wrap jt-footer-grid">
+      <div>
+        <p class="jt-foot-brand">Jyotish Tark</p>
+        <p>Vedic astrology in plain language, from Lucknow. Every consultation is given by astrologer Gyanendra Singh Tomar himself.</p>
+        <div class="jt-social">
+          <a href="https://www.facebook.com/jyotishtark" target="_blank" rel="noopener" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.4-.8 1-.8z"></path></svg></a>
+          <a href="https://www.instagram.com/jyotishtark/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle></svg></a>
+          <a href="https://www.youtube.com/@jyotishtark" target="_blank" rel="noopener" aria-label="YouTube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.4 3.1-5.4 3.1z"></path></svg></a>
+          <a href="https://wa.me/919236491389" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg></a>
+        </div>
+      </div>
+      <div>
+        <h2>Services</h2>
+        <ul>
+          <li><a href="en/kundali-form.html">Free birth chart</a></li>
+          <li><a href="en/sampurna-kundali.html">Full Kundali Report · ₹299</a></li><li><a href="en/career-report.html">Career report · ₹99</a></li><li><a href="en/shani-sade-sati-report.html">Sade Sati report · ₹99</a></li><li><a href="en/guru-shani-gochar-report.html">Jupiter–Saturn transit report · ₹99</a></li><li><a href="en/upay-report.html">Remedies report · ₹99</a></li><li><a href="en/reports.html">All reports — which one?</a></li><li><a href="en/international.html">Outside India? Prices in USD</a></li><li><a href="en/consultation.html">Consultation · first call free</a></li>
+          <li><a href="en/rashifal.html">Horoscope</a></li>
+          <li><a href="en/weekly-rashifal.html">Weekly horoscope</a></li><li><a href="en/masik-rashifal.html">Monthly horoscope</a></li><li><a href="en/gochar-2027.html">Transits 2027</a></li><li><a href="en/kundali-se-poochho.html">Answers from your kundali</a></li><li><a href="en/my-report.html">Get my report again</a></li><li><a href="en/aaj-ka-panchang-delhi.html">City panchang</a></li><li><a href="rashi-jodi.html">Sign compatibility (Hindi)</a></li><li><a href="en/grah-bhav-phal.html">Planets in houses</a></li><li><a href="en/nakshatra-list.html">27 nakshatras</a></li><li><a href="rashi.html">12 signs (Hindi)</a></li><li><a href="en/tyohar-2026.html">Festivals 2026</a></li><li><a href="en/tyohar-2027.html">Festivals 2027</a></li><li><a href="vivah-muhurat-2026.html">Marriage muhurat 2026 (Hindi)</a></li><li><a href="en/vivah-muhurat-2027.html">Marriage muhurat 2027</a></li><li><a href="en/griha-pravesh-muhurat-2027.html">Griha pravesh muhurat 2027</a></li><li><a href="en/shubh-muhurat-2027.html">Shubh muhurat 2027</a></li><li><a href="en/bhakti-sangrah.html">Bhakti collection (Hindi)</a></li>
+          <li><a href="en/panchang.html">Panchang &amp; muhurat</a></li>
+          <li><a href="en/numerology.html">Numerology</a></li>
+          <li><a href="en/mobile-number-numerology.html">Mobile number numerology</a></li>
+          <li><a href="en/kp-astrology.html">KP Astrology</a></li>
+          <li><a href="en/tarot.html">Free tarot reading</a></li>
+          <li><a href="en/jyotish-calculators.html">Free astrology calculators</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Information</h2>
+        <ul>
+          <li><a href="en/about.html">About</a></li>
+          <li><a href="en/blog.html">Articles</a></li>
+          <li><a href="durga-saptashati-hindi-pdf.html">Durga Saptashati PDF</a></li>
+          <li><a href="en/disclaimer.html">Disclaimer</a></li>
+          <li><a href="en/privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="en/terms-of-service.html">Terms of Service</a></li>
+          <li><a href="en/shipping-and-delivery.html">Shipping &amp; Delivery</a></li>
+          <li><a href="en/cancellation.html">Cancellation</a> · <a href="en/refund.html">Refund</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <p><a href="tel:+919236491389">+91 92364 91389</a></p>
+        <p><a href="mailto:jyotishtark@gmail.com">jyotishtark@gmail.com</a></p>
+        <p>37, Shamsher Puram Colony, Gauri Bazar, Sarojini Nagar, Lucknow, Uttar Pradesh 226008</p>
+        <p>Meetings by appointment only</p>
+      </div>
+    </div>
+    <div class="jt-footer-bottom">
+      <div class="jt-wrap">
+        <span>© 2026 Jyotish Tark · All rights reserved</span>
+        <span>Our reports and consultations are for personal guidance, spiritual and educational purposes only — not a substitute for medical, legal or financial advice.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
