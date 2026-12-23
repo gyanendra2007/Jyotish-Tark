@@ -369,19 +369,30 @@
       C.turnDone = true;
       if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
       if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
-      caption();
+      caption(); rescue();
     }
+  }
+  // if the voice still asks for details it already has, it is put right at once and answers the question that was asked
+  function rescue() {
+    var L = C.lines, a = L[L.length - 1]; if (!a || a[0] || !C.full || (C.resc || 0) >= 2) return;
+    if (!/जन्म|birth|জন্ম/i.test(a[1]) || !/(बता सक|बताइए|बताएँ|बताएं|चाहिए|दोबारा|दे सकते|could you|can you|please (tell|share)|need your|বলুন|বলতে পার)/i.test(a[1])) return;
+    var other = /उनक|उनकी|उसक|पत्नी|पति|साथी|दोस्त|भाई|बहन|माँ|पिता|बेट|बच्च|partner|wife|husband|friend|her |his |son|daughter|স্ত্রী|স্বামী|বন্ধু/i, us = L.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; });
+    if (other.test(a[1]) || other.test(us.slice(-2).join(" "))) return;
+    var q = us.filter(function (u) { return u.length > 12 && !/(19|20)\d\d|पहले ही|दे दिया|बता दिया|already/.test(u) && /[?？]|कब|कौन|क्या|कैस|किस|कहाँ|कहां|when|what|which|how/i.test(u); }).slice(-1)[0] || "";
+    C.resc = (C.resc || 0) + 1; C.stat.resc = C.resc;
+    try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[NOTE FROM THE WEBSITE: the caller's own chart is already on file, so no birth details are needed. Say in one short warm line that their kundali is in front of you" + (q ? ", then call consult_chart for their question: " + q : ", then give THE FIRST INSIGHT or ask what they would like to know") + "]" }] }], turnComplete: true } })); C.turnDone = false; } catch (e) { /* */ }
   }
   // the expert asks the browser to cast the chart from details the caller said aloud
   function tool(fc) {
     var reply = function (res) { try { if (C && !C.over && C.ws && C.ws.readyState === 1) C.ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: res }] } })); } catch (e) { /* */ } };
-    if (fc.name === "consult_chart") return consult(fc, reply);
+    // old turns drop out of the voice's memory on a long call: every answer reminds it that the chart is here
+    if (fc.name === "consult_chart") return consult(fc, function (res) { reply(C && C.full ? Object.assign({}, res, { chart_on_file: "yes — never ask for birth details again" }) : res); });
     if (fc.name !== "set_birth_details" || !O.setChart) return reply({ ok: false, error: "not_available" });
     status(T("कुंडली बन रही है…", "Casting your chart…", "কুণ্ডলী তৈরি হচ্ছে…"));
     O.setChart(fc.args || {}).then(function (res) {
       var same = !!(res && res.ok && C.full && planetsOf(res.chart_facts) && planetsOf(res.chart_facts) === planetsOf(C.full));   // told aloud, but this chart was loaded already
       if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; book(res.chart_facts); O.hasChart = true; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
-      reply(res && res.ok ? Object.assign({}, res, { chart_facts: same ? "The same chart you already have: use the CHART FACTS from your instructions." : voiceFacts(res.chart_facts) }) : res || { ok: false });
+      reply(res && res.ok ? Object.assign({}, res, { chart_facts: same && C.facts0 && C.facts0.length > 200 ? "The same chart you already have: use the CHART FACTS from your instructions." : voiceFacts(res.chart_facts) }) : res || { ok: false });
     }, function () { reply({ ok: false, error: "could_not_calculate" }); });
   }
   // The voice model gets only the basics of the chart; every real answer comes through consult_chart. With the full list in
@@ -404,7 +415,7 @@
   var HN = ["लग्न|पहले|प्रथम", "धन|दूसरे|द्वितीय", "तीसरे|तृतीय|पराक्रम", "चौथे|चतुर्थ|सुख", "पांचवें|पाँचवें|पंचम", "छठे|षष्ठ", "सातवें|सप्तम|विवाह", "आठवें|अष्टम", "नौवें|नवें|नवम|भाग्य", "दसवें|दशम|करियर|कर्म", "ग्यारहवें|एकादश|लाभ|आय", "बारहवें|द्वादश|व्यय"];
   function badAspect(s) {
     s = norm(s);
-    if (!/दृष्टि/.test(s) || /चंद्र(मा)?( राशि| लग्न)? से/.test(s)) return false;
+    if (!/दृष्टि/.test(s) || /चंद्र[^।,]{0,25} से/.test(s)) return false;
     var l = String(C.full || "").match(/^- ASPECTS RECEIVED[^\n]*?\): ([^\n]*)/m); if (!l) return false;
     var hs = "(" + norm(HN.join("|")) + ")", gs = "(" + norm(Object.keys(GH).join("|")) + ")";
     var a = s.match(new RegExp(gs + " की [^।,]{0,22}?" + hs + "( भाव| घर)? पर[^।,]{0,18}दृष्टि")), b = a ? null : s.match(new RegExp(hs + "( भाव| घर)? पर [^।,]{0,14}?" + gs + " की [^।,]{0,18}दृष्टि"));
@@ -414,14 +425,34 @@
     var row = l[1].split("; ").filter(function (x) { return x.indexOf("H" + n + ":") === 0; })[0];
     return !!(n && gr && row && row.indexOf(gr + " ") < 0);
   }
+  // who rules what is taken from the chart, never from the writer's memory; "9th aspect" and the like are left out of speech
+  var ES = ["लग्नेश", "द्वितीयेश|धनेश", "तृतीयेश", "चतुर्थेश|सुखेश", "पंचमेश", "षष्ठेश", "सप्तमेश", "अष्टमेश", "नवमेश|भाग्येश", "दशमेश|कर्मेश", "एकादशेश|लाभेश", "द्वादशेश|व्ययेश"];
+  var HO = ["पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"];
+  function lords(t) {
+    t = norm(t).replace(new RegExp(norm("(अपनी )?(तीसरी|चौथी|पांचवीं|पाँचवीं|पंचम|सातवीं|सप्तम|आठवीं|नौवीं|नवम|दसवीं) (पूर्ण )?दृष्टि(?= (से|डाल|पड़|है|इस|का|के))"), "g"), function (all) { return /^अपनी/.test(all) ? "अपनी दृष्टि" : "दृष्टि"; });
+    var own = {}, gs = norm(Object.keys(GH).join("|")), pl = planetsOf(C.full);
+    Object.keys(GH).forEach(function (k) { var m = pl.match(new RegExp(GH[k] + " in [^;]*?lord of (H[\\dH+]+)")); own[norm(k)] = m ? m[1].match(/\d+/g).map(Number) : []; });
+    if (!pl) return t;
+    var name = function (g) { return own[g].map(function (n) { return HO[n - 1]; }).join(" और ") + " घर के स्वामी " + g; };
+    var idx = function (L, w) { for (var i = 0; i < 12; i++) if (norm(L[i]).split("|").indexOf(w) >= 0) return i + 1; return 0; };
+    var es = norm(ES.join("|")), hs = norm(HN.join("|"));
+    return (t.match(/[^।?!\n]+[।?!\n]*\s*/g) || [t]).map(function (s) {
+      if (/चंद्र[^।,]{0,25} से/.test(s)) return s;   // counted from the Moon: another set of lords
+      s = s.replace(new RegExp("((?:" + es + ")(?:(?: और | व |, )(?:" + es + "))*) (" + gs + ")(?= )(?! के साथ)", "g"), function (all, e, g) {
+        return !own[g].length || e.split(/ और | व |, /).every(function (w) { return own[g].indexOf(idx(ES, w)) >= 0; }) ? all : name(g);
+      });
+      return s.replace(new RegExp("(" + hs + ")(?: भाव| घर) के स्वामी (" + gs + ")(?= )(?! के साथ)", "g"), function (all, h, g) { return !own[g].length || own[g].indexOf(idx(HN, h)) >= 0 ? all : name(g); });
+    }).join("");
+  }
   function fresh(t, short) {
-    t = tidy(t); if (EN || BN) return t;
+    t = tidy(t); if (EN || BN) return t; t = lords(t);
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     var res = TRAIT.map(function (re) { return new RegExp(norm(re.source)); }), used = res.map(function (re) { return re.test(said); });
     var dates = (norm(short || "").match(/[^\s;]+ 20\d\d/g) || []), cut = 0, parts = t.match(/[^।?!\n]+[।?!]*\s*/g) || [t];
     var keep = parts.filter(function (s, i) {
       var ns = norm(s), again = res.map(function (re) { return re.test(ns); });
-      var drop = badAspect(s) || again.some(function (x, j) { return x && used[j]; }) || (i < 2 && dates.some(function (d) { return ns.indexOf(d) >= 0; }));
+      var drop = badAspect(s) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
+      if (!drop && i > 1 && i === parts.length - 1 && /[?]\s*$/.test(s)) drop = true;   // the closing question comes separately
       if (drop) cut++; else again.forEach(function (x, j) { if (x) used[j] = true; });
       return !drop;
     }).join("").trim();
@@ -439,7 +470,7 @@
   function closing(k, tp) {
     C.asked = C.asked || {}; k = tidy(k || "").trim();
     if (EN || BN) return k;
-    if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s+(आप|कभी)/.test(k)) { C.asked[k] = 1; return k; }
+    if (k && !C.asked[k] && !/(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस)/.test(k)) { C.asked[k] = 1; return k; }
     var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x]; }); if (!l.length) return "";
     C.asked[l[0]] = 1; return l[0];
   }
@@ -463,7 +494,7 @@
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
-    if (a.kind === "broad" && N[tp] && N[tp].length > 150 && !C.told[tp]) {
+    if (a.kind === "broad" && N[tp] && N[tp].length > 330 && !C.told[tp]) {
       C.told[tp] = 1; C.stat.fast++;
       return reply({ ok: true, answer: fresh(N[tp]), how_to_use: HOW + ASKH(closing(C.asks[tp], tp)) });
     }
@@ -600,7 +631,7 @@
   function fail() { if (!C || C.over) return; end("fail"); }
   function end(why) {
     if (!C || C.over) return;
-    C.over = true;
+    C.over = true; C.endT = Date.now();
     clearInterval(C.timer); clearInterval(C.waitT); clearInterval(C.hb); window.removeEventListener("pagehide", onHide);
     try { if (C.ws) { var w = C.ws; C.ws = null; w.close(); } } catch (e) { /* */ }
     hush(); stopMedia();
@@ -622,7 +653,7 @@
     C.stat.last = +u.promptTokenCount || 0; C.un = 0;
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat; return "notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates" : ""); }
+  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) : ""); }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;

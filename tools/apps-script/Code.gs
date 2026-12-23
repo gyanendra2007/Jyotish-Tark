@@ -421,10 +421,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt9");
+  let t = cache.get("ai:prompt10");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt9", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt10", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -644,10 +644,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt7");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt8");
   if (!t) {
     try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt7", t, 900); } catch (x) { /* */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt8", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
@@ -785,7 +785,7 @@ function callStart(b) {
     P.g === "f" ? "\n\nGRAMMAR: you are a WOMAN. In Hindi always use feminine forms for yourself: मैं समझ गई, देख रही हूँ, बता रही हूँ, कहूँगी, मैंने देखा था (not समझ गया / रहा हूँ). Never slip into masculine forms." :
       "\n\nGRAMMAR: you are a MAN. In Hindi always use masculine forms for yourself: मैं समझ गया, देख रहा हूँ, बता रहा हूँ.") +
     "\n\nNow (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "EEEE d MMMM yyyy, HH:mm") +
-    (facts ? "\n\nCHART FACTS (worked out by the website from the caller's own kundali, which they added themselves):\n" + facts : "\n\nCHART FACTS: none — the caller has not added a kundali.");
+    (facts ? "\n\nTHE CALLER'S OWN KUNDALI IS ALREADY LOADED (below). Do NOT ask for their date, time or place of birth, now or later, even if you do not remember hearing it. After their name, go straight to THE FIRST INSIGHT.\n\nCHART FACTS (worked out by the website from the caller's own kundali, which they added themselves):\n" + facts : "\n\nCHART FACTS: none when the call began. Once birth details have been given, the website keeps the chart for the whole call: never ask for them again, even if you no longer remember them. Call consult_chart; it always has the chart.");
   const model = String(pr.getProperty("CALL_MODEL") || CALL_MODEL_DEFAULT).trim().replace(/^models\//, "");
   const vlist = (voices[pid] ? [String(voices[pid])] : []).concat(P.v);
   // three set-ups, from the fullest to the plainest, in case Google refuses a field. REST names: the token's
@@ -794,7 +794,7 @@ function callStart(b) {
   const think = /thinking/i.test(model) ? { thinkingConfig: { thinkingLevel: "LOW" } } : {};   // CALL_MODEL = gemini-3.8-live-extended-thinking reasons a little before speaking
   const full = function (voice, lc, extra) {
     return Object.assign({ model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }, lc ? { languageCode: lang === "bn" ? "bn-IN" : "hi-IN" } : {}) }, think),
-      systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { triggerTokens: "12000", slidingWindow: { targetTokens: "7000" } } }, extra || {});
+      systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { triggerTokens: "16000", slidingWindow: { targetTokens: "10000" } } }, extra || {});
   };
   // the caller can give birth details aloud: the AI repeats them, then asks the browser to cast the chart (jt-call.js)
   const TOOL = [{ functionDeclarations: [{ name: "set_birth_details",
@@ -832,7 +832,7 @@ function callStart(b) {
 
   let tok = "", setup = null, err = "", su = -1;
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try8:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try9:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
@@ -969,7 +969,7 @@ function callBook(b) {
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
   if (facts.length < 200) return { ok: false, error: "no-chart" };
   const part = Number(b.part) === 3 ? 3 : Number(b.part) === 2 ? 2 : 1;   // written in two halves at once, so the first arrives sooner
-  const c = CacheService.getScriptCache(), ck = "call:book8" + (b.tier === "quick" ? "q" : "") + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
+  const c = CacheService.getScriptCache(), ck = "call:book9" + (b.tier === "quick" ? "q" : "") + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
   const hit = c.get(ck); if (hit) return { ok: true, notes: hit };
   const user = (part === 3 ? "MODE: CALL READY — follow the CALL READY rules in your instructions exactly.\n" : "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\n") + (part === 3 ? "" : part === 1 ? "PART 1 of 2: write ONLY these sections: स्वभाव, तारीफ़ की सच्ची बातें, करियर, धन, अभी का समय, दिलचस्प बातें (800–1200 words).\n" : "PART 2 of 2: write ONLY these sections: विवाह और रिश्ते, पढ़ाई, सेहत, परिवार और घर, आने वाले 12–24 महीने, ख़ास योग, विशेष लग्न (800–1200 words).\n") + "PERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself.\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself.\n") +
@@ -997,7 +997,7 @@ function callEnd(b) {
   if (!st) return { ok: false, error: "call" };
   if (!st.done) {
     const el = (Date.now() - st.start) / 1000;
-    if (b.stat) { st.stat = clip(b.stat, 480); callPut(id, st); }
+    if (b.stat) { st.stat = clip(b.stat, 560); callPut(id, st); }
     callSettle(id, b.fail && !st.ok && el < 30 ? 0 : el - 5);
     CacheService.getScriptCache().remove("callopen:" + st.who);
   }
