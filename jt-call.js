@@ -210,7 +210,7 @@
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
     if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { btn.disabled = false; box.querySelector(".jtc-err").textContent = T("यह ब्राउज़र कॉल नहीं चला सकता — Chrome या Safari का नया संस्करण इस्तेमाल करें।", "This browser can't make the call — please use a recent Chrome or Safari."); return; }
     C = { ctx: ctx, over: false, muted: false, playEnd: 0, srcs: [], handle: "", tries: 0, live: false, ever: false, lines: [], ai: "", me: "", noteSent: false, noteDue: false, turnDone: true,
-      notes: {}, told: {}, teased: 0, ready: [], full: "", stat: { notes: 0, nms: 0, nerr: "", fast: 0, slow: 0, fail: 0, ms: 0, by: {} } };
+      notes: {}, asks: {}, told: {}, teased: 0, ready: [], full: "", stat: { notes: 0, nms: 0, nerr: "", fast: 0, slow: 0, fail: 0, ms: 0, by: {} } };
     status(T("माइक की अनुमति दें…", "Allow the microphone…"));
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true } }).then(function (stream) {
       C.stream = stream;
@@ -384,7 +384,7 @@
   // hand it used to read raw lines aloud (D24, "mishrit") instead of a worked-out answer.
   function voiceFacts(f) {
     f = String(f || ""); if (f.length < 200 || !/CHART SHEET/.test(f)) return f;
-    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (PLANETS|NATURE KEYS|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).join("\n");
+    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).join("\n");
   }
   // consult_chart: a broad question on a topic is answered at once from the reading written while the call started; a
   // specific question, a challenge or a second question on the same topic goes to the backend with everything already said.
@@ -403,23 +403,27 @@
         if (cur) N[k] = t.slice(head.length).replace(/^[:：\s]+/, "");
         return;
       }
+      var ak = t.match(/^ASK\s*[:：]\s*(.+)$/i); if (ak) { if (cur) C.asks[cur] = ak[1]; return; }
       if (cur && t) N[cur] += (N[cur] ? "\n" : "") + t;
     });
   }
-  function teasers() {
-    var t = (C.notes.teasers || "").split("\n").map(function (l) { return l.replace(/^[\s•-]*(\d{1,2}[.)]\s+)?/, "").trim(); }).filter(Boolean);
-    while (C.teased < t.length) return [t[C.teased++]];
-    return [];
-  }
+  // the closing question: about THIS person, tied to the answer
+  var ASKH = function (k) { return "Then close with exactly one catchy personal question" + (k ? ": " + k : " that joins this answer to how this person's mind works (NATURE KEYS)") + " — said warmly, as if you have read them; not one already asked in this call, never yes/no filler. Then listen."; };
   var HOW = "Speak this answer now, fully, in your own warm, natural spoken voice. Keep its reasons, periods and steps; add no astrology fact that is not in it. Leave out anything you already said in this call. ";
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
     if (a.kind === "broad" && N[tp] && N[tp].length > 150 && !C.told[tp]) {
       C.told[tp] = 1; C.stat.fast++;
-      var nx = teasers();
-      return reply({ ok: true, answer: tidy(N[tp]), next_points: nx, how_to_use: HOW + (nx.length ? "You may end with the next_point as one warm teaser." : "End by reacting to their life, not with a stock question.") });
+      return reply({ ok: true, answer: tidy(N[tp]), how_to_use: HOW + ASKH(C.asks[tp]) });
     }
+    // a plain fact of the chart needs no writer: the lines themselves are the answer
+    if (tp === "chartfact" && C.full) {
+      C.stat.fast++;
+      var fl = C.full.split("\n").filter(function (l) { return /^- (PLANETS|CONJUNCTIONS|ASPECTS|YOGAS PRESENT|NAKSHATRAS|PLANET STRENGTH|VERDICTS|DASHA NOW|NEXT ANTARDASHAS|SPECIAL LAGNAS|JAIMINI|NAVAMSA|DASHAMSA|लग्न|शनि चरण)/.test(l); });
+      return reply({ ok: true, chart_lines: fl, how_to_use: "Answer their exact question from these lines and nothing else: 4 to 6 spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. " + ASKH("") });
+    }
+    var short = verdictOf(tp);
     C.told[tp] = 1; C.stat.slow++;
     var t0 = Date.now(), over = false, early = false, tried = 0, lastErr = "";
     waitOn(q, tp);
@@ -427,7 +431,7 @@
     var ctx = C.other ? Promise.resolve(C.other) : O.getCtx ? Promise.race([Promise.resolve(O.getCtx(q)), new Promise(function (ok) { setTimeout(function () { ok(""); }, 6000); })]).catch(function () { return ""; }) : Promise.resolve("");
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier) {
-      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, tier: tier, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, tier: tier, short: short, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { got(r); }, function () { got(null); });
     }
     function got(r) {
@@ -436,8 +440,8 @@
       over = true; clearTimeout(qt); clearTimeout(cover);
       C.stat.ms = Math.max(C.stat.ms, Date.now() - t0); if (r && r.by) C.stat.by[r.by] = (C.stat.by[r.by] || 0) + 1;
       if (r && r.ok) {
-        if (!early) { waitOff(); return reply({ ok: true, answer: tidy(r.answer), next_points: r.next_points || [], how_to_use: HOW + "You may end with ONE next_point as a warm teaser; keep the others for later." }); }
-        C.ready.push({ q: q, a: tidy(r.answer), n: (r.next_points || [])[0] || "" });
+        if (!early) { waitOff(); return reply({ ok: true, answer: tidy(r.answer), how_to_use: HOW + ASKH(r.ask) }); }
+        C.ready.push({ q: q, a: tidy(r.answer), n: r.ask || "" });
       } else {
         C.stat.fail++;
         if (!early) { waitOff(); return reply({ ok: false, error: lastErr, say: "Answer carefully and briefly from the chart lines you have; do not guess anything that is not written there." }); }
@@ -448,12 +452,21 @@
     function hedge() { quick = 1; ask("quick"); }
     ask("strong");
     quick = 0; var qt = setTimeout(function () { if (!over && !quick) hedge(); }, 2500);
-    // no silence: after 5 s the expert starts talking about what the chart shows there; the full answer follows in a pause
+    // no silence: where the engine already has the verdict it is told at once; otherwise, after 3.5 s, one true thing.
+    // Either way the expert says the full answer is on its way, and asks nothing until it has been given.
+    var LATER = " Then ONE short line that you are now looking into the reasons and the finer points and the full answer follows — in fresh words each time. Stop there: no question, no reasons, no remedy, do not repeat their question back.";
     var cover = setTimeout(function () {
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
-      reply({ ok: true, partial: true, chart_lines: houseLines(tp), how_to_use: "The full reading of this question is still being finished and will reach you by itself. Fill the time well: in 3 to 4 natural sentences say their question back in your own words, tell them in plain language one or two things these chart_lines show about it (only what is written there, no dates, no verdict yet), with one everyday picture. Then ask ONE small, easy question about their life that matters for this answer, and listen. Never say wait, one moment, calculating or loading." });
-    }, 5000);
+      reply(short ? { ok: true, partial: true, short_answer: short, how_to_use: "Give this short answer now in one or two warm sentences, dates exactly as written." + LATER }
+        : { ok: true, partial: true, chart_lines: houseLines(tp), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict." + LATER });
+    }, short ? 50 : 3500);
+  }
+  function verdictOf(tp) {
+    var key = { marriage: "marriagetime", money: "income", career: "careertime", studies: "studytime" }[tp] || tp, l = String(C.full || "").match(/^- VERDICTS[^\n]*?\): ([^\n]*)/m);
+    if (!l) return "";
+    var hit = l[1].split(" | ").filter(function (x) { return x.indexOf(key + ": ") === 0; })[0];
+    return hit ? hit.slice(key.length + 2) : "";
   }
   // the chart lines behind a topic, for the first remarks while the full answer is written
   var HS = { career: [10, 6], jobtype: [10, 7], field: [10, 5], govtjob: [10, 6], money: [2, 11], income: [11, 2], marriage: [7], marriagetime: [7], spouse: [7], lovetime: [5, 7], studies: [4, 5], health: [1, 6], family: [4, 2], foreign: [12, 9], manglik: [7, 1], nature: [1, 4] };
@@ -490,8 +503,8 @@
     }
     // a full answer that was still being written when the expert began to talk: spoken in the next real pause
     if (talking) C.spoke = Date.now();
-    if (C.ready.length && C.live && C.turnDone && !talking && Date.now() - Math.max(C.heard || 0, C.spoke || 0) > 1800) {
-      var rd = C.ready.shift(), say = rd.a ? "[FULL ANSWER to the caller's question: " + rd.q + "]\n" + rd.a + (rd.n ? "\n[Possible teaser for the end: " + rd.n + "]" : "") + "\n[" + HOW + "Begin by tying it to their question and to what they just told you. Do not repeat what you said a moment ago.]"
+    if (C.ready.length && C.live && C.turnDone && !talking && Date.now() - Math.max(C.heard || 0, C.spoke || 0) > 700) {
+      var rd = C.ready.shift(), say = rd.a ? "[FULL ANSWER to the caller's question: " + rd.q + "]\n" + rd.a + "\n[" + HOW + "You gave the short answer a moment ago: do not greet, do not restate the question or that short answer, go straight on to the reasons. " + ASKH(rd.n) + "]"
         : "[The full reading of \"" + rd.q + "\" could not be finished. Say honestly in one line that you cannot see this clearly right now, and offer to look at it from another side.]";
       C.turnDone = false; waitOff();
       try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: say }] }], turnComplete: true } })); } catch (e) { C.turnDone = true; C.ready.unshift(rd); }
@@ -501,7 +514,7 @@
   // the reading: a long, explained reading of the chart, written in two halves while the call starts, kept in this page
   // only and handed to the voice topic by topic through consult_chart
   function book(facts) {
-    C.notes = {}; C.told = {}; C.teased = 0;
+    C.notes = {}; C.asks = {}; C.told = {}; C.teased = 0;
     if (!facts || String(facts).length < 200 || C.over || !C.id) return;
     C.full = String(facts);
     var id = C.id, gen = C.gen = (C.gen || 0) + 1, t0 = Date.now(), have = {};

@@ -69,7 +69,7 @@
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
-  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=4"]]); }
+  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=5"]]); }
   var lastFacts = null;
   // Numerology (Chaldean name number; mulank = day, bhagyank = whole date)
   var CHAL = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
@@ -121,6 +121,35 @@
   // traditional nature of the Moon's nakshatra and of the lagna lord's house, in our own words: used for the personality insight
   var NAKN = ["quick to start and quick to help; impatient with waiting", "carries heavy responsibility without complaining; strong likes and dislikes", "sharp, exacting, blunt when something is half-done; protective underneath", "loves beauty and comfort, wins people by charm, dislikes being hurried", "always searching for the next thing; curious, restless, asks many questions", "learns through storms; intense, sharp mind, rebuilds after setbacks", "bounces back every time; generous, returns to old places and people", "the dependable one others lean on; feeds, teaches, looks after", "reads people very fast; private, strategic, slow to trust", "proud of roots and family name; wants respect, gives it to elders", "enjoys life, company and creativity; puts off dull work", "keeps promises; a loyal friend who is hard to bend on principle", "skilled hands, witty, solves practical problems; worries over small details", "an eye for design; wants work to look excellent; dislikes the ordinary", "needs freedom; adapts and trades well; struggles with strict bosses", "fixed on a goal until it is won; competitive, jealous of time", "devoted friend, does well away from the birthplace, keeps groups together", "takes charge early in life; protective, carries worries alone", "goes to the root of everything; cannot accept a surface answer", "hard to defeat in argument; confident, persuasive, stubborn about being right", "slow, steady winner; responsible, finishes with integrity", "a listener who learns by hearing; remembers what people said years ago", "rhythm, drive, ambition; good with money and teams, hates losing", "independent, researches alone, heals or fixes things; keeps secrets", "idealist with two moods; intense beliefs, sudden changes of heart", "deep, patient, controls anger well; wise advice in few words", "soft towards anyone lost or in need; imaginative; stays till the very end of a journey, sometimes gives too much"];
   var LLH = ["lives by own decisions; self-made", "family, money and speech matter most; earns respect through words", "effort, courage and communication; makes own luck, close to siblings or friends", "home, mother, land and inner peace drive decisions; private at heart", "ideas, teaching, creativity and children; needs to create something of own", "thrives on problems, competition and service; never without a task", "partners shape the life; grows through other people", "life moves by sudden turns; research, depth, hidden subjects", "luck through learning, teachers, faith and travel", "work is the identity; seen and judged by what is achieved", "networks, friends and gains; large ambitions", "works best behind the scenes, far from home, or for a cause; spends freely"];
+  var MINDE = ["thinks fast and in big pictures, decides on conviction, bored by detail", "thinks practically, wants proof, slow to change a made-up mind", "thinks through talk and ideas, weighs many options, can over-analyse", "thinks through feeling and memory, senses what is not said, hard to be objective when hurt"];
+  // VERDICTS: the conclusions that must be the same whoever speaks (any model, any expert): fixed here, never left to the AI
+  function verdicts(E, ch, sg, asc, hs, AV, aspects, fromMoon) {
+    var now = new Date(), to = new Date(+now + 12 * 365.25 * 864e5), out = [], MH = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+    var ist = function (d) { return new Date(+d + 330 * 6e4); }, my = function (d) { d = ist(d); return MH[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
+    var per = function (w) { var a = my(w.start), b = my(w.end); return a === b ? a : a + " से " + b; };
+    [["lovetime", "prem"], ["marriagetime", "vivah"], ["income", "dhan"], ["careertime", "career"], ["studytime", "shiksha"], ["foreign", "videsh"]].forEach(function (x) {
+      try {
+        var w = E.clearWindows(ch, x[1], now, to, { max: 2 }); if (!w.length) return;
+        var b = w.filter(function (v) { return v.best; })[0] || w[0], o = w.filter(function (v) { return v !== b && v.start > b.start; })[0];
+        out.push(x[0] + ": सबसे अनुकूल समय " + per(b) + (o ? "; उसके बाद " + per(o) + " (अलग समय)" : ""));
+      } catch (e) { /* one area less */ }
+    });
+    if (AV && !fromMoon) try {
+      var L = function (h) { return E.SIGN_LORD[((asc + h - 2) % 12) + 1]; }, sv = function (h) { return AV.sav[((asc + h - 2) % 12) + 1]; }, bd = function (g) { return AV.bav[g][sg[g]] / 4; };
+      var ln = function (a, b) { return a === b || sg[a] === sg[b] || aspects(a, b) || aspects(b, a); }, H = function (g) { return hs(sg[g]); }, l10 = L(10);
+      if (sv(6) && sv(7)) {
+        var job = sv(6) / 28 + bd("Saturn") + (ln(l10, L(6)) || ln(l10, "Saturn") ? 1 : 0) + (H("Saturn") === 10 || H("Saturn") === 6 ? 0.5 : 0) + (H("Sun") === 10 || H("Sun") === 4 ? 0.5 : 0);
+        var biz = sv(7) / 28 + bd("Mercury") + (ln(l10, L(7)) || ln(l10, "Mercury") ? 1 : 0) + (GR.some(function (g) { return H(g) === 7 && (g === L(1) || (E.functionalNature(asc, g) || {}).nature === "yogakaraka"); }) ? 0.5 : 0) + (sv(3) + sv(11) > 58 ? 0.5 : 0);
+        out.push("jobtype: " + (biz - job > 0.6 ? "अपना काम / बिज़नेस ज़्यादा अनुकूल; नौकरी सहारे के लिए" : job - biz > 0.6 ? "नौकरी ज़्यादा अनुकूल; बिज़नेस साथ में छोटे स्तर पर" : "दोनों का सहारा है: पहले नौकरी या पेशे का अनुभव, फिर अपना काम"));
+      }
+    } catch (e) { /* no job verdict */ }
+    if (AV) try {
+      var DG = { uchcha: 2, moolatrikona: 1.5, swa: 1.5, neecha: -2 }, sc = GR.slice(0, 7).map(function (g) { var d = DG[E.dignity(g, sg[g])] || 0, n = ch.grahas[g].vargas && DG[E.dignity(g, ch.grahas[g].vargas.D9)] || 0; return { g: g, b: AV.bav[g][sg[g]], s: AV.bav[g][sg[g]] + d + n / 2 }; }).sort(function (a, b) { return b.s - a.s; });
+      var own = GR.slice(0, 7).filter(function (g) { return DG[E.dignity(g, sg[g])] > 0; });
+      out.push("strongest: " + sc[0].g + " (H" + hs(sg[sc[0].g]) + ", ashtakavarga " + sc[0].b + "/8" + (own.indexOf(sc[0].g) >= 0 ? ", own/exalted sign" : ", NOT in its own sign") + "), then " + sc[1].g + "; weakest " + sc[6].g + "; planets in own or exalted sign in the birth chart: " + (own.join(", ") || "none"));
+    } catch (e) { /* no strength verdict */ }
+    return out;
+  }
   function chartSheet(E, ch, fromMoon) {
     var sg = {}, out = [], asc = ch.ascSign, hs = function (x) { return ((x - asc + 12) % 12) + 1; };
     GR.forEach(function (g) { sg[g] = ch.grahas[g].sign; });
@@ -132,7 +161,7 @@
     out.push("PLANETS: " + GR.map(function (g) { var x = ch.grahas[g]; return g + " in " + SGN[sg[g]] + " H" + hs(sg[g]) + " " + (x.deg != null ? (+x.deg).toFixed(0) + "°" : "") + (x.retro && g !== "Rahu" && g !== "Ketu" ? " retrograde" : "") + (dig(g) ? " " + dig(g) : "") + " (" + ownTxt(g) + ")"; }).join("; "));
     try {
       var mo = ch.grahas.Moon, ni = Math.floor(((sg.Moon - 1) * 30 + (+mo.deg || 0)) / (360 / 27)), ll = E.SIGN_LORD[asc];
-      out.push("NATURE KEYS (traditional; use these for any personality insight — they belong to THIS chart): Moon's nakshatra — " + NAKN[ni] + (fromMoon ? "" : "; lagna lord " + ll + " in H" + hs(sg[ll]) + " — " + LLH[hs(sg[ll]) - 1]));
+      out.push("NATURE KEYS (traditional; use these for any personality insight — they belong to THIS chart): Moon's nakshatra — " + NAKN[ni] + (fromMoon ? "" : "; lagna lord " + ll + " in H" + hs(sg[ll]) + " — " + LLH[hs(sg[ll]) - 1]) + "; mind — Mercury in " + SGN[sg.Mercury] + ": " + MINDE[(sg.Mercury - 1) % 4]);
     } catch (e) { /* the rest of the sheet still stands */ }
     var conj = [], seen = {};
     GR.forEach(function (a) { if (seen[a]) return; var grp = GR.filter(function (b) { return sg[b] === sg[a]; }); grp.forEach(function (b) { seen[b] = 1; }); if (grp.length > 1) conj.push(grp.join(" + ") + " together in " + SGN[sg[a]] + " H" + hs(sg[a])); });
@@ -197,6 +226,7 @@
       out.push("JAIMINI: chara karakas " + Object.keys(K).map(function (k) { return k + " " + K[k]; }).join(", ") + (akD9 ? "; karakamsa (AK in D9) " + SGN[akD9] : "") +
         (al && !fromMoon ? "; arudha lagna AL " + SGN[al] + " (H" + hs(al) + ")" : "") + (ul && !fromMoon ? "; upapada UL " + SGN[ul] + " (H" + hs(ul) + "), its lord " + E.SIGN_LORD[ul] + " in H" + hs(sg[E.SIGN_LORD[ul]]) : ""));
     } catch (e) { /* */ }
+    try { var vd = verdicts(E, ch, sg, asc, hs, AV, aspects, fromMoon); if (vd.length) out.push("VERDICTS (worked out by the engine and FINAL: every answer must agree with these, dates included; nothing else is the best time or the strongest planet): " + vd.join(" | ")); } catch (e) { /* the sheet still stands */ }
     if (AV) out.push("PLANET STRENGTH (own ashtakavarga bindus in the sign it occupies, out of 8; 4+ is good): " + GR.slice(0, 7).map(function (g) { return g + " " + AV.bav[g][sg[g]] + "/8"; }).join(", "));
     try {   // the dasha with what each lord rules and where it sits, so timing can be explained
       var tree = E.vimshottari(ch.utc, ch.grahas.Moon.lon, 3), run = E.runningAt(tree, new Date()), ym = function (d) { return new Date(d).toISOString().slice(0, 7); };
@@ -458,7 +488,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=21").then(function () {
+    script("jt-call.js?v=22").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
