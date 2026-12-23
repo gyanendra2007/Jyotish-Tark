@@ -143,6 +143,16 @@
         out.push("jobtype: " + (biz - job > 0.6 ? "अपना काम / बिज़नेस ज़्यादा अनुकूल; नौकरी सहारे के लिए" : job - biz > 0.6 ? "नौकरी ज़्यादा अनुकूल; बिज़नेस साथ में छोटे स्तर पर" : "दोनों का सहारा है: पहले नौकरी या पेशे का अनुभव, फिर अपना काम"));
       }
     } catch (e) { /* no job verdict */ }
+    // which field: planets in the 10th from lagna, Moon and Sun; where that house is empty, the navamsa lord of its lord (same rule as CAREER KEYS)
+    if (AV) try {
+      var FLD = { Sun: "प्रशासन, सरकारी सेवा या चिकित्सा", Moon: "लोगों से जुड़ा काम, सेवा, भोजन या यात्रा", Mars: "इंजीनियरिंग, ज़मीन-मकान, सुरक्षा सेवा या सर्जरी", Mercury: "लेखन, संचार, हिसाब-किताब, व्यापार या आईटी", Jupiter: "पढ़ाना, सलाह देना, क़ानून, वित्त या प्रबंधन", Venus: "कला, डिज़ाइन, मीडिया या सुंदरता से जुड़ा काम", Saturn: "बड़ी संस्था, उद्योग या धैर्य वाला लंबा काम" }, pt = {};
+      (fromMoon ? [[sg.Moon, 2], [sg.Sun, 1]] : [[asc, 2], [sg.Moon, 1.5], [sg.Sun, 0.8]]).forEach(function (r) {
+        var t = ((r[0] + 8) % 12) + 1, ins = GR.slice(0, 7).filter(function (g) { return sg[g] === t; });
+        (ins.length ? ins : [E.SIGN_LORD[ch.grahas[E.SIGN_LORD[t]].vargas.D9]]).forEach(function (g) { pt[g] = (pt[g] || 0) + r[1]; });
+      });
+      var fl = Object.keys(pt).filter(function (g) { return FLD[g]; }).sort(function (a, b) { return pt[b] + AV.bav[b][sg[b]] / 8 - pt[a] - AV.bav[a][sg[a]] / 8; });
+      if (fl.length) out.push("field: सबसे पहले " + FLD[fl[0]] + (fl[1] ? "; उसके बाद " + FLD[fl[1]] : ""));
+    } catch (e) { /* no field verdict */ }
     if (AV) try {
       var DG = { uchcha: 2, moolatrikona: 1.5, swa: 1.5, neecha: -2 }, sc = GR.slice(0, 7).map(function (g) { var d = DG[E.dignity(g, sg[g])] || 0, n = ch.grahas[g].vargas && DG[E.dignity(g, ch.grahas[g].vargas.D9)] || 0; return { g: g, b: AV.bav[g][sg[g]], s: AV.bav[g][sg[g]] + d + n / 2 }; }).sort(function (a, b) { return b.s - a.s; });
       var own = GR.slice(0, 7).filter(function (g) { return DG[E.dignity(g, sg[g])] > 0; });
@@ -488,7 +498,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=24").then(function () {
+    script("jt-call.js?v=25").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },

@@ -421,10 +421,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt8");
+  let t = cache.get("ai:prompt9");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt8", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt9", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -826,13 +826,13 @@ function callStart(b) {
   tries.unshift.apply(tries, withTool);   // first the set-ups with the chart tool; if Google refuses tools, the same ones without
   // calmer turn-taking for noisy rooms: Google's voice detection starts a turn only on clear speech and waits a little
   // longer before deciding the caller has finished (fewer cut-offs from fans, TV or people nearby)
-  const VAD = { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 300, silenceDurationMs: 800 } } };
+  const VAD = { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 300, silenceDurationMs: 1100 } } };
   tries.unshift.apply(tries, withTool.slice(0, 2).map(function (t) { return Object.assign({}, t, VAD); }));
   tries.unshift.apply(tries, withTool.slice(0, 2).map(function (t) { return Object.assign({}, t, VAD, { tools: TOOLB }); }));
 
-  let tok = "", setup = null, err = "";
+  let tok = "", setup = null, err = "", su = -1;
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try7:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try8:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
@@ -841,7 +841,7 @@ function callStart(b) {
         if (u === 0) body.uses = 1;
         const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/" + ver[v] + "/auth_tokens", { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key }, payload: JSON.stringify(body) });
         const code = r.getResponseCode(); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) { j = {}; }
-        if (code === 200 && j.name) { tok = j.name; setup = tries[i]; try { CacheService.getScriptCache().put(tkey, String(i), 21600); } catch (x) { /* */ } break outer; }
+        if (code === 200 && j.name) { tok = j.name; setup = tries[i]; su = i; try { CacheService.getScriptCache().put(tkey, String(i), 21600); } catch (x) { /* */ } break outer; }
         const msg = String((j.error && j.error.message) || ""); err = "token " + ver[v] + " " + code + " " + msg.slice(0, 200);
         if (code === 400 && u === 0 && /uses|oneof|config/i.test(msg) && !/model|voice|speech|transcription|compression/i.test(msg)) continue;
         if (code === 404 && v === 0) break;        // try v1alpha
@@ -858,7 +858,7 @@ function callStart(b) {
   callLive(function (o) { o[id] = Date.now(); });
   // the set-up message the browser sends first: exactly the one the token is locked to
   setup = JSON.parse(JSON.stringify(setup));
-  return { ok: true, call_id: id, token: tok, setup: setup, seconds: allowed, free: !owner && s.list.length && s.list[0].free ? Math.min(allowed, s.list[0].left) : 0, owner: owner };
+  return { ok: true, call_id: id, token: tok, setup: setup, su: owner ? su : undefined, seconds: allowed, free: !owner && s.list.length && s.list[0].free ? Math.min(allowed, s.list[0].left) : 0, owner: owner };
 }
 // consult_chart on a call: the voice model hands the question to a text model that reads the whole chart carefully
 // (same instructions and expert rulebook as the site chat, in the "CALL ANSWER" mode of ai-prompt.txt), then speaks the answer.
@@ -891,6 +891,8 @@ function callSaid(hist) {
   const used = G.filter(function (g) { return n(g[1]) >= 2; }).map(function (g) { return g[0]; }), out = [];
   if (used.length) out.push("Placements of " + used.join(", ") + " have been explained: at most name them, never explain them again; lead with a factor not used yet (another planet, the house from the Moon, D9/D10, ashtakavarga, special lagna, arudha, Jaimini).");
   if (/अंतर्दशा|antardasha|অন্তর্দশা/i.test(said)) out.push("The running dasha and the next change have been told: do NOT state them again unless the question is exactly about them.");
+  const tr = [["thinks in big pictures / bored by detail", /बड़े (पिक्चर|विज़न|विजन|लक्ष्य)|छोटी-छोटी/], ["imaginative", /कल्पनाशील/], ["gives a lot of themselves", /शत-?प्रतिशत देने|ज़रूरतों से ज़्यादा/], ["leadership", /नेतृत्व/]].filter(function (x) { return x[1].test(said); }).map(function (x) { return x[0]; });
+  if (tr.length) out.push("Traits already told: " + tr.join("; ") + ". Do NOT mention them again in any wording; a different trait, or none.");
   if (/अष्टकवर्ग|बिंदु|ashtakavarga/i.test(said)) out.push("Ashtakavarga numbers have been told: no more bindu counts.");
   return out.length ? "ALREADY EXPLAINED ON THIS CALL:\n- " + out.join("\n- ") + "\n\n" : "";
 }
@@ -967,7 +969,7 @@ function callBook(b) {
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
   if (facts.length < 200) return { ok: false, error: "no-chart" };
   const part = Number(b.part) === 3 ? 3 : Number(b.part) === 2 ? 2 : 1;   // written in two halves at once, so the first arrives sooner
-  const c = CacheService.getScriptCache(), ck = "call:book7" + (b.tier === "quick" ? "q" : "") + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
+  const c = CacheService.getScriptCache(), ck = "call:book8" + (b.tier === "quick" ? "q" : "") + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
   const hit = c.get(ck); if (hit) return { ok: true, notes: hit };
   const user = (part === 3 ? "MODE: CALL READY — follow the CALL READY rules in your instructions exactly.\n" : "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\n") + (part === 3 ? "" : part === 1 ? "PART 1 of 2: write ONLY these sections: स्वभाव, तारीफ़ की सच्ची बातें, करियर, धन, अभी का समय, दिलचस्प बातें (800–1200 words).\n" : "PART 2 of 2: write ONLY these sections: विवाह और रिश्ते, पढ़ाई, सेहत, परिवार और घर, आने वाले 12–24 महीने, ख़ास योग, विशेष लग्न (800–1200 words).\n") + "PERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself.\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself.\n") +
@@ -995,7 +997,7 @@ function callEnd(b) {
   if (!st) return { ok: false, error: "call" };
   if (!st.done) {
     const el = (Date.now() - st.start) / 1000;
-    if (b.stat) { st.stat = clip(b.stat, 320); callPut(id, st); }
+    if (b.stat) { st.stat = clip(b.stat, 480); callPut(id, st); }
     callSettle(id, b.fail && !st.ok && el < 30 ? 0 : el - 5);
     CacheService.getScriptCache().remove("callopen:" + st.who);
   }
