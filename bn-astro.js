@@ -1,4 +1,4 @@
-/* Jyotish Tark — Bengali pages: free kundali (bn/kundali.html) and today's rashifal by the Moon's transit (bn/rashifal.html).
+/* Jyotish Tark — Bengali pages: free kundali (bn/kundali.html) and today's rashifal by the Moon's transit (bn/rashifal.html), koshthi milan (bn/kundali-milan.html).
    The kundali uses the same calculator as the rest of the site (JTCalc: Lahiri, whole-sign houses, Vimshottari);
    the rashifal reads the Moon's transit from each Moon sign (Phaladeepika ch.26) plus Saturn and Jupiter. */
 (function () {
@@ -112,6 +112,100 @@
       };
     });
   }
-  function start() { var k = $("[data-bn=kundali]"), r = $("[data-bn=rashifal]"); if (k) kundali(k); if (r) rashifal(r); }
+
+  // ---------- koshthi milan (36 guna); scores come from the site's own ashtakoot (JTCalc), only the words are Bengali ----------
+  var HB = { "ब्राह्मण": "ব্রাহ্মণ", "क्षत्रिय": "ক্ষত্রিয়", "वैश्य": "বৈশ্য", "शूद्र": "শূদ্র", "चतुष्पद": "চতুষ্পদ", "मानव": "মানব", "जलचर": "জলচর", "वनचर": "বনচর", "कीट": "কীট",
+    "अश्व": "অশ্ব", "गज": "গজ", "मेष (बकरा)": "মেষ (ছাগল)", "सर्प": "সর্প", "श्वान": "শ্বান (কুকুর)", "मार्जार": "মার্জার (বিড়াল)", "मूषक": "মূষিক (ইঁদুর)", "गौ": "গো", "महिष": "মহিষ",
+    "व्याघ्र": "ব্যাঘ্র", "मृग": "মৃগ (হরিণ)", "वानर": "বানর", "नकुल": "নকুল (বেজি)", "सिंह": "সিংহ", "देव": "দেব", "मनुष्य": "মনুষ্য (নর)", "राक्षस": "রাক্ষস", "आदि": "আদি", "मध्य": "মধ্য", "अंत्य": "অন্ত্য",
+    "सूर्य": "সূর্য", "चंद्र": "চন্দ্র", "मंगल": "মঙ্গল", "बुध": "বুধ", "गुरु": "বৃহস্পতি", "शुक्र": "শুক্র", "शनि": "শনি" };
+  var KN = [["বর্ণ", "কাজ ও অহংয়ের মিল"], ["বশ্য", "পারস্পরিক আকর্ষণ ও প্রভাব"], ["তারা", "ভাগ্য ও স্বাস্থ্যের সঙ্গ"], ["যোনি", "স্বভাব ও শারীরিক মিল"],
+    ["গ্রহমৈত্রী", "চিন্তা ও মনের মিল"], ["গণ", "স্বভাব ও আচরণ"], ["ভকূট (রাশিকূট)", "ভালোবাসা, পরিবার ও সমৃদ্ধি"], ["নাড়ী", "স্বাস্থ্য ও সন্তান"]];
+  function bnLabel(x) {
+    var C = window.JTCalc, i;
+    if (HB[x]) return HB[x];
+    if ((i = C.NAK.indexOf(x)) >= 0) return NK[i];
+    if ((i = C.RASHI.indexOf(x)) >= 0) return RS[i];
+    return x;
+  }
+  function bnNote(t) {
+    if (t.indexOf("दोनों की राशि एक") >= 0) return "নাড়ী দোষ আছে, তবে দুজনের রাশি এক আর নক্ষত্র আলাদা — শাস্ত্রে একে নাড়ী দোষের পরিহার ধরা হয়।";
+    if (t.indexOf("नक्षत्र एक और राशि अलग") >= 0) return "নাড়ী দোষ আছে, তবে নক্ষত্র এক আর রাশি আলাদা — একে পরিহার ধরা হয়।";
+    if (t.indexOf("चरण अलग") >= 0) return "নাড়ী দোষ আছে, তবে নক্ষত্র এক হলেও চরণ আলাদা — একে আংশিক পরিহার ধরা হয়।";
+    if (t.indexOf("नाड़ी दोष (0/8)") >= 0) return "নাড়ী দোষ (০/৮) আছে। প্রথায় একে গুরুত্ব দিয়ে দেখা হয় — পুরো কোষ্ঠী মিলিয়ে অভিজ্ঞ জ্যোতিষীর পরামর্শ অবশ্যই নিন।";
+    if (t.indexOf("भकूट दोष है, पर") >= 0) return "ভকূট দোষ আছে, তবে দুই রাশির অধিপতি এক বা পরস্পর মিত্র — একে ভকূট দোষের পরিহার ধরা হয়।";
+    var m = t.match(/भकूट दोष \(([\d-]+)\)/);
+    if (m) return "ভকূট দোষ (" + bnNum(m[1]) + ") আছে — পরিবার ও অর্থের বিষয়ে বোঝাপড়া ও ধৈর্য দরকার।";
+    if (t.indexOf("गण दोष") >= 0) return "গণ দোষ আছে — স্বভাবে পার্থক্যের জন্য ধৈর্য আর খোলাখুলি কথা বলা জরুরি।";
+    return "";
+  }
+  function person(k, t) {
+    return '<fieldset class="bk-p"><legend>' + t + '</legend><div class="bk-f">' +
+      '<label>নাম <small>(ঐচ্ছিক)</small><input name="' + k + 'n" maxlength="60"></label>' +
+      '<label>জন্মতারিখ<input name="' + k + 'd" type="date" required min="1900-01-01" max="2030-12-31"></label>' +
+      '<label>জন্মসময়<input name="' + k + 't" type="time" required></label>' +
+      '<label class="bk-pl">জন্মস্থান<input name="' + k + 'p" placeholder="শহরের নাম ইংরেজিতে, যেমন Kolkata" required><div class="bk-sug" role="listbox"></div></label></div></fieldset>';
+  }
+  function placeBox(inp, sug, set) {
+    inp.addEventListener("input", function () {
+      set(null); var q = inp.value.trim();
+      if (q.length < 2 || !window.BirthChartCalculator) { sug.innerHTML = ""; return; }
+      var r = window.BirthChartCalculator.searchPlaces(q, 6);
+      sug.innerHTML = r.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x.label) + "</button>"; }).join("");
+      sug.onclick = function (e) { var b = e.target.closest("[data-i]"); if (!b) return; set(r[+b.dataset.i]); inp.value = r[+b.dataset.i].label; sug.innerHTML = ""; };
+    });
+  }
+  function milan(box) {
+    box.innerHTML = '<form class="bk-m" novalidate autocomplete="off">' + person("b", "👨 পাত্র (ছেলে)") + person("g", "👩 পাত্রী (মেয়ে)") +
+      '<button type="submit">কোষ্ঠী মিলান করুন →</button><p class="bk-err" role="alert"></p></form><div class="bk-out" aria-live="polite"></div>';
+    var f = $("form", box), err = $(".bk-err", box), out = $(".bk-out", box), pl = { b: null, g: null };
+    ["b", "g"].forEach(function (k) { var inp = f[k + "p"]; placeBox(inp, inp.parentNode.querySelector(".bk-sug"), function (v) { pl[k] = v; }); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); err.textContent = "";
+      var who = { b: "পাত্র", g: "পাত্রী" }, miss = [];
+      ["b", "g"].forEach(function (k) {
+        if (!pl[k] && window.BirthChartCalculator && f[k + "p"].value.trim()) pl[k] = window.BirthChartCalculator.searchPlaces(f[k + "p"].value.trim(), 1)[0] || null;
+        if (!f[k + "d"].value) miss.push(who[k] + ": জন্মতারিখ");
+        if (!f[k + "t"].value) miss.push(who[k] + ": জন্মসময়");
+        if (!pl[k]) miss.push(who[k] + ": জন্মস্থান");
+      });
+      if (miss.length) { err.textContent = "দয়া করে লিখুন — " + miss.join(", ") + "।"; return; }
+      out.innerHTML = "<p>হিসাব হচ্ছে…</p>";
+      wait(function () { return window.JTCalc && window.JTKP && window.JTKPX; }, function () {
+        var o = function (k) { return { name: f[k + "n"].value.trim(), dob: f[k + "d"].value, time: f[k + "t"].value, place: pl[k].label, lat: pl[k].lat, lng: pl[k].lng }; };
+        try { milanShow(out, o("b"), o("g")); track("bn_milan", {}); } catch (x) { out.innerHTML = '<p class="bk-err">হিসাব করা গেল না — আবার চেষ্টা করুন।</p>'; }
+      });
+    });
+  }
+  function milanShow(out, a, b) {
+    var C = window.JTCalc, ra = C.chart(a), rb = C.chart(b), ma = C.moonInfo(ra.P), mb = C.moonInfo(rb.P);
+    var R = C.ashtakoot(ma, mb), tot = R.total, tt = tot % 1 ? bnNum(tot.toFixed(1)) : bnNum(tot);
+    var na = a.name || "পাত্র", nb = b.name || "পাত্রী";
+    var v = tot >= 32 ? ["উত্তম", "খুব ভালো মিল"] : tot >= 25 ? ["খুব ভালো", "ভালো মিল"] : tot >= 18 ? ["মধ্যম", "বিবাহযোগ্য বলে ধরা হয়"] : ["দুর্বল", "১৮-র কম — প্রথায় সুপারিশ করা হয় না"];
+    var rows = R.K.map(function (k, i) {
+      return "<tr><td><b>" + KN[i][0] + "</b><br><small>" + KN[i][1] + "</small></td><td>" + esc(bnLabel(k.b)) + "</td><td>" + esc(bnLabel(k.g)) + "</td><td><b>" + (k.s % 1 ? bnNum(k.s.toFixed(1)) : bnNum(k.s)) + "</b>/" + bnNum(k.max) + "</td></tr>";
+    }).join("");
+    var notes = R.notes.map(bnNote).filter(Boolean);
+    var MG = function (m) { return { none: "মাঙ্গলিক নন", mild: "আংশিক মাঙ্গলিক" }[(m || {}).level] || "মাঙ্গলিক"; };
+    var xa = (ra.X.manglik || {}).level !== "none", xb = (rb.X.manglik || {}).level !== "none";
+    var mgNote = xa === xb ? (xa ? "দুজনেই মাঙ্গলিক, তাই প্রথা অনুযায়ী দোষ একে অপরকে কাটিয়ে দেয়।" : "কারও মঙ্গল দোষ নেই।") : "একজন মাঙ্গলিক, অন্যজন নন — পুরো কোষ্ঠী দেখে পরিহার বিচার করা দরকার।";
+    out.innerHTML = '<div class="bk-card"><h3>' + esc(na) + " ❤ " + esc(nb) + '</h3>' +
+      '<div class="bk-big' + (tot >= 18 ? " ok" : "") + '"><b>' + tt + "/৩৬</b><span>" + v[0] + " — " + v[1] + "</span></div>" +
+      '<p class="bk-note">' + esc(na) + ": " + RS[ma.sign - 1] + " রাশি, " + NK[ma.nak - 1] + " নক্ষত্র · " + esc(nb) + ": " + RS[mb.sign - 1] + " রাশি, " + NK[mb.nak - 1] + " নক্ষত্র</p>" +
+      '<div class="bk-tw"><table class="bk-t"><thead><tr><th>কূট</th><th>' + esc(na) + "</th><th>" + esc(nb) + "</th><th>গুণ</th></tr></thead><tbody>" + rows +
+      '<tr><td colspan="3"><b>মোট</b></td><td><b>' + tt + "/৩৬</b></td></tr></tbody></table></div>" +
+      "<h4>দোষ ও পরিহার</h4>" + (notes.length ? '<ul class="bk-l">' + notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>" : "<p>✓ নাড়ী, ভকূট আর গণ — তিনটি বড় দোষের কোনোটিই নেই।</p>") +
+      "<h4>মঙ্গল দোষ মিলান</h4><p>" + esc(na) + ": <b>" + MG(ra.X.manglik) + "</b> · " + esc(nb) + ": <b>" + MG(rb.X.manglik) + "</b> — " + mgNote + "</p>" +
+      '<p class="bk-note"><b>গুণের প্রচলিত অর্থ:</b> ১৮-র কম — সুপারিশ নয় · ১৮–২৪ — সাধারণ · ২৫–৩২ — ভালো · ৩৩–৩৬ — উত্তম।</p>' +
+      '<p class="bk-nat"><b>শুধু ৩৬ গুণই সব নয়।</b> বিয়ের জন্য দুজনের সপ্তম ভাব, দশা আর মঙ্গলের অবস্থানও দেখা দরকার।</p>' +
+      '<div class="bk-cta"><button type="button" data-bk="ask">💬 এই মিলান নিয়ে AI জ্যোতিষীকে প্রশ্ন করুন</button></div>' +
+      '<p class="bk-note">হিসাব প্রচলিত অষ্টকূট সারণি থেকে (লাহিড়ী অয়নাংশে চন্দ্রের নক্ষত্র)। বিভিন্ন পঞ্জিকায় সামান্য পার্থক্য হতে পারে।</p></div>';
+    out.onclick = function (e) {
+      if (!e.target.closest("[data-bk=ask]")) return;
+      var q = na + " আর " + nb + " — আমাদের কোষ্ঠী মিলানে " + tt + "/৩৬ গুণ এসেছে (" + RS[ma.sign - 1] + "-" + NK[ma.nak - 1] + " ও " + RS[mb.sign - 1] + "-" + NK[mb.nak - 1] + ")। বিয়ের জন্য এর মানে কী?";
+      wait(function () { return window.JT_ASK; }, function () { window.JT_ASK(q); }); track("bn_milan_ask", {});
+    };
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function start() { var k = $("[data-bn=kundali]"), r = $("[data-bn=rashifal]"), m = $("[data-bn=milan]"); if (k) kundali(k); if (r) rashifal(r); if (m) milan(m); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
