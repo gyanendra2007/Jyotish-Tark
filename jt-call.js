@@ -138,7 +138,7 @@
       '<button type="button" class="jtc-btn2 full" data-c="done">💬 ' + T("तब तक चैट में मुफ़्त पूछें", "Meanwhile, ask free in the chat") + "</button>";
     var chart = O.hasChart ? '<div class="jtc-chart">✅ ' + T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.") + "</div>" :
       '<div class="jtc-chart">ℹ️ ' + T("कुंडली नहीं जुड़ी — अपने बारे में सटीक उत्तर के लिए पहले जोड़ें।", "No chart yet — add it first for answers about you.") + (O.addChart ? '<button type="button" data-c="chart">' + T("कुंडली जोड़ें", "Add chart") + "</button>" : "") + "</div>";
-    b.innerHTML = head(p) + '<p class="jtc-hon">' + T("ज्योतिष तर्क की स्वचालित (AI) आवाज़ सेवा", "Jyotish Tark's automated (AI) voice service") + "</p>" + chart +
+    b.innerHTML = head(p) + chart +
       live +
       (can && busy ? '<p class="jtc-bal">' + T("सभी लाइनें अभी व्यस्त हैं — आमतौर पर 5–10 मिनट में खाली हो जाती हैं।", "All lines are busy — they usually free up in 5–10 minutes.") + "</p>" + wait :
        can && fbusy ? '<p class="jtc-bal">' + T("मुफ़्त मिनट तब मिलते हैं जब लाइन खाली हो। अभी तुरंत बात करनी हो तो नीचे से मिनट लें।", "Free minutes are given when a line is free. To talk right now, get minutes below.") + "</p>" + wait :
