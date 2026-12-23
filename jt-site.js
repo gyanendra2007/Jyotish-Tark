@@ -674,7 +674,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=25"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=26"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -958,7 +958,7 @@ window.JT_UPI_OFF = false;
 (function () {
   function go() {
     if (!document.querySelector("[data-jt-experts],[data-jt-exp-strip],[data-jt-expert]") && !/[?&]ask=(meera|arjun|devvrat|tara)\b/.test(location.search)) return;
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-experts.js?v=1"; s.defer = true; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-experts.js?v=2"; s.defer = true; document.head.appendChild(s);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();

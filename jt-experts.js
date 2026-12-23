@@ -48,7 +48,6 @@
     if (id === "tara" && tq) { if (q) { tq.value = q; tq.dispatchEvent(new Event("input", { bubbles: true })); } tq.scrollIntoView({ behavior: "smooth", block: "center" }); tq.focus(); return; }   // already on the tarot page
     if (id === "tara") { try { if (q) sessionStorage.setItem("jt-tarot-q", q); } catch (e) { /* */ } location.href = ROOT + (EN ? "en/" : "") + "tarot.html#ttForm"; return; }
     window.JT_AI_PERSONA = id;
-    if (window.JTAI && window.JTAI.setPersona) window.JTAI.setPersona(id);
     if (window.JT_ASK) window.JT_ASK(q || "");
   }
   function cardHTML(id, full) {

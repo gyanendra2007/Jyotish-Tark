@@ -231,7 +231,7 @@
     ".jt-ai-chips button:hover,.jt-ai-chips a:hover{border-color:#B8892B;background:#FFF8EA}" +
     ".jt-ai-f{display:flex;gap:6px;align-items:flex-end}.jt-ai-f textarea{flex:1;min-height:46px;max-height:120px;resize:none;padding:11px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,system-ui,sans-serif;color:#2B1810;background:#fff}" +
     ".jt-ai-f textarea:focus{outline:3px solid #E9C46A;outline-offset:1px;border-color:#B8892B}.jt-ai-f button{min-width:52px;min-height:46px;border:0;border-radius:12px;background:#7A1F1F;color:#fff;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer}" +
-    ".jt-ai-pers{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.jt-ai-pers .lb{font-size:12px;color:#7A6656;white-space:nowrap}" +
+    ".jt-ai-pers[hidden]{display:none!important}.jt-ai-pers{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.jt-ai-pers .lb{font-size:12px;color:#7A6656;white-space:nowrap}" +
     ".jt-ai-pers button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid transparent;border-radius:12px;background:none;padding:3px 5px;font:600 11.5px Mukta,system-ui,sans-serif;color:#4A3628;cursor:pointer}" +
     ".jt-ai-pers button i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-size:17px;box-shadow:0 0 0 2px #fff,0 0 0 3px #E8DCC4}" +
     ".jt-ai-pers button.cur i{box-shadow:0 0 0 2px #fff,0 0 0 4px #B8892B}.jt-ai-pers button[aria-pressed=true]{border-color:#B8892B;background:#FFF7E6}.jt-ai-pers .auto{align-self:center;padding:6px 9px;border:1px solid #E8DCC4;border-radius:999px;font-size:12px}" +
@@ -272,12 +272,32 @@
     devvrat: [["मेरे लिए सबसे सरल उपाय क्या है?", "What is the simplest remedy for me?"], ["शनि का असर कब तक रहेगा?", "How long will Saturn's effect last?"], ["अगले महीने का शुभ मुहूर्त?", "A good muhurat next month?"]],
     tara: [["इसका परिणाम क्या होगा?", "What will the outcome be?"], ["मुझे अभी क्या करना चाहिए?", "What should I do now?"], ["अगले 3 महीने कैसे रहेंगे?", "How will the next 3 months go?"]]
   };
-  function takePagePersona() { var id = window.JT_AI_PERSONA; if (id && PERS[id]) { S.pfix = id; S.plast = id; window.JT_AI_PERSONA = ""; persist(); return true; } return false; }
+  function takePagePersona() {
+    var id = window.JT_AI_PERSONA; if (!id || !PERS[id]) return false;
+    window.JT_AI_PERSONA = "";
+    var changed = S.pfix !== id;
+    if (changed && S.hist.length) { S.hist = []; S.pro = 0; S.answered = 0; }   // a new expert = a new conversation
+    S.pfix = id; S.plast = id; persist(); return changed ? "new" : true;
+  }
   function pickPersona(q) { takePagePersona(); if (S.pfix && PERS[S.pfix]) return S.pfix; for (var i = 0; i < PRX.length; i++) if (PRX[i][1].test(q)) return PRX[i][0]; return "arjun"; }
   var ABROAD = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return !!z && !/^Asia\/(Kolkata|Calcutta|Kathmandu)$/.test(z); } catch (e) { return false; } })();
   function whoHTML(id) { var p = PERS[id]; return p ? '<div class="jt-ai-who"><i style="background:' + p.c + '">' + p.i + "</i><b>" + esc(T(p.n[0], p.n[1])) + "</b><small>" + esc(T(p.r[0], p.r[1])) + "</small></div>" : ""; }
+  // the chat window's header shows the chosen expert (restored to "Jyotish AI" in the general chat)
+  function headFor() {
+    var el = root, hd = null; for (var i = 0; i < 6 && el && !hd; i++) { el = el.parentElement; hd = el && el.querySelector(".jtx-head"); }
+    if (!hd) return;
+    var b = hd.querySelector(".jtx-ttl b"), sm = hd.querySelector(".jtx-ttl small"), orb = hd.querySelector(".jtx-orb");
+    if (!b || !sm || !orb) return;
+    if (!hd.dataset.t0) { hd.dataset.t0 = b.textContent; hd.dataset.s0 = sm.innerHTML; hd.dataset.o0 = orb.innerHTML; }
+    var P = S.pfix && PERS[S.pfix];
+    if (P) { b.textContent = T(P.n[0], P.n[1]); sm.innerHTML = "<i></i>" + esc(T(P.r[0], P.r[1])) + " · " + T("ऑनलाइन", "online"); orb.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:' + P.c + ';font-size:22px">' + P.i + "</span>"; }
+    else { b.textContent = hd.dataset.t0; sm.innerHTML = hd.dataset.s0; orb.innerHTML = hd.dataset.o0; }
+  }
   function persBar() {
     var bar = root.querySelector(".jt-ai-pers"); if (!bar) return;
+    headFor();
+    if (S.pfix && PERS[S.pfix]) { bar.hidden = true; bar.innerHTML = ""; return; }   // one expert's chat: no other choices on screen
+    bar.hidden = false;
     var cur = S.pfix || S.plast || "arjun";
     bar.innerHTML = '<span class="lb">' + esc(T("किससे पूछें?", "Ask whom?")) + "</span>" + ["arjun", "meera", "devvrat", "tara"].map(function (id) {
       var p = PERS[id]; return '<button type="button" data-pers="' + id + '" aria-pressed="' + (S.pfix === id) + '" class="' + (cur === id ? "cur" : "") + '" title="' + esc(T(p.r[0], p.r[1])) + '"><i style="background:' + p.c + '">' + p.i + "</i><span>" + esc(T(p.n[0], p.n[1]).split(" ").slice(-1)[0]) + "</span></button>";
@@ -301,6 +321,16 @@
   })();
   function welcome() {
     var d = document.createElement("div"); d.className = "jt-ai-wel";
+    var P = S.pfix && PERS[S.pfix];
+    if (P) {   // the chosen expert's own welcome
+      d.innerHTML = '<div style="width:92px;height:92px;margin:4px auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;background:' + P.c + ';box-shadow:0 0 0 4px #fff,0 0 0 6px #E8C77A,0 10px 24px rgba(0,0,0,.18)" aria-hidden="true">' + P.i + "</div>" +
+        "<h3>" + T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ", "Namaste 🙏 I'm " + P.n[1]) + "</h3><p>" +
+        T(P.r[0] + " — जो भी मन में है, अपने शब्दों में पूछिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", P.r[1] + " — ask whatever is on your mind, in your own words. Your first " + (S.free || 11) + " questions are free, no login.") + "</p>" +
+        '<div class="jt-ai-chips" style="justify-content:center;flex-wrap:wrap;margin:0 0 12px">' + (NEXTQ[S.pfix] || []).map(function (x) { var q = T(x[0], x[1]); return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + "</div>" +
+        (S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — मेरे लिए सटीक उत्तर", "Add my chart — answers for me") + "</b><small>" +
+          T("आपकी अपनी कुंडली देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your own chart. No name or phone asked.") + "</small></span></button>");
+      log.appendChild(d); return;
+    }
     d.innerHTML = WHEEL + "<h3>" + T("नमस्ते 🙏 मैं ज्योतिष AI हूँ", "Namaste 🙏 I'm Jyotish AI") + "</h3><p>" +
       T("मैं वैदिक ज्योतिष का AI सहायक हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?", "I'm an AI helper for Vedic astrology. How can I help you today?") + "</p><p>" +
       T("करियर, विवाह, धन, दशा या आज का दिन — जो भी जानना हो, अपने शब्दों में लिखिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", "Career, marriage, money, your dasha or just today — ask in your own words. Your first " + (S.free || 11) + " questions are free, no login needed.") + "</p>" +
@@ -308,10 +338,10 @@
         T("लग्न, राशि, दशा, साढ़ेसाती देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your ascendant, sign, dasha and sade sati. No name or phone asked.") + "</small></span></button>");
     log.appendChild(d);
   }
-  function reset() { S.hist = []; S.pro = 0; persist(); }
+  function reset() { S.hist = []; S.pro = 0; S.pfix = ""; S.plast = ""; persist(); }   // "New chat" returns to the general Jyotish AI
   function acctToken() { try { var a = JSON.parse(localStorage.getItem("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function chips() {
-    var c = [].filter.call(root.querySelectorAll(".jt-ai-chips"), function (x) { return !x.closest(".jt-ai-log"); })[0], sug = !S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : [];
+    var c = [].filter.call(root.querySelectorAll(".jt-ai-chips"), function (x) { return !x.closest(".jt-ai-log"); })[0], sug = S.pfix && PERS[S.pfix] ? [] /* the expert's own welcome already offers their questions */ : (!S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : []);
     c.innerHTML = sug.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + ('<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '">💰 ' + T("भुगतान कैसे करें", "How to pay") + "</button>") + (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
       (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</a>") +
       '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 परामर्श / भुगतान के बारे में (jyotishtark.in से)", "Namaste 🙏 about a consultation / payment (from jyotishtark.in)")) + '" target="_blank" rel="noopener">💬 ' + T("WhatsApp: परामर्श व भुगतान", "WhatsApp: consultation & payment") + "</a>";
@@ -329,9 +359,9 @@
     root = host.querySelector(".jt-ai"); log = root.querySelector(".jt-ai-log"); ta = root.querySelector("textarea"); sendBtn = root.querySelector(".jt-ai-f button");
     script("jt-voice.js?v=1").then(function () { if (window.JTVoice) window.JTVoice.attach(ta, { lang: EN ? "en" : "hi", before: sendBtn }); }).catch(function () { /* typing still works */ });
     if (host.classList && opts.full) host.classList.add("jt-ai-host");
+    takePagePersona();
     if (!S.hist.length) welcome();  // a returning visitor just sees the conversation, no second greeting
     S.hist.forEach(function (h) { bubble(h.r === "u" ? "u" : "b", h.r === "u" ? esc(h.t) : whoHTML(h.p) + md(h.t)); });
-    if (takePagePersona() && !(opts && opts.q)) { var P0 = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P0.n[0] + " हूँ — " + P0.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P0.n[1] + " — ask me about " + P0.r[1].toLowerCase() + "."))); }
     persBar();
     chips();
     root.querySelector(".jt-ai-f").addEventListener("submit", function (e) { e.preventDefault(); ask(ta.value); });
@@ -347,7 +377,7 @@
     var pb = e.target.closest("[data-pers]");
     if (pb) {
       var id = pb.dataset.pers; S.pfix = id === "auto" ? "" : id; if (S.pfix) S.plast = S.pfix; persist(); persBar();
-      if (S.pfix) { var P = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ — " + P.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P.n[1] + " — ask me about " + P.r[1].toLowerCase() + "."))); }
+      if (S.pfix) { if (!S.hist.length) { mount(hostEl, Object.assign({}, opts, { q: "" })); return; } var P = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ — " + P.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P.n[1] + " — ask me about " + P.r[1].toLowerCase() + "."))); }
       try { if (window.gtag) window.gtag("event", "ai_persona_pick", { persona: id }); } catch (x) { /* */ }
       return;
     }
@@ -361,6 +391,7 @@
   }
   function ask(q) {
     q = String(q || "").trim();
+    if (window.JT_AI_PERSONA && PERS[window.JT_AI_PERSONA] && window.JT_AI_PERSONA !== S.pfix && hostEl) { mount(hostEl, Object.assign({}, opts, { q: q })); return; }
     if (!q) { if (takePagePersona() && root) { var P1 = PERS[S.pfix]; persBar(); bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P1.n[0] + " हूँ — " + P1.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P1.n[1] + " — ask me about " + P1.r[1].toLowerCase() + "."))); if (ta) ta.focus(); } return; }
     if (busy) return;
     if (q.length > 700) q = q.slice(0, 700);
