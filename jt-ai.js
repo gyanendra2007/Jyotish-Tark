@@ -154,9 +154,44 @@
     }).join(" ; ") || "none found"));
     var no = []; try { no = E.findYogas(ch).filter(function (y) { return !y.present && /gajakesari|budhaditya|neecha|pancha|hamsa|malavya|ruchaka|bhadra|sasa|kemadruma|chandra.?mangal|lakshmi/i.test(y.id + " " + y.name); }).map(function (y) { return y.name + (y.detail ? " (" + y.detail + ")" : ""); }); } catch (e) { no = []; }
     if (no.length) out.push("NOT PRESENT (if asked, say no): " + no.join("; "));
-    try {   // where the slow planets are today, from the lagna and from the Moon
+    var signs = { Asc: asc }; GR.forEach(function (g) { signs[g] = sg[g]; });
+    var AV = null; try { AV = E.ashtakavarga(signs); } catch (e) { AV = null; }
+    var savOf = function (sign) { return AV ? AV.sav[sign] : null; }, savTxt = function (n) { return n == null ? "" : n + (n >= 30 ? " strong" : n >= 25 ? " average" : " weak"); };
+    // every house: sign, lord and where the lord sits, who is inside, ashtakavarga points
+    out.push("HOUSES (bhava → sign; lord and where the lord sits; planets inside; SAV bindus, 28 = average): " + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (h) {
+      var sign = ((asc + h - 2) % 12) + 1, L = E.SIGN_LORD[sign], inside = GR.filter(function (g) { return sg[g] === sign; });
+      return "H" + h + " " + SGN[sign] + ": lord " + L + " in H" + hs(sg[L]) + (dig(L) ? " " + dig(L) : "") + (inside.length ? "; in it " + inside.join(", ") : "") + (AV ? "; SAV " + savTxt(savOf(sign)) : "");
+    }).join(" | "));
+    try { out.push("FUNCTIONAL NATURE for this lagna: " + GR.slice(0, 7).map(function (g) { var f = E.functionalNature(asc, g) || {}; return g + " " + (f.nature || "neutral"); }).join(", ")); } catch (e) { /* */ }
+    var LORD9 = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
+    out.push("NAKSHATRAS: " + GR.map(function (g) { var n = ch.grahas[g].nakshatra; return n ? g + " " + n.name + " pada " + n.pada + " (star lord " + LORD9[(n.id - 1) % 9] + ")" : ""; }).filter(String).join("; "));
+    if (!fromMoon) out.push("FROM THE MOON (Chandra lagna " + SGN[sg.Moon] + "): " + GR.filter(function (g) { return g !== "Moon"; }).map(function (g) { return g + " " + nth("Moon", g) + "th"; }).join(", "));
+    try {   // divisional charts: navamsa (marriage, inner strength), dashamsa (career), saptamsa (children)
+      var V = function (key, label) {
+        var a0 = ch.grahas.Asc && ch.grahas.Asc.vargas ? ch.grahas.Asc.vargas[key] : 0;
+        return label + (a0 && !fromMoon ? " lagna " + SGN[a0] + "; " : ": ") + GR.map(function (g) { var vs = ch.grahas[g].vargas[key], d = ""; try { d = g !== "Rahu" && g !== "Ketu" ? E.dignity(g, vs) : ""; } catch (e) { d = ""; } return g + " " + SGN[vs] + (a0 && !fromMoon ? " H" + (((vs - a0 + 12) % 12) + 1) : "") + (d && d !== "other" ? " " + d : ""); }).join(", ");
+      };
+      out.push(V("D9", "NAVAMSA D9"));
+      var vg = GR.filter(function (g) { return ch.grahas[g].vargas.D9 === sg[g]; });
+      out.push("VARGOTTAMA (same sign in D1 and D9, extra strong): " + (vg.join(", ") || "none"));
+      out.push(V("D10", "DASHAMSA D10 (career)"));
+      out.push(V("D7", "SAPTAMSA D7 (children)"));
+    } catch (e) { /* */ }
+    try {   // Jaimini points
+      var K = ch.karakas || {}, akD9 = K.AK ? ch.grahas[K.AK].vargas.D9 : 0, al = E.arudha(asc, 1, sg), ul = ch.upapada;
+      out.push("JAIMINI: chara karakas " + Object.keys(K).map(function (k) { return k + " " + K[k]; }).join(", ") + (akD9 ? "; karakamsa (AK in D9) " + SGN[akD9] : "") +
+        (al && !fromMoon ? "; arudha lagna AL " + SGN[al] + " (H" + hs(al) + ")" : "") + (ul && !fromMoon ? "; upapada UL " + SGN[ul] + " (H" + hs(ul) + "), its lord " + E.SIGN_LORD[ul] + " in H" + hs(sg[E.SIGN_LORD[ul]]) : ""));
+    } catch (e) { /* */ }
+    if (AV) out.push("PLANET STRENGTH (own ashtakavarga bindus in the sign it occupies, out of 8; 4+ is good): " + GR.slice(0, 7).map(function (g) { return g + " " + AV.bav[g][sg[g]]; }).join(", "));
+    try {   // the dasha with what each lord rules and where it sits, so timing can be explained
+      var tree = E.vimshottari(ch.utc, ch.grahas.Moon.lon, 3), run = E.runningAt(tree, new Date()), ym = function (d) { return new Date(d).toISOString().slice(0, 7); };
+      var who = function (g) { return g + " (" + ownTxt(g) + ", sits H" + hs(sg[g]) + " " + SGN[sg[g]] + ")"; };
+      if (run.length) out.push("DASHA NOW: mahadasha " + who(run[0].lord) + " " + ym(run[0].start) + " to " + ym(run[0].end) + (run[1] ? "; antardasha " + who(run[1].lord) + " " + ym(run[1].start) + " to " + ym(run[1].end) : "") + (run[2] ? "; pratyantar " + run[2].lord + " till " + ym(run[2].end) : ""));
+      if (run[0]) { var kids = run[0].children || [], i0 = kids.indexOf(run[1]); out.push("NEXT ANTARDASHAS: " + kids.slice(i0 + 1, i0 + 6).map(function (k) { return run[0].lord + "–" + k.lord + " from " + ym(k.start) + " (" + k.lord + ": " + ownTxt(k.lord) + ", in H" + hs(sg[k.lord]) + ")"; }).join("; ")); }
+    } catch (e) { /* */ }
+    try {   // where the slow planets are today, from the lagna and from the Moon, with their ashtakavarga points there
       var now = E.grahaPositions(new Date()), ms = sg.Moon;
-      out.push("TRANSITS TODAY: " + ["Saturn", "Jupiter", "Rahu", "Ketu"].map(function (g) { var t = E.signOf(now[g].lon); return g + " in " + SGN[t] + " (H" + hs(t) + " from lagna, " + (((t - ms + 12) % 12) + 1) + "th from Moon)"; }).join("; "));
+      out.push("TRANSITS TODAY: " + ["Saturn", "Jupiter", "Rahu", "Ketu"].map(function (g) { var t = E.signOf(now[g].lon); return g + " in " + SGN[t] + " (H" + hs(t) + " from lagna, " + (((t - ms + 12) % 12) + 1) + "th from Moon" + (AV && AV.bav[g] ? "; its bindus there " + AV.bav[g][t] + "/8, SAV " + savOf(t) : "") + ")"; }).join("; "));
     } catch (e) { /* */ }
     return out;
   }
@@ -329,7 +364,7 @@
     var id = S.pfix && CALLP[S.pfix] ? S.pfix : "";
     if (!id) return;
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=3").then(function () {
+    script("jt-call.js?v=4").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function () { return context("", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); } });

@@ -209,7 +209,9 @@
       btn.textContent = T("जुड़ रहा है…", "Connecting…");
       var ctxP = O.hasChart && O.getCtx ? Promise.race([O.getCtx(), new Promise(function (ok) { setTimeout(function () { ok(""); }, 9000); })]).catch(function () { return ""; }) : Promise.resolve("");
       return ctxP.then(function (facts) {
-        facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n").slice(0, 12000);
+        // on a call nothing is cited aloud: drop the [F12] ids and the citing note
+        facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n")
+          .replace(/^CHART FACTS \(cite[^\n]*$/m, "CHART FACTS:").replace(/\[F\d+\]\s*/g, "- ").slice(0, 18000);
         return post("callstart", { persona: O.persona, ctx: facts });
       });
     }).then(function (r) {
