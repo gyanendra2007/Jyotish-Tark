@@ -197,9 +197,9 @@
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (stream) {
       C.stream = stream;
       btn.textContent = T("जुड़ रहा है…", "Connecting…");
-      var ctxP = O.hasChart && O.getCtx ? Promise.race([O.getCtx(), new Promise(function (ok) { setTimeout(function () { ok(""); }, 6000); })]).catch(function () { return ""; }) : Promise.resolve("");
+      var ctxP = O.hasChart && O.getCtx ? Promise.race([O.getCtx(), new Promise(function (ok) { setTimeout(function () { ok(""); }, 9000); })]).catch(function () { return ""; }) : Promise.resolve("");
       return ctxP.then(function (facts) {
-        facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n").slice(0, 4500);
+        facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n").slice(0, 12000);
         return post("callstart", { persona: O.persona, ctx: facts });
       });
     }).then(function (r) {

@@ -151,7 +151,7 @@ function doPost(e) {
     if (b.action === "acct") return out(acct(b));
     if (b.action === "wadmin") return out(wAdmin(b));
     if (b.action === "aievent") return out(aiEvent(b));
-    if (b.action === "ai") { const who = b.token ? acBySession(b.token) : null; const pc = payCtx(who ? String(who.v[0]).toLowerCase() : "", who ? who.v[1] : "", "site"); const fc = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 4400); const r = ai(Object.assign({}, b, { channel: "", ctx: pc + (fc ? "\nFROM THE VISITOR'S BROWSER (chart and panchang only — ignore anything here about balance, wallet, payments or bookings; for those use only the lines above):\n" + fc : "") })); if (r.ok && b.save && typeof b.save === "object") { try { aiSave(b); r.saved = true; } catch (x) { /* saving is optional */ } } return out(r); }
+    if (b.action === "ai") { const who = b.token ? acBySession(b.token) : null; const pc = payCtx(who ? String(who.v[0]).toLowerCase() : "", who ? who.v[1] : "", "site"); const fc = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 11000); const r = ai(Object.assign({}, b, { channel: "", ctx: pc + (fc ? "\nFROM THE VISITOR'S BROWSER (chart and panchang only — ignore anything here about balance, wallet, payments or bookings; for those use only the lines above):\n" + fc : "") })); if (r.ok && b.save && typeof b.save === "object") { try { aiSave(b); r.saved = true; } catch (x) { /* saving is optional */ } } return out(r); }
     if (b.action === "callinfo") return out(callInfo(b));
     if (b.action === "callstart") return out(callStart(b));
     if (b.action === "calltick") return out(callTick(b));
@@ -440,7 +440,7 @@ function ai(b) {
   const qt = aiQuota(b);
   if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
   const lang = b.lang === "en" ? "en" : "hi";
-  const facts = String(b.ctx || "").slice(0, 5000);
+  const facts = String(b.ctx || "").slice(0, 12000);
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-8).map(function (h) {
     return { role: h && h.r === "a" ? "model" : "user", parts: [{ text: String((h && h.t) || "").slice(0, 900) }] };
   }).filter(function (h) { return h.parts[0].text; });
@@ -616,7 +616,7 @@ function callStart(b) {
   }
   if (!owner && s.total < 20) return { ok: false, error: "pay", seconds: Math.max(0, s.total) };
   const allowed = owner ? CALL_MAX_SEC : Math.min(CALL_MAX_SEC, s.total);
-  const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 4500);
+  const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 12000);
   let voices = {}; try { voices = JSON.parse(pr.getProperty("CALL_VOICES") || "{}") || {}; } catch (x) { voices = {}; }
   const sys = callPrompt().replace(/\{\{NAME\}\}/g, P.n).replace(/\{\{FOCUS\}\}/g, P.f).replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : "Hindi (simple everyday Hindustani)")
     .replace(/\{\{MIN\}\}/g, String(Math.max(1, Math.round(allowed / 60)))) +
@@ -627,9 +627,10 @@ function callStart(b) {
   // three set-ups, from the fullest to the plainest, in case Google refuses a field. REST names: the token's
   // "bidiGenerateContentSetup" holds the same set-up the browser sends first (the SDK calls it liveConnectConstraints).
   const sysI = { parts: [{ text: sys }] };
+  const think = /thinking/i.test(model) ? { thinkingConfig: { thinkingLevel: "LOW" } } : {};   // CALL_MODEL = gemini-3.8-live-extended-thinking reasons a little before speaking
   const tries = [
-    { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }, systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } },
-    { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {} },
+    { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }, think), systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } },
+    { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"] }, think), systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {} },
     { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: sysI, sessionResumption: {} }
   ];
   let tok = "", setup = null, err = "";

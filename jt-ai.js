@@ -67,7 +67,7 @@
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
-  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=2"]]); }
+  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=3"]]); }
   var lastFacts = null;
   // Numerology (Chaldean name number; mulank = day, bhagyank = whole date)
   var CHAL = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
@@ -110,7 +110,57 @@
     }).catch(function () { add("मुहूर्त की गणना अभी नहीं हो सकी — [शुभ मुहूर्त 2027](shubh-muhurat-2027.html) देखें।"); });
   }
   var lastFacts = null;
-  function engineFacts(q) {
+  // ---------- the chart sheet: every conjunction, aspect and yoga with its exact reason ----------
+  // The AI may say only what is written here (no invented "mutual aspect" or "yuti"). Houses are whole-sign from the lagna.
+  var SGN = ["", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+  var GR = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+  var DR = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
+  function chartSheet(E, ch, fromMoon) {
+    var sg = {}, out = [], asc = ch.ascSign, hs = function (x) { return ((x - asc + 12) % 12) + 1; };
+    GR.forEach(function (g) { sg[g] = ch.grahas[g].sign; });
+    var ownTxt = function (g) { if (g === "Rahu" || g === "Ketu") return "no houses"; var h = E.housesOwned(asc, g); return "lord of H" + h.join("+H"); };
+    var dig = function (g) { try { var d = E.dignity(g, sg[g]); return d && d !== "other" ? d : ""; } catch (e) { return ""; } };
+    var aspects = function (a, b) { return (DR[a] || [7]).indexOf(((sg[b] - sg[a] + 12) % 12) + 1) >= 0; };
+    var nth = function (a, b) { return ((sg[b] - sg[a] + 12) % 12) + 1; };
+    out.push("CHART SHEET (whole-sign houses from the " + (fromMoon ? "MOON — birth time unknown, so the lagna is not used" : "lagna " + SGN[asc]) + "). Use ONLY what is written here for positions, conjunctions, aspects and yogas.");
+    out.push("PLANETS: " + GR.map(function (g) { var x = ch.grahas[g]; return g + " in " + SGN[sg[g]] + " H" + hs(sg[g]) + " " + (x.deg != null ? (+x.deg).toFixed(0) + "°" : "") + (x.retro && g !== "Rahu" && g !== "Ketu" ? " retrograde" : "") + (dig(g) ? " " + dig(g) : "") + " (" + ownTxt(g) + ")"; }).join("; "));
+    var conj = [], seen = {};
+    GR.forEach(function (a) { if (seen[a]) return; var grp = GR.filter(function (b) { return sg[b] === sg[a]; }); grp.forEach(function (b) { seen[b] = 1; }); if (grp.length > 1) conj.push(grp.join(" + ") + " together in " + SGN[sg[a]] + " H" + hs(sg[a])); });
+    out.push("CONJUNCTIONS (yuti = same sign; there are NO others): " + (conj.join("; ") || "none — no two planets share a sign"));
+    out.push("ASPECTS (graha drishti, sign-based: every planet 7th; Mars also 4th & 8th; Jupiter 5th & 9th; Saturn 3rd & 10th; Rahu/Ketu 5th & 9th): " + GR.map(function (a) {
+      return a + " → " + (DR[a] || [7]).map(function (n) { var t = ((sg[a] + n - 2) % 12) + 1, on = GR.filter(function (b) { return b !== a && sg[b] === t; }); return n + "th = H" + hs(t) + (on.length ? " (" + on.join(", ") + ")" : ""); }).join(", ");
+    }).join("; "));
+    var mut = [], one = [];
+    GR.forEach(function (a, i) { GR.forEach(function (b, j) { if (j <= i || sg[a] === sg[b]) return; var ab = aspects(a, b), ba = aspects(b, a);
+      if (ab && ba) mut.push(a + " ⇄ " + b); else if (ab) one.push(a + " → " + b + " (" + a + "'s " + nth(a, b) + "th aspect; " + b + " does NOT aspect " + a + ")"); else if (ba) one.push(b + " → " + a + " (" + b + "'s " + nth(b, a) + "th aspect; " + a + " does NOT aspect " + b + ")"); }); });
+    out.push("MUTUAL ASPECTS (both see each other): " + (mut.join("; ") || "none"));
+    out.push("ONE-WAY ASPECTS between planets: " + (one.join("; ") || "none"));
+    var ex = []; GR.slice(0, 7).forEach(function (a, i) { GR.slice(0, 7).forEach(function (b, j) { if (j > i && E.SIGN_LORD[sg[a]] === b && E.SIGN_LORD[sg[b]] === a) ex.push(a + " ⇄ " + b + " (sign exchange)"); }); });
+    out.push("SIGN EXCHANGES (parivartan): " + (ex.join("; ") || "none"));
+    function link(a, b) {
+      if (sg[a] === sg[b]) return "conjunct in " + SGN[sg[a]];
+      if (E.SIGN_LORD[sg[a]] === b && E.SIGN_LORD[sg[b]] === a) return "sign exchange";
+      var ab = aspects(a, b), ba = aspects(b, a);
+      if (ab && ba) return "mutual aspect";
+      if (ab) return a + "'s " + nth(a, b) + "th aspect falls on " + b + " (one-way)";
+      if (ba) return b + "'s " + nth(b, a) + "th aspect falls on " + a + " (one-way)";
+      return "no direct link";
+    }
+    var yg = []; try { yg = E.findYogas(ch).filter(function (y) { return y.present && !y.cancelled; }); } catch (e) { yg = []; }
+    out.push("YOGAS PRESENT (the only ones — never name any other yoga): " + (yg.map(function (y) {
+      var pairs = String(y.detail || "").match(/(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)–(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)/g) || [];
+      var why = pairs.map(function (pr) { var ab = pr.split("–"); return pr + ": " + ab[0] + " " + ownTxt(ab[0]) + ", " + ab[1] + " " + ownTxt(ab[1]) + "; link = " + link(ab[0], ab[1]); }).join(" | ");
+      return y.name + (y.cancelledModern ? " (weak / cancelled by the modern view)" : "") + " — " + (why || y.detail || "as per rule");
+    }).join(" ; ") || "none found"));
+    var no = []; try { no = E.findYogas(ch).filter(function (y) { return !y.present && /gajakesari|budhaditya|neecha|pancha|hamsa|malavya|ruchaka|bhadra|sasa|kemadruma|chandra.?mangal|lakshmi/i.test(y.id + " " + y.name); }).map(function (y) { return y.name + (y.detail ? " (" + y.detail + ")" : ""); }); } catch (e) { no = []; }
+    if (no.length) out.push("NOT PRESENT (if asked, say no): " + no.join("; "));
+    try {   // where the slow planets are today, from the lagna and from the Moon
+      var now = E.grahaPositions(new Date()), ms = sg.Moon;
+      out.push("TRANSITS TODAY: " + ["Saturn", "Jupiter", "Rahu", "Ketu"].map(function (g) { var t = E.signOf(now[g].lon); return g + " in " + SGN[t] + " (H" + hs(t) + " from lagna, " + (((t - ms + 12) % 12) + 1) + "th from Moon)"; }).join("; "));
+    } catch (e) { /* */ }
+    return out;
+  }
+  function engineFacts(q, full) {
     var e = S.chart && S.chart.eng, det = (S.chart && S.chart.det) || {}, f = [], ch = null;
     var add = function (t) { f.push({ id: "F" + (f.length + 1), text: t }); };
     var needMuh = MUH_RX.test(q), topic = null;
@@ -125,7 +175,8 @@
           dashaOpen = L[(a.nakshatra.id - 1) % 9] !== L[(b.nakshatra.id - 1) % 9];
         }
         // with an unknown time the birth dasha may be one of two: then nothing that depends on the dasha goes to the AI
-        E.buildContext(use, { question: q, gender: det.gender || undefined, compact: true, areasIfNone: false, maxAreas: 2 }).facts.forEach(function (x) {
+        try { chartSheet(E, use, !!e.noTime).forEach(add); } catch (x) { /* the summary below still goes */ }
+        E.buildContext(use, { question: full ? "" : q, gender: det.gender || undefined, compact: true, areasIfNone: !!full, maxAreas: full ? 7 : 2 }).facts.forEach(function (x) {
           if (dashaOpen && /^(चल रही दशा|आगे की अंतर्दशा|अभी के दशा-स्वामी)|का समय:/.test(x.text)) return;
           add(x.text);
         });
@@ -179,11 +230,11 @@
     return out;
   }
   var lastDraw = null;
-  function context(q) {
+  function context(q, full) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
     lastDraw = drawTarot();
     parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
-    return engineFacts(q).then(function (ef) {
+    return engineFacts(q, full).then(function (ef) {
       if (ef) parts.push(ef);
       if (!ef || ef.indexOf("[F1]") < 0 || !(S.chart && S.chart.eng)) if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
       return panchangReady();
@@ -278,9 +329,9 @@
     var id = S.pfix && CALLP[S.pfix] ? S.pfix : "";
     if (!id) return;
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=1").then(function () {
+    script("jt-call.js?v=2").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
-        getCtx: function () { return context(T("मेरी कुंडली: करियर, विवाह, धन, स्वास्थ्य, दशा और आने वाला समय", "my chart: career, marriage, money, health, dasha and the coming period")); },
+        getCtx: function () { return context("", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); } });
     }).catch(function () { bubble("b", md(T("कॉल अभी नहीं खुल सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "The call couldn't open — check the connection and try again."))); });
   }
