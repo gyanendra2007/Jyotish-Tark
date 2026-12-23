@@ -673,6 +673,13 @@ window.JT_UPI_OFF = false;
     }, 300);
   }
 
+  // cards with data-end="YYYY-MM-DD" (upcoming festivals, muhurats) disappear once their last day has passed (India time)
+  function expireCards() {
+    var t = new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-end]"), function (el) { if (/^\d{4}-\d{2}-\d{2}$/.test(el.dataset.end) && el.dataset.end < t) el.remove(); });
+  }
+  try { expireCards(); } catch (e) { /* */ }
+  document.addEventListener("DOMContentLoaded", function () { try { expireCards(); } catch (e) { /* */ } });
   // WhatsApp channel strip above the footer on every page
   var CHANNEL = "https://whatsapp.com/channel/0029Vb8h2fV1t90Z79nyAi23";
   window.JT_CHANNEL = CHANNEL;
