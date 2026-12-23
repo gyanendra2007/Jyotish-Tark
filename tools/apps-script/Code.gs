@@ -819,10 +819,14 @@ function callStart(b) {
   );
   const withTool = tries.slice(0, -1).map(function (t) { return Object.assign({}, t, { tools: TOOL }); });
   tries.unshift.apply(tries, withTool);   // first the set-ups with the chart tool; if Google refuses tools, the same ones without
+  // calmer turn-taking for noisy rooms: Google's voice detection starts a turn only on clear speech and waits a little
+  // longer before deciding the caller has finished (fewer cut-offs from fans, TV or people nearby)
+  const VAD = { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 300, silenceDurationMs: 800 } } };
+  tries.unshift.apply(tries, withTool.slice(0, 2).map(function (t) { return Object.assign({}, t, VAD); }));
 
   let tok = "", setup = null, err = "";
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try2:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try3:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
@@ -885,9 +889,11 @@ function callThink(b) {
     if (!text) err = "empty answer";
   }
   if (!text) return { ok: false, error: err || "no answer" };
+  let next = []; const nm = text.match(/\n?[ \t]*NEXT:\s*([^\n]*)/i);
+  if (nm) { next = nm[1].split("|").map(function (x) { return x.replace(/[*#_`]+/g, "").trim(); }).filter(String).slice(0, 3); text = text.replace(nm[0], ""); }
   text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").replace(/[*#_`]+/g, "").replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
   // nothing said on the call is stored (privacy policy: "AI voice calls")
-  return { ok: true, answer: text.slice(0, 4000) };
+  return { ok: true, answer: text.slice(0, 4000), next_points: next };
 }
 function callTick(b) {
   const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);

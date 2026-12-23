@@ -144,7 +144,7 @@
       (can && busy ? '<p class="jtc-bal">' + T("सभी लाइनें अभी व्यस्त हैं — आमतौर पर 5–10 मिनट में खाली हो जाती हैं।", "All lines are busy — they usually free up in 5–10 minutes.") + "</p>" + wait :
        can && fbusy ? '<p class="jtc-bal">' + T("मुफ़्त मिनट तब मिलते हैं जब लाइन खाली हो। अभी तुरंत बात करनी हो तो नीचे से मिनट लें।", "Free minutes are given when a line is free. To talk right now, get minutes below.") + "</p>" + wait :
        can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
-        '<button type="button" class="jtc-go" data-c="start">📞 ' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" : busy ? wait : "") +
+        '<button type="button" class="jtc-go" data-c="start">📞 ' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" + '<p class="jtc-note">🎧 ' + T("ईयरफ़ोन लगाकर, शांत जगह से बात करें — आवाज़ साफ़ रहेगी।", "Use earphones in a quiet spot for the clearest sound.", "ইয়ারফোন লাগিয়ে শান্ত জায়গা থেকে কথা বলুন — আওয়াজ পরিষ্কার থাকবে।") + "</p>" : busy ? wait : "") +
       '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
       '<div class="jtc-card"><h3>' + (can ? T("और मिनट लें", "Get more minutes") : T("कॉल के लिए मिनट चुनें", "Choose minutes for the call")) + "</h3>" +
       '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>₹99</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
@@ -210,7 +210,7 @@
     if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { btn.disabled = false; box.querySelector(".jtc-err").textContent = T("यह ब्राउज़र कॉल नहीं चला सकता — Chrome या Safari का नया संस्करण इस्तेमाल करें।", "This browser can't make the call — please use a recent Chrome or Safari."); return; }
     C = { ctx: ctx, over: false, muted: false, playEnd: 0, srcs: [], handle: "", tries: 0, live: false, ever: false, lines: [], ai: "", me: "", noteSent: false, noteDue: false, turnDone: true };
     status(T("माइक की अनुमति दें…", "Allow the microphone…"));
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (stream) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true } }).then(function (stream) {
       C.stream = stream;
       btn.textContent = T("जुड़ रहा है…", "Connecting…");
       var ctxP = O.hasChart && O.getCtx ? Promise.race([O.getCtx(), new Promise(function (ok) { setTimeout(function () { ok(""); }, 9000); })]).catch(function () { return ""; }) : Promise.resolve("");
@@ -248,8 +248,20 @@
     function onChunk(buf, lv) {
       if (!C || C.over || !C.live || !C.ws || C.ws.readyState !== 1) return;
       var talking = ctx.currentTime < C.playEnd - 0.05;
-      // while the expert speaks, quiet sound is mostly the expert's own voice from the speaker: send silence instead
-      if (C.muted || (talking && lv < 0.09)) buf = new Int16Array(buf.byteLength / 2).buffer;
+      // noise gate on top of the browser's noise suppression: learn the room's background level (fan, traffic, TV hum)
+      // and pass on only sound clearly above it; a short hang-over keeps the ends of words. While the expert speaks,
+      // the caller must speak clearly for 0.2 s to interrupt, so the speaker's echo or a passing noise does not cut the expert off.
+      var fl = C.floor == null ? 0.02 : C.floor;
+      var up = C.hot > 0 || talking ? 0.003 : 0.01;   // learns fast in pauses, slowly while sound goes through (a steady TV is learned in ~8 s)
+      C.floor = lv < fl ? fl * 0.7 + lv * 0.3 : fl * (1 - up) + Math.min(lv, 0.2) * up;
+      var thr = Math.min(0.12, Math.max(0.03, C.floor * 3));
+      if (talking) { C.loud = lv >= Math.max(0.14, thr) ? (C.loud || 0) + 1 : 0; if (C.loud >= 2) C.hot = 5; else if (C.hot > 0) C.hot--; }
+      else { if (lv >= thr) C.hot = 5; else if (C.hot > 0) C.hot--; C.loud = 0; }
+      var open = !C.muted && C.hot > 0, prev = C.prev;
+      C.prev = buf.slice(0);
+      if (open && !C.wasOpen && prev) C.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(prev), mimeType: "audio/pcm;rate=16000" } } }));   // the soft start of the first word
+      C.wasOpen = open;
+      if (!open) buf = new Int16Array(buf.byteLength / 2).buffer;
       C.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(buf), mimeType: "audio/pcm;rate=16000" } } }));
     }
     if (ctx.audioWorklet && window.AudioWorkletNode) {
@@ -361,7 +373,7 @@
       return post("callthink", { call_id: C.id, q: q, ctx: facts, hist: hist });
     }).then(function (r) {
       status(T("बोलिए…", "Speak…"));
-      if (r && r.ok) reply({ ok: true, answer: r.answer, how_to_use: "Speak this answer now in your own warm, natural spoken voice as yourself. Keep every reason, house, planet, period and step it gives; you may shorten wording slightly but add no astrology fact that is not in it. Then ask the caller one natural follow-up." });
+      if (r && r.ok) reply({ ok: true, answer: r.answer, next_points: r.next_points || [], how_to_use: "Speak this answer now in your own warm, natural spoken voice as yourself. Keep every reason, house, planet, period and step it gives; you may shorten wording slightly but add no astrology fact that is not in it. End with ONE of next_points as a curious, warm teaser (\"…बताऊँ?\"); keep the others for later in the call, when the caller is quiet or says अच्छा." });
       else reply({ ok: false, error: (r && r.error) || "failed", say: "Answer carefully and briefly from CHART FACTS yourself; do not guess anything that is not written there." });
     }, function () { status(T("बोलिए…", "Speak…")); reply({ ok: false, error: "network", say: "Answer carefully and briefly from CHART FACTS yourself." }); });
   }
