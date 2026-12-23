@@ -81,6 +81,7 @@
     ".jtc-err{min-height:1em;margin:4px 0 0;color:#B91C1C;font-size:13.5px;font-weight:600}.jtc-box>.jtc-err{color:#FCA5A5;text-align:center}" +
     ".jtc-chart{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;color:#FFF3D6}.jtc-chart button{margin-left:auto;flex:none;padding:7px 12px;border-radius:999px;border:0;background:#F5D98B;color:#4A1230;font:800 13px Mukta,system-ui,sans-serif;cursor:pointer}" +
     ".jtc-st{margin:6px 0 0;text-align:center;font-size:15px;color:#EBD9C0;min-height:1.4em}.jtc-tm{margin:4px 0 0;text-align:center;font:800 40px/1 Mukta,system-ui,sans-serif;letter-spacing:.02em;color:#fff;font-variant-numeric:tabular-nums}.jtc-tm.low{color:#FCA5A5}" +
+    ".jtc-wait{margin:12px 0 0;padding:12px 14px;border-radius:16px;border:1px solid rgba(233,194,122,.45);background:rgba(233,194,122,.1);text-align:left}.jtc-wait[hidden]{display:none}.jtc-wait small{display:block;color:#C9A98A;font-size:13px}.jtc-wait b{display:block;color:#fff;font-size:16.5px;line-height:1.45;margin:2px 0 8px}.jtc-wait span{display:block;color:#F5D98B;font-size:15px}.jtc-wait span:before{content:'✨ '}.jtc-wait i{display:block;height:3px;border-radius:3px;margin:9px 0 0;background:linear-gradient(90deg,transparent,#E9C27A,transparent);background-size:45% 100%;background-repeat:no-repeat;animation:jtcw 1.5s linear infinite}@keyframes jtcw{from{background-position:-80% 0}to{background-position:180% 0}}@media (prefers-reduced-motion:reduce){.jtc-wait i{animation:none}}" +
     ".jtc-cap{flex:1;min-height:120px;margin:16px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.22);font-size:16px;line-height:1.55;overflow-y:auto}.jtc-cap p{margin:0 0 8px}.jtc-cap .u{color:#C9A98A;font-size:14.5px}" +
     ".jtc-ctl{display:flex;justify-content:center;gap:28px;margin:16px 0 4px}.jtc-ctl button{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;cursor:pointer;color:#fff}" +
     ".jtc-mute{background:rgba(255,255,255,.16)}.jtc-mute[aria-pressed=true]{background:#fff;color:#2A0D1C}.jtc-end{background:#DC2626;box-shadow:0 10px 24px rgba(220,38,38,.45)}" +
@@ -194,11 +195,11 @@
   function callScreen() {
     var p = P[O.persona], b = shell();
     b.innerHTML = head(p) + '<p class="jtc-st" aria-live="polite">' + T("जुड़ रहा है…", "Connecting…") + '</p><p class="jtc-tm" aria-label="' + T("बचा समय", "Time left") + '">' + mmss(C.allowed) + "</p>" +
-      '<div class="jtc-cap" aria-live="polite"></div>' +
+      '<div class="jtc-wait" hidden></div><div class="jtc-cap" aria-live="polite"></div>' +
       '<div class="jtc-ctl"><div><button type="button" class="jtc-mute" data-c="mute" aria-pressed="false" aria-label="' + T("माइक बंद/चालू", "Mute") + '">🎙️</button><small class="m">' + T("माइक", "Mic") + '</small></div>' +
       '<div><button type="button" class="jtc-end" data-c="end" aria-label="' + T("कॉल समाप्त करें", "End call") + '">📞</button><small>' + T("समाप्त", "End") + "</small></div></div>" +
       '<p class="jtc-note">' + T("बोलकर पूछिए — बीच में टोक भी सकते हैं।", "Just speak — you can interrupt any time.") + "</p>";
-    C.el = { st: b.querySelector(".jtc-st"), tm: b.querySelector(".jtc-tm"), cap: b.querySelector(".jtc-cap"), av: b.querySelector(".jtc-av") };
+    C.el = { st: b.querySelector(".jtc-st"), tm: b.querySelector(".jtc-tm"), cap: b.querySelector(".jtc-cap"), wait: b.querySelector(".jtc-wait"), av: b.querySelector(".jtc-av") };
   }
   function status(t) { if (C && C.el) C.el.st.textContent = t; }
   function start(btn) {
@@ -209,7 +210,7 @@
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
     if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { btn.disabled = false; box.querySelector(".jtc-err").textContent = T("यह ब्राउज़र कॉल नहीं चला सकता — Chrome या Safari का नया संस्करण इस्तेमाल करें।", "This browser can't make the call — please use a recent Chrome or Safari."); return; }
     C = { ctx: ctx, over: false, muted: false, playEnd: 0, srcs: [], handle: "", tries: 0, live: false, ever: false, lines: [], ai: "", me: "", noteSent: false, noteDue: false, turnDone: true,
-      notes: {}, told: {}, teased: 0, stat: { notes: 0, nms: 0, nerr: "", fast: 0, slow: 0, fail: 0, ms: 0, by: {} } };
+      notes: {}, told: {}, teased: 0, ready: [], full: "", stat: { notes: 0, nms: 0, nerr: "", fast: 0, slow: 0, fail: 0, ms: 0, by: {} } };
     status(T("माइक की अनुमति दें…", "Allow the microphone…"));
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true } }).then(function (stream) {
       C.stream = stream;
@@ -355,7 +356,7 @@
     if (m.goAway && C.handle) { var old = C.ws; connect(true); setTimeout(function () { try { old.close(); } catch (e) { /* */ } }, 300); return; }
     var sc = m.serverContent; if (!sc) return;
     if (sc.interrupted) { hush(); if (C.ai) { C.lines.push(["", tidy(C.ai) + " …"]); C.ai = ""; } }
-    if (sc.inputTranscription && sc.inputTranscription.text) { C.me += sc.inputTranscription.text; caption(); }
+    if (sc.inputTranscription && sc.inputTranscription.text) { C.me += sc.inputTranscription.text; C.heard = Date.now(); caption(); }   // real words, not room noise
     if (sc.outputTranscription && sc.outputTranscription.text) { if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; } C.ai += sc.outputTranscription.text; caption(); }
     if (sc.modelTurn && sc.modelTurn.parts) {
       C.turnDone = false;
@@ -392,12 +393,16 @@
     now: /^(अभी का समय|the present|present|now|current|এখন)/i, future: /^(आने वाले|coming|next|আগামী)/i, yogas: /^(ख़ास योग|खास योग|special yoga|yoga|বিশেষ যোগ)/i, lagnas: /^(विशेष लग्न|special lagna|বিশেষ লগ্ন)/i, teasers: /^(दिलचस्प|interesting|আকর্ষণীয়)/i,
     jobtype: /^\[?jobtype/i, field: /^\[?field/i, govtjob: /^\[?govtjob/i, income: /^\[?income/i, lovetime: /^\[?lovetime/i, marriagetime: /^\[?marriagetime/i, spouse: /^\[?spouse/i, foreign: /^\[?foreign/i, manglik: /^\[?manglik/i, sadesati: /^\[?sadesati/i };
   var norm = function (t) { return String(t).normalize ? String(t).normalize("NFC") : String(t); };
-  function takeNotes(txt) {
-    var cur = "", N = C.notes;
+  function takeNotes(txt, strong) {
+    var cur = "", N = C.notes, seen = {};
     norm(txt).split("\n").forEach(function (l) {
       var t = l.replace(/^[\s#*•-]*(\d{1,2}[.)]\s+)?/, "").trim(), k = "", head = t.split(/[:：]/)[0];
       if (t && head.length < 45) for (var x in TOPIC) if (TOPIC[x].test(head) || new RegExp(norm(TOPIC[x].source), "i").test(head)) { k = x; break; }
-      if (k && !N[k]) { cur = k; N[k] = t.slice(head.length).replace(/^[:：\s]+/, ""); return; }
+      if (k && !seen[k]) {
+        seen[k] = 1; cur = !N[k] || (strong && !C.told[k] && k !== "teasers") ? k : "";
+        if (cur) N[k] = t.slice(head.length).replace(/^[:：\s]+/, "");
+        return;
+      }
       if (cur && t) N[cur] += (N[cur] ? "\n" : "") + t;
     });
   }
@@ -416,32 +421,80 @@
       return reply({ ok: true, answer: tidy(N[tp]), next_points: nx, how_to_use: HOW + (nx.length ? "You may end with the next_point as one warm teaser." : "End by reacting to their life, not with a stock question.") });
     }
     C.told[tp] = 1; C.stat.slow++;
-    var t0 = Date.now();
-    status(T("कुंडली देखी जा रही है…", "Reading the chart…", "কুণ্ডলী দেখা হচ্ছে…"));
+    var t0 = Date.now(), over = false, early = false, tried = 0, lastErr = "";
+    waitOn(q, tp);
     var hist = C.lines.concat(C.ai ? [["", C.ai]] : []).slice(-24).map(function (l) { return { r: l[0] === "u" ? "u" : "a", t: l[1] }; });
     var ctx = C.other ? Promise.resolve(C.other) : O.getCtx ? Promise.race([Promise.resolve(O.getCtx(q)), new Promise(function (ok) { setTimeout(function () { ok(""); }, 6000); })]).catch(function () { return ""; }) : Promise.resolve("");
-    ctx.then(function (facts) {
-      facts = String(facts || "").replace(/\[F\d+\]\s*/g, "- ");
-      return post("callthink", { call_id: C.id, q: q, ctx: facts, hist: hist });
-    }).then(function (r) {
+    // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
+    function ask(tier) {
+      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, tier: tier, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+        .then(function (r) { got(r); }, function () { got(null); });
+    }
+    function got(r) {
+      if (over || !C || C.over) return;
+      if (!r || !r.ok) { lastErr = (r && r.error) || "network"; if (++tried < 2) { if (!quick) hedge(); return; } }
+      over = true; clearTimeout(qt); clearTimeout(cover);
       C.stat.ms = Math.max(C.stat.ms, Date.now() - t0); if (r && r.by) C.stat.by[r.by] = (C.stat.by[r.by] || 0) + 1;
-      status(T("बोलिए…", "Speak…"));
-      if (r && r.ok) reply({ ok: true, answer: tidy(r.answer), next_points: r.next_points || [], how_to_use: HOW + "You may end with ONE next_point as a warm teaser; keep the others for later." });
-      else { C.stat.fail++; reply({ ok: false, error: (r && r.error) || "failed", say: "Answer carefully and briefly from CHART FACTS yourself; do not guess anything that is not written there." }); }
-    }).catch(function () { C.stat.fail++; status(T("बोलिए…", "Speak…")); reply({ ok: false, error: "network", say: "Answer carefully and briefly from CHART FACTS yourself." }); });
+      if (r && r.ok) {
+        if (!early) { waitOff(); return reply({ ok: true, answer: tidy(r.answer), next_points: r.next_points || [], how_to_use: HOW + "You may end with ONE next_point as a warm teaser; keep the others for later." }); }
+        C.ready.push({ q: q, a: tidy(r.answer), n: (r.next_points || [])[0] || "" });
+      } else {
+        C.stat.fail++;
+        if (!early) { waitOff(); return reply({ ok: false, error: lastErr, say: "Answer carefully and briefly from the chart lines you have; do not guess anything that is not written there." }); }
+        C.ready.push({ q: q, a: "", n: "" });
+      }
+    }
+    var quick = 0;
+    function hedge() { quick = 1; ask("quick"); }
+    ask("strong");
+    quick = 0; var qt = setTimeout(function () { if (!over && !quick) hedge(); }, 2500);
+    // no silence: after 5 s the expert starts talking about what the chart shows there; the full answer follows in a pause
+    var cover = setTimeout(function () {
+      if (over || !C || C.over) return;
+      early = true; C.stat.cover = (C.stat.cover || 0) + 1;
+      reply({ ok: true, partial: true, chart_lines: houseLines(tp), how_to_use: "The full reading of this question is still being finished and will reach you by itself. Fill the time well: in 3 to 4 natural sentences say their question back in your own words, tell them in plain language one or two things these chart_lines show about it (only what is written there, no dates, no verdict yet), with one everyday picture. Then ask ONE small, easy question about their life that matters for this answer, and listen. Never say wait, one moment, calculating or loading." });
+    }, 5000);
   }
+  // the chart lines behind a topic, for the first remarks while the full answer is written
+  var HS = { career: [10, 6], jobtype: [10, 7], field: [10, 5], govtjob: [10, 6], money: [2, 11], income: [11, 2], marriage: [7], marriagetime: [7], spouse: [7], lovetime: [5, 7], studies: [4, 5], health: [1, 6], family: [4, 2], foreign: [12, 9], manglik: [7, 1], nature: [1, 4] };
+  function houseLines(tp) {
+    var f = String(C.full || ""), out = [], h = f.match(/^- HOUSES[^\n]*/m), p = f.match(/^- PLANETS[^\n]*/m);
+    (HS[tp] || [1, 9]).forEach(function (n) { var m = h && h[0].match(new RegExp("H" + n + " [^|]*")); if (m) out.push(m[0].trim()); });
+    if (p) out.push(p[0].slice(2));
+    return out;
+  }
+  // on screen meanwhile: their question, so it is not forgotten, and what is being looked at
+  function waitOn(q, tp) {
+    status(T("आपके सवाल पर कुंडली पढ़ी जा रही है…", "Reading your chart for this question…", "আপনার প্রশ্নের জন্য কুণ্ডলী দেখা হচ্ছে…"));
+    var w = C.el && C.el.wait; if (!w) return;
+    var hs = HS[tp] || [], me = C.lines.filter(function (l) { return l[0] === "u"; }).slice(-1)[0], show = tidy(C.me || (me && me[1]) || q);
+    var st = (hs.length ? [T(hs.join(" और ") + " नंबर के घर और उनके स्वामी देखे जा रहे हैं", "Looking at house " + hs.join(" and ") + " and their lords", hs.join(" ও ") + " নম্বর ঘর ও তার অধিপতি দেখা হচ্ছে")] : [])
+      .concat([T("चंद्र राशि से वही बात मिलाई जा रही है", "Checking the same from the Moon sign", "চন্দ্ররাশি থেকে মিলিয়ে দেখা হচ্ছে"), T("नवांश और बाक़ी वर्ग कुंडलियाँ देखी जा रही हैं", "Checking the navamsa and other divisional charts", "নবাংশ ও অন্য বর্গ কুণ্ডলী দেখা হচ্ছে"), T("चल रही दशा और गोचर से समय निकाला जा रहा है", "Working out the timing from dasha and transits", "দশা ও গোচর থেকে সময় বের করা হচ্ছে"), T("आपका जवाब तैयार हो रहा है", "Your answer is being put together", "আপনার উত্তর তৈরি হচ্ছে")]);
+    w.innerHTML = "<small>" + T("आपका सवाल", "Your question", "আপনার প্রশ্ন") + "</small><b>" + esc(show.slice(0, 160)) + "</b><span></span><i></i>"; w.hidden = false;
+    var sp = w.querySelector("span"), n = 0; sp.textContent = st[0]; clearInterval(C.waitT);
+    C.waitT = setInterval(function () { if (!C || C.over) return; n = Math.min(n + 1, st.length - 1); sp.textContent = st[n]; }, 2600);
+  }
+  function waitOff() { if (!C) return; clearInterval(C.waitT); if (C.el && C.el.wait) C.el.wait.hidden = true; status(T("बोलिए…", "Speak…")); }
   function left() { return C.allowed - (Date.now() - C.t0) / 1000; }
   function tick() {
     if (!C || C.over) return;
     var l = left(), talking = C.ctx.currentTime < C.playEnd - 0.05;
     C.el.tm.textContent = mmss(l); C.el.tm.classList.toggle("low", l <= 60);
     C.el.av.classList.toggle("talk", talking);
-    if (C.live && C.ever) status(talking ? T(P[O.persona].s[0] + " बोल रहे हैं…", P[O.persona].s[1] + " is speaking…") : T("आप बोलिए… 🎙️", "Your turn — speak… 🎙️"));
+    if (C.live && C.ever && (talking || !C.el.wait || C.el.wait.hidden)) status(talking ? T(P[O.persona].s[0] + " बोल रहे हैं…", P[O.persona].s[1] + " is speaking…") : T("आप बोलिए… 🎙️", "Your turn — speak… 🎙️"));
     if (l <= 62 && !C.noteSent && C.allowed > 90) C.noteDue = true;
     // the "one minute left" note goes in a pause, so it never cuts the expert off mid-sentence
     if (C.noteDue && !C.noteSent && C.live && C.turnDone && !talking) {
       C.noteSent = true;
       try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[TIME] 1 minute left" }] }], turnComplete: false } })); } catch (e) { /* */ }
+    }
+    // a full answer that was still being written when the expert began to talk: spoken in the next real pause
+    if (talking) C.spoke = Date.now();
+    if (C.ready.length && C.live && C.turnDone && !talking && Date.now() - Math.max(C.heard || 0, C.spoke || 0) > 1800) {
+      var rd = C.ready.shift(), say = rd.a ? "[FULL ANSWER to the caller's question: " + rd.q + "]\n" + rd.a + (rd.n ? "\n[Possible teaser for the end: " + rd.n + "]" : "") + "\n[" + HOW + "Begin by tying it to their question and to what they just told you. Do not repeat what you said a moment ago.]"
+        : "[The full reading of \"" + rd.q + "\" could not be finished. Say honestly in one line that you cannot see this clearly right now, and offer to look at it from another side.]";
+      C.turnDone = false; waitOff();
+      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: say }] }], turnComplete: true } })); } catch (e) { C.turnDone = true; C.ready.unshift(rd); }
     }
     if (l <= 0) end("time");
   }
@@ -450,15 +503,17 @@
   function book(facts) {
     C.notes = {}; C.told = {}; C.teased = 0;
     if (!facts || String(facts).length < 200 || C.over || !C.id) return;
-    var id = C.id, gen = C.gen = (C.gen || 0) + 1, t0 = Date.now();
-    var get = function (part) {
-      post("callbook", { call_id: id, part: part, ctx: String(facts).replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
+    C.full = String(facts);
+    var id = C.id, gen = C.gen = (C.gen || 0) + 1, t0 = Date.now(), have = {};
+    // the quick model writes the parts asked first; the stronger one writes all three and replaces what is not spoken yet
+    var get = function (part, tier) {
+      post("callbook", { call_id: id, part: part, tier: tier, ctx: C.full.replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
         if (!C || C.over || C.id !== id || C.gen !== gen) return;
-        if (r && r.ok && r.notes) { takeNotes(r.notes); C.stat.notes++; C.stat.nms = Date.now() - t0; } else C.stat.nerr = String((r && r.error) || "none").slice(0, 60);
-        if (part === 1) get(3);   // then the questions people ask most, answered in advance
+        if (r && r.ok && r.notes) { takeNotes(r.notes, tier === "strong"); if (!have[part]) { have[part] = 1; C.stat.notes++; C.stat.nms = Date.now() - t0; } }
+        else { C.stat.nerr = String((r && r.error) || "none").slice(0, 60); if (tier === "strong" && part === 2) get(2, "quick"); }
       }).catch(function () { if (C) C.stat.nerr = "network"; });
     };
-    get(1); get(2);
+    get(1, "quick"); get(3, "quick"); get(1, "strong"); get(3, "strong"); get(2, "strong");
   }
   function heartbeat() {
     if (!C || C.over || !C.id) return;
@@ -477,7 +532,7 @@
   function end(why) {
     if (!C || C.over) return;
     C.over = true;
-    clearInterval(C.timer); clearInterval(C.hb); window.removeEventListener("pagehide", onHide);
+    clearInterval(C.timer); clearInterval(C.waitT); clearInterval(C.hb); window.removeEventListener("pagehide", onHide);
     try { if (C.ws) { var w = C.ws; C.ws = null; w.close(); } } catch (e) { /* */ }
     hush(); stopMedia();
     try { if (C.wake) C.wake.release(); } catch (e) { /* */ }
@@ -489,7 +544,7 @@
     if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever, stat: statText() }).then(function (r) { if (r && r.dost) { try { localStorage.removeItem("jt-dost"); if (r.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } } if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat; return "notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), failed " + x.fail; }
+  function statText() { var x = C.stat; return "notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail; }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;

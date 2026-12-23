@@ -197,7 +197,7 @@
       out.push("JAIMINI: chara karakas " + Object.keys(K).map(function (k) { return k + " " + K[k]; }).join(", ") + (akD9 ? "; karakamsa (AK in D9) " + SGN[akD9] : "") +
         (al && !fromMoon ? "; arudha lagna AL " + SGN[al] + " (H" + hs(al) + ")" : "") + (ul && !fromMoon ? "; upapada UL " + SGN[ul] + " (H" + hs(ul) + "), its lord " + E.SIGN_LORD[ul] + " in H" + hs(sg[E.SIGN_LORD[ul]]) : ""));
     } catch (e) { /* */ }
-    if (AV) out.push("PLANET STRENGTH (own ashtakavarga bindus in the sign it occupies, out of 8; 4+ is good): " + GR.slice(0, 7).map(function (g) { return g + " " + AV.bav[g][sg[g]]; }).join(", "));
+    if (AV) out.push("PLANET STRENGTH (own ashtakavarga bindus in the sign it occupies, out of 8; 4+ is good): " + GR.slice(0, 7).map(function (g) { return g + " " + AV.bav[g][sg[g]] + "/8"; }).join(", "));
     try {   // the dasha with what each lord rules and where it sits, so timing can be explained
       var tree = E.vimshottari(ch.utc, ch.grahas.Moon.lon, 3), run = E.runningAt(tree, new Date()), ym = function (d) { return new Date(d).toISOString().slice(0, 7); };
       var who = function (g) { return g + " (" + ownTxt(g) + ", sits H" + hs(sg[g]) + " " + SGN[sg[g]] + ")"; };
@@ -458,7 +458,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=20").then(function () {
+    script("jt-call.js?v=21").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
