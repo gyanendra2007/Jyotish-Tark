@@ -1,0 +1,375 @@
+/* ==========================================================================
+   Jyotish Tark — voice call with an expert (Pandit Arjun, Acharya Meera, Guru Devvrat).
+   Loaded only when a visitor presses 📞. Plans: ₹99 = 10 minutes, or ₹11 a minute (packs);
+   the first call from a browser gets 2 free minutes. Unused minutes stay for the next call.
+   How it works: our Apps Script checks the minutes and gives a short-lived Google token; the browser
+   then talks to Google's live voice model directly (mic → 16 kHz PCM, voice ← 24 kHz PCM).
+   The Apps Script measures the time itself (start → heartbeats → end), so the bill is fair both ways.
+   window.JTCall.open({ persona, hasChart, getCtx: () => Promise<string>, addChart: fn })
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (window.JTCall) return;
+  var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
+  var WS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=";
+  var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase() === "en";
+  var T = function (h, e) { return EN ? e : h; };
+  var BASE = (function () { var s = document.querySelector('script[src*="jt-call.js"]') || document.querySelector('script[src*="jt-site.js"]'); try { return new URL(".", s.src).href; } catch (e) { return location.origin + "/"; } })();
+  var P = {
+    arjun: { n: ["पंडित अर्जुन", "Pandit Arjun"], s: ["अर्जुन जी", "Arjun ji"], r: ["कुंडली · करियर · नौकरी · धन", "Kundali · career · jobs · money"], i: "☀️", c: "#C2410C" },
+    meera: { n: ["आचार्या मीरा", "Acharya Meera"], s: ["मीरा जी", "Meera ji"], r: ["विवाह · प्रेम · मिलान · संतान", "Marriage · love · matching · children"], i: "💞", c: "#BE185D" },
+    devvrat: { n: ["गुरु देवव्रत", "Guru Devvrat"], s: ["गुरु जी", "Guru ji"], r: ["उपाय · मुहूर्त · साढ़ेसाती · गोचर", "Remedies · muhurat · Sade Sati · transits"], i: "🕉️", c: "#B45309" }
+  };
+  var PACKS = [5, 15, 30];   // ₹11 a minute
+
+  // ---------- small helpers ----------
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  function calls() { try { return JSON.parse(lsGet("jt-calls", "[]")).slice(-10); } catch (e) { return []; } }
+  function addCall(oid) { if (!/^JTAI(CALL|MIN)\d{12}[A-Z0-9]{4}$/.test(oid)) return; var a = calls(); if (a.indexOf(oid) < 0) a.push(oid); lsSet("jt-calls", JSON.stringify(a.slice(-10))); }
+  function sid() { var x = lsGet("jt-ai-sid", ""); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); lsSet("jt-ai-sid", x); } return x; }
+  function acct() { try { var a = JSON.parse(lsGet("jt-acct", "null")); return (a && a.token) || ""; } catch (e) { return ""; } }
+  function who() { return { sid: sid(), owner: lsGet("jt-owner", "") || undefined, token: acct() || undefined, calls: calls(), lang: EN ? "en" : "hi" }; }
+  function post(action, extra) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action }, who(), extra || {})) })
+      .then(function (r) { return r.json(); });
+  }
+  function beacon(action, extra) {
+    var body = JSON.stringify(Object.assign({ action: action }, who(), extra || {}));
+    try { if (navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: "text/plain;charset=utf-8" }))) return; } catch (e) { /* */ }
+    try { fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body, keepalive: true }); } catch (e) { /* */ }
+  }
+  function track(ev, p) { try { if (window.gtag) window.gtag("event", ev, p || {}); } catch (e) { /* */ } }
+  function script(src) {
+    return new Promise(function (ok, no) {
+      if (document.querySelector('script[data-jtc="' + src + '"]')) return ok();
+      var s = document.createElement("script"); s.src = BASE + src; s.async = true; s.setAttribute("data-jtc", src);
+      s.onload = function () { ok(); }; s.onerror = function () { s.remove(); no(new Error(src)); }; document.head.appendChild(s);
+    });
+  }
+  function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
+  function minsText(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return EN ? (m ? m + " min" : "") + (s ? (m ? " " : "") + s + " sec" : "") : (m ? m + " मिनट" : "") + (s ? (m ? " " : "") + s + " सेकंड" : "");
+  }
+  function b64(buf) { var u = new Uint8Array(buf), s = "", CH = 0x8000; for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(s); }
+  function unb64(t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+
+  // ---------- look ----------
+  var CSS =
+    ".jtc{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:stretch;justify-content:center;background:rgba(20,6,12,.55);font-family:Mukta,system-ui,sans-serif}" +
+    ".jtc-box{position:relative;width:100%;max-width:460px;display:flex;flex-direction:column;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0%,#5A1736 0%,#2A0D1C 70%);color:#FFF3D6;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}" +
+    "@media (min-width:520px){.jtc{align-items:center}.jtc-box{max-height:94vh;border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.5)}}" +
+    ".jtc-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer}" +
+    ".jtc-av{width:104px;height:104px;border-radius:50%;margin:18px auto 10px;display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:0 0 0 4px #fff,0 0 0 7px #E8C77A,0 14px 30px rgba(0,0,0,.4);position:relative}" +
+    ".jtc-av.talk::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:3px solid #F5D98B;animation:jtcP 1.1s ease-out infinite}@keyframes jtcP{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.18)}}" +
+    ".jtc h2{margin:0;text-align:center;font-size:24px;color:#FFF3D6}.jtc .jtc-r{margin:2px 0 0;text-align:center;font-size:14px;color:#EBD9C0}" +
+    ".jtc-hon{margin:10px auto 0;text-align:center;font-size:12.5px;color:#C9A98A;max-width:360px}" +
+    ".jtc-card{margin:14px 0 0;padding:14px;border-radius:18px;background:#FFFBF2;color:#2B1810}" +
+    ".jtc-card h3{margin:0 0 8px;font-size:16px;color:#7A1F1F}.jtc-card p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#5B4636}" +
+    ".jtc-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:16px 0 0;padding:15px;border:0;border-radius:999px;background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;font:800 19px Mukta,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(21,128,61,.45)}" +
+    ".jtc-go[disabled]{opacity:.6;cursor:wait}.jtc-bal{margin:10px 0 0;text-align:center;font-size:15px;color:#F5D98B;font-weight:700}" +
+    ".jtc-plan{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 8px;padding:12px 14px;border-radius:14px;border:2px solid #E8C77A;background:#fff;color:#2B1810;font:600 15px Mukta,system-ui,sans-serif;cursor:pointer;text-align:left}" +
+    ".jtc-plan b{font-size:18px;color:#7A1F1F}.jtc-plan small{display:block;font-size:12.5px;color:#6B5444;font-weight:500}.jtc-plan.best{border-color:#B8892B;background:linear-gradient(120deg,#FFF6E3,#FDEBD0)}" +
+    ".jtc-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#7A1F1F;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}" +
+    ".jtc-packs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.jtc-packs button{flex:1 1 30%;padding:9px 6px;border-radius:12px;border:1.5px solid #D9C7A3;background:#fff;color:#2B1810;font:700 14px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.jtc-row label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#6B5444;min-width:0}" +
+    ".jtc-row input{width:100%;box-sizing:border-box;min-width:0;padding:10px;border-radius:10px;border:1px solid #D9C7A3;font:16px Mukta,system-ui,sans-serif;background:#fff;color:#2B1810;-webkit-appearance:none;appearance:none}" +
+    ".jtc-err{min-height:1em;margin:4px 0 0;color:#B91C1C;font-size:13.5px;font-weight:600}.jtc-box>.jtc-err{color:#FCA5A5;text-align:center}" +
+    ".jtc-chart{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;color:#FFF3D6}.jtc-chart button{margin-left:auto;flex:none;padding:7px 12px;border-radius:999px;border:0;background:#F5D98B;color:#4A1230;font:800 13px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc-st{margin:6px 0 0;text-align:center;font-size:15px;color:#EBD9C0;min-height:1.4em}.jtc-tm{margin:4px 0 0;text-align:center;font:800 40px/1 Mukta,system-ui,sans-serif;letter-spacing:.02em;color:#fff;font-variant-numeric:tabular-nums}.jtc-tm.low{color:#FCA5A5}" +
+    ".jtc-cap{flex:1;min-height:120px;margin:16px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.22);font-size:16px;line-height:1.55;overflow-y:auto}.jtc-cap p{margin:0 0 8px}.jtc-cap .u{color:#C9A98A;font-size:14.5px}" +
+    ".jtc-ctl{display:flex;justify-content:center;gap:28px;margin:16px 0 4px}.jtc-ctl button{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;cursor:pointer;color:#fff}" +
+    ".jtc-mute{background:rgba(255,255,255,.16)}.jtc-mute[aria-pressed=true]{background:#fff;color:#2A0D1C}.jtc-end{background:#DC2626;box-shadow:0 10px 24px rgba(220,38,38,.45)}" +
+    ".jtc-ctl small{display:block;text-align:center;font-size:12px;color:#EBD9C0;margin-top:4px}" +
+    ".jtc-sum{text-align:center}.jtc-sum .big{font:800 30px Mukta,system-ui,sans-serif;color:#fff;margin:8px 0 0}.jtc-btns{display:grid;gap:8px;margin:16px 0 0}" +
+    ".jtc-btn2{padding:13px;border-radius:999px;border:1.5px solid #E8C77A;background:transparent;color:#FFF3D6;font:700 16px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc details{margin:14px 0 0;text-align:left;background:rgba(0,0,0,.2);border-radius:14px;padding:10px 12px}.jtc summary{cursor:pointer;font-weight:700;color:#F5D98B}.jtc details p{font-size:14.5px;line-height:1.5;margin:8px 0 0}" +
+    ".jtc-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:#C9A98A}" +
+    "@media (prefers-reduced-motion:reduce){.jtc-av.talk::after{animation:none;opacity:.8}}";
+  function css() { if (document.getElementById("jtcCss")) return; var s = document.createElement("style"); s.id = "jtcCss"; s.textContent = CSS; document.head.appendChild(s); }
+
+  // ---------- state ----------
+  var ov = null, box = null, O = {}, C = null;   // C = the live call
+  function close() {
+    if (C && !C.over) return;   // the end button finishes a live call first
+    if (ov) ov.remove(); ov = null; document.documentElement.style.overflow = "";
+  }
+  function shell() {
+    css();
+    if (!ov) {
+      ov = document.createElement("div"); ov.className = "jtc"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+      ov.innerHTML = '<div class="jtc-box"></div>'; document.body.appendChild(ov); box = ov.firstChild;
+      document.documentElement.style.overflow = "hidden";
+      ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    }
+    return box;
+  }
+  function head(p) {
+    return '<button type="button" class="jtc-x" data-c="x" aria-label="' + T("बंद करें", "Close") + '">✕</button>' +
+      '<div class="jtc-av" style="background:' + p.c + '" aria-hidden="true">' + p.i + "</div><h2>" + esc(T(p.n[0], p.n[1])) + '</h2><p class="jtc-r">' + esc(T(p.r[0], p.r[1])) + "</p>";
+  }
+
+  // ---------- screen 1: minutes and plans ----------
+  function open(o) {
+    O = o || {}; var p = P[O.persona]; if (!p) return;
+    if (C && !C.over) return;
+    C = null;
+    track("call_open", { persona: O.persona });
+    var b = shell();
+    b.innerHTML = head(p) + '<p class="jtc-st">' + T("जानकारी आ रही है…", "Checking your minutes…") + "</p>";
+    b.onclick = onClick;
+    post("callinfo").then(function (r) { plans(r); }).catch(function () { plans({ ok: false, error: "net" }); });
+  }
+  function plans(info, msg) {
+    var p = P[O.persona], b = shell(), sec = info && info.ok ? Math.round(info.seconds || 0) : 0;
+    var buyer = {}; try { buyer = JSON.parse(lsGet("jt-call-buyer", "{}")) || {}; } catch (e) { buyer = {}; }
+    if (info && info.error === "off") { b.innerHTML = head(p) + '<div class="jtc-card"><p>' + T("कॉल सेवा अभी बंद है। आप चैट में अपना प्रश्न लिख सकते हैं।", "Calls are switched off right now. You can type your question in the chat.") + "</p></div>"; return; }
+    var can = sec >= 20 || (info && info.owner);
+    var chart = O.hasChart ? '<div class="jtc-chart">✅ ' + T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.") + "</div>" :
+      '<div class="jtc-chart">ℹ️ ' + T("कुंडली नहीं जुड़ी — अपने बारे में सटीक उत्तर के लिए पहले जोड़ें।", "No chart yet — add it first for answers about you.") + (O.addChart ? '<button type="button" data-c="chart">' + T("कुंडली जोड़ें", "Add chart") + "</button>" : "") + "</div>";
+    b.innerHTML = head(p) + '<p class="jtc-hon">' + T("ज्योतिष तर्क की स्वचालित (AI) आवाज़ सेवा", "Jyotish Tark's automated (AI) voice service") + "</p>" + chart +
+      (can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
+        '<button type="button" class="jtc-go" data-c="start">📞 ' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" : "") +
+      '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
+      '<div class="jtc-card"><h3>' + (can ? T("और मिनट लें", "Get more minutes") : T("कॉल के लिए मिनट चुनें", "Choose minutes for the call")) + "</h3>" +
+      '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>₹99</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
+      '<p style="margin:4px 0 6px;font-weight:700;color:#7A1F1F">' + T("या ₹11 प्रति मिनट:", "Or ₹11 a minute:") + "</p>" +
+      '<div class="jtc-packs">' + PACKS.map(function (m) { return '<button type="button" data-buy="aimin" data-q="' + m + '">' + m + " " + T("मिनट", "min") + " · ₹" + m * 11 + "</button>"; }).join("") + "</div>" +
+      '<div class="jtc-row"><label>' + T("नाम", "Name") + '<input name="cn" autocomplete="name" value="' + esc(buyer.n || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="cp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(buyer.p || "") + '"></label></div>' +
+      '<p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:12.5px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
+      '<p class="jtc-note">🎧 ' + T("हेडफ़ोन लगाकर बात करें तो आवाज़ सबसे साफ़ रहती है।", "Earphones give the clearest sound.") + "</p>";
+  }
+  function buy(btn) {
+    var b = box, er = b.querySelector(".jtc-berr"), name = b.querySelector("[name=cn]").value.trim(), phone = b.querySelector("[name=cp]").value.replace(/\D/g, "").slice(-10);
+    if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }
+    if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
+    lsSet("jt-call-buyer", JSON.stringify({ n: name, p: phone }));
+    var product = btn.dataset.buy, qty = +btn.dataset.q, amt = product === "aicall" ? 99 : qty * 11;
+    try { sessionStorage.setItem("jt-call-from", JSON.stringify({ path: location.pathname, p: O.persona })); } catch (e) { /* */ }
+    er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
+    track("call_buy_click", { product: product, minutes: product === "aicall" ? 10 : qty });
+    script("jt-checkout.js?v=51").then(function () {
+      return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, lang: EN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
+    }).then(function (r) {
+      if (r && r.order_id) addCall(r.order_id);
+      if (r && (r.redirect || r.ok)) { er.textContent = T("भुगतान पूरा होते ही आप यहीं लौटेंगे और कॉल शुरू कर सकेंगे।", "After paying you come back here and can start the call."); return; }
+      er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again.");
+    }).catch(function () { er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again."); });
+  }
+  function onClick(e) {
+    var t = e.target.closest("[data-c],[data-buy]"); if (!t) return;
+    if (t.dataset.buy) return buy(t);
+    var c = t.dataset.c;
+    if (c === "x") { if (C && !C.over) return end("user"); return close(); }
+    if (c === "chart") { if (C && !C.over) return; close(); if (O.addChart) O.addChart(); return; }
+    if (c === "start") return start(t);
+    if (c === "end") return end("user");
+    if (c === "mute") { if (!C) return; C.muted = !C.muted; t.setAttribute("aria-pressed", String(C.muted)); var sm = t.parentNode.querySelector("small.m"); if (sm) sm.textContent = C.muted ? T("माइक बंद", "Muted") : T("माइक", "Mic"); return; }
+    if (c === "again") return open(O);
+    if (c === "done") return close();
+  }
+
+  // ---------- screen 2: the live call ----------
+  var WORKLET = "class M extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.p=0;this.s=0;this.c=0;this.o=new Int16Array(1600);this.n=0}" +
+    "process(i){var x=i[0]&&i[0][0];if(!x)return true;for(var k=0;k<x.length;k++){this.s+=x[k];this.c++;this.p+=1;if(this.p>=this.r){this.p-=this.r;var v=this.s/this.c;this.s=0;this.c=0;v=v<-1?-1:v>1?1:v;" +
+    "this.o[this.n++]=v<0?v*32768:v*32767;if(this.n===1600){var lv=0;for(var j=0;j<1600;j+=4){var a=this.o[j]<0?-this.o[j]:this.o[j];if(a>lv)lv=a}this.port.postMessage({b:this.o.buffer,lv:lv/32768},[this.o.buffer]);this.o=new Int16Array(1600);this.n=0}}}return true}}registerProcessor('jt-mic',M);";
+  function callScreen() {
+    var p = P[O.persona], b = shell();
+    b.innerHTML = head(p) + '<p class="jtc-st" aria-live="polite">' + T("जुड़ रहा है…", "Connecting…") + '</p><p class="jtc-tm" aria-label="' + T("बचा समय", "Time left") + '">' + mmss(C.allowed) + "</p>" +
+      '<div class="jtc-cap" aria-live="polite"></div>' +
+      '<div class="jtc-ctl"><div><button type="button" class="jtc-mute" data-c="mute" aria-pressed="false" aria-label="' + T("माइक बंद/चालू", "Mute") + '">🎙️</button><small class="m">' + T("माइक", "Mic") + '</small></div>' +
+      '<div><button type="button" class="jtc-end" data-c="end" aria-label="' + T("कॉल समाप्त करें", "End call") + '">📞</button><small>' + T("समाप्त", "End") + "</small></div></div>" +
+      '<p class="jtc-note">' + T("बोलकर पूछिए — बीच में टोक भी सकते हैं।", "Just speak — you can interrupt any time.") + "</p>";
+    C.el = { st: b.querySelector(".jtc-st"), tm: b.querySelector(".jtc-tm"), cap: b.querySelector(".jtc-cap"), av: b.querySelector(".jtc-av") };
+  }
+  function status(t) { if (C && C.el) C.el.st.textContent = t; }
+  function start(btn) {
+    if (C && !C.over) return;
+    btn.disabled = true;
+    var p = P[O.persona], ctx = null;
+    // the audio parts must be created inside this tap (phones allow sound only after a tap)
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
+    if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { btn.disabled = false; box.querySelector(".jtc-err").textContent = T("यह ब्राउज़र कॉल नहीं चला सकता — Chrome या Safari का नया संस्करण इस्तेमाल करें।", "This browser can't make the call — please use a recent Chrome or Safari."); return; }
+    C = { ctx: ctx, over: false, muted: false, playEnd: 0, srcs: [], handle: "", tries: 0, live: false, ever: false, lines: [], ai: "", me: "", noteSent: false, noteDue: false, turnDone: true };
+    status(T("माइक की अनुमति दें…", "Allow the microphone…"));
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (stream) {
+      C.stream = stream;
+      btn.textContent = T("जुड़ रहा है…", "Connecting…");
+      var ctxP = O.hasChart && O.getCtx ? Promise.race([O.getCtx(), new Promise(function (ok) { setTimeout(function () { ok(""); }, 6000); })]).catch(function () { return ""; }) : Promise.resolve("");
+      return ctxP.then(function (facts) {
+        facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n").slice(0, 4500);
+        return post("callstart", { persona: O.persona, ctx: facts });
+      });
+    }).then(function (r) {
+      if (!r || !r.ok) {
+        stopMedia();
+        var m = r && r.error === "pay" ? T("मिनट खत्म हो गए हैं — नीचे से मिनट लें।", "No minutes left — please get minutes below.") : r && r.error === "busy" ? T("अभी बहुत लोग कॉल पर हैं — थोड़ी देर बाद कोशिश करें।", "Calls are very busy right now — please try a little later.") :
+          T("कॉल अभी नहीं जुड़ पाई — थोड़ी देर बाद फिर कोशिश करें।", "The call couldn't connect — please try again a little later.") + (r && r.detail ? " (" + r.detail + ")" : "");
+        C.over = true; post("callinfo").then(function (i) { plans(i, m); }).catch(function () { plans({ ok: true, seconds: 0 }, m); }); return;
+      }
+      C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
+      track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
+      callScreen(); mic(); connect(false);
+      C.timer = setInterval(tick, 1000);
+      C.hb = setInterval(heartbeat, 20000);
+      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { C.wake = w; }).catch(function () { /* */ }); } catch (e) { /* */ }
+      window.addEventListener("pagehide", onHide);
+    }).catch(function (e) {
+      stopMedia(); C.over = true;
+      var denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+      btn.disabled = false; btn.textContent = "📞 " + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]);
+      var er = box.querySelector(".jtc-err"); if (er) er.textContent = denied ? T("माइक की अनुमति नहीं मिली — ब्राउज़र की सेटिंग में इस साइट को माइक दें, फिर दोबारा दबाएँ।", "The microphone was blocked — allow it for this site in the browser settings, then tap again.") : T("कॉल शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the call — check the connection and try again.");
+    });
+  }
+  // microphone → 16 kHz 16-bit PCM in 100 ms pieces
+  function mic() {
+    var ctx = C.ctx, src = ctx.createMediaStreamSource(C.stream);
+    function onChunk(buf, lv) {
+      if (!C || C.over || !C.live || !C.ws || C.ws.readyState !== 1) return;
+      var talking = ctx.currentTime < C.playEnd - 0.05;
+      // while the expert speaks, quiet sound is mostly the expert's own voice from the speaker: send silence instead
+      if (C.muted || (talking && lv < 0.09)) buf = new Int16Array(buf.byteLength / 2).buffer;
+      C.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(buf), mimeType: "audio/pcm;rate=16000" } } }));
+    }
+    if (ctx.audioWorklet && window.AudioWorkletNode) {
+      var url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
+      ctx.audioWorklet.addModule(url).then(function () {
+        var n = new AudioWorkletNode(ctx, "jt-mic"); n.port.onmessage = function (e) { onChunk(e.data.b, e.data.lv); };
+        var g = ctx.createGain(); g.gain.value = 0; src.connect(n); n.connect(g); g.connect(ctx.destination); C.node = n; C.src = src;
+      }).catch(oldMic);
+    } else oldMic();
+    function oldMic() {   // older Safari: the same work on the main thread
+      var sp = ctx.createScriptProcessor(4096, 1, 1), r = ctx.sampleRate / 16000, pos = 0, s = 0, c = 0, o = new Int16Array(1600), n = 0;
+      sp.onaudioprocess = function (e) {
+        var x = e.inputBuffer.getChannelData(0);
+        for (var k = 0; k < x.length; k++) { s += x[k]; c++; pos += 1; if (pos >= r) { pos -= r; var v = s / c; s = 0; c = 0; v = v < -1 ? -1 : v > 1 ? 1 : v; o[n++] = v < 0 ? v * 32768 : v * 32767;
+          if (n === 1600) { var lv = 0; for (var j = 0; j < 1600; j += 4) lv = Math.max(lv, Math.abs(o[j])); onChunk(o.buffer, lv / 32768); o = new Int16Array(1600); n = 0; } } }
+      };
+      var g = ctx.createGain(); g.gain.value = 0; src.connect(sp); sp.connect(g); g.connect(ctx.destination); C.node = sp; C.src = src;
+    }
+  }
+  function play(b64data, mime) {
+    var ctx = C.ctx, rate = +(String(mime || "").match(/rate=(\d+)/) || [0, 24000])[1] || 24000;
+    var pcm = new Int16Array(unb64(b64data)); if (!pcm.length) return;
+    var buf = ctx.createBuffer(1, pcm.length, rate), ch = buf.getChannelData(0);
+    for (var i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+    var s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+    var at = Math.max(ctx.currentTime + 0.03, C.playEnd); s.start(at); C.playEnd = at + buf.duration;
+    C.srcs.push(s); s.onended = function () { var k = C.srcs.indexOf(s); if (k >= 0) C.srcs.splice(k, 1); };
+  }
+  function hush() { C.srcs.forEach(function (s) { try { s.stop(); } catch (e) { /* */ } }); C.srcs = []; C.playEnd = 0; }
+  function caption() {
+    if (!C.el) return;
+    var h = C.lines.slice(-6).map(function (l) { return '<p class="' + l[0] + '">' + esc(l[1]) + "</p>"; }).join("");
+    if (C.me) h += '<p class="u">' + esc(C.me) + "</p>";
+    if (C.ai) h += "<p>" + esc(C.ai) + "</p>";
+    C.el.cap.innerHTML = h; C.el.cap.scrollTop = C.el.cap.scrollHeight;
+  }
+  function connect(resume, plain) {
+    var ws; try { ws = new WebSocket(WS + encodeURIComponent(C.token)); } catch (e) { return fail(); }
+    var mine = { ok: false };
+    C.ws = ws; C.live = false;
+    ws.onopen = function () {
+      var setup = plain ? { model: C.setup.model, sessionResumption: {} } : JSON.parse(JSON.stringify(C.setup));
+      if (resume && C.handle) setup.sessionResumption = { handle: C.handle };
+      ws.send(JSON.stringify({ setup: setup }));
+    };
+    ws.onmessage = function (ev) {
+      if (ws !== C.ws) return;
+      if (typeof ev.data === "string") onMsg(ev.data, mine, resume); else if (ev.data && ev.data.text) ev.data.text().then(function (t) { onMsg(t, mine, resume); });
+    };
+    ws.onclose = function (ev) {
+      if (ws !== C.ws || C.over) return;
+      C.live = false;
+      if (!mine.ok && !C.ever && !plain && (ev.code === 1007 || ev.code === 1008)) return connect(false, true);   // Google refused a setting: try the plainest set-up once
+      if (C.ever && C.handle && left() > 5 && C.tries < 4) { C.tries++; status(T("दोबारा जुड़ रहा है…", "Reconnecting…")); return setTimeout(function () { if (!C.over) connect(true, plain); }, 600); }
+      if (!C.ever) return fail();
+      end("drop");
+    };
+    ws.onerror = function () { /* onclose follows */ };
+  }
+  function onMsg(txt, mine, resume) {
+    var m; try { m = JSON.parse(txt); } catch (e) { return; }
+    if (m.setupComplete) {
+      mine.ok = true; C.live = true; C.tries = 0;
+      if (!C.ever) {
+        C.ever = true; status(T("जुड़ गए — " + P[O.persona].s[0] + " बोल रहे हैं…", "Connected — " + P[O.persona].s[1] + " is speaking…"));
+        C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: T("[कॉल जुड़ गई है। अब अभिवादन करें और अपना परिचय दें।]", "[The call is connected. Greet the caller and introduce yourself now.]") }] }], turnComplete: true } }));
+        heartbeat();
+      } else status(T("बोलिए…", "Speak…"));
+    }
+    if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) C.handle = m.sessionResumptionUpdate.newHandle;
+    if (m.goAway && C.handle) { var old = C.ws; connect(true); setTimeout(function () { try { old.close(); } catch (e) { /* */ } }, 300); return; }
+    var sc = m.serverContent; if (!sc) return;
+    if (sc.interrupted) { hush(); if (C.ai) { C.lines.push(["", C.ai + " …"]); C.ai = ""; } }
+    if (sc.inputTranscription && sc.inputTranscription.text) { C.me += sc.inputTranscription.text; caption(); }
+    if (sc.outputTranscription && sc.outputTranscription.text) { if (C.me) { C.lines.push(["u", C.me]); C.me = ""; } C.ai += sc.outputTranscription.text; caption(); }
+    if (sc.modelTurn && sc.modelTurn.parts) {
+      C.turnDone = false;
+      sc.modelTurn.parts.forEach(function (pt) { if (pt.inlineData && pt.inlineData.data) play(pt.inlineData.data, pt.inlineData.mimeType); });
+    }
+    if (sc.turnComplete) {
+      C.turnDone = true;
+      if (C.me) { C.lines.push(["u", C.me]); C.me = ""; }
+      if (C.ai) { C.lines.push(["", C.ai]); C.ai = ""; }
+      caption();
+    }
+  }
+  function left() { return C.allowed - (Date.now() - C.t0) / 1000; }
+  function tick() {
+    if (!C || C.over) return;
+    var l = left(), talking = C.ctx.currentTime < C.playEnd - 0.05;
+    C.el.tm.textContent = mmss(l); C.el.tm.classList.toggle("low", l <= 60);
+    C.el.av.classList.toggle("talk", talking);
+    if (C.live && C.ever) status(talking ? T(P[O.persona].s[0] + " बोल रहे हैं…", P[O.persona].s[1] + " is speaking…") : T("आप बोलिए… 🎙️", "Your turn — speak… 🎙️"));
+    if (l <= 62 && !C.noteSent && C.allowed > 90) C.noteDue = true;
+    // the "one minute left" note goes in a pause, so it never cuts the expert off mid-sentence
+    if (C.noteDue && !C.noteSent && C.live && C.turnDone && !talking) {
+      C.noteSent = true;
+      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[TIME] 1 minute left" }] }], turnComplete: false } })); } catch (e) { /* */ }
+    }
+    if (l <= 0) end("time");
+  }
+  function heartbeat() {
+    if (!C || C.over || !C.id) return;
+    post("calltick", { call_id: C.id, live: C.ever }).then(function (r) {
+      if (!C || C.over) return;
+      if (r && r.ok === false) return end("server");
+      if (r && r.ok && r.left + 3 < left()) C.allowed -= (left() - r.left);   // the server's clock wins
+    }).catch(function () { /* the next one tries again */ });
+  }
+  function onHide() { if (C && !C.over && C.id) { beacon("callend", { call_id: C.id }); C.beaconed = true; } }
+  function stopMedia() {
+    try { if (C.stream) C.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* */ }
+    try { if (C.node) C.node.disconnect(); if (C.src) C.src.disconnect(); } catch (e) { /* */ }
+  }
+  function fail() { if (!C || C.over) return; end("fail"); }
+  function end(why) {
+    if (!C || C.over) return;
+    C.over = true;
+    clearInterval(C.timer); clearInterval(C.hb); window.removeEventListener("pagehide", onHide);
+    try { if (C.ws) { var w = C.ws; C.ws = null; w.close(); } } catch (e) { /* */ }
+    hush(); stopMedia();
+    try { if (C.wake) C.wake.release(); } catch (e) { /* */ }
+    setTimeout(function () { try { C && C.ctx && C.ctx.close(); } catch (e) { /* */ } }, 200);
+    if (C.me) C.lines.push(["u", C.me]); if (C.ai) C.lines.push(["", C.ai]);
+    var spent = Math.round((Date.now() - C.t0) / 1000), lines = C.lines.slice();
+    track("call_end", { persona: O.persona, why: why, seconds: spent });
+    summary(why, spent, lines, null);
+    if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever }).then(function (r) { if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
+  }
+  // ---------- screen 3: after the call ----------
+  function summary(why, used, lines, leftSec) {
+    var p = P[O.persona], b = shell();
+    var title = why === "fail" ? T("कॉल नहीं जुड़ पाई 🙏", "The call couldn't connect 🙏") : why === "time" ? T("आपके मिनट पूरे हुए 🙏", "Your minutes are used up 🙏") : why === "drop" ? T("कॉल कट गई", "The call dropped") : T("कॉल समाप्त 🙏", "Call ended 🙏");
+    b.innerHTML = head(p) + '<div class="jtc-sum"><p class="big">' + title + "</p>" +
+      (why === "fail" ? '<p class="jtc-st">' + T("इसके पैसे नहीं कटे। थोड़ी देर बाद फिर कोशिश करें।", "Nothing was charged. Please try again a little later.") + "</p>" : '<p class="jtc-st">' + T("बातचीत: ", "Talked: ") + esc(minsText(Math.max(0, Math.round(used || 0))) || "0") + "</p>") +
+      (leftSec != null ? '<p class="jtc-bal">' + (leftSec >= 20 ? T("बचे हुए: " + minsText(leftSec), "Left: " + minsText(leftSec)) : T("आपके मिनट खत्म", "No minutes left")) + "</p>" : "") +
+      (lines.length ? "<details><summary>" + T("बातचीत पढ़ें", "Read the conversation") + "</summary>" + lines.map(function (l) { return "<p" + (l[0] ? ' style="color:#C9A98A"' : "") + "><b>" + (l[0] ? T("आप", "You") : esc(T(p.s[0], p.s[1]))) + ":</b> " + esc(l[1]) + "</p>"; }).join("") + "</details>" : "") +
+      '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">📞 ' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
+  }
+
+  window.JTCall = { open: open, addOrder: addCall, isLive: function () { return !!(C && !C.over); } };
+})();

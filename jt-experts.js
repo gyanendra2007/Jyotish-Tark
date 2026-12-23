@@ -30,6 +30,7 @@
     ".jx-on{position:absolute;top:14px;right:14px;font-size:11.5px;color:#15803D;font-weight:700}.jx-n{text-align:center;font-size:19px;font-weight:800;color:#7A1F1F;margin:0}.jx-r{text-align:center;font-size:13px;color:#6B5444;margin:2px 0 10px}" +
     ".jx-q{display:block;width:100%;text-align:left;background:#fff;border:1px dashed #D9C7A3;border-radius:12px;padding:8px 10px;font:15px/1.4 Mukta,system-ui,sans-serif;color:#2B1810;margin:0 0 6px;cursor:pointer}.jx-q:hover{border-color:#B8892B;border-style:solid}" +
     ".jx-go{margin-top:auto;display:block;text-align:center;background:#7A1F1F;color:#fff!important;border:0;border-radius:12px;padding:11px;font:800 16px Mukta,system-ui,sans-serif;cursor:pointer;text-decoration:none}" +
+    ".jx-call{margin-top:8px;display:block;width:100%;text-align:center;background:#fff;color:#15803D!important;border:2px solid #16A34A;border-radius:12px;padding:8px;font:800 15px Mukta,system-ui,sans-serif;cursor:pointer}.jx-call small{display:block;font-weight:600;font-size:12px;color:#166534}" +
     ".jx-note{text-align:center;font-size:12.5px;color:#C9A98A!important;margin:14px 0 0}" +
     "@media (max-width:900px){.jx-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 6px;scrollbar-width:none}.jx-row::-webkit-scrollbar{display:none}.jx-card{flex:0 0 78%;scroll-snap-align:center}}" +
     ".jx-strip{display:inline-flex;align-items:center;gap:10px;margin:12px 0 4px;background:#fff;border:1.5px solid #E8C77A;border-radius:999px;padding:6px 14px 6px 6px;text-decoration:none!important;box-shadow:0 4px 14px rgba(122,31,31,.10)}" +
@@ -50,15 +51,22 @@
     window.JT_AI_PERSONA = id;
     if (window.JT_ASK) window.JT_ASK(q || "");
   }
+  // open that expert's chat and the call screen on top (jt-ai.js reads JT_AI_CALLNOW)
+  function call(id) {
+    track("expert_call_click", { persona: id, from: location.pathname });
+    window.JT_AI_CALLNOW = 1; window.JT_AI_PERSONA = id;
+    if (window.JT_ASK) window.JT_ASK("");
+  }
   function cardHTML(id, full) {
     var x = X[id], qs = x.q.slice(0, full ? 2 : 3);
     return '<div class="jx-card"><span class="jx-on">● ' + T("अभी उपलब्ध", "Available now") + '</span><div class="jx-av" style="background:' + x.c + '" aria-hidden="true">' + x.i + "</div>" +
       '<p class="jx-n">' + esc(T(x.n[0], x.n[1])) + '</p><p class="jx-r">' + esc(T(x.r[0], x.r[1])) + "</p>" +
       qs.map(function (q) { return '<button type="button" class="jx-q" data-x="' + id + '" data-q="' + esc(T(q[0], q[1])) + '">💬 “' + esc(T(q[0], q[1])) + "”</button>"; }).join("") +
-      '<button type="button" class="jx-go" data-x="' + id + '" data-q="">' + esc(id === "tara" ? T("तारा दीदी से टैरो खुलवाएँ →", "Get a tarot reading →") : T(x.s[0] + " से पूछें →", "Ask " + x.s[1] + " →")) + "</button></div>";
+      '<button type="button" class="jx-go" data-x="' + id + '" data-q="">' + esc(id === "tara" ? T("तारा दीदी से टैरो खुलवाएँ →", "Get a tarot reading →") : T(x.s[0] + " से पूछें →", "Ask " + x.s[1] + " →")) + "</button>" +
+      (id === "tara" ? "" : '<button type="button" class="jx-call" data-call="' + id + '">📞 ' + esc(T("कॉल पर बात करें", "Talk on a call")) + "<small>" + T("₹99 · 10 मिनट — पहली कॉल 2 मिनट मुफ़्त", "₹99 · 10 min — first call 2 min free") + "</small></button>") + "</div>";
   }
   function bind(root) {
-    root.addEventListener("click", function (e) { var b = e.target.closest("[data-x]"); if (!b) return; e.preventDefault(); ask(b.getAttribute("data-x"), b.getAttribute("data-q")); });
+    root.addEventListener("click", function (e) { var cb = e.target.closest("[data-call]"); if (cb) { e.preventDefault(); call(cb.getAttribute("data-call")); return; } var b = e.target.closest("[data-x]"); if (!b) return; e.preventDefault(); ask(b.getAttribute("data-x"), b.getAttribute("data-q")); });
   }
   function section(el) {
     el.classList.add("jx"); if (!el.id) el.id = "jhExperts";
@@ -85,9 +93,11 @@
     if (secs.length || strips.length || ones.length) css();
     Array.prototype.forEach.call(secs, section); Array.prototype.forEach.call(strips, strip); Array.prototype.forEach.call(ones, one);
     // shareable link: ?ask=meera opens the chat with that expert
+    var mc = location.search.match(/[?&]call=(meera|arjun|devvrat)\b/);   // jyotishtark.in/?call=arjun opens the call screen
+    if (mc) { var tc = 0; (function goc() { if (window.JT_ASK) call(mc[1]); else if (tc++ < 40) setTimeout(goc, 150); })(); }
     var m = location.search.match(/[?&]ask=(meera|arjun|devvrat|tara)\b/);
     if (m) { track("expert_link_open", { persona: m[1] }); var tries = 0; (function go() { if (m[1] === "tara") return ask("tara", ""); if (window.JT_ASK) ask(m[1], ""); else if (tries++ < 40) setTimeout(go, 150); })(); }
   }
-  window.JTExperts = { ask: ask, X: X };
+  window.JTExperts = { ask: ask, call: call, X: X };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
