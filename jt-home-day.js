@@ -76,6 +76,14 @@
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { var pi = 0; setInterval(function () { if (document.activeElement === inp || inp.value) return; pi = (pi + 1) % t.ph.length; inp.placeholder = t.ph[pi]; }, 3500); }
   }
 
+  // ---------- the two AI buttons on top: message, or a call (the call screen opens over the chat, as in jt-experts.js) ----------
+  document.querySelectorAll("[data-ai-open]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var call = b.getAttribute("data-ai-open") === "call", n = 0; try { if (window.gtag) window.gtag("event", "home_ai_open", { how: call ? "call" : "chat" }); } catch (e) { /* */ }
+      (function go() { if (window.JT_ASK) { if (call) { window.JT_AI_CALLNOW = 1; window.JT_AI_PERSONA = "arjun"; } window.JT_ASK(""); } else if (n++ < 60) setTimeout(go, 150); })();
+    });
+  });
+
   // ---------- quick kundali form: opens the kundali page with the details ----------
   var qf = document.getElementById("homeQuickKundaliForm");
   if (qf) qf.addEventListener("submit", function (e) {

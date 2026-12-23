@@ -696,6 +696,12 @@ if(p!=="en"&&r.indexOf(location.origin+"/")===0&&r.indexOf(location.origin+"/en/
 .jh-arch .fr{position:relative}
 .jh-btn.p{position:relative;overflow:hidden;isolation:isolate}
 .jh-btn.p:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-20deg);pointer-events:none}
+.jh-ai2{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:580px;margin:0 0 14px}
+.jh-ai2 button{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;border:0;border-radius:16px;color:#FFFFFF;text-align:left;font-family:Mukta,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(60,20,20,.18)}
+.jh-ai2 .m{background-color:#5A1414}.jh-ai2 .c{background-color:#166534}
+.jh-ai2 i{flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:50%;background-color:rgba(255,255,255,.92);font-style:normal;font-size:22px;line-height:1}.jh-ai2 b{display:block;font-size:18px;line-height:1.3;font-weight:700;color:#FFFFFF}.jh-ai2 small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:#FFF3DC}
+.jh-ai2 button:hover{filter:brightness(1.12)}.jh-ai2 button:focus-visible{outline:3px solid #E9B44C;outline-offset:2px}
+@media(max-width:520px){.jh-ai2{grid-template-columns:1fr}.jh-ai2 button{min-height:64px}}
 .jhB .jh-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .jhB .jh-sky i{position:absolute;width:4px;height:4px;border-radius:50%;background:#E9C27A;box-shadow:0 0 8px 2px rgba(233,194,122,.6);opacity:.3}
 @media (prefers-reduced-motion:no-preference){
@@ -896,8 +902,9 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
   <span class="jh-k">॥ ज्योतिष तर्क · लखनऊ ॥</span>
   <h1 class="jh-h">आपकी कुंडली, <span>आपकी भाषा में</span></h1>
   <p class="lead">वैदिक ज्योतिष को तर्क और सरल हिंदी में समझिए — मुफ़्त जन्म कुंडली, कुंडली मिलान, राशिफल और पंचांग, और ज़रूरत हो तो ज्योतिषी ज्ञानेंद्र सिंह तोमर से सीधी बात।</p>
+  <div class="jh-ai2"><button type="button" class="m" data-ai-open="chat"><i aria-hidden="true">💬</i><span><b>AI से मैसेज पर पूछें</b><small>पहले 11 प्रश्न मुफ़्त</small></span></button><button type="button" class="c" data-ai-open="call"><i aria-hidden="true">📞</i><span><b>AI से कॉल पर बात करें</b><small>पहली कॉल के 2 मिनट मुफ़्त, फिर ₹99 में 10 मिनट</small></span></button></div>
   <form class="jh-ask" id="jhAsk" role="search"><span class="o" aria-hidden="true">✦</span><label class="sr" for="jhAskQ">ज्योतिष AI से पूछें</label><input id="jhAskQ" type="text" maxlength="300" autocomplete="off" placeholder="अपना प्रश्न लिखिए — जैसे: मेरी शादी कब होगी?"><button type="submit">✨ पूछें</button></form>
-  <a data-jt-exp-strip href="#jhExperts"></a><p class="jh-askx">लोग पूछते हैं: <button type="button" data-ask="मेरी शादी कब होगी?">मेरी शादी कब होगी?</button><button type="button" data-ask="नौकरी में बदलाव करूँ या नहीं?">नौकरी में बदलाव करूँ या नहीं?</button><button type="button" data-ask="आज राहुकाल कब है?">आज राहुकाल कब है?</button></p><div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">मुफ़्त कुंडली बनाएं</a><a class="jh-btn s" href="consultation.html">ज्योतिषी से बात करें</a></div>
+  <p class="jh-askx">लोग पूछते हैं: <button type="button" data-ask="मेरी शादी कब होगी?">मेरी शादी कब होगी?</button><button type="button" data-ask="नौकरी में बदलाव करूँ या नहीं?">नौकरी में बदलाव करूँ या नहीं?</button><button type="button" data-ask="आज राहुकाल कब है?">आज राहुकाल कब है?</button></p><div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">मुफ़्त कुंडली बनाएं</a><a class="jh-btn s" href="consultation.html">ज्योतिषी से बात करें</a></div>
   <ul class="jh-chips"><li>दिसंबर 2024 से</li><li>125+ संतुष्ट जातक</li><li>हिंदी, English व বাংলা</li><li>40+ मुफ़्त टूल</li></ul>
 </div>
   <div class="jh-arch"><div class="fr"><picture><source srcset="images/ui/gyanendra-namaste.webp" type="image/webp"><img src="images/ui/gyanendra-namaste.jpg" alt="ज्योतिषी ज्ञानेंद्र सिंह तोमर" width="720" height="720" fetchpriority="high"></picture></div>
@@ -961,7 +968,7 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
 <section class="rs-others jt-pop" style="max-width:1120px;margin:40px auto 0;padding:0 16px"><h2 style="margin:0;font-size:28px">स्तोत्र, कवच और दोष उपाय</h2><div class="jt-pop-g"><p><a href="tarot-card-meanings.html">🃏 78 टैरो कार्ड के अर्थ</a><a href="yes-no-tarot.html">🃏 हाँ या ना टैरो</a><a href="lagna.html">♈ 12 लग्न — स्वभाव, करियर, विवाह</a><a href="nakshatra-list.html">⭐ 27 नक्षत्र व बच्चों के नाम</a><a href="aditya-hridaya-stotra.html">☀️ आदित्य हृदय स्तोत्र</a><a href="annapurna-stotra.html">🌾 अन्नपूर्णा स्तोत्र</a><a href="hanuman-bhakti-sangrah.html">🚩 हनुमान चालीसा व बाण</a><a href="lakshmi-bhakti-sangrah.html">🪙 महालक्ष्मी भक्ति संग्रह</a><a href="medha-suktam.html">🧠 मेधा सूक्त</a><a href="narayan-kavach.html">🐚 श्री नारायण कवच</a><a href="navagraha-stotra.html">🪐 नवग्रह स्तोत्र</a><a href="shiv-kavach.html">🛡️ अमोघ शिव कवच</a><a href="shiv-tandav-stotram.html">🔱 शिव तांडव स्तोत्र</a><a href="mangal-dosha-nivaran.html">🔥 मंगल दोष निवारण</a><a href="kaalsarp-dosha-remedies.html">🐍 कालसर्प दोष उपाय</a><a href="ketu-dosha-remedies.html">☄️ केतु दोष उपाय</a><a href="nadi-dosha-blood-group.html">🩸 नाड़ी दोष क्या है?</a><a href="pitra-dosha-epigenetics.html">🕯️ पितृ दोष</a><a href="evil-eye-science-aura.html">🧿 बुरी नज़र (नज़र दोष)</a></p></div></section>
 </details></div></section>
 </div>
-<script src="jt-home-day.js?v=1" defer></script>
+<script src="jt-home-day.js?v=2" defer></script>
 <!-- JH3:END -->
 </main>
 

@@ -218,6 +218,12 @@
 .jh-arch .fr{position:relative}
 .jh-btn.p{position:relative;overflow:hidden;isolation:isolate}
 .jh-btn.p:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-20deg);pointer-events:none}
+.jh-ai2{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:580px;margin:0 0 14px}
+.jh-ai2 button{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;border:0;border-radius:16px;color:#FFFFFF;text-align:left;font-family:Mukta,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(60,20,20,.18)}
+.jh-ai2 .m{background-color:#5A1414}.jh-ai2 .c{background-color:#166534}
+.jh-ai2 i{flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:50%;background-color:rgba(255,255,255,.92);font-style:normal;font-size:22px;line-height:1}.jh-ai2 b{display:block;font-size:18px;line-height:1.3;font-weight:700;color:#FFFFFF}.jh-ai2 small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:#FFF3DC}
+.jh-ai2 button:hover{filter:brightness(1.12)}.jh-ai2 button:focus-visible{outline:3px solid #E9B44C;outline-offset:2px}
+@media(max-width:520px){.jh-ai2{grid-template-columns:1fr}.jh-ai2 button{min-height:64px}}
 .jhB .jh-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .jhB .jh-sky i{position:absolute;width:4px;height:4px;border-radius:50%;background:#E9C27A;box-shadow:0 0 8px 2px rgba(233,194,122,.6);opacity:.3}
 @media (prefers-reduced-motion:no-preference){
@@ -418,8 +424,9 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
 <span class="jh-k">॥ JYOTISH TARK · LUCKNOW ॥</span>
 <h1 class="jh-h">Your kundali, <span>in your language</span></h1>
 <p class="lead">Vedic astrology with reason, in plain English — free kundali, kundali matching, horoscope and panchang, and a direct talk with astrologer Gyanendra Singh Tomar when you need it.</p>
+<div class="jh-ai2"><button class="m" data-ai-open="chat" type="button"><i aria-hidden="true">💬</i><span><b>Message our AI</b><small>First 11 questions free</small></span></button><button class="c" data-ai-open="call" type="button"><i aria-hidden="true">📞</i><span><b>Talk to our AI on a call</b><small>First call: 2 minutes free, then ₹99 for 10 minutes</small></span></button></div>
 <form class="jh-ask" id="jhAsk" role="search"><span aria-hidden="true" class="o">✦</span><label class="sr" for="jhAskQ">Ask Jyotish AI</label><input autocomplete="off" id="jhAskQ" maxlength="300" placeholder="Type your question — e.g. When will I get married?" type="text"/><button type="submit">✨ Ask</button></form>
-<a data-jt-exp-strip="" href="#jhExperts"></a><p class="jh-askx">People ask: <button data-ask="When will I get married?" type="button">When will I get married?</button><button data-ask="Should I change my job?" type="button">Should I change my job?</button><button data-ask="When is Rahu kaal today?" type="button">When is Rahu kaal today?</button></p><div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a><a class="jh-btn s" href="consultation.html">Talk to the astrologer</a></div>
+<p class="jh-askx">People ask: <button data-ask="When will I get married?" type="button">When will I get married?</button><button data-ask="Should I change my job?" type="button">Should I change my job?</button><button data-ask="When is Rahu kaal today?" type="button">When is Rahu kaal today?</button></p><div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">Make my free kundali</a><a class="jh-btn s" href="consultation.html">Talk to the astrologer</a></div>
 <ul class="jh-chips"><li>Since Dec 2024</li><li>125+ happy clients</li><li>Hindi, English &amp; Bengali</li><li>40+ free tools</li></ul>
 </div>
 <div class="jh-arch"><div class="fr"><picture><source srcset="../images/ui/gyanendra-namaste.webp" type="image/webp"/><img alt="Astrologer Gyanendra Singh Tomar" fetchpriority="high" height="720" src="../images/ui/gyanendra-namaste.jpg" width="720"/></picture></div>
@@ -483,7 +490,7 @@ main>section:not(:first-of-type),main>#jt-reviews,.jh>section.jh-sec{content-vis
 <section class="rs-others jt-pop" style="max-width:1120px;margin:40px auto 0;padding:0 16px"><h2 style="margin:0;font-size:28px">Stotras, kavachs and dosha remedies</h2><div class="jt-pop-g"><p><a href="tarot-card-meanings.html">🃏 Meanings of 78 tarot cards</a><a href="yes-no-tarot.html">🃏 Yes or no tarot</a><a href="lagna.html">♈ 12 ascendants — nature, career, marriage</a><a href="nakshatra-list.html">⭐ 27 nakshatras and baby names</a><a href="aditya-hridaya-stotra.html">☀️ Aditya Hridaya Stotra</a><a href="annapurna-stotra.html">🌾 Annapurna Stotra</a><a href="hanuman-bhakti-sangrah.html">🚩 Hanuman Chalisa and Baan</a><a href="lakshmi-bhakti-sangrah.html">🪙 Mahalakshmi collection</a><a href="medha-suktam.html">🧠 Medha Suktam</a><a href="narayan-kavach.html">🐚 Shri Narayan Kavach</a><a href="navagraha-stotra.html">🪐 Navagraha Stotra</a><a href="shiv-kavach.html">🛡️ Amogh Shiv Kavach</a><a href="shiv-tandav-stotram.html">🔱 Shiv Tandav Stotra</a><a href="mangal-dosha-nivaran.html">🔥 Mangal dosha remedies</a><a href="kaalsarp-dosha-remedies.html">🐍 Kaalsarp dosha remedies</a><a href="ketu-dosha-remedies.html">☄️ Ketu dosha remedies</a><a href="nadi-dosha-blood-group.html">🩸 What is Nadi dosha?</a><a href="pitra-dosha-epigenetics.html">🕯️ Pitra dosha</a><a href="evil-eye-science-aura.html">🧿 Evil eye (nazar dosha)</a></p></div></section>
 </details></div></section>
 </div>
-<script defer="" src="../jt-home-day.js?v=1"></script>
+<script defer="" src="../jt-home-day.js?v=2"></script>
 <!-- JH3:END -->
 </main>
   <footer class="jt-footer no-print">

@@ -98,4 +98,6 @@ D = {
 }
 D.update({'शुद्ध देवनागरी में सम्पूर्ण पाठ, सरल अर्थ और विधि —':('Full Hindi text, simple meaning and method —','দেবনাগরীতে সম্পূর্ণ পাঠ, সহজ অর্থ ও নিয়ম —'),
 'स्वभाव, नाम अक्षर, करियर, विवाह, 2026–27 गोचर, साढ़ेसाती और उपाय —':('Nature, name letters, career, marriage, 2026–27 transits, sade sati and remedies (in Hindi) —','স্বভাব, নামের অক্ষর, কেরিয়ার, বিয়ে, ২০২৬–২৭ গোচর, সাড়েসাতি ও উপায় (হিন্দিতে) —')})
+D.update({'AI से मैसेज पर पूछें':('Message our AI','AI-কে মেসেজে জিজ্ঞেস করুন'),'पहले 11 प्रश्न मुफ़्त':('First 11 questions free','প্রথম ১১টি প্রশ্ন বিনামূল্যে'),
+'AI से कॉल पर बात करें':('Talk to our AI on a call','AI-এর সঙ্গে কলে কথা বলুন'),'पहली कॉल के 2 मिनट मुफ़्त, फिर ₹99 में 10 मिनट':('First call: 2 minutes free, then ₹99 for 10 minutes','প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর ₹৯৯-এ ১০ মিনিট')})
 for hi, en, bn, _ in RASHI: D[hi] = (en, bn)
