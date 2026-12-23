@@ -68,21 +68,13 @@ window.JT_UPI_OFF = false;
     el.className = "jt-share no-print jt-share-" + where;
     el.setAttribute("role", "group");
     el.setAttribute("aria-label", EN ? "Share this page" : "यह पेज शेयर करें");
-<<<<<<< Updated upstream
     var html = '<span class="jt-share-label">' + (EN ? (where === "end" ? "Found it useful? Share it:" : "Share:") : document.documentElement.lang === "bn" ? "ভালো লাগল? অন্যদেরও পাঠান:" : (where === "end" ? "पसंद आया? दूसरों को भी भेजें:" : "शेयर करें:")) + "</span>";
-=======
-    var html = '<span class="jt-share-label">' + (EN ? (where === "end" ? "Found it useful? Share it:" : "Share:") : BNP ? (where === "end" ? "ভালো লাগলে অন্যদেরও পাঠান:" : "শেয়ার করুন:") : (where === "end" ? "पसंद आया? दूसरों को भी भेजें:" : "शेयर करें:")) + "</span>";
->>>>>>> Stashed changes
     if (navigator.share) html += '<button type="button" class="jt-sh jt-sh-native" data-act="native">' + svg("share") + "<span>" + (EN ? "Share" : "शेयर") + "</span></button>";
     html += '<a class="jt-sh jt-sh-wa" href="https://wa.me/?text=' + e(text + "\n" + p.url) + '" target="_blank" rel="noopener" aria-label="WhatsApp पर शेयर करें">' + svg("wa") + "<span>WhatsApp</span></a>";
     html += '<a class="jt-sh" href="https://www.facebook.com/sharer/sharer.php?u=' + e(p.url) + '" target="_blank" rel="noopener" aria-label="Facebook पर शेयर करें">' + svg("fb") + '<span class="jt-sh-t">Facebook</span></a>';
     html += '<a class="jt-sh" href="https://t.me/share/url?url=' + e(p.url) + "&text=" + e(text) + '" target="_blank" rel="noopener" aria-label="Telegram पर शेयर करें">' + svg("tg") + '<span class="jt-sh-t">Telegram</span></a>';
     html += '<a class="jt-sh" href="https://twitter.com/intent/tweet?url=' + e(p.url) + "&text=" + e(text) + '" target="_blank" rel="noopener" aria-label="X (Twitter) पर शेयर करें">' + svg("x") + '<span class="jt-sh-t">X</span></a>';
-<<<<<<< Updated upstream
     html += '<button type="button" class="jt-sh" data-act="copy" aria-label="लिंक कॉपी करें">' + svg("link") + '<span class="jt-sh-t">' + (EN ? "Copy link" : document.documentElement.lang === "bn" ? "লিঙ্ক কপি" : "लिंक कॉपी") + '</span></button>';
-=======
-    html += '<button type="button" class="jt-sh" data-act="copy" aria-label="' + (EN ? "Copy link" : BNP ? "লিংক কপি করুন" : "लिंक कॉपी करें") + '">' + svg("link") + '<span class="jt-sh-t">' + (EN ? "Copy link" : BNP ? "লিংক কপি" : "लिंक कॉपी") + '</span></button>';
->>>>>>> Stashed changes
     html += '<span class="jt-sh-msg" role="status" aria-live="polite"></span>';
     el.innerHTML = html;
     el.addEventListener("click", function (ev) {
@@ -92,11 +84,7 @@ window.JT_UPI_OFF = false;
       if (b.dataset.act === "native") {
         navigator.share({ title: p.title, text: text, url: p.url }).catch(function () {});
       } else if (b.dataset.act === "copy") {
-<<<<<<< Updated upstream
         var done = function () { msg.textContent = EN ? "Link copied ✓" : document.documentElement.lang === "bn" ? "লিঙ্ক কপি হয়েছে ✓" : "लिंक कॉपी हो गया ✓"; setTimeout(function () { msg.textContent = ""; }, 2500); };
-=======
-        var done = function () { msg.textContent = EN ? "Link copied ✓" : BNP ? "লিংক কপি হয়েছে ✓" : "लिंक कॉपी हो गया ✓"; setTimeout(function () { msg.textContent = ""; }, 2500); };
->>>>>>> Stashed changes
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(p.url).then(done, function () { msg.textContent = p.url; });
         else { msg.textContent = p.url; }
       }
@@ -697,13 +685,8 @@ window.JT_UPI_OFF = false;
     d.className = "no-print";
     d.style.cssText = "max-width:880px;margin:24px auto 0;padding:0 16px;font-family:Mukta,system-ui,sans-serif";
     d.innerHTML = "<div style='display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;background:#E8F6EC;border:1px solid #9AD3AB;border-radius:12px;padding:14px 16px'>" +
-<<<<<<< Updated upstream
       (EN ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>Daily panchang, horoscope and festivals — on WhatsApp</b><br><span style='font-size:14.5px;color:#3F5F49'>Follow the Jyotish Tark WhatsApp channel. Free, no spam (mostly in Hindi).</span></div>" : document.documentElement.lang === "bn" ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>রোজকার পঞ্চাঙ্গ, রাশিফল ও উৎসব — WhatsApp-এ</b><br><span style='font-size:14.5px;color:#3F5F49'>জ্যোতিষ তর্কের WhatsApp চ্যানেল ফলো করুন। বিনামূল্যে, স্প্যাম নেই (বেশিরভাগ হিন্দিতে)।</span></div>" : "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>रोज़ का पंचांग, राशिफल और व्रत-त्योहार — WhatsApp पर</b><br><span style='font-size:14.5px;color:#3F5F49'>ज्योतिष तर्क का WhatsApp चैनल फ़ॉलो करें। मुफ़्त, कोई स्पैम नहीं।</span></div>") +
       "<a href='" + CHANNEL + "' target='_blank' rel='noopener' data-chan style='flex:0 0 auto;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#177a41;color:#fff;font-weight:800;text-decoration:none'>" + (EN ? "Follow channel" : document.documentElement.lang === "bn" ? "চ্যানেল ফলো করুন" : "चैनल फ़ॉलो करें") + "</a></div>";
-=======
-      (BNP ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>রোজের পঞ্জিকা, রাশিফল আর পূজা-পার্বণ — WhatsApp-এ</b><br><span style='font-size:14.5px;color:#3F5F49'>জ্যোতিষ তর্কের WhatsApp চ্যানেল ফলো করুন। বিনামূল্যে, কোনো স্প্যাম নয় (বেশিরভাগ হিন্দিতে)।</span></div>" : EN ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>Daily panchang, horoscope and festivals — on WhatsApp</b><br><span style='font-size:14.5px;color:#3F5F49'>Follow the Jyotish Tark WhatsApp channel. Free, no spam (mostly in Hindi).</span></div>" : "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>रोज़ का पंचांग, राशिफल और व्रत-त्योहार — WhatsApp पर</b><br><span style='font-size:14.5px;color:#3F5F49'>ज्योतिष तर्क का WhatsApp चैनल फ़ॉलो करें। मुफ़्त, कोई स्पैम नहीं।</span></div>") +
-      "<a href='" + CHANNEL + "' target='_blank' rel='noopener' data-chan style='flex:0 0 auto;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#177a41;color:#fff;font-weight:800;text-decoration:none'>" + (EN ? "Follow channel" : BNP ? "চ্যানেল ফলো করুন" : "चैनल फ़ॉलो करें") + "</a></div>";
->>>>>>> Stashed changes
     f.parentNode.insertBefore(d, f);
     d.querySelector("[data-chan]").addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "channel_follow_click", { page: location.pathname }); } catch (e) { /* */ } });
   }
