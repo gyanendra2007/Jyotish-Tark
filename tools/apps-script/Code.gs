@@ -158,6 +158,7 @@ function doPost(e) {
     if (b.action === "calltick") return out(callTick(b));
     if (b.action === "callend") return out(callEnd(b));
     if (b.action === "callthink") return out(callThink(b));
+    if (b.action === "callbook") return out(callBook(b));
     if (b.action === "waai") { const r = waAi(b); try { waLog(b, r); } catch (x) { /* the log is optional */ } return out(r); }
     if (b.action === "waecho") return out(waEcho(b));
     return out({ ok: false, error: "unknown action" });
@@ -894,6 +895,43 @@ function callThink(b) {
   text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").replace(/[*#_`]+/g, "").replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
   // nothing said on the call is stored (privacy policy: "AI voice calls")
   return { ok: true, answer: text.slice(0, 4000), next_points: next };
+}
+// the expert's READING NOTES for a call: one long, explained reading of the whole chart ("CALL BOOK" in ai-prompt.txt),
+// written once while the call starts and kept 6 hours for the same chart, so the voice can answer richly without waiting
+function callBook(b) {
+  const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
+  if (!key) return { ok: false, error: "off" };
+  const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);
+  if (!st || st.done) return { ok: false, error: "ended" };
+  st.bk = (st.bk || 0) + 1; callPut(id, st);
+  if (st.bk > 3) return { ok: false, error: "limit" };
+  const pid = CALL_PERS[st.p] ? st.p : "arjun", P = CALL_PERS[pid], lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
+  const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
+  if (facts.length < 200) return { ok: false, error: "no-chart" };
+  const c = CacheService.getScriptCache(), ck = "call:book:" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
+  const hit = c.get(ck); if (hit) return { ok: true, notes: hit };
+  const user = "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\nPERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
+    (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself.\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself.\n") +
+    "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\nFACTS (the caller's kundali, worked out by the website):\n" + facts;
+  const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
+  let text = "", err = "";
+  for (let i = 0; i < models.length && !text; i++) {
+    const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
+      method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : "") }] },
+        contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 8000, temperature: 0.6 } })
+    });
+    const code = r.getResponseCode();
+    if (code === 404 || code === 429 || code === 503 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " " + code; continue; }
+    if (code !== 200) { err = "gemini " + code; break; }
+    const j = JSON.parse(r.getContentText()), cd = (j.candidates || [])[0];
+    text = ((cd && cd.content && cd.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
+    if (!text) err = "empty answer";
+  }
+  if (!text) return { ok: false, error: err || "no answer" };
+  text = text.replace(/\n?[ \t]*(SUGGEST|NEXT):[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").replace(/[*#_`]+/g, "").replace(/[ \t]{2,}/g, " ").trim().slice(0, 16000);
+  try { c.put(ck, text, 21600); } catch (x) { /* too big for the cache: fine */ }
+  return { ok: true, notes: text };
 }
 function callTick(b) {
   const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);

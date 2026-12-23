@@ -218,6 +218,7 @@
         // on a call nothing is cited aloud: drop the [F12] ids and the citing note
         facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n")
           .replace(/^CHART FACTS \(cite[^\n]*$/m, "CHART FACTS:").replace(/\[F\d+\]\s*/g, "- ").slice(0, 18000);
+        C.facts0 = facts;
         return post("callstart", { persona: O.persona, ctx: facts });
       });
     }).then(function (r) {
@@ -328,7 +329,7 @@
       if (!C.ever) {
         C.ever = true; status(T("जुड़ गए — " + P[O.persona].s[0] + " बोल रहे हैं…", "Connected — " + P[O.persona].s[1] + " is speaking…"));
         C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[The call is connected. Greet the caller once in one short line, introduce yourself and warmly ask their name. Follow the OPENING rule.]" }] }], turnComplete: true } }));
-        heartbeat();
+        heartbeat(); book(C.facts0, "self");
       } else status(T("बोलिए…", "Speak…"));
     }
     if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) C.handle = m.sessionResumptionUpdate.newHandle;
@@ -356,7 +357,7 @@
     if (fc.name !== "set_birth_details" || !O.setChart) return reply({ ok: false, error: "not_available" });
     status(T("कुंडली बन रही है…", "Casting your chart…", "কুণ্ডলী তৈরি হচ্ছে…"));
     O.setChart(fc.args || {}).then(function (res) {
-      if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; O.hasChart = true; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
+      if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; book(res.chart_facts, res.saved_in_browser === false ? "other" : "self"); O.hasChart = true; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
       reply(res || { ok: false });
     }, function () { reply({ ok: false, error: "could_not_calculate" }); });
   }
@@ -390,7 +391,23 @@
       C.noteSent = true;
       try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[TIME] 1 minute left" }] }], turnComplete: false } })); } catch (e) { /* */ }
     }
+    // the expert's reading notes also go in a pause (written by the backend while the call starts)
+    if (C.bookDue && C.live && C.turnDone && !talking) {
+      C.bookDue = false;
+      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: C.book }] }], turnComplete: false } })); } catch (e) { /* */ }
+    }
     if (l <= 0) end("time");
+  }
+  // READING NOTES: a long, explained reading of the chart, so every answer can be rich without waiting
+  function book(facts, whose) {
+    if (!facts || String(facts).length < 200 || !C || C.over || !C.id) return;
+    var id = C.id;
+    post("callbook", { call_id: id, ctx: String(facts).replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
+      if (!C || C.over || C.id !== id || !r || !r.ok || !r.notes) return;
+      C.book = "[READING NOTES — your own private notes on the chart of " + (whose === "other" ? "the other person the caller just asked about" : "the caller") +
+        ". Speak from them richly in every answer (7–12 sentences, praise first, tactful truth, clear reasons and timing); never mention that you have notes.]\n" + r.notes;
+      C.bookDue = true;
+    }).catch(function () { /* the call goes on without notes */ });
   }
   function heartbeat() {
     if (!C || C.over || !C.id) return;
