@@ -87,6 +87,7 @@
     ".jtc-ctl small{display:block;text-align:center;font-size:12px;color:#EBD9C0;margin-top:4px}" +
     ".jtc-sum{text-align:center}.jtc-sum .big{font:800 30px Mukta,system-ui,sans-serif;color:#fff;margin:8px 0 0}.jtc-btns{display:grid;gap:8px;margin:16px 0 0}" +
     ".jtc-btn2{padding:13px;border-radius:999px;border:1.5px solid #E8C77A;background:transparent;color:#FFF3D6;font:700 16px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.jtc-save button{min-height:46px;border-radius:12px;border:1.5px solid #E9C27A;background:rgba(255,255,255,.06);color:#F5D98B;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer}.jtc-note{margin:6px 0 0;font-size:12.5px;color:#C9A98A;text-align:center}" +
     ".jtc details{margin:14px 0 0;text-align:left;background:rgba(0,0,0,.2);border-radius:14px;padding:10px 12px}.jtc summary{cursor:pointer;font-weight:700;color:#F5D98B}.jtc details p{font-size:14.5px;line-height:1.5;margin:8px 0 0}" +
     ".jtc-live{display:block;width:max-content;max-width:100%;margin:10px auto 0;padding:5px 14px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(255,255,255,.1)}.jtc-live.ok{color:#86EFAC}.jtc-live.no{color:#FCA5A5}.jtc-live.mid{color:#FDE68A}" +
     ".jtc-btn2.full{display:block;width:100%;margin:10px 0 0}" +
@@ -183,6 +184,7 @@
     if (c === "refer") { script("jt-refer.js?v=1").then(function () { window.JTRefer.open({ onSpent: function (k) { if (k === "call" && ov && !(C && !C.over)) open(O); } }); }).catch(function () { /* */ }); return; }
     if (c === "again") return open(O);
     if (c === "done") return close();
+    if (c === "tsave" || c === "tcopy" || c === "tshare") return saveTalk(c.slice(1), t);
   }
 
   // ---------- screen 2: the live call ----------
@@ -407,13 +409,47 @@
     if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever }).then(function (r) { if (r && r.dost) { try { localStorage.removeItem("jt-dost"); if (r.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } } if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
   }
   // ---------- screen 3: after the call ----------
+  // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
+  var LAST = null;
+  function talkText(lines) {
+    var p = P[O.persona], d = new Date(), pad = function (n) { return ("0" + n).slice(-2); };
+    var when = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    return T("ज्योतिष तर्क — " + p.s[0] + " से बातचीत", "Jyotish Tark — conversation with " + p.s[1], "জ্যোতিষ তর্ক — " + p.s[0] + "-এর সঙ্গে কথা") + "\n" + when + "\n\n" +
+      lines.map(function (l) { return (l[0] ? T("आप", "You", "আপনি") : T(p.s[0], p.s[1])) + ": " + l[1]; }).join("\n\n") + "\n\n— jyotishtark.in\n";
+  }
+  function saveTalk(kind, btn) {
+    if (!LAST || !LAST.length) return;
+    var txt = talkText(LAST), done = function (m) { var o = btn.textContent; btn.textContent = m; setTimeout(function () { btn.textContent = o; }, 2200); };
+    if (kind === "save") {
+      try {
+        var d = new Date(), name = "jyotish-tark-call-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + ("0" + d.getHours()).slice(-2) + ("0" + d.getMinutes()).slice(-2) + ".txt";
+        var url = URL.createObjectURL(new Blob(["\ufeff" + txt], { type: "text/plain;charset=utf-8" })), a = document.createElement("a");
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        done("✓ " + T("फ़ाइल सेव हुई", "File saved", "ফাইল সেভ হয়েছে"));
+      } catch (e) { kind = "copy"; }
+      track("call_talk_save", { how: "file" });
+    }
+    if (kind === "share") {
+      if (navigator.share) { navigator.share({ title: T("ज्योतिष तर्क — बातचीत", "Jyotish Tark — conversation"), text: txt }).catch(function () { /* closed */ }); track("call_talk_save", { how: "share" }); return; }
+      kind = "copy";
+    }
+    if (kind === "copy") {
+      var ok = function () { done("✓ " + T("कॉपी हो गई", "Copied", "কপি হয়েছে")); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { /* */ });
+      else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { /* */ } ta.remove(); }
+      track("call_talk_save", { how: "copy" });
+    }
+  }
   function summary(why, used, lines, leftSec) {
-    var p = P[O.persona], b = shell();
+    var p = P[O.persona], b = shell(); LAST = lines;
     var title = why === "fail" ? T("लाइन अभी व्यस्त है 🙏", "The line is busy right now 🙏") : why === "time" ? T("आपके मिनट पूरे हुए 🙏", "Your minutes are used up 🙏") : why === "drop" ? T("कॉल कट गई", "The call dropped") : T("कॉल समाप्त 🙏", "Call ended 🙏");
     b.innerHTML = head(p) + '<div class="jtc-sum"><p class="big">' + title + "</p>" +
       (why === "fail" ? '<p class="jtc-st">' + T(P[O.persona].s[0] + " अभी दूसरी कॉल पर हैं। कोई पैसा नहीं कटा — 5–10 मिनट में फिर कोशिश करें।", P[O.persona].s[1] + " is on another call. Nothing was charged — please try again in 5–10 minutes.") + "</p>" : '<p class="jtc-st">' + T("बातचीत: ", "Talked: ") + esc(minsText(Math.max(0, Math.round(used || 0))) || "0") + "</p>") +
       (leftSec != null ? '<p class="jtc-bal">' + (leftSec >= 20 ? T("बचे हुए: " + minsText(leftSec), "Left: " + minsText(leftSec)) : T("आपके मिनट खत्म", "No minutes left")) + "</p>" : "") +
-      (lines.length ? "<details><summary>" + T("बातचीत पढ़ें", "Read the conversation") + "</summary>" + lines.map(function (l) { return "<p" + (l[0] ? ' style="color:#C9A98A"' : "") + "><b>" + (l[0] ? T("आप", "You") : esc(T(p.s[0], p.s[1]))) + ":</b> " + esc(l[1]) + "</p>"; }).join("") + "</details>" : "") +
+      (lines.length ? "<details><summary>" + T("बातचीत पढ़ें", "Read the conversation") + "</summary>" + lines.map(function (l) { return "<p" + (l[0] ? ' style="color:#C9A98A"' : "") + "><b>" + (l[0] ? T("आप", "You") : esc(T(p.s[0], p.s[1]))) + ":</b> " + esc(l[1]) + "</p>"; }).join("") + "</details>" +
+        '<div class="jtc-save"><button type="button" data-c="tsave">📄 ' + T("बातचीत सेव करें", "Save the conversation", "কথোপকথন সেভ করুন") + '</button>' +
+        '<button type="button" data-c="' + (navigator.share ? "tshare" : "tcopy") + '">' + (navigator.share ? "📤 " + T("भेजें / नोट्स में रखें", "Send / keep in notes", "পাঠান / নোটে রাখুন") : "📋 " + T("कॉपी करें", "Copy", "কপি করুন")) + "</button></div>" +
+        '<p class="jtc-note">' + T("बातचीत सिर्फ़ आपके फ़ोन में सेव होती है — हमारे पास नहीं।", "The conversation is saved only on your device — not with us.", "কথোপকথন শুধু আপনার ফোনে সেভ হয় — আমাদের কাছে নয়।") + "</p>" : "") +
       '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">📞 ' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="refer">🎁 ' + (lsGet("jt-gift", "") === "1" ? T("आपका इनाम आया है — चुनें", "You have a gift — choose it") : T("दोस्त को भेजें, दोनों को इनाम", "Invite a friend, both get a gift")) + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
   }
 
