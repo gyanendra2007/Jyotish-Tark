@@ -157,6 +157,7 @@ function doPost(e) {
     if (b.action === "callstart") return out(callStart(b));
     if (b.action === "calltick") return out(callTick(b));
     if (b.action === "callend") return out(callEnd(b));
+    if (b.action === "callthink") return out(callThink(b));
     if (b.action === "waai") { const r = waAi(b); try { waLog(b, r); } catch (x) { /* the log is optional */ } return out(r); }
     if (b.action === "waecho") return out(waEcho(b));
     return out({ ok: false, error: "unknown action" });
@@ -412,6 +413,7 @@ function lead(b) {
 // The browser sends the question, the last few turns and some facts it worked out itself
 // (today's panchang, the visitor's own chart if they added it). The key never leaves this script.
 const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"];
+const CALL_THINK_MODELS = ["gemini-3.6-flash"];   // a call answer is worth the stronger model; falls back to AI_MODELS when busy
 // The helper's instructions and site facts live in ai-prompt.txt on the website, so they can be
 // changed with a normal site update (no redeploy). This short copy is used only if that file can't be read.
 const AI_PROMPT_URL = SITE + "ai-prompt.txt";
@@ -802,7 +804,12 @@ function callStart(b) {
       place: { type: "STRING", description: "Town or city of birth in English letters, e.g. Lucknow, Kolkata" },
       name: { type: "STRING", description: "First name if they told it, else empty" },
       who: { type: "STRING", description: "self if it is the caller's own chart, other if it is someone else's (partner, child, friend)" } },
-      required: ["date", "place", "who"] } }] }];
+      required: ["date", "place", "who"] } },
+    { name: "consult_chart",
+      description: "Think through an astrology question with the full kundali before answering: a senior astrologer reads the caller's chart (houses, lords, aspects, yogas, divisional charts, ashtakavarga, special lagnas, dasha and transits) and returns a clear, explained answer with its reasons and timing. Use it for EVERY question about the caller's own chart or life (career, money, marriage, health, studies, timing, a planet, a house, a yoga, a lagna, a remedy) and for any astrology concept they ask about. Say a short line like 'एक पल, कुंडली में देख रहा हूँ' before calling it.",
+      parameters: { type: "OBJECT", properties: {
+        question: { type: "STRING", description: "The caller's question in full, in their own words, plus any context they gave earlier in the call that matters (their situation, what they already said)" } },
+        required: ["question"] } }] }];
   const tries = [];
   if (lang === "hi" || lang === "bn") tries.push(full(vlist[0], true, { enableAffectiveDialog: true }), full(vlist[0], true));   // natural Hindi voice that follows the caller's mood
   vlist.forEach(function (v) { tries.push(full(v, false)); });
@@ -842,6 +849,45 @@ function callStart(b) {
   // the set-up message the browser sends first: exactly the one the token is locked to
   setup = JSON.parse(JSON.stringify(setup));
   return { ok: true, call_id: id, token: tok, setup: setup, seconds: allowed, free: !owner && s.list.length && s.list[0].free ? Math.min(allowed, s.list[0].left) : 0, owner: owner };
+}
+// consult_chart on a call: the voice model hands the question to a text model that reads the whole chart carefully
+// (same instructions and expert rulebook as the site chat, in the "CALL ANSWER" mode of ai-prompt.txt), then speaks the answer.
+function callThink(b) {
+  const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
+  if (!key) return { ok: false, error: "off" };
+  const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);
+  if (!st || st.done) return { ok: false, error: "ended" };
+  st.th = (st.th || 0) + 1; callPut(id, st);
+  if (st.th > 40) return { ok: false, error: "limit" };
+  const pid = CALL_PERS[st.p] ? st.p : "arjun", P = CALL_PERS[pid], lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
+  const q = String(b.q || "").trim().slice(0, 900);
+  if (!q) return { ok: false, error: "empty" };
+  const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
+  const talk = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(function (h) { return (h && h.r === "u" ? "Caller: " : "You: ") + String((h && h.t) || "").slice(0, 400); }).join("\n");
+  const note = "MODE: CALL ANSWER — you are on a live phone call; follow the CALL ANSWER rules in your instructions exactly.\nPERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
+    (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself (देख रही हूँ, बताऊँगी).\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself (देख रहा हूँ, बताऊँगा).\n") +
+    "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\n";
+  const user = note + (facts ? "FACTS (worked out by the website from the caller's kundali just now):\n" + facts + "\n\n" : "FACTS: none — the caller has not given birth details yet.\n\n") +
+    (talk ? "THE CALL SO FAR (last turns):\n" + talk + "\n\n" : "") + "Caller's question (spoken): " + q;
+  const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
+  let text = "", err = "";
+  for (let i = 0; i < models.length && !text; i++) {
+    const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
+      method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : "") }] },
+        contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 1400, temperature: 0.5 } })
+    });
+    const code = r.getResponseCode();
+    if (code === 404 || code === 429 || code === 503 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " " + code; continue; }
+    if (code !== 200) { err = "gemini " + code; break; }
+    const j = JSON.parse(r.getContentText()), c = (j.candidates || [])[0];
+    text = ((c && c.content && c.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
+    if (!text) err = "empty answer";
+  }
+  if (!text) return { ok: false, error: err || "no answer" };
+  text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").replace(/[*#_`]+/g, "").replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+  // nothing said on the call is stored (privacy policy: "AI voice calls")
+  return { ok: true, answer: text.slice(0, 4000) };
 }
 function callTick(b) {
   const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);

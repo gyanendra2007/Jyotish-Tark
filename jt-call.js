@@ -338,12 +338,30 @@
   // the expert asks the browser to cast the chart from details the caller said aloud
   function tool(fc) {
     var reply = function (res) { try { if (C && !C.over && C.ws && C.ws.readyState === 1) C.ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: res }] } })); } catch (e) { /* */ } };
+    if (fc.name === "consult_chart") return consult(fc, reply);
     if (fc.name !== "set_birth_details" || !O.setChart) return reply({ ok: false, error: "not_available" });
     status(T("कुंडली बन रही है…", "Casting your chart…", "কুণ্ডলী তৈরি হচ্ছে…"));
     O.setChart(fc.args || {}).then(function (res) {
-      if (res && res.ok) { O.hasChart = true; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
+      if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; O.hasChart = true; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
       reply(res || { ok: false });
     }, function () { reply({ ok: false, error: "could_not_calculate" }); });
+  }
+  // consult_chart: the question goes with the chart facts (picked for this question) to a text model that reads the whole
+  // chart; the voice model then speaks the explained answer. Someone else's chart from the call is used if one was cast.
+  function consult(fc, reply) {
+    var q = String((fc.args || {}).question || "").trim().slice(0, 900);
+    if (!q) return reply({ ok: false, error: "empty_question" });
+    status(T("कुंडली देखी जा रही है…", "Reading the chart…", "কুণ্ডলী দেখা হচ্ছে…"));
+    var hist = C.lines.slice(-10).map(function (l) { return { r: l[0] === "u" ? "u" : "a", t: l[1] }; });
+    var ctx = C.other ? Promise.resolve(C.other) : O.getCtx ? Promise.race([Promise.resolve(O.getCtx(q)), new Promise(function (ok) { setTimeout(function () { ok(""); }, 6000); })]).catch(function () { return ""; }) : Promise.resolve("");
+    ctx.then(function (facts) {
+      facts = String(facts || "").replace(/\[F\d+\]\s*/g, "- ");
+      return post("callthink", { call_id: C.id, q: q, ctx: facts, hist: hist });
+    }).then(function (r) {
+      status(T("बोलिए…", "Speak…"));
+      if (r && r.ok) reply({ ok: true, answer: r.answer, how_to_use: "Speak this answer now in your own warm, natural spoken voice as yourself. Keep every reason, house, planet, period and step it gives; you may shorten wording slightly but add no astrology fact that is not in it. Then ask the caller one natural follow-up." });
+      else reply({ ok: false, error: (r && r.error) || "failed", say: "Answer carefully and briefly from CHART FACTS yourself; do not guess anything that is not written there." });
+    }, function () { status(T("बोलिए…", "Speak…")); reply({ ok: false, error: "network", say: "Answer carefully and briefly from CHART FACTS yourself." }); });
   }
   function left() { return C.allowed - (Date.now() - C.t0) / 1000; }
   function tick() {

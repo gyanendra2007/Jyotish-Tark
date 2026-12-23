@@ -153,7 +153,7 @@ const out = [...Array(12)].map((_, i) => forRashi(i + 1));
 // ---------- page ----------
 const SRC = fs.readFileSync(path.join(ROOT, "kp-astrology.html"), "utf8");
 const HEAD_TOP = SRC.slice(0, SRC.indexOf("<title>"));
-const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=117"])[0], THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=30"])[0];   // same versions as the rest of the site
+const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=118"])[0], THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=30"])[0];   // same versions as the rest of the site
 const HEADER = SRC.slice(SRC.indexOf('<header class="jt-header'), SRC.indexOf("</header>") + 9).replace(/ aria-current="page"/g, "");
 const FOOTER = SRC.slice(SRC.indexOf('<footer class="jt-footer'), SRC.indexOf("</footer>") + 9);
 const ICONS = SRC.split("\n").filter((l) => /rel="icon"|apple-touch-icon/.test(l)).map((l) => l.trim()).join("\n");
