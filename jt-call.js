@@ -318,6 +318,7 @@
       } else status(T("बोलिए…", "Speak…"));
     }
     if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) C.handle = m.sessionResumptionUpdate.newHandle;
+    if (m.toolCall && m.toolCall.functionCalls) { m.toolCall.functionCalls.forEach(tool); return; }
     if (m.goAway && C.handle) { var old = C.ws; connect(true); setTimeout(function () { try { old.close(); } catch (e) { /* */ } }, 300); return; }
     var sc = m.serverContent; if (!sc) return;
     if (sc.interrupted) { hush(); if (C.ai) { C.lines.push(["", C.ai + " …"]); C.ai = ""; } }
@@ -333,6 +334,16 @@
       if (C.ai) { C.lines.push(["", C.ai]); C.ai = ""; }
       caption();
     }
+  }
+  // the expert asks the browser to cast the chart from details the caller said aloud
+  function tool(fc) {
+    var reply = function (res) { try { if (C && !C.over && C.ws && C.ws.readyState === 1) C.ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: res }] } })); } catch (e) { /* */ } };
+    if (fc.name !== "set_birth_details" || !O.setChart) return reply({ ok: false, error: "not_available" });
+    status(T("कुंडली बन रही है…", "Casting your chart…", "কুণ্ডলী তৈরি হচ্ছে…"));
+    O.setChart(fc.args || {}).then(function (res) {
+      if (res && res.ok) { O.hasChart = true; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
+      reply(res || { ok: false });
+    }, function () { reply({ ok: false, error: "could_not_calculate" }); });
   }
   function left() { return C.allowed - (Date.now() - C.t0) / 1000; }
   function tick() {

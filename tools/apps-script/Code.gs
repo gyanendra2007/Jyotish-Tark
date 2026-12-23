@@ -756,6 +756,16 @@ function callStart(b) {
     return Object.assign({ model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }, lc ? { languageCode: lang === "bn" ? "bn-IN" : "hi-IN" } : {}) }, think),
       systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } }, extra || {});
   };
+  // the caller can give birth details aloud: the AI repeats them, then asks the browser to cast the chart (jt-call.js)
+  const TOOL = [{ functionDeclarations: [{ name: "set_birth_details",
+    description: "Cast the caller's Vedic birth chart in their browser after they told their birth details aloud and confirmed them. Returns the CHART FACTS to use for the rest of the call.",
+    parameters: { type: "OBJECT", properties: {
+      date: { type: "STRING", description: "Date of birth as YYYY-MM-DD" },
+      time: { type: "STRING", description: "Birth time as HH:MM in 24-hour local time of the birth place; empty string if they do not know it" },
+      place: { type: "STRING", description: "Town or city of birth in English letters, e.g. Lucknow, Kolkata" },
+      name: { type: "STRING", description: "First name if they told it, else empty" },
+      who: { type: "STRING", description: "self if it is the caller's own chart, other if it is someone else's (partner, child, friend)" } },
+      required: ["date", "place", "who"] } }] }];
   const tries = [];
   if (lang === "hi" || lang === "bn") tries.push(full(vlist[0], true, { enableAffectiveDialog: true }), full(vlist[0], true));   // natural Hindi voice that follows the caller's mood
   vlist.forEach(function (v) { tries.push(full(v, false)); });
@@ -763,10 +773,12 @@ function callStart(b) {
     { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"] }, think), systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {} },
     { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: sysI, sessionResumption: {} }
   );
+  const withTool = tries.slice(0, -1).map(function (t) { return Object.assign({}, t, { tools: TOOL }); });
+  tries.unshift.apply(tries, withTool);   // first the set-ups with the chart tool; if Google refuses tools, the same ones without
 
   let tok = "", setup = null, err = "";
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try2:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {

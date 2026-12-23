@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=30">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=108" defer></script>
+  <script src="../jt-site.js?v=109" defer></script>
 <script>/*jt-theme*/(function(){{try{{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){{h.classList.add("jtd");document.write("<script src='/jt-dark.js?v=4'></scr"+"ipt>")}}}}catch(e){{}}}})()</script>
 </head>
 <body>'''

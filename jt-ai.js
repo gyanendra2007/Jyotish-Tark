@@ -431,15 +431,47 @@
   };
   // experts who also take voice calls (jt-call.js): ₹99 = 10 min, ₹11 a minute, first call 2 min free
   var CALLP = { arjun: 1, meera: 1, devvrat: 1 };
+  // details saved in this browser (any form on the site, or said on a call) → the chart is added by itself
+  function meChart() {
+    if (S.chart || S.noMe) return Promise.resolve(false);
+    var me = {}; try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(me.dob || "") || me.lat == null || me.lat === "" || !me.place) return Promise.resolve(false);
+    return useChart({ name: me.name || "", dob: me.dob, time: me.time || "", place: me.place, lat: +me.lat, lng: +me.lng, gender: me.gender || "" }).then(function () { S.chart.auto = 1; persist(); return true; }, function () { return false; });
+  }
   function openCall() {
     var id = S.pfix && CALLP[S.pfix] ? S.pfix : "";
     if (!id) return;
+    if (!S.chart) return meChart().then(function () { openCall2(id); });
+    openCall2(id);
+  }
+  function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=7").then(function () {
+    script("jt-call.js?v=8").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function () { return context("", true); },
-        addChart: function () { if (root && root.isConnected) chartForm(); } });
+        addChart: function () { if (root && root.isConnected) chartForm(); },
+        setChart: callChart });
     }).catch(function () { bubble("b", md(T("कॉल अभी नहीं खुल सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "The call couldn't open — check the connection and try again."))); });
+  }
+  // a chart from birth details the caller said aloud on a call: the place goes through the same city list as the form.
+  // Their own chart is kept in this browser (chat state, and "my details" if empty); someone else's is used for the call only.
+  function callChart(a) {
+    a = a || {};
+    var dob = String(a.date || "").trim(), tm = String(a.time || "").trim(), pl = String(a.place || "").trim(), other = String(a.who || "") === "other";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || isNaN(Date.parse(dob))) return Promise.resolve({ ok: false, error: "date_not_clear", say: "Ask for the date of birth again (day, month, year)." });
+    if (tm && !/^\d{1,2}:\d{2}$/.test(tm)) tm = "";
+    return chartReady().then(function () {
+      var hit = window.BirthChartCalculator.searchPlaces(pl, 1)[0];
+      if (!hit) return { ok: false, error: "place_not_found", say: "Ask for the nearest big city or district of birth." };
+      var keep = S.chart, o = { name: String(a.name || "").slice(0, 40), dob: dob, time: tm ? ("0" + tm).slice(-5) : "", place: hit.label, lat: hit.lat, lng: hit.lng };
+      return useChart(o).then(function () { return context("", true); }).then(function (facts) {
+        facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n").replace(/^CHART FACTS \(cite[^\n]*$/m, "CHART FACTS:").replace(/\[F\d+\]\s*/g, "- ").slice(0, 16000);
+        if (other) { S.chart = keep; persist(); }
+        else try { var me = JSON.parse(localStorage.getItem("jt_me") || "{}"); if (!me.dob) localStorage.setItem("jt_me", JSON.stringify({ name: o.name || me.name || "", dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng })); } catch (e) { /* */ }
+        try { if (window.gtag) window.gtag("event", "call_chart_spoken", { who: other ? "other" : "self", time: o.time ? 1 : 0 }); } catch (e) { /* */ }
+        return { ok: true, place: hit.label, date: o.dob, time: o.time || "unknown (Moon-sign reading)", saved_in_browser: !other, chart_facts: facts };
+      });
+    }).catch(function () { return { ok: false, error: "could_not_calculate", say: "Apologise and continue with general guidance." }; });
   }
   function maybeCall() { if (window.JT_AI_CALLNOW && S.pfix && CALLP[S.pfix]) { window.JT_AI_CALLNOW = 0; setTimeout(openCall, 250); } }
   function takePagePersona() {
@@ -549,6 +581,7 @@
     host.addEventListener("click", onClick);
     if (opts.q) ask(opts.q); else setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
     maybeCall(); giftCheck();
+    if (!S.chart) meChart().then(function (ok) { if (ok && root && root.isConnected) { var ac = root.querySelector('.jt-ai-wel [data-k="chart"]'); if (ac) ac.remove(); bubble("b", md(T("✅ आपकी सहेजी जन्म-जानकारी से कुंडली जोड़ दी है — अब उत्तर आपकी अपनी कुंडली से आएँगे। (बदलनी हो तो “मेरी कुंडली हटाएँ” दबाएँ)", "✅ Your chart was added from the birth details saved in this browser — answers now come from your own chart. (To change it, press “Remove my chart”.)", "✅ এই ব্রাউজারে রাখা জন্মতথ্য থেকে আপনার কুণ্ডলী যোগ করা হয়েছে — এখন উত্তর আসবে আপনার নিজের কুণ্ডলী থেকে। (বদলাতে “আমার কুণ্ডলী সরান” চাপুন)"))); chips(); } });
   }
   function onClick(e) {
     // report links inside answers: count which expert's suggestion was opened
@@ -566,7 +599,7 @@
     if (b.dataset.q) return ask(b.dataset.q);
     var k = b.dataset.k;
     if (k === "book" && window.jtBotOpen) return window.jtBotOpen("book");
-    if (k === "drop") { S.chart = null; persist(); chips(); bubble("b", md(T("आपकी कुंडली हटा दी गई।", "Your chart has been removed."))); return; }
+    if (k === "drop") { S.chart = null; S.noMe = 1; persist(); chips(); bubble("b", md(T("आपकी कुंडली हटा दी गई।", "Your chart has been removed."))); return; }
     if (k === "chart") return chartForm();
     if (k === "call") return openCall();
     if (k === "refer") return openRefer();
