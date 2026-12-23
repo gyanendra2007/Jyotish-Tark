@@ -69,7 +69,7 @@
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
-  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=3"]]); }
+  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=4"]]); }
   var lastFacts = null;
   // Numerology (Chaldean name number; mulank = day, bhagyank = whole date)
   var CHAL = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
@@ -458,7 +458,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=19").then(function () {
+    script("jt-call.js?v=20").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
