@@ -624,34 +624,39 @@ function callStart(b) {
     (facts ? "\n\nCHART FACTS (worked out by the website from the caller's own kundali, which they added themselves):\n" + facts : "\n\nCHART FACTS: none — the caller has not added a kundali.");
   const model = String(pr.getProperty("CALL_MODEL") || CALL_MODEL_DEFAULT).trim().replace(/^models\//, "");
   const voice = String(voices[pid] || P.v);
-  // three tries, from the fullest set-up to the plainest, in case Google refuses a field
+  // three set-ups, from the fullest to the plainest, in case Google refuses a field. REST names: the token's
+  // "bidiGenerateContentSetup" holds the same set-up the browser sends first (the SDK calls it liveConnectConstraints).
+  const sysI = { parts: [{ text: sys }] };
   const tries = [
-    { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }, systemInstruction: { parts: [{ text: sys }] }, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } },
-    { responseModalities: ["AUDIO"], systemInstruction: { parts: [{ text: sys }] }, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {} },
-    { responseModalities: ["AUDIO"], systemInstruction: { parts: [{ text: sys }] }, sessionResumption: {} }
+    { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }, systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } },
+    { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {} },
+    { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: sysI, sessionResumption: {} }
   ];
-  let tok = "", cfg = null, err = "";
-  for (let i = 0; i < tries.length && !tok; i++) {
-    const now = Date.now(), r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
-      method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ uses: 1, expireTime: new Date(now + (allowed + 180) * 1000).toISOString(), newSessionExpireTime: new Date(now + 120000).toISOString(),
-        liveConnectConstraints: { model: "models/" + model, config: tries[i] } })
-    });
-    const code = r.getResponseCode(); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) { j = {}; }
-    if (code === 200 && j.name) { tok = j.name; cfg = tries[i]; break; }
-    err = "token " + code + " " + String((j.error && j.error.message) || "").slice(0, 160);
-    if (code !== 400) break;
+  let tok = "", setup = null, err = "";
+  const ver = ["v1beta", "v1alpha"];
+  outer:
+  for (let i = 0; i < tries.length; i++) {
+    for (let v = 0; v < ver.length; v++) {
+      for (let u = 0; u < 2; u++) {   // with "uses": 1, and once without it if Google says the two can't go together
+        const now = Date.now(), body = { expireTime: new Date(now + (allowed + 180) * 1000).toISOString(), newSessionExpireTime: new Date(now + 120000).toISOString(), bidiGenerateContentSetup: tries[i] };
+        if (u === 0) body.uses = 1;
+        const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/" + ver[v] + "/auth_tokens", { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key }, payload: JSON.stringify(body) });
+        const code = r.getResponseCode(); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) { j = {}; }
+        if (code === 200 && j.name) { tok = j.name; setup = tries[i]; break outer; }
+        const msg = String((j.error && j.error.message) || ""); err = "token " + ver[v] + " " + code + " " + msg.slice(0, 200);
+        if (code === 400 && u === 0 && /uses|oneof|config/i.test(msg) && !/model|voice|speech|transcription|compression/i.test(msg)) continue;
+        if (code === 404 && v === 0) break;        // try v1alpha
+        if (code === 400) continue outer;          // a refused field: next, plainer set-up
+        break outer;                               // key / billing / network: no point trying more
+      }
+    }
   }
   if (!tok) { try { sheet("AI Calls", ["Time", "Call", "Expert", "Who", "Seconds", "Paid from", "Chart"]).appendRow([new Date(), "ERROR", pid, callWho(b), 0, err, ""]); } catch (x) { /* */ } return { ok: false, error: "token", detail: owner ? err : "" }; }
   const id = Utilities.getUuid().replace(/-/g, "").slice(0, 20), now = Date.now();
   callPut(id, { start: now, last: now, allowed: allowed, src: owner ? [] : s.list, owner: owner, p: pid, who: callWho(b), chart: !!facts, ok: false });
   c.put("callopen:" + callWho(b), id, 21600);
-  // the set-up message the browser sends first (the same settings the token is locked to)
-  const setup = { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: cfg.systemInstruction };
-  if (cfg.speechConfig) setup.generationConfig.speechConfig = cfg.speechConfig;
-  if (cfg.inputAudioTranscription) { setup.inputAudioTranscription = {}; setup.outputAudioTranscription = {}; }
-  if (cfg.contextWindowCompression) setup.contextWindowCompression = cfg.contextWindowCompression;
-  setup.sessionResumption = {};
+  // the set-up message the browser sends first: exactly the one the token is locked to
+  setup = JSON.parse(JSON.stringify(setup));
   return { ok: true, call_id: id, token: tok, setup: setup, seconds: allowed, free: !owner && s.list.length && s.list[0].free ? Math.min(allowed, s.list[0].left) : 0, owner: owner };
 }
 function callTick(b) {
@@ -675,7 +680,7 @@ function callEnd(b) {
 // Run once from the editor to see whether Google gives a call token with your key (the log shows the answer).
 function testCall() {
   const r = callStart({ owner: PropertiesService.getScriptProperties().getProperty("OWNER_KEY"), persona: "arjun", lang: "hi", sid: "test" });
-  Logger.log(r.ok ? "✅ Token made (" + r.setup.model + ", " + (r.setup.generationConfig.speechConfig ? "with voice" : "default voice") + "). Calls can work." : "❌ " + r.error + " " + (r.detail || ""));
+  Logger.log(r.ok ? "✅ Token made (" + r.setup.model + ", " + (r.setup.generationConfig.speechConfig ? "with the experts' own voices" : "default voice") + (r.setup.inputAudioTranscription ? ", with captions" : ", no captions") + "). Calls can work." : "❌ " + r.error + " " + (r.detail || ""));
   if (r.ok) callEnd({ call_id: r.call_id, fail: true, sid: "test" });
 }
 
