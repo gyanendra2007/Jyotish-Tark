@@ -944,6 +944,16 @@ window.JT_UPI_OFF = false;
   } catch (e) {}
 })();
 
+/* ---------- phones: date/time fields never wider than their box (iOS gives them a wide built-in size) ---------- */
+(function () {
+  try {
+    var st = document.createElement("style"); st.id = "jtFieldFix";
+    st.textContent = "input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%;box-sizing:border-box}" +
+      "@supports (-webkit-touch-callout:none){input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;text-align:left}}";
+    document.head.appendChild(st);
+  } catch (e) { /* */ }
+})();
+
 /* ---------- named experts on pages (jt-experts.js) when the page asks for them, or ?ask=<expert> ---------- */
 (function () {
   function go() {
