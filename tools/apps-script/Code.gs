@@ -529,9 +529,9 @@ function aiQuota(b) {
 // CALL_DAILY_MIN (all calls together per day, default 600), CALL_FREE_DAILY (free trials per day, default 40), CALL_OFF = 1 to switch off.
 const CALL_FREE_SEC = 120, CALL_MAX_SEC = 15 * 60, CALL_MODEL_DEFAULT = "gemini-3.8-live";
 const CALL_PERS = {
-  arjun: { n: "Pandit Arjun (पंडित अर्जुन), a man", f: "kundali, career, jobs, business and money", v: "Charon" },
-  meera: { n: "Acharya Meera (आचार्या मीरा), a woman", f: "marriage, love, relationships, kundali matching and children", v: "Kore" },
-  devvrat: { n: "Guru Devvrat (गुरु देवव्रत), an elderly man", f: "remedies, muhurat, Sade Sati, dosh and planetary transits", v: "Orus" }
+  arjun: { n: "Pandit Arjun (पंडित अर्जुन), a man in his forties", f: "kundali, career, jobs, business and money", v: ["Achird", "Charon"] },
+  meera: { n: "Acharya Meera (आचार्या मीरा), a woman", f: "marriage, love, relationships, kundali matching and children", v: ["Sulafat", "Kore"] },
+  devvrat: { n: "Guru Devvrat (गुरु देवव्रत), an elderly man", f: "remedies, muhurat, Sade Sati, dosh and planetary transits", v: ["Sadaltager", "Orus"] }
 };
 const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the Jyotish Tark website (jyotishtark.in), on a live voice call the caller started there. Your focus: {{FOCUS}}, but answer any astrology question.\n" +
   "HONESTY: your first sentence greets the caller and says you are Jyotish Tark's automated voice service. Never claim to be a human; if asked, say plainly you are an automated (AI) astrologer voice.\n" +
@@ -574,7 +574,9 @@ function callInfo(b) {
   if (PropertiesService.getScriptProperties().getProperty("CALL_OFF") === "1") return { ok: false, error: "off" };
   callSettleOpen(b);
   const s = callSources(b), owner = callOwner(b);
-  return { ok: true, seconds: owner ? CALL_MAX_SEC : s.total, free: s.list.length && s.list[0].free ? s.list[0].left : 0, owner: owner, max: CALL_MAX_SEC };
+  const live = callLive().n, cap = callCaps();
+  return { ok: true, seconds: owner ? CALL_MAX_SEC : s.total, free: s.list.length && s.list[0].free ? s.list[0].left : 0, owner: owner, max: CALL_MAX_SEC,
+    busy: live >= cap.max, freeBusy: live >= cap.free };
 }
 function aqAdd(key, n) {
   if (!(n > 0)) return;
@@ -582,6 +584,17 @@ function aqAdd(key, n) {
   try { const r = aqRow(key); if (r.row) r.sh.getRange(r.row, 2, 1, 2).setValues([[r.used + n, new Date()]]); else r.sh.appendRow([key, n, new Date()]); }
   finally { lock.releaseLock(); }
 }
+// how many calls are on the line right now (a call counts while its heartbeat is under 50 s old).
+// Free tier of the Gemini API allows only a few live sessions per project: CALL_MAX_LIVE (default 3).
+// Free trials are given only while at least one line stays open for a paying caller.
+function callLines() { try { return JSON.parse(CacheService.getScriptCache().get("call:live") || "{}") || {}; } catch (x) { return {}; } }
+function callLinesPut(o) { CacheService.getScriptCache().put("call:live", JSON.stringify(o), 21600); }
+function callLive(edit) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { const o = callLines(), now = Date.now(); Object.keys(o).forEach(function (k) { if (now - o[k] > 50000) delete o[k]; }); const r = edit ? edit(o) : null; callLinesPut(o); return { n: Object.keys(o).length, r: r }; }
+  finally { lock.releaseLock(); }
+}
+function callCaps() { const m = Math.max(1, Number(PropertiesService.getScriptProperties().getProperty("CALL_MAX_LIVE") || 3)); return { max: m, free: Math.max(1, m - 1) }; }
 function callGet(id) { try { return JSON.parse(CacheService.getScriptCache().get("call:" + id) || "null"); } catch (x) { return null; } }
 function callPut(id, st) { CacheService.getScriptCache().put("call:" + id, JSON.stringify(st), 21600); }
 // charges a finished call once: seconds spread over its sources in order
@@ -589,6 +602,7 @@ function callSettle(id, used) {
   const st = callGet(id); if (!st || st.done) return st;
   used = Math.max(0, Math.min(st.allowed, Math.round(used)));
   st.done = true; st.used = used; callPut(id, st);
+  try { callLive(function (o) { delete o[id]; }); } catch (x) { /* it drops out by itself in 50 s */ }
   if (!st.owner) { let rest = used; st.src.forEach(function (x) { const n = Math.min(rest, x.left); if (n > 0) { aqAdd(x.key, n); rest -= n; } }); }
   try { sheet("AI Calls", ["Time", "Call", "Expert", "Who", "Seconds", "Paid from", "Chart"]).appendRow([new Date(st.start), id, st.p, st.who, used, st.owner ? "owner" : st.src.map(function (x) { return x.key; }).join(" "), st.chart ? "yes" : "no"]); } catch (x) { /* log is optional */ }
   const day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), c = CacheService.getScriptCache();
@@ -615,6 +629,9 @@ function callStart(b) {
     else if (aqRow(s.list[0].key).used === 0) c.put("call:free:" + day, String(fd + 1), 21600);
   }
   if (!owner && s.total < 20) return { ok: false, error: "pay", seconds: Math.max(0, s.total) };
+  const cap = callCaps(), liveNow = callLive().n, paidSec = s.list.filter(function (x) { return !x.free; }).reduce(function (t, x) { return t + x.left; }, 0);
+  if (liveNow >= cap.max) return { ok: false, error: "busy" };
+  if (!owner && !paidSec && liveNow >= cap.free) return { ok: false, error: "busyfree" };
   const allowed = owner ? CALL_MAX_SEC : Math.min(CALL_MAX_SEC, s.total);
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 12000);
   let voices = {}; try { voices = JSON.parse(pr.getProperty("CALL_VOICES") || "{}") || {}; } catch (x) { voices = {}; }
@@ -623,27 +640,35 @@ function callStart(b) {
     "\n\nNow (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "EEEE d MMMM yyyy, HH:mm") +
     (facts ? "\n\nCHART FACTS (worked out by the website from the caller's own kundali, which they added themselves):\n" + facts : "\n\nCHART FACTS: none — the caller has not added a kundali.");
   const model = String(pr.getProperty("CALL_MODEL") || CALL_MODEL_DEFAULT).trim().replace(/^models\//, "");
-  const voice = String(voices[pid] || P.v);
+  const vlist = (voices[pid] ? [String(voices[pid])] : []).concat(P.v);
   // three set-ups, from the fullest to the plainest, in case Google refuses a field. REST names: the token's
   // "bidiGenerateContentSetup" holds the same set-up the browser sends first (the SDK calls it liveConnectConstraints).
   const sysI = { parts: [{ text: sys }] };
   const think = /thinking/i.test(model) ? { thinkingConfig: { thinkingLevel: "LOW" } } : {};   // CALL_MODEL = gemini-3.8-live-extended-thinking reasons a little before speaking
-  const tries = [
-    { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }, think), systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } },
+  const full = function (voice, lc, extra) {
+    return Object.assign({ model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }, lc ? { languageCode: "hi-IN" } : {}) }, think),
+      systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } }, extra || {});
+  };
+  const tries = [];
+  if (lang === "hi") tries.push(full(vlist[0], true, { enableAffectiveDialog: true }), full(vlist[0], true));   // natural Hindi voice that follows the caller's mood
+  vlist.forEach(function (v) { tries.push(full(v, false)); });
+  tries.push(
     { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"] }, think), systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {} },
     { model: "models/" + model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: sysI, sessionResumption: {} }
-  ];
+  );
+
   let tok = "", setup = null, err = "";
   const ver = ["v1beta", "v1alpha"];
+  const tkey = "call:try:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
-  for (let i = 0; i < tries.length; i++) {
+  for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
       for (let u = 0; u < 2; u++) {   // with "uses": 1, and once without it if Google says the two can't go together
         const now = Date.now(), body = { expireTime: new Date(now + (allowed + 180) * 1000).toISOString(), newSessionExpireTime: new Date(now + 120000).toISOString(), bidiGenerateContentSetup: tries[i] };
         if (u === 0) body.uses = 1;
         const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/" + ver[v] + "/auth_tokens", { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key }, payload: JSON.stringify(body) });
         const code = r.getResponseCode(); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) { j = {}; }
-        if (code === 200 && j.name) { tok = j.name; setup = tries[i]; break outer; }
+        if (code === 200 && j.name) { tok = j.name; setup = tries[i]; try { CacheService.getScriptCache().put(tkey, String(i), 21600); } catch (x) { /* */ } break outer; }
         const msg = String((j.error && j.error.message) || ""); err = "token " + ver[v] + " " + code + " " + msg.slice(0, 200);
         if (code === 400 && u === 0 && /uses|oneof|config/i.test(msg) && !/model|voice|speech|transcription|compression/i.test(msg)) continue;
         if (code === 404 && v === 0) break;        // try v1alpha
@@ -656,6 +681,7 @@ function callStart(b) {
   const id = Utilities.getUuid().replace(/-/g, "").slice(0, 20), now = Date.now();
   callPut(id, { start: now, last: now, allowed: allowed, src: owner ? [] : s.list, owner: owner, p: pid, who: callWho(b), chart: !!facts, ok: false });
   c.put("callopen:" + callWho(b), id, 21600);
+  callLive(function (o) { o[id] = Date.now(); });
   // the set-up message the browser sends first: exactly the one the token is locked to
   setup = JSON.parse(JSON.stringify(setup));
   return { ok: true, call_id: id, token: tok, setup: setup, seconds: allowed, free: !owner && s.list.length && s.list[0].free ? Math.min(allowed, s.list[0].left) : 0, owner: owner };
@@ -664,6 +690,7 @@ function callTick(b) {
   const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);
   if (!st || st.done) return { ok: false, error: "ended" };
   st.last = Date.now(); if (b.live) st.ok = true; callPut(id, st);
+  callLive(function (o) { o[id] = Date.now(); });
   return { ok: true, left: Math.max(0, Math.round(st.allowed - (st.last - st.start) / 1000)) };
 }
 // the browser says the call is over; "fail" = Google never answered (nothing charged if that is said within 30 s)

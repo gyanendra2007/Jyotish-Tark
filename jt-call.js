@@ -86,6 +86,8 @@
     ".jtc-sum{text-align:center}.jtc-sum .big{font:800 30px Mukta,system-ui,sans-serif;color:#fff;margin:8px 0 0}.jtc-btns{display:grid;gap:8px;margin:16px 0 0}" +
     ".jtc-btn2{padding:13px;border-radius:999px;border:1.5px solid #E8C77A;background:transparent;color:#FFF3D6;font:700 16px Mukta,system-ui,sans-serif;cursor:pointer}" +
     ".jtc details{margin:14px 0 0;text-align:left;background:rgba(0,0,0,.2);border-radius:14px;padding:10px 12px}.jtc summary{cursor:pointer;font-weight:700;color:#F5D98B}.jtc details p{font-size:14.5px;line-height:1.5;margin:8px 0 0}" +
+    ".jtc-live{display:block;width:max-content;max-width:100%;margin:10px auto 0;padding:5px 14px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(255,255,255,.1)}.jtc-live.ok{color:#86EFAC}.jtc-live.no{color:#FCA5A5}.jtc-live.mid{color:#FDE68A}" +
+    ".jtc-btn2.full{display:block;width:100%;margin:10px 0 0}" +
     ".jtc-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:#C9A98A}" +
     "@media (prefers-reduced-motion:reduce){.jtc-av.talk::after{animation:none;opacity:.8}}";
   function css() { if (document.getElementById("jtcCss")) return; var s = document.createElement("style"); s.id = "jtcCss"; s.textContent = CSS; document.head.appendChild(s); }
@@ -127,11 +129,19 @@
     var buyer = {}; try { buyer = JSON.parse(lsGet("jt-call-buyer", "{}")) || {}; } catch (e) { buyer = {}; }
     if (info && info.error === "off") { b.innerHTML = head(p) + '<div class="jtc-card"><p>' + T("कॉल सेवा अभी बंद है। आप चैट में अपना प्रश्न लिख सकते हैं।", "Calls are switched off right now. You can type your question in the chat.") + "</p></div>"; return; }
     var can = sec >= 20 || (info && info.owner);
+    var freeOnly = !!(info && !info.owner && info.free && info.free >= sec), busy = !!(info && info.busy), fbusy = !!(info && info.freeBusy && freeOnly);
+    var live = !info || !info.ok ? "" : busy ? '<span class="jtc-live no">● ' + T(p.s[0] + " अभी दूसरी कॉल पर हैं", p.s[1] + " is on another call") + "</span>" :
+      fbusy ? '<span class="jtc-live mid">● ' + T("मुफ़्त लाइन अभी भरी है", "Free line is full right now") + "</span>" : '<span class="jtc-live ok">● ' + T("अभी उपलब्ध — तुरंत बात करें", "Available now — talk right away") + "</span>";
+    var wait = '<button type="button" class="jtc-go" data-c="again" style="background:linear-gradient(180deg,#B45309,#92400E);box-shadow:none">🔄 ' + T("थोड़ी देर में फिर देखें", "Check again in a while") + "</button>" +
+      '<button type="button" class="jtc-btn2 full" data-c="done">💬 ' + T("तब तक चैट में मुफ़्त पूछें", "Meanwhile, ask free in the chat") + "</button>";
     var chart = O.hasChart ? '<div class="jtc-chart">✅ ' + T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.") + "</div>" :
       '<div class="jtc-chart">ℹ️ ' + T("कुंडली नहीं जुड़ी — अपने बारे में सटीक उत्तर के लिए पहले जोड़ें।", "No chart yet — add it first for answers about you.") + (O.addChart ? '<button type="button" data-c="chart">' + T("कुंडली जोड़ें", "Add chart") + "</button>" : "") + "</div>";
     b.innerHTML = head(p) + '<p class="jtc-hon">' + T("ज्योतिष तर्क की स्वचालित (AI) आवाज़ सेवा", "Jyotish Tark's automated (AI) voice service") + "</p>" + chart +
-      (can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
-        '<button type="button" class="jtc-go" data-c="start">📞 ' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" : "") +
+      live +
+      (can && busy ? '<p class="jtc-bal">' + T("सभी लाइनें अभी व्यस्त हैं — आमतौर पर 5–10 मिनट में खाली हो जाती हैं।", "All lines are busy — they usually free up in 5–10 minutes.") + "</p>" + wait :
+       can && fbusy ? '<p class="jtc-bal">' + T("मुफ़्त 2 मिनट तब मिलते हैं जब लाइन खाली हो। अभी तुरंत बात करनी हो तो नीचे से मिनट लें।", "The free 2 minutes are given when a line is free. To talk right now, get minutes below.") + "</p>" + wait :
+       can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
+        '<button type="button" class="jtc-go" data-c="start">📞 ' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" : busy ? wait : "") +
       '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
       '<div class="jtc-card"><h3>' + (can ? T("और मिनट लें", "Get more minutes") : T("कॉल के लिए मिनट चुनें", "Choose minutes for the call")) + "</h3>" +
       '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>₹99</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
@@ -205,7 +215,8 @@
     }).then(function (r) {
       if (!r || !r.ok) {
         stopMedia();
-        var m = r && r.error === "pay" ? T("मिनट खत्म हो गए हैं — नीचे से मिनट लें।", "No minutes left — please get minutes below.") : r && r.error === "busy" ? T("अभी बहुत लोग कॉल पर हैं — थोड़ी देर बाद कोशिश करें।", "Calls are very busy right now — please try a little later.") :
+        var m = r && r.error === "pay" ? T("मिनट खत्म हो गए हैं — नीचे से मिनट लें।", "No minutes left — please get minutes below.") : r && r.error === "busy" ? T(p.s[0] + " अभी दूसरी कॉल पर हैं — 5–10 मिनट में फिर कोशिश करें। कोई पैसा नहीं कटा।", p.s[1] + " is on another call — please try in 5–10 minutes. Nothing was charged.") :
+          r && r.error === "busyfree" ? T("मुफ़्त लाइन अभी भरी है — थोड़ी देर में फिर देखें, या तुरंत बात के लिए नीचे से मिनट लें।", "The free line is full — check again soon, or get minutes below to talk right away.") :
           T("कॉल अभी नहीं जुड़ पाई — थोड़ी देर बाद फिर कोशिश करें।", "The call couldn't connect — please try again a little later.") + (r && r.detail ? " (" + r.detail + ")" : "");
         C.over = true; post("callinfo").then(function (i) { plans(i, m); }).catch(function () { plans({ ok: true, seconds: 0 }, m); }); return;
       }
@@ -363,9 +374,9 @@
   // ---------- screen 3: after the call ----------
   function summary(why, used, lines, leftSec) {
     var p = P[O.persona], b = shell();
-    var title = why === "fail" ? T("कॉल नहीं जुड़ पाई 🙏", "The call couldn't connect 🙏") : why === "time" ? T("आपके मिनट पूरे हुए 🙏", "Your minutes are used up 🙏") : why === "drop" ? T("कॉल कट गई", "The call dropped") : T("कॉल समाप्त 🙏", "Call ended 🙏");
+    var title = why === "fail" ? T("लाइन अभी व्यस्त है 🙏", "The line is busy right now 🙏") : why === "time" ? T("आपके मिनट पूरे हुए 🙏", "Your minutes are used up 🙏") : why === "drop" ? T("कॉल कट गई", "The call dropped") : T("कॉल समाप्त 🙏", "Call ended 🙏");
     b.innerHTML = head(p) + '<div class="jtc-sum"><p class="big">' + title + "</p>" +
-      (why === "fail" ? '<p class="jtc-st">' + T("इसके पैसे नहीं कटे। थोड़ी देर बाद फिर कोशिश करें।", "Nothing was charged. Please try again a little later.") + "</p>" : '<p class="jtc-st">' + T("बातचीत: ", "Talked: ") + esc(minsText(Math.max(0, Math.round(used || 0))) || "0") + "</p>") +
+      (why === "fail" ? '<p class="jtc-st">' + T(P[O.persona].s[0] + " अभी दूसरी कॉल पर हैं। कोई पैसा नहीं कटा — 5–10 मिनट में फिर कोशिश करें।", P[O.persona].s[1] + " is on another call. Nothing was charged — please try again in 5–10 minutes.") + "</p>" : '<p class="jtc-st">' + T("बातचीत: ", "Talked: ") + esc(minsText(Math.max(0, Math.round(used || 0))) || "0") + "</p>") +
       (leftSec != null ? '<p class="jtc-bal">' + (leftSec >= 20 ? T("बचे हुए: " + minsText(leftSec), "Left: " + minsText(leftSec)) : T("आपके मिनट खत्म", "No minutes left")) + "</p>" : "") +
       (lines.length ? "<details><summary>" + T("बातचीत पढ़ें", "Read the conversation") + "</summary>" + lines.map(function (l) { return "<p" + (l[0] ? ' style="color:#C9A98A"' : "") + "><b>" + (l[0] ? T("आप", "You") : esc(T(p.s[0], p.s[1]))) + ":</b> " + esc(l[1]) + "</p>"; }).join("") + "</details>" : "") +
       '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">📞 ' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
