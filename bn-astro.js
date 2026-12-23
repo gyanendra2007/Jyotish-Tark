@@ -91,6 +91,7 @@
     9: ["সাধারণ", "কাজে একটু দেরি হতে পারে; ধৈর্য রাখুন, বড়দের পরামর্শ নিন।"], 10: ["শুভ", "কাজে সাফল্য ও সম্মান; দায়িত্ব নিলে ভালো ফল।"],
     11: ["খুব শুভ", "লাভ, খুশির খবর ও বন্ধুর সাহায্য; ইচ্ছে পূরণের দিন।"], 12: ["সাবধান", "খরচ ও ক্লান্তি; ঘুম পুরো করুন, অযথা ভ্রমণ এড়ান।"] };
   var JUPGOOD = [2, 5, 7, 9, 11];
+  var BSLUG = ["mesh", "vrishabh", "mithun", "kark", "singh", "kanya", "tula", "vrishchik", "dhanu", "makar", "kumbh", "meen"];
   function rashifal(box) {
     wait(function () { return window.JTE && window.Astronomy; }, function () {
       var now = new Date(), E = window.JTE, pos = E.grahaPositions(now), ms = E.signOf(pos.Moon.lon), nk = Math.floor(pos.Moon.lon / (360 / 27));
@@ -103,7 +104,7 @@
           var sade = sh === 12 || sh === 1 || sh === 2 ? "শনির সাড়েসাতি চলছে — ধৈর্য ও পরিশ্রমে ফল।" : sh === 4 || sh === 8 ? "শনির ঢাইয়া চলছে — স্বাস্থ্য ও কাজে সতর্কতা।" : sh === 3 || sh === 6 || sh === 11 ? "শনি অনুকূল — পরিশ্রমের ফল মিলবে।" : "";
           var guru = JUPGOOD.indexOf(jh) >= 0 ? "বৃহস্পতি অনুকূল — বড় কাজে সহায়তা।" : "";
           return '<div class="br-c"><b>' + RE[i] + " " + n + ' <span class="br-' + (t[0] === "সাবধান" ? "w" : "ok") + '">' + t[0] + "</span></b><p>" + t[1] + "</p>" + (sade || guru ? "<small>" + [sade, guru].filter(String).join(" ") + "</small>" : "") +
-            '<button type="button" data-br="' + n + '">আমার রাশির বিস্তারিত →</button></div>';
+            '<a class="br-more" href="bn/' + BSLUG[i] + '-rashi.html">সাপ্তাহিক ও মাসিক →</a><button type="button" data-br="' + n + '">AI-কে জিজ্ঞেস করুন →</button></div>';
         }).join("") + "</div>";
       box.onclick = function (e) {
         var b = e.target.closest("[data-br]"); if (!b) return; track("bn_rashifal_ask", { rashi: b.dataset.br });
