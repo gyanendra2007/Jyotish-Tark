@@ -74,7 +74,7 @@
         out.innerHTML = '<div class="cz-card"><div class="cz-big">' + a.e + '</div><h3>You are ' + (/^[AEIOU]/.test(s.el) ? "an " : "a ") + s.el + " " + a.n + "</h3><p>" + esc(a.t[0].toUpperCase() + a.t.slice(1)) + ".</p>" +
           "<p><b>Chinese year:</b> " + s.from + " to " + s.to + " (" + (s.yang ? "Yang" : "Yin") + " " + s.el + ")" + (d.slice(0, 4) !== String(s.y) ? " — born before Chinese New Year, so you belong to the previous year's animal." : "") + "</p>" +
           (v ? '<div class="cz-ved"><b>Your Vedic side:</b> Moon sign (rashi) <b>' + esc(v.rashi) + "</b>, nakshatra <b>" + esc(v.nak) + "</b>" + (v.unsure ? " — the Moon changed sign that day; add your birth time for certainty." : "") + ".<br><small>Chinese astrology reads the year you were born; Vedic astrology reads the exact sky at your birth minute — your Moon sign, ascendant and running dasha.</small></div>" : "") +
-          '<div class="cz-cta"><a href="en/kundali-form.html">Make my free Vedic kundali →</a><button type="button" data-cz-ask="My Chinese sign is ' + s.el + " " + a.n + '. What does my Vedic chart say about 2027?">Ask Jyotish AI about my 2027 →</button></div></div>';
+          '<div class="cz-cta"><a href="en/kundali-form.html">Make my free Vedic kundali →</a><button type="button" data-cz-ask="My Chinese sign is ' + s.el + " " + a.n + '. What does my Vedic chart say about 2027?">Ask Jyotish Expert about my 2027 →</button></div></div>';
         try { if (window.gtag) window.gtag("event", "cz_finder", { animal: a.n }); } catch (x) { /* */ }
       });
     });

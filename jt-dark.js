@@ -88,7 +88,7 @@
     return o;
   }
   function sel(t) { return split(t, ",").map(function (s) { s = s.trim(); if (/^html(?![\w-])/i.test(s)) return "html.jtd" + s.slice(4); if (/^:root/.test(s)) return "html.jtd" + s; return "html.jtd " + s; }).join(","); }
-  var ASIS = /\.jtx-(orb|dot|fab|head|hb)\b|\.jh-ask \.o\b/;   // the Jyotish AI button and its bar are dark and gold already
+  var ASIS = /\.jtx-(orb|dot|fab|head|hb)\b|\.jh-ask \.o\b/;   // the Jyotish Expert button and its bar are dark and gold already
   function asis(css) { return split(css, ";").filter(function (d) { return /^\s*(background|color|border|box-shadow)/.test(d); }).join(";"); }
   function rules(list) {
     var o = "";

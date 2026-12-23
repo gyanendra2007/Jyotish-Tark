@@ -140,7 +140,7 @@ const HEAD_TOP = SRC.slice(0, SRC.indexOf("<title>"));
 const HEADER = SRC.slice(SRC.indexOf('<header class="jt-header'), SRC.indexOf("</header>") + 9).replace(/ aria-current="page"/g, "");
 const FOOTER = SRC.slice(SRC.indexOf('<footer class="jt-footer'), SRC.indexOf("</footer>") + 9);
 const ICONS = SRC.split("\n").filter((l) => /rel="icon"|apple-touch-icon/.test(l)).map((l) => l.trim()).join("\n");
-const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=115"])[0];
+const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=116"])[0];
 const THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=30"])[0];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const today = new Date().toISOString().slice(0, 10);
@@ -190,7 +190,7 @@ function page(slug, title, desc, keywords, h1, crumb, body, faq) {
     <script src="${SITEJS}" defer></script>
     ${ICONS}
     ${CSS}
-<script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=4"></scr'+'ipt>')}}catch(e){}})()</script>
+<script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
 </head>
 <body class="min-h-screen">
 ${HEADER}

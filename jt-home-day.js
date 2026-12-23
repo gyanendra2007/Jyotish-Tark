@@ -13,19 +13,19 @@
       geo: "आपके स्थान", tz: "के समय से ", nocity: "(आपका शहर सूची में नहीं — बदलें → मेरी लोकेशन) ", change: "बदलें", tithi: "📿 तिथि", nak: "⭐ नक्षत्र", yoga: "🧘 योग", kar: "🔸 करण", moon: "🌙 चंद्र राशि", sun: "☀️ सूर्य राशि",
       then: "फिर", good: "शुभ समय", bad: "नए काम से बचें", bm: "ब्रह्म मुहूर्त", ab: "अभिजित", noab: "(बुधवार को वर्जित)", gd: "गोधूलि", rk: "राहुकाल", yg: "यमगंड", gk: "गुलिक काल", sr: "सूर्योदय", ss: "सूर्यास्त", mr: "चंद्रोदय", ms: "चंद्रास्त", today: "आज: ",
       head: function (n) { return n + " राशि · आज"; }, house: function (h, t) { return "चंद्रमा आपकी राशि से " + ["पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"][h - 1] + " भाव में — " + t; },
-      work: "💼 काम:", fam: "❤️ परिवार:", rem: "🙏 उपाय:", full: "पूरा राशिफल पढ़ें", ai: "✨ AI से पूछें", q: function (n) { return "आज " + n + " राशि वालों को किन बातों का ध्यान रखना चाहिए?"; },
+      work: "💼 काम:", fam: "❤️ परिवार:", rem: "🙏 उपाय:", full: "पूरा राशिफल पढ़ें", ai: "✨ एक्सपर्ट से पूछें", q: function (n) { return "आज " + n + " राशि वालों को किन बातों का ध्यान रखना चाहिए?"; },
       wk: "आपके अगले 7 दिन", wd: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"], g: "अनुकूल", m: "मिला-जुला", c: "सावधानी", next: "अगला अच्छा दिन: ", lv: ["अनुकूल दिन", "मिला-जुला दिन", "सावधानी का दिन"] },
     en: { ph: ["Type your question — e.g. When will I get married?", "e.g. Should I change my job?", "e.g. When is Rahu kaal today?", "e.g. What should I do in sade sati?"],
       geo: "your location", tz: "", nocity: "(your city isn’t listed — use Change → my location) ", change: "Change", tithi: "📿 Tithi", nak: "⭐ Nakshatra", yoga: "🧘 Yoga", kar: "🔸 Karana", moon: "🌙 Moon sign", sun: "☀️ Sun sign",
       then: "then", good: "Good times", bad: "Avoid starting new work", bm: "Brahma muhurat", ab: "Abhijit", noab: "(not used on Wednesday)", gd: "Godhuli", rk: "Rahu kaal", yg: "Yamaganda", gk: "Gulika", sr: "Sunrise", ss: "Sunset", mr: "Moonrise", ms: "Moonset", today: "Today: ",
       head: function (n) { return n + " · today"; }, house: function (h, t) { return "The Moon is in the " + h + (["st", "nd", "rd"][h - 1] || "th") + " house from your sign" + (/careful/.test(t) ? " — a day to be careful" : ""); },
-      work: "💼 Work:", fam: "❤️ Family:", rem: "🙏 Remedy:", full: "Read the full horoscope", ai: "✨ Ask the AI", q: function (n) { return "What should I keep in mind today as a " + n + " Moon sign?"; },
+      work: "💼 Work:", fam: "❤️ Family:", rem: "🙏 Remedy:", full: "Read the full horoscope", ai: "✨ Ask our expert", q: function (n) { return "What should I keep in mind today as a " + n + " Moon sign?"; },
       wk: "Your next 7 days", wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], g: "favourable", m: "mixed", c: "take care", next: "Next good day: ", lv: ["Favourable", "Mixed", "Take care"] },
     bn: { ph: ["আপনার প্রশ্ন লিখুন — যেমন: আমার বিয়ে কবে হবে?", "যেমন: চাকরি বদলাব কি না?", "যেমন: আজ রাহুকাল কখন?", "যেমন: সাড়েসাতিতে কী করব?"],
       geo: "আপনার স্থান", tz: "— এখানকার সময় ", nocity: "(আপনার শহর তালিকায় নেই — বদলান → আমার লোকেশন) ", change: "বদলান", tithi: "📿 তিথি", nak: "⭐ নক্ষত্র", yoga: "🧘 যোগ", kar: "🔸 করণ", moon: "🌙 চন্দ্র রাশি", sun: "☀️ সূর্য রাশি",
       then: "পরে", good: "শুভ সময়", bad: "নতুন কাজ এড়িয়ে চলুন", bm: "ব্রাহ্ম মুহূর্ত", ab: "অভিজিৎ", noab: "(বুধবারে বর্জিত)", gd: "গোধূলি", rk: "রাহুকাল", yg: "যমগণ্ড", gk: "গুলিক কাল", sr: "সূর্যোদয়", ss: "সূর্যাস্ত", mr: "চন্দ্রোদয়", ms: "চন্দ্রাস্ত", today: "আজ: ",
       head: function (n) { return n + " রাশি · আজ"; }, house: function (h, t) { return "চন্দ্র আপনার রাশি থেকে " + ["প্রথম", "দ্বিতীয়", "তৃতীয়", "চতুর্থ", "পঞ্চম", "ষষ্ঠ", "সপ্তম", "অষ্টম", "নবম", "দশম", "একাদশ", "দ্বাদশ"][h - 1] + " ভাবে" + (h === 8 || h === 12 ? " — সাবধানের দিন" : ""); },
-      work: "💼 কাজ:", fam: "❤️ পরিবার:", rem: "🙏 উপায়:", full: "পুরো রাশিফল পড়ুন", ai: "✨ AI-কে জিজ্ঞেস করুন", q: function (n) { return "আজ " + n + " রাশির মানুষের কী কী খেয়াল রাখা উচিত?"; },
+      work: "💼 কাজ:", fam: "❤️ পরিবার:", rem: "🙏 উপায়:", full: "পুরো রাশিফল পড়ুন", ai: "✨ এক্সপার্টকে জিজ্ঞেস করুন", q: function (n) { return "আজ " + n + " রাশির মানুষের কী কী খেয়াল রাখা উচিত?"; },
       wk: "আপনার আগামী ৭ দিন", wd: ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"], g: "অনুকূল", m: "মিশ্র", c: "সাবধান", next: "পরের ভালো দিন: ", lv: ["অনুকূল দিন", "মিশ্র দিন", "সাবধানের দিন"] }
   }, t = TX[LG];
 

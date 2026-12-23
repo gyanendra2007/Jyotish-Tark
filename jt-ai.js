@@ -446,7 +446,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=9").then(function () {
+    script("jt-call.js?v=10").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function () { return context("", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -484,7 +484,7 @@
   function pickPersona(q) { takePagePersona(); if (S.pfix && PERS[S.pfix]) return S.pfix; for (var i = 0; i < PRX.length; i++) if (PRX[i][1].test(q)) return PRX[i][0]; return "arjun"; }
   var ABROAD = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return !!z && !/^Asia\/(Kolkata|Calcutta|Kathmandu)$/.test(z); } catch (e) { return false; } })();
   function whoHTML(id) { var p = PERS[id]; return p ? '<div class="jt-ai-who"><i style="background:' + p.c + '">' + p.i + "</i><b>" + esc(T(p.n[0], p.n[1])) + "</b><small>" + esc(T(p.r[0], p.r[1])) + "</small></div>" : ""; }
-  // the chat window's header shows the chosen expert (restored to "Jyotish AI" in the general chat)
+  // the chat window's header shows the chosen expert (restored to "Jyotish Expert" in the general chat)
   function headFor() {
     var el = root, hd = null; for (var i = 0; i < 6 && el && !hd; i++) { el = el.parentElement; hd = el && el.querySelector(".jtx-head"); }
     if (!hd) return;
@@ -542,14 +542,14 @@
           T("आपकी अपनी कुंडली देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your own chart. No name or phone asked.") + "</small></span></button>");
       log.appendChild(d); return;
     }
-    d.innerHTML = WHEEL + "<h3>" + T("नमस्ते 🙏 मैं ज्योतिष AI हूँ", "Namaste 🙏 I'm Jyotish AI") + "</h3><p>" +
+    d.innerHTML = WHEEL + "<h3>" + T("नमस्ते 🙏 मैं ज्योतिष एक्सपर्ट हूँ", "Namaste 🙏 I'm Jyotish Expert") + "</h3><p>" +
       T("मैं वैदिक ज्योतिष का AI सहायक हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?", "I'm an AI helper for Vedic astrology. How can I help you today?") + "</p><p>" +
       T("करियर, विवाह, धन, दशा या आज का दिन — जो भी जानना हो, अपने शब्दों में लिखिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", "Career, marriage, money, your dasha or just today — ask in your own words. Your first " + (S.free || 11) + " questions are free, no login needed.", "কেরিয়ার, বিয়ে, টাকাপয়সা, দশা বা আজকের দিন — যা জানতে চান নিজের ভাষায় লিখুন। প্রথম " + (S.free || 11) + "টি প্রশ্ন বিনামূল্যে, লগইন ছাড়াই।") + "</p>" +
       (S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — सटीक उत्तर पाएँ", "Add my chart — get answers for you") + "</b><small>" +
         T("लग्न, राशि, दशा, साढ़ेसाती देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your ascendant, sign, dasha and sade sati. No name or phone asked.") + "</small></span></button>");
     log.appendChild(d);
   }
-  function reset() { S.hist = []; S.pro = 0; S.pfix = ""; S.plast = ""; persist(); }   // "New chat" returns to the general Jyotish AI
+  function reset() { S.hist = []; S.pro = 0; S.pfix = ""; S.plast = ""; persist(); }   // "New chat" returns to the general Jyotish Expert
   function acctToken() { try { var a = JSON.parse(localStorage.getItem("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function chips() {
     var c = [].filter.call(root.querySelectorAll(".jt-ai-chips"), function (x) { return !x.closest(".jt-ai-log"); })[0], sug = S.pfix && PERS[S.pfix] ? [] /* the expert's own welcome already offers their questions */ : (!S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : []);

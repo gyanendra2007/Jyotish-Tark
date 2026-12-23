@@ -152,7 +152,7 @@
       '<div class="jtc-row"><label>' + T("नाम", "Name") + '<input name="cn" autocomplete="name" value="' + esc(buyer.n || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="cp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(buyer.p || "") + '"></label></div>' +
       '<p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:12.5px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
       '<button type="button" class="jtc-btn2 full" data-c="refer">🎁 ' + T("दोस्त को भेजें, 2 मिनट मुफ़्त पाएँ", "Invite a friend, get 2 free minutes") + "</button>" +
-      '<p class="jtc-note">🎧 ' + T("हेडफ़ोन लगाकर बात करें तो आवाज़ सबसे साफ़ रहती है।", "Earphones give the clearest sound.") + "</p>";
+      '<p class="jtc-note">🎧 ' + T("हेडफ़ोन लगाकर बात करें तो आवाज़ सबसे साफ़ रहती है।", "Earphones give the clearest sound.") + "<br>" + T("आप हमारे AI एक्सपर्ट से बात करेंगे।", "You will be talking to our AI expert.") + "</p>";
   }
   function buy(btn) {
     var b = box, er = b.querySelector(".jtc-berr"), name = b.querySelector("[name=cn]").value.trim(), phone = b.querySelector("[name=cp]").value.replace(/\D/g, "").slice(-10);

@@ -1,10 +1,11 @@
 /* Jyotish Tark — Bengali words for the AI chat, experts and calls. Loaded only on /bn/ pages (before jt-site.js); the scripts use it when <html lang="bn">. */
 window.JT_BN = {
-"Jyotish AI": "জ্যোতিষ AI",
-"Open Jyotish AI — ask anything": "জ্যোতিষ AI খুলুন — যা খুশি জিজ্ঞেস করুন",
+"You will be talking to our AI expert.": "আপনি আমাদের AI এক্সপার্টের সঙ্গে কথা বলবেন।",
+"Jyotish Expert": "জ্যোতিষ এক্সপার্ট",
+"Open Jyotish Expert — ask anything": "জ্যোতিষ এক্সপার্ট খুলুন — যা খুশি জিজ্ঞেস করুন",
 "New chat": "নতুন কথোপকথন",
 "Ask for free": "বিনামূল্যে জিজ্ঞেস করুন",
-"Vedic astrology assistant · online": "বৈদিক জ্যোতিষ সহায়ক · অনলাইন",
+"AI astrology assistant · online": "AI জ্যোতিষ সহায়ক · অনলাইন",
 "The call couldn't open — check the connection and try again.": "কল খোলা গেল না — ইন্টারনেট দেখে আবার চেষ্টা করুন।",
 "Call": "কল",
 "online": "অনলাইন",
@@ -13,7 +14,7 @@ window.JT_BN = {
 "₹99 for 10 min · or ₹11/min · first call 2 min free": "১০ মিনিট ₹৯৯ · অথবা ₹১১/মিনিট · প্রথম কলে ২ মিনিট বিনামূল্যে",
 "Add my chart — answers for me": "আমার কুণ্ডলী যোগ করুন — আমার জন্য উত্তর",
 "Answers from your own chart. No name or phone asked.": "আপনার নিজের কুণ্ডলী দেখে উত্তর। নাম বা ফোন চাওয়া হয় না।",
-"Namaste 🙏 I'm Jyotish AI": "নমস্কার 🙏 আমি জ্যোতিষ AI",
+"Namaste 🙏 I'm Jyotish Expert": "নমস্কার 🙏 আমি জ্যোতিষ এক্সপার্ট",
 "I'm an AI helper for Vedic astrology. How can I help you today?": "আমি বৈদিক জ্যোতিষের AI সহায়ক। বলুন, আজ কীভাবে সাহায্য করতে পারি?",
 "Add my chart — get answers for you": "আমার কুণ্ডলী যোগ করুন — সঠিক উত্তর পান",
 "Answers from your ascendant, sign, dasha and sade sati. No name or phone asked.": "লগ্ন, রাশি, দশা ও সাড়েসাতি দেখে উত্তর। নাম বা ফোন চাওয়া হয় না।",

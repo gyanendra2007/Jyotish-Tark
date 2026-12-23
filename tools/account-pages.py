@@ -5,10 +5,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 def wr(p, s): open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(s)
 TXT = {
- 'hi': dict(src='my-report.html', out='account.html', title='मेरा खाता — Jyotish Tark', desc='Google से एक टैप में लॉगिन करें: खरीदी रिपोर्ट दोबारा खोलें, परिवार की कुंडलियाँ सहेजें और ज्योतिष AI से पूछें।',
+ 'hi': dict(src='my-report.html', out='account.html', title='मेरा खाता — Jyotish Tark', desc='Google से एक टैप में लॉगिन करें: खरीदी रिपोर्ट दोबारा खोलें, परिवार की कुंडलियाँ सहेजें और ज्योतिष एक्सपर्ट से पूछें।',
    crumb='<a href="index.html">होम</a> / मेरा खाता', h1='मेरा खाता', lead='रिपोर्ट, कुंडलियाँ और आपकी राशि — एक जगह, हर फ़ोन पर। खाता ज़रूरी नहीं: सब मुफ़्त टूल बिना लॉगिन भी चलते हैं।',
    note='ज्योतिष मार्गदर्शन है, गारंटी नहीं। आपका डेटा कभी बेचा नहीं जाता।', url='account.html'),
- 'en': dict(src='en/my-report.html', out='en/account.html', title='My account — Jyotish Tark', desc='Sign in with Google in one tap: reopen the reports you bought, save family charts and ask Jyotish AI.',
+ 'en': dict(src='en/my-report.html', out='en/account.html', title='My account — Jyotish Tark', desc='Sign in with Google in one tap: reopen the reports you bought, save family charts and ask Jyotish Expert.',
    crumb='<a href="en/index.html">Home</a> / My account', h1='My account', lead='Reports, charts and your sign — in one place, on every phone. An account is optional: all free tools work without signing in.',
    note='Astrology is guidance, not a guarantee. Your data is never sold.', url='en/account.html'),
  'admin': dict(src='my-report.html', out='wallet-admin.html', title='वॉलेट — मालिक पेज', desc='Owner page', crumb='<a href="index.html">होम</a> / वॉलेट (मालिक)', h1='वॉलेट — मालिक पेज',
@@ -26,7 +26,7 @@ for lg, t in TXT.items():
     s = re.sub(r'\s*<script src="(https://cdn\.jsdelivr\.net/npm/astronomy-engine[^"]*|(\.\./)?(birth-chart-calculator|kp-engine|kp-extra|jt-calc(-en)?|jt-checkout|calc-account(-en)?)\.js[^"]*)" defer></script>', '', s)
     pre = ''  # en pages carry <base href="../">
     s = re.sub(r'<script>\(function\(\)\{try\{var q=new URLSearchParams\(location.search\);if\(!q.get\("lang"\)\).*?</script>\n?', '', s, flags=re.S)
-    s = s.replace('</head>', '    <script src="' + pre + ('jt-wallet-admin.js?v=8' if lg == 'admin' else 'jt-account.js?v=9') + '" defer></script>\n</head>', 1)
+    s = s.replace('</head>', '    <script src="' + pre + ('jt-wallet-admin.js?v=8' if lg == 'admin' else 'jt-account.js?v=10') + '" defer></script>\n</head>', 1)
     a = s.index('<main id="main"'); a = s.index('>', a) + 1; b = s.index('</main>')
     css = ('<style>.ja-top{max-width:880px;margin:0 auto;padding:22px 16px 6px;font-family:Mukta,system-ui,sans-serif}.ja-top nav{font-size:14px;color:#7A6656;margin-bottom:6px}.ja-top nav a{color:#7A1F1F}'
            '.ja-top h1{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:clamp(30px,5vw,42px);color:#5A1430;margin:0 0 6px}.ja-top p{margin:0;color:#5B4636;font-size:16.5px;line-height:1.6}'

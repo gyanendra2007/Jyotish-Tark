@@ -216,7 +216,7 @@ L = {
  'hi': dict(
    pre='', ex=['मेरी शादी कब होगी?', 'नौकरी में बदलाव करूँ या नहीं?', 'आज राहुकाल कब है?'],
    ph=['अपना प्रश्न लिखिए — जैसे: मेरी शादी कब होगी?', 'जैसे: नौकरी कब लगेगी?', 'जैसे: साढ़ेसाती में क्या करें?', 'जैसे: आज कौन-सा काम शुभ है?'],
-   ask_lbl='ज्योतिष AI से पूछें', ask_btn='पूछें', ex_lbl='लोग पूछते हैं:',
+   ask_lbl='ज्योतिष एक्सपर्ट से पूछें', ask_btn='पूछें', ex_lbl='लोग पूछते हैं:',
    today_k='आज · <span id="jtCity">लखनऊ</span>', today_h='आपका आज', today_p='आज का पंचांग और आपकी राशि पर चंद्रमा का गोचर — रोज़ बदलता है।',
    pan_k='आज का पंचांग', full_pan='पूरा पंचांग देखें', pan_href='panchang.html',
    pick_h='आपकी राशि का आज', pick_sm='अपनी चंद्र राशि चुनें — याद रखी जाएगी। राशि नहीं पता? <a href="kundali-form.html">मुफ़्त कुंडली से जानें</a>',
@@ -226,7 +226,7 @@ L = {
  'en': dict(
    pre='../', ex=['When will I get married?', 'Should I change my job?', 'When is Rahu kaal today?'],
    ph=['Type your question — e.g. When will I get married?', 'e.g. When will I get a job?', 'e.g. What to do in sade sati?', 'e.g. What is good to do today?'],
-   ask_lbl='Ask Jyotish AI', ask_btn='Ask', ex_lbl='People ask:',
+   ask_lbl='Ask Jyotish Expert', ask_btn='Ask', ex_lbl='People ask:',
    today_k='TODAY · <span id="jtCity">LUCKNOW</span>', today_h='Your day today', today_p="Today's panchang and the Moon's transit over your sign — changes every day.",
    pan_k="TODAY'S PANCHANG", full_pan='See the full panchang', pan_href='panchang.html',
    pick_h='Your sign today', pick_sm='Pick your Moon sign — we\'ll remember it. Don\'t know it? <a href="kundali-form.html">Find it with the free kundali</a>',
@@ -306,7 +306,7 @@ function show(r){var out=document.getElementById("jtOut");if(mi<0||r<0)return;
  document.querySelectorAll("#jtRp button").forEach(function(b){b.setAttribute("aria-pressed",String(+b.getAttribute("data-r")===r));});
  var h=((mi-r+12)%12)+1,img='<img src="'+PRE+"images/ui/rashi-"+K[r]+'.webp" alt="" width="46" height="46">';
  if(LG==="en"){var e=EH[h],sc=bh?bh[h].score:null;
-  out.innerHTML='<div class="hd">'+img+"<div><b>"+N[r]+" · today</b><small>The Moon is in the "+OE[h-1]+" house from your sign — "+esc(e[0])+"</small></div></div>"+meter(sc,true)+"<p>"+esc(e[1])+"</p><p><b>🙏 Simple remedy:</b> "+esc(e[2])+'</p><div class="row"><a class="jh-btn p" href="rashifal.html">Full horoscope</a><button type="button" class="jh-btn s" data-q="What should I keep in mind today as a '+N[r]+' Moon sign?">✨ Ask Jyotish AI</button></div>';}
+  out.innerHTML='<div class="hd">'+img+"<div><b>"+N[r]+" · today</b><small>The Moon is in the "+OE[h-1]+" house from your sign — "+esc(e[0])+"</small></div></div>"+meter(sc,true)+"<p>"+esc(e[1])+"</p><p><b>🙏 Simple remedy:</b> "+esc(e[2])+'</p><div class="row"><a class="jh-btn p" href="rashifal.html">Full horoscope</a><button type="button" class="jh-btn s" data-q="What should I keep in mind today as a '+N[r]+' Moon sign?">✨ Ask Jyotish Expert</button></div>';}
  else{var b=bh[h],s1=function(x){return String(x||"").split("।")[0]+"।";};
   out.innerHTML='<div class="hd">'+img+"<div><b>"+N[r]+" राशि · आज</b><small>चंद्रमा आपकी राशि से "+ORD[h-1]+" भाव में — "+esc(b.tag)+"</small></div></div>"+meter(b.score)+"<p><b>💼 काम:</b> "+esc(s1(b.career))+"</p><p><b>❤️ परिवार:</b> "+esc(s1(b.love))+"</p><p><b>🙏 उपाय:</b> "+esc(b.remedy)+'</p><div class="row"><a class="jh-btn p" href="rashifal.html">पूरा राशिफल पढ़ें</a><button type="button" class="jh-btn s" data-q="आज '+N[r]+' राशि वालों को किन बातों का ध्यान रखना चाहिए?">✨ AI से पूछें</button></div>';}
  out.insertAdjacentHTML("beforeend",'<div class="jt-wk" id="jtWk" aria-live="polite"></div>');
@@ -363,7 +363,7 @@ FAQ_HI = [
  ('क्या कुंडली सच में मुफ़्त है?', 'हाँ। <a href="kundali-form.html">मुफ़्त कुंडली</a> में लग्न चार्ट, नवांश, ग्रह, दशा और 12 अध्याय का विश्लेषण स्क्रीन पर मुफ़्त मिलता है। भुगतान वाली सेवाएँ अलग हैं: रिपोर्ट और परामर्श।'),
  ('भुगतान वाली रिपोर्ट कब मिलती है?', 'प्रेम जीवन (₹299), विवाह मिलान (₹399) और सम्पूर्ण कुंडली (₹299) भुगतान के तुरंत बाद इसी वेबसाइट पर बनती है और PDF डाउनलोड हो जाती है।'),
  ('ज्योतिषी से बात कैसे करें?', 'पहली बार बात करने वालों के लिए पहली 5 मिनट की कॉल मुफ़्त है (एक नंबर पर एक बार)। उसके बाद ऑडियो कॉल ₹301 से। <a href="consultation.html">परामर्श पेज</a> पर समय और शुल्क देखें।'),
- ('ज्योतिष AI क्या है? क्या उस पर भरोसा करें?', 'ज्योतिष AI सामान्य प्रश्नों, पंचांग और आपकी कुंडली के आधार पर दिशा देता है — मुफ़्त और बिना लॉगिन। AI से गलती हो सकती है, इसलिए बड़े फ़ैसलों से पहले ज्योतिषी से बात करें।'),
+ ('ज्योतिष एक्सपर्ट क्या है? क्या उस पर भरोसा करें?', 'ज्योतिष एक्सपर्ट सामान्य प्रश्नों, पंचांग और आपकी कुंडली के आधार पर दिशा देता है — मुफ़्त और बिना लॉगिन। AI से गलती हो सकती है, इसलिए बड़े फ़ैसलों से पहले ज्योतिषी से बात करें।'),
  ('क्या मेरी जानकारी सुरक्षित है?', 'मुफ़्त कुंडली और टूल की गणना आपके फ़ोन/ब्राउज़र में होती है। AI को आपका नाम या जन्म विवरण नहीं भेजा जाता, केवल गणना का सार। <a href="privacy-policy.html">गोपनीयता नीति</a> देखें।'),
  ('क्या ज्योतिष परिणाम की गारंटी देता है?', 'नहीं। ज्योतिष मार्गदर्शन है, गारंटी नहीं। स्वास्थ्य, क़ानूनी या आर्थिक फ़ैसलों के लिए योग्य डॉक्टर, वकील या सलाहकार से मिलें।')]
 def faq_html(items, k, h):
@@ -534,7 +534,7 @@ def tools_box(html, lg):
         a = html.find('<form class="jh-form" id="enQuick"')
     if 'id="jht"' in html:
         html = re.sub(r'<div class="jht-tabs".*?</div>', lambda m: bar, html, count=1, flags=re.S)
-        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=22', html)
+        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=23', html)
     if a < 0:
         return html
     b = html.index('</form>', a) + len('</form>')

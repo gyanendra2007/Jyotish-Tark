@@ -153,7 +153,7 @@ const out = [...Array(12)].map((_, i) => forRashi(i + 1));
 // ---------- page ----------
 const SRC = fs.readFileSync(path.join(ROOT, "kp-astrology.html"), "utf8");
 const HEAD_TOP = SRC.slice(0, SRC.indexOf("<title>"));
-const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=115"])[0], THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=30"])[0];   // same versions as the rest of the site
+const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=116"])[0], THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=30"])[0];   // same versions as the rest of the site
 const HEADER = SRC.slice(SRC.indexOf('<header class="jt-header'), SRC.indexOf("</header>") + 9).replace(/ aria-current="page"/g, "");
 const FOOTER = SRC.slice(SRC.indexOf('<footer class="jt-footer'), SRC.indexOf("</footer>") + 9);
 const ICONS = SRC.split("\n").filter((l) => /rel="icon"|apple-touch-icon/.test(l)).map((l) => l.trim()).join("\n");
@@ -219,7 +219,7 @@ const html = `${HEAD_TOP}<title>${esc(title)}</title>
     .wr-cta{background:var(--mr);color:#FBF6EC;border-radius:16px;padding:16px 18px;margin:0 0 24px}.wr-cta a{color:#F1D99A;font-weight:700}
     @media (max-width:760px){.wr-grid{grid-template-columns:1fr}.wr-card dl{grid-template-columns:1fr}.wr-card dt{margin-top:4px}}
     </style>
-<script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=4"></scr'+'ipt>')}}catch(e){}})()</script>
+<script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
 </head>
 <body class="min-h-screen">
 ${HEADER}
