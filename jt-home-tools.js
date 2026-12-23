@@ -11,7 +11,10 @@
     ".jht-fs>*,.jht-fs label,.jht-fs div,.jhB-form .row>*,.jhB-form .jh-form>*{min-width:0}" +
     "@supports (-webkit-touch-callout:none){.jht input[type=date],.jht input[type=time],.jhB-form input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}}"; document.head.appendChild(st); })();
   var EN = R.getAttribute("data-lang") === "en", PRE = EN ? "../" : "";
-  var T = function (h, e) { return EN ? e : h; };
+  var BN = R.getAttribute("data-lang") === "bn", BW = BN ? {"Place of birth": "জন্মস্থান", "First letters of the city, e.g. Del": "শহরের নাম ইংরেজিতে, যেমন Kol", "Name": "নাম", "e.g. Rahul": "যেমন Rahul", "Date of birth": "জন্মতারিখ", "Birth time": "জন্মসময়", "Please fill the boxes marked in red": "লাল ঘেরা ঘরগুলো ভরুন", " — choose the birth place from the list.": " — জন্মস্থান তালিকা থেকে বাছুন।", "Gun Milan (36 points)": "কোষ্ঠী মিলান (৩৬ গুণ)", "Birth details of both — Ashtakoot score, Mangal dosha and Nadi/Bhakoot exceptions open at once.": "দুজনের জন্মতথ্য দিন — অষ্টকূট মিলান, মঙ্গল দোষ ও পরিহার তখনই, বাংলায়।", "👨 Boy": "👨 পাত্র (ছেলে)", "👩 Girl": "👩 পাত্রী (মেয়ে)", "See the match →": "মিলান দেখুন →", "Free KP chart": "বিনামূল্যে KP কুণ্ডলী", "Sub-lords, cusps and ruling planets — made at once on the KP page.": "সাব-লর্ড, কাস্প ও রুলিং প্ল্যানেট — KP পেজে তখনই তৈরি হয় (English-এ)।", "Your birth details": "আপনার জন্মতথ্য", "See my KP chart →": "KP কুণ্ডলী দেখুন →", "Numerology": "সংখ্যাতত্ত্ব", "Root number, destiny number, name number and this year’s personal year — free.": "মূলাঙ্ক, ভাগ্যাঙ্ক, নামাঙ্ক ও এ বছরের ব্যক্তিগত বছর — বিনামূল্যে (English-এ)।", "Your details": "আপনার তথ্য", "Full name": "পুরো নাম (ইংরেজি অক্ষরে)", "See my report →": "রিপোর্ট দেখুন →", "Steps": "ধাপ", "Question": "প্রশ্ন", "Birth details": "জন্মতথ্য", "Free insights": "বিনামূল্যে ইঙ্গিত", "What is your question about?": "আপনার প্রশ্ন কী নিয়ে?", "Pick one — you get 2 free insights from your real birth chart.": "একটি বাছুন — জ্যোতিষ AI বাংলায় উত্তর দেবে, আপনার নিজের কুণ্ডলী দেখে।", "Change": "বদলান", "Career & job": "কেরিয়ার ও চাকরি", "Marriage & relationship": "বিয়ে ও সম্পর্ক", "Money & business": "অর্থ ও ব্যবসা", "Health & mind": "স্বাস্থ্য ও মন", "Saturn / Rahu": "শনি / রাহুর প্রভাব"} : {};
+  // Bengali: "my question" opens the AI chat, which answers in Bengali
+  var BQ = { career: "আমার কেরিয়ার ও চাকরি কেমন যাবে? কুণ্ডলী দেখে বলুন।", marriage: "আমার বিয়ে ও সম্পর্ক নিয়ে কুণ্ডলী কী বলছে?", money: "আমার অর্থ ও ব্যবসার অবস্থা কবে ভালো হবে?", health: "আমার মন ও স্বাস্থ্য নিয়ে কুণ্ডলী কী ইঙ্গিত দেয়?", shani: "আমার উপর এখন শনি বা রাহুর কী প্রভাব চলছে?" };
+  var T = function (h, e) { return EN ? e : BN ? BW[e] || e : h; };
   var K = R.querySelector('[data-p="k"]'), X = R.querySelector(".jht-x");
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ga(n, p) { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } }
@@ -73,7 +76,7 @@
   }
   function fail(box, miss) {
     var e = box.querySelector(".jht-err"); e.hidden = false;
-    e.textContent = T("कृपया लाल घेरे वाले खाने भरें", "Please fill the boxes marked in red") + (miss.some(function (m) { return m && m.closest(".jht-pl"); }) ? T(" — जन्म स्थान सूची में से चुनें।", " — choose the birth place from the list.") : "।");
+    e.textContent = T("कृपया लाल घेरे वाले खाने भरें", "Please fill the boxes marked in red") + (miss.some(function (m) { return m && m.closest(".jht-pl"); }) ? T(" — जन्म स्थान सूची में से चुनें।", " — choose the birth place from the list.") : EN ? "." : "।");
     box.querySelectorAll("[aria-invalid]").forEach(function (x) { x.removeAttribute("aria-invalid"); });
     miss.forEach(function (m) { if (m) m.setAttribute("aria-invalid", "true"); });
     if (miss[0]) miss[0].focus();
@@ -104,15 +107,16 @@
   var SUB = {
     m: function (box) {
       var miss = [], b = readP("b", { time: 1, place: 1 }, miss), g = readP("g", { time: 1, place: 1 }, miss); if (miss.length) return fail(box, miss);
+      if (BN) return go("bn/kundali-milan.html", [["b", b], ["g", g]].reduce(function (l, x) { return l.concat([["n", x[1].name], ["d", x[1].dob], ["t", x[1].time], ["p", x[1].place]].map(function (y) { return ['.bk-m [name="' + x[0] + y[0] + '"]', y[1]]; })); }, []), ".bk-m", "milan");
       go("guna-milan-calculator.html", [["#gbName", b.name], ["#gbDob", b.dob], ["#gbTime", b.time], ["#gbPlace", b.place, b.lat, b.lng], ["#ggName", g.name], ["#ggDob", g.dob], ["#ggTime", g.time], ["#ggPlace", g.place, g.lat, g.lng]], "#gmForm", "milan");
     },
     kp: function (box) {
       var miss = [], a = readP("kp", { time: 1, place: 1, nameReq: 1 }, miss); if (miss.length) return fail(box, miss);
-      go("kp-astrology.html", [["#kpName", a.name], ["#kpDob", a.dob], ["#kpTime", a.time], ["#kpPlace", a.place, a.lat, a.lng]], "#kpForm", "kp");
+      go((BN ? "en/" : "") + "kp-astrology.html", [["#kpName", a.name], ["#kpDob", a.dob], ["#kpTime", a.time], ["#kpPlace", a.place, a.lat, a.lng]], "#kpForm", "kp");
     },
     n: function (box) {
       var d = val("nmd"); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return fail(box, [document.getElementById("nmd")]);
-      go("numerology.html", [['#nmMainForm [name="dob"]', d], ['#nmMainForm [name="nm"]', val("nmn")]], "#nmMainForm", "numerology");
+      go((BN ? "en/" : "") + "numerology.html", [['#nmMainForm [name="dob"]', d], ['#nmMainForm [name="nm"]', val("nmn")]], "#nmMainForm", "numerology");
     }
   };
 
@@ -127,7 +131,7 @@
   var worry = null;
   var dots = function (n) { return '<ol class="jht-steps" aria-label="' + T("चरण", "Steps") + '">' + [1, 2, 3].map(function (i) { return '<li class="' + (i < n ? "d" : i === n ? "on" : "") + '"><b>' + i + "</b>" + [T("प्रश्न", "Question"), T("जन्म विवरण", "Birth details"), T("मुफ़्त संकेत", "Free insights")][i - 1] + "</li>"; }).join("") + "</ol>"; };
   function step1() {
-    return dots(1) + "<h2>" + T("आपका प्रश्न किस बारे में है?", "What is your question about?") + '</h2><p class="sm">' + T("एक चुनें — आपकी असली कुंडली से 2 मुफ़्त संकेत मिलेंगे।", "Pick one — you get 2 free insights from your real birth chart.") + '</p><div class="jht-wy">' +
+    return (BN ? "" : dots(1)) + "<h2>" + T("आपका प्रश्न किस बारे में है?", "What is your question about?") + '</h2><p class="sm">' + T("एक चुनें — आपकी असली कुंडली से 2 मुफ़्त संकेत मिलेंगे।", "Pick one — you get 2 free insights from your real birth chart.") + '</p><div class="jht-wy">' +
       W.map(function (w) { return '<button type="button" data-w="' + w[0] + '"><i>' + w[1] + "</i>" + T(w[2], w[3]) + "</button>"; }).join("") + "</div>";
   }
   function step2() {
@@ -206,6 +210,7 @@
   function wireW(box) {
     box.addEventListener("click", function (e) {
       var w = e.target.closest("[data-w]"), bk = e.target.closest("[data-back]");
+      if (w && BN) { ga("home_worry", { worry: w.getAttribute("data-w") }); if (window.JT_ASK) window.JT_ASK(BQ[w.getAttribute("data-w")]); return; }
       if (w) { worry = w.getAttribute("data-w"); box.innerHTML = step2(); wirePlaces(box); var f = box.querySelector("#wd"); if (f) f.focus(); ga("home_worry", { worry: worry }); }
       else if (bk) { box.innerHTML = bk.getAttribute("data-back") === "1" || !worry ? step1() : step2(); if (box.querySelector(".jht-pl")) wirePlaces(box); }
     });

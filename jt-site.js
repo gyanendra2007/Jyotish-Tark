@@ -68,13 +68,13 @@ window.JT_UPI_OFF = false;
     el.className = "jt-share no-print jt-share-" + where;
     el.setAttribute("role", "group");
     el.setAttribute("aria-label", EN ? "Share this page" : "यह पेज शेयर करें");
-    var html = '<span class="jt-share-label">' + (EN ? (where === "end" ? "Found it useful? Share it:" : "Share:") : (where === "end" ? "पसंद आया? दूसरों को भी भेजें:" : "शेयर करें:")) + "</span>";
+    var html = '<span class="jt-share-label">' + (EN ? (where === "end" ? "Found it useful? Share it:" : "Share:") : document.documentElement.lang === "bn" ? "ভালো লাগল? অন্যদেরও পাঠান:" : (where === "end" ? "पसंद आया? दूसरों को भी भेजें:" : "शेयर करें:")) + "</span>";
     if (navigator.share) html += '<button type="button" class="jt-sh jt-sh-native" data-act="native">' + svg("share") + "<span>" + (EN ? "Share" : "शेयर") + "</span></button>";
     html += '<a class="jt-sh jt-sh-wa" href="https://wa.me/?text=' + e(text + "\n" + p.url) + '" target="_blank" rel="noopener" aria-label="WhatsApp पर शेयर करें">' + svg("wa") + "<span>WhatsApp</span></a>";
     html += '<a class="jt-sh" href="https://www.facebook.com/sharer/sharer.php?u=' + e(p.url) + '" target="_blank" rel="noopener" aria-label="Facebook पर शेयर करें">' + svg("fb") + '<span class="jt-sh-t">Facebook</span></a>';
     html += '<a class="jt-sh" href="https://t.me/share/url?url=' + e(p.url) + "&text=" + e(text) + '" target="_blank" rel="noopener" aria-label="Telegram पर शेयर करें">' + svg("tg") + '<span class="jt-sh-t">Telegram</span></a>';
     html += '<a class="jt-sh" href="https://twitter.com/intent/tweet?url=' + e(p.url) + "&text=" + e(text) + '" target="_blank" rel="noopener" aria-label="X (Twitter) पर शेयर करें">' + svg("x") + '<span class="jt-sh-t">X</span></a>';
-    html += '<button type="button" class="jt-sh" data-act="copy" aria-label="लिंक कॉपी करें">' + svg("link") + '<span class="jt-sh-t">' + (EN ? "Copy link" : "लिंक कॉपी") + '</span></button>';
+    html += '<button type="button" class="jt-sh" data-act="copy" aria-label="लिंक कॉपी करें">' + svg("link") + '<span class="jt-sh-t">' + (EN ? "Copy link" : document.documentElement.lang === "bn" ? "লিঙ্ক কপি" : "लिंक कॉपी") + '</span></button>';
     html += '<span class="jt-sh-msg" role="status" aria-live="polite"></span>';
     el.innerHTML = html;
     el.addEventListener("click", function (ev) {
@@ -84,7 +84,7 @@ window.JT_UPI_OFF = false;
       if (b.dataset.act === "native") {
         navigator.share({ title: p.title, text: text, url: p.url }).catch(function () {});
       } else if (b.dataset.act === "copy") {
-        var done = function () { msg.textContent = EN ? "Link copied ✓" : "लिंक कॉपी हो गया ✓"; setTimeout(function () { msg.textContent = ""; }, 2500); };
+        var done = function () { msg.textContent = EN ? "Link copied ✓" : document.documentElement.lang === "bn" ? "লিঙ্ক কপি হয়েছে ✓" : "लिंक कॉपी हो गया ✓"; setTimeout(function () { msg.textContent = ""; }, 2500); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(p.url).then(done, function () { msg.textContent = p.url; });
         else { msg.textContent = p.url; }
       }
@@ -222,14 +222,14 @@ window.JT_UPI_OFF = false;
     if (mn && !m) { m = document.createElement("a"); m.id = "jtAccM"; m.className = "jt-acc-m"; m.href = a.href; mn.insertBefore(m, mn.firstChild); }
     var u = acct(), user = u && u.user;
     if (m) m.innerHTML = user ? "<i>" + (user.photo ? '<img src="' + esc(user.photo) + '" alt="" referrerpolicy="no-referrer">' : esc(String(user.name || "?").charAt(0))) + "</i><span>" + esc(String(user.name || "").split(" ")[0]) + "<small>" + (EN ? "My account — reports and charts" : "मेरा खाता — रिपोर्ट और कुंडलियाँ") + "</small></span>"
-      : '<i>👤</i><span>' + (EN ? "Sign in with Google" : "Google से लॉगिन करें") + "<small>" + (EN ? "Save your charts and reports" : "अपनी कुंडलियाँ और रिपोर्ट सहेजें") + "</small></span>";
+      : '<i>👤</i><span>' + (EN ? "Sign in with Google" : document.documentElement.lang === "bn" ? "Google দিয়ে লগইন করুন" : "Google से लॉगिन करें") + "<small>" + (EN ? "Save your charts and reports" : document.documentElement.lang === "bn" ? "নিজের কুণ্ডলী ও রিপোর্ট সেভ করুন" : "अपनी कुंडलियाँ और रिपोर्ट सहेजें") + "</small></span>";
     if (user) {
       var nm = String(user.name || user.email || "").trim(), ch = esc(nm.charAt(0).toUpperCase() || "?");
       a.innerHTML = "<i>" + (user.photo ? '<img src="' + esc(user.photo) + '" alt="" referrerpolicy="no-referrer">' : ch) + "</i><span>" + esc(nm.split(" ")[0] || (EN ? "Account" : "खाता")) + "</span>";
       a.setAttribute("aria-label", EN ? "My account" : "मेरा खाता");
     } else {
-      a.innerHTML = '<i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i><span>' + (EN ? "Sign in" : "लॉगिन") + "</span>";
-      a.setAttribute("aria-label", EN ? "Sign in — save your charts and reports" : "लॉगिन — अपनी कुंडलियाँ और रिपोर्ट सहेजें");
+      a.innerHTML = '<i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i><span>' + (EN ? "Sign in" : document.documentElement.lang === "bn" ? "লগইন" : "लॉगिन") + "</span>";
+      a.setAttribute("aria-label", EN ? "Sign in — save your charts and reports" : document.documentElement.lang === "bn" ? "লগইন — কুণ্ডলী ও রিপোর্ট সেভ করুন" : "लॉगिन — अपनी कुंडलियाँ और रिपोर्ट सहेजें");
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
@@ -685,8 +685,8 @@ window.JT_UPI_OFF = false;
     d.className = "no-print";
     d.style.cssText = "max-width:880px;margin:24px auto 0;padding:0 16px;font-family:Mukta,system-ui,sans-serif";
     d.innerHTML = "<div style='display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;background:#E8F6EC;border:1px solid #9AD3AB;border-radius:12px;padding:14px 16px'>" +
-      (EN ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>Daily panchang, horoscope and festivals — on WhatsApp</b><br><span style='font-size:14.5px;color:#3F5F49'>Follow the Jyotish Tark WhatsApp channel. Free, no spam (mostly in Hindi).</span></div>" : "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>रोज़ का पंचांग, राशिफल और व्रत-त्योहार — WhatsApp पर</b><br><span style='font-size:14.5px;color:#3F5F49'>ज्योतिष तर्क का WhatsApp चैनल फ़ॉलो करें। मुफ़्त, कोई स्पैम नहीं।</span></div>") +
-      "<a href='" + CHANNEL + "' target='_blank' rel='noopener' data-chan style='flex:0 0 auto;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#177a41;color:#fff;font-weight:800;text-decoration:none'>" + (EN ? "Follow channel" : "चैनल फ़ॉलो करें") + "</a></div>";
+      (EN ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>Daily panchang, horoscope and festivals — on WhatsApp</b><br><span style='font-size:14.5px;color:#3F5F49'>Follow the Jyotish Tark WhatsApp channel. Free, no spam (mostly in Hindi).</span></div>" : document.documentElement.lang === "bn" ? "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>রোজকার পঞ্চাঙ্গ, রাশিফল ও উৎসব — WhatsApp-এ</b><br><span style='font-size:14.5px;color:#3F5F49'>জ্যোতিষ তর্কের WhatsApp চ্যানেল ফলো করুন। বিনামূল্যে, স্প্যাম নেই (বেশিরভাগ হিন্দিতে)।</span></div>" : "<div style='flex:1 1 260px;min-width:0'><b style='font-size:17px;color:#14532D'>रोज़ का पंचांग, राशिफल और व्रत-त्योहार — WhatsApp पर</b><br><span style='font-size:14.5px;color:#3F5F49'>ज्योतिष तर्क का WhatsApp चैनल फ़ॉलो करें। मुफ़्त, कोई स्पैम नहीं।</span></div>") +
+      "<a href='" + CHANNEL + "' target='_blank' rel='noopener' data-chan style='flex:0 0 auto;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;background:#177a41;color:#fff;font-weight:800;text-decoration:none'>" + (EN ? "Follow channel" : document.documentElement.lang === "bn" ? "চ্যানেল ফলো করুন" : "चैनल फ़ॉलो करें") + "</a></div>";
     f.parentNode.insertBefore(d, f);
     d.querySelector("[data-chan]").addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "channel_follow_click", { page: location.pathname }); } catch (e) { /* */ } });
   }
@@ -769,16 +769,16 @@ window.JT_UPI_OFF = false;
   // ---------- low-price tag on report pages and the home page (Dec 2026) ----------
   // Comparison kept factual: several astrology sites sell a detailed kundali PDF for ₹299–₹500 or more.
   function cheapTag() {
-    var path = location.pathname, home = /(^|\/)(index\.html)?$/.test(path) || /\/en\/?$/.test(path);
+    var path = location.pathname, home = /(^|\/)(index\.html)?$/.test(path) || /\/(en|bn)\/?$/.test(path); if (BNP && !home) return;
     if (!home && !/(sampurna-kundali|kundali-form|kp-astrology|numerology|mobile-number-numerology|mera-2027|career-report|guru-shani-gochar-report|shani-sade-sati-report|upay-report|vivah-samay-report|santan-report|videsh-yog-report|shiksha-report)\.html$/.test(path)) return;
-    if (document.querySelector(".jt-cheap") || BNP) return;
+    if (document.querySelector(".jt-cheap")) return;
     if (!document.getElementById("jt-cheap-css")) { var st = document.createElement("style"); st.id = "jt-cheap-css"; st.textContent = ".jt-cheap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:760px;margin:12px auto;padding:10px 14px;border:2px solid #15803D;border-radius:14px;background:#F0FDF4;color:#14532D;font:600 15px/1.45 Mukta,system-ui,sans-serif;text-align:center}.jt-cheap b{background:#15803D;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;white-space:nowrap}.jt-cheap small{display:block;width:100%;color:#3F6212;font-weight:500;font-size:13px}"; document.head.appendChild(st); }
     var d = document.createElement("div"); d.className = "jt-cheap no-print"; d.setAttribute("role", "note");
     var vpTxt = Date.now() < Date.parse("2027-01-06T00:00:00+05:30");
-    d.innerHTML = EN ? "<b>📄 Made from your own birth chart</b><span>Single-topic reports ₹99 · Full Kundali (17 chapters) ₹299 · KP ₹99 · Numerology &amp; Mobile number ₹199 · Varshphal 2027 " + (vpTxt ? "₹99 until 5 Jan" : "₹199") + "</span><small>Vedic Parashari calculation · the PDF opens right after payment · <a href=\"" + (window.JT_BASE || "") + "en/reports.html\">compare all reports</a></small>"
+    d.innerHTML = document.documentElement.lang === "bn" ? "<b>📄 আপনার নিজের কুণ্ডলী থেকে তৈরি রিপোর্ট</b><span>এক বিষয়ের রিপোর্ট ₹৯৯ · সম্পূর্ণ কুণ্ডলী (১৭ অধ্যায়) ₹২৯৯ · KP ₹৯৯ · সংখ্যাতত্ত্ব ও মোবাইল নম্বর ₹১৯৯ · বর্ষফল ২০২৭ " + (vpTxt ? "₹৯৯ (৫ জানুয়ারি পর্যন্ত)" : "₹১৯৯") + "</span><small>বৈদিক পারাশরী গণনা · টাকা দেওয়ার পরেই PDF · <a href=\"" + (window.JT_BASE || "") + "en/reports.html\">সব রিপোর্টের তুলনা</a></small>" : EN ? "<b>📄 Made from your own birth chart</b><span>Single-topic reports ₹99 · Full Kundali (17 chapters) ₹299 · KP ₹99 · Numerology &amp; Mobile number ₹199 · Varshphal 2027 " + (vpTxt ? "₹99 until 5 Jan" : "₹199") + "</span><small>Vedic Parashari calculation · the PDF opens right after payment · <a href=\"" + (window.JT_BASE || "") + "en/reports.html\">compare all reports</a></small>"
                      : "<b>📄 आपकी अपनी कुंडली से बनी रिपोर्ट</b><span>एक विषय की रिपोर्ट ₹99 · सम्पूर्ण कुंडली (17 अध्याय) ₹299 · KP ₹99 · अंक ज्योतिष व मोबाइल नंबर ₹199 · वर्षफल 2027 " + (vpTxt ? "₹99 (5 जनवरी तक)" : "₹199") + "</span><small>वैदिक पाराशरी गणना · भुगतान के तुरंत बाद PDF · <a href=\"" + (window.JT_BASE || "") + "reports.html\">सभी रिपोर्ट की तुलना</a></small>";
     var at = null;
-    if (home) { var ks = document.querySelectorAll(".jh-k"); for (var i = 0; i < ks.length; i++) if (/विस्तृत रिपोर्ट|Detailed report|Reports/i.test(ks[i].textContent)) { at = ks[i].closest(".jh-st"); break; } }
+    if (home) { var ks = document.querySelectorAll(".jh-k"); for (var i = 0; i < ks.length; i++) if (/विस्तृत रिपोर्ट|বিস্তারিত রিপোর্ট|Detailed report|Reports/i.test(ks[i].textContent)) { at = ks[i].closest(".jh-st"); break; } }
     if (!at) at = document.querySelector("main h1, h1");
     if (!at) return;
     at.insertAdjacentElement("afterend", d);
@@ -891,7 +891,7 @@ window.JT_UPI_OFF = false;
     if (!row || !lang || document.getElementById("jtTheme") || !/jt-theme\*\//.test(document.head.innerHTML)) return;   // pages with their own look
     var w = document.createElement("div"); w.className = "jt-tw no-print";
     w.innerHTML = '<button type="button" id="jtTheme" aria-haspopup="menu" aria-expanded="false" aria-controls="jtThemeMenu" aria-label="' + (EN ? "Theme: light or dark" : "थीम: लाइट या डार्क") + '"></button><div class="jt-thmenu" id="jtThemeMenu" role="menu" hidden>' +
-      [["light", EN ? "Light" : "लाइट"], ["dark", EN ? "Dark" : "डार्क"], ["auto", EN ? "Same as device" : "फ़ोन जैसी"]].map(function (x) { return '<button type="button" role="menuitemradio" data-v="' + x[0] + '">' + THI[x[0]] + "<span>" + x[1] + "</span></button>"; }).join("") + "</div>";
+      [["light", EN ? "Light" : document.documentElement.lang === "bn" ? "লাইট" : "लाइट"], ["dark", EN ? "Dark" : document.documentElement.lang === "bn" ? "ডার্ক" : "डार्क"], ["auto", EN ? "Same as device" : document.documentElement.lang === "bn" ? "ফোনের মতো" : "फ़ोन जैसी"]].map(function (x) { return '<button type="button" role="menuitemradio" data-v="' + x[0] + '">' + THI[x[0]] + "<span>" + x[1] + "</span></button>"; }).join("") + "</div>";
     row.insertBefore(w, lang);
     var b = w.firstChild, m = w.lastChild, show = function (on) { m.hidden = !on; b.setAttribute("aria-expanded", String(on)); };
     b.addEventListener("click", function () { show(m.hidden); if (!m.hidden) (m.querySelector("[aria-checked=true]") || m.firstChild).focus(); });
@@ -1040,6 +1040,7 @@ window.JT_UPI_OFF = false;
     });
     var f = document.querySelector(d.s);
     try { f.scrollIntoView({ block: "start" }); } catch (e) { /* */ }
+    if (d.wait) { var e0 = [].filter.call(f.querySelectorAll("input"), function (x) { return !x.value; })[0]; if (e0) e0.focus({ preventScroll: true }); return; } // more details are needed on this page
     setTimeout(function () {
       if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
       setTimeout(function () { var r = document.querySelector("#gmRes,#nmMainOut"); if (r && r.innerHTML) try { r.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* */ } }, 700);

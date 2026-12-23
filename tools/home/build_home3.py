@@ -6,6 +6,7 @@ Order (Hindi): hero with AI ask box · trust bar · "आपका आज" (panch
 reports · free tools · rashi 2027 · founder + reviews · festivals · articles · FAQ · everything else (collapsed).
 """
 import os, re, sys, json
+if "--old" not in sys.argv: sys.exit("Retired: edit index.html, then run tools/home/build_twins.py (this old builder would undo later changes).")
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -533,7 +534,7 @@ def tools_box(html, lg):
         a = html.find('<form class="jh-form" id="enQuick"')
     if 'id="jht"' in html:
         html = re.sub(r'<div class="jht-tabs".*?</div>', lambda m: bar, html, count=1, flags=re.S)
-        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=4', html)
+        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=22', html)
     if a < 0:
         return html
     b = html.index('</form>', a) + len('</form>')
