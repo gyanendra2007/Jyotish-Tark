@@ -30,7 +30,7 @@
   function addCall(oid) { if (!/^JTAI(CALL|MIN)\d{12}[A-Z0-9]{4}$/.test(oid)) return; var a = calls(); if (a.indexOf(oid) < 0) a.push(oid); lsSet("jt-calls", JSON.stringify(a.slice(-10))); }
   function sid() { var x = lsGet("jt-ai-sid", ""); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); lsSet("jt-ai-sid", x); } return x; }
   function acct() { try { var a = JSON.parse(lsGet("jt-acct", "null")); return (a && a.token) || ""; } catch (e) { return ""; } }
-  function who() { return { sid: sid(), owner: lsGet("jt-owner", "") || undefined, token: acct() || undefined, calls: calls(), lang: EN ? "en" : "hi" }; }
+  function who() { return { dost: lsGet("jt-dost", "") || undefined, sid: sid(), owner: lsGet("jt-owner", "") || undefined, token: acct() || undefined, calls: calls(), lang: EN ? "en" : "hi" }; }
   function post(action, extra) {
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action }, who(), extra || {})) })
       .then(function (r) { return r.json(); });
@@ -129,7 +129,7 @@
     var buyer = {}; try { buyer = JSON.parse(lsGet("jt-call-buyer", "{}")) || {}; } catch (e) { buyer = {}; }
     if (info && info.error === "off") { b.innerHTML = head(p) + '<div class="jtc-card"><p>' + T("कॉल सेवा अभी बंद है। आप चैट में अपना प्रश्न लिख सकते हैं।", "Calls are switched off right now. You can type your question in the chat.") + "</p></div>"; return; }
     var can = sec >= 20 || (info && info.owner);
-    var freeOnly = !!(info && !info.owner && info.free && info.free >= sec), busy = !!(info && info.busy), fbusy = !!(info && info.freeBusy && freeOnly);
+    var freeOnly = !!(info && !info.owner && sec && info.paid === false), busy = !!(info && info.busy), fbusy = !!(info && info.freeBusy && freeOnly);
     var live = !info || !info.ok ? "" : busy ? '<span class="jtc-live no">● ' + T(p.s[0] + " अभी दूसरी कॉल पर हैं", p.s[1] + " is on another call") + "</span>" :
       fbusy ? '<span class="jtc-live mid">● ' + T("मुफ़्त लाइन अभी भरी है", "Free line is full right now") + "</span>" : '<span class="jtc-live ok">● ' + T("अभी उपलब्ध — तुरंत बात करें", "Available now — talk right away") + "</span>";
     var wait = '<button type="button" class="jtc-go" data-c="again" style="background:linear-gradient(180deg,#B45309,#92400E);box-shadow:none">🔄 ' + T("थोड़ी देर में फिर देखें", "Check again in a while") + "</button>" +
@@ -139,7 +139,7 @@
     b.innerHTML = head(p) + '<p class="jtc-hon">' + T("ज्योतिष तर्क की स्वचालित (AI) आवाज़ सेवा", "Jyotish Tark's automated (AI) voice service") + "</p>" + chart +
       live +
       (can && busy ? '<p class="jtc-bal">' + T("सभी लाइनें अभी व्यस्त हैं — आमतौर पर 5–10 मिनट में खाली हो जाती हैं।", "All lines are busy — they usually free up in 5–10 minutes.") + "</p>" + wait :
-       can && fbusy ? '<p class="jtc-bal">' + T("मुफ़्त 2 मिनट तब मिलते हैं जब लाइन खाली हो। अभी तुरंत बात करनी हो तो नीचे से मिनट लें।", "The free 2 minutes are given when a line is free. To talk right now, get minutes below.") + "</p>" + wait :
+       can && fbusy ? '<p class="jtc-bal">' + T("मुफ़्त मिनट तब मिलते हैं जब लाइन खाली हो। अभी तुरंत बात करनी हो तो नीचे से मिनट लें।", "Free minutes are given when a line is free. To talk right now, get minutes below.") + "</p>" + wait :
        can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
         '<button type="button" class="jtc-go" data-c="start">📞 ' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" : busy ? wait : "") +
       '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
@@ -149,6 +149,7 @@
       '<div class="jtc-packs">' + PACKS.map(function (m) { return '<button type="button" data-buy="aimin" data-q="' + m + '">' + m + " " + T("मिनट", "min") + " · ₹" + m * 11 + "</button>"; }).join("") + "</div>" +
       '<div class="jtc-row"><label>' + T("नाम", "Name") + '<input name="cn" autocomplete="name" value="' + esc(buyer.n || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="cp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(buyer.p || "") + '"></label></div>' +
       '<p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:12.5px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
+      '<button type="button" class="jtc-btn2 full" data-c="refer">🎁 ' + T("दोस्त को भेजें, 2 मिनट मुफ़्त पाएँ", "Invite a friend, get 2 free minutes") + "</button>" +
       '<p class="jtc-note">🎧 ' + T("हेडफ़ोन लगाकर बात करें तो आवाज़ सबसे साफ़ रहती है।", "Earphones give the clearest sound.") + "</p>";
   }
   function buy(btn) {
@@ -177,6 +178,7 @@
     if (c === "start") return start(t);
     if (c === "end") return end("user");
     if (c === "mute") { if (!C) return; C.muted = !C.muted; t.setAttribute("aria-pressed", String(C.muted)); var sm = t.parentNode.querySelector("small.m"); if (sm) sm.textContent = C.muted ? T("माइक बंद", "Muted") : T("माइक", "Mic"); return; }
+    if (c === "refer") { script("jt-refer.js?v=1").then(function () { window.JTRefer.open({ onSpent: function (k) { if (k === "call" && ov && !(C && !C.over)) open(O); } }); }).catch(function () { /* */ }); return; }
     if (c === "again") return open(O);
     if (c === "done") return close();
   }
@@ -371,7 +373,7 @@
     var spent = Math.round((Date.now() - C.t0) / 1000), lines = C.lines.slice();
     track("call_end", { persona: O.persona, why: why, seconds: spent });
     summary(why, spent, lines, null);
-    if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever }).then(function (r) { if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
+    if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever }).then(function (r) { if (r && r.dost) { try { localStorage.removeItem("jt-dost"); if (r.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } } if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
   }
   // ---------- screen 3: after the call ----------
   function summary(why, used, lines, leftSec) {
@@ -381,7 +383,7 @@
       (why === "fail" ? '<p class="jtc-st">' + T(P[O.persona].s[0] + " अभी दूसरी कॉल पर हैं। कोई पैसा नहीं कटा — 5–10 मिनट में फिर कोशिश करें।", P[O.persona].s[1] + " is on another call. Nothing was charged — please try again in 5–10 minutes.") + "</p>" : '<p class="jtc-st">' + T("बातचीत: ", "Talked: ") + esc(minsText(Math.max(0, Math.round(used || 0))) || "0") + "</p>") +
       (leftSec != null ? '<p class="jtc-bal">' + (leftSec >= 20 ? T("बचे हुए: " + minsText(leftSec), "Left: " + minsText(leftSec)) : T("आपके मिनट खत्म", "No minutes left")) + "</p>" : "") +
       (lines.length ? "<details><summary>" + T("बातचीत पढ़ें", "Read the conversation") + "</summary>" + lines.map(function (l) { return "<p" + (l[0] ? ' style="color:#C9A98A"' : "") + "><b>" + (l[0] ? T("आप", "You") : esc(T(p.s[0], p.s[1]))) + ":</b> " + esc(l[1]) + "</p>"; }).join("") + "</details>" : "") +
-      '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">📞 ' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
+      '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">📞 ' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="refer">🎁 ' + (lsGet("jt-gift", "") === "1" ? T("आपका इनाम आया है — चुनें", "You have a gift — choose it") : T("दोस्त को भेजें, दोनों को इनाम", "Invite a friend, both get a gift")) + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
   }
 
   window.JTCall = { open: open, addOrder: addCall, isLive: function () { return !!(C && !C.over); } };

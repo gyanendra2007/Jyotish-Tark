@@ -117,8 +117,8 @@
   }
   function ask(q, hist, ctx, lang) {
     return post({ action: "ai", mode: "tarot", q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
-      sid: SID, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined })
-      .then(function (j) { if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
+      sid: SID, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined, dost: (function () { try { return localStorage.getItem("jt-dost") || undefined; } catch (e) { return undefined; } })() })
+      .then(function (j) { if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
   }
 
   // ---------- language, positions and a fresh draw for every new question ----------

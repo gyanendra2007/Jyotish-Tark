@@ -28,8 +28,9 @@
   function ask(o) {
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "ai", mode: o.mode, q: o.q, ctx: o.ctx, lang: o.lang === "en" ? "en" : "hi", hist: [],
-        page: location.pathname.split("/").slice(-2).join("/"), sid: SID, token: token(), aiq: orders(), owner: ls("jt-owner") || undefined, persona: o.persona, abroad: ABROAD || undefined })
+        page: location.pathname.split("/").slice(-2).join("/"), sid: SID, token: token(), aiq: orders(), owner: ls("jt-owner") || undefined, persona: o.persona, abroad: ABROAD || undefined, dost: ls("jt-dost") || undefined })
     }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }
       if (!j || !j.ok || !j.text) throw new Error((j && j.error) || "no answer");
       return String(j.text).replace(/\n?[ \t]*\**SUGGEST\**:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").trim();
     });

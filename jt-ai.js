@@ -433,7 +433,7 @@
     var id = S.pfix && CALLP[S.pfix] ? S.pfix : "";
     if (!id) return;
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=4").then(function () {
+    script("jt-call.js?v=5").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function () { return context("", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); } });
@@ -519,7 +519,7 @@
   function acctToken() { try { var a = JSON.parse(localStorage.getItem("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function chips() {
     var c = [].filter.call(root.querySelectorAll(".jt-ai-chips"), function (x) { return !x.closest(".jt-ai-log"); })[0], sug = S.pfix && PERS[S.pfix] ? [] /* the expert's own welcome already offers their questions */ : (!S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : []);
-    c.innerHTML = sug.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + ('<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '">💰 ' + T("भुगतान कैसे करें", "How to pay") + "</button>") + (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
+    c.innerHTML = sug.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + '<button type="button" data-k="refer">🎁 ' + T("दोस्त को भेजें, इनाम पाएँ", "Invite a friend, get a gift") + "</button>" + ('<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '">💰 ' + T("भुगतान कैसे करें", "How to pay") + "</button>") + (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
       (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</a>") +
       '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 परामर्श / भुगतान के बारे में (jyotishtark.in से)", "Namaste 🙏 about a consultation / payment (from jyotishtark.in)")) + '" target="_blank" rel="noopener">💬 ' + T("WhatsApp: परामर्श व भुगतान", "WhatsApp: consultation & payment") + "</a>";
   }
@@ -546,7 +546,7 @@
     ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; });
     host.addEventListener("click", onClick);
     if (opts.q) ask(opts.q); else setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
-    maybeCall();
+    maybeCall(); giftCheck();
   }
   function onClick(e) {
     // report links inside answers: count which expert's suggestion was opened
@@ -567,6 +567,7 @@
     if (k === "drop") { S.chart = null; persist(); chips(); bubble("b", md(T("आपकी कुंडली हटा दी गई।", "Your chart has been removed."))); return; }
     if (k === "chart") return chartForm();
     if (k === "call") return openCall();
+    if (k === "refer") return openRefer();
   }
   function ask(q) {
     q = String(q || "").trim();
@@ -580,7 +581,7 @@
     var hist = S.hist.slice(-8).map(function (h) { return { r: h.r, t: h.t }; });
     var pid = pickPersona(q); S.plast = pid; persBar();
     context(q).then(function (ctx) {
-      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined };
+      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: EN ? "en" : "hi", page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     }).then(function (r) { return r.json(); }).then(function (j) {
@@ -614,6 +615,7 @@
       if (!sugg.length) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(function (t) { return t !== q; }).slice(0, 3);
       if (sugg.length) wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-chips" style="margin-top:8px">' + sugg.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">💬 ' + esc(t) + "</button>"; }).join("") + "</div>");
       if (typeof j.left === "number" && j.left <= 1) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
+      var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
       if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }
       S.hist.push({ r: "u", t: q }, { r: "a", t: j.text, p: pid }); persist(); chips();
@@ -628,6 +630,19 @@
     }).then(function () { busy = false; sendBtn.disabled = false; log.scrollTop = log.scrollHeight; });
   }
 
+  // ---------- bring a friend (jt-refer.js): both get 2 call minutes or 3 questions ----------
+  function dost() { try { return localStorage.getItem("jt-dost") || ""; } catch (e) { return ""; } }
+  function gift(r) {   // the server's word on the friend's link this visitor came by
+    if (!r) return "";
+    try { localStorage.removeItem("jt-dost"); if (r === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }
+    return r === "ok" ? '<div class="jt-ai-chips" style="margin-top:8px;flex-wrap:wrap"><button type="button" data-k="refer" style="flex:0 1 auto;text-align:left;white-space:normal">🎁 ' + T("आपको और आपके दोस्त को इनाम मिला — अपना चुनें", "You and your friend each got a gift — choose yours") + "</button></div>" : "";
+  }
+  function openRefer(fn) { script("jt-refer.js?v=1").then(function () { window.JTRefer.open({ onSpent: fn }); }).catch(function () { /* */ }); }
+  function giftCheck() {
+    try { if (localStorage.getItem("jt-gift") !== "1" && localStorage.getItem("jt-refer-on") !== "1") return; } catch (e) { return; }
+    script("jt-refer.js?v=1").then(function () { window.JTRefer.check(function () { var b = root && root.querySelector(".jt-ai-foot [data-k=refer]"); if (b) b.textContent = "🎁 " + T("आपका इनाम आया है", "You have a gift"); }); }).catch(function () { /* */ });
+  }
+
   // ---------- paid questions: 11 free (per browser, or per signed-in account), then ₹11 each (packs of 1, 5 or 10, paid like any report) ----------
   function aiqOrders() { try { return JSON.parse(localStorage.getItem("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
   function aiqAdd(oid) { try { var a = aiqOrders(); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10))); } catch (e) { /* */ } }
@@ -636,9 +651,11 @@
       '<p style="margin:0;font-size:14.5px">' + T("आगे हर प्रश्न ₹11 का है — आपकी पूरी कुंडली, दशा और गोचर देखकर उत्तर। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question is ₹11 — answered from your full chart, dasha and transits. Buy a few at once to avoid paying every time.") + "</p>" +
       '<div class="row"><label>' + T("नाम", "Name") + '<input name="pn" autocomplete="name" value="' + esc((S.chart && S.chart.det && S.chart.det.name) || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"></label></div>' +
       '<div class="jt-ai-chips">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '">' + x[0] + " " + T(x[0] === 1 ? "प्रश्न" : "प्रश्न", x[0] === 1 ? "question" : "questions") + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
-      '<p class="jt-ai-err" role="alert"></p><p class="jt-ai-note">' + T("भुगतान के बाद वही प्रश्न फिर भेजें — उत्तर तुरंत मिलेगा।", "After paying, send your question again — the answer comes at once.") + "</p></div>";
+      '<p class="jt-ai-err" role="alert"></p><p class="jt-ai-note">' + T("भुगतान के बाद वही प्रश्न फिर भेजें — उत्तर तुरंत मिलेगा।", "After paying, send your question again — the answer comes at once.") + "</p>" +
+      '<div class="jt-ai-chips" style="flex-wrap:wrap"><button type="button" data-gift="1" style="flex:0 1 auto;text-align:left;white-space:normal">🎁 ' + T("या दोस्त को भेजकर 3 प्रश्न मुफ़्त पाएँ", "Or invite a friend and get 3 free questions") + "</button></div></div>";
     var c = host.querySelector(".jt-ai-card"), er = c.querySelector(".jt-ai-err");
     c.addEventListener("click", function (e) {
+      if (e.target.closest("[data-gift]")) return openRefer(function (kind) { if (kind === "ai") { host.innerHTML = md(T("✅ 3 प्रश्न जुड़ गए — अपना प्रश्न फिर भेजिए।", "✅ 3 questions added — send your question again.")); if (ta) ta.value = q; } });
       var b = e.target.closest("[data-qty]"); if (!b) return;
       var name = c.querySelector("[name=pn]").value.trim(), phone = c.querySelector("[name=pp]").value.replace(/\D/g, "").slice(-10);
       if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }

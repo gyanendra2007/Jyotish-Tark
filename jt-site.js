@@ -688,7 +688,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=32"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=33"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -966,6 +966,14 @@ window.JT_UPI_OFF = false;
       "@supports (-webkit-touch-callout:none){input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;text-align:left}}";
     document.head.appendChild(st);
   } catch (e) { /* */ }
+})();
+
+/* ---------- a friend's link (?dost=CODE, jt-refer.js): kept only for someone who has not used the AI here before ---------- */
+(function () {
+  var m = /[?&]dost=(D[A-Z2-9]{6})\b/i.exec(location.search); if (!m) return;
+  try { if (localStorage.getItem("jt-ai-sid") || localStorage.getItem("jt-dost")) return; localStorage.setItem("jt-dost", m[1].toUpperCase()); } catch (e) { return; }
+  function go() { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-refer.js?v=1"; s.onload = function () { if (window.JTRefer) window.JTRefer.welcome(); }; document.head.appendChild(s); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 
 /* ---------- named experts on pages (jt-experts.js) when the page asks for them, or ?ask=<expert> ---------- */
