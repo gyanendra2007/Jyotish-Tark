@@ -29,10 +29,11 @@
     host.innerHTML = '<div class="r"><h2 style="flex:1;margin:0">💳 UPI भुगतान</h2><button class="l" data-a="re">↻ ताज़ा</button><button class="l" data-a="out">लॉग आउट</button></div>' +
       '<p style="margin:0 0 8px;color:#7A6656">ग्राहक ने UPI से भुगतान किया है (पिछले 3 दिन)। बैंक/UPI ऐप में यही राशि आ गई हो, तभी “✓ पैसे मिल गए” दबाइए — रिपोर्ट खुल जाएगी, फिर WhatsApp पर लिंक भेजिए।</p><div id="up"><p class="e">लोड हो रहा है…</p></div>' +
       '<h2>✅ हाल में पक्के हुए</h2><div class="c" id="rc"><p class="e">…</p></div>' +
+      '<h2>📞 AI कॉल के मिनट जोड़ें</h2><form class="c" id="cg" novalidate><label for="cgq">ग्राहक का ईमेल, फ़ोन नंबर या ऑर्डर नंबर</label><div class="r" style="margin-top:6px"><input id="cgq" name="q" autocomplete="off" style="flex:1;width:auto;min-width:180px"><button type="submit" class="l">खोजें</button></div><div id="cgr" role="status"></div></form>' +
       '<h2>💬 WhatsApp चैट</h2><div id="ch"><p class="e">…</p></div>' +
       '<h2>📅 आने वाली कॉल</h2><div id="bk"><p class="e">…</p></div>' +
       '<h2>🕐 कॉल के खुले समय</h2><div id="hr"><p class="e">…</p></div>';
-    host.onclick = click;
+    host.onclick = click; host.querySelector("#cg").onsubmit = cgFind;
     load();
   }
   function istInput(ms) { var d = new Date(ms + 330 * 60000); return d.toISOString().slice(0, 16); }
@@ -90,6 +91,35 @@
         call("hours", { hours: { w: HRS.w, off: HRS.off, x: HRS.x } }).then(function (r) { if (r && r.ok) { HRS = r.hours; HRS.free = r.free; loadHr("✓ सेव हो गया"); } else loadHr("✗ सेव नहीं हुआ"); }).catch(function () { loadHr("✗ इंटरनेट की समस्या"); });
       });
     }).catch(function () { box.innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
+  }
+  // ---------- AI call minutes added by hand ----------
+  var CG = [];
+  function ms(s) { var m = Math.floor(s / 60), x = Math.round(s % 60); return m + " मिनट" + (x ? " " + x + " सेकंड" : ""); }
+  function cgFind(e) {
+    e.preventDefault(); var q = this.q.value.trim(), box = host.querySelector("#cgr"); if (q.length < 4) { box.innerHTML = '<p class="er">ईमेल, 10 अंक का फ़ोन नंबर या ऑर्डर नंबर लिखें।</p>'; return; }
+    box.innerHTML = '<p class="e">…</p>';
+    call("callfind", { q: q }).then(function (r) {
+      if (!r || !r.ok) { box.innerHTML = '<p class="er">' + (r && r.error === "key" ? "key सही नहीं है।" : "खोज नहीं हो सकी।") + "</p>"; return; }
+      CG = r.list;
+      box.innerHTML = CG.length ? CG.map(function (x, i) {
+        return '<div style="border-top:1px solid #F0E6D2;margin-top:10px;padding-top:10px"><b>' + esc(x.name || x.info) + "</b><small>" + (x.t.indexOf("acct:") === 0 ? "खाता" : "बिना लॉगिन का ऑर्डर") + " · " + esc(x.info) + "</small><small>" +
+          (x.fresh ? "इस ईमेल से अभी कोई खाता नहीं है। मिनट तभी दिखेंगे जब ग्राहक वेबसाइट पर इसी ईमेल से लॉगिन करेगा।" : (x.t.indexOf("acct:") === 0 ? "आपके जोड़े हुए बचे मिनट: " : "इस ऑर्डर में बचे मिनट: ") + ms(x.left)) + '</small><div class="r" style="margin-top:8px"><button type="button" data-a="cg" data-i="' + i + '" data-m="10">+10 मिनट</button><button type="button" data-a="cg" data-i="' + i + '" data-m="20">+20 मिनट</button>' +
+          '<input type="number" min="1" max="120" inputmode="numeric" placeholder="कितने मिनट" aria-label="कितने मिनट" style="width:130px"><button type="button" class="l" data-a="cg" data-i="' + i + '" data-m="0">जोड़ें</button></div><p class="ok" style="margin:8px 0 0"></p></div>';
+      }).join("") : '<p class="er">इस नंबर से कोई खाता या AI कॉल का ऑर्डर नहीं मिला। ग्राहक से वेबसाइट पर Google से लॉगिन करवाएँ, फिर उसका वही ईमेल यहाँ डालें।</p>';
+    }).catch(function () { box.innerHTML = '<p class="er">इंटरनेट की समस्या।</p>'; });
+  }
+  function cgAdd(b) {
+    var row = b.parentNode, x = CG[+b.dataset.i], m = +b.dataset.m || Math.round(+row.querySelector("input").value), o = row.parentNode.querySelector("p"), bs = row.querySelectorAll("button"), old = b.dataset.t || b.textContent;
+    if (!(m >= 1 && m <= 120)) { o.className = "er"; o.textContent = "1 से 120 के बीच मिनट लिखें।"; return; }
+    if (b.dataset.sure !== String(m)) { b.dataset.t = old; b.dataset.sure = String(m); b.textContent = m + " मिनट पक्का? दोबारा दबाएँ"; return; }
+    b.dataset.sure = ""; b.textContent = old; [].forEach.call(bs, function (k) { k.disabled = true; }); o.className = "e"; o.textContent = "…";
+    var end = function (ok, h) { [].forEach.call(bs, function (k) { k.disabled = false; }); o.className = ok ? "ok" : "er"; o.innerHTML = h; };
+    call("calladd", { t: x.t, min: m }).then(function (r) {
+      if (!r || !r.ok) return end(false, "✗ नहीं जुड़े" + (r && r.error ? " (" + esc(r.error) + ")" : ""));
+      var wa = String(x.wa || ""); if (wa.length === 10) wa = "91" + wa;
+      var msg = "नमस्ते" + (x.name ? " " + x.name + " जी" : "") + ", ज्योतिष तर्क पर आपके लिए AI कॉल के " + m + " मिनट जोड़ दिए गए हैं 🙏 " + (x.t.indexOf("acct:") === 0 ? "वेबसाइट पर इसी ईमेल से लॉगिन करें (" + x.t.slice(5) + "), फिर कॉल करें: " : "जिस फ़ोन से भुगतान किया था, उसी से कॉल करें: ") + "https://jyotishtark.in/?lang=hi&ask=arjun";
+      end(true, "✓ " + m + " मिनट जुड़ गए। अब बचे: " + ms(r.left) + (wa ? '<br><a class="btn" style="display:inline-flex;align-items:center;margin-top:8px;text-decoration:none;background:#177a41;border-color:#177a41" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + "?text=" + encodeURIComponent(msg) + '">ग्राहक को WhatsApp पर बताएँ</a>' : ""));
+    }).catch(function () { end(false, "इंटरनेट की समस्या। दोबारा जोड़ने से पहले फिर “खोजें” दबाकर बचे मिनट देख लें।"); });
   }
   function when(t) { var d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); }
   function loadChats() {
@@ -153,6 +183,7 @@
         var msg = "नमस्ते " + r.name + " जी, आपका भुगतान मिल गया है 🙏 आपकी रिपोर्ट इस लिंक पर खुलेगी: " + r.url + " — इसे सँभालकर रखें, PDF वहीं से डाउनलोड होगी।";
         var c = b.closest(".c"); c.innerHTML = '<p class="ok">✓ पक्का — रिपोर्ट खुल गई।</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;background:#177a41;border-color:#177a41" target="_blank" rel="noopener" href="https://wa.me/' + esc(r.wa) + "?text=" + encodeURIComponent(msg) + '">WhatsApp पर लिंक भेजें</a>';
       }).catch(function () { b.disabled = false; b.textContent = "✗ इंटरनेट"; });
+    } else if (a === "cg") { cgAdd(b);
     } else if (a === "open") { openChat(b.dataset.n);
     } else if (a === "back") { loadChats();
     } else if (a === "bot") { var on = b.dataset.on === "1"; call("wbot", { number: b.dataset.n, on: on }).then(function () { openChat(b.dataset.n); });

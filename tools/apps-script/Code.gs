@@ -659,6 +659,7 @@ function callSources(b) {
   const list = [], fk = "cfree:" + callWho(b), fu = aqRow(fk).used;
   if (fu < CALL_FREE_SEC) list.push({ key: fk, left: CALL_FREE_SEC - fu, free: true });
   try { const rf = rfRow(rfWho(b)), gs = rf.v ? num0(rf.v[6]) - num0(rf.v[7]) : 0; if (gs > 0) list.push({ key: "rs:" + rf.v[0], left: gs, gift: true }); } catch (x) { /* gifts must never stop a paid call */ }
+  try { const w = callWho(b), og = w.indexOf("acct:") === 0 ? cgLeft(w) : 0; if (og > 0) list.push({ key: "cgiftu:" + w, left: og }); } catch (x) { /* must never stop a paid call */ }
   (Array.isArray(b.calls) ? b.calls : []).slice(-10).forEach(function (oid) {
     oid = String(oid || ""); if (!/^JTAI(CALL|MIN)\d{12}[A-Z0-9]{4}$/.test(oid)) return;
     const f = findOrder(oid); if (!f || (f.values[2] !== "aicall" && f.values[2] !== "aimin")) return;
@@ -668,6 +669,42 @@ function callSources(b) {
   });
   let total = 0; list.forEach(function (x) { total += x.left; });
   return { list: list, total: total };
+}
+// Minutes the owner adds by hand (wallet-admin.html, wadmin ops "callfind" and "calladd"). For an account they are kept in "AI Quota"
+// (cgift:acct:… = seconds given, cgiftu:acct:… = seconds used); for someone who bought without signing in, their last call order gets longer.
+function cgLeft(who) { const g = aqRow("cgift:" + who).used; return g > 0 ? Math.max(0, g - aqRow("cgiftu:" + who).used) : 0; }
+function cgOrder(v) {   // a paid call order -> what the owner sees
+  if ((v[2] !== "aicall" && v[2] !== "aimin") || (v[3] !== "PAID" && v[3] !== "FREE")) return null;
+  let m = v[2] === "aicall" ? 10 : 0; try { m = Number(JSON.parse(String(v[23] || "{}")).min) || m; } catch (x) { /* */ }
+  return { t: "order:" + v[1], name: String(v[12]), info: String(v[13]) + " · " + v[1], wa: String(v[13]).replace(/\D/g, ""), left: Math.max(0, m * 60 - aqRow("csec:" + v[1]).used), min: m };
+}
+function cgFind(q) {
+  q = String(q || "").trim().toLowerCase(); const d = q.replace(/\D/g, ""), out = [];
+  if (q.length < 4) return out;
+  const us = sheet(SHEET_USERS, UHEAD).getDataRange().getValues().slice(1), phone = /^[+\d\s()-]+$/.test(q) && d.length >= 10 ? d.slice(-10) : "";
+  us.forEach(function (x) {
+    const em = String(x[0]).toLowerCase(); if (!em || out.length >= 5) return;
+    if (em === q || walletId(em).toLowerCase() === q || (phone && String(x[9] || "").replace(/\D/g, "").slice(-10) === phone)) out.push({ t: "acct:" + em, name: String(x[1]), info: em, wa: String(x[9] || "").replace(/\D/g, ""), left: cgLeft("acct:" + em) });
+  });
+  if (/^jtai(call|min)\d{12}[a-z0-9]{4}$/.test(q)) { const f = findOrder(q.toUpperCase()), o = f && cgOrder(f.values); if (o) out.push(o); }
+  else if (phone) {
+    const sh = sheet(SHEET_ORDERS, HEAD), v = sh.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) if (String(v[i][13]).replace(/\D/g, "").slice(-10) === phone) { const o = cgOrder(v[i]); if (o) { out.push(o); break; } }
+  }
+  if (!out.length && validEmail(q)) out.push({ t: "acct:" + q, name: "", info: q, wa: "", left: cgLeft("acct:" + q), fresh: true });   // waits until they sign in with this email
+  return out;
+}
+function cgAdd(t, min) {
+  t = String(t || ""); min = Math.round(Number(min)); if (!(min >= 1 && min <= 120)) return { ok: false, error: "minutes" };
+  let left = 0;
+  if (t.indexOf("acct:") === 0 && validEmail(t.slice(5))) { t = t.toLowerCase(); aqAdd("cgift:" + t, min * 60); left = cgLeft(t); }
+  else if (/^order:JTAI(CALL|MIN)\d{12}[A-Z0-9]{4}$/.test(t)) {
+    const f = findOrder(t.slice(6)), o = f && cgOrder(f.values); if (!o) return { ok: false, error: "order" };
+    let x = {}; try { x = JSON.parse(String(f.values[23] || "{}")) || {}; } catch (e) { x = {}; }
+    x.min = o.min + min; f.sh.getRange(f.row, 24).setValue(JSON.stringify(x)); left = o.left + min * 60;
+  } else return { ok: false, error: "who" };
+  try { sheet("Call Gifts", ["Time", "To", "Minutes"]).appendRow([new Date(), t, min]); } catch (x) { /* */ }
+  return { ok: true, left: left };
 }
 function callInfo(b) {
   if (PropertiesService.getScriptProperties().getProperty("CALL_OFF") === "1") return { ok: false, error: "off" };
@@ -1534,6 +1571,8 @@ function wAdmin(b) {
   }
   if (op === "bookings") { const bv = bkRows(), now = Date.now(), list = []; for (let i = 1; i < bv.length; i++) if (bv[i][11] === "BOOKED" && new Date(bv[i][8]).getTime() > now - 6 * 3600000) list.push(bkOut(bv[i])); list.sort(function (x, y) { return x.start - y.start; }); return { ok: true, bookings: list }; }
   if (op === "hours") { if (b.hours) PropertiesService.getScriptProperties().setProperty("BK_HOURS", JSON.stringify(bkCleanHours(b.hours))); return { ok: true, hours: bkHours(), free: bkSlots("a30", 700).length }; }
+  if (op === "callfind") return { ok: true, list: cgFind(b.q) };
+  if (op === "calladd") return cgAdd(b.t, b.min);
   if (op === "bmove") return bkMove(b.id, b.start);
   if (op === "bcancel") return bkCancel(b.id, "owner", "", "");
   if (op === "chats") return { ok: true, chats: waChats() };
