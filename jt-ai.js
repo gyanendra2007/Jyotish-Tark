@@ -118,6 +118,9 @@
   var GR = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
   var DR = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
   function oth(n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
+  // traditional nature of the Moon's nakshatra and of the lagna lord's house, in our own words: used for the personality insight
+  var NAKN = ["quick to start and quick to help; impatient with waiting", "carries heavy responsibility without complaining; strong likes and dislikes", "sharp, exacting, blunt when something is half-done; protective underneath", "loves beauty and comfort, wins people by charm, dislikes being hurried", "always searching for the next thing; curious, restless, asks many questions", "learns through storms; intense, sharp mind, rebuilds after setbacks", "bounces back every time; generous, returns to old places and people", "the dependable one others lean on; feeds, teaches, looks after", "reads people very fast; private, strategic, slow to trust", "proud of roots and family name; wants respect, gives it to elders", "enjoys life, company and creativity; puts off dull work", "keeps promises; a loyal friend who is hard to bend on principle", "skilled hands, witty, solves practical problems; worries over small details", "an eye for design; wants work to look excellent; dislikes the ordinary", "needs freedom; adapts and trades well; struggles with strict bosses", "fixed on a goal until it is won; competitive, jealous of time", "devoted friend, does well away from the birthplace, keeps groups together", "takes charge early in life; protective, carries worries alone", "goes to the root of everything; cannot accept a surface answer", "hard to defeat in argument; confident, persuasive, stubborn about being right", "slow, steady winner; responsible, finishes with integrity", "a listener who learns by hearing; remembers what people said years ago", "rhythm, drive, ambition; good with money and teams, hates losing", "independent, researches alone, heals or fixes things; keeps secrets", "idealist with two moods; intense beliefs, sudden changes of heart", "deep, patient, controls anger well; wise advice in few words", "soft towards anyone lost or in need; imaginative; stays till the very end of a journey, sometimes gives too much"];
+  var LLH = ["lives by own decisions; self-made", "family, money and speech matter most; earns respect through words", "effort, courage and communication; makes own luck, close to siblings or friends", "home, mother, land and inner peace drive decisions; private at heart", "ideas, teaching, creativity and children; needs to create something of own", "thrives on problems, competition and service; never without a task", "partners shape the life; grows through other people", "life moves by sudden turns; research, depth, hidden subjects", "luck through learning, teachers, faith and travel", "work is the identity; seen and judged by what is achieved", "networks, friends and gains; large ambitions", "works best behind the scenes, far from home, or for a cause; spends freely"];
   function chartSheet(E, ch, fromMoon) {
     var sg = {}, out = [], asc = ch.ascSign, hs = function (x) { return ((x - asc + 12) % 12) + 1; };
     GR.forEach(function (g) { sg[g] = ch.grahas[g].sign; });
@@ -127,6 +130,10 @@
     var nth = function (a, b) { return ((sg[b] - sg[a] + 12) % 12) + 1; };
     out.push("CHART SHEET (whole-sign houses from the " + (fromMoon ? "MOON — birth time unknown, so the lagna is not used" : "lagna " + SGN[asc]) + "). Use ONLY what is written here for positions, conjunctions, aspects and yogas.");
     out.push("PLANETS: " + GR.map(function (g) { var x = ch.grahas[g]; return g + " in " + SGN[sg[g]] + " H" + hs(sg[g]) + " " + (x.deg != null ? (+x.deg).toFixed(0) + "°" : "") + (x.retro && g !== "Rahu" && g !== "Ketu" ? " retrograde" : "") + (dig(g) ? " " + dig(g) : "") + " (" + ownTxt(g) + ")"; }).join("; "));
+    try {
+      var mo = ch.grahas.Moon, ni = Math.floor(((sg.Moon - 1) * 30 + (+mo.deg || 0)) / (360 / 27)), ll = E.SIGN_LORD[asc];
+      out.push("NATURE KEYS (traditional; use these for any personality insight — they belong to THIS chart): Moon's nakshatra — " + NAKN[ni] + (fromMoon ? "" : "; lagna lord " + ll + " in H" + hs(sg[ll]) + " — " + LLH[hs(sg[ll]) - 1]));
+    } catch (e) { /* the rest of the sheet still stands */ }
     var conj = [], seen = {};
     GR.forEach(function (a) { if (seen[a]) return; var grp = GR.filter(function (b) { return sg[b] === sg[a]; }); grp.forEach(function (b) { seen[b] = 1; }); if (grp.length > 1) conj.push(grp.join(" + ") + " together in " + SGN[sg[a]] + " H" + hs(sg[a])); });
     out.push("CONJUNCTIONS (yuti = same sign; there are NO others): " + (conj.join("; ") || "none — no two planets share a sign"));
@@ -451,7 +458,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=16").then(function () {
+    script("jt-call.js?v=17").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },

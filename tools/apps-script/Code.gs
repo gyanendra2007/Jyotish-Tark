@@ -644,10 +644,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt2");
   if (!t) {
-    try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 16000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt", t, 900); } catch (x) { /* */ }
+    try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt2", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
@@ -746,7 +746,7 @@ function callSettle(id, used) {
   let fr = null; if (st.dost && used >= 30) { try { fr = rfFriend(st.dost); } catch (x) { fr = null; } }   // read before the seconds are counted
   if (!st.owner) { let rest = used; st.src.forEach(function (x) { const n = Math.min(rest, x.left); if (n > 0) { aqAdd(x.key, n); rest -= n; } }); }
   if (st.dost && used >= 30) { try { st.gift = rfJoin(fr) ? "ok" : "no"; callPut(id, st); } catch (x) { /* */ } }
-  try { sheet("AI Calls", ["Time", "Call", "Expert", "Who", "Seconds", "Paid from", "Chart"]).appendRow([new Date(st.start), id, st.p, st.who, used, st.owner ? "owner" : st.src.map(function (x) { return x.key; }).join(" "), st.chart ? "yes" : "no"]); } catch (x) { /* log is optional */ }
+  try { sheet("AI Calls", ["Time", "Call", "Expert", "Who", "Seconds", "Paid from", "Chart"]).appendRow([new Date(st.start), id, st.p, st.who, used, st.owner ? "owner" : st.src.map(function (x) { return x.key; }).join(" "), st.chart ? "yes" : "no", st.stat || ""]); } catch (x) { /* log is optional */ }
   const day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), c = CacheService.getScriptCache();
   c.put("call:sec:" + day, String(Number(c.get("call:sec:" + day) || 0) + used), 21600);
   return st;
@@ -807,10 +807,14 @@ function callStart(b) {
       who: { type: "STRING", description: "self if it is the caller's own chart, other if it is someone else's (partner, child, friend)" } },
       required: ["date", "place", "who"] } },
     { name: "consult_chart",
-      description: "Think through an astrology question with the full kundali before answering: a senior astrologer reads the caller's chart (houses, lords, aspects, yogas, divisional charts, ashtakavarga, special lagnas, dasha and transits) and returns a clear, explained answer with its reasons and timing. It takes several seconds: when your READING NOTES already cover the question, answer from them instead. Use it when the notes have not arrived yet, when the point is not in them (a particular varga, special lagna, yoga or someone else's chart), or when the caller challenges you. Before calling it, say one short varied line that already shares something true from the chart.",
+      description: "Your own careful reading of the caller's chart. Call it for EVERY question about the caller's chart, nature, life, timing, a planet, house, yoga or remedy, and whenever the caller challenges something you said — then speak the answer it returns. Broad questions come back instantly; specific ones take a few seconds.",
       parameters: { type: "OBJECT", properties: {
-        question: { type: "STRING", description: "The caller's question in full, in their own words, plus any context they gave earlier in the call that matters (their situation, what they already said)" } },
-        required: ["question"] } }] }];
+        question: { type: "STRING", description: "The caller's question in full, in their own words, plus what they told you about their life that matters for it" },
+        topic: { type: "STRING", enum: ["nature", "strengths", "career", "money", "marriage", "studies", "health", "family", "now", "future", "yogas", "lagnas", "other"], description: "The one area the question is about; other if none fits" },
+        kind: { type: "STRING", enum: ["broad", "specific"], description: "broad = a general first question on the area ('how is my career?', 'tell me my nature'). specific = anything narrower: a yes/no or this-or-that choice, when, why, one planet or house, their own project, a remedy, a follow-up or a challenge" } },
+        required: ["question", "topic", "kind"] } }] }];
+  // the voice waits for the tool's answer instead of talking over it (the extended-thinking model accepts only its own way)
+  const TOOLB = /thinking/i.test(model) ? TOOL : [{ functionDeclarations: TOOL[0].functionDeclarations.map(function (f) { return Object.assign({}, f, { behavior: "BLOCKING" }); }) }];
   const tries = [];
   if (lang === "hi" || lang === "bn") tries.push(full(vlist[0], true, { enableAffectiveDialog: true }), full(vlist[0], true));   // natural Hindi voice that follows the caller's mood
   vlist.forEach(function (v) { tries.push(full(v, false)); });
@@ -824,10 +828,11 @@ function callStart(b) {
   // longer before deciding the caller has finished (fewer cut-offs from fans, TV or people nearby)
   const VAD = { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 300, silenceDurationMs: 800 } } };
   tries.unshift.apply(tries, withTool.slice(0, 2).map(function (t) { return Object.assign({}, t, VAD); }));
+  tries.unshift.apply(tries, withTool.slice(0, 2).map(function (t) { return Object.assign({}, t, VAD, { tools: TOOLB }); }));
 
   let tok = "", setup = null, err = "";
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try3:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try4:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
@@ -889,12 +894,12 @@ function callThink(b) {
   const q = String(b.q || "").trim().slice(0, 900);
   if (!q) return { ok: false, error: "empty" };
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
-  const talk = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(function (h) { return (h && h.r === "u" ? "Caller: " : "You: ") + String((h && h.t) || "").slice(0, 400); }).join("\n");
+  const talk = (Array.isArray(b.hist) ? b.hist : []).slice(-24).map(function (h) { return (h && h.r === "u" ? "Caller: " : "You: ") + String((h && h.t) || "").slice(0, 900); }).join("\n");
   const note = "MODE: CALL ANSWER — you are on a live phone call; follow the CALL ANSWER rules in your instructions exactly.\nPERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself (देख रही हूँ, बताऊँगी).\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself (देख रहा हूँ, बताऊँगा).\n") +
     "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\n";
   const user = note + (facts ? "FACTS (worked out by the website from the caller's kundali just now):\n" + facts + "\n\n" : "FACTS: none — the caller has not given birth details yet.\n\n") +
-    (talk ? "THE CALL SO FAR (last turns):\n" + talk + "\n\n" : "") + "Caller's question (spoken): " + q;
+    (talk ? "THE CALL SO FAR (everything on the \"You\" lines is already said — do not say it again, bring new reasons):\n" + talk + "\n\n" : "") + "Caller's question (spoken): " + q;
   const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
   const g = callGen(models, key, aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 1400, 0.5);
   let text = g.text, err = g.err;
@@ -944,6 +949,7 @@ function callEnd(b) {
   if (!st) return { ok: false, error: "call" };
   if (!st.done) {
     const el = (Date.now() - st.start) / 1000;
+    if (b.stat) { st.stat = clip(b.stat, 200); callPut(id, st); }
     callSettle(id, b.fail && !st.ok && el < 30 ? 0 : el - 5);
     CacheService.getScriptCache().remove("callopen:" + st.who);
   }
