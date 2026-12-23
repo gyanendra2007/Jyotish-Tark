@@ -3,7 +3,7 @@
 <head> 
     <meta charset="UTF-8" />  
 <script>/* jyotishtark.in opens in English; Hindi stays for anyone who chose it, or who comes from one of our Hindi pages */
-(function(){try{var p=localStorage.getItem("jt_lang"),r=document.referrer,q=location.search;if(p==="hi"||/[?&]lang=/.test(q)||/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent||""))return;
+(function(){try{var p=localStorage.getItem("jt_lang"),r=document.referrer,q=location.search;if(p==="bn"&&!/[?&]lang=/.test(q)){location.replace("/bn/"+location.hash);return}if(p==="hi"||/[?&]lang=/.test(q)||/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent||""))return;
 if(p!=="en"&&r.indexOf(location.origin+"/")===0&&r.indexOf(location.origin+"/en/")!==0)return;location.replace("/en/"+q+location.hash)}catch(e){}})();</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VC4FKQ0TT4"></script>
