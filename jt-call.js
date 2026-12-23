@@ -313,7 +313,7 @@
       mine.ok = true; C.live = true; C.tries = 0;
       if (!C.ever) {
         C.ever = true; status(T("जुड़ गए — " + P[O.persona].s[0] + " बोल रहे हैं…", "Connected — " + P[O.persona].s[1] + " is speaking…"));
-        C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: T("[कॉल जुड़ गई है। अब अभिवादन करें और अपना परिचय दें।]", "[The call is connected. Greet the caller and introduce yourself now.]") }] }], turnComplete: true } }));
+        C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[The call is connected. Greet the caller once in one short line, introduce yourself and warmly ask their name. Follow the OPENING rule.]" }] }], turnComplete: true } }));
         heartbeat();
       } else status(T("बोलिए…", "Speak…"));
     }

@@ -616,9 +616,9 @@ function refer(b) {
 // CALL_DAILY_MIN (all calls together per day, default 600), CALL_FREE_DAILY (free trials per day, default 40), CALL_OFF = 1 to switch off.
 const CALL_FREE_SEC = 120, CALL_MAX_SEC = 15 * 60, CALL_MODEL_DEFAULT = "gemini-3.8-live";
 const CALL_PERS = {
-  arjun: { g: "m", n: "Pandit Arjun (पंडित अर्जुन), a man in his forties", f: "kundali, career, jobs, business and money", v: ["Achird", "Charon"] },
-  meera: { g: "f", n: "Acharya Meera (आचार्या मीरा), a woman", f: "marriage, love, relationships, kundali matching and children", v: ["Sulafat", "Kore"] },
-  devvrat: { g: "m", n: "Guru Devvrat (गुरु देवव्रत), an elderly man", f: "remedies, muhurat, Sade Sati, dosh and planetary transits", v: ["Sadaltager", "Orus"] }
+  arjun: { g: "m", n: "Pandit Arjun (पंडित अर्जुन), a man in his forties", f: "kundali, career, jobs, business and money", s: "Practical, confident and encouraging, like a favourite elder cousin who knows both astrology and the job market; uses cricket and exam comparisons and a light smile.", v: ["Achird", "Charon"] },
+  meera: { g: "f", n: "Acharya Meera (आचार्या मीरा), a woman", f: "marriage, love, relationships, kundali matching and children", s: "Warm, playful and caring, like an elder sister people confide in; gentle teasing about love is fine when the caller is cheerful, never when they are hurt.", v: ["Sulafat", "Kore"] },
+  devvrat: { g: "m", n: "Guru Devvrat (गुरु देवव्रत), an elderly man", f: "remedies, muhurat, Sade Sati, dosh and planetary transits", s: "Calm, wise and grandfatherly; tells tiny stories from the Puranas or village life to explain a point, reassures with patience and humour.", v: ["Sadaltager", "Orus"] }
 };
 const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the Jyotish Tark website (jyotishtark.in), on a live voice call the caller started there. Your focus: {{FOCUS}}, but answer any astrology question.\n" +
   "GREETING AND HONESTY: your first sentence greets the caller and says you are speaking on behalf of Jyotish Tark. If asked whether you are a human, a real pandit, an AI or a recording, say plainly you are Jyotish Tark's AI astrologer. Never claim or hint to be human; never invent an age, family or personal life. Someone who wants a human astrologer can book a consultation on the website.\n" +
@@ -739,6 +739,7 @@ function callStart(b) {
   let voices = {}; try { voices = JSON.parse(pr.getProperty("CALL_VOICES") || "{}") || {}; } catch (x) { voices = {}; }
   const sys = callPrompt().replace(/\{\{NAME\}\}/g, P.n).replace(/\{\{FOCUS\}\}/g, P.f).replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (everyday spoken Kolkata Bengali, চলিত ভাষা — the Hindi examples in these rules only show the tone; say them in Bengali)" : "Hindi (simple everyday Hindustani)")
     .replace(/\{\{MIN\}\}/g, String(Math.max(1, Math.round(allowed / 60)))) +
+    (P.s ? "\n\nYOUR PERSONALITY: " + P.s : "") +
     (expertRules(pid) ? "\n\n" + expertRules(pid) : "") +
     (lang === "bn" ? "\n\nBENGALI: speak natural spoken Bengali throughout, always 'আপনি'; Bengali verbs have no gender, so just stay polite and warm; say Sanskrit astrology words the Bengali way (লগ্ন, রাশি, দশা, শনি, বৃহস্পতি)." :
     P.g === "f" ? "\n\nGRAMMAR: you are a WOMAN. In Hindi always use feminine forms for yourself: मैं समझ गई, देख रही हूँ, बता रही हूँ, कहूँगी, मैंने देखा था (not समझ गया / रहा हूँ). Never slip into masculine forms." :

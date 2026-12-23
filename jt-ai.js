@@ -435,7 +435,7 @@
     var id = S.pfix && CALLP[S.pfix] ? S.pfix : "";
     if (!id) return;
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=6").then(function () {
+    script("jt-call.js?v=7").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function () { return context("", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); } });
