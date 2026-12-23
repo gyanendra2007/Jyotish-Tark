@@ -898,7 +898,9 @@ function callSaid(hist) {
 // tier "strong" = only the better model, "quick" = only the fast ones (the call page asks both and uses the first good answer)
 function callModels(b, pr) {
   const own = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String), strong = own.concat(CALL_THINK_MODELS);
-  return b.tier === "quick" ? AI_MODELS.filter(function (m) { return /lite/.test(m); }) : b.tier === "strong" ? strong : strong.concat(AI_MODELS);
+  const lite = AI_MODELS.filter(function (m) { return /lite/.test(m); });
+  return b.tier === "quick" ? (Number(b.part) >= 2 ? lite.slice().reverse() : lite)   // the parts share the load between the two lite models
+    : b.tier === "strong" ? strong : strong.concat(AI_MODELS);
 }
 function callGen(models, key, sys, user, maxTok, temp) {
   let err = "";
@@ -912,7 +914,7 @@ function callGen(models, key, sys, user, maxTok, temp) {
         payload: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gc }) });
       const code = r.getResponseCode(), body = r.getContentText();
       if (code === 400 && k === 0 && /think/i.test(body)) continue;   // this model has no thinking level: try plain
-      if (code === 429) cc.put("g429:" + models[i], "1", 300);
+      if (code === 429) cc.put("g429:" + models[i], "1", /PerDay|per day/i.test(body) ? 3600 : 60);
       if (code === 404 || code === 429 || code === 503 || code === 400 && /model/i.test(body)) { err = "model " + models[i] + " " + code; break; }
       if (code !== 200) return { text: "", err: "gemini " + code };
       const j = JSON.parse(body), c = (j.candidates || [])[0];

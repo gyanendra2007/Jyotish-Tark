@@ -232,6 +232,7 @@
         C.over = true; post("callinfo").then(function (i) { plans(i, m); }).catch(function () { plans({ ok: true, seconds: 0 }, m); }); return;
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
+      C.best = r.free ? 0 : 2;
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       callScreen(); mic(); connect(false);
@@ -450,8 +451,10 @@
     }
     var quick = 0;
     function hedge() { quick = 1; ask("quick"); }
-    ask("strong");
-    quick = 0; var qt = setTimeout(function () { if (!over && !quick) hedge(); }, 2500);
+    // the stronger model: only for paying callers (and the owner), and only the first two worked-out questions of a call
+    quick = 0; var qt = 0;
+    if (C.best > 0) { C.best--; ask("strong"); qt = setTimeout(function () { if (!over && !quick) hedge(); }, 2500); }
+    else { tried = 1; hedge(); }
     // no silence: where the engine already has the verdict it is told at once; otherwise, after 3.5 s, one true thing.
     // Either way the expert says the full answer is on its way, and asks nothing until it has been given.
     var LATER = " Then ONE short line that you are now looking into the reasons and the finer points and the full answer follows — in fresh words each time. Stop there: no question, no reasons, no remedy, do not repeat their question back.";
@@ -518,15 +521,15 @@
     if (!facts || String(facts).length < 200 || C.over || !C.id) return;
     C.full = String(facts);
     var id = C.id, gen = C.gen = (C.gen || 0) + 1, t0 = Date.now(), have = {};
-    // the quick model writes the parts asked first; the stronger one writes all three and replaces what is not spoken yet
+    // written by the quick models (500 free runs a day each); the stronger one has only 20 a day and is kept for real questions
     var get = function (part, tier) {
       post("callbook", { call_id: id, part: part, tier: tier, ctx: C.full.replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
         if (!C || C.over || C.id !== id || C.gen !== gen) return;
         if (r && r.ok && r.notes) { takeNotes(r.notes, tier === "strong"); if (!have[part]) { have[part] = 1; C.stat.notes++; C.stat.nms = Date.now() - t0; } }
-        else { C.stat.nerr = String((r && r.error) || "none").slice(0, 60); if (tier === "strong" && part === 2) get(2, "quick"); }
+        else { C.stat.nerr = String((r && r.error) || "none").slice(0, 60); }
       }).catch(function () { if (C) C.stat.nerr = "network"; });
     };
-    get(1, "quick"); get(3, "quick"); get(1, "strong"); get(3, "strong"); get(2, "strong");
+    get(1, "quick"); get(3, "quick"); get(2, "quick");
   }
   function heartbeat() {
     if (!C || C.over || !C.id) return;
