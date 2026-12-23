@@ -147,24 +147,54 @@ window.JT_UPI_OFF = false;
   function langPref(v) { try { if (v) localStorage.setItem("jt_lang", v); return localStorage.getItem("jt_lang") || ""; } catch (e) { return ""; } }
   function langAuto() {
     if (/^\/bn\//.test(location.pathname)) return;   // a Bengali page is never switched by itself
-    var pair = langPair(); if (!pair) return;
     if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || "")) return;
     if (/[?&]lang=/.test(location.search)) return;
     var pref = langPref(), india = true;
+    if (pref === "bn") { var bt = langTargets(); if (bt.twin) location.replace(bt.bn + location.hash); return; }   // chose Bengali: go to the Bengali twin where one exists
+    var pair = langPair(); if (!pair) return;
     try { india = /Calcutta|Kolkata/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) { /* */ }
     if (!EN && pair.en && (pref === "en" || (!pref && !india))) location.replace(pair.en + location.hash);
     else if (EN && pair.hi && pref === "hi") location.replace(pair.hi + location.hash);
   }
+  // Bengali twins: only these pages exist in Bengali so far; anything else goes to the Bengali home
+  var BN_OF = { "": "bn/", "index.html": "bn/", "kundali-form.html": "bn/kundali.html", "rashifal.html": "bn/rashifal.html", "guna-milan-calculator.html": "bn/kundali-milan.html", "kundali-milan.html": "bn/kundali-milan.html" };
+  var BN_HI = { "": "", "index.html": "", "kundali.html": "kundali-form.html", "rashifal.html": "rashifal.html", "kundali-milan.html": "guna-milan-calculator.html" };
+  function langTargets() {
+    var f = location.pathname.split("/").pop() || "", bn = /^\/bn\//.test(location.pathname), pair = langPair();
+    var hi = bn ? siteRoot() + (BN_HI[f] != null ? BN_HI[f] : "") : EN ? ((pair && pair.hi) || siteRoot()) : location.pathname;
+    var en = bn ? siteRoot() + (BN_EN[f] || "en/") : EN ? location.pathname : ((pair && pair.en) || enFor(f || "index.html"));
+    var b = bn ? location.pathname : siteRoot() + (BN_OF[f] || "bn/");
+    return { cur: bn ? "bn" : EN ? "en" : "hi", hi: hi, en: en, bn: b, twin: !bn && Object.prototype.hasOwnProperty.call(BN_OF, f) };
+  }
   function langToggle() {
     var row = document.querySelector(".jt-header-row"); if (!row || document.getElementById("jtLang")) return;
-    var pair = langPair(), a = document.createElement("a");
-    a.id = "jtLang"; a.className = "jt-lang no-print";
-    if (EN) { a.textContent = "हिंदी"; a.href = (pair && pair.hi) || "../index.html"; a.setAttribute("lang", "hi"); a.setAttribute("aria-label", "हिंदी में देखें"); }
-    else if (/^\/bn\//.test(location.pathname)) { var bf = location.pathname.split("/").pop() || ""; a.textContent = "EN"; a.href = siteRoot() + (BN_EN[bf] || "en/"); a.setAttribute("lang", "en"); a.setAttribute("aria-label", "View in English"); }
-    else { a.textContent = "EN"; a.href = (pair && pair.en) || enFor(location.pathname.split("/").pop() || "index.html"); a.setAttribute("lang", "en"); a.setAttribute("aria-label", "View in English"); }
-    a.addEventListener("click", function () { langPref(EN ? "hi" : "en"); try { if (window.gtag) window.gtag("event", "lang_switch", { to: EN ? "hi" : "en" }); } catch (e) { /* */ } });
+    var T = langTargets(), a = document.createElement("a"), menu = null;
+    var NAME = { hi: "हिंदी", en: "English", bn: "বাংলা" }, SHORT = { hi: "हिं", en: "EN", bn: "বাং" };
+    a.id = "jtLang"; a.className = "jt-lang no-print"; a.href = T.cur === "en" ? T.hi : T.en;
+    a.innerHTML = SHORT[T.cur] + '<span class="jt-lang-c" aria-hidden="true">▾</span>';
+    a.setAttribute("aria-label", "भाषा / Language / ভাষা: " + NAME[T.cur]); a.setAttribute("aria-haspopup", "true"); a.setAttribute("aria-expanded", "false");
+    function close() { if (menu) { menu.remove(); menu = null; a.setAttribute("aria-expanded", "false"); } }
+    a.addEventListener("click", function (e) {
+      e.preventDefault(); if (menu) return close();
+      var r = a.getBoundingClientRect();
+      menu = document.createElement("div"); menu.className = "jt-lang-m no-print"; menu.setAttribute("role", "menu");
+      menu.style.top = Math.round(r.bottom + 6) + "px"; menu.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + "px";
+      menu.innerHTML = ["hi", "en", "bn"].map(function (k) {
+        return '<a role="menuitem" lang="' + k + '" data-l="' + k + '" href="' + T[k] + '"' + (k === T.cur ? ' aria-current="true"' : "") + ">" + NAME[k] + (k === T.cur ? " ✓" : "") + "</a>";
+      }).join("");
+      menu.addEventListener("click", function (ev) {
+        var it = ev.target.closest("[data-l]"); if (!it) return;
+        if (it.dataset.l === T.cur) { ev.preventDefault(); close(); return; }
+        langPref(it.dataset.l); try { if (window.gtag) window.gtag("event", "lang_switch", { to: it.dataset.l }); } catch (x) { /* */ }
+      });
+      document.body.appendChild(menu); a.setAttribute("aria-expanded", "true");
+      var first = menu.querySelector("a:not([aria-current])"); if (first) try { first.focus({ preventScroll: true }); } catch (x) { /* */ }
+    });
+    document.addEventListener("click", function (e) { if (menu && !menu.contains(e.target) && !a.contains(e.target)) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    window.addEventListener("scroll", close, { passive: true }); window.addEventListener("resize", close);
     var st = document.createElement("style");
-    st.textContent = ".jt-lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:38px;padding:0 10px;margin-left:auto;margin-right:8px;border:1.5px solid #B8892B;border-radius:10px;color:#7A1F1F;font:700 14px Mukta,system-ui,sans-serif;text-decoration:none;background:#fff;flex:0 0 auto}.jt-lang:hover{background:#FBF1DC}@media(min-width:1101px){.jt-lang{order:5;margin-left:10px;margin-right:0}}";
+    st.textContent = ".jt-lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:38px;padding:0 10px;margin-left:auto;margin-right:8px;border:1.5px solid #B8892B;border-radius:10px;color:#7A1F1F;font:700 14px Mukta,system-ui,sans-serif;text-decoration:none;background:#fff;flex:0 0 auto}.jt-lang:hover{background:#FBF1DC}.jt-lang-c{font-size:10px;margin-left:3px}@media(max-width:480px){.jt-lang-c{display:none}}.jt-lang-m{position:fixed;z-index:10000;min-width:150px;background:#fff;border:1px solid #EADFC9;border-radius:12px;box-shadow:0 12px 28px rgba(43,24,16,.18);padding:6px;display:flex;flex-direction:column}.jt-lang-m a{padding:11px 14px;border-radius:8px;color:#4A1230;font:600 16px Mukta,'Hind Siliguri',system-ui,sans-serif;text-decoration:none}.jt-lang-m a:hover,.jt-lang-m a:focus{background:#FBF1DC;outline:none}.jt-lang-m a[aria-current]{color:#7A1F1F;font-weight:800}@media(min-width:1101px){.jt-lang{order:5;margin-left:10px;margin-right:0}}";
     document.head.appendChild(st);
     var btn = document.getElementById("menuToggle");
     if (btn && btn.parentNode === row) row.insertBefore(a, btn); else row.appendChild(a);
