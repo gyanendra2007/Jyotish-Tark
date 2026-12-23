@@ -1,6 +1,5 @@
 /* Jyotish Tark — Bengali words for the AI chat, experts and calls. Loaded only on /bn/ pages (before jt-site.js); the scripts use it when <html lang="bn">. */
 window.JT_BN = {
-"You will be talking to our AI expert.": "আপনি আমাদের AI এক্সপার্টের সঙ্গে কথা বলবেন।",
 "Jyotish Expert": "জ্যোতিষ এক্সপার্ট",
 "Open Jyotish Expert — ask anything": "জ্যোতিষ এক্সপার্ট খুলুন — যা খুশি জিজ্ঞেস করুন",
 "New chat": "নতুন কথোপকথন",
@@ -98,8 +97,8 @@ window.JT_BN = {
 "Close": "বন্ধ করুন",
 "Checking your minutes…": "আপনার মিনিট দেখা হচ্ছে…",
 "Calls are switched off right now. You can type your question in the chat.": "এখন কল বন্ধ আছে। চ্যাটে আপনার প্রশ্ন লিখতে পারেন।",
-"Free line is full right now": "বিনামূল্যের লাইন এখন ভর্তি",
-"Available now — talk right away": "এখন উপলব্ধ — এখনই কথা বলুন",
+"AI expert · free line is full right now": "AI এক্সপার্ট · বিনামূল্যের লাইন এখন ভর্তি",
+"AI expert · available now": "AI এক্সপার্ট · এখন উপলব্ধ",
 "Check again in a while": "একটু পরে আবার দেখুন",
 "Meanwhile, ask free in the chat": "ততক্ষণ চ্যাটে বিনামূল্যে জিজ্ঞেস করুন",
 "Your chart is added — answers come from it.": "আপনার কুণ্ডলী যোগ আছে — উত্তর সেখান থেকেই আসবে।",

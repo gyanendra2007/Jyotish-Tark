@@ -446,7 +446,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=10").then(function () {
+    script("jt-call.js?v=11").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function () { return context("", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },

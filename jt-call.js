@@ -133,7 +133,7 @@
     var can = sec >= 20 || (info && info.owner);
     var freeOnly = !!(info && !info.owner && sec && info.paid === false), busy = !!(info && info.busy), fbusy = !!(info && info.freeBusy && freeOnly);
     var live = !info || !info.ok ? "" : busy ? '<span class="jtc-live no">● ' + T(p.s[0] + " अभी दूसरी कॉल पर हैं", p.s[1] + " is on another call") + "</span>" :
-      fbusy ? '<span class="jtc-live mid">● ' + T("मुफ़्त लाइन अभी भरी है", "Free line is full right now") + "</span>" : '<span class="jtc-live ok">● ' + T("अभी उपलब्ध — तुरंत बात करें", "Available now — talk right away") + "</span>";
+      fbusy ? '<span class="jtc-live mid">● ' + T("AI एक्सपर्ट · मुफ़्त लाइन अभी भरी है", "AI expert · free line is full right now") + "</span>" : '<span class="jtc-live ok">● ' + T("AI एक्सपर्ट · अभी उपलब्ध", "AI expert · available now") + "</span>";
     var wait = '<button type="button" class="jtc-go" data-c="again" style="background:linear-gradient(180deg,#B45309,#92400E);box-shadow:none">🔄 ' + T("थोड़ी देर में फिर देखें", "Check again in a while") + "</button>" +
       '<button type="button" class="jtc-btn2 full" data-c="done">💬 ' + T("तब तक चैट में मुफ़्त पूछें", "Meanwhile, ask free in the chat") + "</button>";
     var chart = O.hasChart ? '<div class="jtc-chart">✅ ' + T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.") + "</div>" :
@@ -152,7 +152,7 @@
       '<div class="jtc-row"><label>' + T("नाम", "Name") + '<input name="cn" autocomplete="name" value="' + esc(buyer.n || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="cp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(buyer.p || "") + '"></label></div>' +
       '<p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:12.5px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
       '<button type="button" class="jtc-btn2 full" data-c="refer">🎁 ' + T("दोस्त को भेजें, 2 मिनट मुफ़्त पाएँ", "Invite a friend, get 2 free minutes") + "</button>" +
-      '<p class="jtc-note">🎧 ' + T("हेडफ़ोन लगाकर बात करें तो आवाज़ सबसे साफ़ रहती है।", "Earphones give the clearest sound.") + "<br>" + T("आप हमारे AI एक्सपर्ट से बात करेंगे।", "You will be talking to our AI expert.") + "</p>";
+      '<p class="jtc-note">🎧 ' + T("हेडफ़ोन लगाकर बात करें तो आवाज़ सबसे साफ़ रहती है।", "Earphones give the clearest sound.") + "</p>";
   }
   function buy(btn) {
     var b = box, er = b.querySelector(".jtc-berr"), name = b.querySelector("[name=cn]").value.trim(), phone = b.querySelector("[name=cp]").value.replace(/\D/g, "").slice(-10);
