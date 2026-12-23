@@ -395,14 +395,14 @@
   function takeNotes(txt) {
     var cur = "", N = C.notes;
     norm(txt).split("\n").forEach(function (l) {
-      var t = l.replace(/^[\s\d.)#*•-]+/, "").trim(), k = "", head = t.split(/[:：]/)[0];
+      var t = l.replace(/^[\s#*•-]*(\d{1,2}[.)]\s+)?/, "").trim(), k = "", head = t.split(/[:：]/)[0];
       if (t && head.length < 45) for (var x in TOPIC) if (TOPIC[x].test(head) || new RegExp(norm(TOPIC[x].source), "i").test(head)) { k = x; break; }
       if (k && !N[k]) { cur = k; N[k] = t.slice(head.length).replace(/^[:：\s]+/, ""); return; }
       if (cur && t) N[cur] += (N[cur] ? "\n" : "") + t;
     });
   }
   function teasers() {
-    var t = (C.notes.teasers || "").split("\n").map(function (l) { return l.replace(/^[-•\d.\s]+/, "").trim(); }).filter(Boolean);
+    var t = (C.notes.teasers || "").split("\n").map(function (l) { return l.replace(/^[\s•-]*(\d{1,2}[.)]\s+)?/, "").trim(); }).filter(Boolean);
     while (C.teased < t.length) return [t[C.teased++]];
     return [];
   }
