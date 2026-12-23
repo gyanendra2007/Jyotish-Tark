@@ -195,6 +195,33 @@
     } catch (e) { /* */ }
     return out;
   }
+  // ---------- special lagnas of the Hora shastra (BPHS; formulas as in P.V.R. Narasimha Rao) ----------
+  // Bhava, Hora and Ghati lagna move from the Sun's position at the sunrise before birth at 1 sign per 2 h, 1 h and 24 min;
+  // Shri lagna = lagna + 360° × the part of the Moon's nakshatra already passed; Varnada from the lagna and hora lagna;
+  // Indu lagna from the kalas of the 9th lords from lagna and Moon; Pranapada from the Sun + the time since sunrise.
+  // They need the real birth time (Ghati lagna moves 1.25° a minute), so they are skipped when the time is unknown.
+  function specialLagnas(E, ch, lat, lng) {
+    var A = window.Astronomy; if (!A || !A.SearchRiseSet) return [];
+    var utc = new Date(ch.utc).getTime(), obs = new A.Observer(+lat, +lng, 0), rise = null, t = new Date(utc - 36 * 3600e3);
+    for (var k = 0; k < 3; k++) { var r = A.SearchRiseSet(A.Body.Sun, obs, +1, t, 2); if (!r || r.date.getTime() > utc) break; rise = r.date; t = new Date(rise.getTime() + 60e3); }
+    if (!rise) return [];
+    var sunR = E.grahaPositions(rise).Sun.lon, min = (utc - rise.getTime()) / 60000, nrm = function (x) { return ((x % 360) + 360) % 360; };
+    var asc = ch.ascSign, hs = function (sign) { return ((sign - asc + 12) % 12) + 1; }, sOf = function (lon) { return Math.floor(nrm(lon) / 30) + 1; };
+    var fmt = function (lon) { var x = nrm(lon), sg = sOf(x); return SGN[sg] + " " + Math.floor(x % 30) + "° (H" + hs(sg) + ")"; };
+    var BL = sunR + min * 0.25, HL = sunR + min * 0.5, GL = sunR + min * 1.25;
+    var mL = ch.grahas.Moon.lon, nk = 360 / 27, SL = ch.grahas.Asc.lon + 360 * ((mL % nk) / nk);
+    var vn = function (sg) { return sg % 2 ? sg : 13 - sg; }, hlS = sOf(HL), a1 = vn(asc), a2 = vn(hlS);
+    var sum = (asc % 2) === (hlS % 2) ? a1 + a2 : Math.abs(a1 - a2), rr = ((sum - 1) % 12 + 12) % 12 + 1, VL = asc % 2 ? rr : 13 - rr;
+    var KALA = { Sun: 30, Moon: 16, Mars: 6, Mercury: 8, Jupiter: 10, Venus: 12, Saturn: 1 }, ms = ch.grahas.Moon.sign;
+    var l9a = E.SIGN_LORD[((asc + 8 - 1) % 12) + 1], l9m = E.SIGN_LORD[((ms + 8 - 1) % 12) + 1], ir = (KALA[l9a] + KALA[l9m]) % 12 || 12, IL = ((ms + ir - 2) % 12) + 1;
+    var sunS = ch.grahas.Sun.sign, mv = (sunS - 1) % 3, PP = ch.grahas.Sun.lon + (min * 60 / 24) * 2 + (mv === 1 ? 240 : mv === 2 ? 120 : 0);
+    var sg = {}; GR.forEach(function (g) { sg[g] = ch.grahas[g].sign; });
+    var pads = []; for (var h = 1; h <= 12; h++) { try { var x = E.arudha(asc, h, sg); pads.push("A" + h + " " + SGN[x] + " (H" + hs(x) + ")"); } catch (e) { /* */ } }
+    return [
+      "SPECIAL LAGNAS (Hora shastra; from the exact birth time): Bhava lagna BL " + fmt(BL) + " — the self and body; Hora lagna HL " + fmt(HL) + " — wealth; Ghati lagna GL " + fmt(GL) + " — power, fame, authority; Shri lagna SL " + fmt(SL) + " — prosperity and Lakshmi's grace; Varnada lagna VL " + SGN[VL] + " (H" + hs(VL) + ") — work, livelihood and longevity; Indu lagna " + SGN[IL] + " (H" + hs(IL) + ") — wealth (9th lords " + l9a + " + " + l9m + "); Pranapada " + fmt(PP) + " — vitality; Surya lagna (from the Sun) " + SGN[sunS] + ". Planets in or aspecting a special lagna strengthen what it shows. Sunrise before birth: " + rise.toISOString().slice(11, 16) + " UTC.",
+      "ARUDHA PADAS (how each area shows in the world; A1 = arudha lagna, A7 = darapada / spouse and partners, A10 = rajya pada / career image, A12 = upapada / marriage): " + pads.join(", ")
+    ];
+  }
   function engineFacts(q, full) {
     var e = S.chart && S.chart.eng, det = (S.chart && S.chart.det) || {}, f = [], ch = null;
     var add = function (t) { f.push({ id: "F" + (f.length + 1), text: t }); };
@@ -211,6 +238,7 @@
         }
         // with an unknown time the birth dasha may be one of two: then nothing that depends on the dasha goes to the AI
         try { chartSheet(E, use, !!e.noTime).forEach(add); } catch (x) { /* the summary below still goes */ }
+        if (!e.noTime) try { specialLagnas(E, ch, e.lat, e.lng).forEach(add); } catch (x) { /* optional */ }
         E.buildContext(use, { question: full ? "" : q, gender: det.gender || undefined, compact: true, areasIfNone: !!full, maxAreas: full ? 7 : 2 }).facts.forEach(function (x) {
           if (dashaOpen && /^(चल रही दशा|आगे की अंतर्दशा|अभी के दशा-स्वामी)|का समय:/.test(x.text)) return;
           add(x.text);
