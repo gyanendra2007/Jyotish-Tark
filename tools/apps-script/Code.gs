@@ -780,7 +780,7 @@ function callStart(b) {
   const sys = callPrompt().replace(/\{\{NAME\}\}/g, P.n).replace(/\{\{FOCUS\}\}/g, P.f).replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (everyday spoken Kolkata Bengali, চলিত ভাষা — the Hindi examples in these rules only show the tone; say them in Bengali)" : "Hindi (simple everyday Hindustani)")
     .replace(/\{\{MIN\}\}/g, String(Math.max(1, Math.round(allowed / 60)))) +
     (P.s ? "\n\nYOUR PERSONALITY: " + P.s : "") +
-    (expertRules(pid) ? "\n\n" + expertRules(pid) : "") +
+    // the expert's rulebook goes to the model that writes the answers, not here: every turn of a call is billed for all of this text
     (lang === "bn" ? "\n\nBENGALI: speak natural spoken Bengali throughout, always 'আপনি'; Bengali verbs have no gender, so just stay polite and warm; say Sanskrit astrology words the Bengali way (লগ্ন, রাশি, দশা, শনি, বৃহস্পতি)." :
     P.g === "f" ? "\n\nGRAMMAR: you are a WOMAN. In Hindi always use feminine forms for yourself: मैं समझ गई, देख रही हूँ, बता रही हूँ, कहूँगी, मैंने देखा था (not समझ गया / रहा हूँ). Never slip into masculine forms." :
       "\n\nGRAMMAR: you are a MAN. In Hindi always use masculine forms for yourself: मैं समझ गया, देख रहा हूँ, बता रहा हूँ.") +
@@ -794,7 +794,7 @@ function callStart(b) {
   const think = /thinking/i.test(model) ? { thinkingConfig: { thinkingLevel: "LOW" } } : {};   // CALL_MODEL = gemini-3.8-live-extended-thinking reasons a little before speaking
   const full = function (voice, lc, extra) {
     return Object.assign({ model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }, lc ? { languageCode: lang === "bn" ? "bn-IN" : "hi-IN" } : {}) }, think),
-      systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { slidingWindow: {} } }, extra || {});
+      systemInstruction: sysI, inputAudioTranscription: {}, outputAudioTranscription: {}, sessionResumption: {}, contextWindowCompression: { triggerTokens: "12000", slidingWindow: { targetTokens: "7000" } } }, extra || {});
   };
   // the caller can give birth details aloud: the AI repeats them, then asks the browser to cast the chart (jt-call.js)
   const TOOL = [{ functionDeclarations: [{ name: "set_birth_details",
@@ -832,7 +832,7 @@ function callStart(b) {
 
   let tok = "", setup = null, err = "";
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try6:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try7:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
@@ -995,7 +995,7 @@ function callEnd(b) {
   if (!st) return { ok: false, error: "call" };
   if (!st.done) {
     const el = (Date.now() - st.start) / 1000;
-    if (b.stat) { st.stat = clip(b.stat, 200); callPut(id, st); }
+    if (b.stat) { st.stat = clip(b.stat, 320); callPut(id, st); }
     callSettle(id, b.fail && !st.ok && el < 30 ? 0 : el - 5);
     CacheService.getScriptCache().remove("callopen:" + st.who);
   }

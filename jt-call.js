@@ -344,6 +344,7 @@
   }
   function onMsg(txt, mine, resume) {
     var m; try { m = JSON.parse(txt); } catch (e) { return; }
+    if (m.usageMetadata) C.u = m.usageMetadata;   // the last one of a turn holds that turn's full count
     if (m.setupComplete) {
       mine.ok = true; C.live = true; C.tries = 0;
       if (!C.ever) {
@@ -364,6 +365,7 @@
       sc.modelTurn.parts.forEach(function (pt) { if (pt.inlineData && pt.inlineData.data) play(pt.inlineData.data, pt.inlineData.mimeType); });
     }
     if (sc.turnComplete) {
+      meter();
       C.turnDone = true;
       if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
       if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
@@ -559,8 +561,16 @@
     summary(why, spent, lines, null);
     if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever, stat: statText() }).then(function (r) { if (r && r.dost) { try { localStorage.removeItem("jt-dost"); if (r.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } } if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
   }
+  // what the voice line would cost on Google's paid plan (dollars per million tokens, December 2026: input text 0.75,
+  // input audio 3, output audio 12, output text 4.5). Every turn is billed for the whole context, so turns are summed.
+  function meter() {
+    var u = C && C.u; if (!u) return; C.u = null;
+    var sum = function (l, re) { return (l || []).reduce(function (n, x) { return n + (re.test(x.modality || "") ? +x.tokenCount || 0 : 0); }, 0); };
+    var ia = sum(u.promptTokensDetails, /AUDIO/), it = Math.max(0, (+u.promptTokenCount || 0) - ia), ot = +u.responseTokenCount || +u.candidatesTokenCount || 0, od = u.responseTokensDetails || u.candidatesTokensDetails, oa = od ? sum(od, /AUDIO/) : ot;
+    C.stat.turns = (C.stat.turns || 0) + 1; C.stat.usd = (C.stat.usd || 0) + (it * 0.75 + ia * 3 + oa * 12 + Math.max(0, ot - oa) * 4.5) / 1e6; C.stat.top = Math.max(C.stat.top || 0, +u.promptTokenCount || 0);
+  }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat; return "notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail; }
+  function statText() { var x = C.stat; return "notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + ", about $" + x.usd.toFixed(3) + " at paid rates" : ""); }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;
