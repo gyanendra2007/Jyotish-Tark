@@ -807,7 +807,7 @@ function callStart(b) {
       who: { type: "STRING", description: "self if it is the caller's own chart, other if it is someone else's (partner, child, friend)" } },
       required: ["date", "place", "who"] } },
     { name: "consult_chart",
-      description: "Think through an astrology question with the full kundali before answering: a senior astrologer reads the caller's chart (houses, lords, aspects, yogas, divisional charts, ashtakavarga, special lagnas, dasha and transits) and returns a clear, explained answer with its reasons and timing. Use it for EVERY question about the caller's own chart or life (career, money, marriage, health, studies, timing, a planet, a house, a yoga, a lagna, a remedy) and for any astrology concept they ask about. Say a short line like 'एक पल, कुंडली में देख रहा हूँ' before calling it.",
+      description: "Think through an astrology question with the full kundali before answering: a senior astrologer reads the caller's chart (houses, lords, aspects, yogas, divisional charts, ashtakavarga, special lagnas, dasha and transits) and returns a clear, explained answer with its reasons and timing. It takes several seconds: when your READING NOTES already cover the question, answer from them instead. Use it when the notes have not arrived yet, when the point is not in them (a particular varga, special lagna, yoga or someone else's chart), or when the caller challenges you. Before calling it, say one short varied line that already shares something true from the chart.",
       parameters: { type: "OBJECT", properties: {
         question: { type: "STRING", description: "The caller's question in full, in their own words, plus any context they gave earlier in the call that matters (their situation, what they already said)" } },
         required: ["question"] } }] }];
@@ -857,6 +857,27 @@ function callStart(b) {
 }
 // consult_chart on a call: the voice model hands the question to a text model that reads the whole chart carefully
 // (same instructions and expert rulebook as the site chat, in the "CALL ANSWER" mode of ai-prompt.txt), then speaks the answer.
+// one Gemini text call for the call tools: low thinking first (much faster), the same model without it if refused
+function callGen(models, key, sys, user, maxTok, temp) {
+  let err = "";
+  for (let i = 0; i < models.length; i++) {
+    for (let k = 0; k < 2; k++) {
+      const gc = { maxOutputTokens: maxTok, temperature: temp }; if (k === 0) gc.thinkingConfig = { thinkingLevel: "low" };
+      const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
+        method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+        payload: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gc }) });
+      const code = r.getResponseCode(), body = r.getContentText();
+      if (code === 400 && k === 0 && /think/i.test(body)) continue;   // this model has no thinking level: try plain
+      if (code === 404 || code === 429 || code === 503 || code === 400 && /model/i.test(body)) { err = "model " + models[i] + " " + code; break; }
+      if (code !== 200) return { text: "", err: "gemini " + code };
+      const j = JSON.parse(body), c = (j.candidates || [])[0];
+      const text = ((c && c.content && c.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
+      if (text) return { text: text, err: "" };
+      err = "empty answer"; break;
+    }
+  }
+  return { text: "", err: err || "no answer" };
+}
 function callThink(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
   if (!key) return { ok: false, error: "off" };
@@ -875,20 +896,8 @@ function callThink(b) {
   const user = note + (facts ? "FACTS (worked out by the website from the caller's kundali just now):\n" + facts + "\n\n" : "FACTS: none — the caller has not given birth details yet.\n\n") +
     (talk ? "THE CALL SO FAR (last turns):\n" + talk + "\n\n" : "") + "Caller's question (spoken): " + q;
   const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
-  let text = "", err = "";
-  for (let i = 0; i < models.length && !text; i++) {
-    const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
-      method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : "") }] },
-        contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 1400, temperature: 0.5 } })
-    });
-    const code = r.getResponseCode();
-    if (code === 404 || code === 429 || code === 503 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " " + code; continue; }
-    if (code !== 200) { err = "gemini " + code; break; }
-    const j = JSON.parse(r.getContentText()), c = (j.candidates || [])[0];
-    text = ((c && c.content && c.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
-    if (!text) err = "empty answer";
-  }
+  const g = callGen(models, key, aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 1400, 0.5);
+  let text = g.text, err = g.err;
   if (!text) return { ok: false, error: err || "no answer" };
   let next = []; const nm = text.match(/\n?[ \t]*NEXT:\s*([^\n]*)/i);
   if (nm) { next = nm[1].split("|").map(function (x) { return x.replace(/[*#_`]+/g, "").trim(); }).filter(String).slice(0, 3); text = text.replace(nm[0], ""); }
@@ -904,30 +913,19 @@ function callBook(b) {
   const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);
   if (!st || st.done) return { ok: false, error: "ended" };
   st.bk = (st.bk || 0) + 1; callPut(id, st);
-  if (st.bk > 3) return { ok: false, error: "limit" };
+  if (st.bk > 6) return { ok: false, error: "limit" };
   const pid = CALL_PERS[st.p] ? st.p : "arjun", P = CALL_PERS[pid], lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
   if (facts.length < 200) return { ok: false, error: "no-chart" };
-  const c = CacheService.getScriptCache(), ck = "call:book:" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
+  const part = Number(b.part) === 2 ? 2 : 1;   // written in two halves at once, so the first arrives sooner
+  const c = CacheService.getScriptCache(), ck = "call:book" + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
   const hit = c.get(ck); if (hit) return { ok: true, notes: hit };
-  const user = "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\nPERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
+  const user = "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\n" + (part === 1 ? "PART 1 of 2: write ONLY these sections: स्वभाव, तारीफ़ की सच्ची बातें, करियर, धन, अभी का समय, दिलचस्प बातें (800–1200 words).\n" : "PART 2 of 2: write ONLY these sections: विवाह और रिश्ते, पढ़ाई, सेहत, परिवार और घर, आने वाले 12–24 महीने, ख़ास योग, विशेष लग्न (800–1200 words).\n") + "PERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself.\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself.\n") +
     "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\nFACTS (the caller's kundali, worked out by the website):\n" + facts;
   const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
-  let text = "", err = "";
-  for (let i = 0; i < models.length && !text; i++) {
-    const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
-      method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : "") }] },
-        contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 8000, temperature: 0.6 } })
-    });
-    const code = r.getResponseCode();
-    if (code === 404 || code === 429 || code === 503 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " " + code; continue; }
-    if (code !== 200) { err = "gemini " + code; break; }
-    const j = JSON.parse(r.getContentText()), cd = (j.candidates || [])[0];
-    text = ((cd && cd.content && cd.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
-    if (!text) err = "empty answer";
-  }
+  const g = callGen(models, key, aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 6000, 0.6);
+  let text = g.text, err = g.err;
   if (!text) return { ok: false, error: err || "no answer" };
   text = text.replace(/\n?[ \t]*(SUGGEST|NEXT):[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").replace(/[*#_`]+/g, "").replace(/[ \t]{2,}/g, " ").trim().slice(0, 16000);
   try { c.put(ck, text, 21600); } catch (x) { /* too big for the cache: fine */ }

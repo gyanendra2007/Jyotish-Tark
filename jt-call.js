@@ -230,6 +230,7 @@
         C.over = true; post("callinfo").then(function (i) { plans(i, m); }).catch(function () { plans({ ok: true, seconds: 0 }, m); }); return;
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
+      book(C.facts0, "self");   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       callScreen(); mic(); connect(false);
       C.timer = setInterval(tick, 1000);
@@ -329,7 +330,7 @@
       if (!C.ever) {
         C.ever = true; status(T("जुड़ गए — " + P[O.persona].s[0] + " बोल रहे हैं…", "Connected — " + P[O.persona].s[1] + " is speaking…"));
         C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[The call is connected. Greet the caller once in one short line, introduce yourself and warmly ask their name. Follow the OPENING rule.]" }] }], turnComplete: true } }));
-        heartbeat(); book(C.facts0, "self");
+        heartbeat();
       } else status(T("बोलिए…", "Speak…"));
     }
     if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) C.handle = m.sessionResumptionUpdate.newHandle;
@@ -392,22 +393,24 @@
       try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[TIME] 1 minute left" }] }], turnComplete: false } })); } catch (e) { /* */ }
     }
     // the expert's reading notes also go in a pause (written by the backend while the call starts)
-    if (C.bookDue && C.live && C.turnDone && !talking) {
-      C.bookDue = false;
-      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: C.book }] }], turnComplete: false } })); } catch (e) { /* */ }
+    if (C.bookQ && C.bookQ.length && C.live && C.turnDone && !talking) {
+      var note = C.bookQ.shift();
+      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: note }] }], turnComplete: false } })); } catch (e) { C.bookQ.unshift(note); }
     }
     if (l <= 0) end("time");
   }
-  // READING NOTES: a long, explained reading of the chart, so every answer can be rich without waiting
+  // READING NOTES: a long, explained reading of the chart, written in two halves at once (the first comes sooner),
+  // so every answer can be rich without waiting; each half reaches the voice in the next pause
   function book(facts, whose) {
     if (!facts || String(facts).length < 200 || !C || C.over || !C.id) return;
-    var id = C.id;
-    post("callbook", { call_id: id, ctx: String(facts).replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
-      if (!C || C.over || C.id !== id || !r || !r.ok || !r.notes) return;
-      C.book = "[READING NOTES — your own private notes on the chart of " + (whose === "other" ? "the other person the caller just asked about" : "the caller") +
-        ". Speak from them richly in every answer (7–12 sentences, praise first, tactful truth, clear reasons and timing); never mention that you have notes.]\n" + r.notes;
-      C.bookDue = true;
-    }).catch(function () { /* the call goes on without notes */ });
+    var id = C.id; C.bookQ = C.bookQ || [];
+    [1, 2].forEach(function (part) {
+      post("callbook", { call_id: id, part: part, ctx: String(facts).replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
+        if (!C || C.over || C.id !== id || !r || !r.ok || !r.notes) return;
+        C.bookQ.push("[READING NOTES " + part + "/2 — your own private notes on the chart of " + (whose === "other" ? "the other person the caller just asked about" : "the caller") +
+          ". From now on answer from them at once, without consult_chart: 7–12 sentences, praise first, tactful truth, clear reasons and timing; never mention notes.]\n" + r.notes);
+      }).catch(function () { /* the call goes on without notes */ });
+    });
   }
   function heartbeat() {
     if (!C || C.over || !C.id) return;

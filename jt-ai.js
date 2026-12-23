@@ -133,6 +133,11 @@
     out.push("ASPECTS (graha drishti, sign-based: every planet 7th; Mars also 4th & 8th; Jupiter 5th & 9th; Saturn 3rd & 10th; Rahu/Ketu 5th & 9th): " + GR.map(function (a) {
       return a + " → " + (DR[a] || [7]).map(function (n) { var t = ((sg[a] + n - 2) % 12) + 1, on = GR.filter(function (b) { return b !== a && sg[b] === t; }); return n + "th = H" + hs(t) + (on.length ? " (" + on.join(", ") + ")" : ""); }).join(", ");
     }).join("; "));
+    // the same aspects read from the house side, so "which planets see my 10th house?" is looked up, never counted
+    out.push("ASPECTS RECEIVED BY EACH HOUSE (only these; a house not listed with a planet does NOT get that planet's aspect): " + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (h) {
+      var by = []; GR.forEach(function (a) { (DR[a] || [7]).forEach(function (n) { var t = ((sg[a] + n - 2) % 12) + 1; if (hs(t) === h) by.push(a + " " + oth(n) + " from H" + hs(sg[a])); }); });
+      return "H" + h + ": " + (by.join(", ") || "no aspect");
+    }).join("; "));
     var mut = [], one = [];
     GR.forEach(function (a, i) { GR.forEach(function (b, j) { if (j <= i || sg[a] === sg[b]) return; var ab = aspects(a, b), ba = aspects(b, a);
       if (ab && ba) mut.push(a + " ⇄ " + b); else if (ab) one.push(a + " → " + b + " (" + a + "'s " + oth(nth(a, b)) + " aspect; " + b + " does NOT aspect " + a + ")"); else if (ba) one.push(b + " → " + a + " (" + b + "'s " + oth(nth(b, a)) + " aspect; " + a + " does NOT aspect " + b + ")"); }); });
@@ -446,7 +451,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=15").then(function () {
+    script("jt-call.js?v=16").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
