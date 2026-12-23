@@ -266,6 +266,12 @@
     ["meera", /shaadi|shadi|शादी|विवाह|vivah|marriage|marry|love|pyaa?r|प्यार|प्रेम|prem|rishta|रिश्त|milan|मिलान|guna|गुण|partner|पति|पत्नी|husband|wife|ex\b|एक्स|breakup|santan|संतान|बच्च|child|pregnan/i],
     ["devvrat", /upay|उपाय|remed|muhurat|मुहूर्त|sade ?sati|साढ़े ?साती|साढ़ेसाती|dhaiya|ढैय्या|gochar|गोचर|transit|dosh|दोष|manglik|मांगलिक|kaal ?sarp|कालसर्प|pitra|पितृ|ratna|रत्न|gem|mantra|मंत्र|puja|पूजा|vrat|व्रत/i]
   ];
+  var NEXTQ = {
+    arjun: [["मेरी नौकरी कब लगेगी?", "When will I get a job?"], ["मेरे लिए कौन-सा करियर सही है?", "Which career suits me?"], ["धन लाभ कब होगा?", "When will money improve?"]],
+    meera: [["मेरी शादी किस साल होगी?", "Which year will I marry?"], ["मेरा जीवनसाथी कैसा होगा?", "What will my partner be like?"], ["रिश्ते में मधुरता का उपाय?", "A remedy for harmony in my relationship?"]],
+    devvrat: [["मेरे लिए सबसे सरल उपाय क्या है?", "What is the simplest remedy for me?"], ["शनि का असर कब तक रहेगा?", "How long will Saturn's effect last?"], ["अगले महीने का शुभ मुहूर्त?", "A good muhurat next month?"]],
+    tara: [["इसका परिणाम क्या होगा?", "What will the outcome be?"], ["मुझे अभी क्या करना चाहिए?", "What should I do now?"], ["अगले 3 महीने कैसे रहेंगे?", "How will the next 3 months go?"]]
+  };
   function pickPersona(q) { if (S.pfix && PERS[S.pfix]) return S.pfix; for (var i = 0; i < PRX.length; i++) if (PRX[i][1].test(q)) return PRX[i][0]; return "arjun"; }
   var ABROAD = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return !!z && !/^Asia\/(Kolkata|Calcutta|Kathmandu)$/.test(z); } catch (e) { return false; } })();
   function whoHTML(id) { var p = PERS[id]; return p ? '<div class="jt-ai-who"><i style="background:' + p.c + '">' + p.i + "</i><b>" + esc(T(p.n[0], p.n[1])) + "</b><small>" + esc(T(p.r[0], p.r[1])) + "</small></div>" : ""; }
@@ -304,7 +310,7 @@
   function reset() { S.hist = []; S.pro = 0; persist(); }
   function acctToken() { try { var a = JSON.parse(localStorage.getItem("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function chips() {
-    var c = root.querySelector(".jt-ai-chips"), sug = !S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : [];
+    var c = [].filter.call(root.querySelectorAll(".jt-ai-chips"), function (x) { return !x.closest(".jt-ai-log"); })[0], sug = !S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : [];
     c.innerHTML = sug.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + ('<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '">💰 ' + T("भुगतान कैसे करें", "How to pay") + "</button>") + (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
       (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</a>") +
       '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 परामर्श / भुगतान के बारे में (jyotishtark.in से)", "Namaste 🙏 about a consultation / payment (from jyotishtark.in)")) + '" target="_blank" rel="noopener">💬 ' + T("WhatsApp: परामर्श व भुगतान", "WhatsApp: consultation & payment") + "</a>";
@@ -391,6 +397,7 @@
         wait.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;font-size:13.5px;line-height:1.5">✍️ ' + L2("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + ' <a target="_blank" rel="noopener" data-ai-pro href="https://wa.me/919236491389?text=' + encodeURIComponent(wmsg) + '"><b>' + L2("₹101 — WhatsApp पर पूछें →", "₹101 — ask on WhatsApp →") + "</b></a></p>");
         try { if (window.gtag) window.gtag("event", "ai_pro_offer", {}); } catch (e) { /* */ }
       }
+      if (!sugg.length) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(function (t) { return t !== q; }).slice(0, 3);
       if (sugg.length) wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-chips" style="margin-top:8px">' + sugg.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">💬 ' + esc(t) + "</button>"; }).join("") + "</div>");
       if (typeof j.left === "number" && j.left <= 1) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
       S.answered = (S.answered || 0) + 1;
@@ -480,9 +487,11 @@
     var saved = (ACC ? ACC.charts() : []).filter(function (c) { return c && c.dob && !isNaN(parseFloat(c.lat)); });
     var svLabel = function (c) { var d = String(c.dob || "").split("-").reverse().join("-"); return (c.name || c.rel || "") + (c.name || c.rel ? " · " : "") + d; };
     if (saved.length) {
-      var sv = document.createElement("div"); sv.className = "jt-ai-chips"; sv.style.margin = "4px 0 6px";
-      sv.innerHTML = '<span style="font-size:13px;color:#7A6656;width:100%">' + T("आपकी सहेजी कुंडलियाँ:", "Your saved charts:") + "</span>" + saved.slice(0, 6).map(function (c, i) { return '<button type="button" data-sv="' + i + '">👤 ' + esc(svLabel(c)) + "</button>"; }).join("");
-      f.insertBefore(sv, f.children[1]);
+      var sv = document.createElement("div"); sv.className = "jt-ai-chips"; sv.style.cssText = "margin:0 0 6px;flex-wrap:wrap;overflow:visible";
+      var svh = document.createElement("small"); svh.style.cssText = "font-size:13px;color:#7A6656"; svh.textContent = T("आपकी सहेजी कुंडलियाँ — एक चुनें:", "Your saved charts — pick one:");
+      f.insertBefore(svh, f.children[1]);
+      sv.innerHTML = saved.slice(0, 6).map(function (c, i) { return '<button type="button" data-sv="' + i + '">👤 ' + esc(svLabel(c)) + "</button>"; }).join("");
+      f.insertBefore(sv, svh.nextSibling);
       sv.addEventListener("click", function (e) { var b = e.target.closest("[data-sv]"); if (!b) return; useChart(saved[+b.dataset.sv]).then(done).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again.");  }); });
     }
     if (ACC) { var lab = document.createElement("label"); lab.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13.5px"; lab.innerHTML = '<input type="checkbox" name="sv" checked style="width:auto;min-height:0"> ' + T("मेरे खाते में सहेजें", "Save to my account"); f.insertBefore(lab, err); }
