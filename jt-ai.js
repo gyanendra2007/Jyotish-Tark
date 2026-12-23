@@ -272,7 +272,8 @@
     devvrat: [["मेरे लिए सबसे सरल उपाय क्या है?", "What is the simplest remedy for me?"], ["शनि का असर कब तक रहेगा?", "How long will Saturn's effect last?"], ["अगले महीने का शुभ मुहूर्त?", "A good muhurat next month?"]],
     tara: [["इसका परिणाम क्या होगा?", "What will the outcome be?"], ["मुझे अभी क्या करना चाहिए?", "What should I do now?"], ["अगले 3 महीने कैसे रहेंगे?", "How will the next 3 months go?"]]
   };
-  function pickPersona(q) { if (S.pfix && PERS[S.pfix]) return S.pfix; for (var i = 0; i < PRX.length; i++) if (PRX[i][1].test(q)) return PRX[i][0]; return "arjun"; }
+  function takePagePersona() { var id = window.JT_AI_PERSONA; if (id && PERS[id]) { S.pfix = id; S.plast = id; window.JT_AI_PERSONA = ""; persist(); return true; } return false; }
+  function pickPersona(q) { takePagePersona(); if (S.pfix && PERS[S.pfix]) return S.pfix; for (var i = 0; i < PRX.length; i++) if (PRX[i][1].test(q)) return PRX[i][0]; return "arjun"; }
   var ABROAD = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return !!z && !/^Asia\/(Kolkata|Calcutta|Kathmandu)$/.test(z); } catch (e) { return false; } })();
   function whoHTML(id) { var p = PERS[id]; return p ? '<div class="jt-ai-who"><i style="background:' + p.c + '">' + p.i + "</i><b>" + esc(T(p.n[0], p.n[1])) + "</b><small>" + esc(T(p.r[0], p.r[1])) + "</small></div>" : ""; }
   function persBar() {
@@ -330,6 +331,7 @@
     if (host.classList && opts.full) host.classList.add("jt-ai-host");
     if (!S.hist.length) welcome();  // a returning visitor just sees the conversation, no second greeting
     S.hist.forEach(function (h) { bubble(h.r === "u" ? "u" : "b", h.r === "u" ? esc(h.t) : whoHTML(h.p) + md(h.t)); });
+    if (takePagePersona() && !(opts && opts.q)) { var P0 = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P0.n[0] + " हूँ — " + P0.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P0.n[1] + " — ask me about " + P0.r[1].toLowerCase() + "."))); }
     persBar();
     chips();
     root.querySelector(".jt-ai-f").addEventListener("submit", function (e) { e.preventDefault(); ask(ta.value); });
@@ -358,7 +360,9 @@
     if (k === "chart") return chartForm();
   }
   function ask(q) {
-    q = String(q || "").trim(); if (!q || busy) return;
+    q = String(q || "").trim();
+    if (!q) { if (takePagePersona() && root) { var P1 = PERS[S.pfix]; persBar(); bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P1.n[0] + " हूँ — " + P1.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P1.n[1] + " — ask me about " + P1.r[1].toLowerCase() + "."))); if (ta) ta.focus(); } return; }
+    if (busy) return;
     if (q.length > 700) q = q.slice(0, 700);
     busy = true; sendBtn.disabled = true; ta.value = ""; ta.style.height = "";
     bubble("u", esc(q));

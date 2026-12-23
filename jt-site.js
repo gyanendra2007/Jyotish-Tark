@@ -674,7 +674,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=24"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=25"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -836,8 +836,8 @@ window.JT_UPI_OFF = false;
     document.querySelectorAll(".jt-thmenu button").forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.v === p)); });
     var tb = document.getElementById("jtTheme"); if (tb) tb.innerHTML = THI[d ? "dark" : "light"];
   }
-  var svg = function (p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
-  var THI = { light: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), dark: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'), auto: svg('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>') };
+  var svgT = function (p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
+  var THI = { light: svgT('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'), dark: svgT('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'), auto: svgT('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>') };
   function themeUI() {
     var row = document.querySelector(".jt-header-row"), lang = document.getElementById("jtLang");
     if (!row || !lang || document.getElementById("jtTheme") || !/jt-theme\*\//.test(document.head.innerHTML)) return;   // pages with their own look
@@ -883,6 +883,7 @@ window.JT_UPI_OFF = false;
       var vh = window.innerHeight || 800, picked = [], seen = new Set();
       var SEL = ".jh-st,.jh-card,.jh-r,.jh-pan,.jh-me>*,.jh-trust li,main section,main article>h2,main article>figure,main details,main table,.rashi-card," +
         "main .grid>*,main [class*='card']:not(.jt-rv),main .rf-panel,main .r7-card,main .sp-sec";
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       var nodes = document.querySelectorAll(SEL);
       for (var i = 0; i < nodes.length && picked.length < 90; i++) {
         var el = nodes[i];
@@ -903,8 +904,17 @@ window.JT_UPI_OFF = false;
         el.style.setProperty("--jtd", (Math.min(sib, 4) * 0.05).toFixed(2) + "s");
         el.classList.add("jt-rv"); io.observe(el);
       });
-      // safety: anything still hidden after 6 s while in view gets shown
-      setTimeout(function () { picked.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) el.classList.add("jt-in"); }); }, 6000);
+      // safety net (some phones miss observer callbacks, e.g. after fast scrolls or inside <details>): on every scroll,
+      // resize and a few timers, anything at or above the viewport is shown — nothing can stay invisible
+      var showSeen = function () {
+        var h = window.innerHeight || vh, left = 0;
+        for (var k = 0; k < picked.length; k++) { var el = picked[k]; if (el.classList.contains("jt-in")) continue; var r = el.getBoundingClientRect(); if (r.top < h * 1.05) { el.classList.add("jt-in"); io.unobserve(el); } else left++; }
+        if (!left) { window.removeEventListener("scroll", onSc); window.removeEventListener("resize", onSc); }
+      };
+      var scT = 0, onSc = function () { if (!scT) scT = setTimeout(function () { scT = 0; showSeen(); }, 120); };
+      window.addEventListener("scroll", onSc, { passive: true }); window.addEventListener("resize", onSc);
+      [1200, 3000, 6000].forEach(function (t) { setTimeout(showSeen, t); });
+      document.addEventListener("visibilitychange", showSeen);
 
       // count-up numbers (stats like "100+"; years are left alone)
       var nums = document.querySelectorAll(".jh-trust b,[data-count]");
@@ -932,6 +942,15 @@ window.JT_UPI_OFF = false;
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 60); });
     else setTimeout(start, 60);
   } catch (e) {}
+})();
+
+/* ---------- named experts on pages (jt-experts.js) when the page asks for them, or ?ask=<expert> ---------- */
+(function () {
+  function go() {
+    if (!document.querySelector("[data-jt-experts],[data-jt-exp-strip],[data-jt-expert]") && !/[?&]ask=(meera|arjun|devvrat|tara)\b/.test(location.search)) return;
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-experts.js?v=1"; s.defer = true; document.head.appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 
 /* ---------- details sent from the home page's tool box (jt-home-tools.js): fill this page's form and run it ---------- */
