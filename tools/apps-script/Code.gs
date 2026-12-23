@@ -421,10 +421,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt");
+  let t = cache.get("ai:prompt5");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt5", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -644,10 +644,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt2");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt5");
   if (!t) {
     try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt2", t, 900); } catch (x) { /* */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt5", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
@@ -807,11 +807,11 @@ function callStart(b) {
       who: { type: "STRING", description: "self if it is the caller's own chart, other if it is someone else's (partner, child, friend)" } },
       required: ["date", "place", "who"] } },
     { name: "consult_chart",
-      description: "Your own careful reading of the caller's chart. Call it for EVERY question about the caller's chart, nature, life, timing, a planet, house, yoga or remedy, and whenever the caller challenges something you said — then speak the answer it returns. Broad questions come back instantly; specific ones take a few seconds.",
+      description: "Your own careful reading of the caller's chart. Call it for EVERY question about the caller's chart, nature, life, timing, a planet, house, yoga or remedy, and when the caller says an astrology fact you gave is wrong — then speak the answer it returns. Broad questions come back instantly; specific ones take a few seconds.",
       parameters: { type: "OBJECT", properties: {
         question: { type: "STRING", description: "The caller's question in full, in their own words, plus what they told you about their life that matters for it" },
-        topic: { type: "STRING", enum: ["nature", "strengths", "career", "money", "marriage", "studies", "health", "family", "now", "future", "yogas", "lagnas", "other"], description: "The one area the question is about; other if none fits" },
-        kind: { type: "STRING", enum: ["broad", "specific"], description: "broad = a general first question on the area ('how is my career?', 'tell me my nature'). specific = anything narrower: a yes/no or this-or-that choice, when, why, one planet or house, their own project, a remedy, a follow-up or a challenge" } },
+        topic: { type: "STRING", enum: ["nature", "strengths", "career", "money", "marriage", "studies", "health", "family", "now", "future", "yogas", "lagnas", "jobtype", "field", "govtjob", "income", "lovetime", "marriagetime", "spouse", "foreign", "manglik", "sadesati", "other"], description: "What the question is about. Choose the narrowest that fits: jobtype = job or business; field = which field; govtjob = government job; income = when or how income comes; lovetime = when love starts; marriagetime = when marriage; spouse = nature of the partner; foreign; manglik; sadesati; else the wider area; other if none fits" },
+        kind: { type: "STRING", enum: ["broad", "specific"], description: "broad = the question as anyone would ask it (comes back at once). specific = it needs their own details: their project or exam, a named person, one planet or house, a remedy, a follow-up, or an objection to an astrology fact" } },
         required: ["question", "topic", "kind"] } }] }];
   // the voice waits for the tool's answer instead of talking over it (the extended-thinking model accepts only its own way)
   const TOOLB = /thinking/i.test(model) ? TOOL : [{ functionDeclarations: TOOL[0].functionDeclarations.map(function (f) { return Object.assign({}, f, { behavior: "BLOCKING" }); }) }];
@@ -832,7 +832,7 @@ function callStart(b) {
 
   let tok = "", setup = null, err = "";
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try4:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try5:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
@@ -862,6 +862,32 @@ function callStart(b) {
 }
 // consult_chart on a call: the voice model hands the question to a text model that reads the whole chart carefully
 // (same instructions and expert rulebook as the site chat, in the "CALL ANSWER" mode of ai-prompt.txt), then speaks the answer.
+// the text model gets only the rules a call needs (the whole site-chat prompt is five times longer: slower, and its rules on
+// citing, selling and length pull the other way)
+function callRules(lang, head) {
+  const all = aiPrompt(lang), ps = all.split(/\n\s*\n/), pick = function (re) { return ps.filter(function (p) { return re.test(p); }).join("\n\n"); };
+  const main = pick(new RegExp("^" + head)); if (!main) return all;
+  const rem = all.match(/^3e\. REMEDIES[\s\S]*?(?=^3f\. )/m);
+  return "You are the astrologer of Jyotish Tark (jyotishtark.in): traditional Vedic (Parashari) astrology, whole-sign houses, Lahiri ayanamsa, Vimshottari dasha.\n" +
+    "LANGUAGE: write " + (lang === "en" ? "simple spoken English" : lang === "bn" ? "everyday spoken Bengali in Bengali script" : "simple spoken Hindi in DEVANAGARI letters only — never a word in Urdu/Arabic letters; common English words may be written in Devanagari") + ".\n" +
+    "LIMITS: never predict death, accident, serious illness, pregnancy or court results; no medical, legal or financial advice (say doctor, lawyer, expert); never frighten; no gems or costly pujas.\n\n" + main + "\n\n" + pick(/^PERSONAS/) + (rem ? "\n\n" + rem[0] : "");
+}
+// promises the model still slips in are toned down in code, not left to its good will
+function noClaim(t) {
+  return t.replace(/लगभग निश्चित/g, "काफ़ी संभव").replace(/निश्चित रूप से|निश्चित ही|निःसंदेह/g, "काफ़ी हद तक").replace(/(पक्की|पूरी) गारंटी/g, "अच्छे संकेत").replace(/पक्का संकेत/g, "अच्छा संकेत")
+    .replace(/तय (है|हैं)(?=[\s,।])/g, "संभव $1").replace(/यह तय करते हैं/g, "यह दिखाते हैं").replace(/(१००|100) ?(%|प्रतिशत)/g, "काफ़ी हद तक").replace(/ज़रूर (मिलेगा|मिलेगी|होगा|होगी|बनेगा|बनेगी|बनाएंगे|बनाएँगे)/g, "$1, इसके अच्छे संकेत हैं");
+}
+// what has already been explained on this call, worked out in code so the model cannot overlook it
+function callSaid(hist) {
+  const said = (Array.isArray(hist) ? hist : []).filter(function (h) { return h && h.r !== "u"; }).map(function (h) { return String(h.t || ""); }).join(" ");
+  if (said.length < 200) return "";
+  const n = function (re) { return (said.match(re) || []).length; }, G = [["Mars", /मंगल|Mars|মঙ্গল/g], ["Mercury", /बुध(?!वार)|Mercury|বুধ/g], ["Jupiter", /गुरु(?!वार)|बृहस्पति|Jupiter|বৃহস্পতি/g], ["Venus", /शुक्र(?!वार)|Venus|শুক্র/g], ["Saturn", /शनि(?!वार)|Saturn|শনি/g], ["Sun", /सूर्य|Sun\b|সূর্য/g], ["Moon", /चंद्र|चन्द्र|Moon|চন্দ্র/g]];
+  const used = G.filter(function (g) { return n(g[1]) >= 2; }).map(function (g) { return g[0]; }), out = [];
+  if (used.length) out.push("Placements of " + used.join(", ") + " have been explained: at most name them, never explain them again; lead with a factor not used yet (another planet, the house from the Moon, D9/D10, ashtakavarga, special lagna, arudha, Jaimini).");
+  if (/अंतर्दशा|antardasha|অন্তর্দশা/i.test(said)) out.push("The running dasha and the next change have been told: do NOT state them again unless the question is exactly about them.");
+  if (/अष्टकवर्ग|बिंदु|ashtakavarga/i.test(said)) out.push("Ashtakavarga numbers have been told: no more bindu counts.");
+  return out.length ? "ALREADY EXPLAINED ON THIS CALL:\n- " + out.join("\n- ") + "\n\n" : "";
+}
 // one Gemini text call for the call tools: low thinking first (much faster), the same model without it if refused
 function callGen(models, key, sys, user, maxTok, temp) {
   let err = "";
@@ -877,7 +903,7 @@ function callGen(models, key, sys, user, maxTok, temp) {
       if (code !== 200) return { text: "", err: "gemini " + code };
       const j = JSON.parse(body), c = (j.candidates || [])[0];
       const text = ((c && c.content && c.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
-      if (text) return { text: text, err: "" };
+      if (text) return { text: noClaim(text), err: "", by: models[i].replace(/^gemini-/, "") };
       err = "empty answer"; break;
     }
   }
@@ -899,16 +925,16 @@ function callThink(b) {
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself (देख रही हूँ, बताऊँगी).\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself (देख रहा हूँ, बताऊँगा).\n") +
     "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\n";
   const user = note + (facts ? "FACTS (worked out by the website from the caller's kundali just now):\n" + facts + "\n\n" : "FACTS: none — the caller has not given birth details yet.\n\n") +
-    (talk ? "THE CALL SO FAR (everything on the \"You\" lines is already said — do not say it again, bring new reasons):\n" + talk + "\n\n" : "") + "Caller's question (spoken): " + q;
+    (talk ? "THE CALL SO FAR (everything on the \"You\" lines is already said — do not say it again, bring new reasons):\n" + talk + "\n\n" : "") + callSaid(b.hist) + "Caller's question (spoken): " + q;
   const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
-  const g = callGen(models, key, aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 1400, 0.5);
+  const g = callGen(models, key, callRules(lang, "CALL ANSWER") + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 1400, 0.5);
   let text = g.text, err = g.err;
   if (!text) return { ok: false, error: err || "no answer" };
   let next = []; const nm = text.match(/\n?[ \t]*NEXT:\s*([^\n]*)/i);
   if (nm) { next = nm[1].split("|").map(function (x) { return x.replace(/[*#_`]+/g, "").trim(); }).filter(String).slice(0, 3); text = text.replace(nm[0], ""); }
   text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").replace(/[*#_`]+/g, "").replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
   // nothing said on the call is stored (privacy policy: "AI voice calls")
-  return { ok: true, answer: text.slice(0, 4000), next_points: next };
+  return { ok: true, answer: text.slice(0, 4000), next_points: next, by: g.by };
 }
 // the expert's READING NOTES for a call: one long, explained reading of the whole chart ("CALL BOOK" in ai-prompt.txt),
 // written once while the call starts and kept 6 hours for the same chart, so the voice can answer richly without waiting
@@ -918,18 +944,18 @@ function callBook(b) {
   const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);
   if (!st || st.done) return { ok: false, error: "ended" };
   st.bk = (st.bk || 0) + 1; callPut(id, st);
-  if (st.bk > 6) return { ok: false, error: "limit" };
+  if (st.bk > 9) return { ok: false, error: "limit" };
   const pid = CALL_PERS[st.p] ? st.p : "arjun", P = CALL_PERS[pid], lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
   if (facts.length < 200) return { ok: false, error: "no-chart" };
-  const part = Number(b.part) === 2 ? 2 : 1;   // written in two halves at once, so the first arrives sooner
-  const c = CacheService.getScriptCache(), ck = "call:book" + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
+  const part = Number(b.part) === 3 ? 3 : Number(b.part) === 2 ? 2 : 1;   // written in two halves at once, so the first arrives sooner
+  const c = CacheService.getScriptCache(), ck = "call:book5" + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
   const hit = c.get(ck); if (hit) return { ok: true, notes: hit };
-  const user = "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\n" + (part === 1 ? "PART 1 of 2: write ONLY these sections: स्वभाव, तारीफ़ की सच्ची बातें, करियर, धन, अभी का समय, दिलचस्प बातें (800–1200 words).\n" : "PART 2 of 2: write ONLY these sections: विवाह और रिश्ते, पढ़ाई, सेहत, परिवार और घर, आने वाले 12–24 महीने, ख़ास योग, विशेष लग्न (800–1200 words).\n") + "PERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
+  const user = (part === 3 ? "MODE: CALL READY — follow the CALL READY rules in your instructions exactly.\n" : "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\n") + (part === 3 ? "" : part === 1 ? "PART 1 of 2: write ONLY these sections: स्वभाव, तारीफ़ की सच्ची बातें, करियर, धन, अभी का समय, दिलचस्प बातें (800–1200 words).\n" : "PART 2 of 2: write ONLY these sections: विवाह और रिश्ते, पढ़ाई, सेहत, परिवार और घर, आने वाले 12–24 महीने, ख़ास योग, विशेष लग्न (800–1200 words).\n") + "PERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself.\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself.\n") +
     "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\nFACTS (the caller's kundali, worked out by the website):\n" + facts;
   const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
-  const g = callGen(models, key, aiPrompt(lang) + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 6000, 0.6);
+  const g = callGen(models, key, callRules(lang, part === 3 ? "CALL READY" : "CALL BOOK") + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 6000, 0.6);
   let text = g.text, err = g.err;
   if (!text) return { ok: false, error: err || "no answer" };
   text = text.replace(/\n?[ \t]*(SUGGEST|NEXT):[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").replace(/[*#_`]+/g, "").replace(/[ \t]{2,}/g, " ").trim().slice(0, 16000);

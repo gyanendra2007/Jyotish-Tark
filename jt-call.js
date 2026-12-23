@@ -209,7 +209,7 @@
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
     if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { btn.disabled = false; box.querySelector(".jtc-err").textContent = T("यह ब्राउज़र कॉल नहीं चला सकता — Chrome या Safari का नया संस्करण इस्तेमाल करें।", "This browser can't make the call — please use a recent Chrome or Safari."); return; }
     C = { ctx: ctx, over: false, muted: false, playEnd: 0, srcs: [], handle: "", tries: 0, live: false, ever: false, lines: [], ai: "", me: "", noteSent: false, noteDue: false, turnDone: true,
-      notes: {}, told: {}, teased: 0, stat: { notes: 0, nms: 0, nerr: "", fast: 0, slow: 0, fail: 0, ms: 0 } };
+      notes: {}, told: {}, teased: 0, stat: { notes: 0, nms: 0, nerr: "", fast: 0, slow: 0, fail: 0, ms: 0, by: {} } };
     status(T("माइक की अनुमति दें…", "Allow the microphone…"));
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, voiceIsolation: true } }).then(function (stream) {
       C.stream = stream;
@@ -294,11 +294,27 @@
     C.srcs.push(s); s.onended = function () { var k = C.srcs.indexOf(s); if (k >= 0) C.srcs.splice(k, 1); };
   }
   function hush() { C.srcs.forEach(function (s) { try { s.stop(); } catch (e) { /* */ } }); C.srcs = []; C.playEnd = 0; }
+  // the speech-to-text (and now and then the text model) slips into Urdu letters in a Hindi call: show the same words in Devanagari
+  var UR = { "جو": "जो", "کے": "के", "کا": "का", "کی": "की", "کو": "को", "سے": "से", "میں": "में", "ہے": "है", "ہیں": "हैं", "ہوں": "हूँ", "ہو": "हो", "ہی": "ही", "بھی": "भी", "اور": "और", "نے": "ने", "پر": "पर", "یہ": "ये", "وہ": "वो", "کہ": "कि", "تو": "तो", "تھا": "था", "تھی": "थी", "تھے": "थे", "نہیں": "नहीं", "کیا": "क्या", "آپ": "आप", "آپکی": "आपकी", "آپکے": "आपके", "میرا": "मेरा", "میری": "मेरी", "میرے": "मेरे", "مجھے": "मुझे", "اب": "अब", "ابھی": "अभी", "اس": "इस", "ان": "इन", "ایک": "एक", "لیے": "लिए", "لئے": "लिए", "دینے": "देने", "کرنے": "करने", "ہونے": "होने", "کر": "कर", "گا": "गा", "گی": "गी", "گے": "गे", "رہا": "रहा", "رہی": "रही", "رہے": "रहे", "بہت": "बहुत", "کب": "कब", "کیسے": "कैसे", "کیوں": "क्यों", "اچھا": "अच्छा", "ہاں": "हाँ", "جی": "जी", "ساتھ": "साथ", "بات": "बात", "وقت": "वक़्त", "کام": "काम", "شادی": "शादी", "زندگی": "ज़िंदगी", "تک": "तक", "یا": "या", "مگر": "मगर", "لیکن": "लेकिन", "سب": "सब", "کچھ": "कुछ", "کوئی": "कोई", "شکریہ": "शुक्रिया" };
+  var UL = { "ا": "ा", "آ": "आ", "ب": "ब", "پ": "प", "ت": "त", "ٹ": "ट", "ث": "स", "ج": "ज", "چ": "च", "ح": "ह", "خ": "ख़", "د": "द", "ڈ": "ड", "ذ": "ज़", "ر": "र", "ڑ": "ड़", "ز": "ज़", "ژ": "झ़", "س": "स", "ش": "श", "ص": "स", "ض": "ज़", "ط": "त", "ظ": "ज़", "ع": "", "غ": "ग़", "ف": "फ़", "ق": "क़", "ک": "क", "ك": "क", "گ": "ग", "ل": "ल", "م": "म", "ن": "न", "ں": "ं", "و": "ो", "ہ": "ह", "ه": "ह", "ة": "त", "ی": "ी", "ي": "ी", "ئ": "", "ے": "े", "ء": "" };
+  var UH = { "بھ": "भ", "پھ": "फ", "تھ": "थ", "ٹھ": "ठ", "جھ": "झ", "چھ": "छ", "دھ": "ध", "ڈھ": "ढ", "ڑھ": "ढ़", "کھ": "ख", "گھ": "घ" };
+  function unUrdu(w) {
+    w = w.replace(/[\u064B-\u0652\u0670]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک");
+    if (UR[w]) return UR[w];
+    var o = w.replace(/.ھ/g, function (m) { return UH[m] || m; }).replace(/[\u0600-\u06FF]/g, function (c) { return UL[c] == null ? "" : UL[c]; });
+    return o.replace(/^ा/, "अ").replace(/^ी/, "य").replace(/^ो/, "व").replace(/^े/, "ए").replace(/([ािीुूेैोौ])ी/g, "$1ई").replace(/([ािीुूेैोौ])ो/g, "$1व").replace(/([ािीुूेैोौ])े/g, "$1ए");
+  }
+  function tidy(t) {
+    t = String(t || "");
+    if (!EN) t = t.replace(/۔/g, "।").replace(/،/g, ",").replace(/؟/g, "?");
+    if (!EN && !BN) t = t.replace(/[\u0600-\u06FF]+/g, unUrdu);
+    return t.replace(/([।?!])(?=[^\s।?!"'”’)\d])/g, "$1 ").replace(/ {2,}/g, " ");
+  }
   function caption() {
     if (!C.el) return;
     var h = C.lines.slice(-6).map(function (l) { return '<p class="' + l[0] + '">' + esc(l[1]) + "</p>"; }).join("");
-    if (C.me) h += '<p class="u">' + esc(C.me) + "</p>";
-    if (C.ai) h += "<p>" + esc(C.ai) + "</p>";
+    if (C.me) h += '<p class="u">' + esc(tidy(C.me)) + "</p>";
+    if (C.ai) h += "<p>" + esc(tidy(C.ai)) + "</p>";
     C.el.cap.innerHTML = h; C.el.cap.scrollTop = C.el.cap.scrollHeight;
   }
   function connect(resume, plain) {
@@ -338,17 +354,17 @@
     if (m.toolCall && m.toolCall.functionCalls) { m.toolCall.functionCalls.forEach(tool); return; }
     if (m.goAway && C.handle) { var old = C.ws; connect(true); setTimeout(function () { try { old.close(); } catch (e) { /* */ } }, 300); return; }
     var sc = m.serverContent; if (!sc) return;
-    if (sc.interrupted) { hush(); if (C.ai) { C.lines.push(["", C.ai + " …"]); C.ai = ""; } }
+    if (sc.interrupted) { hush(); if (C.ai) { C.lines.push(["", tidy(C.ai) + " …"]); C.ai = ""; } }
     if (sc.inputTranscription && sc.inputTranscription.text) { C.me += sc.inputTranscription.text; caption(); }
-    if (sc.outputTranscription && sc.outputTranscription.text) { if (C.me) { C.lines.push(["u", C.me]); C.me = ""; } C.ai += sc.outputTranscription.text; caption(); }
+    if (sc.outputTranscription && sc.outputTranscription.text) { if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; } C.ai += sc.outputTranscription.text; caption(); }
     if (sc.modelTurn && sc.modelTurn.parts) {
       C.turnDone = false;
       sc.modelTurn.parts.forEach(function (pt) { if (pt.inlineData && pt.inlineData.data) play(pt.inlineData.data, pt.inlineData.mimeType); });
     }
     if (sc.turnComplete) {
       C.turnDone = true;
-      if (C.me) { C.lines.push(["u", C.me]); C.me = ""; }
-      if (C.ai) { C.lines.push(["", C.ai]); C.ai = ""; }
+      if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
+      if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
       caption();
     }
   }
@@ -373,7 +389,8 @@
   // specific question, a challenge or a second question on the same topic goes to the backend with everything already said.
   var TOPIC = { nature: /^(स्वभाव|nature|স্বভাব)/i, strengths: /^(तारीफ़|तारीफ|strength|praise|genuine|প্রশংসা)/i, career: /^(करियर|career|ক্যারিয়ার|কর্ম)/i, money: /^(धन|money|wealth|ধন|অর্থ)/i,
     marriage: /^(विवाह|marriage|বিবাহ)/i, studies: /^(पढ़ाई|studies|education|পড়াশোনা)/i, health: /^(सेहत|health|স্বাস্থ্য)/i, family: /^(परिवार|family|পরিবার)/i,
-    now: /^(अभी का समय|the present|present|now|current|এখন)/i, future: /^(आने वाले|coming|next|আগামী)/i, yogas: /^(ख़ास योग|खास योग|special yoga|yoga|বিশেষ যোগ)/i, lagnas: /^(विशेष लग्न|special lagna|বিশেষ লগ্ন)/i, teasers: /^(दिलचस्प|interesting|আকর্ষণীয়)/i };
+    now: /^(अभी का समय|the present|present|now|current|এখন)/i, future: /^(आने वाले|coming|next|আগামী)/i, yogas: /^(ख़ास योग|खास योग|special yoga|yoga|বিশেষ যোগ)/i, lagnas: /^(विशेष लग्न|special lagna|বিশেষ লগ্ন)/i, teasers: /^(दिलचस्प|interesting|আকর্ষণীয়)/i,
+    jobtype: /^\[?jobtype/i, field: /^\[?field/i, govtjob: /^\[?govtjob/i, income: /^\[?income/i, lovetime: /^\[?lovetime/i, marriagetime: /^\[?marriagetime/i, spouse: /^\[?spouse/i, foreign: /^\[?foreign/i, manglik: /^\[?manglik/i, sadesati: /^\[?sadesati/i };
   var norm = function (t) { return String(t).normalize ? String(t).normalize("NFC") : String(t); };
   function takeNotes(txt) {
     var cur = "", N = C.notes;
@@ -396,7 +413,7 @@
     if (a.kind === "broad" && N[tp] && N[tp].length > 150 && !C.told[tp]) {
       C.told[tp] = 1; C.stat.fast++;
       var nx = teasers();
-      return reply({ ok: true, answer: N[tp], next_points: nx, how_to_use: HOW + (nx.length ? "You may end with the next_point as one warm teaser." : "End by reacting to their life, not with a stock question.") });
+      return reply({ ok: true, answer: tidy(N[tp]), next_points: nx, how_to_use: HOW + (nx.length ? "You may end with the next_point as one warm teaser." : "End by reacting to their life, not with a stock question.") });
     }
     C.told[tp] = 1; C.stat.slow++;
     var t0 = Date.now();
@@ -407,9 +424,9 @@
       facts = String(facts || "").replace(/\[F\d+\]\s*/g, "- ");
       return post("callthink", { call_id: C.id, q: q, ctx: facts, hist: hist });
     }).then(function (r) {
-      C.stat.ms = Math.max(C.stat.ms, Date.now() - t0);
+      C.stat.ms = Math.max(C.stat.ms, Date.now() - t0); if (r && r.by) C.stat.by[r.by] = (C.stat.by[r.by] || 0) + 1;
       status(T("बोलिए…", "Speak…"));
-      if (r && r.ok) reply({ ok: true, answer: r.answer, next_points: r.next_points || [], how_to_use: HOW + "You may end with ONE next_point as a warm teaser; keep the others for later." });
+      if (r && r.ok) reply({ ok: true, answer: tidy(r.answer), next_points: r.next_points || [], how_to_use: HOW + "You may end with ONE next_point as a warm teaser; keep the others for later." });
       else { C.stat.fail++; reply({ ok: false, error: (r && r.error) || "failed", say: "Answer carefully and briefly from CHART FACTS yourself; do not guess anything that is not written there." }); }
     }).catch(function () { C.stat.fail++; status(T("बोलिए…", "Speak…")); reply({ ok: false, error: "network", say: "Answer carefully and briefly from CHART FACTS yourself." }); });
   }
@@ -434,12 +451,14 @@
     C.notes = {}; C.told = {}; C.teased = 0;
     if (!facts || String(facts).length < 200 || C.over || !C.id) return;
     var id = C.id, gen = C.gen = (C.gen || 0) + 1, t0 = Date.now();
-    [1, 2].forEach(function (part) {
+    var get = function (part) {
       post("callbook", { call_id: id, part: part, ctx: String(facts).replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
         if (!C || C.over || C.id !== id || C.gen !== gen) return;
         if (r && r.ok && r.notes) { takeNotes(r.notes); C.stat.notes++; C.stat.nms = Date.now() - t0; } else C.stat.nerr = String((r && r.error) || "none").slice(0, 60);
+        if (part === 1) get(3);   // then the questions people ask most, answered in advance
       }).catch(function () { if (C) C.stat.nerr = "network"; });
-    });
+    };
+    get(1); get(2);
   }
   function heartbeat() {
     if (!C || C.over || !C.id) return;
@@ -463,14 +482,14 @@
     hush(); stopMedia();
     try { if (C.wake) C.wake.release(); } catch (e) { /* */ }
     setTimeout(function () { try { C && C.ctx && C.ctx.close(); } catch (e) { /* */ } }, 200);
-    if (C.me) C.lines.push(["u", C.me]); if (C.ai) C.lines.push(["", C.ai]);
+    if (C.me) C.lines.push(["u", tidy(C.me)]); if (C.ai) C.lines.push(["", tidy(C.ai)]);
     var spent = Math.round((Date.now() - C.t0) / 1000), lines = C.lines.slice();
     track("call_end", { persona: O.persona, why: why, seconds: spent });
     summary(why, spent, lines, null);
     if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever, stat: statText() }).then(function (r) { if (r && r.dost) { try { localStorage.removeItem("jt-dost"); if (r.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } } if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat; return "notes " + x.notes + "/2 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s), failed " + x.fail; }
+  function statText() { var x = C.stat; return "notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), failed " + x.fail; }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;
