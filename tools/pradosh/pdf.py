@@ -25,7 +25,7 @@ def icon(k,mm,ring=True):
 def diya(x,y,s): return f'<g transform="translate({x} {y}) scale({s})"><circle cy="-9" r="17" fill="url(#gl)"/><path d="M0 -17C4 -11 4.4 -6 0 -3C-4.4 -6 -4 -11 0 -17Z" fill="#FFE9A8"/><path d="M-10 -3H10C9 4 5 6 0 6S-9 4 -10 -3Z" fill="#8C3B18"/><path d="M-10 -3H10L9 -1H-9Z" fill="#E0A04A"/></g>'
 def cover_svg():
     random.seed(7)
-    st=''.join(f'<circle cx="{random.uniform(4,144):.1f}" cy="{random.uniform(4,92):.1f}" r="{random.choice([.18,.25,.38])}" fill="#fff" opacity="{random.uniform(.35,.95):.2f}"/>' for _ in range(110))
+    st=''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{random.choice([.18,.25,.38])}" fill="#fff" opacity="{random.uniform(.35,.95):.2f}"/>' for _ in range(110) for x,y in[(random.uniform(4,144),random.uniform(4,92))] if not(38<x<110 and 38<y<92))
     return f'''<svg viewBox="0 0 148 210" width="148mm" height="210mm" style="position:absolute;left:0;top:0"><defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141A3D"/><stop offset=".38" stop-color="#31306A"/><stop offset=".58" stop-color="#7C3F6B"/><stop offset=".72" stop-color="#D06A45"/><stop offset=".8" stop-color="#F0A45A"/></linearGradient>
 <radialGradient id="gl"><stop offset="0" stop-color="#FFD37A" stop-opacity=".85"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>
@@ -113,6 +113,7 @@ table{{width:100%;border-collapse:collapse}} tr{{break-inside:avoid}} .gl td{{bo
 .t1 header .no,.t2 header .no{{font-size:9pt;line-height:1.4;margin:0 0 .6mm}} .t1 header .su,.t2 header .su{{font-size:11.5pt;line-height:1.45;margin:.8mm 0 0}} .t1 .note,.t2 .note{{font-size:9.2pt;line-height:1.5;margin:2mm 0 0}} .t1 .end,.t2 .end{{font-size:10.2pt;margin:2.6mm 0 0}} .t1 .chips,.t2 .chips{{font-size:9.4pt;line-height:1.3}}
 .t1 .st li,.t2 .st li{{padding-bottom:1mm}} .t1 .sm2 li,.t2 .sm2 li{{line-height:1.6;margin:0}} .t1 .box.big,.t2 .box.big{{font-size:17pt;margin-bottom:1.6mm}} .t1 .card,.t2 .card{{font-size:10.2pt;line-height:1.55;margin-top:2mm;padding:2.2mm 4mm}}
 .t1 .aarti p,.t2 .aarti p{{font-size:10.4pt;line-height:1.48;margin-bottom:1.35mm}} .t1 header.sm,.t2 header.sm{{padding:3.4mm 6mm 4mm;margin-bottom:3mm}} .t1 .dt td{{padding:.72mm 1.4mm}} .t2 .dt td{{padding:.5mm 1.4mm}} .t2 .dt{{font-size:9pt;line-height:1.3}}
+h2{{padding-top:1.5mm;margin-top:3.1mm}} .ch p,.st li{{padding-top:.7mm}} .t1 h2{{margin-top:2.3mm}} .ch.t2 h2{{padding-top:1.1mm;margin:1.1mm 0 .4mm}} .chips+h2,header+h2{{margin-top:0}} .ch p{{margin-bottom:1.8mm}} .t1 p{{margin-bottom:1.35mm}} .ch.t2 p{{padding-top:.45mm;margin-bottom:.8mm;line-height:1.56}} .ch header p,.ch .chips,.ch .sk,.ch .ar,.ch .fl{{padding-top:0}} .msg b{{margin-bottom:.3mm}} .ch.t2 header p,.ch.t2 .chips,.ch.t2 .sk,.ch.t2 .ar{{padding-top:0}}
 @page toc{{@top-left{{content:"विषय-सूची"}}}} #toc{{page:toc}}
 '''
 TI='सम्पूर्ण प्रदोष व्रत कथा'
