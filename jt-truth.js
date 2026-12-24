@@ -25,7 +25,7 @@
     Object.keys(P).forEach(function (g) { rule(P[g], "$1@" + g + " ka", "(?:র|ের|'s|’s)"); rule(P[g], "$1@" + g, "(?: महाराज| देव| ग्रह| जी| ji| dev| maharaj| graha)?"); });
     Object.keys(G).forEach(function (s) { rule(G[s], "$1~" + s + " mein", "(?: রাশিতে)"); rule(G[s], "$1~" + s, "(?: राशि| rashi| রাশি)?"); });
     rule("में|मे|mein|me|main|in", "$1mein"); rule("पर|par|pe|on|ওপর|উপর|ওপরে|উপরে", "$1par"); rule("का|के|की|ka|ke|ki|of", "$1ka"); rule("और|तथा|व|aur|and|এবং|ও|আর", "$1&"); rule("साथ|sath|saath|with|সঙ্গে|সাথে", "$1sath");
-    rule("स्वामी|मालिक|अधिपति|swami|swaami|malik|maalik|lord|ruler|অধিপতি", "$1swami"); rule("आपके|आपकी|आपका|aapke|aapki|aapka|your|the|আপনার|भी|ही|खुद|ख़ुद|स्वयं|khud|bhi|hi|also", "$1");
+    rule("जैसे ग्रहों|जैसे ग्रह|jaise grahon|jaise graho", "$1"); rule("स्वामी|मालिक|अधिपति|swami|swaami|malik|maalik|lord|ruler|অধিপতি", "$1swami"); rule("आपके|आपकी|आपका|aapke|aapki|aapka|your|the|আপনার|भी|ही|खुद|ख़ुद|स्वयं|khud|bhi|hi|also", "$1");
     rule("हैं|है|hain|hai|hein|is|are|sits|sit|sitting|placed|positioned|बैठे|बैठा|बैठी|स्थित|विराजमान|विराजित|मौजूद|baithe|baitha|sthit|maujood|virajman|আছেন|আছে|বসে|রয়েছেন|রয়েছে|অবস্থিত", "$1HAI"); rule("होकर|होने|होना|hokar|hone|being", "$1HAI");
     rule("प्रभाव|असर|prabhav|prabhaav|asar|influence|effect|প্রভাব", "$1PRABHAV"); rule("दृष्टि|नज़र|नजर|drishti|nazar|nazr|aspect|দৃষ্টি", "$1DRISHTI"); rule("(?:देख|dekh)(?:ते|ता|ती|te|ta|ti)?", "$1DEKH"); rule("उन्हें|इन्हें|उनको|इनको|unhe|unhein|unko|inhe|inko|তাঁকে", "$1UNHE"); rule("को|ko", "$1ko"); rule("युति|yuti|conjunction|conjunct|conjoined|যুতি", "$1YUTI"); rule("महादशा|mahadasha|মহাদশা|মহাদশায়|মহাদশার", "$1MAHA"); rule("अंतर्दशा|अन्तर्दशा|antardasha|bhukti|অন্তর্দশা|অন্তর্দশায়", "$1ANTAR");
   })();
@@ -116,6 +116,7 @@
     // where a planet sits
     var sits = function (g, h) { put(F.p[g].h === +h, say(F, g)); };
     each(/@(\w+)(?: vakri| वक्री| retrograde)? (?:HAI )?(?:mein )?#(\d+)(?: mein)? HAI/g, function (x) { if (x[0].indexOf("mein") > 0) sits(x[1], x[2]); });
+    each(/#(\d+) par HAI @(\w+)/g, function (x) { sits(x[2], x[1]); });
     each(/@(\w+) HAI mein #(\d+)/g, function (x) { sits(x[1], x[2]); });
     each(/#(\d+) mein (?:HAI )?@(\w+)(?: & @(\w+))? HAI/g, function (x) { sits(x[2], x[1]); if (x[3]) sits(x[3], x[1]); });
     // sign and dignity
@@ -157,8 +158,8 @@
     return bad;
   }
   // "the planets are on your side", "benefic aspects": says nothing that could be checked
-  function vague(s) {
-    var r = nf(s).toLowerCase(); if (/20\d\d|[?？]/.test(r) || /@\w/.test(canon(s))) return false;
+  function vague(s, all) {
+    var r = nf(s).toLowerCase(); if (!all && /20\d\d/.test(r) || /[?？]/.test(r) || /@\w/.test(canon(s))) return false;
     return new RegExp(nf("(शुभ |पाप |क्रूर |बाहरी |कुछ |सभी |कई |विशेष )?ग्रहों (?:का|की|के) [^।]{0,24}(?:दृष्टि|प्रभाव|असर|स्थिति|चाल|साथ|सहयोग|मेल|संबंध|रिश्त|संयोग|योग)|(?:grahon|graho) (?:ka|ki|ke) [^.]{0,24}(?:drishti|prabhav|asar|sthiti|chaal|saath|sath|sahyog|yog)|(?:planets|planetary) [^.]{0,40}(?:favou?r|support|align|influence|position|energ|in your)|গ্রহ(?:ের|দের|গুলির) [^।]{0,24}(?:দৃষ্টি|প্রভাব|অবস্থান|সহায়তা)")).test(r);
   }
   // the engine reads work from the Moon sign too: "काम के घर के मालिक मंगल" is true only from there, so that is said

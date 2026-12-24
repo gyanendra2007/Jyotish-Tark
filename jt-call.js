@@ -243,7 +243,7 @@
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
       C.best = 0;   // the stronger free models took over a minute on real calls: the quick one, given time to think, writes them all C.su = r.su;
-      if (!window.JTTruth) script("jt-truth.js?v=6").catch(function () { /* the call goes on without this check */ });
+      if (!window.JTTruth) script("jt-truth.js?v=7").catch(function () { /* the call goes on without this check */ });
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
