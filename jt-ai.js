@@ -653,7 +653,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241544").then(function () {
+    script("jt-call.js?v=202612241545").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -931,6 +931,7 @@
     var g = (S.chart && S.chart.det && S.chart.det.gender) || "";
     for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती|समझती|जानती|लेती|देती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
     if (g !== "female") t = t.replace(/(\baap\b[^.?!\n]{0,90}?\b(?:sak|chah|rakh|soch|kar|samajh|jaan|le|de))ti (hain|ho)\b/gi, "$1te $2");
+    if (g !== "female") t = t.replace(/(आप[^।?!\n]*? (?:देख|ले|कर|जान|पूछ|बना|पढ़|समझ|पा) )सकती हैं/g, "$1सकते हैं");
     if (g !== "female") t = t.replace(/(ना )चाहती हैं/g, "$1चाहते हैं").replace(/^\s*(प्यारी|बहन|बेटी|बिटिया)( बहन| बेटी)?,\s*/, "");
     t = t.replace(/पक्क(ा|े|ी) (वादा|वादे|योग|संकेत|भरोसा)/g, "$2").replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1");
     // the birth star: today's star from the panchang was once given as the visitor's own

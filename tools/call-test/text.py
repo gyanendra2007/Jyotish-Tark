@@ -14,4 +14,8 @@ async def run(b, me, site):
                 await pg.wait_for_timeout(1000); now = await pg.evaluate("(document.querySelector('.jt-ai-log')||{}).innerText||''"); same = same + 1 if now == last else 0; last = now
                 if same >= 6 and not await pg.locator(".jt-ai-dots").count() and len(now) > len(before) + len(q) + 60: break
             i0 = last.rfind(q); print("\nQ:", q, "(%d s)" % (i - 5), "\nA:", last[i0 + len(q):] if i0 >= 0 else last[-1500:], flush=True)
+        try:   # the vote under the last answer reaches the sheet (written as "test")
+            async with pg.expect_response(lambda r: "googleusercontent" in r.url or "script.google" in r.url and r.status == 200, timeout=20000) as ri: await pg.locator(".jt-fb [data-v=up]").last.click()
+            print("vote:", (await (await ri.value).text())[:120])
+        except Exception as e: print("vote not checked:", str(e)[:160])
         print("page errors:", errs); await ctx.close()
