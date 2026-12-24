@@ -299,7 +299,7 @@
   }
   // The voice runs on without breathing. Where it already falls silent between phrases (0.12 s and more), the silence is
   // made longer; inside words nothing is touched. SLOW = a touch slower on top (a change of pitch too small to notice).
-  var SLOW = 0.96, GAP = 0.2;
+  var SLOW = 0.95, GAP = 0.3;
   function breathe(pcm, rate) {
     var F = Math.round(rate / 100), n = pcm.length, cuts = [], i, j, v = C.vad = C.vad || { pk: 600, run: 0, done: false };
     for (i = 0; i < n; i += F) {
