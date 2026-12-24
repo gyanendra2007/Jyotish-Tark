@@ -484,7 +484,8 @@
   function years(t) {
     t = norm(t).replace(/[०-९]/g, function (d) { return "०१२३४५६७८९".indexOf(d); });
     var map = {}; Object.keys(YW).forEach(function (k) { map[norm(k)] = YW[k]; });
-    return t.replace(new RegExp(norm("दो हज़ार ") + "(" + Object.keys(map).sort(function (a, b) { return b.length - a.length; }).join("|") + ")", "g"), function (all, w) { return "20" + map[w]; }).replace(new RegExp(norm("फरवरी"), "g"), norm("फ़रवरी"));
+    return t.replace(new RegExp(norm("दो हज़ार ") + "(" + Object.keys(map).sort(function (a, b) { return b.length - a.length; }).join("|") + ")", "g"), function (all, w) { return "20" + map[w]; })
+      .replace(new RegExp("(" + norm("जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर") + ") (?:" + norm("सन") + " )?(" + Object.keys(map).sort(function (a, b) { return b.length - a.length; }).join("|") + ")(?=[\\s,।]|$)", "g"), function (all, mo, w) { return mo + " 20" + map[w]; }).replace(new RegExp(norm("फरवरी"), "g"), norm("फ़रवरी"));
   }
   // the writer's set phrases: fine once, a tic by the third answer
   function vary(t) {
