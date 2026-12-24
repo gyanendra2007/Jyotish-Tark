@@ -14,7 +14,6 @@
   const T_ = (ms) => (reduceMotion ? 1 : ms);
 
   const FAN_SIZE = 78; // all 78 cards are laid out to choose from (rows, not a fan)
-  const WA = "919236491389";
 
   // ---------- words ----------
   const MODES = {
@@ -48,7 +47,7 @@
       timing: "समय संकेत", graha: "प्रमुख ग्रह", num: (m, mp, b, bp) => `मूलांक ${m} (${mp}) · भाग्यांक ${b} (${bp})`,
       elements: "तत्व संतुलन", elAdvice: "आपके लिए सलाह",
       ctaH: "अपनी कुंडली से पुष्टि करें", ctaP: "टैरो अगले कुछ हफ़्तों का संकेत देता है; कुंडली पूरे जीवन की दिशा बताती है।",
-      ctaK: "मुफ़्त कुंडली देखें", ctaW: "ज्योतिषी से बात करें · पहली 5 मिनट की कॉल मुफ़्त",
+      ctaK: "मुफ़्त कुंडली देखें", ctaW: "ज्योतिषी से बात करें · ₹301 से",
       share: "WhatsApp पर शेयर करें", again: "नई रीडिंग", change: "प्रश्न बदलें",
       sound: ["ध्वनि बंद करें", "ध्वनि चालू करें"],
       disclaimer: "टैरो आत्म-चिंतन और मार्गदर्शन का साधन है। स्वास्थ्य, धन या कानूनी जैसे बड़े निर्णय केवल इसके आधार पर न लें।",
@@ -71,7 +70,7 @@
       timing: "Timing", graha: "Planet", num: (m, mp, b, bp) => `Birth number ${m} (${mp}) · Life path ${b} (${bp})`,
       elements: "Element balance", elAdvice: "Advice for you",
       ctaH: "Confirm it with your Kundali", ctaP: "Tarot shows the next few weeks; your Kundali shows the bigger picture.",
-      ctaK: "See free Kundali", ctaW: "Talk to the astrologer · first 5-minute call free",
+      ctaK: "See free Kundali", ctaW: "Talk to the astrologer · from ₹301",
       share: "Share on WhatsApp", again: "New reading", change: "Change question",
       sound: ["Sound off", "Sound on"],
       disclaimer: "Tarot is a tool for reflection and guidance. Do not make big health, money or legal decisions on it alone.",
@@ -345,7 +344,6 @@
     const meterLbl = A && A.isYesNo() ? t.meterYes : t.meter;
     const names = S.picked.map((p) => shortName(p.card, S.lang)).join(" · ");
     const topic = A ? A.topicName() : "";
-    const waText = encodeURIComponent(hi ? `नमस्ते, मैंने Jyotish Tark पर टैरो रीडिंग की। प्रश्न: "${q}"। मेरे कार्ड: ${names}। मुझे विस्तार से परामर्श चाहिए।` : `Namaste, I did a tarot reading on Jyotish Tark. Question: "${q}". My cards: ${names}. I would like a detailed consultation.`);
     const box = $("#ttReading");
     box.innerHTML = `
       <section class="tt-panel tt-verdict ${animate ? "tt-reveal-in" : ""}" aria-labelledby="ttVerdictH">
@@ -365,7 +363,7 @@
         <div><h3>${esc(t.ctaH)}</h3><p>${esc(t.ctaP)}</p></div>
         <div class="tt-row">
           <button type="button" class="tt-btn ivory" id="ttKundali">${esc(t.ctaK)}</button>
-          <a class="tt-btn green" href="https://wa.me/${WA}?text=${waText}" target="_blank" rel="noopener">${esc(t.ctaW)}</a>
+          <a class="tt-btn green" href="consultation.html">${esc(t.ctaW)}</a>
         </div>
       </div>
       <div class="tt-after">

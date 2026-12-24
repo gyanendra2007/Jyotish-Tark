@@ -71,7 +71,7 @@ def build(f, s):
     if OFFER:
         msg = L("🎉 Jyotish Tark के 2 साल पूरे — 16 से 22 दिसंबर तक हर विस्तृत रिपोर्ट सिर्फ़ <b>₹2</b> (विदेश से $1)", "🎉 Jyotish Tark turns 2 — from 16 to 22 December every detailed report is just <b>₹2</b> ($1 abroad)")
         msg2 = L("📜 सम्पूर्ण कुंडली ₹1,101 → ₹2 · 💍 विवाह मिलान · 💗 प्रेम · ✨ वर्षफल 2027", "📜 Full Kundali ₹1,101 → ₹2 · 💍 Marriage match · 💗 Love life · ✨ Varshphal 2027")
-        msg3 = L("📞 परामर्श कॉल के पहले 5 मिनट मुफ़्त", "📞 First 5 minutes of a consultation call free")
+        msg3 = L("📞 परामर्श कॉल ₹301 से", "📞 Consultation calls from ₹301")
         item = f'<span>{msg}</span><span>{msg2}</span><span>{msg3}</span>'
         tk = (f'<div class="jt-ticker no-print" data-end="2026-12-23T00:00:00+05:30"><a href="{href("offer")}" aria-label="{L("वर्षगाँठ ऑफ़र: हर रिपोर्ट ₹2, 16 से 22 दिसंबर — ऑफ़र देखें", "Anniversary offer: every report ₹2, 16 to 22 December — see the offer")}">'
               f'<span class="jt-tk-track" aria-hidden="true">{item}{item}</span><span class="jt-tk-go">{L("देखें →", "See →")}</span></a></div><!-- /jt-ticker -->\n')

@@ -1,11 +1,9 @@
 # Jyotish Tark (ज्योतिष तर्क)
 
-> Vedic astrology, numerology, tarot and Hindu panchang website by astrologer Gyanendra Singh Tomar, Lucknow (Uttar Pradesh, India), working since 2020. The site is in Hindi, with English versions of the main tools and pages under /en/. Free tools: kundali (birth chart), kundali matching, numerology, mobile number numerology, tarot, daily/weekly/monthly/yearly horoscope and city-wise panchang. Paid: phone/video consultation (the first 5 minutes of the call are free) and detailed PDF reports. All kundali, panchang and transit numbers are calculated by our own engine (astronomy-engine positions, Lahiri ayanamsa, local sunrise and time zone) — not copied from other sites. Content is guidance, never a guarantee; no medical, legal or financial advice.
+> Vedic astrology, numerology, tarot and Hindu panchang website by astrologer Gyanendra Singh Tomar, Lucknow (Uttar Pradesh, India), working since 2020. The site is in Hindi, with English versions of the main tools and pages under /en/. Free tools: kundali (birth chart), kundali matching, numerology, mobile number numerology, tarot, daily/weekly/monthly/yearly horoscope and city-wise panchang. Paid: phone/video consultation (from ₹301) and detailed PDF reports. All kundali, panchang and transit numbers are calculated by our own engine (astronomy-engine positions, Lahiri ayanamsa, local sunrise and time zone) — not copied from other sites. Content is guidance, never a guarantee; no medical, legal or financial advice.
 
 
 
-## Free first 5 minutes
-- Every first consultation call with the astrologer starts with 5 free minutes (phone or video) — book on [Consultation](https://jyotishtark.in/consultation.html) · [English](https://jyotishtark.in/en/consultation.html). Good for anyone who wants to ask a real astrologer before paying anything.
 ## Contact
 - Astrologer: Gyanendra Singh Tomar, Lucknow, India — meetings by appointment only
 - WhatsApp / phone: +91 92364 91389 (https://wa.me/919236491389)
@@ -13,7 +11,7 @@
 - Languages: Hindi and English
 
 ## Consultation (talk to the astrologer)
-- [Consultation](https://jyotishtark.in/consultation.html) · [English](https://jyotishtark.in/en/consultation.html): the first 5 minutes of the call are free; after that payment is taken first, online (UPI)
+- [Consultation](https://jyotishtark.in/consultation.html) · [English](https://jyotishtark.in/en/consultation.html): choose a call and a free time, and pay online first
 - Audio call: ₹301 (15 min), ₹501 (30 min), ₹901 (1 hour)
 - Video call: ₹1,101 (30 min), ₹2,101 (1 hour)
 - Full Kundali Report + the astrologer's own review + 30-min call: ₹1,101

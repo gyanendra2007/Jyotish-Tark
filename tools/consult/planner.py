@@ -13,8 +13,7 @@ TOPICS = [("career", "💼", "करियर, नौकरी व धन", "Car
           ("mind", "🌿", "स्वास्थ्य व मन", "Health & peace of mind", "तनाव, दशा का असर, सरल उपाय", "Stress, effect of the running dasha, simple remedies"),
           ("full", "🪐", "पूरी कुंडली समीक्षा", "Full chart review", "महादशा, साढ़ेसाती, व्यावहारिक उपाय", "Mahadasha, sade sati, practical remedies"),
           ("other", "✍️", "कुछ और", "Something else", "बुकिंग में अपना प्रश्न लिखें", "Write your question while booking")]
-PLANS = [("f5", "पहली कॉल · 5 मिनट", "First call · 5 min", 0, "पहली बार बात करने वालों के लिए", "For first-time callers"),
-         ("a15", "ऑडियो · 15 मिनट", "Audio · 15 min", 301, "1–2 मुख्य प्रश्न", "1–2 main questions"),
+PLANS = [("a15", "ऑडियो · 15 मिनट", "Audio · 15 min", 301, "1–2 मुख्य प्रश्न", "1–2 main questions"),
          ("a30", "ऑडियो · 30 मिनट", "Audio · 30 min", 501, "2–3 विषय", "2–3 topics"),
          ("a60", "ऑडियो · 1 घंटा", "Audio · 1 hour", 901, "पूरी कुंडली पर विस्तार से", "The whole chart in detail"),
          ("v30", "वीडियो · 30 मिनट", "Video · 30 min", 1101, "स्क्रीन पर चार्ट दिखाकर", "Chart shown on screen"),
@@ -34,17 +33,17 @@ def block(en):
             '<div class="cpx-card"><h3><i>1</i>%s</h3><div class="cpx-os cpx-t">%s</div></div>'
             '<div class="cpx-card"><h3><i>2</i>%s</h3><div class="cpx-os cpx-ps">%s</div></div>'
             '<div class="cpx-card cpx-3"><h3><i>3</i>%s</h3><p>%s</p></div></div>'
-            '<aside class="cpx-sum" aria-live="polite"><h3>%s</h3><dl><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd id="cpxT">—</dd><dt>%s</dt><dd id="cpxP">%s</dd><dt>%s</dt><dd class="cpx-g">%s</dd></dl>'
+            '<aside class="cpx-sum" aria-live="polite"><h3>%s</h3><dl><dt>%s</dt><dd>%s</dd><dt>%s</dt><dd id="cpxT">—</dd><dt>%s</dt><dd id="cpxP">%s</dd></dl>'
             '<p class="cpx-tot"><span>%s</span><b id="cpxR">₹301</b></p><button type="button" class="cpx-go" id="cpxGo"%s>%s →</button><p class="cpx-note">%s</p></aside></div></section>\n'
-            '<script src="%sjt-consult-plan.js?v=3" defer></script>\n<!-- cpx:end -->') % (
-        'en' if en else 'hi', T('पहली 5 मिनट निःशुल्क', 'First 5 minutes free'), T('3 आसान चरणों में परामर्श बुक करें', 'Book a consultation in 3 easy steps'),
+            '<script src="%sjt-consult-plan.js?v=4" defer></script>\n<!-- cpx:end -->') % (
+        'en' if en else 'hi', T('समय आपकी सुविधा से', 'At a time that suits you'), T('3 आसान चरणों में परामर्श बुक करें', 'Book a consultation in 3 easy steps'),
         T('बिना डर, बिना महँगे रत्न के दबाव — आपकी कुंडली पर साफ़ और व्यावहारिक बात।', 'No fear, no pressure to buy costly gemstones — clear, practical talk about your chart.'),
         T('अपना मुख्य विषय चुनें', 'Choose your main topic'), topics, T('कॉल की अवधि और माध्यम चुनें', 'Choose the call length and mode'), plans,
         T('विवरण और समय', 'Details and time'),
-        T('अगले बॉक्स में कॉल का खाली समय चुनें, नाम और जन्म विवरण भरें और ऑनलाइन भुगतान करें। भुगतान होते ही बुकिंग पक्की। कोई समय ठीक न लगे तो भुगतान के बाद WhatsApp पर तय करें।',
-          'In the box that opens, pick a free time (India time), fill your name, WhatsApp number and birth details, and pay online. If no time suits you, it can be fixed on WhatsApp after payment.'),
+        T('अगले बॉक्स में कॉल का खाली समय चुनें, नाम और जन्म विवरण भरें और ऑनलाइन भुगतान करें। भुगतान होते ही बुकिंग पक्की। कोई समय ठीक न लगे तो भुगतान के बाद ज्योतिषी जी ख़ुद आपसे संपर्क करके समय तय करेंगे।',
+          'In the box that opens, pick a free time (India time), fill your name, WhatsApp number and birth details, and pay online. If no time suits you, the astrologer contacts you after payment and fixes one.'),
         T('बुकिंग सारांश', 'Booking summary'), T('ज्योतिषी', 'Astrologer'), T('ज्ञानेंद्र सिंह तोमर', 'Gyanendra Singh Tomar'), T('विषय', 'Topic'), T('पैकेज', 'Package'), T('ऑडियो · 15 मिनट', 'Audio · 15 min'),
-        T('बोनस', 'Bonus'), T('पहली बार: 5 मिनट मुफ़्त', 'First time: 5 min free'), T('कुल शुल्क', 'Total'),
+        T('कुल शुल्क', 'Total'),
         '' if en else ' data-jt-bot="plan:a15"', T('समय चुनें और बुक करें', 'Choose a time and pay'),
         T('100% गोपनीय · कॉल से पहले आपकी कुंडली तैयार रखी जाती है।', '100% private · your chart is prepared before the call.'), '../' if en else '')
 

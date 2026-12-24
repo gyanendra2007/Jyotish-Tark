@@ -283,7 +283,7 @@ window.JT_UPI_OFF = false;
       "<p data-e role='alert' style='margin:0;min-height:1.3em;color:#B42318;font-weight:600;font-size:15px'></p>" +
       "<button type='submit' style='width:100%;min-height:52px;border:0;border-radius:10px;background:#7A1F1F;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer'>" + L("भुगतान पर जाएँ", "Continue to pay") + "</button>" +
       "<button type='button' data-x style='margin-top:8px;min-height:46px;width:100%;border:1.5px solid #7A1F1F;border-radius:10px;background:#fff;color:#7A1F1F;font:inherit;font-weight:700;cursor:pointer'>" + L("रद्द करें", "Cancel") + "</button>" +
-      "<p data-ft style='margin:10px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>" + L("सुरक्षित ऑनलाइन भुगतान। भुगतान के बाद WhatsApp पर समय और आगे की बात तय होगी।", "Secure online payment. After payment the next steps are settled on WhatsApp.") + "</p>" + (EN ? "<p style='margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>Outside India? Payments here are for Indian cards and UPI. <a href='https://wa.me/" + WA + "?text=" + encodeURIComponent("Hello, I am outside India and would like to book: " + (o.title || "")) + "' target='_blank' rel='noopener' style='color:#7A1F1F;font-weight:700'>Message us on WhatsApp</a> to pay by PayPal or Wise.</p>" : "") + "</form>";
+      "<p data-ft style='margin:10px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>" + (CALLS[svc] ? L("सुरक्षित ऑनलाइन भुगतान।", "Secure online payment.") : L("सुरक्षित ऑनलाइन भुगतान। भुगतान के बाद WhatsApp पर समय और आगे की बात तय होगी।", "Secure online payment. After payment the next steps are settled on WhatsApp.")) + "</p>" + (EN && CALLS[svc] ? "<p style='margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>Outside India? Payments here are for Indian cards and UPI. To pay by PayPal or Wise, email <a href='mailto:jyotishtark@gmail.com?subject=" + encodeURIComponent("Call booking from outside India: " + (o.title || "")) + "' style='color:#7A1F1F;font-weight:700'>jyotishtark@gmail.com</a>.</p>" : EN ? "<p style='margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>Outside India? Payments here are for Indian cards and UPI. <a href='https://wa.me/" + WA + "?text=" + encodeURIComponent("Hello, I am outside India and would like to book: " + (o.title || "")) + "' target='_blank' rel='noopener' style='color:#7A1F1F;font-weight:700'>Message us on WhatsApp</a> to pay by PayPal or Wise.</p>" : "") + "</form>";
     document.body.appendChild(ov);
     var f = ov.querySelector("form"), er = ov.querySelector("[data-e]"), b = ov.querySelector("[type=submit]");
     f.n.value = o.name || c.n || ""; f.m.value = c.p || "";
@@ -294,7 +294,7 @@ window.JT_UPI_OFF = false;
     function times(why) {
       sm = "wait"; pick = null; later = false;
       return loadCheckout().then(loadSlots).then(function (x) { S = x; return x.load(svc); }).catch(function () { return []; }).then(function (t) {
-        if (!t.length) { sm = "none"; sl.innerHTML = "<p style='margin:0;font-size:15px;color:#4A3628'>" + L("🕐 कॉल का समय भुगतान के बाद WhatsApp पर आपकी सुविधा से तय होगा।", "🕐 The call time will be fixed on WhatsApp after payment, at a time that suits you.") + "</p>"; return; }
+        if (!t.length) { sm = "none"; sl.innerHTML = "<p style='margin:0;font-size:15px;color:#4A3628'>" + L("🕐 भुगतान के बाद ज्योतिषी जी ख़ुद आपसे संपर्क करके समय तय करेंगे।", "🕐 After payment the astrologer contacts you himself and fixes a time that suits you.") + "</p>"; return; }
         sm = "pick"; var box = document.createElement("div"), done = document.createElement("p"), lb = document.createElement("label");
         done.style.cssText = "margin:8px 0 0;font-weight:700;font-size:15px;color:#14532D;min-height:1.4em"; done.setAttribute("role", "status");
         lb.style.cssText = "display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;color:#4A3628;cursor:pointer"; lb.innerHTML = "<input type='checkbox' style='width:20px;height:20px;flex:none;accent-color:#7A1F1F'><span>" + L("इनमें से कोई ठीक नहीं — समय भुगतान के बाद तय करूँगा", "None of these suit me — I will fix the time after paying") + "</span>";
@@ -381,7 +381,6 @@ window.JT_UPI_OFF = false;
 
   var PAY = {a15: "#jtpay-audiocall15", a30: "#jtpay-audiocall30", a60: "#jtpay-audiocall60", v30: "#jtpay-videocall30", v60: "#jtpay-videocall60", k30: "#jtpay-call30kundali", rem: "#jtpay-remedy", p1: "#jtpay-personalmeeting", p2: "#jtpay-homevisit"};
   var PLANS = [
-    { id: "f5", g: "free", t: "पहली कॉल · 5 मिनट (एक नंबर पर एक बार)", p: "मुफ़्त" },
     { id: "a15", g: "call", t: "ऑडियो कॉल · 15 मिनट", p: "₹301" },
     { id: "a30", g: "call", t: "ऑडियो कॉल · 30 मिनट", p: "₹501" },
     { id: "a60", g: "call", t: "ऑडियो कॉल · 1 घंटा", p: "₹901" },
@@ -393,10 +392,9 @@ window.JT_UPI_OFF = false;
     { id: "p2", g: "meet", t: "ज्योतिषी आपके स्थान पर आएँ (पहले से अपॉइंटमेंट, यात्रा शुल्क नहीं)", p: "₹21,000" }
   ];
   var FAQ = [
-    ["पहली 5 मिनट की कॉल मुफ़्त कैसे है?", "पहली बार बात करने वालों के लिए 5 मिनट की एक कॉल मुफ़्त है — एक मोबाइल नंबर पर एक बार। अपनी समस्या बताइए, फिर आगे की कॉल चुनें।"],
-    ["भुगतान कब और कैसे करना है?", "पहली मुफ़्त कॉल को छोड़कर हर परामर्श का भुगतान पहले होता है — वेबसाइट पर ही सुरक्षित ऑनलाइन (UPI आदि)। कॉल का समय भुगतान करते समय खाली समय में से चुनें, या बाद में WhatsApp पर तय करें।"],
+    ["भुगतान कब और कैसे करना है?", "हर परामर्श का भुगतान पहले होता है — वेबसाइट पर ही सुरक्षित ऑनलाइन (UPI आदि)। कॉल का समय भुगतान करते समय खाली समय में से चुनें।"],
     ["अपॉइंटमेंट की तारीख बदल सकते हैं?", "हाँ, व्यक्तिगत भेंट की तारीख 48 घंटे पहले बताकर बदली जा सकती है। अग्रिम भुगतान का रिफ़ंड नहीं होता — केवल तारीख बदलने की सुविधा है।"],
-    ["कॉल का समय कैसे तय होगा?", "भुगतान वाले बॉक्स में खाली समय दिखते हैं — अपना समय चुनें, भुगतान होते ही बुकिंग पक्की। कोई समय न दिखे या ठीक न लगे तो भुगतान के बाद WhatsApp पर तय होता है। चुना हुआ समय कॉल से 4 घंटे पहले तक बदला जा सकता है।"],
+    ["कॉल का समय कैसे तय होगा?", "भुगतान वाले बॉक्स में खाली समय दिखते हैं — अपना समय चुनें, भुगतान होते ही बुकिंग पक्की। कोई समय न दिखे या ठीक न लगे तो भुगतान के बाद ज्योतिषी जी ख़ुद आपसे संपर्क करके समय तय करेंगे। चुना हुआ समय कॉल से 4 घंटे पहले तक बदला जा सकता है।"],
     ["कॉल के लिए क्या तैयार रखें?", "जन्म तिथि, जन्म का सही समय और जन्म स्थान — और अपने 2–3 मुख्य प्रश्न।"],
     ["क्या ज्योतिष से गारंटी मिलती है?", "नहीं। ज्योतिष मार्गदर्शन देता है, गारंटी नहीं। स्वास्थ्य, कानूनी या आर्थिक मामलों में संबंधित विशेषज्ञ (डॉक्टर, वकील) की सलाह ज़रूर लें।"]
   ];
@@ -518,7 +516,7 @@ window.JT_UPI_OFF = false;
     function back() { return '<button type="button" class="jt-bot-back" data-a="home">← ज्योतिष एक्सपर्ट</button>'; }
     function home() { ai(); } // the help button opens the AI helper; booking forms below stay for the consultation buttons
     function priceList(pick) {
-      var g = { free: "पहली बार", call: "ऑडियो / वीडियो कॉल", msg: "बिना कॉल", meet: "व्यक्तिगत भेंट" }, out = "", last = "";
+      var g = { call: "ऑडियो / वीडियो कॉल", msg: "बिना कॉल", meet: "व्यक्तिगत भेंट" }, out = "", last = "";
       PLANS.forEach(function (x) {
         if (x.g !== last) { out += '<p class="jt-bot-g">' + g[x.g] + "</p>"; last = x.g; }
         out += pick ? '<button type="button" class="jt-bot-plan" data-a="plan" data-id="' + x.id + '"><span>' + x.t + "</span><b>" + x.p + "</b></button>"
@@ -535,8 +533,8 @@ window.JT_UPI_OFF = false;
     var views = {
       home: home,
       ai: function () { ai(); },
-      book: function () { say(back() + '<p class="jt-bot-msg">कौन सा परामर्श चाहिए? <small>पहली 5 मिनट की कॉल मुफ़्त · बाकी का भुगतान ऑनलाइन · समय ख़ुद चुनें या WhatsApp पर तय करें</small></p>' + priceList(true)); },
-      price: function () { say(back() + '<p class="jt-bot-msg">परामर्श शुल्क <small>पहली 5 मिनट की कॉल मुफ़्त</small></p>' + priceList(false) + '<div class="jt-bot-opts"><button type="button" data-a="book">📞 अभी बुक करें</button><a href="consultation.html">पूरी जानकारी देखें →</a></div>'); },
+      book: function () { say(back() + '<p class="jt-bot-msg">कौन सा परामर्श चाहिए? <small>समय ख़ुद चुनें · भुगतान ऑनलाइन</small></p>' + priceList(true)); },
+      price: function () { say(back() + '<p class="jt-bot-msg">परामर्श शुल्क</p>' + priceList(false) + '<div class="jt-bot-opts"><button type="button" data-a="book">📞 अभी बुक करें</button><a href="consultation.html">पूरी जानकारी देखें →</a></div>'); },
       kundali: function () { say(back() + '<p class="jt-bot-msg">कुंडली</p><div class="jt-bot-opts"><a href="kundali-form.html">मुफ़्त जन्म कुंडली बनाएँ</a><a href="sampurna-kundali.html">सम्पूर्ण कुंडली (35+ पेज) · ₹299</a><a href="kundali-milan.html">मुफ़्त कुंडली मिलान</a><button type="button" data-a="plan" data-id="k30">सम्पूर्ण कुंडली + ज्योतिषी की जाँच + 30 मिनट कॉल · ₹1,101</button></div>'); },
       daily: function () { say(back() + '<p class="jt-bot-msg">रोज़ की जानकारी</p><div class="jt-bot-opts"><a href="rashifal.html">आज का राशिफल</a><a href="panchang.html">आज का पंचांग</a><a href="ekadashi-list.html">एकादशी सूची 2026–27</a><a href="tyohar-2026.html">त्योहार 2026</a><a href="vivah-muhurat-2026.html">विवाह मुहूर्त 2026</a></div>'); },
       bhakti: function () { say(back() + '<p class="jt-bot-msg">भक्ति संग्रह</p><div class="jt-bot-opts"><a href="hanuman-chalisa.html">हनुमान चालीसा</a><a href="om-jai-jagdish-hare-aarti.html">ॐ जय जगदीश हरे</a><a href="sundarkand.html">सुंदरकांड</a><a href="ekadashi-vrat-katha.html">एकादशी व्रत कथा</a><a href="bhakti-sangrah.html">सभी पाठ, आरती व कथाएँ →</a></div>'); },
@@ -545,7 +543,7 @@ window.JT_UPI_OFF = false;
     function form() {
       var meet = plan.g === "meet", amt = parseInt(String(plan.p).replace(/[^0-9]/g, ""), 10) || 0, upi = amt > 0 && !meet;
       say('<button type="button" class="jt-bot-back" data-a="book">← दूसरा विकल्प चुनें</button>' +
-        '<p class="jt-bot-msg"><b>' + plan.t + "</b> · " + plan.p + "<small>" + (upi ? (plan.g === "msg" ? "अगले कदम में " + plan.p + " का ऑनलाइन भुगतान। उपाय WhatsApp संदेश में आएँगे।" : "अगले कदम में कॉल का समय और " + plan.p + " का ऑनलाइन भुगतान।") : plan.id === "f5" ? "पहली बार बात करने वालों के लिए मुफ़्त — एक नंबर पर एक बार। विवरण WhatsApp पर जाएगा, वहीं समय तय होगा।" : "विवरण WhatsApp पर जाएगा — ज्योतिषी जी तारीख और अग्रिम भुगतान बताएँगे।") + "</small></p>" +
+        '<p class="jt-bot-msg"><b>' + plan.t + "</b> · " + plan.p + "<small>" + (upi ? (plan.g === "msg" ? "अगले कदम में " + plan.p + " का ऑनलाइन भुगतान। उपाय WhatsApp संदेश में आएँगे।" : "अगले कदम में कॉल का समय और " + plan.p + " का ऑनलाइन भुगतान।") : "विवरण WhatsApp पर जाएगा — ज्योतिषी जी तारीख और अग्रिम भुगतान बताएँगे।") + "</small></p>" +
         '<form class="jt-bot-form" novalidate>' +
         '<label>आपका नाम<input name="n" autocomplete="name" required></label>' +
         '<label>जन्म तिथि<input name="d" type="date" required></label>' +
@@ -605,7 +603,8 @@ window.JT_UPI_OFF = false;
     aiNudge(btn, function (q) { sh.open(); hideOffer(false); cur = "home"; if (window.JTAI && body.querySelector(".jt-ai")) window.JTAI.ask(q); else ai(q); });
   }
 
-  /* ---------- Welcome ad: opens shortly after a page loads, once per browser session; × / Esc / backdrop closes ---------- */
+  /* ---------- Kundali popup: "what do you want to know?" — each house of the chart opens the expert chat with that question.
+     Opens once the visitor has read a little; closed = stays away for 7 days; × / Esc / backdrop closes ---------- */
   function store(kind, k, v) { try { var s = window[kind]; if (v === undefined) return s.getItem(k); s.setItem(k, v); } catch (e) { return null; } }
   var adLast = null;
   function hideOffer() {
@@ -626,8 +625,8 @@ window.JT_UPI_OFF = false;
     }
   }
   function offer() {
-    if (document.body.hasAttribute("data-no-offer") || /consultation\.html$/.test(location.pathname) || /[?&]jtadmin=/.test(location.search)) return;
-    if (store("sessionStorage", "jt-ad-seen")) return;
+    if (document.body.hasAttribute("data-no-offer") || /(consultation|account|my-report|wallet-admin|payment[a-z-]*|refund|cancellation|terms-of-service|privacy[a-z-]*)\.html$/.test(location.pathname) || /[?&]jtadmin=/.test(location.search)) return;
+    if (/[?&](ask|call|jtpaid|dost)=/.test(location.search) || store("sessionStorage", "jt-ad-seen") || Date.now() - (+store("localStorage", "jt-ad-at") || 0) < 7 * 864e5) return;
     // show only after the visitor has engaged (40% scroll or 35 s), never on first paint
     var fired = false, timer = null;
     function arm() {
@@ -645,30 +644,46 @@ window.JT_UPI_OFF = false;
   }
   function showOffer() {
     setTimeout(function () {
-      if (document.getElementById("jtAd") || document.documentElement.classList.contains("jt-bot-open")) return;
+      if (document.getElementById("jtAd")) return;
+      // never over an open chat, a payment box or a form being filled: try again a little later
+      var ae = document.activeElement;
+      if (/(^| )(jtx-open|jtx-on|jt-bot-open|mrv-on)( |$)/.test(document.documentElement.className) || document.getElementById("jtUpi") || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) { setTimeout(showOffer, 20000); return; }
       store("sessionStorage", "jt-ad-seen", "1");
       adLast = document.activeElement;
+      store("localStorage", "jt-ad-at", String(Date.now()));
+      // [house, big word, small line, question, expert]
+      var H = [
+        ["h2", L("पैसा", "Money"), "", L("मेरी आर्थिक स्थिति कब और कैसे सुधरेगी?", "When and how will my finances improve?"), "arjun"],
+        ["h12", L("विदेश", "Abroad"), "", L("मेरी कुंडली में विदेश जाने का योग है?", "Does my chart show going abroad?"), "arjun"],
+        ["h1", L("मेरा सवाल", "My question"), L("खुद लिखें", "write it yourself"), "", "arjun"],
+        ["h4", L("घर", "Home"), L("अपना कब होगा?", "my own house?"), L("मेरा अपना घर कब होगा?", "When will I have my own home?"), "arjun"],
+        ["h10", L("नौकरी", "Job"), L("कब लगेगी?", BNP ? "when will I get one?" : "when?"), L("मेरी नौकरी कब लगेगी?", "When will I get a job?"), "arjun"],
+        ["h7", L("शादी", "Marriage"), L("कब होगी?", BNP ? "when will it happen?" : "when?"), L("मेरी शादी कब होगी?", "When will I get married?"), "meera"]
+      ];
       var o = document.createElement("div");
       o.id = "jtAd"; o.className = "jt-ad no-print";
       o.innerHTML =
-        '<div class="jt-ad-box" role="dialog" aria-modal="true" aria-labelledby="jtAdT" aria-describedby="jtAdD">' +
-        '<button type="button" class="jt-ad-x" data-ad-close aria-label="बंद करें"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-        '<div class="jt-ad-top"><img src="images/profile.jpg?v=2" alt="ज्योतिषी ज्ञानेंद्र सिंह तोमर" width="64" height="64"><div><b>ज्योतिषी ज्ञानेंद्र सिंह तोमर</b><small>ज्योतिष तर्क · लखनऊ</small></div></div>' +
-        '<div class="jt-ad-hero"><p class="jt-ad-k">पहली बात बिल्कुल मुफ़्त</p><h2 id="jtAdT">पहली <span>5 मिनट की कॉल</span> मुफ़्त</h2><p id="jtAdD">अपनी कुंडली, करियर, विवाह, संतान या किसी भी उलझन पर ज्योतिषी से सीधी बात करें — पहली बार बात करने वालों के लिए।</p></div>' +
-        '<div class="jt-ad-cards">' +
-          '<div class="jt-ad-c jt-ad-c1"><p class="jt-ad-ct">कॉल परामर्श</p><p class="jt-ad-cp">ऑडियो <b>₹301</b> से · वीडियो <b>₹1,101</b> से</p><button type="button" class="jt-ad-b" data-jt-bot="book" data-ad-close>कॉल बुक करें</button></div>' +
-          '<div class="jt-ad-c"><p class="jt-ad-ct">सम्पूर्ण कुंडली</p><p class="jt-ad-cp"><b>₹299</b> · 35+ पेज PDF · तुरंत</p><a class="jt-ad-b jt-ad-b2" href="kundali-form.html#sampurna">कुंडली बनवाएँ</a></div>' +
-          '<div class="jt-ad-c"><p class="jt-ad-ct">मुफ़्त जन्म कुंडली</p><p class="jt-ad-cp">तुरंत, हिंदी में · लग्न, ग्रह, दशा</p><a class="jt-ad-b jt-ad-b3" href="kundali-form.html">मुफ़्त कुंडली देखें</a></div>' +
-        '</div>' +
-        '<p class="jt-ad-f"><a href="consultation.html">सभी परामर्श शुल्क देखें</a></p>' +
+        '<div class="jt-ad-box" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="jtAdT" aria-describedby="jtAdD">' +
+        '<div class="jt-ad-hd"><div><h2 id="jtAdT">' + L("क्या जानना है?", "What’s on your mind?") + '</h2><p id="jtAdD">' + L("कुंडली का घर छुएँ, जवाब अभी पाएँ", "Tap a house, get an answer now") + '</p></div>' +
+        '<button type="button" class="jt-ad-x" data-ad-close aria-label="' + L("बंद करें", "Close") + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+        '<div class="jt-ad-k">' + H.map(function (h, i) { return '<button type="button" class="jt-ad-h jt-ad-' + h[0] + '" data-ad-h="' + i + '"><b>' + h[1] + "</b>" + (h[2] ? "<span>" + h[2] + "</span>" : "") + "</button>"; }).join("") +
+        '<svg viewBox="0 0 340 340" fill="none" aria-hidden="true"><path class="g" d="M1.5 1.5h337v337h-337zM0 0l85 85M340 0l-85 85M0 340l85-85M340 340l-85-85M170 0L340 170L170 340L0 170z"/><path class="m" d="M85 85l170 170M255 85L85 255"/></svg></div>' +
+        '<p class="jt-ad-n">' + L("जवाब हमारे AI एक्सपर्ट देंगे। पहले 11 सवाल मुफ़्त।", "Our AI experts answer. The first 11 questions are free.") + '</p>' +
+        '<div class="jt-ad-me"><img src="' + siteRoot() + 'images/ui/gyanendra.webp" alt="" width="54" height="54"><p><b>' + L("ज्ञानेंद्र जी से बात", "Gyanendra ji") + "</b><br>" + L("ऑडियो कॉल ₹301 से", "Audio call from ₹301") + '</p><a href="' + siteRoot() + (EN || BNP ? "en/" : "") + 'consultation.html#plan">' + L("समय चुनें", "Pick a time") + "</a></div>" +
         '</div>';
+      o.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-ad-h]"); if (!b) return;
+        var h = H[+b.getAttribute("data-ad-h")], n = 0; hideOffer();
+        try { if (window.gtag) window.gtag("event", "kundali_popup_ask", { house: h[0] }); } catch (x) { /* ignore */ }
+        (function go() { if (window.JT_ASK) { window.JT_AI_PERSONA = h[4]; window.JT_ASK(h[3]); } else if (n++ < 60) setTimeout(go, 150); })();
+      });
       document.body.appendChild(o);
       document.documentElement.classList.add("jt-ad-open");
       o.addEventListener("click", function (e) {
         if (e.target === o || e.target.closest("[data-ad-close]")) hideOffer();
       });
       document.addEventListener("keydown", adKeys, true);
-      var first = o.querySelector(".jt-ad-c1 .jt-ad-b"); if (first) first.focus({ preventScroll: true });
+      var first = o.querySelector(".jt-ad-box"); if (first) first.focus({ preventScroll: true });
       try { if (window.gtag) window.gtag("event", "welcome_ad_shown"); } catch (e) { /* ignore */ }
     }, 300);
   }
@@ -729,7 +744,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=71"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=72"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -923,7 +938,7 @@ window.JT_UPI_OFF = false;
     if (DM && DM.addEventListener) DM.addEventListener("change", themeApply);
     themeApply();
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { themeUI(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else { helpBot(); offer(); } } catch (e) {} }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { themeUI(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else helpBot(); offer(); } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
@@ -931,7 +946,7 @@ window.JT_UPI_OFF = false;
 /* referral link capture (?ref=) on any page */
 (function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=51";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
-(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=15";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
+(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=16";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
 /* gentle motion on every page: sections and cards rise in as you scroll, numbers count up,
    a thin reading-progress bar on long pages. Nothing is hidden without JS or with reduced motion. */

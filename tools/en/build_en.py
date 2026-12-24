@@ -48,9 +48,9 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../tailwind.css?v=1">
-  <link rel="stylesheet" href="../jt-theme.css?v=30">
+  <link rel="stylesheet" href="../jt-theme.css?v=32">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=149" defer></script>
+  <script src="../jt-site.js?v=150" defer></script>
 <script>/*jt-theme*/(function(){{try{{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){{h.classList.add("jtd");document.write("<script src='/jt-dark.js?v=5'></scr"+"ipt>")}}}}catch(e){{}}}})()</script>
 </head>
 <body>'''
@@ -135,7 +135,7 @@ HOME = f'''<main id="main"><style>{JH_CSS}
 {card('kundali-form.html', '../images/ui/card-kundali', 'Free birth chart', 'Lagna, navamsa, planets, dasha and a 12-chapter reading.', 'Free', alt='Birth chart')}
 {card('guna-milan-calculator.html', '../images/ui/card-milan', 'Kundali matching', '36-point guna milan, manglik and nadi dosha — before marriage.', 'Free', alt='Kundali matching')}
 {card('sampurna-kundali.html', '../images/ui/card-career', 'Full Kundali Report', '35+ page PDF in English: career, money, marriage, dasha timeline and remedies.', '₹299', alt='Full kundali report')}
-{card('consultation.html', '../images/ui/gyanendra', 'Talk to the astrologer', 'Audio or video call — the first 5 minutes are free.', 'From ₹301', alt='Astrologer Gyanendra Singh Tomar')}
+{card('consultation.html', '../images/ui/gyanendra', 'Talk to the astrologer', 'Audio or video call, at a time you choose.', 'From ₹301', alt='Astrologer Gyanendra Singh Tomar')}
 {card('numerology.html', '', 'Numerology', 'Birth number, life path, name number and your mobile number — free calculators.', 'Free')}
 {card('mobile-number-numerology.html', 'MOBILE', 'Mobile number numerology', 'Does your mobile number suit your birth number? Free check, simple remedies.', 'Free')}
 {card('rashifal.html', 'SUN', 'Today’s horoscope', 'Daily horoscope for all 12 moon signs, worked out from the day’s planets.', 'Free')}
@@ -183,8 +183,7 @@ page('index.html', 'index.html', 'index.html', 'Jyotish Tark — Vedic Astrology
      {"@context": "https://schema.org", "@type": "WebSite", "name": "Jyotish Tark", "url": SITE + "en/", "inLanguage": "en"})
 
 # ------------------------------------------------------------------ consultation
-PLANS = [('First call', '5 minutes', 'Free', 'For first-time callers — tell us your concern, then decide.'),
-         ('Audio call', '15 minutes', '₹301', 'One question — career, marriage or job.'),
+PLANS = [('Audio call', '15 minutes', '₹301', 'One question — career, marriage or job.'),
          ('Audio call', '30 minutes', '₹501', 'Two or three topics from your chart.'),
          ('Audio call', '1 hour', '₹901', 'A detailed discussion of your whole chart.'),
          ('Video call', '30 minutes', '₹1,101', 'Face to face, with your chart shown on screen.'),
@@ -201,9 +200,9 @@ CONSULT = f'''<main id="main" class="rs-page fx-page">
   <nav class="rs-crumb" aria-label="Breadcrumb"><a href="./">Home</a> / <span>Consultation</span></nav>
   <section class="rs-hero fx-hero"><div>
     <p class="rs-kicker">TALK DIRECTLY TO ASTROLOGER GYANENDRA SINGH TOMAR</p>
-    <h1>Astrology consultation — <span>first 5 minutes free</span></h1>
-    <p class="rs-lead">Talk about your chart, career, marriage, children, business or any confusion on an audio or video call, in English or Hindi. The first 5-minute call is free; for other calls you pick a free time, pay online, and the booking is confirmed at once.</p>
-    <p class="fx-date">✓ First 5 minutes free · ✓ English or Hindi · ✓ WhatsApp audio / video</p>
+    <h1>Astrology consultation — <span>talk to the astrologer</span></h1>
+    <p class="rs-lead">Talk about your chart, career, marriage, children, business or any confusion on an audio or video call, in English or Hindi. Pick a free time, pay online, and the booking is confirmed at once.</p>
+    <p class="fx-date">✓ A time that suits you · ✓ English or Hindi · ✓ WhatsApp audio / video</p>
   </div></section>
   <section class="rs-sec"><h2>Audio and video calls</h2><div class="fx-two" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{''.join(plan_card(*p) for p in PLANS)}</div></section>
   <section class="rs-sec"><h2>Calls with the Full Kundali Report, and remedies</h2><div class="fx-two" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{''.join(plan_card(t, '', p, s).replace('<h3 style="margin:0"></h3>', '') for t, p, s in COMBOS)}</div>
@@ -215,20 +214,19 @@ CONSULT = f'''<main id="main" class="rs-page fx-page">
   <section class="rs-sec"><h2>How booking works</h2><ol class="fx-steps">
     <li><strong>Choose an option</strong> above and tap “Choose a time and pay”.</li>
     <li><strong>Pick a free time and fill your details</strong>: name, WhatsApp number, date, time and place of birth. Times are India time (IST, UTC+5:30).</li>
-    <li><strong>Pay online</strong>: UPI, Indian cards or net banking. The booking is confirmed as soon as you pay. (The free 5-minute call needs no payment.) Outside India, message us on WhatsApp to pay by PayPal or Wise.</li>
-    <li><strong>Take the call</strong>: the astrologer calls you on WhatsApp at that time. You can change the time on your booking page up to 4 hours before. If no time is shown or none suits you, the time is fixed on WhatsApp after payment.</li></ol></section>
+    <li><strong>Pay online</strong>: UPI, Indian cards or net banking. The booking is confirmed as soon as you pay. Outside India, email jyotishtark@gmail.com to pay by PayPal or Wise.</li>
+    <li><strong>Take the call</strong>: the astrologer calls you on WhatsApp at that time. You can change the time on your booking page up to 4 hours before. If no time is shown or none suits you, the astrologer contacts you after payment and fixes one.</li></ol></section>
   <section class="rs-sec" id="faq"><h2>Frequently asked questions</h2><div class="rs-faq">
-    <details><summary>What does “first 5 minutes free” mean?</summary><p>First-time callers get one free 5-minute call — once per mobile number. Tell us your concern; for a detailed discussion choose any paid call.</p></details>
-    <details><summary>When do I pay?</summary><p>Except for the free first call, every consultation is paid in advance, online on this page (UPI, Indian cards or net banking). You choose the call time while paying. If you are outside India, please message us on WhatsApp to pay by PayPal or Wise.</p></details>
+    <details><summary>When do I pay?</summary><p>Every consultation is paid in advance, online on this page (UPI, Indian cards or net banking). You choose the call time while paying. If you are outside India, please email jyotishtark@gmail.com to pay by PayPal or Wise.</p></details>
     <details><summary>Can I change my appointment date?</summary><p>Yes. In-person appointments can be moved with 48 hours’ notice. The advance payment is not refunded — only the date can be changed.</p></details>
     <details><summary>What should I keep ready for the call?</summary><p>Your date of birth, the exact time of birth (as accurate as possible), place of birth, and your two or three main questions.</p></details>
     <details><summary>Does a consultation guarantee results?</summary><p>No. Astrology offers guidance, not guarantees. For health, legal or financial decisions please consult a doctor, lawyer or financial adviser. Full terms: <a href="../terms-of-service.html">Terms</a> · <a href="../cancellation.html">Cancellation</a> · <a href="../refund.html">Refund</a></p></details>
   </div></section>
-  <section class="rs-band" aria-label="Book"><div><h2>Share your question today</h2><p>First 5-minute call free — tell us your concern, then decide. Audio calls from ₹301.</p></div>
-    <div class="rs-row"><a class="rs-btn ivory" href="{wa('Hello, I would like to book my free 5-minute first call.')}" target="_blank" rel="noopener">Book free first call</a><a class="rs-btn ghost" href="../about.html">About the astrologer</a></div></section>
+  <section class="rs-band" aria-label="Book"><div><h2>Share your question today</h2><p>Choose a call, pick your time and pay online. Audio calls from ₹301.</p></div>
+    <div class="rs-row"><a class="rs-btn ivory" href="#plan">Choose your call</a><a class="rs-btn ghost" href="../about.html">About the astrologer</a></div></section>
 </main>'''
-page('consultation.html', 'consultation.html', 'consultation.html', 'Astrology Consultation in English — First 5 Minutes Free | Jyotish Tark',
-     'Talk to Vedic astrologer Gyanendra Singh Tomar on an audio or video call in English or Hindi. First 5-minute call free; audio calls from ₹301.', CONSULT)
+page('consultation.html', 'consultation.html', 'consultation.html', 'Astrology Consultation in English — Audio and Video Calls | Jyotish Tark',
+     'Talk to Vedic astrologer Gyanendra Singh Tomar on an audio or video call in English or Hindi. Pick your time online; audio calls from ₹301.', CONSULT)
 
 # ------------------------------------------------------------------ sampurna kundali
 CH = [('Birth details, panchang, avakahada &amp; name letter', 'Lagna, moon sign, nakshatra-pada, tithi, gana, nadi, name syllable, lucky number, colour and day'),

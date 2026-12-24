@@ -119,8 +119,8 @@ Until the key is added, the chat politely sends people to WhatsApp.
   Limit for automatic confirmation: Script property `AUTO_TOPUP_MAX` (default ₹5000).
 - Owner page: jyotishtark.in/wallet-admin.html (your `SMS_KEY`) → "UPI भुगतान" list → "✓ पैसे मिल गए", then
   "WhatsApp पर लिंक भेजें". WhatsApp chats and old bookings are on the same page.
-- Consultations: the booking box shows the UPI QR for the fee; the customer sends the screenshot on WhatsApp and you
-  fix the call time there. The free 5-minute call goes straight to WhatsApp.
+- Consultations: the booking box shows the UPI QR for the fee; the customer picks a time while paying, or you
+  contact them after payment. There is no free call with the astrologer (removed 24 Dec 2026).
 - Old wallet balances: the Wallet sheet is kept as a record. If any customer still has paid balance, refund it to them by UPI.
 
 

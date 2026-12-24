@@ -281,7 +281,7 @@ function rzpCheck(sh, rowNo, v) {
     let bk = null; if (CALLS[v[2]]) { try { v[3] = "PAID"; bk = bkSettle(v); } catch (e3) { bk = null; } }
     const booked = bk && bk.status === "BOOKED" ? bk : null;
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (booked ? "📅 " + booked.label_en + " — ₹" : "✅ Razorpay ₹") + v[4] + " — " + P.name + " — " + v[12],
-      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (booked ? "\n\n📅 CALL TIME: " + booked.label_en + " (India time). It is in your Google Calendar. Move or cancel: " + SITE + "wallet-admin.html" : P.svc ? "\n\nNo time is fixed yet: " + (CALLS[v[2]] ? "the customer can pick one on their page, or fix it on WhatsApp." : "fix it with the customer on WhatsApp.") : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : "") +
+      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (booked ? "\n\n📅 CALL TIME: " + booked.label_en + " (India time). It is in your Google Calendar. Move or cancel: " + SITE + "wallet-admin.html" : P.svc ? "\n\nNo time is fixed yet: " + (CALLS[v[2]] ? "the customer can pick one on their page. If they do not, contact them to fix it." : "fix it with the customer on WhatsApp.") : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : "") +
       "\n\nWhatsApp: https://wa.me/" + wa + "\nCustomer's link: " + SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + v[1]);
   } catch (x) { /* the sheet row is the record */ }
   return "PAID";
@@ -1086,12 +1086,12 @@ function waAi(b) {
     try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "🙋 WhatsApp: customer wants to talk to you — +" + String(b.from).replace(/\D/g, ""), (b.name ? b.name + " " : "") + "(+" + String(b.from).replace(/\D/g, "") + ") asked for the astrologer. The bot is quiet in that chat for 6 hours.\nReply here: https://jyotishtark.in/wallet-admin.html → 💬 WhatsApp चैट (within 24 hours of their message)."); } catch (x) { /* */ }
     c.put(k + ":quiet", "1", 21600);
     sheet(SHEET_LEADS, LHEAD).appendRow([new Date(), "whatsapp-consult", "", clip(b.from, 20), "Customer asked for the astrologer on WhatsApp", "WhatsApp"]);
-    return { ok: true, reply: "🙏 ठीक है — ज्योतिषी जी स्वयं आपको यहीं उत्तर देंगे। बुकिंग और शुल्क: https://jyotishtark.in/consultation.html (पहली 5 मिनट की कॉल मुफ़्त)\nThe astrologer will reply to you here himself." };
+    return { ok: true, reply: "🙏 ठीक है — ज्योतिषी जी स्वयं आपको यहीं उत्तर देंगे। बुकिंग और शुल्क: https://jyotishtark.in/consultation.html\nThe astrologer will reply to you here himself." };
   }
   const hi = /[ऀ-ॿ]/.test(text);
   if (/^\s*(book|booking|बुक|बुकिंग|परामर्श बुक)\s*$/i.test(text)) return { ok: true, reply: hi
-    ? "📞 परामर्श बुक करने के लिए: https://jyotishtark.in/consultation.html — कॉल चुनें, विवरण भरें और शुल्क सीधे UPI से भेजें (" + upiId() + ", " + upiName() + ")। भुगतान का स्क्रीनशॉट यहीं भेजिए — ज्योतिषी जी कॉल का समय तय करेंगे। पहली 5 मिनट की कॉल मुफ़्त है।"
-    : "📞 To book a consultation: https://jyotishtark.in/en/consultation.html — pick the call, fill your details and pay straight by UPI (" + upiId() + ", " + upiName() + "). Send the payment screenshot here and the astrologer fixes the call time. The first 5 minutes are free." };
+    ? "📞 परामर्श बुक करने के लिए: https://jyotishtark.in/consultation.html — कॉल चुनें, विवरण भरें और शुल्क सीधे UPI से भेजें (" + upiId() + ", " + upiName() + ")। भुगतान का स्क्रीनशॉट यहीं भेजिए — ज्योतिषी जी कॉल का समय तय करेंगे।"
+    : "📞 To book a consultation: https://jyotishtark.in/en/consultation.html — pick the call, fill your details and pay straight by UPI (" + upiId() + ", " + upiName() + "). Send the payment screenshot here and the astrologer fixes the call time." };
   const acc = null;
   const pf = panchangFacts();
   const ctx = payCtx(acc ? String(acc.v[0]).toLowerCase() : "", acc ? acc.v[1] : "", "wa") + (pf ? "\n" + pf : "");
@@ -1289,7 +1289,7 @@ function payCtx(email, name, channel) {
     (R ? "Payment is online through Razorpay's secure checkout (UPI apps, cards, net banking); it is confirmed by itself, no screenshot is needed. Reports: on the report page fill the birth details, tap buy, enter the mobile number, pay in the window that opens → the report opens on that page. "
        : "Payment goes straight to our UPI ID " + upiId() + " (" + upiName() + "). Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the amount appears → pay from any UPI app → tap “I have paid — open my report”; the report opens there once the payment is confirmed (usually minutes); after 10 minutes a WhatsApp button appears to send the screenshot. ") +
     "A bought report can be opened again at " + site + "my-report.html with the order number and phone. " +
-    "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → choose a free time if times are shown (India time) → pay the fee → the booking is confirmed on the page; if no times are shown, the astrologer fixes the call time on WhatsApp after payment. A chosen time can be changed on the same confirmation page up to 4 hours before the call. The first 5-minute call is free (no payment). " +
+    "Consultations: " + (wa ? "open " + site + "consultation.html" : "press “📞 परामर्श बुक करें”") + " → pick the call → fill details → choose a free time if times are shown (India time) → pay the fee → the booking is confirmed on the page; if no times are shown, the astrologer contacts the customer after payment and fixes the call time. A chosen time can be changed on the same confirmation page up to 4 hours before the call. There is no free call with the astrologer: every call is paid. Calls are booked only on the website, not on WhatsApp. " +
     "Only Indian payments in ₹ are accepted. Customers outside India should contact the astrologer on WhatsApp. Never invent bank or UPI details. If money was deducted but the report did not open, ask for the order number on WhatsApp. There is no discount offer on the website; if someone mentions the ₹2 anniversary offer from an ad, tell them to message on WhatsApp (+91 92364 91389) about it.";
 }
 
@@ -1419,7 +1419,6 @@ const SHEET_BOOK = "Bookings";
 const BHEAD = ["Created", "Booking ID", "Email", "Name", "WhatsApp", "Type", "Minutes", "Start (IST)", "End (IST)", "Amount", "Currency", "Status", "Calendar event", "Details", "Channel"];
 const HOLD_MIN = 20, BK_NOTICE_H = 4, BK_DAYS = 14, BK_GAP = 15, BK_STEP = 30, IST = 330 * 60000;
 const CONSULT = {
-  f5:  { hi: "पहली कॉल · 5 मिनट (मुफ़्त, एक बार)", en: "First call · 5 min (free, once)", min: 5,  inr: 0 },
   a15: { hi: "ऑडियो कॉल · 15 मिनट", en: "Audio call · 15 min", min: 15, inr: 301 },
   a30: { hi: "ऑडियो कॉल · 30 मिनट", en: "Audio call · 30 min", min: 30, inr: 501 },
   a60: { hi: "ऑडियो कॉल · 1 घंटा", en: "Audio call · 1 hour", min: 60, inr: 901 },
@@ -1543,11 +1542,6 @@ function bkPick(oid, start) {
     return { ok: true, booking: b, can_pick: bkCanPick(b) };
   } finally { lock.releaseLock(); }
 }
-function bkFreeUsed(email, phone) {
-  const v = bkRows(), ph = String(phone || "").replace(/\D/g, "").slice(-10);
-  for (let i = 1; i < v.length; i++) if (v[i][5] === "f5" && v[i][11] !== "CANCELLED" && (String(v[i][2]).toLowerCase() === email || (ph && String(v[i][4]).replace(/\D/g, "").slice(-10) === ph))) return true;
-  return false;
-}
 // o: {email, name, phone, type, start(ms), details, channel}
 function bkBook(o) {
   const C = CONSULT[o.type]; if (!C) return { ok: false, error: "type" };
@@ -1556,7 +1550,6 @@ function bkBook(o) {
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
     if (!bkSlots(o.type, 400).some(function (x) { return x === start; })) return { ok: false, error: "slot" };
-    if (o.type === "f5" && bkFreeUsed(email, o.phone)) return { ok: false, error: "free used" };
     const amt = C.inr, bal = wBal(email).INR;
     if (amt && bal < amt) return { ok: false, error: "balance", need: amt, balance: bal, currency: "INR", wallet_id: walletId(email) };
     const id = "JTB" + Utilities.formatDate(new Date(), "Asia/Kolkata", "MMdd") + rand(4);
@@ -1644,7 +1637,6 @@ function waBook(b, acc, hi) {
     const t = keys[num - 1]; if (!t) return T("कृपया 1 से " + keys.length + " तक का नंबर लिखें।", "Please reply with a number from 1 to " + keys.length + ".");
     if (!acc) { done(); return T("बुकिंग का भुगतान वॉलेट से होता है, इसलिए पहले अपना WhatsApp खाते से जोड़िए: jyotishtark.in/account.html → Google से लॉगिन → “WhatsApp से जोड़ें” → यहाँ LINK कोड भेजें। फिर “बुक” लिखें।", "Bookings are paid from your wallet, so first link this WhatsApp to your account: jyotishtark.in/en/account.html → sign in with Google → “Link WhatsApp” → send the LINK code here. Then type “book”."); }
     const em = String(acc.v[0]).toLowerCase();
-    if (t === "f5" && bkFreeUsed(em, b.from)) return T("🙏 मुफ़्त 5 मिनट की कॉल इस खाते/नंबर पर पहले ली जा चुकी है। कोई दूसरा नंबर चुनें।", "🙏 The free 5-minute call was already used on this account/number. Pick another number.");
     const bal = wBal(em).INR;
     if (CONSULT[t].inr > bal) { done(); return T("💰 इसके लिए ₹" + CONSULT[t].inr + " चाहिए, आपका बैलेंस ₹" + bal + " है। पहले बैलेंस जोड़िए (वॉलेट ID " + walletId(em) + ") — फिर “बुक” लिखें।", "💰 This needs ₹" + CONSULT[t].inr + "; your balance is ₹" + bal + ". Add balance first (wallet ID " + walletId(em) + "), then type “book”."); }
     const sl = bkSlots(t, 8); if (!sl.length) { done(); return T("🙏 अगले " + BK_DAYS + " दिनों में खाली समय नहीं मिला। “CONSULT” लिखें — ज्योतिषी जी समय तय करेंगे।", "🙏 No free time in the next " + BK_DAYS + " days. Type “CONSULT” and the astrologer will fix a time."); }

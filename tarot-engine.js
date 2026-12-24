@@ -1166,8 +1166,8 @@
             <a href="kundali-form.html" class="primary-button w-full text-sm py-3.5 px-5 shadow-xl">
               <i class="fas fa-key mr-2"></i> अपनी 45-Min फ्री कुंडली पढ़ें
             </a>
-            <a href="${waUrl}" target="_blank" class="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
-              <i class="fab fa-whatsapp text-lg"></i> ज्ञानेंद्र जी से परामर्श लें (पहली 5 मिनट की कॉल मुफ़्त)
+            <a href="${lang === "hi" ? "" : "en/"}consultation.html" class="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+              <i class="fas fa-phone text-lg"></i> ज्ञानेंद्र जी से परामर्श लें (₹301 से)
             </a>
           </div>
         </div>
@@ -1198,8 +1198,8 @@
           <a href="kundali-form.html" class="primary-button w-full text-sm py-3.5 px-5 shadow-xl">
             <i class="fas fa-key mr-2"></i> Read Free 45-Min Kundali Dossier
           </a>
-          <a href="${waUrl}" target="_blank" class="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
-            <i class="fab fa-whatsapp text-lg"></i> Consult Gyanendra Ji (first 5 min free)
+          <a href="${lang === "hi" ? "" : "en/"}consultation.html" class="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+            <i class="fas fa-phone text-lg"></i> Consult Gyanendra Ji (from ₹301)
           </a>
         </div>
       </div>

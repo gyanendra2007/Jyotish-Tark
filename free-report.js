@@ -1388,7 +1388,7 @@
       <div class="bigqr">
         <div>
           <div class="bq1">🙏 ${T("पूर्ण कुंडली और परामर्श", "Full Kundali and consultation")}</div>
-          <p>${T("सम्पूर्ण कुंडली (35+ पेज PDF) के लिए jyotishtark.in/sampurna-kundali.html देखें। ज्योतिषी जी से बात करने के लिए jyotishtark.in/consultation.html — पहली 5 मिनट की कॉल मुफ़्त।", "For the Sampurna Kundali (35+ page PDF) see jyotishtark.in/en/sampurna-kundali.html. To talk to the astrologer: jyotishtark.in/en/consultation.html — the first 5 minutes are free.")}</p>
+          <p>${T("सम्पूर्ण कुंडली (35+ पेज PDF) के लिए jyotishtark.in/sampurna-kundali.html देखें। ज्योतिषी जी से बात करने के लिए jyotishtark.in/consultation.html — ₹301 से।", "For the Sampurna Kundali (35+ page PDF) see jyotishtark.in/en/sampurna-kundali.html. To talk to the astrologer: jyotishtark.in/en/consultation.html — from ₹301.")}</p>
           <p class="contact">📱 ${esc(OPT.phone)} • ✉ ${esc(OPT.email)} • 🌐 ${esc(OPT.site)}</p>
           <p class="sig">${T(OPT.acharyaHi, OPT.acharyaEn)}<br><small>${T("ज्योतिष तर्क", "Jyotish Tark")}</small></p>
         </div>
