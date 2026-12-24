@@ -455,6 +455,9 @@
   }
   var HING = /\b(mera|meri|mere|mujhe|mujhko|mai|main|mein|hai|hain|he|kab|kya|kyu|kyun|kaise|kaisa|hoga|hogi|honge|hoon|hun|nahi|nhi|ka|ki|ke|kar|karu|karna|raha|rahi|aap|tum|bhai|shaadi|shadi|naukri|paisa|batao|bataiye|ho|ya|aur|kon|kaun|konsa|lagegi|milega|milegi|jayega|jaega)\b/i;
   // what the visitor has said about themselves in this conversation: an answer that forgets it sounds like a machine
+  // someone in pain: no report, no paid answer, no cheerful buttons, for the rest of this conversation
+  var RX_SAD = /टूट (ग|चुक)|तोड़ (दी|दिया)|ब्रेकअप|break ?up|\bt(oo|u)t gay|छोड़ (दिया|कर चल|गई|गया|गयी)|chh?od (diya|di|gay)|देहांत|गुज़र गए|गुजर गए|नहीं रहे|मर गए|मर गई|\bmar gay|passed away|\bdied\b|नौकरी (चली|छूट)|naukri (chali|chhut)|अकेल|\bakel[ai]|lonely|दुखी|\bdukhi|heartbroken|गर्भपात|miscarriage|धोखा (दि|मिल)|dhokha (di|mil)|cheated on/i;
+  function hurting(q) { return RX_SAD.test(S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).concat(q || "").join(" \n ")); }
   function told(q) {
     var a = S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).concat(q).join(" \n "), o = [];
     if (/मेरी (पत्नी|बीवी|वाइफ)|मेरे (पति|हस्बैंड)|\bmeri (wife|patni|biwi)|\bmere (pati|husband)|\bmy (wife|husband)|আমার (স্ত্রী|স্বামী|বউ|বর)/i.test(a)) o.push("is ALREADY MARRIED: never give a time for marriage or love beginning; speak of the couple they are");
@@ -666,7 +669,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241554").then(function () {
+    script("jt-call.js?v=202612241556").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -954,7 +957,7 @@
     t = t.replace(/बुद्ध (की|के|का|महा|अंतर)/g, "बुध $1").replace(/(शादी|विवाह|नौकरी)( की बात)?( KP पद्धति से)? पक्की है/g, "$1$2 बनती दिखती है").replace(/पक्का और /g, "");
     if (!(S.chart && S.chart.det && S.chart.det.gender === "female")) t = t.replace(/((?:^|[।?!\n])[^।?!\n]*आप[^।?!\n]* )रही हैं\?/g, "$1रहे हैं?");
     t = t.replace(/इस बात का पक्का इशारा/g, "यह इशारा").replace(/निश्चित रूप से |पूरी गारंटी से /g, "").replace(/पक्का (इशारा|गणित|फल|लाभ)/g, "$1").replace(/(safalta|सफलता) (zaroor|ज़रूर|जरूर) (dega|degi|milegi|देगा|देगी|मिलेगी)/gi, function (all, a) { return /[a-z]/i.test(a) ? "safalta mein madad karega" : "सफलता में मदद करेगा"; });
-    if (/तलाक|झगड़|मारपीट|छोड़ दिया|छोड़कर|divorce|talaq|talak|jhagda|chhod diya|breakup|break up|मर गए|देहांत|गुज़र गए|passed away/i.test(q) || RX_ILL.test(q)) t = (t.split("\n").map(function (l) { return (l.match(/[^।?!\n]+[।?!]*\s*/g) || [l]).filter(function (s) { return !/report|रिपोर्ट|₹/i.test(s); }).join(""); }).join("\n")).trim() || t;   // no selling to someone who is hurting
+    if (/तलाक|झगड़|मारपीट|छोड़ दिया|छोड़कर|divorce|talaq|talak|jhagda|chhod diya|breakup|break up|मर गए|देहांत|गुज़र गए|passed away/i.test(q) || RX_ILL.test(q) || hurting(q)) t = (t.split("\n").map(function (l) { return (l.match(/[^।?!\n]+[।?!]*\s*/g) || [l]).filter(function (s) { return !/report|रिपोर्ट|₹/i.test(s); }).join(""); }).join("\n")).trim() || t;   // no selling to someone who is hurting
     t = t.replace(/[\u0600-\u06FF]+/g, function (x) { return x.replace(/د/g, "द").replace(/[\u0600-\u06FF]/g, ""); }).replace(/बुद्धि की (महा|अंतर्|अन्तर)दशा/g, "बुध की $1दशा").replace(/ज्ञानेंद्र सिंह (?!तोमर)[\u0900-\u097F]+( जी)?/g, "ज्ञानेंद्र सिंह तोमर$1");
     [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"], ["मरकरी", "बुध"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
     if (!/[\u0A00-\u0DFF]/.test(q)) t = t.replace(/[\u0A00-\u0DFF]+/g, "").replace(/chadh(?![a-z])/g, "chadhav");   // a few letters of another script slip in
@@ -1036,7 +1039,7 @@
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = whoHTML(pid) + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
         (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
-      if (!S.pro && !RX_ILL.test(q) && !RX_SELF.test(S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).join(" ")) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
+      if (!S.pro && !j.kind && !hurting(q) && !RX_ILL.test(q) && !RX_SELF.test(S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).join(" ")) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
         S.pro = 1;
         // the offer speaks the visitor's language: Hindi script or Hinglish → Hindi, else English
         var hiQ = /[ऀ-ॿ]/.test(q) || /\b(mera|meri|mere|mujhe|kab|hoga|hogi|kya|hai|kaise|shaadi|naukri|pyaar|kar|ki|ka)\b/i.test(q);
@@ -1048,7 +1051,8 @@
         wait.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;font-size:13.5px;line-height:1.5">✍️ ' + L2("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + ' <a target="_blank" rel="noopener" data-ai-pro href="https://wa.me/919236491389?text=' + encodeURIComponent(wmsg) + '"><b>' + L2("₹101 — WhatsApp पर पूछें →", "₹101 — ask on WhatsApp →") + "</b></a></p>");
         try { if (window.gtag) window.gtag("event", "ai_pro_offer", {}); } catch (e) { /* */ }
       }
-      if (!sugg.length) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(function (t) { return t !== q; }).slice(0, 3);
+      if (/^(sad|thanks|disagree)$/.test(j.kind || "")) sugg = [];
+      else if (!sugg.length) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(function (t) { return t !== q; }).slice(0, 3);
       if (sugg.length) wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-chips" style="margin-top:8px">' + sugg.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">💬 ' + esc(t) + "</button>"; }).join("") + "</div>");
       if (typeof j.left === "number" && (j.left <= 1 || j.left === 3)) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 3 ? T("3 प्रश्न बाक़ी हैं, सबसे ज़रूरी सवाल पहले पूछिए।", "3 questions left: ask what matters most first.") : j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
       need([[function () { return window.JTFB; }, "jt-fb.js?v=2"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });

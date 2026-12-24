@@ -426,10 +426,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt21");
+  let t = cache.get("ai:prompt22");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt21", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt22", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -460,9 +460,10 @@ function ai(b) {
     const ak = "tag:" + sha256(String(b.sid || "")).slice(0, 20), an = Number(cache.get(ak)) || 0;
     if (an < 3) { cache.put(ak, String(an + 1), 21600); qt = { ok: true, key: "" }; }
   }
-  if (!qt && (!b.mode || b.mode === "tarot") && isAck(b)) {
+  const kind = b.mode || b.channel ? "" : talkKind(b);   // small talk is not a question either
+  if (!qt && ((!b.mode || b.mode === "tarot") && isAck(b) || /^(greet|thanks|agree|disagree|sad)$/.test(kind))) {
     const ok = "ack:" + sha256(String(b.sid || "")).slice(0, 20), on = Number(cache.get(ok)) || 0;
-    if (on < 5) { cache.put(ok, String(on + 1), 21600); qt = { ok: true, key: "" }; }
+    if (on < 8) { cache.put(ok, String(on + 1), 21600); qt = { ok: true, key: "" }; }
   }
   // the page found a mistake in the draft against the chart: written once more, not a new question
   const rk = "redo:" + sha256(String(b.sid || "") + "|" + q).slice(0, 30);
@@ -470,7 +471,7 @@ function ai(b) {
   if (!qt) qt = aiQuota(b);
   if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
   const lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
-  const facts = String(b.ctx || "").slice(0, 17000);
+  const facts = talkFacts(kind, String(b.ctx || "").slice(0, 17000));
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-8).map(function (h) {
     return { role: h && h.r === "a" ? "model" : "user", parts: [{ text: String((h && h.t) || "").slice(0, 900) }] };
   }).filter(function (h) { return h.parts[0].text; });
@@ -495,13 +496,13 @@ function ai(b) {
     (b.abroad === true ? "VISITOR: outside India — quote prices in US dollars from PRICES ABROAD.\n" : "") + (PERS[b.persona] || b.abroad === true ? "\n" : "");
   const note = rep + tar + (wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here; today's panchang IS in FACTS — answer panchang, muhurat and festival questions directly from it, then add the panchang link only as “more”). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "");
   const mid = (!b.mode || b.mode === "tarot" && !b.again) ? followNote(b) : "", ack = !!mid && isAck(b);   // an "ok" goes without FACTS, or the model reads the chart all over again
-  const contents = hist.concat([{ role: "user", parts: [{ text: ack ? "The visitor wrote only: “" + q + "”." + mid : note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q + mid + (b.redo ? "\n\nYOUR DRAFT:\n" + String(b.redo.draft || "").slice(0, 3500) + "\n\nTHESE LINES OF THE DRAFT DO NOT AGREE WITH THE CHART (the truth is after the arrow):\n" + String(b.redo.wrong || "").slice(0, 3000) + "\n\nWrite the whole answer again, same length and language, first sentence the answer itself. Replace each wrong line by a true reason from FACTS, or leave it out; keep what was right. Never mention a draft or a correction." : "") + (!b.mode && langOf(q) && w3(q) ? "\n\n(Answer in " + langOf(q) + ".)" : "") }] }]);
+  const contents = hist.concat([{ role: "user", parts: [{ text: ack ? "The visitor wrote only: “" + q + "”." + mid : note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q + mid + (b.redo ? "\n\nYOUR DRAFT:\n" + String(b.redo.draft || "").slice(0, 3500) + "\n\nTHESE LINES OF THE DRAFT DO NOT AGREE WITH THE CHART (the truth is after the arrow):\n" + String(b.redo.wrong || "").slice(0, 3000) + "\n\nWrite the whole answer again, same length and language, first sentence the answer itself. Replace each wrong line by a true reason from FACTS, or leave it out; keep what was right. Never mention a draft or a correction." : "") + (!b.mode && langOf(langQ(b)) && w3(langQ(b)) ? "\n\n(Answer in " + langOf(langQ(b)) + ".)" : "") }] }]);
   const models = String(pr.getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
   let text = "", err = "";
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q) + askShape(b)) + mid }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(langQ(b)) + askShape(b)) + mid }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -514,8 +515,8 @@ function ai(b) {
   if (!text) return { ok: false, error: err || "no answer" };
   if (!b.mode && !b.redo) cache.put(rk, "1", 180);
   // an English question still answered in Hindi: put into English once, same content
-  const wl = b.mode ? "" : langOf(q), dv = (text.match(/[\u0900-\u0963\u0966-\u097F]/g) || []).length, bg = (text.match(/[\u0980-\u09FF]/g) || []).length;
-  if (w3(q) && (/^(plain English|Hinglish)/.test(wl) && dv > 60 || /^Bengali/.test(wl) && dv > bg)) {
+  const wl = b.mode ? "" : langOf(langQ(b)), dv = (text.match(/[\u0900-\u0963\u0966-\u097F]/g) || []).length, bg = (text.match(/[\u0980-\u09FF]/g) || []).length;
+  if (w3(langQ(b)) && (/^(plain English|Hinglish)/.test(wl) && dv > 60 || /^Bengali/.test(wl) && dv > bg)) {
     try {
       const r2 = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[0]) + ":generateContent", { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
         payload: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Put this chat answer into " + wl.replace(/ \(.*/, "") + ". Keep the meaning, dates, bold marks, links [text](page.html), [F…] ids and the last line starting SUGGEST: (its questions too). Give only the result.\n\n" + text }] }], generationConfig: { maxOutputTokens: 3000, temperature: 0.2 } }) });
@@ -530,7 +531,7 @@ function ai(b) {
   let fr = null; try { fr = rfFriend(b); } catch (x) { fr = null; }
   if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
   let gift; if (b.dost) { gift = "no"; try { if (rfJoin(fr)) gift = "ok"; } catch (x) { /* the answer matters more */ } }
-  return { ok: true, text: (b.abroad === true ? text : fixPrices(text)).slice(0, 7000), left: qt.left, dost: gift };
+  return { ok: true, kind: kind || undefined, text: (b.abroad === true ? text : fixPrices(text)).slice(0, 7000), left: qt.left, dost: gift };
 }
 
 // ------------------------------------------------------------------ AI questions: 11 free, then ₹11 each
@@ -698,6 +699,36 @@ function fixPrices(text) {
   }).join("");
 }
 // "ok", "thanks", "theek hai": nothing is being asked, so it gets a line or two and does not use up a question (5 in 6 hours)
+// what kind of message is it? People say hi, agree, disagree, tell what happened to them: not every line asks for a reading
+const ASK_RX = /[?？]|जानना|पूछना|दिखानी|कब|क्या|कैस|कौन|किस|क्यों|क्यूँ|कहाँ|कितन|चाहिए|बताइ|बताओ|बताएँ|बताएं|सकता|सकती|होगा|होगी|मिलेगा|मिलेगी|दीजिए|\b(kab|kya|kia|kaise|kaisa|kaisi|kaun|kon|konsa|kaunsa|kis|kisse|kyu|kyun|kyon|kahan|kaha (?:se|pe|par|hoga|milega)|jaa?n+a|puchh?na|pu[cs]h|dekhna|dikhani|kitna|kitne|kitni|chahiye|bata|batao|bataiye|btao|sakta|sakti|hoga|hogi|milega|milegi|lagegi|lagega|jayega|jayegi|when|what|why|how|which|who|where|will|should|can|could|tell|is|are|does|do i|explain)\b|কবে|কি |কী|কেন|কেমন|কোন|কীভাবে|বলুন|হবে/i;
+const SAD_RX = /टूट (ग|चुक)|टुट ग|तोड़ (दी|दिया)|ब्रेकअप|break ?up|\bt(oo|u)t gay|\btod di|छोड़ (दिया|कर चल|गई|गया|गयी)|chh?od (diya|di|ke chal|kar chal|gay)|देहांत|गुज़र गए|गुजर गए|नहीं रहे|मर गए|मर गई|\bmar gay|passed away|\bdied\b|नौकरी (चली|छूट|से निकाल)|naukri (chali|chhut|se nikal)|lost my (job|father|mother|husband|wife|child)|फेल हो ग|fail ho g|अकेल|\bakel[ai]|lonely|रोना आ|रोती|रोता|\bro (rah|ne)|दुखी|\bdukhi|उदास|\budaas|heartbroken|गर्भपात|miscarriage|धोखा (दि|मिल)|dhokha (di|mil)|cheated on/i;
+const GREET_RX = /^(?:hi+|hii+|hello+|hey+|hlo+|helo|namaste|namaskar|pranam|pranaam|ram ram|radhe radhe|jai shri (?:ram|krishna)|jai mata di|good (?:morning|evening|afternoon|night)|नमस्ते|नमस्कार|प्रणाम|राम राम|राधे राधे|जय श्री (?:राम|कृष्णा?)|जय माता दी|নমস্কার|হ্যালো)(?: (?:ji|sir|mam|madam|pandit ?ji|guru ?ji|जी|पंडित जी|गुरुजी|आचार्या? जी))*$/i;
+function talkKind(b) {
+  const q = String(b.q || "").replace(/[!।,.🙏👍😊❤️🥺😢😭]+/gu, " ").replace(/\s+/g, " ").trim(), w = q.split(" ").length, H = Array.isArray(b.hist) ? b.hist : [];
+  if (b.persona === "tara" || !q) return "";
+  if (GREET_RX.test(q)) return "greet";
+  if (H.length && /धन्यवाद|शुक्रिया|आभार|\bthank|\bthx\b|dhan?y?a?w?v?aa?d|shukriya|ধন্যবাদ/i.test(q) && w <= 9 && !/[?？]/.test(q)) return "thanks";
+  const asks = ASK_RX.test(q.replace(/^(क्या बात|kya baat)( है| hai)?/i, "")) || /[?？]/.test(String(b.q)), us = H.filter(function (h) { return h && h.r !== "a"; }).slice(-3).map(function (h) { return String(h.t || ""); }).join(" \n ");
+  if (asks || w > 60 || /\d{1,2}[ \/.-]+(?:\d{1,2}|[a-z\u0900-\u09FF]+)[ \/.-]+(?:19|20)\d\d/i.test(q)) return "";
+  if (SAD_RX.test(q) || SAD_RX.test(us) && w <= 25) return "sad";
+  if (H.length && w <= 7 && /^(haa?n?|hn|ha ji|ji|yes|yeah|yep|right|correct|true|sahi|bilkul|sach|ekdum|ekdam|हाँ|हां|हा|जी|सही|बिल्कुल|बिलकुल|सच|एकदम|হ্যাঁ|ঠিক)(?=\s|$)/i.test(q)) return "agree";
+  if (H.length && w <= 14 && /^(nahi+|nhi|nahin|na|no|nope|not|galat|wrong|नहीं|नही|ना|ग़लत|गलत|ऐसा (तो )?(कुछ )?नहीं|aisa (to |kuch )?nahi|না)(?=\s|$)/i.test(q)) return "disagree";
+  return w >= 3 ? "share" : "";
+}
+// of the chart, only what such a reply may need: with all of it in hand the model reads the chart again
+function talkFacts(kind, facts) {
+  if (kind === "share" || !kind) return facts;
+  if (kind === "greet" || kind === "agree") return facts.split("\n").filter(function (l) { return /NATURE KEYS|^Now|^Name|already|TOLD YOU|^Birth number/i.test(l); }).join("\n");
+  return facts.split("\n").filter(function (l) { return /^Now|TOLD YOU/.test(l); }).join("\n");
+}
+const TALK = {
+  greet: "they only greet. 25 to 50 words: greet back warmly, once; then ONE small true thing you notice about their nature from NATURE KEYS if it is there, said lightly in everyday words, without planet, house or dasha; then ask simply what is on their mind. No reading, no period, no report.",
+  thanks: "they thank you. One or two short warm sentences, at most 30 words, that fit THIS conversation; wish them something concrete about what they told you. No chart, no period, no report, no question, no SUGGEST line.",
+  agree: "they agree with you, or say yes to your question. 40 to 80 words, in the language of the conversation: react like a person (\"मुझे यही लग रहा था\"), add ONE small thing that follows from it in their daily life, and ask one easy question about their situation that helps you guide them. If your last message offered or asked something, take that step now. Do not repeat a period, a planet or a reason you gave. No report.",
+  disagree: "they say something does not fit them. 30 to 60 words: take their word at once, without defending, explaining away or finding another planet for it. Do not turn it into advice. Ask them, simply and with interest, how it really is. No chart, no period, no report, no SUGGEST line.",
+  sad: "they tell you something painful; they have asked nothing. 45 to 90 words. Only a kind person now: say back in plain words the thing that hurts, using their own words; let it be hard. NO planet, house, dasha, period or prediction; no reason why it happened; nothing against the person they lost; no \"better will come\", no \"stay strong\", no \"focus on work\". End with one gentle question, or let them choose: to talk about it, or to see what the time ahead looks like when they want to. No report, no SUGGEST line.",
+  share: "they tell you about their situation; it is not a question. 80 to 140 words. First show that you heard it: name the exact thing (the two years, the shop, the family) and what it is like to stand there. Then ONE thing from the chart that bears on exactly this, in plain words. If other people want something from them, do not take a side and do not announce a decision: say what speaks for each way. Keep to what you said earlier. End with the one question whose answer you need before advising. No report."
+};
 const ACK_RX = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?|ওকে|ঠিক আছে|ধন্যবাদ)$/i;
 function isAck(b) {
   if (!Array.isArray(b.hist) || !b.hist.length) return false;
@@ -710,7 +741,11 @@ function followNote(b) {
 }
 // the kind of question decides the shape, so that answers do not all look alike
 function askShape(b) {
-  const q = String(b.q || ""), pid = String(b.persona || "");
+  const q = String(b.q || ""), pid = String(b.persona || ""), kind = b.channel ? "" : talkKind(b), H = (Array.isArray(b.hist) ? b.hist : []).filter(function (h) { return h; });
+  if (kind) return "\n\nLAST CHECK, SHAPE (above every rule on length and shape): " + TALK[kind];
+  const hurt = SAD_RX.test(H.filter(function (h) { return h.r !== "a"; }).map(function (h) { return h.t; }).join(" \n ") + " \n " + q) ? " THEY ARE HURTING (read what they told you): let the first sentence carry that, answer softly and honestly, call nobody they lost wrong for them, name no report and no price." : "";
+  // one human touch, a different one each time
+  const touch = [" Put in one small everyday scene of how this shows in their life.", " Let one line show that you see THEM: a trait from NATURE KEYS that this answer explains, said as something you just noticed.", " Tie the answer to something they told you earlier; if there is nothing, say honestly the one thing that stands against it, and how it is got round.", " End with one easy question about their situation, the one you would really ask across the table."][Math.floor(H.length / 2) % 4];
   if (isAck(b) || pid === "tara" || (q.length < 4) || /₹|price|कीमत|दाम|payment|भुगतान|refund|report|रिपोर्ट|पंचांग|panchang|मुहूर्त|muhurat|उपाय|upay|remed/i.test(q)) return "";
   const long = /विस्तार|डिटेल|लंबा|लम्बा|गहराई|पूरा बता|पूरी जानकारी|और (ज़्यादा|ज्यादा|बता)|\blamba|\bpura bata|(aur|zyada|jyada) bata|in depth|long answer|tell me more|detail|vistar|explain fully|বিস্তারিত|আরও বল/i.test(q) || (q.match(/[?？]/g) || []).length > 1;
   if (long && q.split(/\s+/).length < 8 && (b.hist || []).length) return "\n\nLAST CHECK, SHAPE: they want MORE ON YOUR LAST ANSWER, the same matter as their question just before this one; do not go to another matter and do not repeat what you said. Go deeper: 350 to 500 words in all, never under 350, under four short bold headings that fit this matter, 80 to 120 words under each. Bring in what you left out: the ruler of the house and where it sits, the significator, the navamsa or other division, the same house from the Moon, the period. Each reason names its planet and what it looks like in daily life.";
@@ -718,7 +753,13 @@ function askShape(b) {
     which = /कौन|किस |कैसा|कैसी|कैसे|\b(kaun|kon|konsa|kaunsa|kaisa|kaisi|which|what kind|what)\b|কোন|কেমন/i.test(q);
   if (/कैसे (पता|जाना|कह)|kaise (pata|kaha)|how do you know|how did you/i.test(q)) return "\n\nLAST CHECK, SHAPE: they ask what your last answer rests on. The first sentence names the one placement that decided it; then what that placement shows; then a second one if there was one. 120 to 200 words, no headings, no dates, nothing general about how astrology works.";
   const k = why ? "a WHY question: the one deciding reason first, then how it shows in life; no dates, no advice unless asked" : when ? "a WHEN question: the period with month and year is the first sentence, bold; then why then; then what that time will look like for them" : which ? "a WHICH / WHAT IS IT LIKE question: name the thing or paint the picture first; then the reason" : "answer which way it leans in the first sentence, bold; then the reason; then one step";
-  return "\n\nLAST CHECK, SHAPE: this is " + k + ". The first sentence is the plain answer itself, without any planet, house, yoga or dasha in it. " + (long ? "They want a LONG answer: 350 to 500 words, never under 350, under four short bold headings, 80 to 120 words under each." : "150 to 250 words, never under 150, in three or four short paragraphs, no headings, no bullet list.") + " Two reasons, three at most, each naming its planet and what it means in this person's daily life; never a phrase like \"benefic planets\" or \"the movement of planets\" without the name. Do not end with a list of tips.";
+  return "\n\nLAST CHECK, SHAPE: this is " + k + ". The first sentence is the plain answer itself, without any planet, house, yoga or dasha in it. " + (long ? "They want a LONG answer: 350 to 500 words, never under 350, under four short bold headings, 80 to 120 words under each." : "150 to 250 words, never under 150, in three or four short paragraphs, no headings, no bullet list.") + " Two reasons, three at most, each naming its planet and what it means in this person's daily life; never a phrase like \"benefic planets\" or \"the movement of planets\" without the name. Do not end with a list of tips." + touch + hurt;
+}
+// "haan sahi kaha" says too little: the language of what they wrote before counts
+function langQ(b) {
+  const q = String(b.q || ""); if (langOf(q) && (w3(q) || /[\u0900-\u09FF]/.test(q))) return q;
+  const u = (Array.isArray(b.hist) ? b.hist : []).filter(function (h) { return h && h.r !== "a" && String(h.t || "").trim().split(/\s+/).length > 2 && langOf(h.t); }).slice(-1)[0];
+  return u ? String(u.t) : q;
 }
 function askLang(q) {
   const l = langOf(q);
@@ -733,7 +774,7 @@ function langOf(q) {
   if (!/[a-z]/i.test(q)) return "";
   const w = q.toLowerCase().match(/[a-z']+/g) || [], n = function (re) { return w.filter(function (x) { return re.test(x); }).length; };
   const en = n(/^(the|is|are|am|was|will|would|should|can|could|do|does|did|my|me|i|i'm|you|your|he|she|we|they|it|this|that|what|when|which|why|how|who|where|for|of|to|in|on|and|or|if|not|with|about|from|have|has|been|be|get|a|an|there|any|tell)$/);
-  const hi = n(/^(mera|meri|mere|mujhe|mujhko|mujh|mai|main|mein|me|hai|hain|he|h|kab|kya|kyu|kyun|kyon|kaise|kaisa|kaisi|hoga|hogi|honge|hoon|hun|hu|nahi|nhi|nahin|ka|ki|ke|ko|se|par|kar|karu|karun|karna|karo|raha|rahi|rahe|aap|tum|bhai|shaadi|shadi|naukri|paisa|paise|batao|bataiye|ho|ya|aur|kon|kaun|konsa|lagegi|lagega|milega|milegi|jayega|jayegi|jaega|sakta|sakti|chahiye|abhi|bhi|wo|woh|vo|uska|uski|apna|apni|aayegi|aayega|kitna|kitne|sach|accha|achha|gaya|gayi|diya|liye|le|lu|lun|du|dun)$/);
+  const hi = n(/^(mera|meri|mere|mujhe|mujhko|mujh|mai|main|mein|me|hai|hain|he|h|kab|kya|kyu|kyun|kyon|kaise|kaisa|kaisi|hoga|hogi|honge|hoon|hun|hu|nahi|nhi|nahin|ka|ki|ke|ko|se|par|kar|karu|karun|karna|karo|raha|rahi|rahe|aap|tum|bhai|shaadi|shadi|naukri|paisa|paise|batao|bataiye|ho|ya|aur|kon|kaun|konsa|lagegi|lagega|milega|milegi|jayega|jayegi|jaega|sakta|sakti|chahiye|abhi|bhi|wo|woh|vo|uska|uski|apna|apni|aayegi|aayega|kitna|kitne|sach|accha|achha|haan|han|sahi|theek|thik|kaha|bolte|bola|ghar|wale|papa|mummy|saal|mahine|bahut|bohot|lekin|isliye|phir|fir|to|toh|gaya|gayi|diya|liye|le|lu|lun|du|dun)$/);
   if (!en && !hi) return "";
   return hi >= en ? "Hinglish: Hindi words typed in Roman letters, the way the visitor wrote, no Devanagari letter" : "plain English (no Hindi sentence at all; Hindi lines in FACTS and in the examples must be put into English)";
 }
