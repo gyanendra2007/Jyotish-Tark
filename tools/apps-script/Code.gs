@@ -506,7 +506,7 @@ function ai(b) {
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
-    if (code === 429) return { ok: false, error: "busy" };
+    if (code === 429 || code === 503) { err = "busy"; continue; }   // each model has a limit of its own: the next one answers
     if (code !== 200) { err = "gemini " + code; break; }
     const j = JSON.parse(r.getContentText()), c = (j.candidates || [])[0];
     text = ((c && c.content && c.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
@@ -719,6 +719,7 @@ function talkKind(b) {
 }
 // the small model runs on: a thank-you or an "it does not fit" gets a few sentences, whatever it wrote
 function talkTrim(kind, text) {
+  if (kind) text = text.split("\n").map(function (l) { return /SUGGEST/.test(l) ? l : (l.match(/[^।?!.]+(?:[।?!.]+|$)[*\s]*/g) || [l]).filter(function (x) { return !/\breport\b|रिपोर्ट|₹|রিপোর্ট/i.test(x); }).join(""); }).join("\n").trim() || text;   // nothing is sold to someone who only talks
   const m = /^(thanks|disagree|sad|greet)$/.exec(kind); if (!m) return text;
   const sg = (text.match(/\n[\s*_]*SUGGEST[\s\S]*$/i) || [""])[0], body = text.slice(0, text.length - sg.length).replace(/\*\*/g, "");
   let s = body.replace(/\n+/g, " ").match(/[^।?!.]+[।?!.]+[\s🙏✨🌙🪔❤️😊]*/gu) || [body];

@@ -669,7 +669,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241557").then(function () {
+    script("jt-call.js?v=202612241558").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -951,6 +951,7 @@
     t = t.replace(/(अठारवें|अठारहवें|अठवें) (घर|भाव)/g, "आठवें $2").replace(/यह पक्का करता है कि/g, "यह बताता है कि").replace(/(वर्तमान में |अभी )?चल रहा (20\d\d)/g, function (all, a, y) { return +y > new Date().getFullYear() ? "आने वाला " + y : all; }).replace(/As (Guru|Pandit|Acharya) \w+[^,.\n]{0,40}, (\w)/g, function (all, a, x) { return x.toUpperCase(); });
     t = trueChart(t); t = onlyKnownDates(t, q);
     if (/कैसे (पता|जाना)|kaise pata|how do you know/i.test(q)) { var f1 = t.match(/^[^।?!\n]+[।?!]*\**\s*/); if (f1 && t.length - f1[0].length > 150 && /(स्थिति|संबंध|रिश्त|प्रभाव|positions?|sthiti)/i.test(f1[0]) && !new RegExp(Object.keys(GRX).map(function (g) { return GRX[g]; }).join("|"), "i").test(f1[0])) t = t.slice(f1[0].length); }   // "it shows from the planets": says nothing
+    t = t.replace(/,? (?:with|having|at) (?:a score of )?\d{1,2} (?:bindus?|points)(?: in [^,.;]{0,50}?(?:grid|chart|ashtakavarga|table))?/gi, "").replace(/\s*\(?(?:SAV|अष्टकवर्ग)[^।,.)]{0,12}\d{1,2}[^।,.)]{0,12}\)/g, "").replace(/\d{1,2} (?:बिंदुओं|बिंदु|अंकों) (?:के साथ|से) /g, "");
     t = t.replace(/--+/g, "-").replace(/\b(strongly |clearly )?promises\b/gi, "points to");
     t = t.replace(/^\s*\*\*\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim(); if ((t.match(/\*\*/g) || []).length % 2) t = t.replace(/\*\*/g, "");   // half of a bold pair left behind
     if (S.pfix === "num") t = ownNumbers(t);
