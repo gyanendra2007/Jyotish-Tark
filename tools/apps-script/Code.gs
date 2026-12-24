@@ -468,7 +468,7 @@ function ai(b) {
   const MODES = { tarot: "MODE: TAROT READING on the website's tarot page — follow the TAROT PAGE rules in your instructions exactly.",
     year: "MODE: YEAR CARD on the website's 'Mera 2027' page — follow the YEAR CARD rules in your instructions exactly.",
     teaser: "MODE: REPORT TEASER on a ₹99 report's preview — follow the REPORT TEASER rules in your instructions exactly.",
-    milan: "MODE: MILAN CARD under the website's guna milan result — follow the MILAN CARD rules in your instructions exactly.",
+    milan: "MODE: MILAN CARD under the website's guna milan result — follow the MILAN CARD rules in your instructions exactly. 110–160 words, plain everyday words, no greeting, no self-introduction, no question back, no links; the total is always 'X out of 36'.",
     career: "MODE: CAREER PAGE on the 'Sarkari naukri kab lagegi' page — follow the CAREER PAGE rules in your instructions exactly." };
   // the named expert who answers (rules: PERSONAS in ai-prompt.txt) and whether the visitor is outside India (prices in USD)
   const PERS = { arjun: "Pandit Arjun (पंडित अर्जुन)", meera: "Acharya Meera (आचार्या मीरा)", devvrat: "Guru Devvrat (गुरु देवव्रत)", tara: "Tara Didi (तारा दीदी)" };

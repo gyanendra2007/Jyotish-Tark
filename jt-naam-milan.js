@@ -87,7 +87,7 @@
     var HOW = { full: "birth date, time and place of both (exact Moon nakshatra)", date: "birth dates; time or place missing for at least one person, so the Moon nakshatra is an estimate", name: "ONLY the first sound of both names (naam rashi) — birth details were not given" };
     var side = function (n, m) { return n + ": " + m.r + ", " + m.k; };
     var ctx = ["READING LANGUAGE: " + { hi: "Hindi in Devanagari, simple everyday words", en: "English", bn: "Bengali in Bengali script, simple everyday words" }[o.lang],
-      "MATCH THE VISITOR JUST MADE ON THIS PAGE (ashtakoot, 36 guna)", "Matched from: " + HOW[o.level], "Boy — " + side(o.a.n, o.a), "Girl — " + side(o.b.n, o.b), "Total: " + o.total + "/36",
+      "MATCH THE VISITOR JUST MADE ON THIS PAGE (ashtakoot, 36 guna)", "Matched from: " + HOW[o.level], "Boy — " + side(o.a.n, o.a), "Girl — " + side(o.b.n, o.b), "Total: " + o.total + " points out of a maximum of 36",
       "Kootas: " + o.K.map(function (k) { return k.k + " " + k.s + "/" + k.max + " (" + k.b + " + " + k.g + ")"; }).join("; "),
       "Doshas and cancellations: " + (o.notes.length ? o.notes.join(" | ") : "no Nadi, Bhakoot or Gana dosha"), "Mangal dosha: " + (o.mangal || "not checked — it needs the birth time and place of both")].join("\n");
     window.JT_PAGE_CTX = ctx;                                    // the site chat reads this, so Meera ji knows the match being asked about
