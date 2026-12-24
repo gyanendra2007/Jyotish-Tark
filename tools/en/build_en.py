@@ -162,7 +162,7 @@ if('IntersectionObserver' in window){{var io=new IntersectionObserver(function(e
 <section class="jh-sec" style="background:#fff"><div class="jh-wrap jh-me">
   <div class="ph"><picture><source srcset="../images/ui/gyanendra.webp" type="image/webp"><img src="../images/ui/gyanendra.jpg" alt="Astrologer Gyanendra Singh Tomar" width="600" height="600" loading="lazy"></picture></div>
   <div><span class="jh-k">FOUNDER</span><h2 class="jh-h">Gyanendra Singh Tomar</h2>
-  <p>A Vedic astrologer from Lucknow and an MBBS student. Studying science shaped a logical way of thinking — which is why this platform is called <b>“Jyotish Tark”</b> (astrology with reasoning): ancient knowledge, presented with logic and care.</p>
+  <p>A Vedic astrologer from Lucknow. He believes the reason behind every reading should be explained, which is why this platform is called <b>“Jyotish Tark”</b> (astrology with reasoning): ancient knowledge, presented with logic and care.</p>
   <p>He has studied Parashari and Jaimini astrology, KP, Lal Kitab, Ashtakavarga and numerology. The aim is never to frighten you, but to give clear and honest guidance on career, marriage and life decisions.</p>
   <ul class="jh-chips"><li>Since Dec 2024</li><li>125+ happy clients</li><li>20+ career guidance</li><li>30+ marriage guidance</li></ul>
   <div class="jh-cta" style="margin-top:18px"><a class="jh-btn p" href="consultation.html">Book a consultation</a><a class="jh-btn s" href="../about.html">Read more</a></div></div>

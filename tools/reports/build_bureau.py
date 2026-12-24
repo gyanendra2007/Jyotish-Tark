@@ -69,7 +69,7 @@ def build():
 
     <section class="rs-sec" id="about">
       <h2>मेरे बारे में</h2>
-      <p>मैं ज्योतिषी <b>ज्ञानेंद्र सिंह तोमर</b> हूँ — <a href="https://jyotishtark.in/">jyotishtark.in</a> (मुफ़्त कुंडली, पंचांग, राशिफल और रिपोर्ट) मैंने ही बनाई है, और अब तक 125+ जातकों को परामर्श दे चुका हूँ। ज्योतिष और वेबसाइट दोनों का काम एक ही जगह — इसीलिए रिपोर्ट भी सही और वेबसाइट भी।</p>
+      <p>मैं ज्योतिषी <b>ज्ञानेंद्र सिंह तोमर</b> हूँ — <a href="https://jyotishtark.in/">jyotishtark.in</a> (मुफ़्त कुंडली, पंचांग, राशिफल और रिपोर्ट) मैंने ही बनाई है। ज्योतिष और वेबसाइट दोनों का काम एक ही जगह — इसीलिए रिपोर्ट भी सही और वेबसाइट भी।</p>
       <p><a class="rs-btn solid" href="{t_try}" target="_blank" rel="noopener">WhatsApp: 3 मुफ़्त मिलान पत्र</a> &nbsp; <a class="rs-btn line" href="{t_site}" target="_blank" rel="noopener">वेबसाइट के बारे में पूछें</a></p>
       <p class="rs-note">WhatsApp +91 92364 91389 · ईमेल jyotishtark@gmail.com · ज्योतिष मार्गदर्शन है, गारंटी नहीं।</p>
     </section>

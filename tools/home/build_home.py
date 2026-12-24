@@ -24,7 +24,7 @@ HERO_TEXT = '''<div class="jh-hero-t">
   <h1 class="jh-h">आपकी कुंडली, <span>आपकी भाषा में</span></h1>
   <p class="lead">वैदिक ज्योतिष को तर्क और सरल हिंदी में समझिए — मुफ़्त जन्म कुंडली, कुंडली मिलान, राशिफल और पंचांग, और ज़रूरत हो तो ज्योतिषी ज्ञानेंद्र सिंह तोमर से सीधी बात।</p>
   <div class="jh-cta"><a class="jh-btn p" href="kundali-form.html">मुफ़्त कुंडली बनाएं</a><a class="jh-btn s" href="consultation.html">ज्योतिषी से बात करें</a></div>
-  <ul class="jh-chips"><li>दिसंबर 2024 से</li><li>125+ संतुष्ट जातक</li><li>हिंदी व English</li><li>40+ मुफ़्त टूल</li></ul>
+  <ul class="jh-chips"><li>हिंदी व English</li><li>40+ मुफ़्त टूल</li></ul>
 </div>'''
 
 HERO_A = f'''<section class="jhA" aria-label="ज्योतिष तर्क">
@@ -78,9 +78,9 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e)
 FOUNDER = '''<section class="jh-sec" style="background:#fff"><div class="jh-wrap jh-me">
   <div class="ph"><picture><source srcset="images/ui/gyanendra.webp" type="image/webp"><img src="images/ui/gyanendra.jpg" alt="ज्योतिषी ज्ञानेंद्र सिंह तोमर" width="600" height="600" loading="lazy"></picture></div>
   <div><span class="jh-k">संस्थापक</span><h2 class="jh-h">ज्ञानेंद्र सिंह तोमर</h2>
-  <p>लखनऊ के वैदिक ज्योतिषी और MBBS छात्र। विज्ञान की पढ़ाई ने सोचने का तरीका तार्किक बनाया — इसीलिए इस मंच का नाम है <b>“ज्योतिष तर्क”</b>: प्राचीन ज्ञान, तर्क और सटीकता के साथ।</p>
+  <p>लखनऊ के वैदिक ज्योतिषी। हर बात का कारण समझाना ज़रूरी मानते हैं, इसीलिए इस मंच का नाम है <b>“ज्योतिष तर्क”</b>: प्राचीन ज्ञान, तर्क और सटीकता के साथ।</p>
   <p>पाराशरी, जैमिनी, KP, लाल किताब, अष्टकवर्ग और अंक ज्योतिष का अध्ययन। उद्देश्य डराना नहीं, बल्कि करियर, विवाह और जीवन के प्रश्नों पर साफ़ और ईमानदार मार्गदर्शन देना है।</p>
-  <ul class="jh-chips"><li>दिसंबर 2024 से</li><li>125+ संतुष्ट जातक</li><li>20+ करियर मार्गदर्शन</li><li>30+ विवाह मार्गदर्शन</li></ul>
+  <ul class="jh-chips"><li>20+ करियर मार्गदर्शन</li><li>30+ विवाह मार्गदर्शन</li></ul>
   <div class="jh-cta" style="margin-top:18px"><a class="jh-btn p" href="consultation.html">परामर्श बुक करें</a><a class="jh-btn s" href="about.html">पूरा परिचय</a></div></div>
 </div></section>'''
 
