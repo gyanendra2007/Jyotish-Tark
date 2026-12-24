@@ -154,7 +154,7 @@ window.JTCalc = (function () {
   function fields(p, o) {
     o = o || {};
     return `${o.name === false ? "" : `<label>${o.nameLabel || "Name"}${o.nameReq ? " *" : ""}<input id="${p}Name" type="text" autocomplete="${o.ac === false ? "off" : "name"}" placeholder="${o.namePh || "e.g. Rahul Sharma"}"></label>`}
-      <label>Date of birth *<input id="${p}Dob" type="date" required></label>
+      <label>Date of birth${o.dobReq === false ? " (if known)" : " *"}<input id="${p}Dob" type="date"${o.dobReq === false ? "" : " required"}></label>
       ${o.time === false ? "" : `<label>Time of birth${o.timeReq === false ? " (if known)" : " *"}<input id="${p}Time" type="time"></label>`}
       ${o.place === false ? "" : `<label${o.placeFull ? ' class="jc-full"' : ""}>Place of birth${o.timeReq === false ? " (if known)" : " *"}<input id="${p}Place" type="text" placeholder="First 2-3 letters of the city, e.g. Luc" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${p}PlaceList"><ul class="jc-pl" id="${p}PlaceList" role="listbox" hidden></ul></label>`}`;
   }

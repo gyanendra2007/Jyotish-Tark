@@ -443,7 +443,16 @@ function ai(b) {
   if (!isOwner && per >= (b.channel === "wa" ? 40 : 25)) return { ok: false, error: "slow-down" };
   if (all >= cap) return { ok: false, error: "busy" };
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
-  const qt = aiQuota(b);
+  // the summary under a guna milan result comes by itself, so it does not use up a free question (6 a day per browser); the same match = the same text
+  let qt = null, mlKey = "";
+  if (b.mode === "milan") {
+    const mc = CacheService.getScriptCache(), sk = "mls:" + sha256(String(b.sid || "")).slice(0, 20), n = Number(mc.get(sk)) || 0;
+    mlKey = "ml:" + sha256(String(b.lang) + String(b.ctx)).slice(0, 40);
+    const had = mc.get(mlKey); if (had) return { ok: true, text: had };
+    if (n >= 6) return { ok: false, error: "slow-down" };
+    mc.put(sk, String(n + 1), 21600); qt = { ok: true, key: "" };
+  }
+  if (!qt) qt = aiQuota(b);
   if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
   const lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
   const facts = String(b.ctx || "").slice(0, 17000);
@@ -459,6 +468,7 @@ function ai(b) {
   const MODES = { tarot: "MODE: TAROT READING on the website's tarot page — follow the TAROT PAGE rules in your instructions exactly.",
     year: "MODE: YEAR CARD on the website's 'Mera 2027' page — follow the YEAR CARD rules in your instructions exactly.",
     teaser: "MODE: REPORT TEASER on a ₹99 report's preview — follow the REPORT TEASER rules in your instructions exactly.",
+    milan: "MODE: MILAN CARD under the website's guna milan result — follow the MILAN CARD rules in your instructions exactly.",
     career: "MODE: CAREER PAGE on the 'Sarkari naukri kab lagegi' page — follow the CAREER PAGE rules in your instructions exactly." };
   // the named expert who answers (rules: PERSONAS in ai-prompt.txt) and whether the visitor is outside India (prices in USD)
   const PERS = { arjun: "Pandit Arjun (पंडित अर्जुन)", meera: "Acharya Meera (आचार्या मीरा)", devvrat: "Guru Devvrat (गुरु देवव्रत)", tara: "Tara Didi (तारा दीदी)" };
@@ -483,7 +493,8 @@ function ai(b) {
   }
   if (!text) return { ok: false, error: err || "no answer" };
   try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
-  if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
+  if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
+  if (mlKey) { try { CacheService.getScriptCache().put(mlKey, text.slice(0, 7000), 21600); } catch (x) { /* */ } }
   let fr = null; try { fr = rfFriend(b); } catch (x) { fr = null; }
   if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
   let gift; if (b.dost) { gift = "no"; try { if (rfJoin(fr)) gift = "ok"; } catch (x) { /* the answer matters more */ } }

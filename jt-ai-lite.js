@@ -27,7 +27,7 @@
   }
   function ask(o) {
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "ai", mode: o.mode, q: o.q, ctx: o.ctx, lang: o.lang === "en" ? "en" : "hi", hist: [],
+      body: JSON.stringify({ action: "ai", mode: o.mode, q: o.q, ctx: o.ctx, lang: /^(en|bn)$/.test(o.lang) ? o.lang : "hi", hist: [],
         page: location.pathname.split("/").slice(-2).join("/"), sid: SID, token: token(), aiq: orders(), owner: ls("jt-owner") || undefined, persona: o.persona, abroad: ABROAD || undefined, dost: ls("jt-dost") || undefined })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }
@@ -39,15 +39,25 @@
     ".jtl>b{display:block;font-size:18px;color:#7A1F1F;margin-bottom:6px}.jtl h4{margin:12px 0 4px;font-size:17px;color:#7A1F1F}.jtl p{margin:0 0 8px;line-height:1.7}.jtl ul{margin:0 0 8px 20px;line-height:1.7}" +
     ".jtl-load{display:flex;gap:10px;align-items:center;color:#6B5444}.jtl-load i{width:20px;height:20px;border-radius:50%;border:3px solid #E8DCC4;border-top-color:#B8892B;animation:jtlspin 1s linear infinite}" +
     "@keyframes jtlspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.jtl-load i{animation:none}}";
+  // the text appears as if it were being typed; the box keeps its full height so that nothing below jumps
+  function typeOut(box) {
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) { return; }
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), sp = [], n;
+    while ((n = w.nextNode())) if (n.parentNode !== box.firstChild) sp.push(n);
+    var all = [];
+    sp.forEach(function (x) { var f = document.createDocumentFragment(); x.nodeValue.split(/(\s+)/).forEach(function (p) { if (!p) return; var s = document.createElement("span"); s.textContent = p; s.style.opacity = "0"; all.push(s); f.appendChild(s); }); x.parentNode.replaceChild(f, x); });
+    var i = 0; (function step() { for (var k = 0; k < 2 && i < all.length; k++, i++) all[i].style.opacity = ""; if (i < all.length) setTimeout(step, 45); })();
+  }
   function block(host, o) {
     if (!host || !window.fetch) return;
     if (!document.getElementById("jtlCss")) { var st = document.createElement("style"); st.id = "jtlCss"; st.textContent = CSS; document.head.appendChild(st); }
     var en = o.lang === "en";
     host.innerHTML = '<div class="jtl" aria-live="polite"><b>' + esc(o.title || "") + '</b><div class="jtl-load"><i></i><span>' +
-      esc(en ? "Writing your personal message…" : "आपका व्यक्तिगत संदेश लिखा जा रहा है…") + "</span></div></div>";
+      esc(o.load ? o.load : en ? "Writing your personal message…" : "आपका व्यक्तिगत संदेश लिखा जा रहा है…") + "</span></div></div>";
     var box = host.firstElementChild;
     ask(o).then(function (t) {
-      box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t);
+      box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t) + (o.note ? '<p class="jtl-n">' + esc(o.note) + "</p>" : "");
+      if (o.type) typeOut(box);
       if (o.onDone) try { o.onDone(t); } catch (e) { /* */ }
       try { if (window.gtag) window.gtag("event", "ai_block", { mode: o.mode }); } catch (e) { /* */ }
     }).catch(function (e) { host.innerHTML = ""; if (o.onFail) try { o.onFail(e); } catch (x) { /* */ } });   // the page is complete without it

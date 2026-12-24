@@ -153,7 +153,7 @@ window.JTCalc = (function () {
   function fields(p, o) {
     o = o || {};
     return `${o.name === false ? "" : `<label>${o.nameLabel || "नाम"}${o.nameReq ? " *" : ""}<input id="${p}Name" type="text" autocomplete="${o.ac === false ? "off" : "name"}" placeholder="${o.namePh || "जैसे Rahul Sharma"}"></label>`}
-      <label>जन्मतिथि *<input id="${p}Dob" type="date" required></label>
+      <label>जन्मतिथि${o.dobReq === false ? " (पता हो तो)" : " *"}<input id="${p}Dob" type="date"${o.dobReq === false ? "" : " required"}></label>
       ${o.time === false ? "" : `<label>जन्म समय${o.timeReq === false ? " (पता हो तो)" : " *"}<input id="${p}Time" type="time"></label>`}
       ${o.place === false ? "" : `<label${o.placeFull ? ' class="jc-full"' : ""}>जन्म स्थान${o.timeReq === false ? " (पता हो तो)" : " *"}<input id="${p}Place" type="text" placeholder="शहर के 2-3 अक्षर, जैसे Luc" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${p}PlaceList"><ul class="jc-pl" id="${p}PlaceList" role="listbox" hidden></ul></label>`}`;
   }

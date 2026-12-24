@@ -141,12 +141,13 @@
   }
   function person(k, t) {
     return '<fieldset class="bk-p"><legend>' + t + '</legend><div class="bk-f">' +
-      '<label>নাম <small>(ঐচ্ছিক)</small><input name="' + k + 'n" maxlength="60"></label>' +
-      '<label>জন্মতারিখ<input name="' + k + 'd" type="date" required min="1900-01-01" max="2030-12-31"></label>' +
-      '<label>জন্মসময়<input name="' + k + 't" type="time" required></label>' +
-      '<label class="bk-pl">জন্মস্থান<input name="' + k + 'p" placeholder="শহরের নাম ইংরেজিতে, যেমন Kolkata" required><div class="bk-sug" role="listbox"></div></label></div></fieldset>';
+      '<label>নাম<input name="' + k + 'n" maxlength="60"></label>' +
+      '<label>জন্মতারিখ <small>(জানা থাকলে)</small><input name="' + k + 'd" type="date" min="1900-01-01" max="2030-12-31"></label>' +
+      '<label>জন্মসময় <small>(জানা থাকলে)</small><input name="' + k + 't" type="time"></label>' +
+      '<label class="bk-pl">জন্মস্থান <small>(জানা থাকলে)</small><input name="' + k + 'p" placeholder="শহরের নাম ইংরেজিতে, যেমন Kolkata"><div class="bk-sug" role="listbox"></div></label></div></fieldset>';
   }
   function placeBox(inp, sug, set) {
+    inp.addEventListener("blur", function () { setTimeout(function () { sug.innerHTML = ""; }, 250); });   // the list must not cover the button below
     inp.addEventListener("input", function () {
       set(null); var q = inp.value.trim();
       if (q.length < 2 || !window.BirthChartCalculator) { sug.innerHTML = ""; return; }
@@ -156,29 +157,32 @@
     });
   }
   function milan(box) {
-    box.innerHTML = '<form class="bk-m" novalidate autocomplete="off">' + person("b", "👨 পাত্র (ছেলে)") + person("g", "👩 পাত্রী (মেয়ে)") +
-      '<button type="submit">কোষ্ঠী মিলান করুন →</button><p class="bk-err" role="alert"></p></form><div class="bk-out" aria-live="polite"></div>';
-    var f = $("form", box), err = $(".bk-err", box), out = $(".bk-out", box), pl = { b: null, g: null };
+    box.innerHTML = '<form class="bk-m" novalidate autocomplete="off"><p style="margin:0 0 10px"><b>যা জানা আছে শুধু তাই লিখুন। শুধু নাম দিলেও চলবে।</b> জন্মতারিখ, সময় ও স্থান দিলে মিলান আরও সঠিক হবে।</p>' + person("b", "👨 পাত্র (ছেলে)") + person("g", "👩 পাত্রী (মেয়ে)") +
+      '<button type="submit">কোষ্ঠী মিলান করুন →</button><p class="bk-err" role="alert"></p></form><div class="bk-out" aria-live="polite" style="scroll-margin-top:170px"></div>';
+    var f = $("form", box), err = $(".bk-err", box), out = $(".bk-out", box), pl = { b: null, g: null }, pick = {}, last = "";
     ["b", "g"].forEach(function (k) { var inp = f[k + "p"]; placeBox(inp, inp.parentNode.querySelector(".bk-sug"), function (v) { pl[k] = v; }); });
     f.addEventListener("submit", function (e) {
       e.preventDefault(); err.textContent = "";
-      var who = { b: "পাত্র", g: "পাত্রী" }, miss = [];
-      ["b", "g"].forEach(function (k) {
+      var o = function (k) {
         if (!pl[k] && window.BirthChartCalculator && f[k + "p"].value.trim()) pl[k] = window.BirthChartCalculator.searchPlaces(f[k + "p"].value.trim(), 1)[0] || null;
-        if (!f[k + "d"].value) miss.push(who[k] + ": জন্মতারিখ");
-        if (!f[k + "t"].value) miss.push(who[k] + ": জন্মসময়");
-        if (!pl[k]) miss.push(who[k] + ": জন্মস্থান");
-      });
-      if (miss.length) { err.textContent = "দয়া করে লিখুন — " + miss.join(", ") + "।"; return; }
+        return { name: f[k + "n"].value.trim(), dob: f[k + "d"].value, time: f[k + "t"].value, place: pl[k] ? pl[k].label : "", lat: pl[k] ? pl[k].lat : NaN, lng: pl[k] ? pl[k].lng : NaN };
+      }, a = o("b"), b = o("g"), key = a.name + "|" + b.name;
+      if (key !== last) { pick = {}; last = key; }
       out.innerHTML = "<p>হিসাব হচ্ছে…</p>";
-      wait(function () { return window.JTCalc && window.JTKP && window.JTKPX; }, function () {
-        var o = function (k) { return { name: f[k + "n"].value.trim(), dob: f[k + "d"].value, time: f[k + "t"].value, place: pl[k].label, lat: pl[k].lat, lng: pl[k].lng }; };
-        try { milanShow(out, o("b"), o("g")); track("bn_milan", {}); } catch (x) { out.innerHTML = '<p class="bk-err">হিসাব করা গেল না — আবার চেষ্টা করুন।</p>'; }
+      wait(function () { return window.JTMilan && window.JTCalc && (!(a.dob && b.dob) || (window.JTKP && window.JTKPX)); }, function () {
+        try {
+          var r = window.JTMilan.resolve(a, b, pick);
+          if (r.miss || r.needName || r.badName) {
+            var w = r.needName || r.badName || (r.miss.length === 2 ? "" : r.miss[0]), who = w === "b" ? "পাত্রীর" : "পাত্রের"; out.innerHTML = "";
+            err.textContent = r.badName ? who + " নাম পড়া গেল না — বাংলা বা ইংরেজিতে লিখুন।" : w ? who + " নামও লিখুন।" : "পাত্র ও পাত্রীর নাম লিখুন।"; f[(w === "b" ? "g" : "b") + "n"].focus(); return;
+          }
+          milanShow(out, a, b, r, pick, function () { f.requestSubmit ? f.requestSubmit() : f.querySelector("[type=submit]").click(); }, f); track("bn_milan", { level: r.level });
+        } catch (x) { out.innerHTML = '<p class="bk-err">হিসাব করা গেল না — আবার চেষ্টা করুন।</p>'; }
       });
     });
   }
-  function milanShow(out, a, b) {
-    var C = window.JTCalc, ra = C.chart(a), rb = C.chart(b), ma = C.moonInfo(ra.P), mb = C.moonInfo(rb.P);
+  function milanShow(out, a, b, r, pick, again, f) {
+    var C = window.JTCalc, ma = r.ma, mb = r.mb, full = r.level === "full";
     var R = C.ashtakoot(ma, mb), tot = R.total, tt = tot % 1 ? bnNum(tot.toFixed(1)) : bnNum(tot);
     var na = a.name || "পাত্র", nb = b.name || "পাত্রী";
     var v = tot >= 32 ? ["উত্তম", "খুব ভালো মিল"] : tot >= 25 ? ["খুব ভালো", "ভালো মিল"] : tot >= 18 ? ["মধ্যম", "বিবাহযোগ্য বলে ধরা হয়"] : ["দুর্বল", "১৮-র কম — প্রথায় সুপারিশ করা হয় না"];
@@ -187,24 +191,28 @@
     }).join("");
     var notes = R.notes.map(bnNote).filter(Boolean);
     var MG = function (m) { return { none: "মাঙ্গলিক নন", mild: "আংশিক মাঙ্গলিক" }[(m || {}).level] || "মাঙ্গলিক"; };
-    var xa = (ra.X.manglik || {}).level !== "none", xb = (rb.X.manglik || {}).level !== "none";
+    var xa = (r.mga || {}).level !== "none", xb = (r.mgb || {}).level !== "none";
     var mgNote = xa === xb ? (xa ? "দুজনেই মাঙ্গলিক, তাই প্রথা অনুযায়ী দোষ একে অপরকে কাটিয়ে দেয়।" : "কারও মঙ্গল দোষ নেই।") : "একজন মাঙ্গলিক, অন্যজন নন — পুরো কোষ্ঠী দেখে পরিহার বিচার করা দরকার।";
-    out.innerHTML = '<div class="bk-card"><h3>' + esc(na) + " ❤ " + esc(nb) + '</h3>' +
+    var bnA = window.JTBangla && window.JTBangla.translit ? window.JTBangla.translit : function (x) { return String(x).replace(/[ऀ-ॿ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x80); }); };
+    var ask = function (c, k, n) { return c.length < 2 ? "" : "<p>“" + esc(n) + "” কোন ধ্বনি দিয়ে শুরু?<br>" + c.map(function (x, i) { return '<button type="button" data-pk="' + k + '" data-i="' + i + '" aria-pressed="' + ((pick[k] || 0) === i) + '">' + esc(bnA(x.ak)) + "</button>"; }).join("") + "</p>"; };
+    var lv = full ? "" : '<div class="jt-lv">' + (r.level === "date" ? "<p><b>জন্মতারিখ থেকে আনুমানিক মিলান</b></p><p>দুজনের জন্মসময় ও স্থান সম্পূর্ণ নেই, তাই এটি অনুমান, আর মঙ্গল দোষ দেখা হয়নি।</p>" :
+      "<p><b>নাম দিয়ে মিলান</b></p><p>নামের প্রথম ধ্বনি থেকে নামরাশি: " + esc(na) + " (" + esc(bnA(ma.ak)) + ") ও " + esc(nb) + " (" + esc(bnA(mb.ak)) + ")। " + (r.mixed ? "একজনের জন্মতথ্য ছিল না, তাই দুজনকেই নাম দিয়ে মেলানো হয়েছে।" : "এটি প্রথম আভাস। আসল মিলান জন্মতথ্য থেকে হয়।") + "</p>" + ask(r.ca, "a", na) + ask(r.cb, "b", nb)) + '<p><button type="button" data-add>জন্মতথ্য দিয়ে সঠিক মিলান দেখুন</button></p></div>';
+    out.innerHTML = '<div class="bk-card">' + lv + "<h3>" + esc(na) + " ❤ " + esc(nb) + '</h3>' +
       '<div class="bk-big' + (tot >= 18 ? " ok" : "") + '"><b>' + tt + "/৩৬</b><span>" + v[0] + " — " + v[1] + "</span></div>" +
-      '<p class="bk-note">' + esc(na) + ": " + RS[ma.sign - 1] + " রাশি, " + NK[ma.nak - 1] + " নক্ষত্র · " + esc(nb) + ": " + RS[mb.sign - 1] + " রাশি, " + NK[mb.nak - 1] + " নক্ষত্র</p>" +
+      '<p class="bk-note">' + esc(na) + ": " + RS[ma.sign - 1] + " রাশি, " + NK[ma.nak - 1] + " নক্ষত্র · " + esc(nb) + ": " + RS[mb.sign - 1] + " রাশি, " + NK[mb.nak - 1] + " নক্ষত্র</p>" + '<div data-meera></div>' +
       '<div class="bk-tw"><table class="bk-t"><thead><tr><th>কূট</th><th>' + esc(na) + "</th><th>" + esc(nb) + "</th><th>গুণ</th></tr></thead><tbody>" + rows +
       '<tr><td colspan="3"><b>মোট</b></td><td><b>' + tt + "/৩৬</b></td></tr></tbody></table></div>" +
       "<h4>দোষ ও পরিহার</h4>" + (notes.length ? '<ul class="bk-l">' + notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>" : "<p>✓ নাড়ী, ভকূট আর গণ — তিনটি বড় দোষের কোনোটিই নেই।</p>") +
-      "<h4>মঙ্গল দোষ মিলান</h4><p>" + esc(na) + ": <b>" + MG(ra.X.manglik) + "</b> · " + esc(nb) + ": <b>" + MG(rb.X.manglik) + "</b> — " + mgNote + "</p>" +
+      (full ? "<h4>মঙ্গল দোষ মিলান</h4><p>" + esc(na) + ": <b>" + MG(r.mga) + "</b> · " + esc(nb) + ": <b>" + MG(r.mgb) + "</b> — " + mgNote + "</p>" : "") +
       '<p class="bk-note"><b>গুণের প্রচলিত অর্থ:</b> ১৮-র কম — সুপারিশ নয় · ১৮–২৪ — সাধারণ · ২৫–৩২ — ভালো · ৩৩–৩৬ — উত্তম।</p>' +
       '<p class="bk-nat"><b>শুধু ৩৬ গুণই সব নয়।</b> বিয়ের জন্য দুজনের সপ্তম ভাব, দশা আর মঙ্গলের অবস্থানও দেখা দরকার।</p>' +
-      '<div class="bk-cta"><button type="button" data-bk="ask">💬 এই মিলান নিয়ে জ্যোতিষ এক্সপার্টকে প্রশ্ন করুন</button></div>' +
       '<p class="bk-note">হিসাব প্রচলিত অষ্টকূট সারণি থেকে (লাহিড়ী অয়নাংশে চন্দ্রের নক্ষত্র)। বিভিন্ন পঞ্জিকায় সামান্য পার্থক্য হতে পারে।</p></div>';
     out.onclick = function (e) {
-      if (!e.target.closest("[data-bk=ask]")) return;
-      var q = na + " আর " + nb + " — আমাদের কোষ্ঠী মিলানে " + tt + "/৩৬ গুণ এসেছে (" + RS[ma.sign - 1] + "-" + NK[ma.nak - 1] + " ও " + RS[mb.sign - 1] + "-" + NK[mb.nak - 1] + ")। বিয়ের জন্য এর মানে কী?";
-      wait(function () { return window.JT_ASK; }, function () { window.JT_ASK(q); }); track("bn_milan_ask", {});
+      var p = e.target.closest("[data-pk]"); if (p) { pick[p.dataset.pk] = +p.dataset.i; return again(); }
+      if (e.target.closest("[data-add]")) { var x = ["bd", "gd", "bt", "bp", "gt", "gp"].map(function (n) { return f[n]; }).filter(function (i) { return !i.value; })[0] || f.bd; x.scrollIntoView({ behavior: "smooth", block: "center" }); x.focus({ preventScroll: true }); }
     };
+    window.JTMilan.summary(out.querySelector("[data-meera]"), { lang: "bn", level: r.level, total: tot, K: R.K.map(function (k, i) { return { k: KN[i][0], s: k.s, max: k.max, b: bnLabel(k.b), g: bnLabel(k.g) }; }), notes: notes,
+      a: { n: na, r: RS[ma.sign - 1], k: NK[ma.nak - 1] }, b: { n: nb, r: RS[mb.sign - 1], k: NK[mb.nak - 1] }, mangal: full ? na + ": " + MG(r.mga) + "; " + nb + ": " + MG(r.mgb) : "" });
     out.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function start() { var k = $("[data-bn=kundali]"), r = $("[data-bn=rashifal]"), m = $("[data-bn=milan]"); if (k) kundali(k); if (r) rashifal(r); if (m) milan(m); }

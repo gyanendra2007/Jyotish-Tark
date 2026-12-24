@@ -65,7 +65,7 @@
   function panchangReady() { return need([astro, [function () { return window.JTP; }, "panchang-engine.js?v=6"]]); }
   function chartReady() {
     return need([astro, [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"],
-      [function () { return window.JTKP; }, "kp-engine.js?v=3"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, "jt-calc.js?v=4"]]);
+      [function () { return window.JTKP; }, "kp-engine.js?v=3"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, "jt-calc.js?v=7"]]);
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
@@ -408,6 +408,7 @@
   var lastDraw = null;
   function context(q, full) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
+    if (window.JT_PAGE_CTX) parts.push(String(window.JT_PAGE_CTX).slice(0, 2500) + "\n(The visitor is looking at this match now. Answer questions about 'us', 'our match' or 'this relationship' from it. The READING LANGUAGE line is only for the page summary; answer in the language of the question.)");
     lastDraw = drawTarot();
     parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
     return engineFacts(q, full).then(function (ef) {

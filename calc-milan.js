@@ -3,8 +3,10 @@
   "use strict";
   const C = window.JTCalc, { $, esc } = C;
   C.css();
+  const EN = document.documentElement.lang === "en", L = (h, e) => (EN ? e : h);
   const host = $("#calcHost");
-  const person = (p, t) => `<fieldset class="jc-full" style="border:1px solid #E8DCC4;border-radius:14px;padding:12px 14px;margin:0"><legend style="font-weight:800;color:#7A1F1F;padding:0 6px">${t}</legend><div class="jc-f">${C.fields(p, { nameReq: false, timeReq: true })}</div></fieldset>`;
+  const HINT = L("सिर्फ़ दोनों के नाम से भी मिलान हो जाएगा। जन्मतिथि, समय और स्थान पता हों तो भरें, मिलान ज़्यादा सही होगा।", "Both names alone are enough to start. Add the birth dates, times and places if you know them, and the match becomes more accurate.");
+  const person = (p, t) => `<fieldset class="jc-full" style="border:1px solid #E8DCC4;border-radius:14px;padding:12px 14px;margin:0"><legend style="font-weight:800;color:#7A1F1F;padding:0 6px">${t}</legend><div class="jc-f">${C.fields(p, { nameReq: false, dobReq: false, timeReq: false, ac: false })}</div></fieldset>`;
   const personQ = (p, t) => `<fieldset class="jc-full" style="border:1px solid #E8DCC4;border-radius:14px;padding:12px 14px;margin:0"><legend style="font-weight:800;color:#7A1F1F;padding:0 6px">${t}</legend><div class="jc-f">${C.fields(p, { time: false, place: false })}</div></fieldset>`;
   host.innerHTML = `<div class="jc-tabs" role="group" aria-label="मिलान का तरीका"><button class="jc-tab" type="button" data-m="full" aria-pressed="true">पूरा गुण मिलान (36 गुण)</button><button class="jc-tab" type="button" data-m="quick" aria-pressed="false">Quick vibe check — सिर्फ़ जन्मतिथि</button><button class="jc-tab" type="button" data-m="invite" aria-pressed="false">💌 Partner को लिंक भेजें</button></div>
     <div id="gmInvite" hidden>
@@ -17,10 +19,10 @@
       <div id="ivOut"></div>
     </div>
     <form id="gmForm" class="jc-f" novalidate>
-      <div class="jc-full jc-f" id="gmFull">${person("gb", "👨 वर (लड़का)")}${person("gg", "👩 कन्या (लड़की)")}</div>
+      <p class="jc-full" style="margin:0;font-weight:600;color:#2B1810">${L("जो पता हो, बस वही भरें। सिर्फ़ नाम भी चलेगा।", "Fill in only what you know. Just the names will do.")}</p><div class="jc-full jc-f" id="gmFull">${person("gb", "👨 वर (लड़का)")}${person("gg", "👩 कन्या (लड़की)")}</div>
       <div class="jc-full jc-f" id="gmQuick" hidden>${personQ("qa", "पहला व्यक्ति (लड़का)")}${personQ("qb", "दूसरा व्यक्ति (लड़की)")}</div>
-      <div class="jc-full"><button class="jc-btn" type="submit" id="gmBtn">गुण मिलान करें</button><p class="jc-note" id="gmHint">वैदिक अष्टकूट मिलान दोनों के जन्म-नक्षत्र से होता है, इसलिए जन्म समय और स्थान ज़रूरी हैं।</p><p class="jc-err" id="gmErr" hidden></p></div>
-    </form><div id="gmRes" class="jc-res" aria-live="polite"></div>`;
+      <div class="jc-full"><button class="jc-btn" type="submit" id="gmBtn">गुण मिलान करें</button><p class="jc-note" id="gmHint">${HINT}</p><p class="jc-err" id="gmErr" hidden></p></div>
+    </form><div id="gmRes" class="jc-res" aria-live="polite" style="scroll-margin-top:170px"></div>`;
   ["gb", "gg", "iv"].forEach((p) => C.placeSearch($("#" + p + "Place"), $("#" + p + "PlaceList")));
   let mode = "full";
   host.querySelectorAll(".jc-tab").forEach((b) => b.addEventListener("click", () => {
@@ -29,29 +31,63 @@
     $("#gmFull").hidden = mode !== "full"; $("#gmQuick").hidden = mode !== "quick";
     $("#gmForm").hidden = mode === "invite"; $("#gmInvite").hidden = mode !== "invite";
     $("#gmBtn").textContent = mode === "full" ? "गुण मिलान करें" : "Vibe check करें ✨";
-    $("#gmHint").textContent = mode === "full" ? "वैदिक अष्टकूट मिलान दोनों के जन्म-नक्षत्र से होता है, इसलिए जन्म समय और स्थान ज़रूरी हैं।" : "सिर्फ़ जन्मतिथि से चंद्र राशि का अनुमान लगाकर मिलान — मज़ेदार और जल्दी। विवाह के लिए “पूरा गुण मिलान” ही करें।";
+    $("#gmHint").textContent = mode === "full" ? HINT : "सिर्फ़ जन्मतिथि से चंद्र राशि का अनुमान लगाकर मिलान — मज़ेदार और जल्दी। विवाह के लिए “पूरा गुण मिलान” ही करें।";
   }));
 
   $("#gmForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const err = $("#gmErr");
-    const A = C.read(mode === "full" ? "gb" : "qa", mode === "full" ? { time: true, place: true } : {}), B = C.read(mode === "full" ? "gg" : "qb", mode === "full" ? { time: true, place: true } : {});
+    if (mode === "full") return fullMatch();
+    const A = C.read("qa", {}), B = C.read("qb", {});
     const miss = A.miss.map((m) => "लड़का: " + m).concat(B.miss.map((m) => "लड़की: " + m));
     if (miss.length) { err.textContent = "कृपया भरें — " + miss.join(", ") + "।"; err.hidden = false; return; }
     err.hidden = true; $("#gmRes").innerHTML = `<p>गणना हो रही है…</p>`;
     C.ready(() => {
       try {
-        if (mode === "full") {
-          const ra = C.chart(A.o), rb = C.chart(B.o);
-          show(A.o, B.o, C.moonInfo(ra.P), C.moonInfo(rb.P), { ma: ra.X.manglik, mb: rb.X.manglik });
-        } else {
-          const da = C.dayMoon(A.o.dob), db = C.dayMoon(B.o.dob);
-          show(A.o, B.o, da.mid, db.mid, { approx: [da.nakChanges || da.signChanges, db.nakChanges || db.signChanges], quick: true });
-        }
+        const da = C.dayMoon(A.o.dob), db = C.dayMoon(B.o.dob);
+        show(A.o, B.o, da.mid, db.mid, { level: "date", approx: [da.nakChanges || da.signChanges, db.nakChanges || db.signChanges], quick: true });
       } catch (er) { $("#gmRes").innerHTML = `<p class="jc-err">गणना नहीं हो सकी: ${esc(er.message)}</p>`; }
     }, () => { $("#gmRes").innerHTML = `<p class="jc-err">पेज पूरा लोड नहीं हुआ — दोबारा कोशिश करें।</p>`; });
   });
 
+  // match with whatever was filled in: names only, birth dates, or everything (jt-naam-milan.js decides)
+  let pick = {}, lastNames = "";
+  function person1(p) {
+    const o = C.read(p, {}).o;
+    if (o.place && isNaN(o.lat) && window.BirthChartCalculator) {   // a typed city that was not tapped in the list
+      const hit = (window.BirthChartCalculator.searchPlaces(o.place, 1) || [])[0];
+      if (hit) { o.place = hit.label; o.lat = hit.lat; o.lng = hit.lng; }
+    }
+    return o;
+  }
+  function fullMatch() {
+    const err = $("#gmErr"), say = (m, id) => { err.textContent = m; err.hidden = false; const f = $("#" + id); if (f) f.focus(); };
+    const A = person1("gb"), B = person1("gg"), key = A.name + "|" + B.name;
+    if (key !== lastNames) { pick = {}; lastNames = key; }
+    err.hidden = true;
+    const go = () => {
+      let r; try { r = window.JTMilan.resolve(A, B, pick); } catch (er) { $("#gmRes").innerHTML = `<p class="jc-err">गणना नहीं हो सकी: ${esc(er.message)}</p>`; return; }
+      if (r.miss || r.needName || r.badName) {
+        $("#gmRes").innerHTML = "";
+        const w = r.needName || r.badName || (r.miss.length === 2 ? "" : r.miss[0]), who = w === "b" ? L("लड़की", "girl") : L("लड़के", "boy"), id = w === "b" ? "ggName" : "gbName";
+        return say(r.badName ? L(`${who} का नाम पढ़ा नहीं जा सका। हिंदी या English में लिखें।`, `The ${who}’s name could not be read. Please write it in English or Hindi.`)
+          : r.miss && r.miss.length === 2 ? L("लड़के और लड़की का नाम लिखें।", "Please write the names of the boy and the girl.")
+          : L(`${who} का नाम भी लिखें।`, `Please write the ${who}’s name too.`), id);
+      }
+      show(A, B, r.ma, r.mb, { level: r.level, ma: r.level === "full" ? r.mga : null, mb: r.mgb, r, vague: r.vague });
+    };
+    $("#gmRes").innerHTML = `<p>गणना हो रही है…</p>`;
+    if (!A.dob || !B.dob) return go();       // names need no planet engine
+    C.ready(go, () => { $("#gmRes").innerHTML = `<p class="jc-err">पेज पूरा लोड नहीं हुआ — दोबारा कोशिश करें।</p>`; });
+  }
+  // what the match rests on, and how to make it better
+  function levelBox(na, nb, opt) {
+    const r = opt.r; if (!r || r.level === "full") return "";
+    const add = `<p><button type="button" data-add>${L("जन्म विवरण जोड़कर सही मिलान देखें", "Add birth details for the accurate match")}</button></p>`;
+    if (r.level === "date") return `<div class="jt-lv"><p><b>${L("जन्मतिथि से अनुमानित मिलान", "Estimated from the birth dates")}</b></p><p>${L("दोनों का जन्म समय और स्थान पूरा नहीं है, इसलिए यह अनुमान है और मंगल दोष नहीं जाँचा गया।", "The birth time and place are not complete for both, so this is an estimate and Mangal dosha was not checked.")}${r.vague[0] || r.vague[1] ? " " + L("उस दिन चंद्रमा का नक्षत्र बदला था, इसलिए अंक बदल भी सकते हैं।", "The Moon changed its nakshatra that day, so the points may differ.") : ""}</p>${add}</div>`;
+    const ch = (c, k, n) => c.length < 2 ? "" : `<p>${L(`“${esc(n)}” किस ध्वनि से शुरू होता है?`, `Which sound does “${esc(n)}” start with?`)}<br>${c.map((x, i) => `<button type="button" data-pk="${k}" data-i="${i}" aria-pressed="${(pick[k] || 0) === i}">${x.ak}${EN ? ({ "त": " · soft t", "ट": " · hard t", "द": " · soft d", "ड": " · hard d", "थ": " · soft th", "ठ": " · hard th", "ध": " · soft dh", "ढ": " · hard dh", "ए": " · as in “Ekta”", "इ": " · as in “Isha”" }[x.ak[0]] || "") : ""}</button>`).join("")}</p>`;
+    return `<div class="jt-lv"><p><b>${L("नाम से मिलान", "Matched by name")}</b></p><p>${L(`नाम के पहले अक्षर से नाम राशि निकली: ${esc(na)} (${r.ma.ak}) और ${esc(nb)} (${r.mb.ak})।`, `The name sign comes from the first sound: ${esc(na)} (${r.ma.ak}) and ${esc(nb)} (${r.mb.ak}).`)} ${r.mixed ? L("एक का जन्म विवरण नहीं था, इसलिए दोनों का मिलान नाम से किया है। जन्म राशि और नाम राशि को आपस में नहीं मिलाते।", "One person’s birth details were missing, so both were matched by name. A birth sign is not matched against a name sign.") : L("यह पहली झलक है। असली मिलान जन्म विवरण से होता है।", "This is a first look. The real match comes from birth details.")}</p>${ch(r.ca, "a", na)}${ch(r.cb, "b", nb)}${add}</div>`;
+  }
   const VIBE = (t) => (t >= 32 ? "एक-दूसरे के लिए बने ✨ — दुर्लभ मेल" : t >= 25 ? "Strong match 💞 — थोड़ी समझ, बहुत सारा साथ" : t >= 18 ? "Theek-thaak 🙂 — कोशिश से रिश्ता खिलेगा" : "Opposites? 🤔 — पहले खुलकर बात, फिर फ़ैसला");
   const MLV = (m) => (m.level === "none" ? "मांगलिक नहीं" : m.level === "mild" ? "आंशिक मांगलिक" : "मांगलिक");
 
@@ -66,8 +102,10 @@
       mg = `<h3>मंगल दोष मिलान</h3><p>${esc(na)}: <b>${MLV(opt.ma)}</b> · ${esc(nb)}: <b>${MLV(opt.mb)}</b> — ${x === y ? (x ? "दोनों मांगलिक हैं, इसलिए परंपरा में दोष आपस में संतुलित माना जाता है।" : "दोनों में मंगल दोष नहीं — इस दृष्टि से कोई बाधा नहीं।") : "एक मांगलिक और दूसरा नहीं — इसे पूरी कुण्डली देखकर ही तय करें; कई बार परिहार (दोष कम करने वाले कारक) मौजूद होते हैं। <a href=\"manglik-dosh-calculator.html\">मंगल दोष विस्तार से जाँचें</a>।"}</p>`;
     }
     $("#gmRes").innerHTML = `
+      ${levelBox(na, nb, opt)}
       <div class="jc-big${total >= 18 ? " ok" : ""}"><div class="v">${total % 1 ? total.toFixed(1) : total}/36</div><div class="t"><b>${opt.quick ? VIBE(total) : `${v1} — ${v2}`}</b><br>${esc(na)} (${C.RASHI[ma.sign - 1]}, ${C.NAK[ma.nak - 1]}) और ${esc(nb)} (${C.RASHI[mb.sign - 1]}, ${C.NAK[mb.nak - 1]}) — ${pct}% अनुकूलता।</div></div>
       ${opt.quick && (opt.approx[0] || opt.approx[1]) ? `<p class="jc-note">⚠️ ${opt.approx[0] && opt.approx[1] ? "दोनों" : opt.approx[0] ? esc(na) : esc(nb)} के जन्मदिन पर चंद्रमा का नक्षत्र दिन में बदला था — इसलिए यह अनुमान है। सटीक मिलान के लिए “पूरा गुण मिलान” चुनें।</p>` : ""}
+      <div id="gmMeera"></div>
       <h3>अष्टकूट — आठों कूट का हिसाब</h3>
       <div class="jc-tw"><table class="jc-tbl"><thead><tr><th>कूट</th><th>क्या देखता है</th><th>${esc(na)}</th><th>${esc(nb)}</th><th>गुण</th></tr></thead><tbody>
       ${K.map((k) => `<tr><td><b>${k.k}</b></td><td>${k.m}</td><td>${esc(k.b)}</td><td>${esc(k.g)}</td><td><b>${k.s % 1 ? k.s.toFixed(1) : k.s}</b> / ${k.max}</td></tr>`).join("")}
@@ -80,8 +118,17 @@
       <div class="jc-up"><b>📄 यही मिलान PDF में चाहिए?</b> दोनों के कुंडली चक्र, 36 गुण की पूरी सारणी, नाड़ी-भकूट दोष का परिहार, दोनों का मंगल दोष और उपाय — <a href="vivah-milan-report.html#rp-form">कुंडली मिलान पत्र ₹49 →</a> · पूरी विवाह रिपोर्ट (2027 मुहूर्त सहित) ₹399</div>
       <p class="jc-note">यह गणना पारंपरिक अष्टकूट तालिकाओं से है (लाहिड़ी अयनांश से चंद्र नक्षत्र)। अलग-अलग पंचांगों में योनि और वश्य जैसे कूट की तालिकाओं में थोड़ा अंतर होता है, इसलिए कभी-कभी 1–2 गुण का फ़र्क दिख सकता है।</p>`;
     $("#gmShare").addEventListener("click", () => C.share({ title: opt.quick ? "Compatibility Vibe Check" : "गुण मिलान", sub: `${na} ❤ ${nb}`, big: `${total % 1 ? total.toFixed(1) : total}/36`, bigSize: 110, bigSub: opt.quick ? `${pct}% match` : v1, lines: [opt.quick ? VIBE(total) : v2, `${C.RASHI[ma.sign - 1]} + ${C.RASHI[mb.sign - 1]}`, `नाड़ी ${K[7].s}/8 · भकूट ${K[6].s}/7 · गण ${K[5].s}/6`] }, "guna-milan"));
+    const lv = $("#gmRes .jt-lv");
+    if (lv) lv.addEventListener("click", (e) => {
+      const p = e.target.closest("[data-pk]");
+      if (p) { pick[p.dataset.pk] = +p.dataset.i; return fullMatch(); }
+      if (e.target.closest("[data-add]")) { const f = $(!$("#gbDob").value ? "#gbDob" : !$("#ggDob").value ? "#ggDob" : !$("#gbTime").value ? "#gbTime" : !$("#gbPlace").value ? "#gbPlace" : !$("#ggTime").value ? "#ggTime" : "#ggPlace"); f.scrollIntoView({ behavior: "smooth", block: "center" }); f.focus({ preventScroll: true }); }
+    });
+    if (window.JTMilan) window.JTMilan.summary($("#gmMeera"), { lang: EN ? "en" : "hi", level: opt.level || (opt.quick ? "date" : "full"), total, K, notes,
+      a: { n: a.name || L("लड़का", "Boy"), r: C.RASHI[ma.sign - 1], k: C.NAK[ma.nak - 1] }, b: { n: b.name || L("लड़की", "Girl"), r: C.RASHI[mb.sign - 1], k: C.NAK[mb.nak - 1] },
+      mangal: opt.ma ? `${na}: ${opt.ma.level}; ${nb}: ${opt.mb.level}` : "" });
     $("#gmRes").scrollIntoView({ behavior: "smooth", block: "start" });
-    C.track(opt.quick ? "calc_vibe" : "calc_milan", { total });
+    C.track(opt.quick ? "calc_vibe" : "calc_milan", { total, level: opt.level || "" });
   }
 
   // ---------- partner invite: data travels only inside the link (#inv= / #res=) ----------

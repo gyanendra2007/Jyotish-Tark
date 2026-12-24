@@ -35,6 +35,7 @@
     return base.map(norm);
   }
   function find(name) {
+    if (window.JTNaam) return window.JTNaam.find(name).map(function (x) { return { ak: x.ak, n: x.nak - 1, p: x.pada, ri: x.sign - 1 }; });
     name = String(name || "").trim(); if (!name) return [];
     if (/[ऀ-ॿ]/.test(name)) {
       var cands = syl(norm(name)), hits = [];
