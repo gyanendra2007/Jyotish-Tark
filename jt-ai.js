@@ -666,7 +666,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241551").then(function () {
+    script("jt-call.js?v=202612241552").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -884,7 +884,7 @@
   }
   // A remedy only for someone who asked for one: the model keeps adding a lamp or a mantra to every answer about a chart
   var RX_ASK = /उपाय|उपचार|टोटक|मंत्र|मन्त्र|पूजा|दान|व्रत|रत्न|दोष|शांति|शान्ति|क्या कर(ूँ|ूं|ना|ें)|कैसे (ठीक|दूर|कम|सुधर)|त्योहार|मुहूर्त|एकादशी|प्रतिकार|রত্ন|মন্ত্র|পূজা|প্রতিকার|remed|mantra|puja|pooja|upay|upaay|gem|stone|dosh|what (should|can) i do|kya kar/i;
-  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|jal chadh|arghya|chalisa|deepak jala|\bdaan kar|seva kijiye|prarthna kar|light a (lamp|diya)|\bdonate\b|offer water|durva|dhoop|ja+p kar|aradhana kar|puja kar|মন্ত্র|জপ কর|প্রদীপ|আরাধনা/i;
+  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|jal chadh|arghya|chalisa|deepak jala|\bdaan kar|seva kijiye|prarthna kar|light(ing)? (a|an) [^.]{0,24}?(lamp|diya)|(simple|small|easy) remedy|peepal|\bdonate\b|offer water|durva|dhoop|ja+p kar|aradhana kar|puja kar|মন্ত্র|জপ কর|প্রদীপ|আরাধনা/i;
   var NAKH = "अश्विनी,भरणी,कृत्तिका,रोहिणी,मृगशिरा,आर्द्रा,पुनर्वसु,पुष्य,आश्लेषा,मघा,पूर्वा फाल्गुनी,उत्तरा फाल्गुनी,हस्त,चित्रा,स्वाति,विशाखा,अनुराधा,ज्येष्ठा,मूल,पूर्वाषाढ़ा,उत्तराषाढ़ा,श्रवण,धनिष्ठा,शतभिषा,पूर्वाभाद्रपद,उत्तराभाद्रपद,रेवती".split(",");
   // ---------- a planet said to sit in a house where it does not: that sentence goes (Hindi, Hinglish, English) ----------
   var GRX = { Sun: "सूर्य|surya|sun", Moon: "चंद्रमा|चंद्र|chandrama|chandra|moon", Mars: "मंगल|mangal|mars", Mercury: "बुध|budh|mercury", Jupiter: "बृहस्पति|गुरु|brihaspati|guru|jupiter", Venus: "शुक्र|shukra|venus", Saturn: "शनि|shani|saturn", Rahu: "राहु|rahu", Ketu: "केतु|ketu" };
@@ -945,6 +945,7 @@
     return bad.length || soft.length ? bad.concat(soft).slice(0, 6) : [];
   }
   function tidy(t, q, hist) {
+    t = t.replace(/(अठारवें|अठारहवें|अठवें) (घर|भाव)/g, "आठवें $2").replace(/यह पक्का करता है कि/g, "यह बताता है कि").replace(/(वर्तमान में |अभी )?चल रहा (20\d\d)/g, function (all, a, y) { return +y > new Date().getFullYear() ? "आने वाला " + y : all; }).replace(/As (Guru|Pandit|Acharya) \w+[^,.\n]{0,40}, (\w)/g, function (all, a, x) { return x.toUpperCase(); });
     t = trueChart(t); t = onlyKnownDates(t, q);
     if (/कैसे (पता|जाना)|kaise pata|how do you know/i.test(q)) { var f1 = t.match(/^[^।?!\n]+[।?!]*\**\s*/); if (f1 && t.length - f1[0].length > 150 && /(स्थिति|संबंध|रिश्त|प्रभाव|positions?|sthiti)/i.test(f1[0]) && !new RegExp(Object.keys(GRX).map(function (g) { return GRX[g]; }).join("|"), "i").test(f1[0])) t = t.slice(f1[0].length); }   // "it shows from the planets": says nothing
     t = t.replace(/--+/g, "-").replace(/\b(strongly |clearly )?promises\b/gi, "points to");
