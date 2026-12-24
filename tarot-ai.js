@@ -381,7 +381,7 @@
       if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
       var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
       save(); ss("jt-aiq-from", location.pathname);                       // the site brings the visitor back here after paying
-      loadScript("jt-checkout.js?v=51").then(function () {
+      loadScript("jt-checkout.js?v=52").then(function () {
         return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: en() ? "en" : "hi", extra: { qty: qty } });
       }).then(function (r) {
         if (r && r.order_id) addOrder(r.order_id);

@@ -95,7 +95,7 @@ then opens the report by itself. Every SMS is logged in the "SMS" sheet.
 Until the key is added, the chat politely sends people to WhatsApp.
 
 ## AI weekly email + WhatsApp
-- **Weekly email:** in the Apps Script editor choose the function `setupAiWeekly` → **Run** once (allow the permissions).
+- **Weekly email:** nothing to set up. From Monday 8 am the first visitor or payment check sends it (`weeklyMaybe`); `setupAiWeekly` sends one right away.
   Every Monday ~9 am you get an email: how many questions, the most asked ones, common topics. Forward it to Claude to turn
   repeated questions into new pages.
 - **WhatsApp AI:** see `tools/whatsapp-worker/SETUP.md` (needs Script property `WA_SHARED`).

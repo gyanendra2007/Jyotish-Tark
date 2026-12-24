@@ -144,6 +144,7 @@ function doPost(e) {
     if (b.action === "offer") { const o = offerCfg(), now = Date.now(); return out({ ok: true, id: o.id, live: now >= new Date(o.start).getTime() && now < new Date(o.end).getTime(), start: o.start, end: o.end, inr: o.inr, intl_inr: o.intl_inr, products: o.products }); }
     if (b.action === "lookup") return out(lookup(String(b.order_id || ""), String(b.phone || "")));
     if (b.action === "partner") return out(partnerStats(String(b.code || ""), String(b.pin || "")));
+    if (b.action === "stat") return out(stat(b));
     if (b.action === "lead") return out(lead(b));
     if (b.action === "partnerCheck") return out(partnerCheck(String(b.code || "")));
     if (b.action === "reviewAdd") return out(reviewAdd(b));
@@ -294,6 +295,7 @@ function rzpAlert(why) {
 }
 // Someone paid but closed the page before coming back: this finds such orders every 10 minutes.
 function rzpSweep() {
+  try { weeklyMaybe(); } catch (x) { /* the payment check matters more */ }
   const sh = sheet(SHEET_ORDERS, HEAD), last = sh.getLastRow(); if (last < 2) return;
   const n = Math.min(150, last - 1), first = last - n + 1, rows = sh.getRange(first, 1, n, HEAD.length).getValues(), now = Date.now(); let asked = 0;
   for (let i = rows.length - 1; i >= 0 && asked < 40; i--) {
@@ -1391,28 +1393,85 @@ function payCtx(email, name, channel) {
     "Only Indian payments in ₹ are accepted. Customers outside India should contact the astrologer on WhatsApp. Never invent bank or UPI details. If money was deducted but the report did not open, ask for the order number on WhatsApp. There is no discount offer on the website; if someone mentions the ₹2 anniversary offer from an ad, tell them to message on WhatsApp (+91 92364 91389) about it.";
 }
 
-// ------------------------------------------------------------------ weekly AI summary (email to you)
-// Run setupAiWeekly() once from the editor: every Monday ~9 am you get an email with what people asked.
-function setupAiWeekly() {
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "aiWeekly") ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger("aiWeekly").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(9).inTimezone("Asia/Kolkata").create();
-  aiWeekly();
+// ------------------------------------------------------------------ visit steps and the Monday email
+// jt-analytics.js sends one line per visit and step: no name, no number, no browser id. Kept 120 days in the "Steps" sheet.
+const STEP_HEAD = ["Time", "Step", "Product", "From", "Lang", "Country", "First page"];
+function stat(b) {
+  const pick = function (v, rx) { v = String(v || ""); return rx.test(v) ? v : ""; };
+  const k = pick(b.k, /^(visit|report|form|buy|pay|closed|failed|paid)$/); if (!k) return { ok: false };
+  const c = CacheService.getScriptCache(), d = "st:" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMddHH"), n = Number(c.get(d)) || 0;
+  if (n < 400) {
+    c.put(d, String(n + 1), 4000);
+    sheet("Steps", STEP_HEAD).appendRow([new Date(), k, pick(b.p, /^[a-z0-9-]{1,40}$/), pick(b.s, /^(search|ai|social|whatsapp|other|direct)$/), pick(b.l, /^(hi|en|bn)$/), pick(b.c, /^(in|np|xx)$/), pick(b.f, /^[a-z0-9\/-]{1,60}$/)]);
+  }
+  let w = false; try { w = weeklyMaybe(); } catch (x) { w = "error: " + String(x && x.message || x).slice(0, 120); }
+  return { ok: true, weekly: w };
 }
-function aiWeekly() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("AI"); if (!sh || sh.getLastRow() < 2) return;
-  const since = Date.now() - 7 * 864e5, rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().filter(function (r) { return new Date(r[0]).getTime() >= since; });
-  if (!rows.length) return;
-  const STOP = /^(the|a|an|is|are|of|to|in|for|my|me|i|and|what|how|when|kya|hai|ka|ki|ke|ko|se|me|mein|mera|meri|mere|aaj|kab|kaise|kaun|का|की|के|को|से|में|है|हैं|क्या|मेरा|मेरी|मेरे|मुझे|आज|कब|कैसे|कौन|और|या|तो|भी|इस|यह|ये|पर|हो|कर|करें|बताइए|बताओ|बताएं|please)$/i;
-  const qs = {}, words = {}, pages = {};
-  rows.forEach(function (r) {
-    const q = String(r[3] || "").toLowerCase().replace(/[?।!.,"'“”]+/g, " ").replace(/\s+/g, " ").trim(); if (!q) return;
-    qs[q] = (qs[q] || 0) + 1; pages[r[2] || "-"] = (pages[r[2] || "-"] || 0) + 1;
-    q.split(" ").forEach(function (w) { if (w.length > 2 && !STOP.test(w)) words[w] = (words[w] || 0) + 1; });
-  });
-  const top = function (o, n) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, n).map(function (k) { return "  " + o[k] + " × " + k; }).join("\n"); };
-  const body = "AI helper — last 7 days: " + rows.length + " questions\n\nMost asked (same wording):\n" + top(qs, 15) + "\n\nMost common words (topics):\n" + top(words, 25) +
-    "\n\nWhere people asked from:\n" + top(pages, 10) + "\n\nTip: forward this email to Claude — topics asked again and again can become new pages or reports.\nFull list: the AI tab of your sheet.";
-  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Jyotish Tark — what people asked the AI this week (" + rows.length + ")", body);
+// Once a week, from Monday 8 am (India); no trigger to set up: the payment check or the first visitor of the morning starts it.
+function weeklyMaybe() {
+  const key = String(Math.floor((Date.now() / 864e5 + (5.5 - 8) / 24 - 4) / 7));   // changes every Monday at 8 am India time
+  const pr = PropertiesService.getScriptProperties(), last = pr.getProperty("WEEKLY_SENT") || ""; if (last === key) return false;
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(500)) return false;
+  try {
+    if ((pr.getProperty("WEEKLY_SENT") || "") !== last) return false;
+    pr.setProperty("WEEKLY_SENT", key);
+  } finally { lock.releaseLock(); }
+  weeklySend(); return true;
+}
+function setupAiWeekly() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "aiWeekly") ScriptApp.deleteTrigger(t); }); weeklySend(); }
+function aiWeekly() { weeklyMaybe(); }   // an old Monday trigger may still call this
+function weekRows(name, cols, days) {   // rows of the last days, newest part of the sheet only
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name); if (!sh || sh.getLastRow() < 2) return [];
+  const n = Math.min(6000, sh.getLastRow() - 1), from = Date.now() - days * 864e5;
+  return sh.getRange(sh.getLastRow() - n + 1, 1, n, Math.min(cols, sh.getLastColumn())).getValues().filter(function (r) { return new Date(r[0]).getTime() >= from; });
+}
+function weeklyText() {
+  const W = Date.now() - 7 * 864e5, now = function (r) { return new Date(r[0]).getTime() >= W; }, old = function (r) { return !now(r); };
+  const cnt = function (rows, i) { const o = {}; rows.forEach(function (r) { const k = String(r[i] || "-"); o[k] = (o[k] || 0) + 1; }); return o; };
+  const top = function (o, n) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, n); };
+  const L = [], st = weekRows("Steps", 7, 14), a = st.filter(now), b = st.filter(old), of = function (rows, k) { return rows.filter(function (r) { return r[1] === k; }); };
+  const v = of(a, "visit"), v0 = of(b, "visit").length, FROM = { search: "Google", ai: "ChatGPT jaise AI", social: "Facebook/Instagram", whatsapp: "WhatsApp", direct: "Seedha", other: "Doosri website" }, CN = { in: "India", np: "Nepal", xx: "Baaki desh" };
+  L.push("1. ASLI LOG (robot hata kar)");
+  if (!v.length) L.push("   Ginti abhi shuru hui hai. Agle Somvar se poore hafte ka number aayega.");
+  else {
+    L.push("   Is hafte: " + v.length + (v0 ? "  |  pichhle hafte: " + v0 : ""));
+    const s = cnt(v, 3), c = cnt(v, 5), f = cnt(v, 6);
+    L.push("   Kahan se: " + top(s, 6).map(function (k) { return (FROM[k] || k) + " " + s[k]; }).join(", ")); L.push("   Desh: " + top(c, 3).map(function (k) { return (CN[k] || k) + " " + c[k]; }).join(", "));
+    L.push("   Sabse pehle khula page: " + top(f, 6).map(function (k) { return k + " " + f[k]; }).join(", "));
+  }
+  if (a.length) {
+    L.push("", "2. KHARIDNE KA RAASTA");
+    const S = [["report", "Report ka page dekha"], ["form", "Form bhara"], ["buy", "Kharidne ka button dabaya"], ["pay", "Payment khula"], ["paid", "Payment poora"]];
+    S.forEach(function (x) { L.push("   " + x[1] + ": " + of(a, x[0]).length); });
+    const cl = of(a, "closed").length, fl = of(a, "failed").length; if (cl || fl) L.push("   (payment kholkar band kiya: " + cl + ", payment fail: " + fl + ")");
+    const p = cnt(of(a, "report"), 2); if (Object.keys(p).length) L.push("   Sabse zyada dekhi: " + top(p, 6).map(function (k) { return k + " " + p[k]; }).join(", "));
+  }
+  const od = weekRows(SHEET_ORDERS, HEAD.length, 14), paid = function (r) { return r[3] === "PAID"; }, sum = function (rows) { return rows.filter(function (r) { return String(r[5] || "INR") === "INR"; }).reduce(function (x, r) { return x + (Number(r[4]) || 0); }, 0); };
+  const pa = od.filter(now).filter(paid), pb = od.filter(old).filter(paid), un = od.filter(now).filter(function (r) { return !/^(PAID|FREE)$/.test(String(r[3])); });
+  L.push("", "3. PAISA (aapke apne test bhi isme gine jaate hain)", "   Poore payment: " + pa.length + ", kul ₹" + sum(pa) + "  |  pichhle hafte: " + pb.length + ", ₹" + sum(pb), "   Adhoore: " + un.length + (un.length ? " (naam aur number Orders sheet mein hain)" : ""));
+  un.slice(-6).forEach(function (r) { L.push("     - " + r[2] + " ₹" + r[4] + ", " + Utilities.formatDate(new Date(r[0]), "Asia/Kolkata", "d MMM, h:mm a")); });
+  const q = weekRows("AI", 5, 14), qa = q.filter(now), TP = [["Pyaar / ex", /love|wapas|vapas|वापस|pyaa?r|प्यार|प्रेम|\bex\b|एक्स|crush|क्रश|block|ब्लॉक|gf|bf|girlfriend|boyfriend|रिश्त|risht|rist/i], ["Shaadi", /sh?aa?di|शादी|विवाह|vivah|marri/i], ["Naukri / career", /job|now?kri|naukri|नौकरी|career|करियर|sarkari|सरकारी/i], ["Paisa / karz", /paisa|पैसा|पैसे|money|karz|karj|कर्ज|loan|dhan|धन|business|बिज़नेस/i], ["Padhai", /exam|pariksha|परीक्षा|study|पढ़ाई|result/i], ["Sehat", /health|सेहत|तबीयत|bimari|बीमार/i], ["2027", /2027/]];
+  L.push("", "4. LOGON KE SAWAAL", "   Is hafte: " + qa.length + "  |  pichhle hafte: " + q.filter(old).length);
+  if (qa.length) {
+    L.push("   Vishay: " + TP.map(function (x) { return [x[0], qa.filter(function (r) { return x[1].test(String(r[3])); }).length]; }).filter(function (x) { return x[1]; }).sort(function (x, y) { return y[1] - x[1]; }).map(function (x) { return x[0] + " " + x[1]; }).join(", "));
+    const pg = cnt(qa, 2); L.push("   Page: " + top(pg, 5).map(function (k) { return k + " " + pg[k]; }).join(", "));
+  }
+  const fb = weekRows("AI Feedback", 8, 7), bad = fb.filter(function (r) { return r[1] === "down"; }), good = fb.filter(function (r) { return r[1] === "up"; });
+  if (fb.length) { L.push("   Pasand / napasand: " + good.length + " / " + bad.length); bad.slice(-5).forEach(function (r) { L.push("     - napasand: " + clip(r[6], 90) + (r[2] ? " (" + clip(r[2], 60) + ")" : "")); }); }
+  const cs = weekRows("AI Calls", 5, 7); if (cs.length) L.push("   Expert calls: " + cs.length);
+  const rp = of(a, "report").length, bu = of(a, "buy").length, py = of(a, "pay").length, pd = of(a, "paid").length, tip = [];
+  if (v.length && v.length < 100) tip.push("Asli log abhi kam hain: is hafte sabse zyada zaroorat visitors ki hai.");
+  if (rp >= 15 && bu * 10 < rp) tip.push("Report ka page dekhkar 10 mein se 1 bhi kharidne tak nahi pahunch raha: page par bharosa ya baat saaf karni hogi.");
+  if (bu >= 4 && py * 2 < bu) tip.push("Payment box khulne ke baad aadhe se zyada ruk jaate hain: number maangna ya daam wajah ho sakta hai.");
+  if (py >= 3 && pd * 2 < py) tip.push("Payment khulkar bhi poora nahi ho raha: ek baar khud payment karke dekhein.");
+  if (tip.length) L.push("", "5. DHYAN DEIN"); tip.forEach(function (x) { L.push("   - " + x); });
+  return L.join("\n");
+}
+function weeklySend() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Jyotish Tark: hafte ka hisaab, " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMM yyyy"), weeklyText() + "\n\nYeh email har Somvar subah apne aap aata hai. Poori list: aapki Google Sheet (Steps, Orders, AI).");
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Steps"); if (!sh || sh.getLastRow() < 500) return;
+  const t = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues(), lim = Date.now() - 120 * 864e5; let n = 0; while (n < t.length && new Date(t[n][0]).getTime() < lim) n++;
+  if (n) sh.deleteRows(2, n);
 }
 
 

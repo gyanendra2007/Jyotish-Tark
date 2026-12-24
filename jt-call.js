@@ -174,7 +174,7 @@
     try { sessionStorage.setItem("jt-call-from", JSON.stringify({ path: location.pathname, p: O.persona })); } catch (e) { /* */ }
     er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
     track("call_buy_click", { product: product, minutes: product === "aicall" ? 10 : qty });
-    script("jt-checkout.js?v=51").then(function () {
+    script("jt-checkout.js?v=52").then(function () {
       return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, lang: EN || BN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
     }).then(function (r) {
       if (r && r.order_id) addCall(r.order_id);

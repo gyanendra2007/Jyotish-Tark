@@ -25,7 +25,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <meta charset="UTF-8">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VC4FKQ0TT4"></script>
 <script>window.dataLayer = window.dataLayer || [];function gtag(){{dataLayer.push(arguments);}}gtag('js', new Date());gtag('config', 'G-VC4FKQ0TT4');</script>
-<script src="../jt-analytics.js?v=5" defer></script>
+<script src="../jt-analytics.js?v=6" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
   <meta name="description" content="{desc}">

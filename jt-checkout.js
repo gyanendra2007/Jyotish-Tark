@@ -23,7 +23,10 @@ window.JTCheckout = (function () {
   const SUB = "mahinaauto"; PAGE[SUB] = "mera-mahina.html"; PRICES[SUB] = { inr: 49, usd: 0 };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const ga = (n, p) => { try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
+  const ga = (n, p) => {
+    // the steps of a purchase, counted for the weekly summary (jt-analytics.js)
+    try { const s = { buy_open: "buy", begin_checkout: "pay", rzp_dismiss: "closed", rzp_failed: "failed", purchase_verified: "paid" }[n], q = p || {}; if (s && window.jtStep) window.jtStep(s, q.product || (q.items && q.items[0] && q.items[0].item_name)); } catch (e) { /* */ }
+    try { if (window.gtag) window.gtag("event", n, p || {}); } catch (e) { /* */ } };
   const enabled = () => !!API;
 
   // ---------- visitors outside India ----------
@@ -141,7 +144,7 @@ window.JTCheckout = (function () {
       <p class="jco-e" aria-live="polite"></p>
       <div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button><button type="button" data-go>${T("भुगतान पर जाएँ", "Continue to pay")}</button></div>
       <p style="font-size:13px;margin-top:10px">${T("सुरक्षित ऑनलाइन भुगतान। भुगतान की पुष्टि के बाद रिपोर्ट इसी वेबसाइट पर खुलेगी।", "Secure online payment. Your report opens on this website once the payment is confirmed.")}</p></div>`;
-    document.body.appendChild(ov);
+    document.body.appendChild(ov); ga("buy_open", { product });
     const err = ov.querySelector(".jco-e"), go = ov.querySelector("[data-go]");
     const priceBox = ov.querySelector("[data-price]"), cdIn = ov.querySelector("#jcoCd"), cdMsg = ov.querySelector(".jco-cm");
     const showPrice = () => {
