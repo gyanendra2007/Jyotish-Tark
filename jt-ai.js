@@ -795,7 +795,7 @@
       "<h4>" + T("किससे पूछें?", "Ask whom?") + '</h4><div class="jt-ai-qs">' + '<button type="button" data-pers="auto" aria-pressed="' + !S.pfix + '"><span>' + T("अपने आप चुनें", "Choose for me", "নিজে থেকে বেছে নিন") + "<small>" + T("सवाल के हिसाब से", "By the question you ask", "প্রশ্ন অনুযায়ী") + "</small></span></button>" +
       ["arjun", "meera", "devvrat", "num", "kp", "tara"].map(function (id) { var p = PERS[id]; return '<button type="button" data-pers="' + id + '" aria-pressed="' + (S.pfix === id) + '"><span>' + esc(T(p.n[0], p.n[1])) + "<small>" + esc(T(p.r[0], p.r[1])) + "</small></span></button>"; }).join("") + "</div>" +
       "<h4>" + T("मदद", "Help", "সাহায্য") + '</h4><div class="jt-ai-qs">' +
-      (window.jtBotOpen && !EN && !BN ? row("book", T("परामर्श बुक करें", "Book a consultation"), "ज्ञानेंद्र जी से कॉल, ₹301 से") : '<a href="' + esc(ROOT + "consultation.html") + '"><span>' + T("परामर्श बुक करें", "Book a consultation") + "<small>" + T("ज्ञानेंद्र जी से कॉल, ₹301 से", "A call with Gyanendra ji, from ₹301", "জ্ঞানেন্দ্রজির সঙ্গে কল, ₹301 থেকে") + "</small></span></a>") +
+      (window.jtBotOpen && !EN && !BN ? row("book", T("परामर्श बुक करें", "Book a consultation"), "ज्ञानेंद्र जी से कॉल, ₹301 से") : '<a href="' + esc(ROOT + (EN || BN ? "en/" : "") + "consultation.html") + '"><span>' + T("परामर्श बुक करें", "Book a consultation") + "<small>" + T("ज्ञानेंद्र जी से कॉल, ₹301 से", "A call with Gyanendra ji, from ₹301", "জ্ঞানেন্দ্রজির সঙ্গে কল, ₹301 থেকে") + "</small></span></a>") +
       '<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '" data-from="menu"><span>' + T("भुगतान कैसे करें", "How to pay") + "</span></button>" +
       '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 भुगतान के बारे में (jyotishtark.in से)", "Namaste 🙏 about a payment (from jyotishtark.in)")) + '" target="_blank" rel="noopener"><span>' + T("WhatsApp: भुगतान में मदद", "WhatsApp: payment help") + "</span></a>" +
       row("refer", giftOn ? T("आपका इनाम आया है", "You have a gift") : T("दोस्त को भेजें, इनाम पाएँ", "Invite a friend, get a gift")) + "</div>";
@@ -817,7 +817,7 @@
     if (hostEl) hostEl.removeEventListener("click", onClick);
     hostEl = host;
     host.innerHTML = (opts.back ? '<button type="button" class="jt-bot-back" data-ai="back">← ' + T("मुख्य मेनू", "Menu") + "</button>" : "") +
-      '<div class="jt-ai"><div class="jt-ai-log" role="log" aria-live="polite" tabindex="-1"></div><div class="jt-ai-foot"><div class="jt-ai-chips"></div>' +
+      '<div class="jt-ai" data-no-en><div class="jt-ai-log" role="log" aria-live="polite" tabindex="-1"></div><div class="jt-ai-foot"><div class="jt-ai-chips"></div>' +
       '<form class="jt-ai-f" novalidate><label class="sr-only" for="jtAiQ" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + T("आपका प्रश्न", "Your question") + '</label>' +
       '<textarea id="jtAiQ" rows="1" maxlength="700" placeholder="' + esc(T("अपना प्रश्न लिखें…", "Type your question…")) + '"></textarea><button type="submit" aria-label="' + esc(T("भेजें", "Send")) + '">' + ICO.send + '</button></form>' +
       '<p class="jt-ai-note">' + T("AI से गलती हो सकती है; बड़े फ़ैसलों से पहले ज्योतिषी से बात करें। नाम या फ़ोन न लिखें।", "AI can make mistakes; talk to the astrologer before big decisions. Don't type your name or phone.") + "</p></div></div>";
@@ -1073,6 +1073,8 @@
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
     var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=8"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
+      // people read this on a phone: short, unless they ask for more (the same words as askShape in Code.gs)
+      if (pid !== "tara" && !(/विस्तार|डिटेल|लंबा|लम्बा|गहराई|पूरा बता|पूरी जानकारी|और (ज़्यादा|ज्यादा|बता)|\blamba|\bpura bata|(aur|zyada|jyada) bata|in depth|long answer|tell me more|detail|vistar|explain fully|বিস্তারিত|আরও বল/i.test(q) || (q.match(/[?？]/g) || []).length > 1)) ctx = "REPLY LENGTH (the site owner's rule; it replaces the 150 to 250 words of LAST CHECK, SHAPE): 80 to 130 words in all, in two or three short paragraphs. Stop there.\n" + ctx;
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       var go = function () { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
