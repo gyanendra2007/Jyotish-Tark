@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>आवाज़ चुनें — ज्योतिष तर्क</title>
+<style>
+body{margin:0;background:#FBF5E9;color:#2B1810;font:17px/1.55 Mukta,"Noto Sans Devanagari",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:26px;margin:0 0 6px;line-height:1.3}p{margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin:16px 0 10px}
+.tabs button{flex:1;min-height:48px;border:1.5px solid #D9C7A3;background:#fff;border-radius:12px;font:600 16px inherit;font-family:inherit;color:#5B4636;cursor:pointer}
+.tabs button[aria-selected=true]{background:#7A1F1F;border-color:#7A1F1F;color:#fff}
+#now{background:#fff;border:1px solid #E8DCC4;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E8DCC4;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+li.on{border:2px solid #7A1F1F}
+li div{flex:1;min-width:0}li b{display:block;font-size:18px;line-height:1.3}li small{color:#7A6656;font-size:14.5px}
+li button{min-height:46px;border-radius:12px;font:600 15.5px inherit;font-family:inherit;cursor:pointer;border:0;padding:0 14px}
+.pl{background:#C2410C;color:#fff;min-width:92px}.ch{background:#F3E7CE;color:#5B2A0C}
+button:focus-visible{outline:3px solid #B45309;outline-offset:2px}
+#msg{min-height:26px;color:#9A1B1B;font-weight:600}h2{font-size:18px;margin:20px 0 8px}
+</style>
+</head>
+<body><main>
+<h1>AI एक्सपर्ट की आवाज़ चुनें</h1>
+<p>हर आवाज़ वही बात बोलेगी, उसी रफ़्तार से जैसे कॉल में। “सुनें” दबाएँ; पसंद आए तो “चुनें” दबाएँ। अगली कॉल से वही आवाज़ बोलेगी।</p>
+<div class="tabs" role="tablist"><button type="button" data-p="arjun">अर्जुन जी</button><button type="button" data-p="meera">मीरा जी</button><button type="button" data-p="devvrat">देवव्रत जी</button></div>
+<div id="now">अभी की आवाज़: …</div>
+<p id="msg" role="status"></p>
+<h2>पहले ये सुनें</h2><ul id="top"></ul><h2>बाक़ी आवाज़ें</h2><ul id="rest"></ul>
+</main>
+<script src="jt-call.js?v=202612241527"></script>
+<script>
+(function(){
+var M={Algieba:"मुलायम, गहरी",Sadaltager:"ज्ञानी, ठहरी हुई",Algenib:"भारी, खुरदुरी",Rasalgethi:"समझाने वाली",Umbriel:"सहज, आराम से",Charon:"गंभीर, जानकारी देने वाली",Achird:"दोस्ताना",Schedar:"एक-सी, संतुलित",Iapetus:"साफ़",Orus:"दृढ़",Alnilam:"दृढ़, भारी",Enceladus:"साँसों वाली, धीमी",Zubenelgenubi:"बेफ़िक्र, आम बोलचाल",Sadachbia:"जीवंत",Fenrir:"जोशीली",Puck:"चुलबुली"},
+F={Sulafat:"गर्मजोशी वाली",Gacrux:"परिपक्व",Vindemiatrix:"कोमल",Achernar:"मुलायम",Despina:"चिकनी, शांत",Callirrhoe:"सहज",Kore:"दृढ़",Erinome:"साफ़",Aoede:"हल्की, ताज़ा",Leda:"युवा",Autonoe:"चमकीली",Zephyr:"चमकीली, तेज़",Laomedeia:"खुशमिज़ाज",Pulcherrima:"बेबाक"};
+var T={arjun:"हम्म… अब ध्यान से सुनिए। आपके कर्मक्षेत्र के स्वामी शुक्रदेव, पाँचवें घर में विराजमान हैं। मतलब ये कि… आपकी बुद्धि और आपकी बोली ही आपकी कमाई बनेगी। अक्टूबर दो हज़ार सत्ताईस से समय अनुकूल हो रहा है। तब तक, एक काम को पकड़कर पूरा कीजिए। समझ रहे हैं न?",
+meera:"अच्छा, अब दिल की बात सुनिए। आपके प्रेम वाले घर पर देवगुरु बृहस्पति की कृपा है। मतलब ये कि… रिश्ता धीरे-धीरे बनेगा, पर गहरा बनेगा। जून दो हज़ार सत्ताईस के बाद समय शुभ हो रहा है। तब तक, जो आपको समझे, उसे थोड़ा समय दीजिए। ठीक है न?",
+devvrat:"देखिए… शनिदेव से डरने की ज़रूरत नहीं है। वो परीक्षा लेते हैं, फिर फल भी देते हैं। जैसे किसान बीज बोकर रोज़ मिट्टी नहीं खोदता, वैसे ही ये समय भी भरोसे का है। शनिवार को किसी ज़रूरतमंद को भोजन करा दीजिए। ईश्वर आपका मंगल करें।"};
+var TOP={arjun:4,meera:4,devvrat:4},p="arjun",now={},playing="",$=function(i){return document.getElementById(i)};
+function order(){var k=Object.keys(p==="meera"?F:M);if(p==="devvrat")k=["Sadaltager","Algenib","Algieba","Charon"].concat(k.filter(function(x){return["Sadaltager","Algenib","Algieba","Charon"].indexOf(x)<0}));return k}
+function row(v){var s=p==="meera"?F:M;return '<li class="'+(now[p]===v?"on":"")+'"><div><b>'+v+'</b><small>'+s[v]+(now[p]===v?" · अभी यही है":"")+'</small></div><button type="button" class="pl" data-v="'+v+'">'+(playing===v?"⏹ रोकें":"▶ सुनें")+'</button><button type="button" class="ch" data-c="'+v+'">चुनें</button></li>'}
+function draw(){var k=order(),n=TOP[p];$("top").innerHTML=k.slice(0,n).map(row).join("");$("rest").innerHTML=k.slice(n).map(row).join("");[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.setAttribute("aria-selected",String(b.dataset.p===p))});$("now").innerHTML="अभी की आवाज़: <b>"+(now[p]||"…")+"</b>"}
+function say(t){$("msg").textContent=t||""}
+function err(e){return e==="owner"?"यह पेज सिर्फ़ मालिक के लिए है। इसे उसी ब्राउज़र में खोलें जिसमें आप मालिक मोड में कॉल करते हैं।":"आवाज़ नहीं आ सकी ("+(e||"net")+")। एक बार फिर दबाएँ।"}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.p){JTCall.stopSample();playing="";p=t.dataset.p;say("");draw();return}
+ if(t.dataset.v){var v=t.dataset.v;if(playing===v){JTCall.stopSample();playing="";draw();return}
+  playing=v;draw();say("आवाज़ आ रही है… 2–4 सेकंड");JTCall.sample(v,p,T[p],function(s,m){if(playing!==v)return;if(s==="play")say(v+" बोल रही है…");if(s==="end"){playing="";say("");draw()}if(s==="err"){JTCall.stopSample();playing="";draw();say(err(m))}});return}
+ if(t.dataset.c){var c=t.dataset.c;t.disabled=true;say("सहेजा जा रहा है…");JTCall.voices({persona:p,voice:c}).then(function(r){if(r&&r.ok){now=r.now;draw();say("✅ "+c+" चुन ली गई। अगली कॉल से यही आवाज़ बोलेगी।")}else{t.disabled=false;say(err(r&&r.error))}}).catch(function(){t.disabled=false;say(err())})}});
+draw();JTCall.voices().then(function(r){if(r&&r.ok){now=r.now;draw()}else say(err(r&&r.error))}).catch(function(){say(err())});
+})();
+</script>
+</body></html>

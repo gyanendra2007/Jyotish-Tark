@@ -231,7 +231,7 @@
         facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n")
           .replace(/^CHART FACTS \(cite[^\n]*$/m, "CHART FACTS:").replace(/\[F\d+\]\s*/g, "- ").slice(0, 18000);
         C.facts0 = facts;
-        return post("callstart", { persona: O.persona, ctx: voiceFacts(facts) });
+        return post("callstart", { persona: O.persona, ctx: hiLines(voiceFacts(facts).split("\n")).join("\n") });
       });
     }).then(function (r) {
       if (!r || !r.ok) {
@@ -321,6 +321,29 @@
     var at = Math.max(ctx.currentTime + 0.03, C.playEnd); s.start(at); C.playEnd = at + buf.duration / SLOW;
     C.srcs.push(s); s.onended = function () { var k = C.srcs.indexOf(s); if (k >= 0) C.srcs.splice(k, 1); };
   }
+  // awaaz.html: one voice says a fixed text, through the same breathing and pace as a call
+  function sample(voice, persona, text, tell) {
+    if (C && !C.over && !C.sample) return;
+    if (C && C.sample) stopSample();
+    var ctx = new (window.AudioContext || window.webkitAudioContext)(), me = C = { sample: true, over: false, ctx: ctx, srcs: [], playEnd: 0, stat: {}, lines: [], ai: "" };
+    if (ctx.resume) ctx.resume(); tell("load");
+    post("voicetest", { voice: voice, persona: persona }).then(function (r) {
+      if (C !== me) return;
+      if (!r || !r.ok) return tell("err", r && r.error);
+      var ws = me.ws = new WebSocket(WS + encodeURIComponent(r.token)), began = false;
+      var got = function (t) {
+        var m; try { m = JSON.parse(t); } catch (e) { return; } if (C !== me) return;
+        if (m.setupComplete) ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: text }] }], turnComplete: true } }));
+        var sc = m.serverContent; if (!sc) return;
+        ((sc.modelTurn || {}).parts || []).forEach(function (p) { if (p.inlineData && p.inlineData.data) { if (!began) { began = true; tell("play"); } play(p.inlineData.data, p.inlineData.mimeType); } });
+        if (sc.turnComplete) { try { ws.close(); } catch (e) { /* */ } setTimeout(function () { if (C === me) { stopSample(); tell("end"); } }, Math.max(0, me.playEnd - ctx.currentTime) * 1000 + 150); }
+      };
+      ws.onopen = function () { ws.send(JSON.stringify({ setup: r.setup })); };
+      ws.onmessage = function (e) { if (typeof e.data === "string") got(e.data); else if (e.data && e.data.text) e.data.text().then(got); };
+      ws.onclose = function (e) { if (C === me && !began) tell("err", "closed " + e.code + " " + String(e.reason || "").slice(0, 120)); };
+    }).catch(function () { if (C === me) tell("err", "net"); });
+  }
+  function stopSample() { var c = C; if (!c || !c.sample) return; hush(); c.over = true; try { c.ws && c.ws.close(); } catch (e) { /* */ } try { c.ctx.close(); } catch (e) { /* */ } C = null; }
   function hush() { C.srcs.forEach(function (s) { try { s.stop(); } catch (e) { /* */ } }); C.srcs = []; C.playEnd = 0; }
   // the speech-to-text (and now and then the text model) slips into Urdu letters in a Hindi call: show the same words in Devanagari
   var UR = { "جو": "जो", "کے": "के", "کا": "का", "کی": "की", "کو": "को", "سے": "से", "میں": "में", "ہے": "है", "ہیں": "हैं", "ہوں": "हूँ", "ہو": "हो", "ہی": "ही", "بھی": "भी", "اور": "और", "نے": "ने", "پر": "पर", "یہ": "ये", "وہ": "वो", "کہ": "कि", "تو": "तो", "تھا": "था", "تھی": "थी", "تھے": "थे", "نہیں": "नहीं", "کیا": "क्या", "آپ": "आप", "آپکی": "आपकी", "آپکے": "आपके", "میرا": "मेरा", "میری": "मेरी", "میرے": "मेरे", "مجھے": "मुझे", "اب": "अब", "ابھی": "अभी", "اس": "इस", "ان": "इन", "ایک": "एक", "لیے": "लिए", "لئے": "लिए", "دینے": "देने", "کرنے": "करने", "ہونے": "होने", "کر": "कर", "گا": "गा", "گی": "गी", "گے": "गे", "رہا": "रहा", "رہی": "रही", "رہے": "रहे", "بہت": "बहुत", "کب": "कब", "کیسے": "कैसे", "کیوں": "क्यों", "اچھا": "अच्छा", "ہاں": "हाँ", "جی": "जी", "ساتھ": "साथ", "بات": "बात", "وقت": "वक़्त", "کام": "काम", "شادی": "शादी", "زندگی": "ज़िंदगी", "تک": "तक", "یا": "या", "مگر": "मगर", "لیکن": "लेकिन", "سب": "सब", "کچھ": "कुछ", "کوئی": "कोई", "شکریہ": "शुक्रिया" };
@@ -419,7 +442,7 @@
     O.setChart(fc.args || {}).then(function (res) {
       var same = !!(res && res.ok && C.full && planetsOf(res.chart_facts) && planetsOf(res.chart_facts) === planetsOf(C.full));   // told aloud, but this chart was loaded already
       if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; book(res.chart_facts); O.hasChart = true; C.wrong = 0; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
-      reply(res && res.ok ? Object.assign({}, res, { chart_facts: planetsOf(C.facts0) && planetsOf(C.facts0) === planetsOf(res.chart_facts) ? "The same chart you already have: use the CHART FACTS from your instructions." : voiceFacts(res.chart_facts), note: planetsOf(C.facts0) === planetsOf(res.chart_facts) ? undefined : "This chart replaces any chart in your instructions: use only this one from now on." }) : res || { ok: false });
+      reply(res && res.ok ? Object.assign({}, res, { chart_facts: planetsOf(C.facts0) && planetsOf(C.facts0) === planetsOf(res.chart_facts) ? "The same chart you already have: use the CHART FACTS from your instructions." : hiLines(voiceFacts(res.chart_facts).split("\n")).join("\n"), note: planetsOf(C.facts0) === planetsOf(res.chart_facts) ? undefined : "This chart replaces any chart in your instructions: use only this one from now on." }) : res || { ok: false });
     }, function () { reply({ ok: false, error: "could_not_calculate" }); });
   }
   // The voice model gets only the basics of the chart; every real answer comes through consult_chart. With the full list in
@@ -492,7 +515,7 @@
     return bad;
   }
   // words that would fit anybody, and the names of books, are not worth a caller's minute
-  var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)|लोग आपको[^।]*(लेकिन|पर|मगर)[^।]*(अपनों|भीतर|अंदर)/;
+  var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|काग़?ज़?ज?ा?त|दस्तावेज|रिकॉर्ड पूरे|योग्यताओं की सूची|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)|लोग आपको[^।]*(लेकिन|पर|मगर)[^।]*(अपनों|भीतर|अंदर)/;
   function empty(s) { s = norm(s); if (/लोग आपको/.test(s) && new RegExp(norm("(लेकिन|मगर)[^।]*(अपनों|भीतर|अंदर)")).test(s)) return true; return new RegExp(norm(EMPTY.source)).test(s) && !new RegExp(norm("भाव|घर के|लग्न|नवांश|दशा|" + Object.keys(GH).join("|"))).test(s) && !/20\d\d/.test(s); }
   // years in words or Devanagari digits hid a repeated date from the check
   var YW = { "छब्बीस": 26, "सत्ताईस": 27, "सत्ताइस": 27, "अट्ठाईस": 28, "अट्ठाइस": 28, "अठ्ठाईस": 28, "उनतीस": 29, "तीस": 30, "इकतीस": 31, "बत्तीस": 32, "तैंतीस": 33, "तेंतीस": 33, "चौंतीस": 34, "पैंतीस": 35, "छत्तीस": 36, "सैंतीस": 37, "अड़तीस": 38 };
@@ -584,7 +607,7 @@
   // the closing question: about THIS person, tied to the answer
   var ASKH = function (k) { return "Then close with exactly one personal question" + (k ? ", in these words (only fit the grammar to a woman caller): " + k : " that joins this answer to how this person's mind works (NATURE KEYS)") + " — said warmly, as if you have read them; not one already asked in this call, never yes/no filler. Then listen."; };
   // it used to get a finished paragraph and "speak this fully", and read it out like a newsreader (8 letters a second)
-  var HOW = "These are your NOTES, not a script: do NOT read them out. Explain them to the caller the way you would to someone sitting across from you: SLOWLY, one small thought at a time, in short everyday sentences of your own. Say a point, let it land with a real pause, then say what it means for them (\"मतलब ये कि…\", \"यूँ समझिए…\"), then the next. Slow down and stress the months and the main word. Keep every planet, house and date exactly as noted, add no astrology fact, and leave out anything you already said in this call. ";
+  var HOW = "These are your NOTES, not a script: do NOT read them out. Explain them to the caller the way you would to someone sitting across from you: SLOWLY, one small thought at a time, in short everyday sentences of your own. Say a point, let it land with a real pause, then say what it means for them (\"मतलब ये कि…\", \"यूँ समझिए…\"), then the next. Join the thoughts so that each follows from the one before and the caller sees WHY it is so. Speak as a learned, affectionate guruji (शनिदेव, शुक्रदेव, देवगुरु बृहस्पति … विराजमान हैं). Slow down and stress the main word; say every month with its year. Keep every planet, house and date exactly as noted, add no astrology fact, and leave out anything you already said in this call. ";
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
@@ -619,7 +642,7 @@
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier, part) {
       if (tier === "quick") sent++;
-      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, short: short, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, short: short + (tp === "field" && verdictOf("fieldwhy") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words: " + verdictOf("fieldwhy") : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { if (tier === "strong") strongIn = 1; got(r); }, function () { if (tier === "strong") strongIn = 1; got(null); });
     }
     function got(r) {
@@ -843,5 +866,5 @@
       '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">📞 ' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="refer">🎁 ' + (lsGet("jt-gift", "") === "1" ? T("आपका इनाम आया है — चुनें", "You have a gift — choose it") : T("दोस्त को भेजें, दोनों को इनाम", "Invite a friend, both get a gift")) + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
   }
 
-  window.JTCall = { open: open, addOrder: addCall, isLive: function () { return !!(C && !C.over); } };
+  window.JTCall = { sample: sample, stopSample: stopSample, voices: function (a) { return post("voiceset", a || {}); },  open: open, addOrder: addCall, isLive: function () { return !!(C && !C.over); } };
 })();

@@ -155,6 +155,8 @@ function doPost(e) {
     if (b.action === "refer") return out(refer(b));
     if (b.action === "callinfo") return out(callInfo(b));
     if (b.action === "callstart") return out(callStart(b));
+    if (b.action === "voicetest") return out(voiceTest(b));
+    if (b.action === "voiceset") return out(voiceSet(b));
     if (b.action === "calltick") return out(callTick(b));
     if (b.action === "callend") return out(callEnd(b));
     if (b.action === "callthink") return out(callThink(b));
@@ -421,10 +423,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt14");
+  let t = cache.get("ai:prompt15");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt14", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt15", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -644,10 +646,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt11");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt12");
   if (!t) {
     try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt11", t, 900); } catch (x) { /* */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt12", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
@@ -756,6 +758,36 @@ function callSettleOpen(b) {
   const c = CacheService.getScriptCache(), k = "callopen:" + callWho(b), id = c.get(k); if (!id) return;
   const st = callGet(id); c.remove(k);
   if (st && !st.done) callSettle(id, (st.last - st.start) / 1000 + 20 - 5);
+}
+// awaaz.html (owner only): hear any voice in Hindi exactly as on a call, and choose one for an expert
+const VOICES = "Achird Algenib Algieba Alnilam Charon Enceladus Fenrir Iapetus Orus Puck Rasalgethi Sadachbia Sadaltager Schedar Umbriel Zubenelgenubi Achernar Aoede Autonoe Callirrhoe Despina Erinome Gacrux Kore Laomedeia Leda Pulcherrima Sulafat Vindemiatrix Zephyr".split(" ");
+function voiceMap() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("CALL_VOICES") || "{}") || {}; } catch (x) { return {}; } }
+function voiceNow() { const m = voiceMap(), o = {}; Object.keys(CALL_PERS).forEach(function (p) { o[p] = m[p] || CALL_PERS[p].v[0]; }); return o; }
+function voiceSet(b) {
+  if (!callOwner(b)) return { ok: false, error: "owner" };
+  if (!b.voice) return { ok: true, now: voiceNow() };
+  if (VOICES.indexOf(b.voice) < 0 || !CALL_PERS[b.persona]) return { ok: false, error: "voice" };
+  const m = voiceMap(); m[b.persona] = b.voice; PropertiesService.getScriptProperties().setProperty("CALL_VOICES", JSON.stringify(m));
+  return { ok: true, now: voiceNow() };
+}
+function voiceTest(b) {
+  if (!callOwner(b)) return { ok: false, error: "owner" };
+  const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY"), P = CALL_PERS[b.persona] || CALL_PERS.arjun;
+  if (!key) return { ok: false, error: "off" };
+  if (VOICES.indexOf(b.voice) < 0) return { ok: false, error: "voice" };
+  const how = (callPrompt().match(/HOW YOU SOUND[\s\S]*?\n\n/) || [""])[0], model = String(pr.getProperty("CALL_MODEL") || CALL_MODEL_DEFAULT).trim().replace(/^models\//, "");
+  const sys = { parts: [{ text: "You are " + P.n + ", an AI astrologer voice, speaking Hindi on a phone call. YOUR PERSONALITY: " + P.s + "\n\n" + how + "Say the text you are given, word for word, as if you were thinking it and explaining it to one person. Say nothing else." }] };
+  const mk = function (extra, lc) { return { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: b.voice } } }, lc ? { languageCode: "hi-IN" } : {}) }, extra), systemInstruction: sys }; };
+  let err = "";
+  const tries = [mk({}, true), mk({}, false)], ver = ["v1beta", "v1alpha"];
+  for (let i = 0; i < tries.length; i++) for (let v = 0; v < 2; v++) {
+    const now = Date.now(), r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/" + ver[v] + "/auth_tokens", { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+      payload: JSON.stringify({ expireTime: new Date(now + 180000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: tries[i] }) });
+    let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) { j = {}; }
+    if (r.getResponseCode() === 200 && j.name) return { ok: true, token: j.name, setup: tries[i] };
+    err = r.getResponseCode() + " " + String((j.error && j.error.message) || "").slice(0, 160);
+  }
+  return { ok: false, error: err };
 }
 function callStart(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
