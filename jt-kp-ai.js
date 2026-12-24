@@ -42,7 +42,7 @@
     Object.keys(AREA).forEach(function (k) {
       var A = AREA[k], s = c.sig[c.cusps[A[0]].sub], p = inter(s.viaStar, A[1]), n = inter(s.viaStar, A[2]), lv = p.length && !n.length ? "good" : p.length ? "mixed" : inter(s.all, A[1]).length ? "mid" : "weak";
       if (lv === "weak" && inter(c.sig[c.cusps[A[0]].star].all, A[1]).length) lv = "mid";
-      R.a[k] = { lv: lv, sub: c.cusps[A[0]].sub, via: s.viaStar, self: s.self, per: periods(k, A) };
+      R.a[k] = { lv: lv, sub: c.cusps[A[0]].sub, via: s.viaStar, self: s.self, all: s.all, per: periods(k, A) };
     });
     return R;
   }
@@ -56,7 +56,7 @@
     Object.keys(AREA).forEach(function (k) {
       if (minor && /^(marriage|love|children)$/.test(k)) return;
       var A = AREA[k], r = R.a[k];
-      L.push("VERDICT " + A[4] + ": " + WORD[r.lv][1] + " — cusp " + A[0] + " sub lord " + r.sub + " signifies through star " + r.via.join(",") + ", itself " + r.self.join(",") + " (helping " + A[1].join(",") + "; opposing " + A[2].join(",") + "). Best periods ahead: " + (r.per.length ? r.per.map(function (x) { return x.m + "–" + x.a + " " + my(x.s) + " to " + my(x.e); }).join("; ") : "none stands out"));
+      L.push("VERDICT " + A[4] + ": " + WORD[r.lv][1] + " — cusp " + A[0] + " sub lord is " + r.sub + ". Of the houses " + r.sub + " really signifies (through star " + r.via.join(",") + "; itself " + r.self.join(",") + "), these help: " + (inter(r.all, A[1]).join(",") || "none") + "; these oppose: " + (inter(r.all, A[2]).join(",") || "none") + ". Best periods ahead: " + (r.per.length ? r.per.map(function (x) { return x.m + "–" + x.a + " " + my(x.s) + " to " + my(x.e); }).join("; ") : "none stands out"));
     });
     if (R.now) L.push("Running now: " + R.now.md.lord + " mahadasha (to " + my(R.now.md.end) + "), " + R.now.ad.lord + " antardasha (to " + my(R.now.ad.end) + "), " + R.now.pd.lord + " pratyantar (to " + my(R.now.pd.end) + ")");
     L.push("Ruling planets at this moment: day " + rp.day + "; Moon sign " + rp.moonSign + ", star " + rp.moonStar + "; ascendant sign " + rp.lagnaSign + ", star " + rp.lagnaStar);
