@@ -431,7 +431,7 @@
     if (window.JT_NUM_CTX) return Promise.resolve(window.JT_NUM_CTX);
     if (!S.num) return Promise.resolve(ses("jt-num-ctx"));
     if (!window.JT_NM) window.JT_NM_LIB = 1;   // only the calculations: do not touch this page
-    return need([[function () { return window.NM_CONTENT; }, "numerology-content.js?v=1"], [function () { return window.JT_NM; }, "numerology-tools.js?v=25"], [function () { return window.JTNumAI; }, "jt-num-ai.js?v=1"]]).then(function () {
+    return need([[function () { return window.NM_CONTENT; }, "numerology-content.js?v=1"], [function () { return window.JT_NM; }, "numerology-tools.js?v=25"], [function () { return window.JTNumAI; }, "jt-num-ai.js?v=2"]]).then(function () {
       var M = window.JT_NM.model(S.num.d, S.num.n || ""); return M ? window.JTNumAI.facts(M) : "";
     });
   }
@@ -506,7 +506,13 @@
     var F = lastCtx, g = function (re) { var m = F.match(re); return m ? m[1] : ""; }, mu = g(/^Birth number (\d+)/m), lp = g(/^Life path (\d+)/m), l2 = g(/^Life path \d+ \(also (\d+)/m), nn = g(/^Name number (\d+)/m);
     var fix = function (re, v, v2) { if (v) t = t.replace(re, function (all, a, n) { return n === v || n === v2 ? all : a + v; }); };
     fix(/((?:आपका|आपके|aapka|your) (?:मूलांक|जन्मांक|mulank|birth number)(?: है| hai| is)? ?\*{0,2})(\d+)/gi, mu); fix(/((?:आपका|आपके|aapka|your) (?:भाग्यांक|bhagyank|life path)(?: number)?(?: है| hai| is)? ?\*{0,2})(\d+)/gi, lp, l2); fix(/((?:आपका|आपके|aapka|your) (?:नामांक|namank|name number)(?: है| hai| is)? ?\*{0,2})(\d+)/gi, nn);
-    return t;
+    // a personal year given to the wrong calendar year: that sentence goes
+    var ys = {}, yl = F.match(/^YEARS TO COMPARE[^\n]*/m); if (yl) (yl[0].match(/20\d\d = \d/g) || []).forEach(function (x) { ys[x.slice(0, 4)] = x.slice(-1); });
+    var out = t.split("\n").map(function (l) { return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) {
+      var y = s.match(/20\d\d/g) || [], p = s.match(/(?:व्यक्तिगत वर्ष|पर्सनल ईयर|personal year|ব্যক্তিগত বর্ষ)(?: number| का अंक| अंक| नंबर| is| hai| है)?[ :*]*(\d)(?!\d)/i);
+      return !(p && y.length === 1 && ys[y[0]] && ys[y[0]] !== p[1]);
+    }).join(""); }).join("\n").trim();
+    return out.length > 90 ? out : t;
   }
   function guardFacts(q, ctx) {
     ctx = focusTime(q, ctx);
@@ -653,7 +659,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241545").then(function () {
+    script("jt-call.js?v=202612241546").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -910,11 +916,12 @@
     var at = planetHouses(), cut = 0; if (!at || !S.chart) return t;
     var ms = String(S.chart.sum || "").match(/Moon sign \(rashi\): (\w+)/), i = ms ? RAS.indexOf(ms[1]) : -1;
     if (i >= 0) t = t.replace(new RegExp("(आपकी (?:चंद्र |जन्म )?राशि )(" + RASH.join("|") + ")(?= है| हैं| होने)", "g"), function (all, a) { return a + RASH[i]; });
+    var facts = (lastFacts || []).map(function (x) { return x.text; }).join("\n"), TR = window.JTTruth, no = function (s) { try { return TR ? !!TR.wrong(s, facts) : false; } catch (e) { return false; } };   // lords, yogas, signs, pairs, influence, running dasha: jt-truth.js
     var out = t.split("\n").map(function (l) {
-      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at) || wrongAspect(s, at); if (w) cut++; return !w; }).join("");
+      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at) || wrongAspect(s, at) || no(s); if (w) cut++; return !w; }).join("");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_place", { n: cut }); } catch (e) { /* */ }
-    return out.length > 160 ? out : t;
+    return out.length > 90 ? out : t;
   }
   function tidy(t, q, hist) {
     t = trueChart(t); t = onlyKnownDates(t, q); if (S.pfix === "num") t = ownNumbers(t);
@@ -965,7 +972,8 @@
     var pid = pickPersona(q); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
-    own.then(function () { return context(q); }).then(function (ctx) {
+    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=1"]]).catch(function () { /* the answer comes without this check */ });
+    own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       var go = function () { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };

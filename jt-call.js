@@ -243,6 +243,7 @@
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
       C.best = 0;   // the stronger free models took over a minute on real calls: the quick one, given time to think, writes them all C.su = r.su;
+      if (!window.JTTruth) script("jt-truth.js?v=1").catch(function () { /* the call goes on without this check */ });
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
@@ -418,7 +419,7 @@
       C.turnDone = !(C.partAt && Date.now() - C.partAt < 9000);
       if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
       if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
-      caption(); C.drop = false; rescue(); lateAsk();
+      caption(); C.drop = false; if (!slip()) { rescue(); lateAsk(); }
     }
   }
   // Google makes the speech faster than it is heard, so a question asked over the playing voice used to wait behind the rest of
@@ -574,8 +575,33 @@
       return s.replace(new RegExp("(" + hs + ")(?: भाव| घर) के स्वामी (" + gs + ")(?= )(?! के साथ)", "g"), function (all, h, g) { return !own[g].length || own[g].indexOf(idx(HN, h)) >= 0 ? all : name(g); });
     }).join("");
   }
+  // jt-truth.js: lords, yogas, signs, influence, running dasha (all languages), and months that stand nowhere in the chart lines
+  function untrue(s) {
+    var TR = window.JTTruth; if (!TR || !C || !C.full) return "";
+    try {
+      var w = TR.wrong(s, C.full); if (w) return w;
+      var ok = C.months || (C.months = {}); if (C.monthsOf !== C.full) { C.monthsOf = C.full; C.months = ok = {}; TR.months(C.full).forEach(function (x) { ok[x] = 1; }); }
+      if (Object.keys(ok).length < 3) return "";
+      TR.months(years(C.lines.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; }).join(" ") + " " + C.me)).forEach(function (x) { ok[x] = 1; });
+      return TR.months(EN || BN ? s : years(s)).some(function (x) { return !ok[x]; }) ? "that month is not in the chart lines. " + String(C.full.match(/VERDICTS[^\n]*?\): ([^\n]*)/) || "").split(" | ").filter(function (x) { return /time:|income:|foreign:/.test(x); }).map(function (x) { return x.replace(/^.*?((?:love|marriage|career|study)time|income|foreign):/, "$1:"); }).join(" | ") : "";
+    } catch (e) { return ""; }
+  }
+  function known(facts) { var TR = window.JTTruth; if (TR && C && facts) { untrue(""); TR.months(facts).forEach(function (x) { (C.months = C.months || {})[x] = 1; }); } return facts; }
+  function truthful(t) {
+    var parts = t.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.\n]*\s*/g) || [t], keep = parts.filter(function (s) { return !untrue(s); }).join("").trim();
+    C.stat.cut = (C.stat.cut || 0) + (keep.length < t.length - 5 ? 1 : 0); return keep.length > 80 ? keep : t;
+  }
+  // what the voice said in its own words is checked too; a slip is put right by the expert in the next breath
+  function slip() {
+    var L = C.lines, a = L[L.length - 1]; if (!a || a[0] || a[2] || !C.full || C.other || C.mid || C.ready.length || (C.fixed || 0) >= 2 || left() < 25) return false;
+    var hit = "", why = ""; (a[1].match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*/g) || []).some(function (s) { why = /[?]\s*$/.test(s) ? "" : untrue(s); if (why) hit = s.trim(); return !!why; });
+    if (!hit) return false;
+    C.fixed = (C.fixed || 0) + 1; C.stat.slip = C.fixed;
+    try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[NOTE, not from the caller: one thing you just said does not agree with their chart: \"" + hit.slice(0, 300) + "\" The chart says: " + why.slice(0, 700) + " Put just this right in ONE short, natural sentence, as a careful person corrects a slip (" + (EN ? "\"Let me correct one thing…\"" : BN ? "\"একটা কথা ঠিক করে দিই…\"" : "\"एक बात ठीक कर दूँ…\"") + "), then stop and let them speak. Never mention this note.]" }] }], turnComplete: true } })); C.turnDone = false; } catch (e) { return false; }
+    return true;
+  }
   function fresh(t, short) {
-    t = tidy(t); if (EN || BN) return t; t = vary(years(lords(noBook(t)))); short = years(short || "");
+    t = tidy(t); if (EN || BN) return truthful(t); t = vary(years(lords(noBook(t)))); short = years(short || "");
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     var res = TRAIT.map(function (re) { return new RegExp(norm(re.source)); }), used = res.map(function (re) { return re.test(said); });
     var dates = (norm(short || "").match(/[^\s;]+ 20\d\d/g) || []), cut = 0, parts = t.match(/[^।?!\n]+[।?!]*\s*/g) || [t];
@@ -584,14 +610,14 @@
     var said2 = function (ns, i) { return i < 2 && bits.length > 1 && bits.filter(function (x) { return ns.indexOf(x) >= 0; }).length >= 2 && !/भाव|घर (में|के)/.test(ns); };
     var keep = parts.filter(function (s, i) {
       var ns = norm(s), again = res.map(function (re) { return re.test(ns); });
-      var drop = badAspect(s) || badPlace(s) || badPair(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
+      var drop = badAspect(s) || badPlace(s) || badPair(s) || !!untrue(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
       if (!drop && i > 1 && i === parts.length - 1 && /[?]\s*$/.test(s)) drop = true;   // the closing question comes separately
       if (drop) cut++; else again.forEach(function (x, j) { if (x) used[j] = true; });
       return !drop;
     }).join("").trim();
     if (cut) keep = keep.replace(/^(दूसरी|तीसरी) बात( ये है कि| यह है कि)?,? ?/, "");   // the first reason was cut: do not open with "secondly"
     C.stat.cut = (C.stat.cut || 0) + cut;
-    return keep.length > 220 ? keep : parts.filter(function (s) { return !badAspect(s) && !badPlace(s) && !badPair(s); }).join("").trim() || t;
+    return keep.length > 220 ? keep : parts.filter(function (s) { return !badAspect(s) && !badPlace(s) && !badPair(s) && !untrue(s); }).join("").trim() || t;
   }
   // closing questions that make people talk: used when the writer gives a yes/no question or none
   var QS = {
@@ -662,7 +688,7 @@
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier, part) {
       if (tier === "quick") sent++;
-      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, short: short + (tp === "field" && verdictOf("fieldwhy") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words: " + verdictOf("fieldwhy") : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, short: short + (tp === "field" && verdictOf("fieldwhy") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words: " + verdictOf("fieldwhy") : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { if (tier === "strong") strongIn = 1; got(r); }, function () { if (tier === "strong") strongIn = 1; got(null); });
     }
     function got(r) {

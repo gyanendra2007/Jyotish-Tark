@@ -26,7 +26,12 @@
     miss.slice(0, 4).forEach(function (n) { var R = C.LS && C.LS[n]; if (R && R.en) L.push("Missing " + n + ": " + R.en.map(plain).join(" | ").slice(0, 420)); });
     var Y1 = year(M); L.push("THEME YEAR (use this one in the summary): " + Y1.y + " is personal year " + Y1.n + ": " + en(C.PY2 && C.PY2[Y1.n]));
     if (Y1.y !== M.Y) L.push(M.Y + ", now ending, was personal year " + M.py + ".");
-    L.push("Coming months (personal month; good dates): " + M.months.slice(0, 6).map(function (m) { return J.MON.en[m.m - 1] + " " + m.y + " = " + m.pm + " (" + m.lucky.join(", ") + ")"; }).join("; "));
+    var ys = [], fr = J.LUCKY[p.mulank], UP = { 1: 3, 8: 3, 6: 2, 3: 2, 5: 2, 2: 1, 4: 0, 7: 0, 9: 0 }; for (var y = Y1.y; y < Y1.y + 6; y++) { var pn = J.root(p.d + p.mo + J.root(y)) || 9; ys.push({ y: y, n: pn, s: UP[pn] + (fr.indexOf(pn) >= 0 ? 1.5 : 0) }); }
+    var pick = function (o) { var r = []; o.forEach(function (n) { ys.forEach(function (x) { if (x.n === n) r.push(x.y); }); }); return r.slice(0, 2).join(", then ") || "none stands out"; };
+    L.push("YEARS TO COMPARE (personal year, theme; * = friendly to the birth number): " + ys.map(function (x) { return x.y + " = " + x.n + (fr.indexOf(x.n) >= 0 ? "*" : "") + " (" + J.PM[x.n][1] + ")"; }).join("; "));
+    var best = ys.slice().sort(function (a, b) { return b.s - a.s || a.y - b.y; });
+    L.push("BEST OF THESE YEARS: overall " + best[0].y + ", then " + best[1].y + "; slower, for groundwork " + best[5].y + " | work, money " + pick([8, 1, 3]) + " | new start, own business " + pick([1, 5, 8]) + " | job change, travel " + pick([5, 1]) + " | marriage, home, family " + pick([6, 2]) + " | study, research " + pick([7, 3, 4]) + " | finishing old matters " + pick([9]));
+    L.push("Coming months (personal month; good dates): " + M.months.slice(0, 12).map(function (m) { return J.MON.en[m.m - 1] + " " + m.y + " = " + m.pm + " (" + m.lucky.join(", ") + ")"; }).join("; "));
     if (age < 18) L.push("This is a child or teenager: speak of nature, studies and habits only; nothing about marriage, love or earning.");
     return L.join("\n");
   }

@@ -426,10 +426,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt19");
+  let t = cache.get("ai:prompt20");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt19", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt20", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -498,7 +498,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q)) + mid }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q) + askShape(b)) + mid }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -703,6 +703,16 @@ function followNote(b) {
   if (!Array.isArray(b.hist) || !b.hist.length) return "";
   return "\n\nTHIS IS THE MIDDLE OF A CONVERSATION: do not greet, do not say your own name or role again, and do not repeat a point (a planet, a yoga, a house) you have already explained; answer the new question directly from the first sentence." +
     (isAck(b) ? " The visitor is only acknowledging your last answer, not asking anything: reply in one or two short, warm sentences, with no reading, no headings, no chart facts, no links, no reports and no prices, and leave out the SUGGEST line. If your last message ended with an offer or a question, you may take that one step in two or three sentences." : "");
+}
+// the kind of question decides the shape, so that answers do not all look alike
+function askShape(b) {
+  const q = String(b.q || ""), pid = String(b.persona || "");
+  if (isAck(b) || pid === "tara" || (q.length < 4) || /₹|price|कीमत|दाम|payment|भुगतान|refund|report|रिपोर्ट|पंचांग|panchang|मुहूर्त|muhurat|उपाय|upay|remed/i.test(q)) return "";
+  const long = /विस्तार|डिटेल|पूरा बता|पूरी जानकारी|detail|vistar|explain fully|বিস্তারিত/i.test(q) || (q.match(/[?？]/g) || []).length > 1;
+  const why = /क्यों|क्यूँ|क्यूं|कैसे पता|वजह|\b(kyu|kyun|kyon|why|kaise pata|how do you know)\b|কেন/i.test(q), when = /कब|किस साल|किस महीने|कितने (दिन|महीने|साल)|कौन.?सा साल|\b(kab|when|kis saal|which year|kitne (din|mahine|saal))\b|কবে|কখন/i.test(q),
+    which = /कौन|किस |कैसा|कैसी|कैसे|\b(kaun|kon|konsa|kaunsa|kaisa|kaisi|which|what kind|what)\b|কোন|কেমন/i.test(q);
+  const k = why ? "a WHY question: the one deciding reason first, then how it shows in life; no dates, no advice unless asked" : when ? "a WHEN question: the period with month and year is the first sentence, bold; then why then; hardly any advice" : which ? "a WHICH / WHAT IS IT LIKE question: name the thing or paint the picture first; then the reason" : "answer which way it leans in the first sentence, bold; then the reason; then one step";
+  return "\n\nLAST CHECK, SHAPE: this is " + k + ". The first sentence is the plain answer itself, without any planet, house, yoga or dasha in it. " + (long ? "180 to 280 words." : "70 to 120 words, two or three short paragraphs, no headings, no bullet list.") + " One reason, at most two. Do not end with a list of tips.";
 }
 function askLang(q) {
   const l = langOf(q);
