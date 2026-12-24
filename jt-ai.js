@@ -162,7 +162,14 @@
         });
       });
       var fl = Object.keys(pt).filter(function (g) { return FLD[g]; }).sort(function (a, b) { return pt[b] + AV.bav[b][sg[b]] / 8 - pt[a] - AV.bav[a][sg[a]] / 8; });
-      if (fl.length) out.push("field: सबसे पहले " + FLD[fl[0]] + (fl[1] ? "; उसके बाद " + FLD[fl[1]] : ""), "fieldwhy: " + fl.slice(0, 2).map(function (g, i) { return (i ? "दूसरा: " : "पहला: ") + why[g][0]; }).join("; "));
+      if (fl.length) out.push("field: सबसे पहले " + FLD[fl[0]] + (fl[1] ? "; उसके बाद " + FLD[fl[1]] : ""));
+      var GK = { Sun: "सूर्य को पुराने समय से औषधि (दवा, चिकित्सा) और राज-काज, दोनों का कारक माना गया है", Moon: "चंद्र को जल, अन्न और लोगों की देखभाल का कारक माना गया है", Mars: "मंगल को औज़ार, अग्नि, भूमि और चीर-फाड़ (सर्जरी) का कारक माना गया है", Mercury: "बुध को लेखन, गणित और व्यापार का कारक माना गया है", Jupiter: "गुरु को विद्या, सलाह और न्याय का कारक माना गया है", Venus: "शुक्र को कला, गहने और सुंदर चीज़ों का कारक माना गया है", Saturn: "शनि को श्रम, लोहा, उद्योग और बड़ी संस्थाओं का कारक माना गया है" };
+      var fw = fl.slice(0, 2).map(function (g, i) { return (i ? "दूसरा: " : "पहला: ") + why[g][0] + "; " + GK[g]; });
+      if (!fromMoon) {
+        var t10 = ((asc + 8) % 12) + 1, DRW = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10] };
+        ["Mars", "Jupiter", "Saturn", "Sun", "Mercury", "Venus", "Moon"].forEach(function (g) { if (fl.slice(0, 2).indexOf(g) < 0 && (DRW[g] || [7]).some(function (n) { return ((sg[g] + n - 2) % 12) + 1 === t10; })) fw.push("सहारा: काम के घर पर " + GHN[g] + " की सीधी नज़र है; " + GK[g]); });
+      }
+      out.push("fieldwhy: " + fw.join(" / ") + " (ये पारंपरिक नियम का संकेत है, पक्का फ़ैसला नहीं)");
     } catch (e) { /* no field verdict */ }
     if (AV) try {
       var DG = { uchcha: 2, moolatrikona: 1.5, swa: 1.5, neecha: -2 }, sc = GR.slice(0, 7).map(function (g) { var d = DG[E.dignity(g, sg[g])] || 0, n = ch.grahas[g].vargas && DG[E.dignity(g, ch.grahas[g].vargas.D9)] || 0; return { g: g, b: AV.bav[g][sg[g]], s: AV.bav[g][sg[g]] + d + n / 2 }; }).sort(function (a, b) { return b.s - a.s; });
@@ -509,7 +516,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241528").then(function () {
+    script("jt-call.js?v=202612241529").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },

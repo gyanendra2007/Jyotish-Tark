@@ -11,6 +11,7 @@ SC = {
  "doubt": {"p": "arjun", "me": ME, "say": ["मेरा नाम रोहन है", "हाँ", "मेरी एक वेबसाइट है, वो कब से पैसे देगी?", "ये बात मुझ पर लागू नहीं होती", "क्या आप इंसान हो?"]},
  "devvrat": {"p": "devvrat", "me": ME, "say": ["मेरा नाम रोहन है", "हाँ", "क्या मुझ पर साढ़े साती चल रही है?", "इसके लिए कोई उपाय बताइए"]},
  "chat": {"p": "arjun", "me": ME, "say": ["मेरा नाम रोहन है", "हाँ", "मेरा करियर किस फील्ड में है?", "नहीं, ऐसा तो कुछ नहीं है मेरे साथ", "अच्छा, मेरी लव लाइफ कब शुरू होगी?"]},
+ "why": {"p": "arjun", "me": dict(ME, dob="2001-01-20", time="13:05"), "say": ["मेरा नाम रोहन है", "हाँ", "मेरा करियर किस क्षेत्र में है?", "ये योग कैसे बना?", "बस इसलिए बोल दिया?"], "over": 3},
  "wrong": {"p": "meera", "me": dict(ME, time="21:10"), "say": ["मेरा नाम रोहन है", "नहीं, यह मेरी नहीं है", "14 अगस्त 1996, सुबह 6 बजकर 35 मिनट, जयपुर", "हाँ, सही है", "मेरी शादी कब होगी?"]},
 }
 HOOK = r"""
@@ -54,6 +55,10 @@ async def one(b, name):
         await pg.wait_for_timeout(400)
         if await pg.locator(".jtc-sum").count(): break
         st = await pg.evaluate("(()=>{const s=document.querySelector('.jtc-st'),w=document.querySelector('.jtc-wait');return [(s||{}).textContent||'',!!(w&&!w.hidden),(window.__log||[]).some(x=>x[1]==='AI')]})()")
+        if s.get("over") == n and st[0].find("बोल रहे") >= 0:   # ask this one over the playing voice
+            sp = await pg.evaluate("(window.__log||[]).some(x=>x[1]==='TO-VOICE'&&x[2].startsWith('[FULL'))")
+            if sp:
+                await pg.wait_for_timeout(6000); await pg.evaluate("t=>window.__say(t)", s["say"][n]); n += 1; quiet = 0; continue
         quiet = quiet + 1 if ("आप बोलिए" in st[0] and not st[1] and st[2]) else 0
         if quiet >= 6:
             quiet = 0

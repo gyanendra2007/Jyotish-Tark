@@ -406,20 +406,39 @@
     if (m.toolCall && m.toolCall.functionCalls) { m.toolCall.functionCalls.forEach(tool); return; }
     if (m.goAway && C.handle) { var old = C.ws; connect(true); setTimeout(function () { try { old.close(); } catch (e) { /* */ } }, 300); return; }
     var sc = m.serverContent; if (!sc) return;
-    if (sc.interrupted) { hush(); if (C.ai) { C.lines.push(["", tidy(C.ai) + " …"]); C.ai = ""; } }
-    if (sc.inputTranscription && sc.inputTranscription.text) { C.me += sc.inputTranscription.text; C.heard = Date.now(); caption(); }   // real words, not room noise
+    if (sc.interrupted) { C.mid = ""; C.drop = false; hush(); if (C.ai) { C.lines.push(["", tidy(C.ai) + " …"]); C.ai = ""; } }
+    if (sc.inputTranscription && sc.inputTranscription.text) { C.me += sc.inputTranscription.text; C.heard = Date.now(); caption(); cutIn(sc.inputTranscription.text); }   // real words, not room noise
     if (sc.outputTranscription && sc.outputTranscription.text) { if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; } C.ai += sc.outputTranscription.text; caption(); }
     if (sc.modelTurn && sc.modelTurn.parts) {
       C.turnDone = false; C.partAt = 0;
-      sc.modelTurn.parts.forEach(function (pt) { if (pt.inlineData && pt.inlineData.data) play(pt.inlineData.data, pt.inlineData.mimeType); });
+      sc.modelTurn.parts.forEach(function (pt) { if (pt.inlineData && pt.inlineData.data && !C.drop) play(pt.inlineData.data, pt.inlineData.mimeType); });
     }
     if (sc.turnComplete) {
       meter();
       C.turnDone = !(C.partAt && Date.now() - C.partAt < 9000);
       if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
       if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
-      caption(); rescue();
+      caption(); C.drop = false; rescue(); lateAsk();
     }
+  }
+  // Google makes the speech faster than it is heard, so a question asked over the playing voice used to wait behind the rest of
+  // the old answer, or got lost in it. Real words of the caller (not "हाँ", "अच्छा", nor the voice's own echo) stop the playing.
+  var ASKS = /[?？]|कब|क्या|कौन|कैस|किस|कहाँ|कहां|क्यों|क्यूं|कितन|बताओ|बताइ|रुको|रुकिए|सुनो|\b(kab|kya|kaun|kon|kais|kis|kaha|kyu|kyo|kitn|bata|ruk|when|what|why|how|which|wait|stop)/i;
+  function cutIn(piece) {
+    var playing = C.ctx.currentTime < C.playEnd - 0.3; if (!playing && !C.mid) return;
+    C.mid = (C.mid || "") + piece;
+    var t = tidy(C.mid).trim(), said = norm(C.lines.slice(-3).filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
+    if (t.split(/\s+/).length < 3 || !ASKS.test(t) || said.indexOf(norm(t).replace(/[?।]/g, "").trim()) >= 0) return;
+    if (playing) { hush(); C.stat.cutin = (C.stat.cutin || 0) + 1; C.drop = !C.turnDone; C.ready.length && (C.ready = []); }
+  }
+  function lateAsk() {
+    var q = tidy(C.mid || "").trim(), at = Date.now(); C.mid = "";
+    if (!q || q.split(/\s+/).length < 3 || !ASKS.test(q)) return;
+    C.lateAt = at;
+    setTimeout(function () {   // the voice has not turned to it by itself
+      if (!C || C.over || !C.live || C.lateAt !== at || !C.turnDone || C.ctx.currentTime < C.playEnd - 0.05) return;
+      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[The caller asked this while you were still speaking, and has not been answered: " + q + "] Answer exactly this now. If it is about their chart, call consult_chart first." }] }], turnComplete: true } })); C.turnDone = false; } catch (e) { /* */ }
+    }, 1800);
   }
   // if the voice still asks for details it already has, it is put right at once and answers the question that was asked
   function rescue() {
@@ -820,7 +839,7 @@
     C.stat.last = +u.promptTokenCount || 0; C.un = 0;
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) + ", chat " + (x.chat || 0) + ", breaths " + (x.gaps || 0) + " in " + Math.round(x.said || 0) + " s of speech" : ""); }
+  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) + ", chat " + (x.chat || 0) + ", cut in " + (x.cutin || 0) + ", breaths " + (x.gaps || 0) + " in " + Math.round(x.said || 0) + " s of speech" : ""); }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;
