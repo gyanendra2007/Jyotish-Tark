@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var CSS = ".jtv.jtv{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:46px;border:1.5px solid #D9C7A3;border-radius:12px;background:#FFFBF2;color:#7A1F1F;font-size:20px;cursor:pointer;padding:0 8px}" +
+  var CSS = ".jtv.jtv{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:46px;border:1.5px solid #D9C7A3;border-radius:12px;background:#FFFBF2;color:#7A1F1F;font-size:16px;font-weight:600;gap:6px;cursor:pointer;padding:0 10px}" +
     ".jtv.jtv:hover{border-color:#B8892B}.jtv.jtv.on{background:#B91C1C;border-color:#B91C1C;color:#fff;animation:jtvp 1.2s ease-in-out infinite}" +
     "@keyframes jtvp{0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,.45)}50%{box-shadow:0 0 0 8px rgba(185,28,28,0)}}@media (prefers-reduced-motion:reduce){.jtv.jtv.on{animation:none}}" +
     ".jtv-tip{font-size:13px;color:#B91C1C;margin:4px 2px 0;min-height:0}";
@@ -15,7 +15,7 @@
     if (!document.getElementById("jtvCss")) { var st = document.createElement("style"); st.id = "jtvCss"; st.textContent = CSS; document.head.appendChild(st); }
     var en = o.lang === "en";
     var b = document.createElement("button");
-    b.type = "button"; b.className = "jtv"; var idle = o.label ? "🎤 " + o.label : "🎤"; b.textContent = idle;
+    b.type = "button"; b.className = "jtv"; var idle = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>' + (o.label ? "<span>" + o.label + "</span>" : ""); b.innerHTML = idle;
     b.setAttribute("aria-label", en ? "Speak your question" : "बोलकर पूछें"); b.title = en ? "Speak your question" : "बोलकर पूछें";
     (o.before && o.before.parentNode ? o.before.parentNode.insertBefore(b, o.before) : ta.insertAdjacentElement("afterend", b));
     var tip = null;
@@ -24,7 +24,7 @@
       tip.textContent = msg || "";
     }
     var rec = null, base = "", listening = false;
-    function stop() { listening = false; b.classList.remove("on"); b.textContent = idle; b.setAttribute("aria-pressed", "false"); if (rec) { try { rec.stop(); } catch (e) { /* */ } } if (active === stop) active = null; }
+    function stop() { listening = false; b.classList.remove("on"); b.innerHTML = idle; b.setAttribute("aria-pressed", "false"); if (rec) { try { rec.stop(); } catch (e) { /* */ } } if (active === stop) active = null; }
     b.addEventListener("click", function () {
       if (listening) { stop(); return; }
       if (active) active();                              // stop any other box that is listening

@@ -95,9 +95,9 @@
 
   </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
-  <link rel="stylesheet" href="jt-theme.css?v=32">
-  <link rel="stylesheet" href="tarot-studio.css?v=96">
-  <script src="jt-site.js?v=174" defer></script>
+  <link rel="stylesheet" href="jt-theme.css?v=33">
+  <link rel="stylesheet" href="tarot-studio.css?v=97">
+  <script src="jt-site.js?v=175" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -141,16 +141,10 @@
     <nav aria-label="Breadcrumb" class="tt-crumb"><a href="en/">Home</a> / <span>Tarot reading</span></nav>
 
     <section class="tt-hero">
-      <p class="tt-kicker">॥ 78 cards · in English ॥</p>
-      <h1>Free <span>tarot card</span> reading</h1>
-      <p>Write what is on your mind in your own words, think of the person you are asking about, and pick three cards. You get a full reading written for your question and your cards — and you can ask more about the same cards.</p>
+      <div><h1>Free tarot card reading</h1>
+      <p>Hold one question in mind and pick three cards.</p></div>
+      <div class="tt-trio" aria-hidden="true"><img src="/images/tarot/the-moon.webp" alt="" width="282" height="509"><img src="/images/tarot/the-star.webp" alt="" width="282" height="509"><img src="/images/tarot/the-lovers.webp" alt="" width="282" height="509" fetchpriority="high"></div>
     </section>
-
-    <ol class="tt-steps" aria-label="Steps of the reading">
-      <li class="on"><b>1</b><span data-tt-hi="प्रश्न चुनें" data-tt-en="Choose a question">Choose a question</span></li>
-      <li><b>2</b><span data-tt-hi="कार्ड चुनें" data-tt-en="Pick cards">Pick cards</span></li>
-      <li><b>3</b><span data-tt-hi="विश्लेषण पढ़ें" data-tt-en="Read your analysis">Read your analysis</span></li>
-    </ol>
 
     <form id="ttForm" class="tt-panel" novalidate>
       
@@ -167,35 +161,29 @@
         <div id="ttPersons" class="tt-chiprow"></div>
         <p class="tt-mind"><span data-tt-hi="उस व्यक्ति का नाम मन में रखें और कार्ड चुनते समय उन्हीं के बारे में सोचें। नाम लिखने की ज़रूरत नहीं।" data-tt-en="Keep that person's name in your mind and think of them while you pick the cards. No need to type the name.">Keep that person's name in your mind and think of them while you pick the cards. No need to type the name.</span></p>
       </fieldset>
+      <details class="tt-opt"><summary><span data-tt-hi="7 कार्ड चाहिए या नाम जोड़ना है?" data-tt-en="Want 7 cards, or to add your name?">Want 7 cards, or to add your name?</span></summary>
       <fieldset class="tt-step tt-ncount-box"><legend><span data-tt-hi="कितने कार्ड?" data-tt-en="How many cards?">How many cards?</span></legend><div class="tt-ncount"><label><input type="radio" name="ttN" value="3" checked><span><span data-tt-hi="3 कार्ड" data-tt-en="3 cards">3 cards</span><small data-tt-hi="जल्दी और साफ़ जवाब" data-tt-en="Quick, clear answer">Quick, clear answer</small></span></label><label><input type="radio" name="ttN" value="7"><span><span data-tt-hi="7 कार्ड" data-tt-en="7 cards">7 cards</span><small data-tt-hi="विस्तार से — अतीत से परिणाम तक" data-tt-en="In depth — from past to outcome">In depth — from past to outcome</small></span></label></div></fieldset>
       <label class="tt-field tt-namef"><span data-tt-hi="आपका नाम (वैकल्पिक)" data-tt-en="Your name (optional)">Your name (optional)</span>
         <input type="text" id="ttName" maxlength="60" autocomplete="given-name">
       </label>
+      </details>
       <p id="ttFormErr" class="tt-err" role="alert"></p>
       <div class="tt-go">
-        <button type="submit" class="tt-btn saffron">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"></rect><path d="M9 3h10a2 2 0 0 1 2 2v13"></path></svg>
-          <span data-tt-hi="कार्ड फेंटें और चुनें" data-tt-en="Shuffle and pick cards">Shuffle and pick cards</span>
-        </button>
-        <p class="tt-note" data-tt-hi="मुफ़्त · कोई लॉगिन नहीं · आपके प्रश्न और कार्ड पढ़कर लिखी गई रीडिंग" data-tt-en="Free · No login · A reading written for your question and cards">Free · No login · A reading written for your question and cards</p>
+        <button type="submit" class="tt-btn"><span data-tt-hi="कार्ड चुनें" data-tt-en="Pick my cards">Pick my cards</span></button>
+        <p class="tt-note" data-tt-hi="मुफ़्त, बिना लॉगिन" data-tt-en="Free, no login">Free, no login</p>
       </div>
     </form>
 
     <section id="ttTable" class="tt-table" aria-label="Tarot table" hidden>
       <button type="button" id="ttSound" class="tt-sound" aria-pressed="false" aria-label="Turn sound off"></button>
       <div id="ttStatus" class="tt-status" aria-live="polite"></div>
+      <div class="tt-slots"></div>
       <div class="tt-arena"><div id="ttFan" class="tt-fan"></div></div>
+      <p class="tt-hint" data-tt-hint>Slide along the cards and touch the one that draws you.</p>
       <div class="tt-tools">
-        <button type="button" id="ttAuto" class="tt-btn light" hidden>Pick for me</button>
-        <button type="button" id="ttReshuffle" class="tt-btn light">Shuffle again</button>
-      </div>
-      <div class="tt-slots">
-        <div class="tt-slot"><div class="tt-slot-label"></div><div class="tt-slot-box">1</div></div>
-        <div class="tt-slot"><div class="tt-slot-label"></div><div class="tt-slot-box">2</div></div>
-        <div class="tt-slot"><div class="tt-slot-label"></div><div class="tt-slot-box">3</div></div>
-      </div>
-      <div class="tt-tools" style="margin-top:22px">
-        <button type="button" id="ttReveal" class="tt-btn saffron" hidden>Turn the cards</button>
+        <button type="button" id="ttAuto" class="tt-btn light" hidden></button>
+        <button type="button" id="ttReshuffle" class="tt-btn light" hidden></button>
+        <button type="button" id="ttReveal" hidden></button>
       </div>
     </section>
 
@@ -203,33 +191,35 @@
 
     <section class="tt-info" aria-label="About tarot">
       <div>
-        <h2 class="tt-h2" style="font-size:22px;color:var(--jt-maroon)">78 cards, 9 planets</h2>
+        <h2 class="tt-h2">78 cards, 9 planets</h2>
         <p>Every major and minor arcana card is linked to a Vedic planet and an element (fire, water, air, earth), so that the meaning tells you not just the event but the energy behind it.</p>
       </div>
       <div>
-        <h2 class="tt-h2" style="font-size:22px;color:var(--jt-maroon)">Upright and reversed cards</h2>
+        <h2 class="tt-h2">Upright and reversed cards</h2>
         <p>An upright card points to things working out and moving forward; a reversed card points to a block, a delay or a lesson.</p>
       </div>
       <div>
-        <h2 class="tt-h2" style="font-size:22px;color:var(--jt-maroon)">Check with your kundali</h2>
+        <h2 class="tt-h2">Check with your kundali</h2>
         <p>Tarot gives indications for the next few weeks. For the bigger direction of life, also see your <a href="en/kundali-form.html">Free birth chart</a> .</p>
       </div>
     </section>
 
-    <!-- tq-links --><section class="tt-faq" aria-label="Tarot pages"><h2 class="tt-h2" style="margin:14px 0 8px">More tarot readings and card meanings</h2><p style="display:flex;flex-wrap:wrap;gap:8px"><a class="tt-chip" style="display:inline-block;padding:9px 14px;border:1.5px solid #D9C7A3;border-radius:999px;background:#fff;color:#7A1F1F;font-weight:600;text-decoration:none" href="en/7-card-tarot.html">7-card tarot</a><a class="tt-chip" style="display:inline-block;padding:9px 14px;border:1.5px solid #D9C7A3;border-radius:999px;background:#fff;color:#7A1F1F;font-weight:600;text-decoration:none" href="en/yes-no-tarot.html">Yes or no tarot</a><a class="tt-chip" style="display:inline-block;padding:9px 14px;border:1.5px solid #D9C7A3;border-radius:999px;background:#fff;color:#7A1F1F;font-weight:600;text-decoration:none" href="en/love-tarot.html">Love tarot</a><a class="tt-chip" style="display:inline-block;padding:9px 14px;border:1.5px solid #D9C7A3;border-radius:999px;background:#fff;color:#7A1F1F;font-weight:600;text-decoration:none" href="en/ex-back-tarot.html">Will my ex come back?</a><a class="tt-chip" style="display:inline-block;padding:9px 14px;border:1.5px solid #D9C7A3;border-radius:999px;background:#fff;color:#7A1F1F;font-weight:600;text-decoration:none" href="en/career-tarot.html">Career tarot</a><a class="tt-chip" style="display:inline-block;padding:9px 14px;border:1.5px solid #D9C7A3;border-radius:999px;background:#fff;color:#7A1F1F;font-weight:600;text-decoration:none" href="en/marriage-tarot.html">Marriage tarot</a><a class="tt-chip" style="display:inline-block;padding:9px 14px;border:1.5px solid #D9C7A3;border-radius:999px;background:#fff;color:#7A1F1F;font-weight:600;text-decoration:none" href="en/tarot-card-meanings.html">All 78 card meanings</a></p></section>
+    <!-- tq-links --><section class="tt-faq" aria-label="Tarot pages"><h2 class="tt-h2">More tarot readings and card meanings</h2><p class="tt-more"><a href="en/7-card-tarot.html">7-card tarot</a><a href="en/yes-no-tarot.html">Yes or no tarot</a><a href="en/love-tarot.html">Love tarot</a><a href="en/ex-back-tarot.html">Will my ex come back?</a><a href="en/career-tarot.html">Career tarot</a><a href="en/marriage-tarot.html">Marriage tarot</a><a href="en/tarot-card-meanings.html">All 78 card meanings</a></p></section>
 
-    <!-- tt-guide --><section class="tt-faq tt-guide" style="line-height:1.75">
-<h2 class="tt-h2" style="font-size:22px;margin:18px 0 6px;color:var(--jt-maroon)">How to do a tarot card reading here</h2>
+    <!-- tt-guide --><section class="tt-faq tt-guide">
+<h2 class="tt-h2">How to do a tarot card reading here</h2>
+<p>Write what is on your mind in your own words, think of the person you are asking about, and pick three cards. You get a full reading written for your question and your cards — and you can ask more about the same cards.</p>
 <ol style="margin:0 0 0 20px;list-style:decimal"><li>Write your question above in your own words, in English or Hindi.</li><li>Hold the matter or the person in mind for a moment, then choose from the 78 cards laid out.</li><li>Turn the cards over and read your answer. You can ask a further question in the same conversation.</li></ol>
-<h2 class="tt-h2" style="font-size:22px;margin:18px 0 6px;color:var(--jt-maroon)">3 cards or 7 cards: which one?</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:16px"><tr><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top"></th><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">3 cards</th><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">7 cards</th></tr><tr><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">Best for</th><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">One direct question, a quick answer</td><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">A tangled matter you want to understand in depth</td></tr><tr><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">What the cards show</th><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">Where things stand, the obstacle, the outcome</td><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">Past, present, hidden factors, obstacle, people around you, what to do, outcome</td></tr></table></div><p style="margin-top:8px">For just a quick hint, try <a href="en/yes-no-tarot.html">the yes or no tarot</a> with a single card.</p>
-<h2 class="tt-h2" style="font-size:22px;margin:18px 0 6px;color:var(--jt-maroon)">What you can ask the tarot</h2>
+<h2 class="tt-h2">3 cards or 7 cards: which one?</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:16px"><tr><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top"></th><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">3 cards</th><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">7 cards</th></tr><tr><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">Best for</th><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">One direct question, a quick answer</td><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">A tangled matter you want to understand in depth</td></tr><tr><th style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">What the cards show</th><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">Where things stand, the obstacle, the outcome</td><td style="padding:10px;border-top:1px solid #E8DCC4;text-align:left;vertical-align:top">Past, present, hidden factors, obstacle, people around you, what to do, outcome</td></tr></table></div><p style="margin-top:8px">For just a quick hint, try <a href="en/yes-no-tarot.html">the yes or no tarot</a> with a single card.</p>
+<h2 class="tt-h2">What you can ask the tarot</h2>
 <ul style="margin:0 0 0 20px;list-style:disc"><li><a href="en/love-tarot.html">Love</a>: What do they feel about me? Should I say what I feel?</li><li><a href="en/ex-back-tarot.html">A past relationship</a>: Will we talk again, or should I move on?</li><li><a href="en/marriage-tarot.html">Marriage</a>: How would this match be for me?</li><li><a href="en/career-tarot.html">Job and work</a>: Should I change jobs or wait?</li></ul>
 <p style="margin-top:8px">The most useful question asks what you should do. Tarot cannot tell for certain what is in someone else’s mind.</p>
-<h2 class="tt-h2" style="font-size:22px;margin:18px 0 6px;color:var(--jt-maroon)">Cards people often want explained</h2>
-<p><a href="en/tarot-the-fool.html">The Fool</a> · <a href="en/tarot-the-lovers.html">The Lovers</a> · <a href="en/tarot-death.html">Death</a> · <a href="en/tarot-the-tower.html">The Tower</a> · <a href="en/tarot-the-star.html">The Star</a> · <a href="en/tarot-the-sun.html">The Sun</a> · <a href="en/tarot-the-moon.html">The Moon</a> · <a href="en/tarot-ten-of-cups.html">Ten of Cups</a> · <a href="en/tarot-three-of-swords.html">Three of Swords</a> · <a href="en/tarot-card-meanings.html">all 78 cards</a></p>
+<h2 class="tt-h2">Cards people often want explained</h2>
+<div class="tt-gal"><a href="en/tarot-the-fool.html"><img src="/images/tarot/the-fool.webp" alt="The Fool tarot card" width="282" height="509" loading="lazy">The Fool</a><a href="en/tarot-the-lovers.html"><img src="/images/tarot/the-lovers.webp" alt="The Lovers tarot card" width="282" height="509" loading="lazy">The Lovers</a><a href="en/tarot-death.html"><img src="/images/tarot/death.webp" alt="Death tarot card" width="282" height="509" loading="lazy">Death</a><a href="en/tarot-the-tower.html"><img src="/images/tarot/the-tower.webp" alt="The Tower tarot card" width="282" height="509" loading="lazy">The Tower</a><a href="en/tarot-the-star.html"><img src="/images/tarot/the-star.webp" alt="The Star tarot card" width="282" height="509" loading="lazy">The Star</a><a href="en/tarot-the-sun.html"><img src="/images/tarot/the-sun.webp" alt="The Sun tarot card" width="282" height="509" loading="lazy">The Sun</a><a href="en/tarot-the-moon.html"><img src="/images/tarot/the-moon.webp" alt="The Moon tarot card" width="282" height="509" loading="lazy">The Moon</a><a href="en/tarot-ten-of-cups.html"><img src="/images/tarot/ten-of-cups.webp" alt="Ten of Cups tarot card" width="282" height="509" loading="lazy">Ten of Cups</a><a href="en/tarot-three-of-swords.html"><img src="/images/tarot/three-of-swords.webp" alt="Three of Swords tarot card" width="282" height="509" loading="lazy">Three of Swords</a></div>
+<p><a href="en/tarot-card-meanings.html">Meanings of all 78 cards</a></p>
 </section><!-- /tt-guide -->
     <section class="tt-faq" aria-labelledby="ttFaqH">
-      <h2 id="ttFaqH" class="tt-h2" style="margin:14px 0 4px">Frequently asked questions</h2>
+      <h2 id="ttFaqH" class="tt-h2">Frequently asked questions</h2>
       <details>
         <summary>How does a tarot reading work?</summary>
         <p>You write your question and choose 3 (or 7) cards yourself from all 78. The reading brings together each card’s place (where things stand, the obstacle, the outcome), its upright or reversed meaning, and your question.</p>
@@ -268,7 +258,6 @@
       <a href="en/kundali-milan.html">Kundali matching</a>
       <a href="evil-eye-science-aura.html">Remedies for the evil eye</a>
     </nav>
-  <div data-jt-expert="tara" style="margin-left:16px;margin-right:16px"></div>
 </main>
 
 
@@ -349,9 +338,9 @@
   <script src="tarot-engine.js?v=6" defer></script>
   <script src="tarot-text.js?v=2" defer></script>
   <script src="tarot-ask.js?v=3" defer></script>
-  <script src="jt-voice.js?v=1" defer></script>
-  <script src="jt-guard.js?v=1" defer></script><script src="tarot-ai.js?v=15" defer></script>
-  <script src="tarot-studio.js?v=53" defer></script>
+  <script src="jt-voice.js?v=3" defer></script>
+  <script src="jt-guard.js?v=1" defer></script><script src="tarot-ai.js?v=16" defer></script>
+  <script src="tarot-studio.js?v=54" defer></script>
 <script>(function(){try{var q=new URLSearchParams(location.search);if(!q.get("lang")){var r=document.getElementById("reportLang");if(r)r.value="en";}}catch(e){}})();</script>
 </body>
 </html>

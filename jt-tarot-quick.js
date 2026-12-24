@@ -17,12 +17,12 @@
     // upright: the context line (or the upright meaning); reversed: the reversed meaning first, then the context
     var main = rev ? (EN ? c.re : c.rh) + (ctxLine ? " " + ctxLine : "") : (ctxLine || (EN ? c.ue : c.uh));
     var showVerdict = CTX === "yes" || CTX === "ex";
-    out.innerHTML = '<div class="tq-top"><div class="tq-card' + (rev ? " rev" : "") + '" aria-hidden="true"><i>' + c.i + "</i><b>" + esc(EN ? c.e : c.h) + "</b></div><div style=\"flex:1;min-width:220px\">" +
+    out.innerHTML = '<div class="tq-top"><div class="tq-card' + (rev ? " rev" : "") + '"><img src="/images/tarot/' + c.s.slice(6, -5) + '.webp" alt="' + esc(EN ? c.e : c.h) + '" width="282" height="509"></div>' + "<div style=\"flex:1;min-width:220px\">" +
       "<p style=\"margin:0 0 6px\"><b style=\"font-size:1.15rem\">" + esc(EN ? c.e : c.h) + "</b> " + (EN ? "" : "(" + esc(c.e) + ") ") + "· " + (rev ? T("उल्टा", "reversed") : T("सीधा", "upright")) + "</p>" +
       (!showVerdict ? "" : '<p><span class="tq-v v' + b + '">' + esc(V[b][EN ? 1 : 0]) + "</span> · " + T("समय", "timing") + ": " + esc(EN ? c.te : c.th) + "</p>") +
       "<p>" + esc(main) + "</p>" + ((EN ? c.ae : c.ah) ? "<p><b>" + T("सलाह", "Advice") + ":</b> " + esc(EN ? c.ae : c.ah) + "</p>" : "") +
       '<p><a href="' + P + c.s + '">' + T("इस कार्ड का पूरा अर्थ →", "Full meaning of this card →") + '</a> · <a href="' + esc(FULL) + '">' + T("3 कार्ड की पूरी रीडिंग →", "Full 3-card reading →") + "</a></p></div></div>";
-    btn.textContent = "🔄 " + T("नया प्रश्न, नया कार्ड", "New question, new card");
+    btn.textContent = T("नया प्रश्न, नया कार्ड", "New question, new card");
     try { if (window.gtag) window.gtag("event", "tarot_quick_draw", { ctx: CTX }); } catch (e) { /* */ }
   });
 })();

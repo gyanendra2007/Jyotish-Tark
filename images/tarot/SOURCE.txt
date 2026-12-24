@@ -1,0 +1,6 @@
+78 tarot card drawings by Pamela Colman Smith, first published by William Rider & Son, London, 1909.
+Public domain in India, the US, the UK and the EU (artist died 1951).
+Scans of an original 1909 deck by Holly Voley (Wikimedia Commons, 2008), taken from the npm package
+@cometpisces/tarot-kit-images, trimmed to the printed picture and saved as WebP.
+These are NOT the 1971 recoloured cards of U.S. Games Systems. "Rider-Waite" is their trademark: do not use it as a name on the site.
+back.svg: drawn for Jyotish Tark.

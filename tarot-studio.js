@@ -32,11 +32,11 @@
   const UI = {
     hi: {
       shuffling: ["कार्ड फेंटे जा रहे हैं…", "अपने प्रश्न पर मन एकाग्र करें।"],
-      pick: (n, pos) => [`कार्ड ${n} / ${S.n} चुनें`, pos],
-      ready: ["सभी कार्ड चुन लिए गए", "कार्ड पलटने के लिए नीचे का बटन दबाएं।"],
+      pick: (n, pos) => [`${["पहला", "दूसरा", "तीसरा", "चौथा", "पाँचवाँ", "छठा", "सातवाँ"][n - 1]} कार्ड चुनें`, `यह बताएगा: ${pos}`],
+      ready: ["आपके कार्ड तैयार हैं", "अब इन्हें पलटते हैं।"],
       revealing: ["आपके कार्ड खुल रहे हैं…", "हर कार्ड का संदेश ध्यान से पढ़ें।"],
-      done: ["आपका फलादेश तैयार है", "नीचे विस्तार से पढ़ें ↓"],
-      reveal: "कार्ड पलटें", auto: "मेरे लिए चुनें", reshuffle: "फिर से फेंटें",
+      done: ["ये रहे आपके कार्ड", "रीडिंग नीचे है।"],
+      reveal: "कार्ड पलटें", auto: "मेरे लिए चुन दीजिए", reshuffle: "फिर से फेंटें",
       pickAria: (i) => `कार्ड ${i} चुनें`, pos: "स्थान",
       up: "सीधा", rev: "उल्टा",
       core: "अर्थ", focus: "आपके प्रश्न के लिए", tip: "सलाह", when: "समय",
@@ -50,15 +50,15 @@
       ctaK: "मुफ़्त कुंडली देखें", ctaW: "ज्योतिषी से बात करें · ₹301 से",
       share: "WhatsApp पर शेयर करें", again: "नई रीडिंग", change: "प्रश्न बदलें",
       sound: ["ध्वनि बंद करें", "ध्वनि चालू करें"],
-      disclaimer: "टैरो आत्म-चिंतन और मार्गदर्शन का साधन है। स्वास्थ्य, धन या कानूनी जैसे बड़े निर्णय केवल इसके आधार पर न लें।",
-      synth: "आपके कार्ड", plain: "सीधी बात"
+      disclaimer: "टैरो आत्म-चिंतन और मार्गदर्शन का साधन है। स्वास्थ्य, धन या कानूनी जैसे बड़े निर्णय केवल इसके आधार पर न लें। रीडिंग आपके सवाल और कार्डों पर AI की मदद से लिखी जाती है।",
+      ends: ["कमज़ोर", "बीच का", "अच्छा"], no: "अभी नहीं", maybe: "समय लगेगा", yes: "हाँ", synth: "आपके कार्ड", plain: "सीधी बात"
     },
     en: {
       shuffling: ["Shuffling the cards…", "Keep your question in mind."],
-      pick: (n, pos) => [`Choose card ${n} of ${S.n}`, pos],
-      ready: ["All cards chosen", "Press the button below to turn them over."],
+      pick: (n, pos) => [`Pick card ${n} of ${S.n}`, `This one shows: ${pos}`],
+      ready: ["Your cards are ready", "Now let us turn them over."],
       revealing: ["Turning your cards…", "Read each card's message carefully."],
-      done: ["Your reading is ready", "Read the details below ↓"],
+      done: ["Here are your cards", "Your reading is below."],
       reveal: "Turn the cards", auto: "Pick for me", reshuffle: "Shuffle again",
       pickAria: (i) => `Choose card ${i}`, pos: "Position",
       up: "Upright", rev: "Reversed",
@@ -73,8 +73,8 @@
       ctaK: "See free Kundali", ctaW: "Talk to the astrologer · from ₹301",
       share: "Share on WhatsApp", again: "New reading", change: "Change question",
       sound: ["Sound off", "Sound on"],
-      disclaimer: "Tarot is a tool for reflection and guidance. Do not make big health, money or legal decisions on it alone.",
-      synth: "Your cards", plain: "In short"
+      disclaimer: "Tarot is a tool for reflection and guidance. Do not make big health, money or legal decisions on it alone. The reading is written with the help of AI, from your question and cards.",
+      ends: ["Weak", "Mixed", "Good"], no: "Not now", maybe: "Takes time", yes: "Yes", synth: "Your cards", plain: "In short"
     }
   };
 
@@ -110,24 +110,11 @@
   function buzz(ms) { if (S.sound && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
 
   // ---------- card art ----------
-  function backSVG() {
-    let petals = "";
-    for (let i = 0; i < 12; i++) petals += `<ellipse cx="50" cy="66" rx="5" ry="15" transform="rotate(${i * 30} 50 82.5)" fill="none" stroke="#E8C77A" stroke-width="1"/>`;
-    let dots = "";
-    for (let i = 0; i < 24; i++) { const a = (i * 15) * Math.PI / 180; dots += `<circle cx="${(50 + 33 * Math.sin(a)).toFixed(2)}" cy="${(82.5 - 33 * Math.cos(a)).toFixed(2)}" r="0.9" fill="#E8C77A"/>`; }
-    return `<svg viewBox="0 0 100 165" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <rect x="0" y="0" width="100" height="165" fill="#7A1F1F"/>
-      <rect x="5" y="5" width="90" height="155" rx="5" fill="none" stroke="#C9A04E" stroke-width="1.2"/>
-      <rect x="8.5" y="8.5" width="83" height="148" rx="3.5" fill="none" stroke="#C9A04E" stroke-width=".5" stroke-dasharray="1.6 1.6"/>
-      <circle cx="50" cy="82.5" r="36" fill="#6A1818" stroke="#C9A04E" stroke-width="1"/>
-      <circle cx="50" cy="82.5" r="29" fill="none" stroke="#C9A04E" stroke-width=".6"/>
-      ${dots}${petals}
-      <circle cx="50" cy="82.5" r="8" fill="#C9A04E"/><circle cx="50" cy="82.5" r="4.2" fill="#7A1F1F"/>
-      <path d="M50 18 l3 5 -3 5 -3 -5z M50 137 l3 5 -3 5 -3 -5z" fill="#C9A04E"/>
-      <path d="M14 18 q6 0 6 6 M86 18 q-6 0 -6 6 M14 147 q6 0 6 -6 M86 147 q-6 0 -6 -6" fill="none" stroke="#C9A04E" stroke-width=".9"/>
-    </svg>`;
-  }
-  const BACK = backSVG();
+  // Faces: the 1909 Pamela Colman Smith drawings (public domain; Holly Voley's scans, trimmed), one file per card.
+  // Back: images/tarot/back.svg, painted by the style sheet, so 78 backs cost no extra elements.
+  const IMG = "/images/tarot/";
+  const slug = (card) => String(card.nameEn).replace(/\s*\(.*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const preload = (card) => { const im = new Image(); im.src = IMG + slug(card) + ".webp"; };
 
   function shortName(card, lang) {
     if (lang === "en") return card.nameEn;
@@ -135,19 +122,13 @@
     return m ? m[1] : card.nameHi;
   }
   function faceHTML(card, lang) {
-    const el = ELEMENTS[card.element] || ELEMENTS.Air;
-    const num = card.arcana === "Major" ? card.numeral : card.numeral;
-    return `<span class="tt-num">${esc(num)}</span>
-      <span class="tt-medal"><i class="fas ${esc(card.icon)}" aria-hidden="true"></i></span>
-      <span class="tt-name">${esc(shortName(card, lang))}</span>
-      <span class="tt-el">${esc(lang === "hi" ? el.hi : el.en)} · ${esc(String(lang === "hi" ? (card.grahaHi || "") : (card.grahaEn || "")).split(/[\s(]/)[0])}</span>`;
+    return `<img src="${IMG}${slug(card)}.webp" alt="${esc(shortName(card, lang))}" width="282" height="509" decoding="async">`;
   }
   function makeCard(opts) {
     const el = document.createElement(opts.button ? "button" : "div");
     el.className = "tt-card" + (opts.reversed ? " is-reversed" : "") + (opts.flipped ? " is-flipped" : "");
-    if (opts.card && opts.card.element) el.dataset.el = opts.card.element;
     if (opts.button) el.type = "button";
-    el.innerHTML = `<span class="tt-inner"><span class="tt-back">${BACK}</span><span class="tt-face">${opts.card ? faceHTML(opts.card, S.lang) : ""}</span></span>`;
+    el.innerHTML = `<span class="tt-inner"><span class="tt-back"></span><span class="tt-face">${opts.card ? faceHTML(opts.card, S.lang) : ""}</span></span>`;
     return el;
   }
 
@@ -174,8 +155,11 @@
     });
   }
   function updateTools() {
-    $("#ttReveal").hidden = S.phase !== "ready";
+    $("#ttReveal").hidden = true;
     $("#ttAuto").hidden = S.phase !== "pick";
+    $("#ttReshuffle").hidden = S.phase !== "pick" || !S.picked.length;
+    $("#ttTable").classList.toggle("is-open", S.phase === "revealing" || S.phase === "done");
+    document.documentElement.classList.toggle("tt-picking", S.phase !== "idle" && S.phase !== "done");
     $("#ttReshuffle").disabled = S.busy;
     $("#ttAuto").disabled = S.busy;
     $("#ttFan").classList.toggle("is-locked", S.phase !== "pick");
@@ -189,6 +173,7 @@
 
   // ---------- table flow ----------
   async function startTable() {
+    $("#ttTable").hidden = false;
     S.busy = true; S.phase = "shuffling"; S.picked = []; S.deck = shuffleDeck();
     if (window.JT_ASK && window.JT_ASK.setN) window.JT_ASK.setN(S.n);
     $("#ttReading").hidden = true;
@@ -203,7 +188,7 @@
       c.style.setProperty("--i", i);
       c.style.setProperty("--a", (-spread / 2 + (spread * i) / (FAN_SIZE - 1)).toFixed(2) + "deg");
       c.style.setProperty("--sy", (-i * 0.6).toFixed(1) + "px");
-      c.style.setProperty("--sr", ((Math.random() - 0.5) * 3).toFixed(2) + "deg");
+      c.style.setProperty("--sr", ((Math.random() - 0.5) * 3.4).toFixed(2) + "deg"); c.style.setProperty("--ty", (Math.random() * 9).toFixed(1) + "px"); // laid by hand, never perfectly straight
       c.dataset.idx = i;
       c.setAttribute("aria-label", L().pickAria(i + 1));
       c.addEventListener("click", () => pickCard(i));
@@ -236,6 +221,7 @@
     S.phase = "pick"; S.busy = false;
     setStatus(L().pick(1, cleanPos(posLabel(0))));
     updateSlotLabels(); updateTools();
+    if (fan.scrollWidth > fan.clientWidth) fan.scrollLeft = (fan.scrollWidth - fan.clientWidth) / 2;
   }
 
   async function pickCard(fanIdx) {
@@ -247,7 +233,7 @@
     const slotIdx = S.picked.length;
     const card = S.deck[fanIdx];
     const reversed = Math.random() < 0.25;
-    S.picked.push({ card, reversed });
+    S.picked.push({ card, reversed }); preload(card);
     chime(528 + slotIdx * 66, 0.3, 0.05); buzz(25);
 
     const box = $$(".tt-slot-box")[slotIdx];
@@ -277,13 +263,12 @@
     if (S.picked.length === S.n) {
       S.phase = "ready"; S.busy = false;
       setStatus(L().ready);
-      $("#ttReveal").classList.add("pulse");
+      setTimeout(reveal, T_(700)); // the last card is down: turn them over, nothing more to press
     } else {
       S.busy = false;
       setStatus(L().pick(S.picked.length + 1, cleanPos(posLabel(S.picked.length))));
     }
     updateSlotLabels(); updateTools();
-    if (S.phase === "ready") $("#ttReveal").focus({ preventScroll: true });
   }
 
   async function autoPick() {
@@ -302,13 +287,16 @@
     $("#ttReveal").classList.remove("pulse");
     setStatus(L().revealing); updateTools();
     const cards = $$(".tt-slot-box .tt-card");
+    $("#ttTable").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    await Promise.all(cards.map((c) => { const im = c.querySelector("img"); return Promise.race([im && im.decode ? im.decode().catch(() => {}) : 0, wait(1500)]); })); // no blank faces on a slow line
     for (let i = 0; i < cards.length; i++) {
       cards[i].classList.add("is-flipped"); chime(440 + i * 110, 0.5, 0.045); buzz(18);
-      await wait(T_(620));
+      await wait(T_(750));
     }
-    await wait(T_(350));
+    await wait(T_(1100));
     S.phase = "done"; S.busy = false;
     setStatus(L().done); updateTools();
+    $("#ttTable").hidden = true; // the same cards now lead the reading; showing them twice only pushes the answer down
     renderReading(true);
     if (window.gtag) { try { window.gtag("event", "tarot_reading", { mode: S.mode, language: S.lang }); } catch (e) {} }
   }
@@ -339,75 +327,48 @@
     const name = ($("#ttName") && $("#ttName").value || "").trim();
     const q = A ? A.questionText() : "";
     const prob = score();
-    const ring = prob >= 72 ? "#15803D" : prob >= 48 ? "#C2410C" : "#9F1239";
-    const head = A ? A.headline(prob) : (prob >= 72 ? t.vGood : prob >= 48 ? t.vMid : t.vLow);
+    const head = (A ? A.headline(prob) : (prob >= 72 ? t.vGood : prob >= 48 ? t.vMid : t.vLow)).replace(" — ", ", ");
     const meterLbl = A && A.isYesNo() ? t.meterYes : t.meter;
     const names = S.picked.map((p) => shortName(p.card, S.lang)).join(" · ");
-    const topic = A ? A.topicName() : "";
     const box = $("#ttReading");
     box.innerHTML = `
       <section class="tt-panel tt-verdict ${animate ? "tt-reveal-in" : ""}" aria-labelledby="ttVerdictH">
         <div>
-          <span class="tt-kicker">${esc(topic)}</span>
           ${q ? `<p class="tt-q">“${esc(q)}”</p>` : ""}
           <h2 id="ttVerdictH">${name ? `<span>${esc(name)}</span>, ` : ""}${esc(name && !hi && !/^I\b/.test(head) ? head.charAt(0).toLowerCase() + head.slice(1) : head)}</h2>
-          <div class="tt-minis" aria-label="${esc(t.synth)}">${S.picked.map((p, i) => `<figure><div class="tt-mini" data-mini="${i}"></div><figcaption>${esc(shortName(p.card, S.lang))}${p.reversed ? ` <small>(${esc(t.rev)})</small>` : ""}</figcaption></figure>`).join("")}</div>
         </div>
+        <div class="tt-minis n${S.picked.length}" aria-label="${esc(t.synth)}">${S.picked.map((p, i) => `<figure><div class="tt-mini" data-mini="${i}"></div><figcaption><b>${esc(shortName(p.card, S.lang))}</b>${p.reversed ? ` (${esc(t.rev)})` : ""}<small>${esc(cleanPos(posLabel(i)))}</small></figcaption></figure>`).join("")}</div>
         <div class="tt-meter">
-          <div class="tt-ring" id="ttRing" style="--tt-ring:${ring}" role="img" aria-label="${esc(meterLbl + " " + prob + "%")}"><b id="ttRingNum">0%</b></div>
-          <p class="tt-vsub">${esc(meterLbl)} · ${esc(t.vSub)}</p>
+          <div class="tt-scale" role="img" aria-label="${esc(meterLbl + " " + prob + "%")}"><i style="left:${prob}%"></i></div>
+          <p class="tt-ends">${(A && A.isYesNo() ? [t.no, t.maybe, t.yes] : t.ends).map((x) => `<span>${esc(x)}</span>`).join("")}</p>
+          <p class="tt-vsub">${esc(meterLbl)} ${prob}%. ${esc(t.vSub)}</p>
         </div>
       </section>
       ${A ? A.body(S.picked, prob) : ""}
-      <div class="tt-cta">
-        <div><h3>${esc(t.ctaH)}</h3><p>${esc(t.ctaP)}</p></div>
-        <div class="tt-row">
-          <button type="button" class="tt-btn ivory" id="ttKundali">${esc(t.ctaK)}</button>
-          <a class="tt-btn green" href="consultation.html">${esc(t.ctaW)}</a>
-        </div>
-      </div>
+      <div id="ttOffer"></div>
       <div class="tt-after">
-        <button type="button" class="tt-btn ghost" id="ttShare">${esc(t.share)}</button>
-        <button type="button" class="tt-btn ghost" id="ttAgain">${esc(t.again)}</button>
-        <button type="button" class="tt-btn ghost" id="ttChange">${esc(t.change)}</button>
+        <button type="button" class="tt-lk" id="ttAgain">${esc(t.again)}</button>
+        <button type="button" class="tt-lk" id="ttChange">${esc(t.change)}</button>
+        <button type="button" class="tt-lk" id="ttShare">${esc(t.share)}</button>
       </div>
       <p class="tt-disclaimer">${esc(t.disclaimer)}</p>`;
     S.picked.forEach((p, i) => { const holder = box.querySelector(`[data-mini="${i}"]`); if (holder) holder.appendChild(makeCard({ card: p.card, reversed: p.reversed, flipped: true })); });
     box.hidden = false;
-    $("#ttKundali").addEventListener("click", launchKundali);
     $("#ttShare").addEventListener("click", () => share(names, prob));
-    $("#ttAgain").addEventListener("click", () => { $("#ttTable").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); startTable(); });
+    $("#ttAgain").addEventListener("click", () => { $("#ttTable").hidden = false; $("#ttReading").hidden = true; $("#ttTable").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); startTable(); });
     $("#ttChange").addEventListener("click", () => { $("#ttForm").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); });
     $$("[data-next]", box).forEach((b) => b.addEventListener("click", () => { if (A) A.pick(b.dataset.next); $("#ttForm").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }));
     if (window.JT_TAROT_AI) { try { window.JT_TAROT_AI.enhance(box, { picked: S.picked, q, name, prob, lang: S.lang, pos: S.picked.map((p, i) => cleanPos(posLabel(i))) }); } catch (e) { /* the written reading stays */ } }
-    const ringEl = $("#ttRing"), numEl = $("#ttRingNum");
-    if (!animate || reduceMotion) { ringEl.style.setProperty("--p", prob); numEl.textContent = prob + "%"; }
-    else {
-      const t0 = performance.now(), dur = 1300;
-      const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = Math.round(prob * e); ringEl.style.setProperty("--p", v); numEl.textContent = v + "%"; if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-      setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
-    }
+    if (animate) setTimeout(() => box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 150);
   }
 
   function share(names, prob) {
     const hi = S.lang === "hi";
     const msg = hi
-      ? `🃏 मैंने Jyotish Tark पर मुफ़्त टैरो रीडिंग की (${window.JT_ASK ? window.JT_ASK.topicName() : ""})।\nमेरे ${S.picked.length} कार्ड: ${names}\nअनुकूलता संकेत: ${prob}%\n\nआप भी अपना प्रश्न पूछें 👇\nhttps://jyotishtark.in/tarot.html`
-      : `🃏 I did a free tarot reading on Jyotish Tark (${window.JT_ASK ? window.JT_ASK.topicName() : ""}).\nMy ${S.picked.length} cards: ${names}\nFavourability: ${prob}%\n\nAsk your own question 👇\nhttps://jyotishtark.in/tarot.html`;
+      ? `मैंने Jyotish Tark पर मुफ़्त टैरो रीडिंग की (${window.JT_ASK ? window.JT_ASK.topicName() : ""})।\nमेरे ${S.picked.length} कार्ड: ${names}\nअनुकूलता संकेत: ${prob}%\n\nआप भी अपना प्रश्न पूछें:\nhttps://jyotishtark.in/tarot.html`
+      : `I did a free tarot reading on Jyotish Tark (${window.JT_ASK ? window.JT_ASK.topicName() : ""}).\nMy ${S.picked.length} cards: ${names}\nFavourability: ${prob}%\n\nAsk your own question:\nhttps://jyotishtark.in/tarot.html`;
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
     if (window.gtag) { try { window.gtag("event", "share_whatsapp", { page: "tarot" }); } catch (e) {} }
-  }
-
-  function launchKundali() {
-    const name = (($("#ttName") && $("#ttName").value) || "").trim() || "Seeker";
-    const dob = ($("#ttDob") && $("#ttDob").value) || "";
-    if (dob) {
-      try { localStorage.setItem("jt_prefill_dossier", JSON.stringify({ name, dob, lang: S.lang, autoRun: true })); } catch (e) {}
-      location.href = `kundali-form.html?name=${encodeURIComponent(name)}&dob=${encodeURIComponent(dob)}&lang=${encodeURIComponent(S.lang)}&autorun=1`;
-    } else {
-      location.href = "kundali-form.html";
-    }
   }
 
   // ---------- language ----------
@@ -417,7 +378,7 @@
     window.JT_TAROT_LANG = S.lang;
     if (window.JT_ASK) window.JT_ASK.render();
     $$("[data-tt-hi]").forEach((el) => { el.textContent = S.lang === "hi" ? el.getAttribute("data-tt-hi") : el.getAttribute("data-tt-en"); });
-    $("#ttReveal").textContent = L().reveal;
+    $("#ttReveal").textContent = L().reveal; document.querySelectorAll("[data-tt-hint]").forEach((h) => { h.textContent = S.lang === "hi" ? "उँगली से सरकाइए, जिस कार्ड पर मन रुके उसे छुइए।" : "Slide along the cards and touch the one that draws you."; });
     $("#ttAuto").textContent = L().auto;
     $("#ttReshuffle").textContent = L().reshuffle;
     $("#ttSound").setAttribute("aria-label", S.sound ? L().sound[0] : L().sound[1]);

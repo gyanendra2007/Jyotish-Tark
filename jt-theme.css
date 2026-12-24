@@ -660,3 +660,17 @@ html body .jt-header .jt-tw ~ .jt-lang{margin-left:8px}
 @media (min-width:761px){html body .jt-header .jt-tw{order:4;margin-left:8px}}
 .jt-thmenu svg{flex:none}
 @media (max-width:359px){#jtTheme,html body .jt-header .jt-menu-btn{width:40px;height:44px}html body .jt-header .jt-lang{min-width:40px;padding:0 6px;margin-right:4px!important}html body .jt-header .jt-tw ~ .jt-lang{margin-left:4px}html body .jt-header .jt-brand-en{display:none}html body .jt-header .jt-brand-hi{font-size:17px}}
+
+/* phone header: one row. Search is an icon next to theme, language and menu (it took a whole second row; 2 people used it in 28 days) */
+@media (max-width:639px){
+  html body .jt-header .jt-header-row{flex-wrap:nowrap;min-height:60px;padding-top:0}
+  html body .jt-header .jt-brand{flex:0 1 auto;min-width:0;margin-right:auto;gap:8px}
+  html body .jt-header .jt-brand-en{display:none}
+  html body .jt-header .jt-brand-hi{white-space:nowrap}
+  html body .jt-header .jts-bar{order:0;flex:0 0 44px;width:44px;min-width:44px;height:44px;margin:0;padding:0;justify-content:center;border:0;background:none;box-shadow:none}
+  html body .jt-header .jts-bar span{display:none}
+  html body .jt-header .jts-bar svg{width:22px;height:22px}
+}
+@media (max-width:379px){html body .jt-header .jts-bar{flex-basis:38px;width:38px;min-width:38px}html[lang="en"] body .jt-header .jt-brand-hi{font-size:16px}}
+@media (max-width:639px){html body .jt-header .jt-lang{min-height:44px;min-width:44px}html body .jt-brand{min-height:44px}}
+.jt-sh.jt-sh{min-width:44px;min-height:44px}

@@ -423,6 +423,7 @@ window.JT_UPI_OFF = false;
   window.JT_AI_SUGGEST = aiSuggest;
   // a small bubble above the help button, once per visit, a few seconds after the page opens
   function aiNudge(anchor, openWith) {
+    return; // switched off 25 Dec 2026: the bubble covered cards, forms and buttons
     try { if (sessionStorage.getItem("jt-ai-nudge")) return; } catch (e) { return; }
     setTimeout(function () {
       if (BNP || !anchor || anchor.getAttribute("aria-expanded") === "true" || document.querySelector(".jt-ai-nudge")) return;
@@ -441,9 +442,9 @@ window.JT_UPI_OFF = false;
 
 
   /* ---------- Jyotish Expert shell: launcher + panel (half page on desktop, full screen on phones) ---------- */
-  var JTX_CSS = ".jtx-fab{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;align-items:center;gap:10px;padding:6px 20px 6px 6px;border:0;border-radius:999px;background:linear-gradient(120deg,#1E0B16,#4A1230 55%,#7A1F1F);color:#fff;cursor:pointer;font-family:Mukta,system-ui,sans-serif;box-shadow:0 12px 30px rgba(74,15,18,.4),inset 0 0 0 1.5px rgba(241,217,154,.55);transition:transform .2s,opacity .2s}" +
+  var JTX_CSS = ".jtx-fab{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 22px 0 18px;border:0;border-radius:28px;background:#7A1F1F;color:#fff;cursor:pointer;font-family:Mukta,system-ui,sans-serif;box-shadow:0 2px 8px rgba(43,24,16,.35);transition:transform .2s,opacity .2s}" +
+    "html.jt-fab-off:not(.jtx-open) .jtx-fab{opacity:0;pointer-events:none;transform:translateY(16px);visibility:hidden}" +
     ".jtx-fab:hover{transform:translateY(-2px)}.jtx-fab:focus-visible,.jtx-hb:focus-visible{outline:3px solid #E9C46A;outline-offset:3px}" +
-    ".jtx-fab::before{content:'';position:absolute;inset:-6px;border-radius:999px;border:2px solid rgba(233,185,73,.55);pointer-events:none}" +
     "@keyframes jtxPulse{0%{opacity:.9;transform:scale(.96)}70%,100%{opacity:0;transform:scale(1.12)}}" +
     ".jtx-orb{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFF3C4,#E9B949 38%,#B8892B 62%,#5A1430);box-shadow:0 0 18px rgba(233,185,73,.6)}" +
     ".jtx-orb::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px dashed rgba(241,217,154,.85);}@keyframes jtxSpin{to{transform:rotate(360deg)}}" +
@@ -457,16 +458,28 @@ window.JT_UPI_OFF = false;
     ".jtx-head .jtx-orb{width:44px;height:44px}.jtx-ttl{position:relative;flex:1;min-width:0}.jtx-ttl b{display:block;font-size:19px;line-height:1.2}.jtx-ttl small{display:flex;align-items:center;gap:6px;font-size:13px;color:#F3E2C0}.jtx-ttl small i{width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block}" +
     ".jtx-hb{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;height:42px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:600 14px Mukta,system-ui,sans-serif;cursor:pointer}.jtx-hb:hover{background:rgba(255,255,255,.18)}" +
     ".jtx-body{flex:1;min-height:0;overflow-y:auto;padding:16px;overscroll-behavior:contain;background:#FBF6EC radial-gradient(circle at 100% 0,rgba(233,185,73,.10),transparent 40%)}" +
-    "@media (max-width:760px){.jtx-panel{width:100%;transform:translateY(104%)}.jtx-back{display:none}.jtx-fab{right:14px;bottom:14px;padding:5px 16px 5px 5px}.jtx-fab-t small{display:none}.jtx-hb span{display:none}}" +
+    "@media (max-width:760px){.jtx-panel{width:100%;transform:translateY(104%)}.jtx-back{display:none}.jtx-fab{right:14px;bottom:14px;width:56px;height:56px;padding:0}.jtx-fab-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.jtx-hb span{display:none}}" +
     "@media (prefers-reduced-motion:reduce){.jtx-fab::before,.jtx-orb::after{animation:none}.jtx-panel,.jtx-back{transition:none}}@media print{.jtx-fab,.jtx-panel,.jtx-back{display:none!important}}";
   var STAR = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.6 6.9 6.9 2.6-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6z" fill="#fff"/></svg>';
+  // the launcher steps aside while a form, a question box or a main button is in the lower part of the screen
+  function fabRoom() {
+    if (!window.IntersectionObserver || fabRoom.on) return; fabRoom.on = true;
+    var inView = [], seen = [], SEL = "main form, main textarea, main button[type=submit], main .btn, main .jt-btn, main .jc-btn, main .tt-btn, main .jh-btn, main .rp-btn, .tt-table, footer .jt-cta";
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var k = inView.indexOf(e.target); if (e.isIntersecting && k < 0) inView.push(e.target); if (!e.isIntersecting && k >= 0) inView.splice(k, 1); });
+      document.documentElement.classList.toggle("jt-fab-off", inView.length > 0);
+    }, { rootMargin: "-82% 0px 0px 0px" });
+    var scan = function () { Array.prototype.forEach.call(document.querySelectorAll(SEL), function (el) { if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); } }); };
+    scan(); setTimeout(scan, 1500); setTimeout(scan, 5000);
+  }
   function aiShell(o) {
     if (!document.getElementById("jtxCss")) { var st = document.createElement("style"); st.id = "jtxCss"; st.textContent = JTX_CSS; document.head.appendChild(st); }
     var L = function (h, e) { return BNP ? ((window.JT_BN || {})[e] || (window.JT_BNT && window.JT_BNT(e)) || e) : EN ? e : h; };
     var fab = document.createElement("button");
     fab.type = "button"; fab.id = o.btnId; fab.className = "jtx-fab no-print"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", o.panelId);
     fab.setAttribute("aria-label", L("ज्योतिष एक्सपर्ट खोलें — कुछ भी पूछिए", "Open Jyotish Expert — ask anything"));
-    fab.innerHTML = '<span class="jtx-orb">' + STAR + '<span class="jtx-dot"></span></span><span class="jtx-fab-t"><b>' + L("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b><small>" + L("मुफ़्त में पूछिए", "Ask for free") + "</small></span>";
+    fab.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 5h15v11H11l-4.500 4v-4h-2z"/><path d="M8 9h8M8 12.200h5"/></svg><span class="jtx-fab-t"><b>' + L("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b><small>" + L("मुफ़्त में पूछिए", "Ask for free") + "</small></span>";
+    fabRoom();
     var back = document.createElement("div"); back.className = "jtx-back no-print";
     var panel = document.createElement("div");
     panel.id = o.panelId; panel.className = "jtx-panel no-print"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-labelledby", o.panelId + "T"); panel.setAttribute("aria-hidden", "true");
@@ -625,6 +638,7 @@ window.JT_UPI_OFF = false;
     }
   }
   function offer() {
+    return; // switched off 25 Dec 2026: it covered the page in the middle of a reading (shown to 254 people, 1 tap)
     if (document.body.hasAttribute("data-no-offer") || /(consultation|account|my-report|wallet-admin|payment[a-z-]*|refund|cancellation|terms-of-service|privacy[a-z-]*)\.html$/.test(location.pathname) || /[?&]jtadmin=/.test(location.search)) return;
     if (/[?&](ask|call|jtpaid|dost)=/.test(location.search) || store("sessionStorage", "jt-ad-seen") || Date.now() - (+store("localStorage", "jt-ad-at") || 0) < 7 * 864e5) return;
     // show only after the visitor has engaged (40% scroll or 35 s), never on first paint

@@ -16,7 +16,7 @@
     var i = BN.test(o.a || "") ? 2 : /[\u0900-\u097F]/.test(o.a || "") ? 0 : 1, d = document.createElement("div");
     d.className = "jt-fb"; d.setAttribute("data-no-en", ""); d.setAttribute("role", "group"); d.setAttribute("aria-label", W.ask[i]);
     d.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px;font-size:15px;color:#5B463A";
-    d.innerHTML = "<span>" + W.ask[i] + '</span><button type="button" data-v="up" style="' + btn + '">👍 ' + W.yes[i] + '</button><button type="button" data-v="down" style="' + btn + '">👎 ' + W.no[i] + "</button>";
+    d.innerHTML = "<span>" + W.ask[i] + '</span><button type="button" data-v="up" style="' + btn + '">' + W.yes[i] + '</button><button type="button" data-v="down" style="' + btn + '">' + W.no[i] + "</button>";
     d.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return; e.stopPropagation();
       if (b.dataset.v === "up") { send(o, "up"); d.textContent = W.ty[i]; return; }
