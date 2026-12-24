@@ -231,7 +231,9 @@
         facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n")
           .replace(/^CHART FACTS \(cite[^\n]*$/m, "CHART FACTS:").replace(/\[F\d+\]\s*/g, "- ").slice(0, 18000);
         C.facts0 = facts;
-        return post("callstart", { persona: O.persona, ctx: hiLines(voiceFacts(facts).split("\n")).join("\n") });
+        // not the same first remark in every call: one of the traits is picked for today
+        var nk = facts.match(/NATURE KEYS[^:]*: ([^\n]*)/), tr = nk ? nk[1].split(";").map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 12; }) : [];
+        return post("callstart", { persona: O.persona, ctx: hiLines(voiceFacts(facts).split("\n")).join("\n") + (tr.length ? "\nTHE FIRST INSIGHT of this call is this trait, in your own everyday words: " + tr[Math.floor(Math.random() * tr.length)].replace(/^.*?—\s*/, "") : "") });
       });
     }).then(function (r) {
       if (!r || !r.ok) {
@@ -815,11 +817,11 @@
     C.el.tm.textContent = mmss(l); C.el.tm.classList.toggle("low", l <= 60);
     C.el.av.classList.toggle("talk", talking);
     if (C.live && C.ever && (talking || !C.el.wait || C.el.wait.hidden)) status(talking ? T(P[O.persona].s[0] + " बोल रहे हैं…", P[O.persona].s[1] + " is speaking…") : T("आप बोलिए… 🎙️", "Your turn — speak… 🎙️"));
-    if (l <= 62 && !C.noteSent && C.allowed > 90) C.noteDue = true;
+    if (l <= (C.allowed > 200 ? 62 : 38) && !C.noteSent && C.allowed > 90) C.noteDue = true;   // on the free two minutes "one minute left" came at half time and cut the talk short
     // the "one minute left" note goes in a pause, so it never cuts the expert off mid-sentence
     if (C.noteDue && !C.noteSent && C.live && C.turnDone && !talking) {
       C.noteSent = true;
-      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[TIME] 1 minute left" }] }], turnComplete: false } })); } catch (e) { /* */ }
+      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: C.allowed > 200 ? "[TIME] 1 minute left" : "[TIME] half a minute left" }] }], turnComplete: false } })); } catch (e) { /* */ }
     }
     // a full answer that was still being written when the expert began to talk: spoken in the next real pause
     if (talking) C.spoke = Date.now();
