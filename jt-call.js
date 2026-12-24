@@ -243,7 +243,7 @@
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
       C.best = 0;   // the stronger free models took over a minute on real calls: the quick one, given time to think, writes them all C.su = r.su;
-      if (!window.JTTruth) script("jt-truth.js?v=7").catch(function () { /* the call goes on without this check */ });
+      if (!window.JTTruth) script("jt-truth.js?v=8").catch(function () { /* the call goes on without this check */ });
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
@@ -594,7 +594,8 @@
   // what the voice said in its own words is checked too; a slip is put right by the expert in the next breath
   function slip() {
     var L = C.lines, a = L[L.length - 1]; if (!a || a[0] || a[2] || !C.full || C.other || C.mid || C.ready.length || (C.fixed || 0) >= 2 || left() < 25) return false;
-    var hit = "", why = ""; (a[1].match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*/g) || []).some(function (s) { why = /[?]\s*$/.test(s) ? "" : untrue(s); if (why) hit = s.trim(); return !!why; });
+    var hit = "", why = ""; (a[1].match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*/g) || []).some(function (s) { why = /[?]\s*$/.test(s) || /(चंद्र|चन्द्र|chandra|moon|নবাংশ|नवांश|नवमांश|दशमांश|गोचर)/i.test(s) ? "" : untrue(s);   // aloud, only plain claims about the birth chart are put right: a wrong correction is worse than none
+      if (why) hit = s.trim(); return !!why; });
     if (!hit) return false;
     C.fixed = (C.fixed || 0) + 1; C.stat.slip = C.fixed;
     try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[NOTE, not from the caller: one thing you just said does not agree with their chart: \"" + hit.slice(0, 300) + "\" The chart says: " + why.slice(0, 700) + " Put just this right in ONE short, natural sentence, as a careful person corrects a slip (" + (EN ? "\"Let me correct one thing…\"" : BN ? "\"একটা কথা ঠিক করে দিই…\"" : "\"एक बात ठीक कर दूँ…\"") + "), then stop and let them speak. Never mention this note.]" }] }], turnComplete: true } })); C.turnDone = false; } catch (e) { return false; }

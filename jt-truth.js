@@ -95,7 +95,7 @@
     if (/वर्ग|varga|अष्टकवर्ग|उनकी कुंडली|साथी की कुंडली|partner's chart|होरा लग्न|इंदु लग्न|घटी लग्न/.test(raw) || /\bd(?!9\b|10\b|7\b)\d+\b/.test(raw)) return "";
     // a claim is wrong only when it fails in every chart the sentence speaks of
     var has = function (re) { return re.test(raw) || re.test(c); }, fr = [F], X = F.fr || {}, add = function (f) { if (f) fr.push(f); };
-    if (has(/चंद्र(मा)? (राशि |लग्न )?से|चन्द्रमा से|chandra(ma)? (rashi |lagna )?se |from (the |your )?moon|MOONSIGN|চন্দ্র.{0,8}থেকে/)) add(X.moon);
+    if (has(/(चंद्र|चन्द्र)(मा)? ?(देव |जी |महाराज |ग्रह |की राशि |राशि |लग्न |कुंडली )?से|@Moon से|chandra(ma)? (dev |ji |rashi |lagna )?se |from (the |your )?moon|MOONSIGN|চন্দ্র.{0,8}থেকে/)) add(X.moon);
     if (has(/सूर्य से|surya se |from (the |your )?sun/)) add(X.sun); if (has(/शुक्र से|shukra se |venus se |from (the |your )?venus/)) add(X.venus);
     if (has(/नवांश|नवमांश|navamsh?a|navmansh|\bd9\b|নবাংশ/)) { if (!X.d9) return ""; add(X.d9); } if (has(/दशमांश|dasha?ma?msh?a|\bd10\b|দশমাংশ/)) { if (!X.d10) return ""; add(X.d10); } if (has(/सप्तमांश|saptamsh?a|\bd7\b/)) { if (!X.d7) return ""; add(X.d7); }
     if (has(/गोचर|gochar|transit|आज |आजकल|\btoday\b|\baaj|ग्रहों की चाल|গোচর/)) { if (!X.tr || /20\d\d|आने वाले|जाएँगे|जाएंगे|आएँगे|आएंगे|करेंगे|रहेंगे|will |jayenge|aayenge|honge/.test(raw)) return ""; add(X.tr); add(X.trm); }
@@ -169,7 +169,7 @@
     var moon10 = RULER[S[(S.indexOf(F.p.Moon.s) + 9) % 12]], h10 = (F.p.Moon.h + 8) % 12 + 1;
     var gs = Object.keys(hi).filter(function (w) { return /[\u0900-\u097f]/.test(w); }).sort(function (a, b) { return b.length - a.length; }).join("|"), ho = "((?:आपके |आपकी कुंडली के )?)((?:काम|कर्म) (?:के |का )?(?:घर|भाव|स्थान)|दसवें (?:घर|भाव)|दशम भाव)";
     var moon = function (all, m, you, at) { return m ? all : (at ? nf("आपकी चंद्र राशि से ") : nf("चंद्र राशि से ")) + all.slice(you.length); };
-    t = t.replace(new RegExp(nf("(चंद्र[^।,]{0,20} से )?" + ho + " के (?:मालिक|स्वामी) (" + gs + ")"), "g"), function (all, m, you, h, g) { return F.p[hi[g]].own.indexOf(10) < 0 && hi[g] === moon10 ? moon(all, m, you, you) : all; });
+    t = t.replace(new RegExp(nf("((?:चंद्र|चन्द्र)[^।,]{0,20} से )?" + ho + " के (?:मालिक|स्वामी) (" + gs + ")"), "g"), function (all, m, you, h, g) { return F.p[hi[g]].own.indexOf(10) < 0 && hi[g] === moon10 ? moon(all, m, you, you) : all; });
     return t.replace(new RegExp(nf("(चंद्र[^।,]{0,20} से )?" + ho + " पर (?:देवगुरु )?(" + gs + ") की [^।,]{0,16}?(?:दृष्टि|नज़र)"), "g"), function (all, m, you, h, g) { return !sees(F, hi[g], 10) && sees(F, hi[g], h10) ? moon(all, m, you, you) : all; });
   }
   var MN = ["जनवरी|january|jan|জানুয়ারি", "फ़रवरी|फरवरी|february|feb|ফেব্রুয়ারি", "मार्च|march|mar|মার্চ", "अप्रैल|april|apr|এপ্রিল", "मई|may|মে", "जून|june|jun|জুন", "जुलाई|july|jul|জুলাই", "अगस्त|august|aug|আগস্ট", "सितंबर|सितम्बर|september|sept|sep|সেপ্টেম্বর", "अक्टूबर|अक्तूबर|october|oct|অক্টোবর", "नवंबर|नवम्बर|november|nov|নভেম্বর", "दिसंबर|दिसम्बर|december|dec|ডিসেম্বর"].map(nf);
