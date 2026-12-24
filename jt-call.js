@@ -61,38 +61,39 @@
   // ---------- look ----------
   var CSS =
     ".jtc{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:stretch;justify-content:center;background:rgba(20,6,12,.55);font-family:Mukta,system-ui,sans-serif}" +
-    ".jtc-box{position:relative;width:100%;max-width:460px;display:flex;flex-direction:column;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0%,#5A1736 0%,#2A0D1C 70%);color:#FFF3D6;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}" +
-    "@media (min-width:520px){.jtc{align-items:center}.jtc-box{max-height:94vh;border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.5)}}" +
-    ".jtc-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer}" +
-    ".jtc-av{width:104px;height:104px;border-radius:50%;margin:18px auto 10px;display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:0 0 0 4px #fff,0 0 0 7px #E8C77A,0 14px 30px rgba(0,0,0,.4);position:relative}" +
+    ".jtc-box{position:relative;width:100%;max-width:460px;display:flex;flex-direction:column;overflow-y:auto;background:#4D1A1D;color:#F9EFDC;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}" +
+    "@media (min-width:520px){.jtc{align-items:center}.jtc-box{max-height:94vh;border-radius:8px}}" +
+    ".jtc-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:8px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer}" +
+    ".jtc-av{flex:none;width:80px;height:80px;border-radius:50%;margin:20px auto 12px;display:flex;align-items:center;justify-content:center;background:#F3E2C0;color:#651A1B;font:400 38px/1 'Tiro Devanagari Hindi','Tiro Bangla',Georgia,serif;position:relative}" +
     ".jtc-av.talk::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:3px solid #F5D98B;animation:jtcP 1.1s ease-out infinite}@keyframes jtcP{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.18)}}" +
-    ".jtc h2{margin:0;text-align:center;font-size:24px;color:#FFF3D6}.jtc .jtc-r{margin:2px 0 0;text-align:center;font-size:14px;color:#EBD9C0}" +
-    ".jtc-hon{margin:10px auto 0;text-align:center;font-size:12.5px;color:#C9A98A;max-width:360px}" +
-    ".jtc-card{margin:14px 0 0;padding:14px;border-radius:18px;background:#FFFBF2;color:#2B1810}" +
-    ".jtc-card h3{margin:0 0 8px;font-size:16px;color:#7A1F1F}.jtc-card p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#5B4636}" +
-    ".jtc-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:16px 0 0;padding:15px;border:0;border-radius:999px;background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;font:800 19px Mukta,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(21,128,61,.45)}" +
+    ".jtc h2{margin:0;text-align:center;font-size:24px;font-weight:400;font-family:'Tiro Devanagari Hindi','Tiro Bangla',Georgia,serif;color:#F9EFDC}.jtc .jtc-r{margin:2px 0 0;text-align:center;font-size:16px;color:#EBD9C0}" +
+    ".jtc-hon{margin:10px auto 0;text-align:center;font-size:15px;color:#C9A98A;max-width:360px}" +
+    ".jtc-card{margin:14px 0 0;padding:16px;border-radius:8px;background:#FFFFFF;color:#2B1810}" +
+    ".jtc-card h3{margin:0 0 10px;font-size:18px;color:#2B1810}.jtc-card p{margin:0 0 8px;font-size:15px;line-height:1.5;color:#5B4636}" +
+    ".jtc-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:16px 0 0;padding:15px;border:0;border-radius:8px;background:#F3E2C0;color:#4D1A1D;font:600 19px Mukta,system-ui,sans-serif;cursor:pointer}" +
     ".jtc-go[disabled]{opacity:.6;cursor:wait}.jtc-bal{margin:10px 0 0;text-align:center;font-size:15px;color:#F5D98B;font-weight:700}" +
-    ".jtc-plan{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 8px;padding:12px 14px;border-radius:14px;border:2px solid #E8C77A;background:#fff;color:#2B1810;font:600 15px Mukta,system-ui,sans-serif;cursor:pointer;text-align:left}" +
-    ".jtc-plan b{font-size:18px;color:#7A1F1F}.jtc-plan small{display:block;font-size:12.5px;color:#6B5444;font-weight:500}.jtc-plan.best{border-color:#B8892B;background:linear-gradient(120deg,#FFF6E3,#FDEBD0)}" +
-    ".jtc-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#7A1F1F;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}" +
-    ".jtc-packs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.jtc-packs button{flex:1 1 30%;padding:9px 6px;border-radius:12px;border:1.5px solid #D9C7A3;background:#fff;color:#2B1810;font:700 14px Mukta,system-ui,sans-serif;cursor:pointer}" +
-    ".jtc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.jtc-row label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#6B5444;min-width:0}" +
-    ".jtc-row input{width:100%;box-sizing:border-box;min-width:0;padding:10px;border-radius:10px;border:1px solid #D9C7A3;font:16px Mukta,system-ui,sans-serif;background:#fff;color:#2B1810;-webkit-appearance:none;appearance:none}" +
-    ".jtc-err{min-height:1em;margin:4px 0 0;color:#B91C1C;font-size:13.5px;font-weight:600}.jtc-box>.jtc-err{color:#FCA5A5;text-align:center}" +
-    ".jtc-chart{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;color:#FFF3D6}.jtc-chart button{margin-left:auto;flex:none;padding:7px 12px;border-radius:999px;border:0;background:#F5D98B;color:#4A1230;font:800 13px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc-plan{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 8px;padding:12px 14px;border-radius:8px;border:1.5px solid #A08A6C;background:#fff;color:#2B1810;font:600 17px Mukta,system-ui,sans-serif;cursor:pointer;text-align:left}" +
+    ".jtc-plan b{font-size:18px;color:#7A1F1F}.jtc-plan small{display:block;font-size:15px;color:#6B5444;font-weight:400}.jtc-plan.best{border-color:#7A1F1F}" +
+    ".jtc-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:4px;background:#7A1F1F;color:#fff;font-size:15px;font-weight:700;vertical-align:2px}" +
+    ".jtc-packs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.jtc-packs button{flex:1 1 30%;min-height:48px;padding:8px 4px;border-radius:8px;border:1.5px solid #A08A6C;background:#fff;color:#2B1810;font:600 16px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.jtc-row label{display:flex;flex-direction:column;gap:3px;font-size:15px;color:#4A3628;min-width:0}" +
+    ".jtc-row input{width:100%;box-sizing:border-box;min-width:0;height:48px;padding:0 12px;border-radius:8px;border:1.5px solid #A08A6C;font:17px Mukta,system-ui,sans-serif;background:#fff;color:#2B1810;-webkit-appearance:none;appearance:none}" +
+    ".jtc-err{min-height:1em;margin:4px 0 0;color:#B3261E;font-size:16px;font-weight:600}.jtc-box>.jtc-err{color:#FCA5A5;text-align:center}" +
+    ".jtc-chart{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.08);font-size:16px;line-height:1.45;color:#F9EFDC}.jtc-chart button{margin-left:auto;flex:none;min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid #EBD9C0;background:none;color:#F9EFDC;font:600 16px Mukta,system-ui,sans-serif;cursor:pointer}" +
     ".jtc-st{margin:6px 0 0;text-align:center;font-size:15px;color:#EBD9C0;min-height:1.4em}.jtc-tm{margin:4px 0 0;text-align:center;font:800 40px/1 Mukta,system-ui,sans-serif;letter-spacing:.02em;color:#fff;font-variant-numeric:tabular-nums}.jtc-tm.low{color:#FCA5A5}" +
-    ".jtc-wait{margin:12px 0 0;padding:12px 14px;border-radius:16px;border:1px solid rgba(233,194,122,.45);background:rgba(233,194,122,.1);text-align:left}.jtc-wait[hidden]{display:none}.jtc-wait small{display:block;color:#C9A98A;font-size:13px}.jtc-wait b{display:block;color:#fff;font-size:16.5px;line-height:1.45;margin:2px 0 8px}.jtc-wait span{display:block;color:#F5D98B;font-size:15px}.jtc-wait span:before{content:'✨ '}.jtc-wait i{display:block;height:3px;border-radius:3px;margin:9px 0 0;background:linear-gradient(90deg,transparent,#E9C27A,transparent);background-size:45% 100%;background-repeat:no-repeat;animation:jtcw 1.5s linear infinite}@keyframes jtcw{from{background-position:-80% 0}to{background-position:180% 0}}@media (prefers-reduced-motion:reduce){.jtc-wait i{animation:none}}" +
-    ".jtc-cap{flex:1;min-height:120px;margin:16px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.22);font-size:16px;line-height:1.55;overflow-y:auto}.jtc-cap p{margin:0 0 8px}.jtc-cap .u{color:#C9A98A;font-size:14.5px}" +
+    ".jtc-wait{margin:12px 0 0;padding:12px 14px;border-radius:8px;border:1px solid rgba(233,194,122,.45);background:rgba(233,194,122,.1);text-align:left}.jtc-wait[hidden]{display:none}.jtc-wait small{display:block;color:#EBD9C0;font-size:15px}.jtc-wait b{display:block;color:#fff;font-size:16.5px;line-height:1.45;margin:2px 0 8px}.jtc-wait span{display:block;color:#F5D98B;font-size:15px}.jtc-wait i{display:block;height:3px;border-radius:3px;margin:9px 0 0;background:linear-gradient(90deg,transparent,#E9C27A,transparent);background-size:45% 100%;background-repeat:no-repeat;animation:jtcw 1.5s linear infinite}@keyframes jtcw{from{background-position:-80% 0}to{background-position:180% 0}}@media (prefers-reduced-motion:reduce){.jtc-wait i{animation:none}}" +
+    ".jtc-cap{flex:1;min-height:120px;margin:16px 0 0;padding:12px 14px;border-radius:8px;background:rgba(0,0,0,.22);font-size:17px;line-height:1.55;overflow-y:auto}.jtc-cap p{margin:0 0 8px}.jtc-cap .u{color:#EBD9C0;font-size:16px}" +
     ".jtc-ctl{display:flex;justify-content:center;gap:28px;margin:16px 0 4px}.jtc-ctl button{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;cursor:pointer;color:#fff}" +
-    ".jtc-mute{background:rgba(255,255,255,.16)}.jtc-mute[aria-pressed=true]{background:#fff;color:#2A0D1C}.jtc-end{background:#DC2626;box-shadow:0 10px 24px rgba(220,38,38,.45)}" +
-    ".jtc-ctl small{display:block;text-align:center;font-size:12px;color:#EBD9C0;margin-top:4px}" +
+    ".jtc-mute{background:rgba(255,255,255,.16)}.jtc-mute[aria-pressed=true]{background:#fff;color:#4D1A1D}.jtc-end{background:#B3261E}" +
+    ".jtc-ctl small{display:block;text-align:center;font-size:15px;color:#EBD9C0;margin-top:4px}" +
     ".jtc-sum{text-align:center}.jtc-sum .big{font:800 30px Mukta,system-ui,sans-serif;color:#fff;margin:8px 0 0}.jtc-btns{display:grid;gap:8px;margin:16px 0 0}" +
-    ".jtc-btn2{padding:13px;border-radius:999px;border:1.5px solid #E8C77A;background:transparent;color:#FFF3D6;font:700 16px Mukta,system-ui,sans-serif;cursor:pointer}" +
-    ".jtc-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.jtc-save button{min-height:46px;border-radius:12px;border:1.5px solid #E9C27A;background:rgba(255,255,255,.06);color:#F5D98B;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer}.jtc-note{margin:6px 0 0;font-size:12.5px;color:#C9A98A;text-align:center}" +
-    ".jtc details{margin:14px 0 0;text-align:left;background:rgba(0,0,0,.2);border-radius:14px;padding:10px 12px}.jtc summary{cursor:pointer;font-weight:700;color:#F5D98B}.jtc details p{font-size:14.5px;line-height:1.5;margin:8px 0 0}" +
-    ".jtc-live{display:block;width:max-content;max-width:100%;margin:10px auto 0;padding:5px 14px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(255,255,255,.1)}.jtc-live.ok{color:#86EFAC}.jtc-live.no{color:#FCA5A5}.jtc-live.mid{color:#FDE68A}" +
+    ".jtc-btn2{min-height:48px;padding:9px 12px;border-radius:8px;border:1.5px solid #EBD9C0;background:transparent;color:#F9EFDC;font:600 17px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.jtc-save button{min-height:48px;border-radius:8px;border:1.5px solid #EBD9C0;background:none;color:#F9EFDC;font:600 16px Mukta,system-ui,sans-serif;cursor:pointer}" +
+    ".jtc details{margin:14px 0 0;text-align:left;background:rgba(0,0,0,.2);border-radius:8px;padding:10px 12px}.jtc summary{cursor:pointer;font-weight:700;color:#F5D98B}.jtc details p{font-size:16px;line-height:1.5;margin:8px 0 0}" +
+    ".jtc-live{display:block;width:max-content;max-width:100%;margin:10px auto 0;padding:0;font-size:16px;font-weight:600}.jtc-live.ok{color:#86EFAC}.jtc-live.no{color:#FCA5A5}.jtc-live.mid{color:#FDE68A}" +
     ".jtc-btn2.full{display:block;width:100%;margin:10px 0 0}" +
-    ".jtc-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:#C9A98A}" +
+    ".jtc-note{margin:12px 0 0;text-align:center;font-size:15px;color:#EBD9C0}" +
+    "html.jtd body .jtc .jtc-av,html.jtd body .jtc .jtc-go{background:#F3E2C0!important;color:#4D1A1D!important}" +
     "@media (prefers-reduced-motion:reduce){.jtc-av.talk::after{animation:none;opacity:.8}}";
   function css() { if (document.getElementById("jtcCss")) return; var s = document.createElement("style"); s.id = "jtcCss"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -114,7 +115,7 @@
   }
   function head(p) {
     return '<button type="button" class="jtc-x" data-c="x" aria-label="' + T("बंद करें", "Close") + '">✕</button>' +
-      '<div class="jtc-av" style="background:' + p.c + '" aria-hidden="true">' + p.i + "</div><h2>" + esc(T(p.n[0], p.n[1])) + '</h2><p class="jtc-r">' + esc(T(p.r[0], p.r[1])) + "</p>";
+      '<div class="jtc-av" aria-hidden="true">' + esc((T(p.n[0], p.n[1]).split(" ")[1] || "J").match(/^.[\u093E-\u094C\u09BE-\u09CC]?/)[0]) + "</div><h2>" + esc(T(p.n[0], p.n[1])) + '</h2><p class="jtc-r">' + esc(T(p.r[0], p.r[1])) + "</p>";
   }
 
   // ---------- screen 1: minutes and plans ----------
@@ -144,26 +145,25 @@
     var freeOnly = !!(info && !info.owner && sec && info.paid === false), busy = !!(info && info.busy), fbusy = !!(info && info.freeBusy && freeOnly);
     var live = !info || !info.ok ? "" : busy ? '<span class="jtc-live no">● ' + T(p.s[0] + " अभी दूसरी कॉल पर हैं", p.s[1] + " is on another call") + "</span>" :
       fbusy ? '<span class="jtc-live mid">● ' + T("AI एक्सपर्ट · मुफ़्त लाइन अभी भरी है", "AI expert · free line is full right now") + "</span>" : '<span class="jtc-live ok">● ' + T("AI एक्सपर्ट · अभी उपलब्ध", "AI expert · available now") + "</span>";
-    var wait = '<button type="button" class="jtc-go" data-c="again" style="background:linear-gradient(180deg,#B45309,#92400E);box-shadow:none">🔄 ' + T("थोड़ी देर में फिर देखें", "Check again in a while") + "</button>" +
-      '<button type="button" class="jtc-btn2 full" data-c="done">💬 ' + T("तब तक चैट में मुफ़्त पूछें", "Meanwhile, ask free in the chat") + "</button>";
+    var wait = '<button type="button" class="jtc-go" data-c="again">' + T("थोड़ी देर में फिर देखें", "Check again in a while") + "</button>" +
+      '<button type="button" class="jtc-btn2 full" data-c="done">' + T("तब तक चैट में मुफ़्त पूछें", "Meanwhile, ask free in the chat") + "</button>";
     lastInfo = info;
-    var chart = O.hasChart ? '<div class="jtc-chart">✅ ' + (chartLine() ? T("उत्तर इस कुंडली से आएँगे: ", "Answers will come from this chart: ", "এই কুণ্ডলী থেকে উত্তর আসবে: ") + "<b>" + esc(chartLine()) + "</b>" : T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.")) + (O.dropChart ? '<button type="button" data-c="notmine">' + T("यह मेरी नहीं है", "Not mine", "এটা আমার নয়") + "</button>" : "") + "</div>" :
-      '<div class="jtc-chart">ℹ️ ' + T("कुंडली नहीं जुड़ी — अपने बारे में सटीक उत्तर के लिए पहले जोड़ें।", "No chart yet — add it first for answers about you.") + (O.addChart ? '<button type="button" data-c="chart">' + T("कुंडली जोड़ें", "Add chart") + "</button>" : "") + "</div>";
+    var chart = O.hasChart ? '<div class="jtc-chart">' + (chartLine() ? T("उत्तर इस कुंडली से आएँगे: ", "Answers will come from this chart: ", "এই কুণ্ডলী থেকে উত্তর আসবে: ") + "<b>" + esc(chartLine()) + "</b>" : T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.")) + (O.dropChart ? '<button type="button" data-c="notmine">' + T("यह मेरी नहीं है", "Not mine", "এটা আমার নয়") + "</button>" : "") + "</div>" :
+      '<div class="jtc-chart">' + T("कुंडली नहीं जुड़ी — अपने बारे में सटीक उत्तर के लिए पहले जोड़ें।", "No chart yet — add it first for answers about you.") + (O.addChart ? '<button type="button" data-c="chart">' + T("कुंडली जोड़ें", "Add chart") + "</button>" : "") + "</div>";
     b.innerHTML = head(p) + chart +
       live +
       (can && busy ? '<p class="jtc-bal">' + T("सभी लाइनें अभी व्यस्त हैं — आमतौर पर 5–10 मिनट में खाली हो जाती हैं।", "All lines are busy — they usually free up in 5–10 minutes.") + "</p>" + wait :
        can && fbusy ? '<p class="jtc-bal">' + T("मुफ़्त मिनट तब मिलते हैं जब लाइन खाली हो। अभी तुरंत बात करनी हो तो नीचे से मिनट लें।", "Free minutes are given when a line is free. To talk right now, get minutes below.") + "</p>" + wait :
-       can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
-        '<button type="button" class="jtc-go" data-c="start">📞 ' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" + '<p class="jtc-note">🎧 ' + T("ईयरफ़ोन लगाकर, शांत जगह से बात करें — आवाज़ साफ़ रहेगी।", "Use earphones in a quiet spot for the clearest sound.", "ইয়ারফোন লাগিয়ে শান্ত জায়গা থেকে কথা বলুন — আওয়াজ পরিষ্কার থাকবে।") + "</p>" : busy ? wait : "") +
+       can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁").replace(" 🎁", "") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
+        '<button type="button" class="jtc-go" data-c="start">' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" + '<p class="jtc-note">' + T("ईयरफ़ोन लगाकर, शांत जगह से बात करें — आवाज़ साफ़ रहेगी।", "Use earphones in a quiet spot for the clearest sound.", "ইয়ারফোন লাগিয়ে শান্ত জায়গা থেকে কথা বলুন — আওয়াজ পরিষ্কার থাকবে।") + "</p>" : busy ? wait : "") +
       '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
       '<div class="jtc-card"><h3>' + (can ? T("और मिनट लें", "Get more minutes") : T("कॉल के लिए मिनट चुनें", "Choose minutes for the call")) + "</h3>" +
       '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>₹99</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
       '<p style="margin:4px 0 6px;font-weight:700;color:#7A1F1F">' + T("या ₹11 प्रति मिनट:", "Or ₹11 a minute:") + "</p>" +
-      '<div class="jtc-packs">' + PACKS.map(function (m) { return '<button type="button" data-buy="aimin" data-q="' + m + '">' + m + " " + T("मिनट", "min") + " · ₹" + m * 11 + "</button>"; }).join("") + "</div>" +
+      '<div class="jtc-packs">' + PACKS.map(function (m) { return '<button type="button" data-buy="aimin" data-q="' + m + '">' + m + " " + T("मिनट", "min") + "<br>₹" + m * 11 + "</button>"; }).join("") + "</div>" +
       '<div class="jtc-row"><label>' + T("नाम", "Name") + '<input name="cn" autocomplete="name" value="' + esc(buyer.n || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="cp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(buyer.p || "") + '"></label></div>' +
-      '<p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:12.5px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
-      '<button type="button" class="jtc-btn2 full" data-c="refer">🎁 ' + T("दोस्त को भेजें, 2 मिनट मुफ़्त पाएँ", "Invite a friend, get 2 free minutes") + "</button>" +
-      '<p class="jtc-note">🎧 ' + T("हेडफ़ोन लगाकर बात करें तो आवाज़ सबसे साफ़ रहती है।", "Earphones give the clearest sound.") + "</p>";
+      '<p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:15px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
+      '<button type="button" class="jtc-btn2 full" data-c="refer">' + T("दोस्त को भेजें, 2 मिनट मुफ़्त पाएँ", "Invite a friend, get 2 free minutes") + "</button>" + "";
   }
   function buy(btn) {
     var b = box, er = b.querySelector(".jtc-berr"), name = b.querySelector("[name=cn]").value.trim(), phone = b.querySelector("[name=cp]").value.replace(/\D/g, "").slice(-10);
@@ -255,7 +255,7 @@
     }).catch(function (e) {
       stopMedia(); C.over = true;
       var denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
-      btn.disabled = false; btn.textContent = "📞 " + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]);
+      btn.disabled = false; btn.textContent = "" + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]);
       var er = box.querySelector(".jtc-err"); if (er) er.textContent = denied ? T("माइक की अनुमति नहीं मिली — ब्राउज़र की सेटिंग में इस साइट को माइक दें, फिर दोबारा दबाएँ।", "The microphone was blocked — allow it for this site in the browser settings, then tap again.") : T("कॉल शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the call — check the connection and try again.");
     });
   }
@@ -907,10 +907,10 @@
       (why === "fail" ? '<p class="jtc-st">' + T(P[O.persona].s[0] + " अभी दूसरी कॉल पर हैं। कोई पैसा नहीं कटा — 5–10 मिनट में फिर कोशिश करें।", P[O.persona].s[1] + " is on another call. Nothing was charged — please try again in 5–10 minutes.") + "</p>" : '<p class="jtc-st">' + T("बातचीत: ", "Talked: ") + esc(minsText(Math.max(0, Math.round(used || 0))) || "0") + "</p>") +
       (leftSec != null ? '<p class="jtc-bal">' + (leftSec >= 20 ? T("बचे हुए: " + minsText(leftSec), "Left: " + minsText(leftSec)) : T("आपके मिनट खत्म", "No minutes left")) + "</p>" : "") +
       (lines.length ? "<details><summary>" + T("बातचीत पढ़ें", "Read the conversation") + "</summary>" + lines.map(function (l) { return "<p" + (l[0] ? ' style="color:#C9A98A"' : "") + "><b>" + (l[0] ? T("आप", "You") : esc(T(p.s[0], p.s[1]))) + ":</b> " + esc(l[1]) + "</p>"; }).join("") + "</details>" +
-        '<div class="jtc-save"><button type="button" data-c="tsave">📄 ' + T("बातचीत सेव करें", "Save the conversation", "কথোপকথন সেভ করুন") + '</button>' +
+        '<div class="jtc-save"><button type="button" data-c="tsave">' + T("बातचीत सेव करें", "Save the conversation", "কথোপকথন সেভ করুন") + '</button>' +
         '<button type="button" data-c="' + (navigator.share ? "tshare" : "tcopy") + '">' + (navigator.share ? "📤 " + T("भेजें / नोट्स में रखें", "Send / keep in notes", "পাঠান / নোটে রাখুন") : "📋 " + T("कॉपी करें", "Copy", "কপি করুন")) + "</button></div>" +
         '<p class="jtc-note">' + T("बातचीत सिर्फ़ आपके फ़ोन में सेव होती है — हमारे पास नहीं।", "The conversation is saved only on your device — not with us.", "কথোপকথন শুধু আপনার ফোনে সেভ হয় — আমাদের কাছে নয়।") + "</p>" : "") +
-      '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">📞 ' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="refer">🎁 ' + (lsGet("jt-gift", "") === "1" ? T("आपका इनाम आया है — चुनें", "You have a gift — choose it") : T("दोस्त को भेजें, दोनों को इनाम", "Invite a friend, both get a gift")) + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
+      '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="refer">' + (lsGet("jt-gift", "") === "1" ? T("आपका इनाम आया है — चुनें", "You have a gift — choose it") : T("दोस्त को भेजें, दोनों को इनाम", "Invite a friend, both get a gift")) + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
   }
 
   window.JTCall = { sample: sample, stopSample: stopSample, voices: function (a) { return post("voiceset", a || {}); },  open: open, addOrder: addCall, isLive: function () { return !!(C && !C.over); } };

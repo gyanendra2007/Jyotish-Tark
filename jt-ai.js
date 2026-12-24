@@ -589,36 +589,51 @@
   }
 
   // ---------- UI ----------
-  var CSS = ".jt-ai[data-own] [data-k=chart],.jt-ai[data-own] [data-k=drop]{display:none!important}.jt-ai{display:flex;flex-direction:column;gap:8px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}" +
-    ".jt-ai-log{display:flex;flex-direction:column;gap:10px;max-height:min(52vh,430px);overflow-y:auto;padding:2px 2px 4px;overscroll-behavior:contain}.jt-ai-host{display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}.jt-ai-host>.jt-ai{flex:1;min-height:0;gap:0}.jt-ai-host .jt-ai-log{flex:1;min-height:0;max-height:none;padding:18px 18px 12px}.jt-ai-host .jt-ai-foot{display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;background:#fff;border-top:1px solid #EADFC9;box-shadow:0 -8px 20px rgba(43,24,16,.05)}.jt-ai-host .jt-ai-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.jt-ai-host .jt-ai-chips>*{flex:none}.jt-ai-in{animation:jtaiIn .35s ease-out}@keyframes jtaiIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.jt-ai-wel{text-align:center;padding:4px 2px 8px}.jt-ai-wheel{width:96px;height:96px;margin:0 auto 6px;animation:none}@keyframes jtaiSpin{to{transform:rotate(360deg)}}.jt-ai-wel h3{margin:4px 0 4px;font:700 22px/1.3 Mukta,system-ui,sans-serif;color:#4A1230}.jt-ai-wel>p{margin:0 auto 12px;max-width:440px;font-size:15.5px;line-height:1.55;color:#5B4636}.jt-ai-today{display:grid;gap:4px;text-align:left;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#FFF6DF,#FDEBD0);border:1px solid #EBCF94;font-size:14.5px;color:#3B2416;min-height:84px}.jt-ai-today b.h{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9A3412}.jt-ai-today span{display:block}.jt-ai-today a{justify-self:start;color:#7A1F1F;font-weight:700}.jt-ai-sk{height:12px;border-radius:6px;background:linear-gradient(90deg,#F3E2BE,#FBF1DC,#F3E2BE);background-size:200% 100%;animation:jtaiSk 1.2s infinite}@keyframes jtaiSk{to{background-position:-200% 0}}.jt-ai-wel>p.jt-ai-k{max-width:none;margin:0 0 8px;text-align:left;font-weight:700;font-size:14px;color:#7A1F1F}.jt-ai-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.jt-ai-topics button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;border:1px solid #E8DCC4;background:#fff;color:#3B2416;font:600 14px/1.25 Mukta,system-ui,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}.jt-ai-topics button i{font-style:normal;font-size:24px}.jt-ai-topics button:hover{transform:translateY(-2px);border-color:#B8892B;box-shadow:0 6px 16px rgba(122,31,31,.12)}.jt-ai-addc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:0;background:linear-gradient(120deg,#4A1230,#7A1F1F);color:#fff;cursor:pointer;font-family:Mukta,system-ui,sans-serif;box-shadow:0 8px 20px rgba(74,18,48,.25)}.jt-ai-addc i{font-style:normal;font-size:26px}.jt-ai-addc b{display:block;font-size:16px}.jt-ai-addc small{display:block;font-size:12.5px;color:#F1D99A;line-height:1.4}@media (max-width:420px){.jt-ai-topics{grid-template-columns:repeat(2,1fr)}}@media (prefers-reduced-motion:reduce){.jt-ai-wheel,.jt-ai-in,.jt-ai-sk{animation:none}}" +
-    ".jt-ai-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15.5px;line-height:1.55;word-wrap:break-word}" +
-    ".jt-ai-m p{margin:0 0 6px}.jt-ai-m p:last-child{margin:0}.jt-ai-m ul{margin:2px 0 6px;padding-left:20px}.jt-ai-m li{margin:2px 0}.jt-ai-m a{color:#7A1F1F;font-weight:700;text-decoration:underline}" +
-    ".jt-ai-u{align-self:flex-end;background:#7A1F1F;color:#fff;border-bottom-right-radius:4px}.jt-ai-b{align-self:flex-start;background:#FFFFFF;border:1px solid #E8DCC4;border-bottom-left-radius:4px}" +
-    ".jt-ai-dots{display:inline-flex;gap:4px}.jt-ai-dots i{width:7px;height:7px;border-radius:50%;background:#B8892B;animation:jtaiB 1s infinite}.jt-ai-dots i:nth-child(2){animation-delay:.15s}.jt-ai-dots i:nth-child(3){animation-delay:.3s}" +
-    "@keyframes jtaiB{0%,80%,100%{opacity:.3}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.jt-ai-dots i{animation:none}}" +
-    ".jt-ai-chips{display:flex;flex-wrap:wrap;gap:6px}.jt-ai-chips button,.jt-ai-chips a{min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid #E2CFA4;background:#fff;color:#5A1414;font:600 14px Mukta,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}" +
-    ".jt-ai-chips button:hover,.jt-ai-chips a:hover{border-color:#B8892B;background:#FFF8EA}" +
-    ".jt-ai-f{display:flex;gap:6px;align-items:flex-end}.jt-ai-f textarea{flex:1;min-height:46px;max-height:120px;resize:none;padding:11px 12px;border:1.5px solid #D9C7A3;border-radius:12px;font:16px Mukta,system-ui,sans-serif;color:#2B1810;background:#fff}" +
-    ".jt-ai-f textarea:focus{outline:3px solid #E9C46A;outline-offset:1px;border-color:#B8892B}.jt-ai-f button{min-width:52px;min-height:46px;border:0;border-radius:12px;background:#7A1F1F;color:#fff;font:700 15px Mukta,system-ui,sans-serif;cursor:pointer}" +
-    ".jt-ai-pers[hidden]{display:none!important}.jt-ai-pers{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.jt-ai-pers .lb{font-size:12px;color:#7A6656;white-space:nowrap}" +
-    ".jt-ai-pers button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid transparent;border-radius:12px;background:none;padding:3px 5px;font:600 11.5px Mukta,system-ui,sans-serif;color:#4A3628;cursor:pointer}" +
-    ".jt-ai-pers button i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-size:17px;box-shadow:0 0 0 2px #fff,0 0 0 3px #E8DCC4}" +
-    ".jt-ai-pers button.cur i{box-shadow:0 0 0 2px #fff,0 0 0 4px #B8892B}.jt-ai-pers button[aria-pressed=true]{border-color:#B8892B;background:#FFF7E6}.jt-ai-pers .auto{align-self:center;padding:6px 9px;border:1px solid #E8DCC4;border-radius:999px;font-size:12px}" +
-    ".jt-ai-who{display:flex;align-items:center;gap:7px;margin:0 0 6px}.jt-ai-who i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-style:normal;font-size:14px}.jt-ai-who b{font-size:14px;color:#7A1F1F}.jt-ai-who small{font-size:11.5px;color:#7A6656}" +
-    ".jt-ai-f button:disabled{opacity:.55;cursor:default}.jt-ai-note{margin:0;font-size:12px;line-height:1.45;color:#7A6656}" +
-    ".jt-ai-m.jt-ai-wide{max-width:100%;width:100%;box-sizing:border-box}.jt-ai-card,.jt-ai-card *{box-sizing:border-box}.jt-ai-card{min-width:0;width:100%}" +
-    ".jt-ai-card input,.jt-ai-card select{width:100%;min-width:0;max-width:100%;display:block}.jt-ai-card input[type=date],.jt-ai-card input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}" +
-    ".jt-ai-card .row>*{min-width:0}.jt-ai-card input[type=checkbox]{width:20px!important;height:20px;min-height:0!important;padding:0;margin:2px 0 0;flex:0 0 20px;display:inline-block;border-radius:4px;accent-color:#15803D}" +
-    ".jt-ai-card{border:1px solid #E8DCC4;background:#FFFCF6;border-radius:14px;padding:10px 12px;display:grid;gap:8px}.jt-ai-card label{display:grid;gap:3px;font-size:13.5px;font-weight:600;color:#5A1414}" +
-    ".jt-ai-card input{min-height:42px;padding:8px 10px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff;color:#2B1810}.jt-ai-card .row{display:flex;gap:6px}.jt-ai-card .row>*{flex:1}" +
-    ".jt-ai-pl{list-style:none;margin:0;padding:0;border:1px solid #E8DCC4;border-radius:10px;background:#fff;max-height:170px;overflow:auto}.jt-ai-pl li{padding:8px 10px;cursor:pointer;font-size:14px}.jt-ai-pl li:hover,.jt-ai-pl li[aria-selected=true]{background:#FFF3D6}" +
-    ".jt-ai-err{color:#9B1C1C;font-size:13.5px;margin:0}" +
-    ".jt-ai-tarot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}.jt-ai-tarot span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border-radius:10px;background:linear-gradient(160deg,#3B0F26,#5A1430);color:#fff}" +
-    ".jt-ai-tarot i{font-style:normal;font-size:20px}.jt-ai-tarot b{font-size:12.5px;line-height:1.25}.jt-ai-tarot small{font-size:11px;color:#F1D99A}" +
-    ".jt-aif-btn{position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:#7A1F1F;color:#fff;font:700 16px Mukta,system-ui,sans-serif;box-shadow:0 8px 24px rgba(74,15,18,.3);cursor:pointer}" +
-    ".jt-aif{position:fixed;right:16px;bottom:80px;z-index:9001;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 100px);display:flex;flex-direction:column;background:#fff;border:2px solid #B8892B;border-radius:18px;box-shadow:0 18px 50px rgba(43,24,16,.3);overflow:hidden}" +
-    ".jt-aif-h{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#7A1F1F;color:#fff}.jt-aif-h b{flex:1;font:700 16px Mukta,system-ui,sans-serif}.jt-aif-h button{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}" +
-    ".jt-aif-b{padding:12px;overflow:auto}@media (max-width:480px){.jt-aif{right:8px;left:8px;width:auto;bottom:76px}}";
+  var CSS = [
+    ".jt-ai{position:relative;display:flex;flex-direction:column;gap:8px;font:400 17px/1.6 Mukta,system-ui,sans-serif;color:#2B1810}.jt-ai *,.jt-ai *::before,.jt-ai *::after{box-sizing:border-box}.jt-ai [hidden]{display:none!important}",
+    ".jt-ai-host{display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}.jt-ai-host>.jt-ai{flex:1;min-height:0;gap:0}",
+    ".jt-ai-log{display:flex;flex-direction:column;gap:14px;max-height:min(52vh,430px);overflow-y:auto;overscroll-behavior:contain;outline:0}.jt-ai-host .jt-ai-log{flex:1;min-height:0;max-height:none;padding:20px 16px 24px;position:relative}",
+    ".jt-ai-log>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto}",
+    ".jt-ai-in{animation:jtaiIn .25s ease-out}@keyframes jtaiIn{from{opacity:0}to{opacity:1}}",
+    // first screen
+    ".jt-ai .jt-ai-wel h3:focus,.jt-ai .jt-ai-log:focus,.jt-ai .jt-ai-m:focus{outline:0!important;box-shadow:none!important}.jt-ai .jt-ai-wel h3{margin:0;font:400 26px/1.35 'Tiro Devanagari Hindi','Tiro Bangla',Georgia,serif;color:#2B1810}.jt-ai .jt-ai-wel>p{margin:6px 0 0;font-size:17px;line-height:1.55;color:#4A3628}",
+    ".jt-ai .jt-ai-qs{margin:16px 0 0;border-bottom:1px solid #E8DCC4}.jt-ai .jt-ai-qs button,.jt-ai .jt-ai-qs a{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0;padding:8px 4px;border:0;border-top:1px solid #E8DCC4;border-radius:0;background:none;color:#2B1810;font:500 17px/1.4 Mukta,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer}",
+    ".jt-ai .jt-ai-qs button::after,.jt-ai .jt-ai-qs a::after{content:'';flex:none;width:8px;height:8px;margin-right:4px;border-top:2px solid #7A1F1F;border-right:2px solid #7A1F1F;transform:rotate(45deg)}.jt-ai .jt-ai-qs button:hover,.jt-ai .jt-ai-qs a:hover{color:#7A1F1F}",
+    ".jt-ai .jt-ai-qs small{display:block;font-size:15px;font-weight:400;line-height:1.45;color:#6B5444}.jt-ai .jt-ai-qs [aria-pressed=true]::after{width:7px;height:13px;border:0;border-right:2.5px solid #166534;border-bottom:2.5px solid #166534}",
+    ".jt-ai .jt-ai-addc{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:16px 0 0;padding:9px 14px;border:1.5px solid #7A1F1F;border-radius:8px;background:none;color:#7A1F1F;font:600 17px/1.4 Mukta,system-ui,sans-serif;text-align:left;cursor:pointer}.jt-ai .jt-ai-addc svg{flex:none}.jt-ai .jt-ai-addc small{display:block;font-size:15px;font-weight:400;line-height:1.45;color:#4A3628}.jt-ai .jt-ai-addc:hover{background:#F3E9D6}",
+    ".jt-ai .jt-ai-mine{margin:16px 0 0;font-size:16px;color:#4A3628}.jt-ai .jt-ai-lk{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 2px;border:0;background:none;color:#7A1F1F;font:600 16px/1.4 Mukta,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}",
+    // conversation
+    ".jt-ai-m{font-size:17px;line-height:1.65;overflow-wrap:break-word}.jt-ai .jt-ai-m p{margin:0 0 10px;font-size:17px;line-height:1.65;color:#2B1810}.jt-ai .jt-ai-m p:last-child{margin-bottom:0}.jt-ai-m ul{margin:4px 0 10px;padding-left:22px;list-style:disc}.jt-ai-m li{margin:4px 0}.jt-ai .jt-ai-m p a{color:#7A1F1F;font-weight:600;text-decoration:underline;text-underline-offset:3px}",
+    ".jt-ai .jt-ai-m.jt-ai-u{width:fit-content;max-width:min(85%,560px);margin-right:0;padding:9px 14px;border-radius:8px;background:#EFE2CB;color:#2B1810}@media (min-width:760px){.jt-ai .jt-ai-m.jt-ai-u{margin-right:max(0px,calc((100% - 680px)/2))}}",
+    ".jt-ai .jt-ai-ans b.jt-ai-lead{display:block;margin:0 0 8px;font-size:20px;line-height:1.45;font-weight:600;color:#2B1810}",
+    ".jt-ai .jt-ai-who{margin:0 0 6px;font-size:15px;line-height:1.4;color:#6B5444}.jt-ai .jt-ai-who b{font-weight:600;color:#7A1F1F}.jt-ai .jt-ai-who .jt-ai-lk{font-size:15px;margin-left:6px}",
+    ".jt-ai-dots{display:inline-flex;gap:5px;padding:6px 0}.jt-ai-dots i{width:7px;height:7px;border-radius:50%;background:#7A1F1F;animation:jtaiB 1.2s infinite}.jt-ai-dots i:nth-child(2){animation-delay:.15s}.jt-ai-dots i:nth-child(3){animation-delay:.3s}@keyframes jtaiB{0%,80%,100%{opacity:.25}40%{opacity:1}}",
+    ".jt-ai .jt-ai-next .jt-ai-qs{margin-top:14px}.jt-ai .jt-ai-pro{margin:16px 0 0;padding:12px 0 0;border-top:1px solid #E8DCC4}.jt-ai .jt-ai-pro p{font-size:16px;line-height:1.55;color:#4A3628}",
+    ".jt-ai .jt-ai-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:1.5px solid #7A1F1F;border-radius:8px;background:none;color:#7A1F1F;font:600 17px/1.35 Mukta,system-ui,sans-serif;text-decoration:none;cursor:pointer}",
+    ".jt-ai .jt-fb{color:#6B5444!important}.jt-ai .jt-fb button{border:1px solid #A08A6C!important;border-radius:8px!important}",
+    ".jt-ai .jt-ai-chips{display:flex;flex-wrap:wrap;gap:8px}.jt-ai .jt-ai-chips:empty{display:none}.jt-ai .jt-ai-chips button{min-height:44px;padding:6px 14px;border:1px solid #A08A6C;border-radius:8px;background:#fff;color:#2B1810;font:500 16px/1.4 Mukta,system-ui,sans-serif;text-align:left;cursor:pointer}",
+    // question box
+    ".jt-ai-host .jt-ai-foot{display:flex;flex-direction:column;gap:8px;padding:10px 16px max(10px,env(safe-area-inset-bottom));border-top:1px solid #E8DCC4;background:#fff}.jt-ai-foot>*{width:100%;max-width:680px;margin-left:auto!important;margin-right:auto!important}",
+    ".jt-ai-f{display:flex;gap:8px;align-items:flex-end}.jt-ai .jt-ai-f textarea{flex:1;min-width:0;min-height:52px;max-height:130px;margin:0;padding:12px 14px;resize:none;border:1.5px solid #A08A6C!important;border-radius:8px;background:#fff;color:#2B1810;font:400 17px/1.5 Mukta,system-ui,sans-serif;box-shadow:none}.jt-ai .jt-ai-f textarea::placeholder{color:#6B5444;opacity:1}",
+    ".jt-ai .jt-ai-f button[type=submit]{flex:none;display:inline-flex;align-items:center;justify-content:center;width:52px;min-width:52px;min-height:52px;padding:0;border:0;border-radius:8px;background:#7A1F1F;color:#fff;cursor:pointer}.jt-ai .jt-ai-f button:disabled{opacity:.6;cursor:default}.jt-ai .jt-ai-f .jtv.jtv{min-width:48px;min-height:52px;border:0;border-radius:8px;background:none}.jt-ai .jt-ai-f .jtv.jtv.on{background:#B3261E}",
+    ".jt-ai .jt-ai-note{margin:0;font-size:15px;line-height:1.4;color:#6B5444}",
+    ".jt-ai button:focus-visible,.jt-ai a:focus-visible,.jt-ai input:focus-visible,.jt-ai select:focus-visible,.jt-ai textarea:focus-visible{outline:3px solid #B8892B;outline-offset:2px}.jt-ai .jt-ai-qs button:focus-visible,.jt-ai .jt-ai-qs a:focus-visible{outline-offset:-3px}",
+    // forms inside the chat: the same fields as the free kundali page
+    ".jt-ai-card{display:grid;gap:16px;min-width:0;width:100%;padding:16px 0 4px;border-top:1px solid #E8DCC4}.jt-ai .jt-ai-card h4{margin:0;font:400 22px/1.4 'Tiro Devanagari Hindi','Tiro Bangla',Georgia,serif;color:#2B1810}.jt-ai .jt-ai-card p{margin:0;font-size:16px;line-height:1.55;color:#4A3628}.jt-ai-card fieldset{min-width:0;margin:0;padding:0;border:0}",
+    ".jt-ai .jt-ai-card .l,.jt-ai .jt-ai-card legend{display:block;margin:0 0 6px;padding:0;font:600 17px/1.4 Mukta,system-ui,sans-serif;color:#2B1810}.jt-ai .jt-ai-card .h{margin:6px 0 0;font-size:15px;line-height:1.5;color:#6B5444}.jt-ai .jt-ai-card .d>label>span{display:block;font-size:15px;line-height:1.5;color:#6B5444}",
+    ".jt-ai .jt-ai-card .i{display:block;width:100%;min-width:0;height:52px;margin:0;padding:0 14px;border:1.5px solid #A08A6C!important;border-radius:8px;background:#fff;color:#2B1810;font:400 18px/1.4 Mukta,system-ui,sans-serif;box-shadow:none;-webkit-appearance:none;appearance:none}.jt-ai .jt-ai-card .i[aria-invalid=true]{border-color:#B3261E!important}.jt-ai .jt-ai-card select.i{-webkit-appearance:auto;appearance:auto;padding-right:8px}",
+    ".jt-ai-card .d{display:grid;grid-template-columns:68px minmax(0,1fr) 88px;gap:8px}.jt-ai-card .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.jt-ai-card .g label{position:relative;display:block;margin:0}.jt-ai-card .g input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}",
+    ".jt-ai-card .g span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:4px;border:1.5px solid #A08A6C;border-radius:8px;background:#fff;color:#2B1810;font-size:17px;font-weight:500;line-height:1.35;text-align:center}.jt-ai-card .g input:checked+span{border-color:#7A1F1F;box-shadow:inset 0 0 0 1px #7A1F1F;color:#7A1F1F;font-weight:600}.jt-ai-card .g input:focus-visible+span{outline:3px solid #B8892B;outline-offset:2px}",
+    ".jt-ai-card .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jt-ai .jt-ai-card .c{display:flex;align-items:flex-start;gap:10px;margin:0;font:400 16px/1.5 Mukta,system-ui,sans-serif;color:#4A3628;cursor:pointer}.jt-ai .jt-ai-card .c input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:#7A1F1F}",
+    ".jt-ai .jt-ai-pl{list-style:none;max-height:220px;margin:4px 0 0;padding:0;overflow:auto;border:1.5px solid #A08A6C;border-radius:8px;background:#fff}.jt-ai .jt-ai-pl li{display:flex;align-items:center;min-height:48px;margin:0;padding:6px 14px;border-bottom:1px solid #E8DCC4;font-size:17px;line-height:1.4;color:#2B1810;cursor:pointer}.jt-ai .jt-ai-pl li:last-child{border-bottom:0}.jt-ai .jt-ai-pl li:hover,.jt-ai .jt-ai-pl li[aria-selected=true]{background:#F3E9D6}",
+    ".jt-ai .jt-ai-m p.jt-ai-err{margin:0;font-size:16px;font-weight:600;line-height:1.45;color:#B3261E}.jt-ai .jt-ai-err:empty{display:none}",
+    ".jt-ai .jt-ai-card .jt-bot-send{display:block;width:100%;min-height:52px;margin:0;padding:8px 16px;border:0;border-radius:8px;background:#7A1F1F;color:#fff;font:600 18px/1.35 Mukta,system-ui,sans-serif;cursor:pointer}.jt-ai .jt-ai-card .jt-bot-back{display:block;min-height:44px;margin:-6px auto 0;padding:0 12px;border:0;background:none;color:#7A1F1F;font:600 16px/1.4 Mukta,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}",
+    ".jt-ai-tarot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.jt-ai-tarot span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1px solid #E8DCC4;border-radius:8px;background:#fff;text-align:center}.jt-ai-tarot b{font-size:15px;line-height:1.35;color:#2B1810}.jt-ai-tarot small{font-size:15px;line-height:1.35;color:#6B5444}",
+    // the menu
+    ".jt-ai-menu{position:absolute;inset:0;z-index:5;padding:16px 16px 28px;overflow-y:auto;overscroll-behavior:contain;background:#FBF6EC}.jt-ai-menu>*{max-width:680px;margin-left:auto!important;margin-right:auto!important}.jt-ai .jt-ai-menu h4{margin:24px 0 0;font:400 20px/1.4 'Tiro Devanagari Hindi','Tiro Bangla',Georgia,serif;color:#2B1810}.jt-ai .jt-ai-menu .jt-ai-qs{margin-top:8px}.jt-ai .jt-ai-menu>.jt-ai-qs:first-child{margin-top:0}",
+    "html body .jt-ai.jt-ai.jt-ai .jt-ai-f textarea,html body .jt-ai.jt-ai.jt-ai .jt-ai-card .i{border-color:#A08A6C!important}html body .jt-ai.jt-ai.jt-ai .jt-ai-card .i[aria-invalid=true]{border-color:#B3261E!important}",
+    "@media (prefers-reduced-motion:reduce){.jt-ai-in,.jt-ai-dots i{animation:none}}"
+  ].join("");
   var cssDone = false;
   function css() { if (cssDone) return; cssDone = true; var s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 
@@ -709,7 +724,12 @@
   }
   function pickPersona(q) { takePagePersona(); if (S.pfix && PERS[S.pfix]) return S.pfix; for (var i = 0; i < PRX.length; i++) if (PRX[i][1].test(q)) return PRX[i][0]; return "arjun"; }
   var ABROAD = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return !!z && !/^Asia\/(Kolkata|Calcutta|Kathmandu)$/.test(z); } catch (e) { return false; } })();
-  function whoHTML(id) { var p = PERS[id]; return p ? '<div class="jt-ai-who"><i style="background:' + p.c + '">' + p.i + "</i><b>" + esc(T(p.n[0], p.n[1])) + "</b><small>" + esc(T(p.r[0], p.r[1])) + "</small></div>" : ""; }
+  function aiTag() { return T("AI ज्योतिषी", "AI astrologer", "AI জ্যোতিষী"); }
+  function whoHTML(id) { var p = PERS[id]; return p ? '<div class="jt-ai-who"><b>' + esc(T(p.n[0], p.n[1])) + "</b>, " + aiTag() + "</div>" : ""; }
+  var ICO = {
+    call: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.5v2.6a2 2 0 0 1-2.2 2A17.6 17.6 0 0 1 2.9 5.2 2 2 0 0 1 4.9 3h2.6a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1l-1 1a14.4 14.4 0 0 0 4.7 4.7l1-1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+    send: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.500 12 5l6.500 6.500"/></svg>'
+  };
   // the chat window's header shows the chosen expert (restored to "Jyotish Expert" in the general chat)
   function headFor() {
     var el = root, hd = null; for (var i = 0; i < 6 && el && !hd; i++) { el = el.parentElement; hd = el && el.querySelector(".jtx-head"); }
@@ -720,70 +740,76 @@
     var P = S.pfix && PERS[S.pfix];
     var cb = hd.querySelector("[data-jtx-call]");
     if (P && CALLP[S.pfix]) {
-      if (!cb) { cb = document.createElement("button"); cb.type = "button"; cb.setAttribute("data-jtx-call", ""); cb.setAttribute("aria-label", T("कॉल करें", "Call")); cb.textContent = "📞";
-        cb.style.cssText = "flex:none;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:#16A34A;color:#fff;font-size:20px;cursor:pointer;margin-right:6px";
-        var nb = hd.querySelector('[data-jtx="new"]'); if (nb && nb.parentNode) nb.parentNode.insertBefore(cb, nb); else hd.appendChild(cb);
+      if (!cb) { cb = document.createElement("button"); cb.type = "button"; cb.className = "jtx-hb"; cb.setAttribute("data-jtx-call", ""); cb.innerHTML = ICO.call.replace(/22/g, "18") + "<em>" + T("कॉल", "Call", "কল") + "</em>";
+        var nb = hd.querySelector('[data-jtx="menu"]'); if (nb && nb.parentNode) nb.parentNode.insertBefore(cb, nb); else hd.appendChild(cb);
         cb.addEventListener("click", function () { openCall(); }); }
+      cb.setAttribute("aria-label", T(P.n[0] + " से कॉल करें", "Call " + P.n[1], "কল"));
     } else if (cb) cb.remove();
-    if (P) { b.textContent = T(P.n[0], P.n[1]); sm.innerHTML = "<i></i>" + esc(T(P.r[0], P.r[1])) + " · " + T("ऑनलाइन", "online"); orb.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:' + P.c + ';font-size:22px">' + P.i + "</span>"; }
+    if (P) { b.textContent = T(P.n[0], P.n[1]); sm.textContent = aiTag(); orb.textContent = T(P.n[0], P.n[1]).split(" ").slice(/^(tara)$/.test(S.pfix) ? 0 : 1)[0].match(/^.[\u093E-\u094C\u09BE-\u09CC]?/)[0]; }
     else { b.textContent = hd.dataset.t0; sm.innerHTML = hd.dataset.s0; orb.innerHTML = hd.dataset.o0; }
   }
-  function persBar() {
-    var bar = root.querySelector(".jt-ai-pers"); if (!bar) return;
-    headFor(); if (S.pfix === "num" || (S.pfix === "kp" && window.JT_KP_CTX)) root.setAttribute("data-own", "1"); else root.removeAttribute("data-own");
-    if (S.pfix && PERS[S.pfix]) { bar.hidden = true; bar.innerHTML = ""; return; }   // one expert's chat: no other choices on screen
-    bar.hidden = false;
-    var cur = S.pfix || S.plast || "arjun";
-    bar.innerHTML = '<span class="lb">' + esc(T("किससे पूछें?", "Ask whom?")) + "</span>" + ["arjun", "meera", "devvrat", "num", "kp", "tara"].map(function (id) {
-      var p = PERS[id]; return '<button type="button" data-pers="' + id + '" aria-pressed="' + (S.pfix === id) + '" class="' + (cur === id ? "cur" : "") + '" title="' + esc(T(p.r[0], p.r[1])) + '"><i style="background:' + p.c + '">' + p.i + "</i><span>" + esc(T(p.n[0], p.n[1]).split(" ").slice(-1)[0]) + "</span></button>";
-    }).join("") + '<button type="button" data-pers="auto" aria-pressed="' + (!S.pfix) + '" class="auto">' + esc(T("अपने-आप", "Auto")) + "</button>";
-  }
+  function ownKind() { return S.pfix === "num" || (S.pfix === "kp" && window.JT_KP_CTX); }   // these two read their own report, not the birth chart
+  function persBar() { headFor(); }
   function bubble(who, html) { var d = document.createElement("div"); d.className = "jt-ai-m jt-ai-in " + (who === "u" ? "jt-ai-u" : "jt-ai-b"); d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
-  function greet() {
-    return md(T("नमस्ते 🙏 मैं ज्योतिष तर्क का AI सहायक हूँ। अपनी बात या परेशानी लिखिए — मैं बताऊँगा कि आपको क्या करना चाहिए। आज का पंचांग, त्योहार, सेवाएँ और दाम भी पूछ सकते हैं।" + (S.chart ? "\nआपकी कुंडली जुड़ी है — उसी के अनुसार बताऊँगा।" : "\nअपनी बात के लिए नीचे **✨ मेरी कुंडली जोड़ें** दबाएँ, तो आपकी कुंडली देखकर बताऊँगा।"),
-      "Namaste 🙏 I'm the Jyotish Tark AI helper. Tell me what's on your mind and I'll tell you what you can do. You can also ask about today's panchang, festivals, services and prices." + (S.chart ? "\nYour chart is added — I'll answer from it." : "\nFor personal questions, press **✨ Add my chart** below and I'll look at your chart.")));
+  function ga(ev, p) { try { if (window.gtag) window.gtag("event", ev, p || {}); } catch (e) { /* */ } }
+  // an answer: its first sentence stands out, so the reply can be read at a glance
+  function ansHTML(t, plain) {
+    if (!plain && !/^\s*(?:\*\*|[-*•]|\d+[.)])/.test(t)) {
+      t = t.replace(/^\s*((?:नमस्ते|नमस्कार|Namaste|Namaskar|Hello|নমস্কার)[^।!.\n]{0,24}[।!.])\s*(?=\S)/, "$1\n\n");
+      t = t.replace(/(^|\n\n)((?:[^।?!.\n*\[]|\.(?=\S)){24,170}[।!.])[ \t]*(?=\S)(?![^\n]{0,3}$)/, function (all, a, x, at) { return at > 60 ? all : a + "**" + x + "** "; });
+    }
+    return '<div class="jt-ai-ans">' + md(t).replace(/^((?:<p>[^<]{0,50}<\/p>)?<p>)<b>([^<]{8,240})<\/b>/, plain ? "$&" : '$1<b class="jt-ai-lead">$2</b>') + "</div>";
   }
-
-  var WHEEL = (function () {
-    var t = "";
-    for (var i = 0; i < 12; i++) {
-      var a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a);
-      t += '<line x1="' + (50 + 30 * c).toFixed(1) + '" y1="' + (50 + 30 * s).toFixed(1) + '" x2="' + (50 + 46 * c).toFixed(1) + '" y2="' + (50 + 46 * s).toFixed(1) + '"/>';
-      var b = a + Math.PI / 12; t += '<circle cx="' + (50 + 38 * Math.cos(b)).toFixed(1) + '" cy="' + (50 + 38 * Math.sin(b)).toFixed(1) + '" r="' + (i % 3 ? 1.6 : 2.6) + '" fill="#B8892B" stroke="none"/>';
-    }
-    return '<svg class="jt-ai-wheel" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="jtaiSun" cx="40%" cy="35%"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#E9B949"/><stop offset="1" stop-color="#B8892B"/></radialGradient></defs>' +
-      '<g fill="none" stroke="#D4B06A" stroke-width=".9"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/>' + t + '</g><circle cx="50" cy="50" r="14" fill="url(#jtaiSun)"/><path d="M50 41l2.4 6.6 6.6 2.4-6.6 2.4L50 59l-2.4-6.6L41 50l6.6-2.4z" fill="#fff" opacity=".9"/></svg>';
-  })();
+  function qRows(list, from) { return '<div class="jt-ai-qs">' + list.map(function (q) { return '<button type="button" data-q="' + esc(q) + '" data-from="' + from + '"><span>' + esc(q) + "</span></button>"; }).join("") + "</div>"; }
+  var DMN = [["जनवरी", "January", "জানুয়ারি"], ["फ़रवरी", "February", "ফেব্রুয়ারি"], ["मार्च", "March", "মার্চ"], ["अप्रैल", "April", "এপ্রিল"], ["मई", "May", "মে"], ["जून", "June", "জুন"], ["जुलाई", "July", "জুলাই"], ["अगस्त", "August", "আগস্ট"], ["सितंबर", "September", "সেপ্টেম্বর"], ["अक्टूबर", "October", "অক্টোবর"], ["नवंबर", "November", "নভেম্বর"], ["दिसंबर", "December", "ডিসেম্বর"]];
+  function dateWords(d) { var p = String(d || "").split("-"), m = DMN[+p[1] - 1]; return m ? +p[2] + " " + T(m[0], m[1], m[2]) + " " + p[0] : ""; }
+  // the one line about the visitor's chart on the first screen
+  function chartRow() {
+    if (S.pfix === "num") return ownHave() ? "" : '<button type="button" class="jt-ai-addc" data-k="num"><span>' + T("मेरे अंक निकालें", "Work out my numbers", "আমার সংখ্যা বের করুন") + "<small>" + T("बस नाम और जन्म तिथि चाहिए।", "Only your name and date of birth.") + "</small></span></button>";
+    if (S.pfix === "kp") return ownHave() ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><span>' + T("मेरी KP कुंडली बनाएँ", "Make my KP chart") + "<small>" + T("जन्म तिथि, सही समय और जगह चाहिए।", "Needs your date, exact time and place of birth.") + "</small></span></button>";
+    if (S.chart) { var d = S.chart.det || {}, w = [d.name, dateWords(d.dob), String(d.place || "").split(",")[0]].filter(Boolean).join(", ");
+      return '<p class="jt-ai-mine">' + T("आपकी कुंडली जुड़ी है", "Your chart is added", "আপনার কুণ্ডলী যোগ করা আছে") + (w ? ": " + esc(w) : "") + ' <button type="button" class="jt-ai-lk" data-k="chart">' + T("बदलें", "Change", "বদলান") + "</button></p>"; }
+    return '<button type="button" class="jt-ai-addc" data-k="chart"><span>' + T("अपनी कुंडली जोड़ें", "Add your chart", "আপনার কুণ্ডলী যোগ করুন") + "<small>" + T("फिर उत्तर आपकी अपनी कुंडली से मिलेगा।", "Then the answer comes from your own chart.", "তাহলে উত্তর আসবে আপনার নিজের কুণ্ডলী থেকে।") + "</small></span></button>";
+  }
+  var FIRSTQ = [["मेरी शादी कब होगी?", "When will I get married?", "আমার বিয়ে কবে হবে?"], ["मेरी नौकरी कब लगेगी?", "When will I get a job?", "আমার চাকরি কবে হবে?"], ["पैसों की हालत कब सुधरेगी?", "When will my money situation improve?", "টাকাপয়সার অবস্থা কবে ভালো হবে?"], ["आज का दिन मेरे लिए कैसा है?", "How is today for me?", "আজকের দিনটা আমার কেমন যাবে?"]];
   function welcome() {
-    var d = document.createElement("div"); d.className = "jt-ai-wel";
-    var P = S.pfix && PERS[S.pfix];
-    if (P) {   // the chosen expert's own welcome
-      d.innerHTML = '<div style="width:92px;height:92px;margin:4px auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;background:' + P.c + ';box-shadow:0 0 0 4px #fff,0 0 0 6px #E8C77A,0 10px 24px rgba(0,0,0,.18)" aria-hidden="true">' + P.i + "</div>" +
-        "<h3>" + T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ", "Namaste 🙏 I'm " + P.n[1], "নমস্কার 🙏 আমি " + (BNX[P.n[1]] || P.n[1])) + "</h3><p>" +
-        T(P.r[0] + " — जो भी मन में है, अपने शब्दों में पूछिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", P.r[1] + " — ask whatever is on your mind, in your own words. Your first " + (S.free || 11) + " questions are free, no login.", (BNX[P.r[1]] || P.r[1]) + " — মনে যা আছে নিজের ভাষায় জিজ্ঞেস করুন। প্রথম " + (S.free || 11) + "টি প্রশ্ন বিনামূল্যে, লগইন ছাড়াই।") + "</p>" +
-        (CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="background:linear-gradient(120deg,#15803D,#16A34A);margin:0 0 12px;box-shadow:0 8px 20px rgba(21,128,61,.3)"><i aria-hidden="true">📞</i><span><b>' + T(P.n[0] + " से फ़ोन की तरह बात करें", "Talk to " + P.n[1] + " like a phone call") + "</b><small style=\"color:#DCFCE7\">" +
-          T("₹99 में 10 मिनट · या ₹11/मिनट · पहली कॉल के 2 मिनट मुफ़्त", "₹99 for 10 min · or ₹11/min · first call 2 min free") + "</small></span></button>" : "") +
-        '<div class="jt-ai-chips" style="justify-content:center;flex-wrap:wrap;margin:0 0 12px">' + (NEXTQ[S.pfix] || []).map(function (x) { var q = T(x[0], x[1]); return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + "</div>" +
-        (S.pfix === "num" ? (ownHave() ? "" : '<button type="button" class="jt-ai-addc" data-k="num"><i aria-hidden="true">🔢</i><span><b>' + T("मेरे अंक निकालें", "Work out my numbers") + "</b><small>" + T("बस नाम और जन्मतिथि चाहिए।", "Only your name and date of birth.") + "</small></span></button>") :
-          S.pfix === "kp" && !ownHave() ? '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी KP कुंडली बनाएँ", "Make my KP chart") + "</b><small>" + T("जन्म तिथि, सही समय और जगह चाहिए।", "Needs your date, exact time and place of birth.") + "</small></span></button>" :
-         S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — मेरे लिए सटीक उत्तर", "Add my chart — answers for me") + "</b><small>" +
-          T("आपकी अपनी कुंडली देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your own chart. No name or phone asked.") + "</small></span></button>");
-      log.appendChild(d); return;
-    }
-    d.innerHTML = WHEEL + "<h3>" + T("नमस्ते 🙏 मैं ज्योतिष एक्सपर्ट हूँ", "Namaste 🙏 I'm Jyotish Expert") + "</h3><p>" +
-      T("मैं वैदिक ज्योतिष का AI सहायक हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?", "I'm an AI helper for Vedic astrology. How can I help you today?") + "</p><p>" +
-      T("करियर, विवाह, धन, दशा या आज का दिन — जो भी जानना हो, अपने शब्दों में लिखिए। पहले " + (S.free || 11) + " प्रश्न मुफ़्त, बिना लॉगिन।", "Career, marriage, money, your dasha or just today — ask in your own words. Your first " + (S.free || 11) + " questions are free, no login needed.", "কেরিয়ার, বিয়ে, টাকাপয়সা, দশা বা আজকের দিন — যা জানতে চান নিজের ভাষায় লিখুন। প্রথম " + (S.free || 11) + "টি প্রশ্ন বিনামূল্যে, লগইন ছাড়াই।") + "</p>" +
-      (S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — सटीक उत्तर पाएँ", "Add my chart — get answers for you") + "</b><small>" +
-        T("लग्न, राशि, दशा, साढ़ेसाती देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your ascendant, sign, dasha and sade sati. No name or phone asked.") + "</small></span></button>");
+    var d = document.createElement("div"), P = S.pfix && PERS[S.pfix], n = S.free || 11; d.className = "jt-ai-wel";
+    var page = P || !window.JT_AI_SUGGEST ? [] : window.JT_AI_SUGGEST().slice(0, 2), qs = P ? (NEXTQ[S.pfix] || []) : FIRSTQ;
+    qs = (P ? [] : page).concat(qs.map(function (x) { return T(x[0], x[1], x[2]); })).slice(0, P ? 3 : 4);
+    d.innerHTML = '<h3 tabindex="-1">' + (P ? T("मैं " + P.n[0] + " हूँ, पूछिए", "I'm " + P.n[1] + ", ask me", "আমি " + (BNX[P.n[1]] || P.n[1]) + ", জিজ্ঞেস করুন") : T("आप क्या जानना चाहते हैं?", "What would you like to know?", "আপনি কী জানতে চান?")) + "</h3><p>" +
+      (P ? esc(T(P.r[0], P.r[1])) + "<br>" : "") + T("यहाँ AI ज्योतिषी उत्तर देता है। पहले " + n + " प्रश्न मुफ़्त हैं, लॉगिन नहीं चाहिए।", "An AI astrologer answers here. Your first " + n + " questions are free, no login.", "এখানে AI জ্যোতিষী উত্তর দেয়। প্রথম " + n + "টি প্রশ্ন বিনামূল্যে, লগইন লাগে না।") + "</p>" +
+      qRows(qs, "welcome") + '<div class="jt-ai-crow">' + chartRow() + "</div>" +
+      (P && CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="margin-top:10px">' + ICO.call + "<span>" + T("कॉल पर बात करें", "Talk on a call", "কলে কথা বলুন") + "<small>" + T("पहली कॉल के 2 मिनट मुफ़्त। फिर ₹11 प्रति मिनट, या ₹99 में 10 मिनट।", "First call: 2 minutes free. Then ₹11 a minute, or ₹99 for 10 minutes.", "প্রথম কলে ২ মিনিট বিনামূল্যে। তারপর প্রতি মিনিট ₹11, বা ₹99-এ ১০ মিনিট।") + "</small></span></button>" : "");
     log.appendChild(d);
   }
-  function reset() { S.hist = []; S.pro = 0; S.pfix = ""; S.plast = ""; persist(); }   // "New chat" returns to the general Jyotish Expert
+  // ---------- the menu: everything that is not a question ----------
+  function menuEl() { return root && root.querySelector(".jt-ai-menu"); }
+  function menuBtn(on) { var b = root && root.closest(".jtx-panel"); b = b && b.querySelector('[data-jtx="menu"]'); if (b) b.setAttribute("aria-expanded", String(!!on)); return b; }
+  function closeMenu(focus) { var m = menuEl(); if (!m) return false; m.remove(); var b = menuBtn(false); if (focus && b) b.focus(); return true; }
+  function toggleMenu() {
+    if (!root || !root.isConnected) return;
+    if (closeMenu(true)) return;
+    var m = document.createElement("div"), row = function (k, t, sm) { return '<button type="button" data-k="' + k + '"><span>' + t + (sm ? "<small>" + sm + "</small>" : "") + "</span></button>"; }; m.className = "jt-ai-menu"; m.setAttribute("role", "group"); m.setAttribute("aria-label", T("मेनू", "Menu", "মেনু"));
+    m.innerHTML = '<div class="jt-ai-qs">' + row("new", T("नई बातचीत", "New chat")) +
+      (ownKind() ? "" : S.chart ? row("chart", T("दूसरी कुंडली जोड़ें", "Use another chart", "অন্য কুণ্ডলী যোগ করুন")) + row("drop", T("कुंडली हटाएँ", "Remove my chart")) : row("chart", T("अपनी कुंडली जोड़ें", "Add your chart", "আপনার কুণ্ডলী যোগ করুন"))) + "</div>" +
+      "<h4>" + T("किससे पूछें?", "Ask whom?") + '</h4><div class="jt-ai-qs">' + '<button type="button" data-pers="auto" aria-pressed="' + !S.pfix + '"><span>' + T("अपने आप चुनें", "Choose for me", "নিজে থেকে বেছে নিন") + "<small>" + T("सवाल के हिसाब से", "By the question you ask", "প্রশ্ন অনুযায়ী") + "</small></span></button>" +
+      ["arjun", "meera", "devvrat", "num", "kp", "tara"].map(function (id) { var p = PERS[id]; return '<button type="button" data-pers="' + id + '" aria-pressed="' + (S.pfix === id) + '"><span>' + esc(T(p.n[0], p.n[1])) + "<small>" + esc(T(p.r[0], p.r[1])) + "</small></span></button>"; }).join("") + "</div>" +
+      "<h4>" + T("मदद", "Help", "সাহায্য") + '</h4><div class="jt-ai-qs">' +
+      (window.jtBotOpen && !EN && !BN ? row("book", T("परामर्श बुक करें", "Book a consultation"), "ज्ञानेंद्र जी से कॉल, ₹301 से") : '<a href="' + esc(ROOT + "consultation.html") + '"><span>' + T("परामर्श बुक करें", "Book a consultation") + "<small>" + T("ज्ञानेंद्र जी से कॉल, ₹301 से", "A call with Gyanendra ji, from ₹301", "জ্ঞানেন্দ্রজির সঙ্গে কল, ₹301 থেকে") + "</small></span></a>") +
+      '<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '" data-from="menu"><span>' + T("भुगतान कैसे करें", "How to pay") + "</span></button>" +
+      '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 भुगतान के बारे में (jyotishtark.in से)", "Namaste 🙏 about a payment (from jyotishtark.in)")) + '" target="_blank" rel="noopener"><span>' + T("WhatsApp: भुगतान में मदद", "WhatsApp: payment help") + "</span></a>" +
+      row("refer", giftOn ? T("आपका इनाम आया है", "You have a gift") : T("दोस्त को भेजें, इनाम पाएँ", "Invite a friend, get a gift")) + "</div>";
+    root.appendChild(m); menuBtn(true); ga("ai_menu_open"); m.querySelector("button").focus({ preventScroll: true });
+    m.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeMenu(true); } });
+  }
+  var giftOn = false;
+  function reset() { S.hist = []; S.pro = 0; S.answered = 0; S.addAsked = 0; S.pfix = ""; S.plast = ""; persist(); }   // "New chat" returns to the general Jyotish Expert
   function acctToken() { try { var a = JSON.parse(localStorage.getItem("jt-acct") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
+  // after the chart changes: the first screen and the gift note say the new state
   function chips() {
-    var c = [].filter.call(root.querySelectorAll(".jt-ai-chips"), function (x) { return !x.closest(".jt-ai-log"); })[0], sug = S.pfix && PERS[S.pfix] ? [] /* the expert's own welcome already offers their questions */ : (!S.hist.length && window.JT_AI_SUGGEST ? window.JT_AI_SUGGEST().slice(0, 2) : []);
-    c.innerHTML = sug.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + '<button type="button" data-k="refer">🎁 ' + T("दोस्त को भेजें, इनाम पाएँ", "Invite a friend, get a gift") + "</button>" + ('<button type="button" data-q="' + esc(T("रिपोर्ट या कॉल का भुगतान कैसे करूँ?", "How do I pay for a report or a call?")) + '">💰 ' + T("भुगतान कैसे करें", "How to pay") + "</button>") + (S.chart ? '<button type="button" data-k="drop">🗑 ' + T("कुंडली हटाएँ", "Remove my chart") + "</button>" : '<button type="button" data-k="chart">✨ ' + T("मेरी कुंडली जोड़ें", "Add my chart") + "</button>") +
-      (window.jtBotOpen && !EN ? '<button type="button" data-k="book">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</button>" : '<a href="' + esc(ROOT + "consultation.html") + '">📞 ' + T("परामर्श बुक करें", "Book a consultation") + "</a>") +
-      '<a href="https://wa.me/919236491389?text=' + encodeURIComponent(T("नमस्ते 🙏 भुगतान के बारे में (jyotishtark.in से)", "Namaste 🙏 about a payment (from jyotishtark.in)")) + '" target="_blank" rel="noopener">💬 ' + T("WhatsApp: भुगतान में मदद", "WhatsApp: payment help") + "</a>";
+    var r = root.querySelector(".jt-ai-crow"); if (r) r.innerHTML = chartRow();
+    if (S.chart) [].forEach.call(log.querySelectorAll('.jt-ai-addc[data-k="chart"]'), function (b) { b.remove(); });
+    var c = root.querySelector(".jt-ai-foot>.jt-ai-chips"); if (c) c.innerHTML = giftOn ? '<button type="button" data-k="refer">' + T("आपका इनाम आया है", "You have a gift") + "</button>" : "";
   }
   var hostEl = null;
   function mount(host, o) {
@@ -791,25 +817,27 @@
     if (hostEl) hostEl.removeEventListener("click", onClick);
     hostEl = host;
     host.innerHTML = (opts.back ? '<button type="button" class="jt-bot-back" data-ai="back">← ' + T("मुख्य मेनू", "Menu") + "</button>" : "") +
-      '<div class="jt-ai"><div class="jt-ai-pers" role="group"></div><div class="jt-ai-log" role="log" aria-live="polite"></div><div class="jt-ai-foot"><div class="jt-ai-chips"></div>' +
+      '<div class="jt-ai"><div class="jt-ai-log" role="log" aria-live="polite" tabindex="-1"></div><div class="jt-ai-foot"><div class="jt-ai-chips"></div>' +
       '<form class="jt-ai-f" novalidate><label class="sr-only" for="jtAiQ" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + T("आपका प्रश्न", "Your question") + '</label>' +
-      '<textarea id="jtAiQ" rows="1" maxlength="700" placeholder="' + esc(T("अपना प्रश्न लिखें…", "Type your question…")) + '"></textarea><button type="submit" aria-label="' + esc(T("भेजें", "Send")) + '">➤</button></form>' +
+      '<textarea id="jtAiQ" rows="1" maxlength="700" placeholder="' + esc(T("अपना प्रश्न लिखें…", "Type your question…")) + '"></textarea><button type="submit" aria-label="' + esc(T("भेजें", "Send")) + '">' + ICO.send + '</button></form>' +
       '<p class="jt-ai-note">' + T("AI से गलती हो सकती है; बड़े फ़ैसलों से पहले ज्योतिषी से बात करें। नाम या फ़ोन न लिखें।", "AI can make mistakes; talk to the astrologer before big decisions. Don't type your name or phone.") + "</p></div></div>";
     root = host.querySelector(".jt-ai"); log = root.querySelector(".jt-ai-log"); ta = root.querySelector("textarea"); sendBtn = root.querySelector(".jt-ai-f button");
     script("jt-voice.js?v=3").then(function () { if (window.JTVoice) window.JTVoice.attach(ta, { lang: LANG, before: sendBtn }); }).catch(function () { /* typing still works */ });
     if (host.classList && opts.full) host.classList.add("jt-ai-host");
     takePagePersona();
     if (!S.hist.length) welcome();  // a returning visitor just sees the conversation, no second greeting
-    S.hist.forEach(function (h) { bubble(h.r === "u" ? "u" : "b", h.r === "u" ? esc(h.t) : whoHTML(h.p) + md(h.t)); });
+    var pw = ""; S.hist.forEach(function (h) { bubble(h.r === "u" ? "u" : "b", h.r === "u" ? esc(h.t) : (h.p && h.p !== pw ? whoHTML(h.p) : "") + ansHTML(h.t, h.k)); if (h.p) pw = h.p; });
     persBar();
     chips();
     root.querySelector(".jt-ai-f").addEventListener("submit", function (e) { e.preventDefault(); ask(ta.value); });
     ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(ta.value); } });
     ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; });
     host.addEventListener("click", onClick);
-    if (opts.q) ask(opts.q); else setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
+    ga("chat_open", { from: opts.q ? "question" : "button", persona: S.pfix || "auto" });
+    // on a phone the keyboard would cover the ready questions, so only a mouse or keyboard user lands in the box
+    if (opts.q) ask(opts.q); else setTimeout(function () { try { (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches ? ta : log.querySelector("h3") || log).focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
     maybeCall(); giftCheck();
-    if (!S.chart && S.pfix !== "num" && !(S.pfix === "kp" && (window.JT_KP_CTX || opts.q))) meChart().then(function (ok) { if (ok && root && root.isConnected) { var ac = root.querySelector('.jt-ai-wel [data-k="chart"]'); if (ac) ac.remove(); bubble("b", md(T("✅ आपकी सहेजी जन्म-जानकारी से कुंडली जोड़ दी है — अब उत्तर आपकी अपनी कुंडली से आएँगे। (बदलनी हो तो “मेरी कुंडली हटाएँ” दबाएँ)", "✅ Your chart was added from the birth details saved in this browser — answers now come from your own chart. (To change it, press “Remove my chart”.)", "✅ এই ব্রাউজারে রাখা জন্মতথ্য থেকে আপনার কুণ্ডলী যোগ করা হয়েছে — এখন উত্তর আসবে আপনার নিজের কুণ্ডলী থেকে। (বদলাতে “আমার কুণ্ডলী সরান” চাপুন)"))); chips(); } });
+    if (!S.chart && S.pfix !== "num" && !(S.pfix === "kp" && (window.JT_KP_CTX || opts.q))) meChart().then(function (ok) { if (ok && root && root.isConnected) { if (!root.querySelector(".jt-ai-crow")) bubble("b", md(T("इस ब्राउज़र में रखी जन्म जानकारी से आपकी कुंडली जोड़ दी है। बदलनी हो तो ऊपर मेनू में “कुंडली हटाएँ” दबाएँ।", "Your chart was added from the birth details saved in this browser. To change it, press “Remove my chart” in the menu above.", "এই ব্রাউজারে রাখা জন্মতথ্য থেকে আপনার কুণ্ডলী যোগ করা হয়েছে। বদলাতে উপরের মেনুতে “আমার কুণ্ডলী সরান” চাপুন।"))); chips(); } });
   }
   function onClick(e) {
     // report links inside answers: count which expert's suggestion was opened
@@ -817,16 +845,20 @@
     if (lk) { try { if (window.gtag) window.gtag("event", "ai_link_click", { link_url: lk.getAttribute("href"), persona: S.plast || "" }); } catch (x) { /* */ } }
     var pb = e.target.closest("[data-pers]");
     if (pb) {
+      closeMenu();
       var id = pb.dataset.pers; if (id === "kp" || id === "num") { S.hist = []; S.pro = 0; }   // another system = a new conversation
       S.pfix = id === "auto" ? "" : id; if (S.pfix) S.plast = S.pfix; persist(); persBar();
-      if (S.pfix) { if (!S.hist.length) { mount(hostEl, Object.assign({}, opts, { q: "" })); return; } var P = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ — " + P.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P.n[1] + " — ask me about " + P.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P.n[1]] || P.n[1]) + " — " + (BNX[P.r[1]] || P.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); }
+      if (S.pfix) { if (!S.hist.length) { ga("ai_persona_pick", { persona: id }); mount(hostEl, Object.assign({}, opts, { q: "" })); return; } var P = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ — " + P.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P.n[1] + " — ask me about " + P.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P.n[1]] || P.n[1]) + " — " + (BNX[P.r[1]] || P.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); }
+      else if (!S.hist.length) mount(hostEl, Object.assign({}, opts, { q: "" }));
       try { if (window.gtag) window.gtag("event", "ai_persona_pick", { persona: id }); } catch (x) { /* */ }
       return;
     }
     var b = e.target.closest("[data-q],[data-k],[data-ai]"); if (!b) return;
     if (b.dataset.ai === "back") { e.currentTarget.removeEventListener("click", onClick); hostEl = null; if (opts.back) opts.back(); return; }
-    if (b.dataset.q) return ask(b.dataset.q);
+    closeMenu();
+    if (b.dataset.q) { ga("ai_suggest_tap", { from: b.dataset.from || "" }); return ask(b.dataset.q); }
     var k = b.dataset.k;
+    if (k === "new") { reset(); return mount(hostEl, Object.assign({}, opts, { q: "" })); }
     if (k === "book" && window.jtBotOpen) return window.jtBotOpen("book");
     if (k === "drop") { S.chart = null; S.noMe = 1; persist(); chips(); bubble("b", md(T("आपकी कुंडली हटा दी गई।", "Your chart has been removed."))); return; }
     if (k === "chart") return chartForm();
@@ -860,7 +892,7 @@
     if (tb && !(S.pfix === "num" ? S.num : S.chart)) {
       var before = S.hist.filter(function (h) { return h.r === "u" && !typedBirth(h.t); }).pop();
       ta.value = ""; bubble("u", esc(q));
-      bubble("b", whoHTML(S.pfix) + md(T("जन्म विवरण मिल गया। सही कुंडली गणना से बनती है, इसलिए नीचे एक बार जाँचकर “जोड़ें” दबाइए।", "Got your birth details. The chart has to be worked out properly, so please check them below and press “Add”.")));
+      bubble("b", whoHTML(S.pfix) + md(T("जन्म विवरण मिल गया। सही कुंडली गणना से बनती है, इसलिए नीचे एक बार जाँचकर बटन दबाइए।", "Got your birth details. The chart has to be worked out properly, so please check them below and press the button.")));
       var nq = tb.only ? (before && before.t) || T("मेरी कुंडली की मुख्य बातें बताइए", "Tell me the main points of my chart") : q;
       reask = nq;
       if (S.pfix === "num") numForm(nq, tb); else chartForm(nq, tb);
@@ -872,17 +904,29 @@
     bubble("b", whoHTML(S.pfix) + md(S.pfix === "num" ? T("आपके अंक देखकर ही सही उत्तर दूँगी। नाम और जन्मतिथि भर दीजिए।", "I answer from your own numbers. Please fill in your name and date of birth.") : T("KP में उत्तर जन्म के सही समय से निकलता है। जन्म तिथि, समय और जगह भर दीजिए।", "KP works from the exact time of birth. Please fill in the date, time and place.")));
     reask = q; if (S.pfix === "num") numForm(q); else chartForm(q); return true;
   }
+  // day, month, year: the same three boxes as on the free kundali page
+  function dobHTML(v) {
+    var p = /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v.split("-") : ["", "", ""];
+    return "<fieldset><legend>" + T("जन्म तिथि", "Date of birth") + '</legend><div class="d"><label><span>' + T("दिन", "Day", "দিন") + '</span><input class="i" name="dd" inputmode="numeric" maxlength="2" autocomplete="bday-day" value="' + (+p[2] || "") + '"></label><label><span>' + T("महीना", "Month", "মাস") + '</span><select class="i" name="dm" autocomplete="bday-month"><option value="">' + T("चुनें", "Choose", "বাছুন") + "</option>" +
+      DMN.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+p[1] === i + 1 ? " selected" : "") + ">" + T(m[0], m[1], m[2]) + "</option>"; }).join("") + '</select></label><label><span>' + T("साल", "Year", "সাল") + '</span><input class="i" name="dy" inputmode="numeric" maxlength="4" autocomplete="bday-year" value="' + p[0] + '"></label></div></fieldset>';
+  }
+  function dobOf(f) {   // "yyyy-mm-dd", or "" when it is not a real past date
+    var n = function (x) { return +String(x.value).replace(/[०-९]/g, function (c) { return c.charCodeAt(0) - 0x966; }).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 0x9E6; }).trim(); };
+    var d = n(f.dd), m = +f.dm.value, y = n(f.dy), x = new Date(y, m - 1, d), ok = y >= 1900 && m && d && x.getMonth() === m - 1 && x.getDate() === d && x <= new Date();
+    [f.dd, f.dm, f.dy].forEach(function (e) { e.setAttribute("aria-invalid", String(!ok)); }); if (!ok) { (!(d >= 1 && d <= 31) ? f.dd : !m ? f.dm : !(y >= 1900) ? f.dy : f.dd).focus(); return ""; }
+    return y + "-" + ("0" + m).slice(-2) + "-" + ("0" + d).slice(-2);
+  }
   function numForm(q, tb) {
     var me = {}; try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; }
     var v = S.num || { n: (S.chart && S.chart.det && S.chart.det.name) || me.name || "", d: (S.chart && S.chart.det && S.chart.det.dob) || me.dob || "" }; if (tb) v = { n: v.n, d: tb.d };
-    var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपने अंक निकालें", "Work out your numbers") + "</b><label>" + T("नाम (अंग्रेज़ी में, जैसा लोग बुलाते हैं)", "Name (in English letters, as people call you)") + '<input name="n" autocomplete="name" maxlength="60" value="' + esc(v.n || "") + '"></label><label>' + T("जन्म तिथि", "Date of birth") + '<input type="date" name="d" min="1900-01-01" max="2100-12-31" required value="' + esc(v.d || "") + '"></label><p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("अंक देखें", "Show my numbers") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + '</button></div><small style="font-size:12px;color:#7A6656">' + T("नाम के अंक निकालने के लिए नाम और उसके अंक AI को जाते हैं।", "To read the name number, your name and its numbers go to the AI.") + "</small></form>");
+    var box = bubble("b", '<form class="jt-ai-card" novalidate><h4>' + T("अपने अंक निकालें", "Work out your numbers") + '</h4><div><label class="l" for="jaN">' + T("नाम (अंग्रेज़ी में, जैसा लोग बुलाते हैं)", "Name (in English letters, as people call you)") + '</label><input class="i" id="jaN" name="n" autocomplete="name" maxlength="60" value="' + esc(v.n || "") + '"></div>' + dobHTML(v.d) + '<p class="jt-ai-err" role="alert"></p><button type="submit" class="jt-bot-send">' + T("अंक देखें", "Show my numbers") + '</button><button type="button" data-x="1" class="jt-bot-back">' + T("रहने दें", "Cancel") + '</button><p class="h">' + T("नाम के अंक निकालने के लिए नाम और उसके अंक AI को जाते हैं।", "To read the name number, your name and its numbers go to the AI.") + "</p></form>");
     box.classList.add("jt-ai-wide"); var f = box.querySelector("form"), err = f.querySelector(".jt-ai-err");
     f.addEventListener("click", function (e) { if (e.target.dataset.x) { box.remove(); if (q) { skipOwn = S.pfix; ta.value = q; } } });
     f.addEventListener("submit", function (e) {
-      e.preventDefault(); if (!f.d.value) { err.textContent = T("जन्म तिथि भरें।", "Please enter the date of birth."); f.d.focus(); return; }
-      S.num = { n: (f.n.value || "").trim(), d: f.d.value }; window.JT_NUM_CTX = ""; persist(); box.remove(); chips(); var a = log.querySelector('.jt-ai-addc[data-k="num"]'); if (a) a.remove();
+      e.preventDefault(); var dob = dobOf(f); if (!dob) { err.textContent = T("सही जन्म तिथि लिखिए, जैसे 21 मार्च 1994।", "Write the correct date of birth, for example 21 March 1994.", "সঠিক জন্মতারিখ লিখুন, যেমন 21 মার্চ 1994।"); return; }
+      S.num = { n: (f.n.value || "").trim(), d: dob }; window.JT_NUM_CTX = ""; persist(); box.remove(); chips(); var a = log.querySelector('.jt-ai-addc[data-k="num"]'); if (a) a.remove();
       if (q) return ask(q);
-      bubble("b", md(T("✅ आपके अंक तैयार हैं। अब पूछिए।", "✅ Your numbers are ready. Now ask.")));
+      bubble("b", md(T("आपके अंक तैयार हैं। अब पूछिए।", "Your numbers are ready. Now ask.")));
     });
   }
   // A remedy only for someone who asked for one: the model keeps adding a lamp or a mantra to every answer about a chart
@@ -987,6 +1031,21 @@
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     return out.length > 200 ? out : t;
   }
+  // the answer is read from its first line, with the question above it
+  function toStart(el) { var p = el && el.previousElementSibling, a = p && p.classList.contains("jt-ai-u") ? p : el; if (a) log.scrollTop += a.getBoundingClientRect().top - log.getBoundingClientRect().top - 14; }
+  var SELL = /₹|\$\s?\d|रिपोर्ट|রিপোর্ট|\breport\b|-report\.html|reports\.html|sampurna-kundali|consultation\.html|kundali-se-poochho|mera-2027/i;
+  // nothing is sold in the first answer, unless that is what they asked about
+  function noSale(t, q) {
+    if (/रिपोर्ट|report|₹|price|कीमत|दाम|कितने (का|रुपय|पैसे)|भुगतान|payment|\bpay\b|refund|परामर्श|consult|appointment|book|কত টাকা|দাম|রিপোর্ট|পেমেন্ট/i.test(q)) return t;
+    var gone = false, out = t.split("\n").map(function (l) {
+      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*[*\s]*/g) || [l]).filter(function (x) { var d = SELL.test(x) || gone && /^\s*(इसमें|इस में|इससे|यह रिपोर्ट|उसमें|isme|ismein|isse|usme|it |this |এতে)/i.test(x); gone = d; return !d; }).join("");
+    }).join("\n").replace(/\n{3,}/g, "\n\n").trim(); if ((out.match(/\*\*/g) || []).length % 2) out = out.replace(/\*\*/g, "");
+    return out.length > 60 ? out : t;
+  }
+  // "what field are you applying in?" is the AI asking the visitor: no button for the visitor to press
+  function askYou(t) {
+    return /(^|\s)(आप(को|का|की|के|ने|से)?|আপনি|আপনার|aap(ko|ka|ki|ke|ne|se)?)(?=\s|$)/i.test(t) && !/मेर[ािीे]|मुझ|मैं|हमार|\bmer[aei]\b|\bmujh|\bmain\b|আমা|আমি/i.test(t) || /\byour?\b/i.test(t) && !/\b(i|my|me|mine)\b/i.test(t);
+  }
   function ask(q) {
     q = String(q || "").trim();
     if (window.JT_AI_PERSONA && PERS[window.JT_AI_PERSONA] && window.JT_AI_PERSONA !== S.pfix && hostEl) { mount(hostEl, Object.assign({}, opts, { q: q })); return; }
@@ -1001,13 +1060,15 @@
       return;
     }
     if (q.length > 700) q = q.slice(0, 700);
+    closeMenu(); var wl = log.querySelector(".jt-ai-wel"); if (wl) wl.remove();
+    [].forEach.call(log.querySelectorAll(".jt-ai-next,.jt-fb"), function (x) { if (x.className === "jt-ai-next" || x.querySelector("button")) x.remove(); });   // only the newest answer keeps its buttons
     busy = true; sendBtn.disabled = true; ta.value = ""; ta.style.height = "";
     var lu = log.querySelectorAll(".jt-ai-u"); lu = lu[lu.length - 1]; if (!(lu && lu.textContent === q && reask === q)) bubble("u", esc(q)); reask = "";
     var wait = bubble("b", '<span class="jt-ai-dots" aria-label="' + esc(T("सोच रहा हूँ", "Thinking")) + '"><i></i><i></i><i></i></span>');
     var hist = S.hist.slice(-8).map(function (h) { return { r: h.r, t: h.t }; });
     var fem = /^(meera|num|tara)$/.test(S.pfix || ""), wt = [T("आपकी बात पढ़ " + (fem ? "रही" : "रहा") + " हूँ…", "Reading what you wrote…", "আপনার কথা পড়ছি…"), T("सोचकर लिख " + (fem ? "रही" : "रहा") + " हूँ…", "Thinking it through…", "ভেবে লিখছি…"), T("बस, हो गया…", "Almost there…", "এই তো, হয়ে গেল…")];
-    [2500, 6000, 11000].forEach(function (ms, i) { setTimeout(function () { var d = wait.querySelector(".jt-ai-dots"); if (!d) return; var w = wait.querySelector(".jt-ai-wt"); if (!w) { w = document.createElement("span"); w.className = "jt-ai-wt"; w.style.cssText = "display:block;margin-top:6px;font-size:14.5px;color:#5B463A"; w.setAttribute("aria-live", "polite"); wait.appendChild(w); } w.textContent = wt[i]; }, ms); });
-    var pid = pickPersona(q); S.plast = pid; persBar();
+    [2500, 6000, 11000].forEach(function (ms, i) { setTimeout(function () { var d = wait.querySelector(".jt-ai-dots"); if (!d) return; var w = wait.querySelector(".jt-ai-wt"); if (!w) { w = document.createElement("span"); w.className = "jt-ai-wt"; w.style.cssText = "display:block;margin-top:4px;font-size:16px;color:#4A3628"; w.setAttribute("aria-live", "polite"); wait.appendChild(w); } w.textContent = wt[i]; }, ms); });
+    var pid = pickPersona(q), lastP = S.hist.filter(function (h) { return h.r === "a" && h.p; }).pop(), first = !S.hist.some(function (h) { return h.r === "a" && !h.k; }); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
     var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=8"]]).catch(function () { /* the answer comes without this check */ });
@@ -1043,11 +1104,14 @@
       var was = j.text; j.text = tidy(j.text, q, S.hist);
       if (TEST && was.replace(/\W/g, "").slice(0, 20) !== j.text.replace(/\W/g, "").slice(0, 20) || TEST && was.slice(0, 30) !== j.text.slice(0, 30)) console.log("JT-CUT start: " + was.slice(0, 300));
       if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, lastKp, S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
+      var low = hurting(q) || RX_ILL.test(q) || RX_SELF.test(S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).join(" "));   // someone in pain: nothing is offered
+      if (first || low) j.text = noSale(j.text, q);
       if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
-      wait.innerHTML = whoHTML(pid) + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
-        (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
-      if (!S.pro && !j.kind && !hurting(q) && !RX_ILL.test(q) && !RX_SELF.test(S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).join(" ")) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
+      wait.innerHTML = (lastP && lastP.p === pid ? "" : whoHTML(pid)) + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + ansHTML(j.text, !!j.kind || used) +
+        (used ? '<p style="margin-top:10px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें", "Pick your own cards for a full tarot reading", "নিজে কার্ড বেছে পুরো ট্যারো রিডিং করুন") + "</a></p>" : "");
+      wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next"></div>'); var nx = wait.lastChild;
+      if (!S.pro && !first && !j.kind && !low && !SELL.test(j.text) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
         S.pro = 1;
         // the offer speaks the visitor's language: Hindi script or Hinglish → Hindi, else English
         var hiQ = /[ऀ-ॿ]/.test(q) || /\b(mera|meri|mere|mujhe|kab|hoga|hogi|kya|hai|kaise|shaadi|naukri|pyaar|kar|ki|ka)\b/i.test(q);
@@ -1056,18 +1120,25 @@
         var det = [d.name, d.dob, d.time, d.place].filter(Boolean).join(", ");
         var wmsg = L2("नमस्ते, मुझे ज्योतिषी से एक प्रश्न का लिखित उत्तर चाहिए (₹101)।\nप्रश्न: ", "Hello, I would like the astrologer’s written answer to one question (₹101).\nQuestion: ") + q.slice(0, 500) +
           "\n" + (det ? L2("मेरा जन्म विवरण: ", "My birth details: ") + det : L2("नाम, जन्म तिथि, समय, स्थान: ", "Name, date, time and place of birth: "));
-        wait.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;font-size:13.5px;line-height:1.5">✍️ ' + L2("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + ' <a target="_blank" rel="noopener" data-ai-pro href="https://wa.me/919236491389?text=' + encodeURIComponent(wmsg) + '"><b>' + L2("₹101 — WhatsApp पर पूछें →", "₹101 — ask on WhatsApp →") + "</b></a></p>");
+        wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-pro"><p>' + L2("यह AI का सामान्य उत्तर है। यही सवाल ज्योतिषी ज्ञानेंद्र सिंह तोमर से पूछें — वे खुद आपकी कुंडली देखकर 24 घंटे में WhatsApp पर लिखकर जवाब देंगे।", "This is a general AI answer. Ask the same question to astrologer Gyanendra Singh Tomar — he will read your chart himself and reply in writing on WhatsApp within 24 hours.") + '</p><a class="jt-ai-btn" target="_blank" rel="noopener" data-ai-pro href="https://wa.me/919236491389?text=' + encodeURIComponent(wmsg) + '">' + L2("WhatsApp पर पूछें, ₹101", "Ask on WhatsApp, ₹101") + "</a></div>");
         try { if (window.gtag) window.gtag("event", "ai_pro_offer", {}); } catch (e) { /* */ }
       }
       if (/^(sad|thanks|disagree)$/.test(j.kind || "")) sugg = [];
-      else if (!sugg.length) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(function (t) { return t !== q; }).slice(0, 3);
-      if (sugg.length) wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-chips" style="margin-top:8px">' + sugg.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">💬 ' + esc(t) + "</button>"; }).join("") + "</div>");
+      else {   // questions the visitor would ask: not the AI's own question to them, nothing for sale, nothing already asked
+        var askd = S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).concat(q), okq = function (t) { return askd.indexOf(t) < 0 && !SELL.test(t) && !askYou(t); };
+        sugg = sugg.filter(okq).slice(0, 2);
+        if (!sugg.length && !low) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(okq).slice(0, 2);
+      }
+      if (!S.chart && !j.kind && !low && !S.addAsked && S.pfix !== "num" && S.pfix !== "kp") {   // answered without a chart: offered once, under the answer
+        S.addAsked = 1; nx.insertAdjacentHTML("beforeend", '<button type="button" class="jt-ai-addc" data-k="chart"><span>' + T("अपनी कुंडली जोड़ें", "Add your chart", "আপনার কুণ্ডলী যোগ করুন") + "<small>" + T("यह उत्तर आपकी जन्म तिथि के बिना है।", "This answer was given without your date of birth.", "এই উত্তর আপনার জন্মতারিখ ছাড়া দেওয়া।") + "</small></span></button>");
+      }
+      if (sugg.length) nx.insertAdjacentHTML("beforeend", qRows(sugg, "next"));
       if (typeof j.left === "number" && (j.left <= 1 || j.left === 3)) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 3 ? T("3 प्रश्न बाक़ी हैं, सबसे ज़रूरी सवाल पहले पूछिए।", "3 questions left: ask what matters most first.") : j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
-      need([[function () { return window.JTFB; }, "jt-fb.js?v=2"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
+      if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=2"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
       var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
       if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }
-      S.hist.push({ r: "u", t: q }, { r: "a", t: j.text, p: pid }); persist(); chips();
+      S.hist.push({ r: "u", t: q }, { r: "a", t: j.text, p: pid, k: j.kind || used ? 1 : undefined }); persist();
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {
       var m = String(err && err.message || "");
@@ -1076,7 +1147,7 @@
         : m === "busy" ? T("अभी बहुत लोग पूछ रहे हैं — कृपया एक-दो मिनट बाद फिर पूछें।", "Many people are asking right now — please try again in a minute or two.")
           : m === "ai-off" ? T("AI सहायक अभी चालू हो रहा है — कृपया थोड़ी देर बाद पूछें। तब तक [मुफ़्त कुंडली](kundali-form.html) या [सभी टूल](jyotish-calculators.html) देखें।", "The AI helper is being switched on — please ask again a little later. Meanwhile see the [free kundali](kundali-form.html) or [all tools](jyotish-calculators.html).")
             : T("माफ़ कीजिए, अभी उत्तर नहीं मिल पाया। कृपया थोड़ी देर बाद फिर पूछें।", "Sorry, I couldn't get an answer just now. Please try again shortly."));
-    }).then(function () { busy = false; sendBtn.disabled = false; log.scrollTop = log.scrollHeight; });
+    }).then(function () { busy = false; sendBtn.disabled = false; toStart(wait); });
   }
 
   // ---------- bring a friend (jt-refer.js): both get 2 call minutes or 3 questions ----------
@@ -1084,12 +1155,12 @@
   function gift(r) {   // the server's word on the friend's link this visitor came by
     if (!r) return "";
     try { localStorage.removeItem("jt-dost"); if (r === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }
-    return r === "ok" ? '<div class="jt-ai-chips" style="margin-top:8px;flex-wrap:wrap"><button type="button" data-k="refer" style="flex:0 1 auto;text-align:left;white-space:normal">🎁 ' + T("आपको और आपके दोस्त को इनाम मिला — अपना चुनें", "You and your friend each got a gift — choose yours") + "</button></div>" : "";
+    return r === "ok" ? '<div class="jt-ai-chips" style="margin-top:8px;flex-wrap:wrap"><button type="button" data-k="refer" style="flex:0 1 auto;text-align:left;white-space:normal">' + T("आपको और आपके दोस्त को इनाम मिला — अपना चुनें", "You and your friend each got a gift — choose yours") + "</button></div>" : "";
   }
   function openRefer(fn) { script("jt-refer.js?v=2").then(function () { window.JTRefer.open({ onSpent: fn }); }).catch(function () { /* */ }); }
   function giftCheck() {
     try { if (localStorage.getItem("jt-gift") !== "1" && localStorage.getItem("jt-refer-on") !== "1") return; } catch (e) { return; }
-    script("jt-refer.js?v=2").then(function () { window.JTRefer.check(function () { var b = root && root.querySelector(".jt-ai-foot [data-k=refer]"); if (b) b.textContent = "🎁 " + T("आपका इनाम आया है", "You have a gift"); }); }).catch(function () { /* */ });
+    script("jt-refer.js?v=2").then(function () { window.JTRefer.check(function () { giftOn = true; if (root && root.isConnected) chips(); }); }).catch(function () { /* */ });
   }
 
   // ---------- paid questions: 11 free (per browser, or per signed-in account), then ₹11 each (packs of 1, 5 or 10, paid like any report) ----------
@@ -1097,22 +1168,23 @@
   function aiqAdd(oid) { try { var a = aiqOrders(); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10))); } catch (e) { /* */ } }
   function payCard(host, q) {
     var ph0 = ""; try { ph0 = localStorage.getItem("jt-ph") || ""; } catch (e) { /* */ }
-    host.innerHTML = '<div class="jt-ai-card"><b>' + T("आपके " + (S.free || 11) + " मुफ़्त प्रश्न पूरे हुए 🙏", "Your " + (S.free || 11) + " free questions are used 🙏") + "</b>" +
-      (q ? '<p style="margin:0;padding:8px 10px;border-radius:8px;background:rgba(201,162,39,.14);font-size:15px">' + T("आपका सवाल सँभालकर रखा है: ", "Your question is kept: ") + "<b>" + esc(q.slice(0, 160)) + "</b></p>" : "") +
-      '<p style="margin:0;font-size:14.5px">' + T("इसका उत्तर ₹11 में मिलेगा, आपकी कुंडली, दशा और गोचर देखकर।", "The answer costs ₹11, from your chart, dasha and transits.") + "</p>" +
-      '<ul style="margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.55"><li>' + T("✓ एक बार का भुगतान, कोई ऑटो-पे नहीं", "✓ One payment, no auto-pay") + "</li><li>" + T("✓ बचे हुए प्रश्न इसी फ़ोन पर बाद में भी चलेंगे", "✓ Unused questions stay for later on this phone") + "</li><li>" + T("✓ भुगतान के बाद उत्तर न मिले तो WhatsApp पर लिखें, पूरा पैसा वापस", "✓ If you pay and get no answer, write on WhatsApp for a full refund") + "</li></ul>" +
-      '<div class="row"><label>' + T("नाम", "Name") + '<input name="pn" autocomplete="name" value="' + esc((S.chart && S.chart.det && S.chart.det.name) || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(ph0) + '"></label></div>' +
-      '<div class="jt-ai-chips" style="flex-wrap:wrap;overflow:visible">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '" style="flex:1 1 88px;min-height:48px;justify-content:center;text-align:center;background:#7A1F1F;border-color:#7A1F1F;color:#fff;font-size:16px">' + x[0] + " " + T(x[0] === 1 ? "प्रश्न" : "प्रश्न", x[0] === 1 ? "question" : "questions") + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
-      '<p class="jt-ai-err" role="alert"></p><p class="jt-ai-note">' + T("भुगतान होते ही यही सवाल अपने आप पूछ लिया जाएगा।", "Once paid, this question is asked for you automatically.") + "</p>" +
-      '<div class="jt-ai-chips" style="flex-wrap:wrap"><button type="button" data-gift="1" style="flex:0 1 auto;text-align:left;white-space:normal">🎁 ' + T("या दोस्त को भेजकर 3 प्रश्न मुफ़्त पाएँ", "Or invite a friend and get 3 free questions") + "</button></div></div>";
+    var go = function (n) { return T("₹" + n * 11 + " देकर उत्तर पाएँ", "Pay ₹" + n * 11 + " and get the answer", "₹" + n * 11 + " দিয়ে উত্তর নিন"); };
+    host.innerHTML = '<div class="jt-ai-card"><h4>' + T("आपके " + (S.free || 11) + " मुफ़्त प्रश्न पूरे हुए", "Your " + (S.free || 11) + " free questions are used", "আপনার " + (S.free || 11) + "টি বিনামূল্যের প্রশ্ন শেষ") + "</h4>" +
+      "<p>" + (q ? T("आपका सवाल सँभालकर रखा है। भुगतान होते ही इसका उत्तर अपने आप आएगा।", "Your question is kept. Its answer comes by itself once you have paid.", "আপনার প্রশ্ন রাখা আছে। পেমেন্ট হলেই এর উত্তর নিজে থেকে আসবে।") : T("आगे हर प्रश्न ₹11 का है।", "Each further question is ₹11.", "এরপর প্রতিটি প্রশ্ন ₹11।")) + "</p>" +
+      "<fieldset><legend>" + T("कितने प्रश्न चाहिए?", "How many questions?", "কতগুলো প্রশ্ন চাই?") + '</legend><div class="g">' + [[1, 11], [5, 55], [10, 110]].map(function (x, i) { return '<label><input type="radio" name="qty" value="' + x[0] + '"' + (i ? "" : " checked") + "><span><b>" + x[0] + "</b>₹" + x[1] + "</span></label>"; }).join("") + '</div><p class="h">' + T("बचे हुए प्रश्न इसी फ़ोन पर बाद में भी चलेंगे।", "Unused questions stay for later on this phone.", "বাকি প্রশ্ন এই ফোনেই পরে কাজে লাগবে।") + "</p></fieldset>" +
+      '<div class="two"><div><label class="l" for="jaPn">' + T("नाम", "Name") + '</label><input class="i" id="jaPn" name="pn" autocomplete="name" value="' + esc((S.chart && S.chart.det && S.chart.det.name) || "") + '"></div><div><label class="l" for="jaPp">' + T("मोबाइल", "Mobile") + '</label><input class="i" id="jaPp" name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(ph0) + '"></div></div>' +
+      '<p class="jt-ai-err" role="alert"></p><button type="button" class="jt-bot-send" data-pay="1">' + go(1) + "</button>" +
+      '<p class="h">' + T("एक बार का भुगतान, ऑटो-पे नहीं। भुगतान के बाद उत्तर न मिले तो WhatsApp पर लिखें, पूरा पैसा वापस।", "One payment, no auto-pay. If you pay and get no answer, write on WhatsApp for a full refund.", "একবারের পেমেন্ট, অটো-পে নেই। পেমেন্টের পর উত্তর না পেলে WhatsApp-এ লিখুন, পুরো টাকা ফেরত।") + "</p>" +
+      '<button type="button" class="jt-bot-back" data-gift="1">' + T("या दोस्त को भेजकर 3 प्रश्न मुफ़्त पाएँ", "Or invite a friend and get 3 free questions") + "</button></div>";
     var c = host.querySelector(".jt-ai-card"), er = c.querySelector(".jt-ai-err");
     c.addEventListener("click", function (e) {
-      if (e.target.closest("[data-gift]")) return openRefer(function (kind) { if (kind === "ai") { host.innerHTML = md(T("✅ 3 प्रश्न जुड़ गए — अपना प्रश्न फिर भेजिए।", "✅ 3 questions added — send your question again.")); if (ta) ta.value = q; } });
-      var b = e.target.closest("[data-qty]"); if (!b) return;
+      if (e.target.closest("[data-gift]")) return openRefer(function (kind) { if (kind === "ai") { host.innerHTML = md(T("3 प्रश्न जुड़ गए। अपना प्रश्न फिर भेजिए।", "3 questions added. Send your question again.")); if (ta) ta.value = q; } });
+      var qp = c.querySelector("[name=qty]:checked"); if (e.target.name === "qty") c.querySelector("[data-pay]").textContent = go(+e.target.value);
+      var b = e.target.closest("[data-pay]"); if (!b) return;
       var name = c.querySelector("[name=pn]").value.trim(), phone = c.querySelector("[name=pp]").value.replace(/\D/g, "").slice(-10);
       if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }
       if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
-      var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
+      var qty = +qp.value; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
       try { sessionStorage.setItem("jt-aiq-q", q); localStorage.setItem("jt-ph", phone); } catch (x) { /* */ }
       script("jt-checkout.js?v=52").then(function () {
         return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: EN || BN ? "en" : "hi", extra: { qty: qty } });
@@ -1128,10 +1200,10 @@
 
   // ---------- optional: real life events help us check and improve the calculations ----------
   function eventCard() {
-    var box = bubble("b", '<form class="jt-ai-card"><b>' + T("हमारी गणना बेहतर बनाने में मदद करें (वैकल्पिक)", "Help us make the readings more accurate (optional)") + "</b>" +
-      '<p style="margin:0;font-size:14px">' + T("आपके जीवन की कोई बड़ी घटना हो चुकी हो तो उसका महीना-साल बताएँ। इससे हम जाँचते हैं कि दशा-गोचर कितना सही बैठता है।", "If a major event has already happened in your life, share its month and year. We use it to check how well the dasha and transits fit.") + "</p>" +
-      '<div class="row"><label>' + T("घटना", "Event") + '<select name="a" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="vivah">' + T("विवाह", "Marriage") + '</option><option value="career">' + T("पहली नौकरी / बड़ा करियर बदलाव", "First job / big career change") + '</option><option value="videsh">' + T("विदेश जाना", "Going abroad") + '</option><option value="santan">' + T("संतान का जन्म", "Birth of a child") + '</option><option value="shiksha">' + T("बड़ी परीक्षा/दाख़िला", "Major exam / admission") + '</option><option value="dhan">' + T("घर/संपत्ति ख़रीदी", "Bought a home/property") + "</option></select></label><label>" + T("महीना-साल", "Month-year") + '<input type="month" name="m" max="' + new Date().toISOString().slice(0, 7) + '"></label></div>' +
-      '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("भेजें", "Send") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Skip") + "</button></div></form>");
+    var box = bubble("b", '<form class="jt-ai-card"><h4>' + T("गणना बेहतर बनाने में मदद करें (आपकी मर्ज़ी)", "Help us make the readings better (your choice)") + "</h4>" +
+      "<p>" + T("आपके जीवन की कोई बड़ी घटना हो चुकी हो तो उसका महीना-साल बताएँ। इससे हम जाँचते हैं कि दशा-गोचर कितना सही बैठता है।", "If a major event has already happened in your life, share its month and year. We use it to check how well the dasha and transits fit.") + "</p>" +
+      '<div><label class="l" for="jaEa">' + T("घटना", "Event") + '</label><select class="i" id="jaEa" name="a"><option value="vivah">' + T("विवाह", "Marriage") + '</option><option value="career">' + T("पहली नौकरी / बड़ा करियर बदलाव", "First job / big career change") + '</option><option value="videsh">' + T("विदेश जाना", "Going abroad") + '</option><option value="santan">' + T("संतान का जन्म", "Birth of a child") + '</option><option value="shiksha">' + T("बड़ी परीक्षा/दाख़िला", "Major exam / admission") + '</option><option value="dhan">' + T("घर/संपत्ति ख़रीदी", "Bought a home/property") + "</option></select></div>" + '<div><label class="l" for="jaEm">' + T("महीना-साल", "Month-year") + '</label><input class="i" id="jaEm" type="month" name="m" max="' + new Date().toISOString().slice(0, 7) + '"></div>' +
+      '<p class="jt-ai-err" role="alert"></p><button type="submit" class="jt-bot-send">' + T("भेजें", "Send") + '</button><button type="button" data-x="1" class="jt-bot-back">' + T("रहने दें", "Skip") + "</button></form>");
     var f = box.querySelector("form");
     f.addEventListener("click", function (e) { if (e.target.dataset.x) box.remove(); });
     f.addEventListener("submit", function (e) {
@@ -1171,31 +1243,38 @@
   }
   function chartForm(q, tb) {
     var kp = S.pfix === "kp";
-    var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपनी कुंडली जोड़ें", "Add your chart") + "</b>" +
-      '<div class="row"><label>' + T("नाम", "Name") + '<input name="n" autocomplete="given-name" maxlength="60" placeholder="' + esc(T("वैकल्पिक", "optional")) + '"></label><label>' + T("लिंग", "Gender") + '<select name="g" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="">' + T("बताना नहीं", "Prefer not") + '</option><option value="male">' + T("पुरुष", "Male") + '</option><option value="female">' + T("स्त्री", "Female") + "</option></select></label></div>" +
-      '<div class="row"><label>' + T("जन्म तिथि", "Date of birth") + '<input type="date" name="d" min="1900-01-01" max="2100-12-31" required></label><label>' + T("जन्म समय", "Time of birth") + '<input type="time" name="t"></label></div>' +
-      '<small style="font-size:12px;color:#7A6656;margin-top:-4px">' + (kp ? T("KP के लिए सही जन्म समय ज़रूरी है।", "KP needs the exact time of birth.") : T("समय नहीं पता? खाली छोड़ दें — चंद्र राशि से बताएँगे।", "Don't know the time? Leave it empty — we'll read from your Moon sign.")) + "</small>" +
-      '<label>' + T("जन्म स्थान", "Place of birth") + '<input name="p" autocomplete="off" placeholder="' + esc(T("शहर के 2–3 अक्षर, जैसे Luc", "2–3 letters of the city, e.g. Luc")) + '" role="combobox" aria-autocomplete="list" aria-expanded="false"></label><ul class="jt-ai-pl" role="listbox" hidden></ul>' +
-      '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("जोड़ें", "Add") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + "</button></div>" +
-      '<label style="display:flex;flex-direction:row;align-items:flex-start;gap:6px;font-size:13px;font-weight:400;color:#5B4636"><input type="checkbox" name="ok" style="width:auto;min-height:0;margin-top:3px"> ' + T("मेरा जन्म विवरण ज्योतिष तर्क के पास सुरक्षित रखें — अगली बार दोबारा न भरना पड़े और गणना बेहतर बने (वैकल्पिक)", "Keep my birth details with Jyotish Tark so I don't have to enter them again and the readings improve (optional)") + "</label>" +
-      "<small style=\"font-size:12px;color:#7A6656\">" + T("गणना आपके फ़ोन पर होती है। ऊपर का बॉक्स न चुनें तो AI को केवल गणना का सार जाता है — नाम या जन्म विवरण नहीं। ", "It is worked out on your phone. Unless you tick the box, only the calculated summary goes to the AI — not your name or birth details. ") + '<a href="' + esc(ROOT + "privacy-policy.html") + '" target="_blank" rel="noopener">' + T("गोपनीयता", "Privacy") + "</a></small></form>");
+    var me = {}; try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; }
+    if (S.chart) me = {};   // another chart: start empty
+    if (tb) me = { dob: tb.d, time: tb.t, name: me.name };
+    ga("ai_chart_open", { from: q ? "answer" : "button" });
+    var sex = function (v, t) { return '<label><input type="radio" name="g" value="' + v + '"' + ((me.gender || "") === v ? " checked" : "") + "><span>" + t + "</span></label>"; };
+    var old = log.querySelector(".jt-ai-cform"); if (old) old.remove();
+    var box = bubble("b", '<form class="jt-ai-card" novalidate><h4>' + T("अपनी कुंडली जोड़ें", "Add your chart", "আপনার কুণ্ডলী যোগ করুন") + "</h4>" + dobHTML(me.dob) +
+      '<div><label class="l" for="jaT">' + T("जन्म समय", "Time of birth") + '</label><input class="i" id="jaT" type="time" name="t" value="' + esc(me.time || "") + '"><p class="h">' + (kp ? T("KP के लिए सही जन्म समय ज़रूरी है।", "KP needs the exact time of birth.") : T("समय नहीं पता तो खाली छोड़ दें। तब चंद्र राशि से बताएँगे।", "Don't know the time? Leave it empty. We then read from your Moon sign.", "সময় জানা না থাকলে খালি রাখুন। তখন চন্দ্র রাশি থেকে বলব।")) + "</p></div>" +
+      '<div><label class="l" for="jaP">' + T("जन्म का शहर", "City of birth", "জন্মের শহর") + '</label><input class="i" id="jaP" name="p" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="jaPl" value="' + esc(me.lat != null && me.lat !== "" && me.place || "") + '"><ul class="jt-ai-pl" id="jaPl" role="listbox" aria-label="' + esc(T("शहर", "Cities", "শহর")) + '" hidden></ul></div>' +
+      "<fieldset><legend>" + T("आप", "You are", "আপনি") + '</legend><div class="g">' + sex("male", T("पुरुष", "Male")) + sex("female", T("महिला", "Female")) + sex("", T("नहीं बताना", "Prefer not", "বলতে চাই না")) + "</div></fieldset>" +
+      '<div><label class="l" for="jaNm">' + T("नाम (चाहें तो)", "Name (if you like)", "নাম (ইচ্ছে হলে)") + '</label><input class="i" id="jaNm" name="n" autocomplete="given-name" maxlength="60" value="' + esc(me.name || "") + '"></div>' +
+      '<label class="c"><input type="checkbox" name="ok"><span>' + T("मेरा जन्म विवरण ज्योतिष तर्क के पास सुरक्षित रखें, ताकि दोबारा न भरना पड़े और गणना बेहतर बने (आपकी मर्ज़ी)", "Keep my birth details with Jyotish Tark so I don't have to enter them again and the readings improve (your choice)", "আমার জন্মতথ্য জ্যোতিষ তর্কের কাছে রাখুন, যাতে আবার লিখতে না হয় এবং গণনা আরও ভালো হয় (আপনার ইচ্ছা)") + "</span></label>" +
+      '<p class="jt-ai-err" role="alert"></p><button type="submit" class="jt-bot-send">' + T("कुंडली जोड़ें", "Add my chart") + '</button><button type="button" data-x="1" class="jt-bot-back">' + T("रहने दें", "Cancel") + "</button>" +
+      '<p class="h">' + T("गणना आपके फ़ोन पर होती है। ऊपर का बॉक्स न चुनें तो AI को केवल गणना का सार जाता है, नाम या जन्म विवरण नहीं।", "It is worked out on your phone. Unless you tick the box, only the calculated summary goes to the AI, not your name or birth details.", "হিসাব আপনার ফোনেই হয়। উপরের বাক্সে টিক না দিলে AI-এর কাছে শুধু হিসাবের সারাংশ যায়, নাম বা জন্মতথ্য নয়।") + ' <a href="' + esc(ROOT + "privacy-policy.html") + '" target="_blank" rel="noopener">' + T("गोपनीयता", "Privacy") + "</a></p></form>");
+    box.classList.add("jt-ai-cform");
     box.classList.add("jt-ai-wide");
     var f = box.querySelector("form"), inp = f.p, pl = f.querySelector(".jt-ai-pl"), err = f.querySelector(".jt-ai-err"), items = [];
+    if (inp.value && !tb) { inp.dataset.lat = me.lat; inp.dataset.lng = me.lng; }
     var ACC = window.JTACC && window.JTACC.signedIn() ? window.JTACC : null;
     var saved = (ACC ? ACC.charts() : []).filter(function (c) { return c && c.dob && !isNaN(parseFloat(c.lat)); });
     var svLabel = function (c) { var d = String(c.dob || "").split("-").reverse().join("-"); return (c.name || c.rel || "") + (c.name || c.rel ? " · " : "") + d; };
     if (saved.length) {
-      var sv = document.createElement("div"); sv.className = "jt-ai-chips"; sv.style.cssText = "margin:0 0 6px;flex-wrap:wrap;overflow:visible";
-      var svh = document.createElement("small"); svh.style.cssText = "font-size:13px;color:#7A6656"; svh.textContent = T("आपकी सहेजी कुंडलियाँ — एक चुनें:", "Your saved charts — pick one:");
+      var sv = document.createElement("div"); sv.className = "jt-ai-chips"; 
+      var svh = document.createElement("p"); svh.textContent = T("आपकी सहेजी कुंडलियाँ — एक चुनें:", "Your saved charts — pick one:");
       f.insertBefore(svh, f.children[1]);
-      sv.innerHTML = saved.slice(0, 6).map(function (c, i) { return '<button type="button" data-sv="' + i + '">👤 ' + esc(svLabel(c)) + "</button>"; }).join("");
+      sv.innerHTML = saved.slice(0, 6).map(function (c, i) { return '<button type="button" data-sv="' + i + '">' + esc(svLabel(c)) + "</button>"; }).join("");
       f.insertBefore(sv, svh.nextSibling);
       sv.addEventListener("click", function (e) { var b = e.target.closest("[data-sv]"); if (!b) return; useChart(saved[+b.dataset.sv]).then(done).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again.");  }); });
     }
-    if (ACC) { var lab = document.createElement("label"); lab.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13.5px"; lab.innerHTML = '<input type="checkbox" name="sv" checked style="width:auto;min-height:0"> ' + T("मेरे खाते में सहेजें", "Save to my account"); f.insertBefore(lab, err); }
+    if (ACC) { var lab = document.createElement("label"); lab.className = "c"; lab.innerHTML = '<input type="checkbox" name="sv" checked><span>' + T("मेरे खाते में सहेजें", "Save to my account") + "</span>"; f.insertBefore(lab, err); }
     var ready = chartReady();
     if (tb) {                                                      // typed in the message: filled in here, the visitor checks it
-      f.d.value = tb.d; f.t.value = tb.t;
       ready.then(function () {
         var AL = { bombay: "Mumbai", calcutta: "Kolkata", madras: "Chennai", banaras: "Varanasi", allahabad: "Prayagraj", bangalore: "Bengaluru", baroda: "Vadodara", poona: "Pune" };
         for (var i = tb.w.length - 1; i >= 0; i--) {
@@ -1204,51 +1283,55 @@
         }
       }).catch(function () { /* they pick the place themselves */ });
     }
+    var act = -1, tm = null, seq = 0;
+    function paint() {
+      pl.innerHTML = items.map(function (x, i) { return '<li role="option" id="jaO' + i + '" data-i="' + i + '" aria-selected="' + (i === act) + '">' + esc(x.label) + "</li>"; }).join("");
+      pl.hidden = !items.length; inp.setAttribute("aria-expanded", String(!!items.length)); if (act >= 0) inp.setAttribute("aria-activedescendant", "jaO" + act); else inp.removeAttribute("aria-activedescendant");
+    }
+    function pick(x) { if (!x) return; inp.value = x.label; inp.dataset.lat = x.lat; inp.dataset.lng = x.lng; items = []; act = -1; paint(); inp.setAttribute("aria-invalid", "false"); err.textContent = ""; }
+    // a city our own list does not have (a village, or the name typed in Hindi or Bengali)
+    function far(q) {
+      return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&q=" + encodeURIComponent(q), { headers: { "Accept-Language": "en" } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+        var seen = {}; return (a || []).map(function (x) {
+          var p = String(x.display_name).split(",").map(function (t) { return t.trim(); }), own = window.BirthChartCalculator.searchPlaces(p[0], 1)[0];
+          if (own && Math.abs(own.lat - x.lat) < 0.4 && Math.abs(own.lng - x.lon) < 0.4) return own;
+          return { label: p.slice(0, 1).concat(p.slice(1).filter(function (t) { return !/^\d+$/.test(t); }).slice(-2)).join(", "), lat: +x.lat, lng: +x.lon };
+        }).filter(function (x) { if (seen[x.label]) return false; seen[x.label] = 1; return true; });
+      });
+    }
     inp.addEventListener("input", function () {
-      delete inp.dataset.lat; var q = inp.value.trim();
+      delete inp.dataset.lat; act = -1; var q = inp.value.trim(), my = ++seq; clearTimeout(tm);
       ready.then(function () {
-        items = q ? window.BirthChartCalculator.searchPlaces(q, 6) : [];
-        pl.innerHTML = items.map(function (x, i) { return '<li role="option" data-i="' + i + '">' + esc(x.label) + "</li>"; }).join("");
-        pl.hidden = !items.length; inp.setAttribute("aria-expanded", String(!!items.length));
+        if (my !== seq) return; items = q ? window.BirthChartCalculator.searchPlaces(q, 6) : []; paint();
+        if (!items.length && q.length > 2) tm = setTimeout(function () { far(q).then(function (a) { if (my === seq) { items = a; paint(); } }).catch(function () { /* the message on submit helps */ }); }, 600);
       }).catch(function () { /* */ });
     });
-    pl.addEventListener("mousedown", function (e) { var li = e.target.closest("li"); if (!li) return; e.preventDefault(); var x = items[+li.dataset.i]; inp.value = x.label; inp.dataset.lat = x.lat; inp.dataset.lng = x.lng; pl.hidden = true; });
+    inp.addEventListener("keydown", function (e) {
+      if (!items.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; paint(); }
+      else if (e.key === "Enter") { e.preventDefault(); pick(items[act < 0 ? 0 : act]); }
+      else if (e.key === "Escape") { e.stopPropagation(); items = []; paint(); }
+    });
+    pl.addEventListener("mousedown", function (e) { var li = e.target.closest("li"); if (!li) return; e.preventDefault(); pick(items[+li.dataset.i]); });
     f.addEventListener("click", function (e) { if (e.target.dataset.x) { box.remove(); if (q) { skipOwn = S.pfix; ta.value = q; } } });
     f.addEventListener("submit", function (e) {
       e.preventDefault(); err.textContent = "";
-      if (!f.d.value) { err.textContent = T("जन्म तिथि भरें।", "Please enter the date of birth."); f.d.focus(); return; }
+      var dob = dobOf(f); if (!dob) { err.textContent = T("सही जन्म तिथि लिखिए, जैसे 21 मार्च 1994।", "Write the correct date of birth, for example 21 March 1994.", "সঠিক জন্মতারিখ লিখুন, যেমন 21 মার্চ 1994।"); return; }
       if (kp && !f.t.value) { err.textContent = T("KP के लिए जन्म समय भरें।", "Please enter the time of birth for KP."); f.t.focus(); return; }
-      if (!inp.dataset.lat) { err.textContent = T("जन्म स्थान सूची से चुनें।", "Please pick the place from the list."); inp.focus(); return; }
-      var o = { name: (f.n.value || "").trim(), gender: f.g.value, dob: f.d.value, time: f.t.value, lat: +inp.dataset.lat, lng: +inp.dataset.lng, place: inp.value, consent: !!(f.ok && f.ok.checked) };
+      if (!inp.dataset.lat && items[0] && String(items[0].label).split(",")[0].toLowerCase() === inp.value.trim().toLowerCase()) pick(items[0]);   // the full name typed, the list not tapped
+      if (!inp.dataset.lat) { inp.setAttribute("aria-invalid", "true"); err.textContent = T("जन्म स्थान सूची से चुनें।", "Please pick the place from the list."); inp.focus(); return; }
+      var o = { name: (f.n.value || "").trim(), gender: f.g.value, dob: dob, time: f.t.value, lat: +inp.dataset.lat, lng: +inp.dataset.lng, place: inp.value, consent: !!(f.ok && f.ok.checked) };
       if (ACC && f.sv && f.sv.checked) ACC.addChart({ name: T("मेरी कुंडली", "My chart"), rel: T("स्वयं", "Me"), dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng });
       useChart(o).then(done).catch(function () { err.textContent = T("गणना शुरू नहीं हो सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "Couldn't start the calculation — check the connection and try again.");  });
     });
     function done() {
-        box.remove(); chips();
+        ga("ai_chart_added", { from: q ? "answer" : "button" }); box.remove(); chips();
         var addc = log.querySelector('.jt-ai-addc[data-k="chart"]'); if (addc) addc.remove();
         if (q) return ask(q);
-        bubble("b", md(T("✅ आपकी कुंडली जुड़ गई। अब पूछिए — जैसे “मेरा लग्न और राशि क्या है?” या “अभी कौन सी दशा चल रही है?”", "✅ Your chart is added. Now ask — e.g. “What are my ascendant and Moon sign?” or “Which dasha is running now?”")));
+        bubble("b", md(T("आपकी कुंडली जुड़ गई। अब पूछिए, उत्तर इसी से मिलेगा।", "Your chart is added. Ask now, the answer comes from it.", "আপনার কুণ্ডলী যোগ হয়েছে। এখন জিজ্ঞেস করুন, উত্তর এটা থেকেই আসবে।")));
     }
-    setTimeout(function () { try { f.d.focus(); } catch (e) { /* */ } }, 30);
+    setTimeout(function () { try { box.tabIndex = -1; box.style.outline = "0"; box.focus({ preventScroll: true }); toStart(box); } catch (e) { /* */ } }, 30);
   }
 
-  // floating panel for pages without the Hindi help menu (English pages)
-  function floating() {
-    if (document.getElementById("jtAif")) return;
-    css();
-    var btn = document.createElement("button"); btn.type = "button"; btn.className = "jt-aif-btn no-print"; btn.id = "jtAifBtn"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "jtAif");
-    btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span>' + T("पूछें", "Ask") + "</span>";
-    var p = document.createElement("div"); p.id = "jtAif"; p.className = "jt-aif no-print"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", T("ज्योतिष तर्क सहायक", "Jyotish Tark assistant")); p.hidden = true;
-    p.innerHTML = '<div class="jt-aif-h"><img src="' + esc(BASE + "logo.png") + '" alt="" width="32" height="32" style="border-radius:50%;background:#fff"><b>' + T("ज्योतिष तर्क सहायक", "Jyotish Tark assistant") + '</b><button type="button" aria-label="' + T("बंद करें", "Close") + '">×</button></div><div class="jt-aif-b"></div>';
-    document.body.appendChild(p); document.body.appendChild(btn);
-    var body = p.querySelector(".jt-aif-b"), mounted = false;
-    function open(q) { p.hidden = false; btn.setAttribute("aria-expanded", "true"); if (!mounted) { mounted = true; mount(body, { q: q }); } else if (q) ask(q); else try { ta.focus(); } catch (e) { /* */ } }
-    window.JTAI.openFloating = open;
-    function close() { p.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); }
-    btn.addEventListener("click", function () { p.hidden ? open() : close(); });
-    p.querySelector(".jt-aif-h button").addEventListener("click", close);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !p.hidden) close(); });
-  }
-
-  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, floating: floating, _birth: typedBirth, _summary: summary, _md: md, _context: context };
+  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, menu: toggleMenu, closeMenu: function () { return !!(root && root.isConnected && closeMenu(true)); }, _birth: typedBirth, _summary: summary, _md: md, _context: context };
 })();
