@@ -1093,13 +1093,21 @@
               const res = await fetch(url, { headers: { "Accept-Language": "en" } });
               if (res.ok) {
                 const data = await res.json();
+                if (this.value.trim() !== q) return;   // the visitor has typed on
                 if (Array.isArray(data) && data.length > 0) {
                   const apiItems = data.map(d => ({
                     label: d.display_name.split(",").slice(0, 3).join(", "),
                     lat: parseFloat(d.lat),
                     lng: parseFloat(d.lon)
                   }));
-                  renderDropdownItems([...matches, ...apiItems].slice(0, 10));
+                  // "लखनऊ" comes back as Lucknow several times over: show our own entry once, then the other places
+                  const seen = new Set(), all = [...matches];
+                  apiItems.forEach(x => {
+                    const city = x.label.split(",")[0].trim();
+                    const own = window.BirthChartCalculator.searchPlaces(city, 10).find(y => y.cityLower === city.toLowerCase() && Math.abs(y.lat - x.lat) < 0.4 && Math.abs(y.lng - x.lng) < 0.4);
+                    all.push(own || { ...x, label: x.label.replace(/,\s*\d{5,6}(?=,|$)/g, "").replace(/,\s+/g, ", ") });
+                  });
+                  renderDropdownItems(all.filter(x => !seen.has(x.label) && seen.add(x.label)).slice(0, 10));
                 }
               }
             } catch (e) {}
