@@ -253,7 +253,7 @@
         { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 40}px) rotate(${angle / 2}deg) scale(${(1 + sc) / 2 + 0.08})`, offset: 0.55 },
         { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(${sc})` }
       ], { duration: 720, easing: "cubic-bezier(.25,.8,.25,1)", fill: "forwards" });
-      await a.finished.catch(() => {});
+      await Promise.race([a.finished.catch(() => {}), wait(1100)]); // a paused screen must not leave the pick hanging
     }
     fly.remove();
     box.innerHTML = "";
