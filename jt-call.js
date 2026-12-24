@@ -243,7 +243,7 @@
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
       C.best = 0;   // the stronger free models took over a minute on real calls: the quick one, given time to think, writes them all C.su = r.su;
-      if (!window.JTTruth) script("jt-truth.js?v=5").catch(function () { /* the call goes on without this check */ });
+      if (!window.JTTruth) script("jt-truth.js?v=6").catch(function () { /* the call goes on without this check */ });
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
@@ -610,7 +610,7 @@
     var said2 = function (ns, i) { return i < 2 && bits.length > 1 && bits.filter(function (x) { return ns.indexOf(x) >= 0; }).length >= 2 && !/भाव|घर (में|के)/.test(ns); };
     var keep = parts.filter(function (s, i) {
       var ns = norm(s), again = res.map(function (re) { return re.test(ns); });
-      var drop = badAspect(s) || badPlace(s) || badPair(s) || !!untrue(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
+      var drop = badAspect(s) || badPlace(s) || badPair(s) || !!untrue(s) || !!(window.JTTruth && window.JTTruth.vague(s)) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
       if (!drop && i > 1 && i === parts.length - 1 && /[?]\s*$/.test(s)) drop = true;   // the closing question comes separately
       if (drop) cut++; else again.forEach(function (x, j) { if (x) used[j] = true; });
       return !drop;

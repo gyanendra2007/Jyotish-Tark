@@ -426,10 +426,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt20");
+  let t = cache.get("ai:prompt21");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt20", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt21", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -464,6 +464,9 @@ function ai(b) {
     const ok = "ack:" + sha256(String(b.sid || "")).slice(0, 20), on = Number(cache.get(ok)) || 0;
     if (on < 5) { cache.put(ok, String(on + 1), 21600); qt = { ok: true, key: "" }; }
   }
+  // the page found a mistake in the draft against the chart: written once more, not a new question
+  const rk = "redo:" + sha256(String(b.sid || "") + "|" + q).slice(0, 30);
+  if (b.redo) { if (!cache.get(rk)) return { ok: false, error: "redo" }; cache.remove(rk); qt = { ok: true, key: "" }; }
   if (!qt) qt = aiQuota(b);
   if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
   const lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
@@ -492,7 +495,7 @@ function ai(b) {
     (b.abroad === true ? "VISITOR: outside India — quote prices in US dollars from PRICES ABROAD.\n" : "") + (PERS[b.persona] || b.abroad === true ? "\n" : "");
   const note = rep + tar + (wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here; today's panchang IS in FACTS — answer panchang, muhurat and festival questions directly from it, then add the panchang link only as “more”). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "");
   const mid = (!b.mode || b.mode === "tarot" && !b.again) ? followNote(b) : "", ack = !!mid && isAck(b);   // an "ok" goes without FACTS, or the model reads the chart all over again
-  const contents = hist.concat([{ role: "user", parts: [{ text: ack ? "The visitor wrote only: “" + q + "”." + mid : note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q + mid + (!b.mode && langOf(q) && w3(q) ? "\n\n(Answer in " + langOf(q) + ".)" : "") }] }]);
+  const contents = hist.concat([{ role: "user", parts: [{ text: ack ? "The visitor wrote only: “" + q + "”." + mid : note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q + mid + (b.redo ? "\n\nYOUR DRAFT:\n" + String(b.redo.draft || "").slice(0, 3500) + "\n\nTHESE LINES OF THE DRAFT DO NOT AGREE WITH THE CHART (the truth is after the arrow):\n" + String(b.redo.wrong || "").slice(0, 3000) + "\n\nWrite the whole answer again, same length and language, first sentence the answer itself. Replace each wrong line by a true reason from FACTS, or leave it out; keep what was right. Never mention a draft or a correction." : "") + (!b.mode && langOf(q) && w3(q) ? "\n\n(Answer in " + langOf(q) + ".)" : "") }] }]);
   const models = String(pr.getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
   let text = "", err = "";
   for (let i = 0; i < models.length && !text; i++) {
@@ -509,6 +512,7 @@ function ai(b) {
     if (!text) err = "empty answer" + (c && c.finishReason ? " (" + c.finishReason + ")" : "");
   }
   if (!text) return { ok: false, error: err || "no answer" };
+  if (!b.mode && !b.redo) cache.put(rk, "1", 180);
   // an English question still answered in Hindi: put into English once, same content
   const wl = b.mode ? "" : langOf(q), dv = (text.match(/[\u0900-\u0963\u0966-\u097F]/g) || []).length, bg = (text.match(/[\u0980-\u09FF]/g) || []).length;
   if (w3(q) && (/^(plain English|Hinglish)/.test(wl) && dv > 60 || /^Bengali/.test(wl) && dv > bg)) {
@@ -519,7 +523,7 @@ function ai(b) {
       if (t2.length > text.length * 0.4) text = t2;
     } catch (x) { /* the first answer stands */ }
   }
-  try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, (b.test ? "TEST " : "") + clip(b.page, 120), b.mode === "kpq" ? clip((String(b.ctx || "").match(/Question in the visitor's words: ([^\n]*)/) || [])[1] || q, 500) : clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
+  try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, (b.test ? "TEST " : "") + (b.redo ? "(दोबारा लिखा) " : "") + clip(b.page, 120), b.mode === "kpq" ? clip((String(b.ctx || "").match(/Question in the visitor's words: ([^\n]*)/) || [])[1] || q, 500) : clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
   if (b.persona === "kp" || b.persona === "num") text = text.replace(/[ \t]*\[(?:VERDICT|KP|NUMEROLOGY|FACTS)[^\]\n]*\](?!\()/gi, "");
   if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
   if (mlKey) { try { CacheService.getScriptCache().put(mlKey, text.slice(0, 7000), 21600); } catch (x) { /* */ } }
@@ -708,12 +712,12 @@ function followNote(b) {
 function askShape(b) {
   const q = String(b.q || ""), pid = String(b.persona || "");
   if (isAck(b) || pid === "tara" || (q.length < 4) || /₹|price|कीमत|दाम|payment|भुगतान|refund|report|रिपोर्ट|पंचांग|panchang|मुहूर्त|muhurat|उपाय|upay|remed/i.test(q)) return "";
-  const long = /विस्तार|डिटेल|पूरा बता|पूरी जानकारी|detail|vistar|explain fully|বিস্তারিত/i.test(q) || (q.match(/[?？]/g) || []).length > 1;
+  const long = /विस्तार|डिटेल|लंबा|लम्बा|गहराई|पूरा बता|पूरी जानकारी|और (ज़्यादा|ज्यादा|बता)|\blamba|\bpura bata|(aur|zyada|jyada) bata|in depth|long answer|tell me more|detail|vistar|explain fully|বিস্তারিত|আরও বল/i.test(q) || (q.match(/[?？]/g) || []).length > 1;
   const why = /क्यों|क्यूँ|क्यूं|कैसे पता|वजह|\b(kyu|kyun|kyon|why|kaise pata|how do you know)\b|কেন/i.test(q), when = /कब|किस साल|किस महीने|कितने (दिन|महीने|साल)|कौन.?सा साल|\b(kab|when|kis saal|which year|kitne (din|mahine|saal))\b|কবে|কখন/i.test(q),
     which = /कौन|किस |कैसा|कैसी|कैसे|\b(kaun|kon|konsa|kaunsa|kaisa|kaisi|which|what kind|what)\b|কোন|কেমন/i.test(q);
-  if (/कैसे (पता|जाना|कह)|kaise (pata|kaha)|how do you know|how did you/i.test(q)) return "\n\nLAST CHECK, SHAPE: they ask what your last answer rests on. The first sentence names the one placement that decided it; then what that placement shows; then a second one if there was one. 60 to 110 words, no headings, no dates, nothing general about how astrology works.";
-  const k = why ? "a WHY question: the one deciding reason first, then how it shows in life; no dates, no advice unless asked" : when ? "a WHEN question: the period with month and year is the first sentence, bold; then why then; hardly any advice" : which ? "a WHICH / WHAT IS IT LIKE question: name the thing or paint the picture first; then the reason" : "answer which way it leans in the first sentence, bold; then the reason; then one step";
-  return "\n\nLAST CHECK, SHAPE: this is " + k + ". The first sentence is the plain answer itself, without any planet, house, yoga or dasha in it. " + (long ? "180 to 280 words." : "70 to 120 words, two or three short paragraphs, no headings, no bullet list.") + " One reason, at most two. Do not end with a list of tips.";
+  if (/कैसे (पता|जाना|कह)|kaise (pata|kaha)|how do you know|how did you/i.test(q)) return "\n\nLAST CHECK, SHAPE: they ask what your last answer rests on. The first sentence names the one placement that decided it; then what that placement shows; then a second one if there was one. 120 to 200 words, no headings, no dates, nothing general about how astrology works.";
+  const k = why ? "a WHY question: the one deciding reason first, then how it shows in life; no dates, no advice unless asked" : when ? "a WHEN question: the period with month and year is the first sentence, bold; then why then; then what that time will look like for them" : which ? "a WHICH / WHAT IS IT LIKE question: name the thing or paint the picture first; then the reason" : "answer which way it leans in the first sentence, bold; then the reason; then one step";
+  return "\n\nLAST CHECK, SHAPE: this is " + k + ". The first sentence is the plain answer itself, without any planet, house, yoga or dasha in it. " + (long ? "They want a LONG answer: 350 to 500 words, with short bold headings." : "150 to 250 words, never under 150, in three or four short paragraphs, no headings, no bullet list.") + " Two reasons, three at most, each naming its planet and what it means in this person's daily life; never a phrase like \"benefic planets\" or \"the movement of planets\" without the name. Do not end with a list of tips.";
 }
 function askLang(q) {
   const l = langOf(q);

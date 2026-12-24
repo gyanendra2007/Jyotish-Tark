@@ -666,7 +666,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241550").then(function () {
+    script("jt-call.js?v=202612241551").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -924,12 +924,25 @@
     if (window.JTTruth) try { t = window.JTTruth.fix(t, (lastFacts || []).map(function (x) { return x.text; }).join("\n")); } catch (e) { /* */ }
     var ms = String(S.chart.sum || "").match(/Moon sign \(rashi\): (\w+)/), i = ms ? RAS.indexOf(ms[1]) : -1;
     if (i >= 0) t = t.replace(new RegExp("(आपकी (?:चंद्र |जन्म )?राशि )(" + RASH.join("|") + ")(?= है| हैं| होने)", "g"), function (all, a) { return a + RASH[i]; });
-    var facts = (lastFacts || []).map(function (x) { return x.text; }).join("\n"), TR = window.JTTruth, no = function (s) { try { return TR ? !!TR.wrong(s, facts) : false; } catch (e) { return false; } };   // lords, yogas, signs, pairs, influence, running dasha: jt-truth.js
+    var facts = (lastFacts || []).map(function (x) { return x.text; }).join("\n"), TR = window.JTTruth, no = function (s) { try { return TR ? !!TR.wrong(s, facts) || TR.vague(s) : false; } catch (e) { return false; } };   // lords, yogas, signs, pairs, influence, running dasha: jt-truth.js
     var out = t.split("\n").map(function (l) {
       return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at) || wrongAspect(s, at) || no(s); if (w && TEST) console.log("JT-CUT " + s); if (w) cut++; return !w; }).join("");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_place", { n: cut }); } catch (e) { /* */ }
     return out.length > 90 ? out : t;
+  }
+  // what is wrong in a draft, with the true fact beside it: the AI then writes the answer once more
+  function faults(t, q) {
+    var TR = window.JTTruth, at = planetHouses(); if (!TR || !at || !S.chart || S.pfix === "kp" || S.pfix === "num" || S.pfix === "tara") return [];
+    t = TR.fix(t.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s\S]*$/i, "").replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, ""), (lastFacts || []).map(function (x) { return x.text; }).join("\n"));
+    var facts = lastFacts.map(function (x) { return x.text; }).join("\n"), ok = {}, bad = [], soft = [], fest = /त्योहार|festival|मुहूर्त|muhurat|संक्रांति/i.test(q);
+    monthsIn(lastCtx + " \n " + S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).join(" ") + " " + q).forEach(function (x) { ok[x] = 1; });
+    (t.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*/g) || []).forEach(function (x) {
+      var w = ""; try { w = TR.wrong(x, facts) || (wrongPlace(x, at) || wrongAspect(x, at) ? "see the CHART SHEET lines for where each planet sits and looks" : ""); } catch (e) { /* */ }
+      if (!w && !fest && Object.keys(ok).length > 2 && monthsIn(x).some(function (y) { return !ok[y]; })) w = "that month and year stand nowhere in FACTS";
+      if (w) bad.push([x.trim(), w]); else if (TR.vague(x)) soft.push([x.trim(), "names no planet: say which planet, where it sits and what it does, from FACTS"]);
+    });
+    return bad.length || soft.length ? bad.concat(soft).slice(0, 6) : [];
   }
   function tidy(t, q, hist) {
     t = trueChart(t); t = onlyKnownDates(t, q);
@@ -986,13 +999,24 @@
     var pid = pickPersona(q); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
-    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=5"]]).catch(function () { /* the answer comes without this check */ });
+    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=6"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       var go = function () { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
       var again = function () { return new Promise(function (ok) { setTimeout(ok, 2500); }).then(go); };
-      return go().then(function (j) { return j && !j.ok && /^(gemini 5|empty answer|no answer)/.test(j.error || "") ? again() : j; }, again);   // a hiccup: once more, quietly
+      return go().then(function (j) { return j && !j.ok && /^(gemini 5|empty answer|no answer)/.test(j.error || "") ? again() : j; }, again)   // a hiccup: once more, quietly
+        .then(function (j) {   // checked against the chart; a draft with a mistake is written once more (no question used)
+          var f = []; try { if (j && j.ok) f = faults(j.text, q); } catch (e) { f = []; }
+          if (!f.length) return j;
+          if (TEST) console.log("JT-CUT redo: " + JSON.stringify(f));
+          body.redo = { draft: j.text.slice(0, 3500), wrong: f.map(function (x) { return "- " + x[0].slice(0, 260) + "  → " + x[1].slice(0, 420); }).join("\n") }; delete body.save;
+          try { if (window.gtag) window.gtag("event", "ai_redo", { n: f.length }); } catch (e) { /* */ }
+          return Promise.race([go(), new Promise(function (ok) { setTimeout(function () { ok(null); }, 15000); })]).then(function (k) {
+            if (k && k.ok && k.text && faults(k.text, q).length <= f.length) j.text = k.text;
+            return j;
+          }, function () { return j; });
+        });
     }).then(function (j) {
       if (!j || !j.ok) { if (j && j.free) S.free = Number(j.free); throw new Error((j && j.error) || "no answer"); }
       // the AI cites engine facts as [F12]; check the ids, then hide them from the visitor
