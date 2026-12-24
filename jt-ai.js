@@ -473,12 +473,13 @@
     ["career", /नौकरी|करियर|कैरियर|व्यापार|बिज़नेस|बिजनेस|प्रमोशन|तबादला|जॉब|n(a|o)u?w?k[a]?ri|career|\bjob\b|business|promotion|transfer|upsc|\bssc\b|vyapar|চাকরি|ব্যবসা/i, ["careertime", "income"]],
     ["money", /पैसा|पैसे|धन|कर्ज़|कर्ज|आमदनी|सैलरी|paisa|paise|dhan\b|karz|karj|income|salary|money|loan|debt|টাকা|ঋণ/i, ["income", "careertime"]]];
   function topicKeys(q) {
-    var f = function (t) { var k = null; TOPQ.forEach(function (x) { if (x[1].test(t)) k = (k || []).concat(x[2]); }); return k; }, k = f(q);
+    var f = function (t) { var k = null; TOPQ.forEach(function (x) { if (x[1].test(t)) k = (k || []).concat(x[2]); }); if (k && TOPQ[0][1].test(t) && (/के बाद|বিয়ের পর|বিবাহের পর|ke ba+d|after/i.test(t) || !TOPQ[3][1].test(t))) k = []; return k; }, k = f(q);
     if (!k && q.split(/\s+/).length < 9) { var u = S.hist.filter(function (h) { return h.r === "u"; }).pop(); if (u) k = f(u.t); }   // "और उसके बाद?" stays with the matter before it
     return k;
   }
   function focusTime(q, ctx) {
     var k = topicKeys(q); if (!k) return ctx;
+    if (!k.length) ctx += "\n[CHILD] The engine worked out no separate months for children. Do not borrow the months of marriage or work: name only the running antardasha and its years as the time, and say so plainly.";
     return ctx.replace(/ ?\b(lovetime|marriagetime|income|careertime|studytime|foreign): सबसे[^|\n]*(\||(?=\n)|$)/g, function (all, n) { return k.indexOf(n) >= 0 ? all : ""; });
   }
   // every month and year in an answer must stand in the facts it was given
@@ -652,7 +653,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241543").then(function () {
+    script("jt-call.js?v=202612241544").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -870,7 +871,7 @@
   }
   // A remedy only for someone who asked for one: the model keeps adding a lamp or a mantra to every answer about a chart
   var RX_ASK = /उपाय|उपचार|टोटक|मंत्र|मन्त्र|पूजा|दान|व्रत|रत्न|दोष|शांति|शान्ति|क्या कर(ूँ|ूं|ना|ें)|कैसे (ठीक|दूर|कम|सुधर)|त्योहार|मुहूर्त|एकादशी|प्रतिकार|রত্ন|মন্ত্র|পূজা|প্রতিকার|remed|mantra|puja|pooja|upay|upaay|gem|stone|dosh|what (should|can) i do|kya kar/i;
-  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|jal chadh|arghya|chalisa|deepak jala|\bdaan kar|seva kijiye|prarthna kar|light a (lamp|diya)|\bdonate\b|offer water/i;
+  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|jal chadh|arghya|chalisa|deepak jala|\bdaan kar|seva kijiye|prarthna kar|light a (lamp|diya)|\bdonate\b|offer water|durva|dhoop|ja+p kar|aradhana kar|puja kar|মন্ত্র|জপ কর|প্রদীপ|আরাধনা/i;
   var NAKH = "अश्विनी,भरणी,कृत्तिका,रोहिणी,मृगशिरा,आर्द्रा,पुनर्वसु,पुष्य,आश्लेषा,मघा,पूर्वा फाल्गुनी,उत्तरा फाल्गुनी,हस्त,चित्रा,स्वाति,विशाखा,अनुराधा,ज्येष्ठा,मूल,पूर्वाषाढ़ा,उत्तराषाढ़ा,श्रवण,धनिष्ठा,शतभिषा,पूर्वाभाद्रपद,उत्तराभाद्रपद,रेवती".split(",");
   // ---------- a planet said to sit in a house where it does not: that sentence goes (Hindi, Hinglish, English) ----------
   var GRX = { Sun: "सूर्य|surya|sun", Moon: "चंद्रमा|चंद्र|chandrama|chandra|moon", Mars: "मंगल|mangal|mars", Mercury: "बुध|budh|mercury", Jupiter: "बृहस्पति|गुरु|brihaspati|guru|jupiter", Venus: "शुक्र|shukra|venus", Saturn: "शनि|shani|saturn", Rahu: "राहु|rahu", Ketu: "केतु|ketu" };
@@ -923,11 +924,13 @@
     if (/तलाक|झगड़|मारपीट|छोड़ दिया|छोड़कर|divorce|talaq|talak|jhagda|chhod diya|breakup|break up|मर गए|देहांत|गुज़र गए|passed away/i.test(q) || RX_ILL.test(q)) t = (t.split("\n").map(function (l) { return (l.match(/[^।?!\n]+[।?!]*\s*/g) || [l]).filter(function (s) { return !/report|रिपोर्ट|₹/i.test(s); }).join(""); }).join("\n")).trim() || t;   // no selling to someone who is hurting
     t = t.replace(/[\u0600-\u06FF]+/g, function (x) { return x.replace(/د/g, "द").replace(/[\u0600-\u06FF]/g, ""); }).replace(/बुद्धि की (महा|अंतर्|अन्तर)दशा/g, "बुध की $1दशा").replace(/ज्ञानेंद्र सिंह (?!तोमर)[\u0900-\u097F]+( जी)?/g, "ज्ञानेंद्र सिंह तोमर$1");
     [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"], ["मरकरी", "बुध"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
+    if (!/[\u0A00-\u0DFF]/.test(q)) t = t.replace(/[\u0A00-\u0DFF]+/g, "").replace(/chadh(?![a-z])/g, "chadhav");   // a few letters of another script slip in
     t = t.replace(/पक्का फल/g, "फल").replace(/ग्रहों के पक्के नियम/g, "ग्रहों के पारंपरिक नियम");
     if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/^\s*(नमस्ते|नमस्कार|प्रणाम|कल्याण हो|Namaste|Namaskar|Hello|Hi|নমস্কার)( जी| बेटा| ji)?\s*[!,।.🙏]*\s*/i, "");
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
     var g = (S.chart && S.chart.det && S.chart.det.gender) || "";
     for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती|समझती|जानती|लेती|देती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
+    if (g !== "female") t = t.replace(/(\baap\b[^.?!\n]{0,90}?\b(?:sak|chah|rakh|soch|kar|samajh|jaan|le|de))ti (hain|ho)\b/gi, "$1te $2");
     if (g !== "female") t = t.replace(/(ना )चाहती हैं/g, "$1चाहते हैं").replace(/^\s*(प्यारी|बहन|बेटी|बिटिया)( बहन| बेटी)?,\s*/, "");
     t = t.replace(/पक्क(ा|े|ी) (वादा|वादे|योग|संकेत|भरोसा)/g, "$2").replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1");
     // the birth star: today's star from the panchang was once given as the visitor's own
@@ -936,7 +939,7 @@
     if (!S.chart || RX_ASK.test(q) || hist.slice(-2).some(function (h) { return h.r === "u" && /उपाय|remed|upay/i.test(h.t); })) return t;
     var out = t.split("\n").map(function (l) {
       if (!RX_DO.test(l)) return l;
-      return (l.match(/[^।?!]+[।?!]*\s*/g) || [l]).filter(function (s) { return !RX_DO.test(s); }).join("").replace(/^\s*(?:[-*•]|\d+[.)])\s*(\*\*[^*]*\*\*:?)?\s*$/, "").replace(/^\s*\*\*[^*]*$/, "");
+      return (l.match(/(?:[^।?!.]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { return !RX_DO.test(s); }).join("").replace(/^\s*(?:[-*•]|\d+[.)])\s*(\*\*[^*]*\*\*:?)?\s*$/, "").replace(/^\s*\*\*[^*]*$/, "");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     return out.length > 200 ? out : t;
   }
