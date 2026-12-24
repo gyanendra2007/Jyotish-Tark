@@ -414,8 +414,8 @@
   var lastKp = "";   // the KP facts the last question was sent with; the answer is checked against them
   function kpCtx() {
     if (window.JT_KP_CTX) return Promise.resolve(window.JT_KP_CTX);
-    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=8"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
-    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=8"]]); }).then(function () {
+    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=9"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
+    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=9"]]); }).then(function () {
       var o = { name: "", dob: d.dob, time: d.time, lat: +d.lat, lng: +d.lng, place: d.place, gender: d.gender || "", lang: EN || BN ? "en" : "hi" };   // the name stays on the phone, as the form promises
       return window.JTKPAI.facts(o, window.JTKPAI.read(o));
     });
@@ -446,6 +446,7 @@
       return panchangReady();
     }).then(function () {
       var J = window.JTP, t = J.todayIn("Asia/Kolkata"), tm = new Date(Date.UTC(t[0], t[1] - 1, t[2] + 1));
+      if (S.chart) parts.push("(The next lines are today's sky for panchang questions, NOT the visitor's birth star or birth chart.)");
       parts.push("TODAY: " + pday(J, t[0], t[1], t[2]));
       parts.push("TOMORROW: " + pday(J, tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate()));
       if (FEST_RX.test(q)) parts.push("UPCOMING (next 5 weeks, Lucknow): " + (festivals(J).join(" | ") || "none found"));
@@ -557,7 +558,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241534").then(function () {
+    script("jt-call.js?v=202612241535").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -746,11 +747,17 @@
   }
   // A remedy only for someone who asked for one: the model keeps adding a lamp or a mantra to every answer about a chart
   var RX_ASK = /उपाय|उपचार|टोटक|मंत्र|मन्त्र|पूजा|दान|व्रत|रत्न|दोष|शांति|शान्ति|क्या कर(ूँ|ूं|ना|ें)|कैसे (ठीक|दूर|कम|सुधर)|त्योहार|मुहूर्त|एकादशी|प्रतिकार|রত্ন|মন্ত্র|পূজা|প্রতিকার|remed|mantra|puja|pooja|upay|upaay|gem|stone|dosh|what (should|can) i do|kya kar/i;
-  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|light a (lamp|diya)|\bdonate\b|offer water/i;
+  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|light a (lamp|diya)|\bdonate\b|offer water/i;
+  var NAKH = "अश्विनी,भरणी,कृत्तिका,रोहिणी,मृगशिरा,आर्द्रा,पुनर्वसु,पुष्य,आश्लेषा,मघा,पूर्वा फाल्गुनी,उत्तरा फाल्गुनी,हस्त,चित्रा,स्वाति,विशाखा,अनुराधा,ज्येष्ठा,मूल,पूर्वाषाढ़ा,उत्तराषाढ़ा,श्रवण,धनिष्ठा,शतभिषा,पूर्वाभाद्रपद,उत्तराभाद्रपद,रेवती".split(",");
   function tidy(t, q, hist) {
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
     var g = (S.chart && S.chart.det && S.chart.det.gender) || "";
-    for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
+    for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती|समझती|जानती|लेती|देती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
+    if (g !== "female") t = t.replace(/^\s*(प्यारी|बहन|बेटी|बिटिया)( बहन| बेटी)?,\s*/, "");
+    t = t.replace(/पक्क(ा|े|ी) (वादा|वादे|योग|संकेत|भरोसा)/g, "$2").replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1");
+    // the birth star: today's star from the panchang was once given as the visitor's own
+    var bn = S.chart && String(S.chart.sum || "").match(/birth nakshatra: (.+?) pada/), bi = bn ? NAK.map(function (x) { return x.toLowerCase(); }).indexOf(bn[1].toLowerCase()) : -1;
+    if (bi >= 0) t = t.replace(new RegExp("(आपका (?:जन्म[- ]?|चंद्र )?नक्षत्र )(" + NAKH.join("|") + ")", "g"), function (all, a) { return a + NAKH[bi]; });
     if (!S.chart || RX_ASK.test(q) || hist.slice(-2).some(function (h) { return h.r === "u" && /उपाय|remed|upay/i.test(h.t); })) return t;
     var out = t.split("\n").map(function (l) {
       if (!RX_DO.test(l)) return l;
@@ -764,6 +771,11 @@
     if (!q) { maybeCall(); if (takePagePersona() && root) { var P1 = PERS[S.pfix]; persBar(); bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P1.n[0] + " हूँ — " + P1.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P1.n[1] + " — ask me about " + P1.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P1.n[1]] || P1.n[1]) + " — " + (BNX[P1.r[1]] || P1.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); if (ta) ta.focus(); } return; }
     if (busy) return;
     if (needDetails(q)) return;
+    if (S.pfix === "kp" && !/^KP CHART OF A QUESTION/.test(window.JT_KP_CTX || "") && /(खो ?गय|खो ?गई|खोया|खोई|गुम|चोरी|\blost\b|stolen|kho ga[iy]|chori|হারি)/i.test(q)) {
+      ta.value = ""; bubble("u", esc(q));
+      bubble("b", whoHTML("kp") + md(T("खोई चीज़ का उत्तर जन्म कुंडली से नहीं निकलता, KP में इसके लिए प्रश्न कुंडली बनती है। मन में यही सवाल रखिए और [KP प्रश्न कुंडली](kp-astrology.html#kp-prashna) में “खोई चीज़” चुनकर 1 से 249 के बीच एक अंक लिखिए। जन्म समय नहीं चाहिए।\n\nतब तक आख़िरी बार जहाँ इस्तेमाल हुई थी वहाँ, बैग और जेबों में, और घर वालों से पूछकर देख लीजिए।", "A birth chart cannot answer about a lost thing; KP makes a chart of the question for that. Keep the question in mind, open the [KP question chart](kp-astrology.html#kp-prashna), choose “Lost thing” and write one number from 1 to 249. No birth time is needed.\n\nMeanwhile, look where it was last used, in bags and pockets, and ask the people at home.")));
+      return;
+    }
     if (q.length > 700) q = q.slice(0, 700);
     busy = true; sendBtn.disabled = true; ta.value = ""; ta.style.height = "";
     var lu = log.querySelectorAll(".jt-ai-u"); lu = lu[lu.length - 1]; if (!(lu && lu.textContent === q && reask === q)) bubble("u", esc(q)); reask = "";

@@ -148,6 +148,8 @@
     var one = per.filter(function (x) { return ruling.indexOf(x.p) >= 0; }); if (one.length === 1) one[0].rp = true;   // only useful when it tells the two apart
     var my = function (d) { d = new Date(+d + 330 * 6e4); return (en ? ME : MH)[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
     var say = per.map(function (x) { var a = my(x.s), b = my(x.e); return a === b ? a : a + (en ? " to " : " से ") + b; });
+    var asked = String(o.q || "").match(/इस (साल|वर्ष|महीने|माह|हफ़्ते|हफ्ते|सप्ताह)|\b(is (saal|sal|mahine)|this (year|month|week))\b/i), lim = null;
+    if (asked) { var ld = new Date(+when + 330 * 6e4), wk = /हफ|सप्ताह|week/i.test(asked[0]), yr = /साल|वर्ष|sa+l|year/i.test(asked[0]); lim = wk ? new Date(+when + 7 * 864e5) : new Date(Date.UTC(ld.getUTCFullYear(), yr ? 12 : ld.getUTCMonth() + 1, 1) - 330 * 6e4 - 1000); }
     var L = ["KP CHART OF A QUESTION (prashna / horary; worked out by the website: number " + o.n + " of 249 gives the ascendant, planets at " + new Date(+when + 330 * 6e4).toISOString().slice(0, 16).replace("T", " ") + " IST, Placidus cusps, judged at Lucknow). It answers ONLY this one question; it is not a birth chart and says nothing about the person's nature or other matters.",
       "MATTER: " + A[4] + ". Question in the visitor's words: " + (String(o.q || "").replace(/\s+/g, " ").slice(0, 200) || "(not written)"),
       "Planets (house; star lord; sub lord; houses signified through star | by itself): " + K.PL.map(function (p) { var x = c.planets[p]; return p + " (" + x.house + "; " + x.star + "; " + x.sub + "; " + c.sig[p].viaStar.join(",") + " | " + c.sig[p].self.join(",") + ")"; }).join("; "),
@@ -155,6 +157,7 @@
       late ? "DELAY: the star lord " + st + " is retrograde, which in a question chart means it comes late, not at once." : "",
       "FULFILMENT (11th cusp): " + PW[r11.lv][1],
       yes(r.lv) || r.lv === "mid" ? "TIME by the periods of the question chart: " + (say.length ? per.map(function (x, i) { return say[i] + " (" + x.p + " pratyantar" + (x.rp ? ", also a ruling planet now: the likelier one" : "") + ")"; }).join("; ") : "none stands out in the " + (far < 1 ? "next four months" : far === 1 ? "next year" : "next three years")) : "TIME: none is given, because the matter is not promised now.",
+      asked ? "ASKED TIME: the question says " + asked[0] + ", which ends " + my(lim) + ". " + (per.some(function (x) { return +x.s <= +lim; }) ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the first sentence must say so (" + (en ? "not within that time, but later" : "उस समय में नहीं, उसके बाद") + ").") : "",
       sincere ? "" : "The Moon does not show this matter: in KP that can mean the question was asked casually; say kindly that a number given with full attention, on another day, would be clearer."];
     return { c: c, r: r, r11: r11, A: A, per: per, say: say, far: far, late: late, sincere: sincere, facts: L.filter(String).join("\n") };
   }
@@ -183,6 +186,7 @@
     if (/[\u0900-\u097F]/.test(t)) t = t.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)\b(?![^\[]*\]\()/g, function (p) { return HP[p]; });
     t = t.replace(/(का |एक )?सटीक (उत्तर|जवाब|संकेत)/g, function (a, x, y) { return (x || "") + y; }).replace(/स्थिति पक्की है/g, "स्थिति रहती है").replace(/साफ़ इशारा/g, "इशारा");
     t = t.replace(/[ \t]*\[[^\]\n]*(star lord|sub lord|houses?|VERDICT|REASON|FIRMNESS|FACTS)[^\]\n]*\](?!\()/gi, "").replace(/पक्का (संकेत|वादा|योग)/g, "$1").replace(/(बहुत )?(मज़बूत|मजबूत|प्रबल|स्पष्ट) (वादा|संकेत)/g, "$3").replace(/निश्चित रूप से |अवश्य ही /g, "").replace(/\b(very )?(strong|clear|definite) (promise|sign)/gi, "$3");
+    t = t.replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1").replace(/[^।\n]*(?:यह|ये) फ़ैसला जन्म समय पर टिका है[^।\n]*8 मिनट[^।\n]*।[ \t]*/g, "");
     if (!Object.keys(map).length) return t;
     var names = {}; Object.keys(HP).forEach(function (p) { names[HP[p]] = p; names[p] = p; }); names["चंद्रमा"] = "Moon"; names["बृहस्पति"] = "Jupiter";
     var nre = new RegExp(Object.keys(names).sort(function (a, b) { return b.length - a.length; }).join("|"), "g"), cut = 0;
