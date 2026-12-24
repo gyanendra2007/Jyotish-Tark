@@ -19,7 +19,7 @@
 
   function loadAI() {
     if (window.JTAI) return Promise.resolve();
-    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=93"; s.onload = () => (window.JTAI ? ok() : no(new Error("ai"))); s.onerror = () => no(new Error("ai")); document.head.appendChild(s); });
+    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=94"; s.onload = () => (window.JTAI ? ok() : no(new Error("ai"))); s.onerror = () => no(new Error("ai")); document.head.appendChild(s); });
   }
   $("#nkForm").addEventListener("submit", (e) => {
     e.preventDefault();

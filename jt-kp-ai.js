@@ -203,6 +203,7 @@
     if (/[\u0900-\u097F]/.test(t)) t = t.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)\b(?![^\[]*\]\()/g, function (p) { return HP[p]; });
     t = t.replace(/(का |एक )?सटीक (उत्तर|जवाब|संकेत)/g, function (a, x, y) { return (x || "") + y; }).replace(/स्थिति पक्की है/g, "स्थिति रहती है").replace(/साफ़ इशारा/g, "इशारा");
     t = t.replace(/[ \t]*\[[^\]\n]*(star lord|sub lord|houses?|VERDICT|REASON|FIRMNESS|FACTS)[^\]\n]*\](?!\()/gi, "").replace(/पक्का (संकेत|वादा|योग)/g, "$1").replace(/(बहुत )?(मज़बूत|मजबूत|प्रबल|स्पष्ट) (वादा|संकेत)/g, "$3").replace(/निश्चित रूप से |अवश्य ही /g, "").replace(/\b(very )?(strong|clear|definite) (promise|sign)/gi, "$3");
+    t = t.replace(/योग पक्के हैं/g, "योग बनते हैं").replace(/पक्के हैं/g, "बनते हैं").replace(/पक्की है/g, "बनती दिखती है").replace(/ (और|व) पक्का है/g, " है").replace(/पक्का है/g, "बनता दिखता है").replace(/मरकरी( यानी बुध)?/g, "बुध").replace(/मुलाज़िमियत/g, "नौकरी");
     t = t.replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1").replace(/[^।\n]*(?:यह|ये) फ़ैसला जन्म समय पर टिका है[^।\n]*8 मिनट[^।\n]*।[ \t]*/g, "");
     if (!Object.keys(map).length) return t;
     var names = {}; Object.keys(HP).forEach(function (p) { names[HP[p]] = p; names[p] = p; }); names["चंद्रमा"] = "Moon"; names["बृहस्पति"] = "Jupiter";

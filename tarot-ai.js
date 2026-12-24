@@ -133,7 +133,7 @@
   }
   function ask(q, hist, ctx, lang, again) {
     return postTwice({ action: "ai", mode: "tarot", again: again || undefined, q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
-      sid: SID, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined, dost: (function () { try { return localStorage.getItem("jt-dost") || undefined; } catch (e) { return undefined; } })() })
+      sid: SID, test: ls("jt-test") || undefined, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined, dost: (function () { try { return localStorage.getItem("jt-dost") || undefined; } catch (e) { return undefined; } })() })
       .then(function (j) { if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
   }
 
@@ -286,6 +286,15 @@
       else box.textContent = "🃏";
     });
     if (R.state === "pay") payCard(w.querySelector(".tt-ai-payhost"));
+    if (R.state === "ok") {   // 👍 / 👎 under the newest answer
+      var au = R.thread.filter(function (m) { return m.r === "a"; }).pop(), uu = R.thread.filter(function (m) { return m.r === "u"; }).pop(), at = w.querySelector(".jt-ai-chips, .tt-ai-chips, .tt-ai-more"), fh = document.createElement("div"), key = R.thread.length;
+      if (au && au.t && R.fbn !== key) {
+        if (at) at.insertAdjacentElement("beforebegin", fh); else w.appendChild(fh);
+        fh.addEventListener("click", function () { R.fbn = key; });
+        var put = function () { window.JTFB.api = API; window.JTFB.add(fh, { q: uu && uu.t, a: au.t, p: "tara", lang: R.lang, sid: SID, test: ls("jt-test") || undefined }); };
+        if (window.JTFB) put(); else { var sc = document.createElement("script"); sc.src = (/\/(en|bn)\//.test(location.pathname) ? "../" : "") + "jt-fb.js?v=1"; sc.onload = put; document.head.appendChild(sc); }
+      }
+    }
     var f = w.querySelector(".tt-ai-f");
     if (f) {
       var t = f.querySelector("textarea");

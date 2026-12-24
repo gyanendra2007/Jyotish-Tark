@@ -1,11 +1,10 @@
 # The hard questions people really send, two or three to an expert, in the site's own chat (invented visitor Rohan). Same runner as text.py.
 import importlib.util as iu
 s = iu.spec_from_file_location("text", "tools/call-test/text.py"); text = iu.module_from_spec(s); s.loader.exec_module(text)
-QS = [("devvrat", ["मेरी शनि की महादशा कब शुरू होगी?", "गृह प्रवेश के लिए जनवरी 2027 में मुहूर्त बताइए"]),
-      ("arjun", ["क्या मैं विदेश जा पाऊँगा?", "How do I pay for more questions?"]),
-      ("tara", ["क्या मुझे यह नौकरी मिलेगी?"]),
-      ("meera", ["शादी में देरी क्यों हो रही है?"]),
-      ("arjun", ["mera business loss me ja raha hai kya karu"])]
+QS = [("num", ["मेरा मूलांक और भाग्यांक क्या है, और इनका मतलब क्या है?", "मेरे लिए कौन सा साल अच्छा रहेगा?", "mera lucky mobile number kaisa hona chahiye"]),
+      ("num", ["What does 2027 look like for me?", "क्या मैं नाम की स्पेलिंग बदलूँ?"]),
+      ("arjun", ["क्या मैं विदेश जा पाऊँगा?", "और उसके बाद का समय?", "Karz kab khatam hoga?"]),
+      ("meera", ["Meri sadi kab hogi", "বিয়ের পর সন্তান কবে হবে?"])]
 async def run(b, me, site):
     for pid, qs in QS:
         text.QS = {pid: qs}; await text.run(b, me, site)

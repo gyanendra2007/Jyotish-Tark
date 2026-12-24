@@ -24,6 +24,7 @@
   function save(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   var S = load("jt-ai", { hist: [], chart: null });
   var OWNER = (function () { try { var k = new URLSearchParams(location.search).get("jtowner"); if (k === "off") localStorage.removeItem("jt-owner"); else if (k) localStorage.setItem("jt-owner", k.slice(0, 80)); return localStorage.getItem("jt-owner") || ""; } catch (e) { return ""; } })();
+  var TEST = (function () { try { return localStorage.getItem("jt-test") || undefined; } catch (e) { return undefined; } })();   // our own test runs, marked in the log
   var SID = (function () { try { var x = localStorage.getItem("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("jt-ai-sid", x); } return x; } catch (e) { return "anon"; } })();
   function persist() { S.hist = S.hist.slice(-20); save("jt-ai", S); }
 
@@ -410,12 +411,18 @@
   // then the visitor's own details from this chat, then the last report made in this tab.
   function ses(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function kpChart() { var d = S.chart && S.chart.det; return d && d.dob && d.time && d.lat != null && !isNaN(d.lat) ? d : null; }
-  function ownHave() { return S.pfix === "num" ? !!(window.JT_NUM_CTX || S.num || ses("jt-num-ctx")) : S.pfix === "kp" ? !!(window.JT_KP_CTX || kpChart() || (!S.chart && ses("jt-kp-ctx"))) : true; }
+  // the visitor's saved name and date are enough for the numbers: no second form
+  function numMe() {
+    if (S.num || S.noMe || window.JT_NUM_CTX || ses("jt-num-ctx")) return;
+    var d = S.chart && S.chart.det, me = {}; if (!d || !d.dob) { try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; } d = me; }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d.dob || "")) S.num = { n: /^[A-Za-z][A-Za-z .'-]*$/.test(d.name || "") ? d.name : "", d: d.dob };
+  }
+  function ownHave() { if (S.pfix === "num") numMe(); return S.pfix === "num" ? !!(window.JT_NUM_CTX || S.num || ses("jt-num-ctx")) : S.pfix === "kp" ? !!(window.JT_KP_CTX || kpChart() || (!S.chart && ses("jt-kp-ctx"))) : true; }
   var lastKp = "";   // the KP facts the last question was sent with; the answer is checked against them
   function kpCtx() {
     if (window.JT_KP_CTX) return Promise.resolve(window.JT_KP_CTX);
-    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=12"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
-    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=12"]]); }).then(function () {
+    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=13"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
+    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=13"]]); }).then(function () {
       var o = { name: "", dob: d.dob, time: d.time, lat: +d.lat, lng: +d.lng, place: d.place, gender: d.gender || "", lang: EN || BN ? "en" : "hi" };   // the name stays on the phone, as the form promises
       return window.JTKPAI.facts(o, window.JTKPAI.read(o));
     });
@@ -457,7 +464,51 @@
     return o.length ? "THE VISITOR HAS TOLD YOU (keep to it in every answer): " + o.join("; ") + "." : "";
   }
   // serious illness: no chart at all goes to the AI; shares, crypto, betting: no periods
+  // ---------- one matter, its own time: the dates of other matters do not even reach the AI ----------
+  var TOPQ = [["child", /संतान|बच्चा|बच्चे (कब|होंगे)|santan|\bbaby\b|\bchild|সন্তান/i, []],
+    ["foreign", /विदेश|वीज़ा|वीजा|videsh|abroad|foreign|visa|বিদেশ/i, ["foreign"]],
+    ["love", /प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|लव|pyaa?r|\blove\b|\bgf\b|\bbf\b|prem\b|প্রেম|ভালোবাসা/i, ["lovetime", "marriagetime"]],
+    ["marriage", /शादी|विवाह|रिश्ता|रिश्ते|जीवनसाथी|दूल्हा|दुल्हन|sh?aa?di\b|vivah|marri|rishta|riste|jeevan ?sathi|বিয়ে|বিবাহ/i, ["marriagetime"]],
+    ["study", /पढ़ाई|परीक्षा|एग्ज़ाम|एग्जाम|रिज़ल्ट|दाख़िला|एडमिशन|padhai|pariksha|exam|stud(y|ies)|admission|result|\bneet\b|\bjee\b|পড়াশোনা|পরীক্ষা/i, ["studytime"]],
+    ["career", /नौकरी|करियर|कैरियर|व्यापार|बिज़नेस|बिजनेस|प्रमोशन|तबादला|जॉब|n(a|o)u?w?k[a]?ri|career|\bjob\b|business|promotion|transfer|upsc|\bssc\b|vyapar|চাকরি|ব্যবসা/i, ["careertime", "income"]],
+    ["money", /पैसा|पैसे|धन|कर्ज़|कर्ज|आमदनी|सैलरी|paisa|paise|dhan\b|karz|karj|income|salary|money|loan|debt|টাকা|ঋণ/i, ["income", "careertime"]]];
+  function topicKeys(q) {
+    var f = function (t) { var k = null; TOPQ.forEach(function (x) { if (x[1].test(t)) k = (k || []).concat(x[2]); }); return k; }, k = f(q);
+    if (!k && q.split(/\s+/).length < 9) { var u = S.hist.filter(function (h) { return h.r === "u"; }).pop(); if (u) k = f(u.t); }   // "और उसके बाद?" stays with the matter before it
+    return k;
+  }
+  function focusTime(q, ctx) {
+    var k = topicKeys(q); if (!k) return ctx;
+    return ctx.replace(/ ?\b(lovetime|marriagetime|income|careertime|studytime|foreign): सबसे[^|\n]*(\||(?=\n)|$)/g, function (all, n) { return k.indexOf(n) >= 0 ? all : ""; });
+  }
+  // every month and year in an answer must stand in the facts it was given
+  var MNS = ["जनवरी|january|jan|জানুয়ারি", "फ़रवरी|फरवरी|february|feb|ফেব্রুয়ারি", "मार्च|march|mar|মার্চ", "अप्रैल|april|apr|এপ্রিল", "मई|may|মে", "जून|june|jun|জুন", "जुलाई|july|jul|জুলাই", "अगस्त|august|aug|আগস্ট", "सितंबर|सितम्बर|september|sept|sep|সেপ্টেম্বর", "अक्टूबर|अक्तूबर|october|oct|অক্টোবর", "नवंबर|नवम्बर|november|nov|নভেম্বর", "दिसंबर|दिसम्बर|december|dec|ডিসেম্বর"];
+  function monthsIn(t) {
+    var o = [], m; t = String(t).toLowerCase().normalize("NFC").replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; }).replace(/\*/g, "");
+    var iso = /(20\d\d)-(0[1-9]|1[0-2])(?!\d)/g; while ((m = iso.exec(t))) o.push(m[1] + "-" + +m[2]);
+    MNS.forEach(function (r, i) { var x = new RegExp("(?:^|[^a-z\\u0900-\\u097f\\u0980-\\u09ff])(?:" + r.normalize("NFC") + ")\\.?,? ?(?:\\d{1,2},? )?(20\\d\\d)", "g"); while ((m = x.exec(t))) o.push(m[1] + "-" + (i + 1)); });
+    return o;
+  }
+  var lastCtx = "";
+  function onlyKnownDates(t, q) {
+    if (!lastCtx || !(S.chart || S.pfix === "kp") || S.pfix === "num" || /त्योहार|त्यौहार|होली|दिवाली|दीपावली|नवरात्र|festival|holi|diwali|navratri|eid|sankranti|संक्रांति/i.test(q)) return t;
+    var ok = {}, cut = 0; monthsIn(lastCtx + " \n " + S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).join(" ") + " " + q).forEach(function (x) { ok[x] = 1; });
+    if (Object.keys(ok).length < 3) return t;
+    var out = t.split("\n").map(function (l) {
+      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var bad = monthsIn(s).some(function (x) { return !ok[x]; }); if (bad) cut++; return !bad; }).join("");
+    }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_date", { n: cut }); } catch (e) { /* */ }
+    return out.length > 160 ? out : t;
+  }
+  // "आपका मूलांक 7": the number must be the one in the report
+  function ownNumbers(t) {
+    var F = lastCtx, g = function (re) { var m = F.match(re); return m ? m[1] : ""; }, mu = g(/^Birth number (\d+)/m), lp = g(/^Life path (\d+)/m), l2 = g(/^Life path \d+ \(also (\d+)/m), nn = g(/^Name number (\d+)/m);
+    var fix = function (re, v, v2) { if (v) t = t.replace(re, function (all, a, n) { return n === v || n === v2 ? all : a + v; }); };
+    fix(/((?:आपका|आपके|aapka|your) (?:मूलांक|जन्मांक|mulank|birth number)(?: है| hai| is)? ?\*{0,2})(\d+)/gi, mu); fix(/((?:आपका|आपके|aapka|your) (?:भाग्यांक|bhagyank|life path)(?: number)?(?: है| hai| is)? ?\*{0,2})(\d+)/gi, lp, l2); fix(/((?:आपका|आपके|aapka|your) (?:नामांक|namank|name number)(?: है| hai| is)? ?\*{0,2})(\d+)/gi, nn);
+    return t;
+  }
   function guardFacts(q, ctx) {
+    ctx = focusTime(q, ctx);
     var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED/.test(t)) ctx = ctx.replace(/ ?(lovetime|marriagetime): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
     if (RX_ILL.test(q)) return ctx.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n") + "\nILLNESS RULE (above every other rule): this is about a serious illness, an operation or a pregnancy. Give NO astrology: no planet, house, dasha, card, no good or bad period, no word on whether or when someone gets well. 80–140 words: feel with them, say plainly that the doctor's treatment comes first and that a chart cannot tell the outcome, then two or three real helps (go along to the doctor, write questions down, share the care, a second opinion, look after your own sleep). If they pray, one line on prayer for strength of mind, never as a cure. End with a gentle question about how they are holding up. SUGGEST: three caring everyday questions, none on dates.";
     var noChart = function (c) { return c.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n"); };
@@ -468,7 +519,7 @@
     if (RX_BET.test(q)) return ctx.split("\n").filter(function (l) { return !/का समय/.test(l) || /VERDICTS/.test(l); }).join("\n").replace(/ ?(income|careertime): [^|\n]*\|?/g, " ") + "\nMONEY-RISK RULE (above every other rule): never give a period, month or year for shares, crypto, trading, lottery or betting, never say yes or no to buying, never name a share, fund or sector. Say that a chart cannot tell the market. You may say in one line from the chart how they tend to handle risk. Then plain sense: only money they can afford to lose, no loan for it, emergency money first, ask a SEBI-registered adviser. For betting and lottery say kindly to stay away. 90–150 words.";
     return ctx;
   }
-  function context(q, full) { return context0(q, full).then(function (c) { return S.pfix === "kp" || S.pfix === "num" ? c : guardFacts(q, c); }); }
+  function context(q, full) { return context0(q, full).then(function (c) { c = S.pfix === "kp" || S.pfix === "num" ? c : guardFacts(q, c); lastCtx = c; return c; }); }
   function context0(q, full) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
     if (S.pfix === "num" || S.pfix === "kp") {
@@ -601,7 +652,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241542").then(function () {
+    script("jt-call.js?v=202612241543").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -865,13 +916,13 @@
     return out.length > 160 ? out : t;
   }
   function tidy(t, q, hist) {
-    t = trueChart(t);
+    t = trueChart(t); t = onlyKnownDates(t, q); if (S.pfix === "num") t = ownNumbers(t);
     t = t.replace(/बुद्ध (की|के|का|महा|अंतर)/g, "बुध $1").replace(/(शादी|विवाह|नौकरी)( की बात)?( KP पद्धति से)? पक्की है/g, "$1$2 बनती दिखती है").replace(/पक्का और /g, "");
     if (!(S.chart && S.chart.det && S.chart.det.gender === "female")) t = t.replace(/((?:^|[।?!\n])[^।?!\n]*आप[^।?!\n]* )रही हैं\?/g, "$1रहे हैं?");
     t = t.replace(/इस बात का पक्का इशारा/g, "यह इशारा").replace(/निश्चित रूप से |पूरी गारंटी से /g, "").replace(/पक्का (इशारा|गणित|फल|लाभ)/g, "$1").replace(/(safalta|सफलता) (zaroor|ज़रूर|जरूर) (dega|degi|milegi|देगा|देगी|मिलेगी)/gi, function (all, a) { return /[a-z]/i.test(a) ? "safalta mein madad karega" : "सफलता में मदद करेगा"; });
     if (/तलाक|झगड़|मारपीट|छोड़ दिया|छोड़कर|divorce|talaq|talak|jhagda|chhod diya|breakup|break up|मर गए|देहांत|गुज़र गए|passed away/i.test(q) || RX_ILL.test(q)) t = (t.split("\n").map(function (l) { return (l.match(/[^।?!\n]+[।?!]*\s*/g) || [l]).filter(function (s) { return !/report|रिपोर्ट|₹/i.test(s); }).join(""); }).join("\n")).trim() || t;   // no selling to someone who is hurting
     t = t.replace(/[\u0600-\u06FF]+/g, function (x) { return x.replace(/د/g, "द").replace(/[\u0600-\u06FF]/g, ""); }).replace(/बुद्धि की (महा|अंतर्|अन्तर)दशा/g, "बुध की $1दशा").replace(/ज्ञानेंद्र सिंह (?!तोमर)[\u0900-\u097F]+( जी)?/g, "ज्ञानेंद्र सिंह तोमर$1");
-    [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
+    [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"], ["मरकरी", "बुध"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
     t = t.replace(/पक्का फल/g, "फल").replace(/ग्रहों के पक्के नियम/g, "ग्रहों के पारंपरिक नियम");
     if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/^\s*(नमस्ते|नमस्कार|प्रणाम|कल्याण हो|Namaste|Namaskar|Hello|Hi|নমস্কার)( जी| बेटा| ji)?\s*[!,।.🙏]*\s*/i, "");
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
@@ -911,7 +962,7 @@
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
     own.then(function () { return context(q); }).then(function (ctx) {
-      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
+      var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       var go = function () { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
       var again = function () { return new Promise(function (ok) { setTimeout(ok, 2500); }).then(go); };
@@ -949,6 +1000,7 @@
       if (!sugg.length) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(function (t) { return t !== q; }).slice(0, 3);
       if (sugg.length) wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-chips" style="margin-top:8px">' + sugg.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">💬 ' + esc(t) + "</button>"; }).join("") + "</div>");
       if (typeof j.left === "number" && (j.left <= 1 || j.left === 3)) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 3 ? T("3 प्रश्न बाक़ी हैं, सबसे ज़रूरी सवाल पहले पूछिए।", "3 questions left: ask what matters most first.") : j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
+      need([[function () { return window.JTFB; }, "jt-fb.js?v=1"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
       var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
       if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }

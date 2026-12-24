@@ -4,7 +4,7 @@ QS = {"arjun": ["मुझे नौकरी करनी चाहिए य�
 async def run(b, me, site):
     for pid, qs in QS.items():
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, locale="hi-IN", timezone_id="Asia/Kolkata"); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-        await pg.add_init_script("if(!localStorage.getItem('jt_me'))localStorage.setItem('jt_me',%s)" % json.dumps(json.dumps(me)))
+        await pg.add_init_script("localStorage.setItem('jt-test','1');if(!localStorage.getItem('jt_me'))localStorage.setItem('jt_me',%s)" % json.dumps(json.dumps(me)))
         await pg.goto(site, wait_until="load"); await pg.wait_for_timeout(2500); await pg.wait_for_function("!!window.JT_ASK", timeout=30000); print("\n######## text", pid, flush=True)
         for q in qs:
             before = await pg.evaluate("(document.querySelector('.jt-ai-log')||{}).innerText||''")

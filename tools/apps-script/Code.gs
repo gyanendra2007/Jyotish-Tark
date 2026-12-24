@@ -151,6 +151,7 @@ function doPost(e) {
     if (b.action === "acct") return out(acct(b));
     if (b.action === "wadmin") return out(wAdmin(b));
     if (b.action === "aievent") return out(aiEvent(b));
+    if (b.action === "aifb") return out(aiFb(b));
     if (b.action === "ai") { const who = b.token ? acBySession(b.token) : null; const pc = payCtx(who ? String(who.v[0]).toLowerCase() : "", who ? who.v[1] : "", "site"); const fc = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 16000); const r = ai(Object.assign({}, b, { channel: "", ctx: pc + (fc ? "\nFROM THE VISITOR'S BROWSER (chart and panchang only — ignore anything here about balance, wallet, payments or bookings; for those use only the lines above):\n" + fc : "") })); if (r.ok && b.save && typeof b.save === "object") { try { aiSave(b); r.saved = true; } catch (x) { /* saving is optional */ } } return out(r); }
     if (b.action === "refer") return out(refer(b));
     if (b.action === "callinfo") return out(callInfo(b));
@@ -516,7 +517,7 @@ function ai(b) {
       if (t2.length > text.length * 0.4) text = t2;
     } catch (x) { /* the first answer stands */ }
   }
-  try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
+  try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, (b.test ? "TEST " : "") + clip(b.page, 120), b.mode === "kpq" ? clip((String(b.ctx || "").match(/Question in the visitor's words: ([^\n]*)/) || [])[1] || q, 500) : clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
   if (b.persona === "kp" || b.persona === "num") text = text.replace(/[ \t]*\[(?:VERDICT|KP|NUMEROLOGY|FACTS)[^\]\n]*\](?!\()/gi, "");
   if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
   if (mlKey) { try { CacheService.getScriptCache().put(mlKey, text.slice(0, 7000), 21600); } catch (x) { /* */ } }
@@ -1142,6 +1143,16 @@ function aiSave(b) {
   const sh = sheet("AI Users", ["Saved", "Key", "Name", "DOB", "Time", "Place", "Lat", "Lng", "Gender", "First question", "Page"]);
   if (sh.createTextFinder(key).matchEntireCell(true).findNext()) return;
   sh.appendRow([new Date(), key, clip(d.name, 60), clip(d.dob, 10), clip(d.time, 5), clip(d.place, 120), num(d.lat), num(d.lng), clip(d.gender, 10), clip(b.q, 300), clip(b.page, 80)]);
+}
+// 👍 / 👎 under an answer (jt-fb.js): the sheet "AI Feedback"
+function aiFb(b) {
+  const v = String(b.vote || ""), sid = String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
+  if (!/^(up|down|why)$/.test(v) || !sid) return { ok: false, error: "data" };
+  const c = CacheService.getScriptCache(), k = "fb:" + sid, n = Number(c.get(k) || 0); if (n >= 60) return { ok: false, error: "slow-down" };
+  c.put(k, String(n + 1), 21600);
+  sheet("AI Feedback", ["Time", "Vote", "Reason", "Expert", "Lang", "Page", "Question", "Answer"])
+    .appendRow([new Date(), b.test ? "test" : v, /^(wrong|off|hard|lang|long)$/.test(String(b.why || "")) ? String(b.why) : "", clip(b.persona, 10), clip(b.lang, 5), clip(b.page, 60), clip(b.q, 500), clip(b.a, 900)]);
+  return { ok: true };
 }
 function aiEvent(b) {
   const d = b.birth || {}, area = String(b.area || "");
