@@ -13,7 +13,7 @@
  *    Yuva 21-35, Grihastha 36-55, Vanaprastha 56+): A 10-year-old child, a
  *    19-year-old student, and a 38-year-old adult receive completely different
  *    life-stage analysis and exact Age-to-Complete milestones.
- * 3. Every Chapter Computes Exact Completion Ages & Calendar Windows from the
+ * 3. Every Chapter Computes Likely Completion Ages & Calendar Windows from the
  *    120-Year Vimshottari Dasha + Jupiter/Saturn Double-Transit Engine.
  * ============================================================================
  */
@@ -894,7 +894,7 @@
         <div class="p-3.5 rounded-xl bg-amber-950/80 border border-amber-400/60 text-xs md:text-sm text-amber-100 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
           <div>
             <strong class="text-amber-300"><i class="fas fa-info-circle mr-1.5"></i>केवल जन्म-तिथि मोड (DOB-Only Mode):</strong>
-            जन्म समय और शहर ऊपर फॉर्म में प्रविष्ट करने पर उदय लग्न (D1), नवांश (D9), दशमांश (D10), सप्तांश (D7) और 120-वर्षीय विंशोत्तरी महादशा की सटीक आयु गणना सक्रिय हो जाएगी।
+            जन्म समय और शहर ऊपर फॉर्म में प्रविष्ट करने पर उदय लग्न (D1), नवांश (D9), दशमांश (D10), सप्तांश (D7) और 120-वर्षीय विंशोत्तरी महादशा की संभावित आयु गणना सक्रिय हो जाएगी।
           </div>
           <button type="button" onclick="window.focusBirthTimeInput()" class="shrink-0 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition shadow-lg">
             + जन्म समय और स्थान जोड़ें ↑
@@ -1282,7 +1282,7 @@
       ${baseHtml}
       <p>
         <strong>2. Navamsa (D9) Relational Matrix — Venus in ${RASHI_DATA[ven.d9].en}, Moon in ${RASHI_DATA[moon.d9].en} & Mars in ${RASHI_DATA[mars.d9].en}:</strong>
-        In D1, Venus occupies House ${ven.bhava} (${ven.formattedDeg}) and Moon occupies House ${moon.bhava} (${moon.formattedDeg}), while in the D9 Navamsa Venus moves into <strong>${RASHI_DATA[ven.d9].en} (${RASHI_DATA[ven.d9].elementEn})</strong> and Moon moves into <strong>${RASHI_DATA[moon.d9].en} (${RASHI_DATA[moon.d9].elementEn})</strong>. Consequently, long-term emotional bonding is governed by ${RASHI_DATA[ven.d9].lord} and ${RASHI_DATA[moon.d9].lord}, prioritizing mutual dignity and intellectual resonance.
+        In D1, Venus occupies House ${ven.bhava}${ctx.chart.isFullChartMode ? "" : " from the Moon"} (${ven.formattedDeg}) and Moon occupies House ${moon.bhava}${ctx.chart.isFullChartMode ? "" : " from the Moon"} (${moon.formattedDeg}), while in the D9 Navamsa Venus moves into <strong>${RASHI_DATA[ven.d9].en} (${RASHI_DATA[ven.d9].elementEn})</strong> and Moon moves into <strong>${RASHI_DATA[moon.d9].en} (${RASHI_DATA[moon.d9].elementEn})</strong>. Consequently, long-term emotional bonding is governed by ${RASHI_DATA[ven.d9].lord} and ${RASHI_DATA[moon.d9].lord}, prioritizing mutual dignity and intellectual resonance.
       </p>
     `;
   }
@@ -1993,7 +1993,7 @@
     return `
       <div class="mt-5">
         <h4 class="text-base md:text-lg font-bold text-amber-300 mb-3">
-          <i class="fas fa-calendar-alt mr-2"></i>${lang === "hi" ? "विंशोत्तरी महादशा एवं अंतर्दशा समय-सारणी (आयु सहित)" : "Multi-Mahadasha & Antardasha Calendar Grid (with Exact Ages)"}
+          <i class="fas fa-calendar-alt mr-2"></i>${lang === "hi" ? "विंशोत्तरी महादशा एवं अंतर्दशा समय-सारणी (आयु सहित)" : "Multi-Mahadasha & Antardasha Calendar Grid (with Likely Ages)"}
         </h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${tablesHtml}</div>
         ${pdTableHtml}
@@ -2031,8 +2031,8 @@
     if (pw) {
       const reasons = (lang === "hi" ? pw.reasonsHi : pw.reasonsEn).join("; ");
       timingHtml = lang === "hi"
-        ? `✅ <strong>फलीभूत होने की सटीक आयु एवं दशा (${pw.ageSpanHi} • ${pw.periodStr}):</strong> यह पड़ाव <strong>${pw.adLabelHi}</strong>${pw.pdLabelHi ? ` (विशेषकर <strong>${pw.pdLabelHi}</strong>)` : ""} में पूर्ण होता है, क्योंकि <em>${reasons}</em>।${sw ? `<br>↳ <strong>द्वितीय सहायक कालखंड:</strong> ${sw.ageSpanHi} (${sw.periodStr} • ${sw.adLabelHi})।` : ""}`
-        : `✅ <strong>Exact Completion Age & Dasha (${pw.ageSpanEn} • ${pw.periodStr}):</strong> Fructifies during <strong>${pw.adLabel}</strong>${pw.pdLabelEn ? ` (peak PD: <strong>${pw.pdLabelEn}</strong>)` : ""} because <em>${reasons}</em>.${sw ? `<br>↳ <strong>Secondary Window:</strong> ${sw.ageSpanEn} (${sw.periodStr} • ${sw.adLabel}).` : ""}`;
+        ? `✅ <strong>फलीभूत होने की संभावित आयु एवं दशा (${pw.ageSpanHi} • ${pw.periodStr}):</strong> यह पड़ाव <strong>${pw.adLabelHi}</strong>${pw.pdLabelHi ? ` (विशेषकर <strong>${pw.pdLabelHi}</strong>)` : ""} में बनने की संभावना है, क्योंकि <em>${reasons}</em>।${sw ? `<br>↳ <strong>द्वितीय सहायक कालखंड:</strong> ${sw.ageSpanHi} (${sw.periodStr} • ${sw.adLabelHi})।` : ""}`
+        : `✅ <strong>Likely Completion Age & Dasha (${pw.ageSpanEn} • ${pw.periodStr}):</strong> Fructifies during <strong>${pw.adLabel}</strong>${pw.pdLabelEn ? ` (peak PD: <strong>${pw.pdLabelEn}</strong>)` : ""} because <em>${reasons}</em>.${sw ? `<br>↳ <strong>Secondary Window:</strong> ${sw.ageSpanEn} (${sw.periodStr} • ${sw.adLabel}).` : ""}`;
     }
 
     let afflictionHtml = "";
@@ -2069,7 +2069,7 @@
     if (!isFull || !dasha || !dasha.md || !dasha.ad || !planetAnalysis[dasha.md] || !planetAnalysis[dasha.ad]) {
       const moonRashi = RASHI_DATA[chart.Moon.d1];
       return (lang === "hi"
-        ? `<p class="text-sm text-gray-200">जन्म चंद्रमा <strong>${moonRashi.hi} (${ctx.displayMoonNak})</strong> में है, जिसके जन्म दशा स्वामी <strong>${PLANET_META[dasha?.birthDashaRuler || "Sun"].hi}</strong> हैं। सटीक आयु-आधारित विंशोत्तरी दशा तिथियों हेतु जन्म समय आवश्यक है।</p>${buildRedBirthTimePrompt("hi")}`
+        ? `<p class="text-sm text-gray-200">जन्म चंद्रमा <strong>${moonRashi.hi} (${ctx.displayMoonNak})</strong> में है, जिसके जन्म दशा स्वामी <strong>${PLANET_META[dasha?.birthDashaRuler || "Sun"].hi}</strong> हैं। आयु-आधारित विंशोत्तरी दशा तिथियों हेतु जन्म समय आवश्यक है।</p>${buildRedBirthTimePrompt("hi")}`
         : `<p class="text-sm text-gray-200">Natal Moon sits in <strong>${moonRashi.en} (${ctx.displayMoonNak})</strong>, governed at birth by <strong>${dasha?.birthDashaRuler || "Sun"}</strong>. Enter your birth time above to compute exact age-indexed Vimshottari Dasha dates.</p>${buildRedBirthTimePrompt("en")}`);
     }
 
@@ -2540,19 +2540,19 @@
       ch1Tag: `अध्याय 01 • उदय लग्न, चंद्र नक्षत्र एवं आत्मकारक (वर्तमान आयु: ${ageVal} वर्ष)`,
       ch1Title: `${RASHI_DATA[ctx.chart.Asc.d1].hi.split(" ")[0]} लग्न, ${RASHI_DATA[ctx.chart.Moon.d1].hi.split(" ")[0]} चंद्र एवं आत्मकारक विश्लेषण`,
       ch2Tag: "अध्याय 02 • विद्या त्रिकोण (4H-5H-9H), पंचमेश एवं शिक्षा पूर्णता आयु",
-      ch2Title: "शिक्षा, बौद्धिक विशेषज्ञता एवं प्रतियोगी सफलता की सटीक आयु",
+      ch2Title: "शिक्षा, बौद्धिक विशेषज्ञता एवं प्रतियोगी सफलता की संभावित आयु",
       ch3Tag: "अध्याय 03 • कर्म क्षेत्र (10H), दशमांश (D10) एवं करियर उत्थान आयु",
       ch3Title: "प्रथम नौकरी/करियर आरंभ, पदोन्नति आयु एवं दशमांश (D10) विश्लेषण",
       ch4Tag: "अध्याय 04 • अर्थ-त्रिकोण, धन योग एवं भूमि-वाहन (D4) प्राप्ति आयु",
       ch4Title: "धनेश-लाभेश समीकरण, सर्वाष्टकवर्ग एवं संपत्ति निर्माण की आयु",
       ch5Tag: "अध्याय 05 • पूर्वजन्म प्रारब्ध (5H), भाग्येश (9H) एवं भाग्योदय आयु",
-      ch5Title: "नवमेश स्थिति, इष्ट आराध्य एवं भाग्योदय के सटीक आयु-वर्ष",
+      ch5Title: "नवमेश स्थिति, इष्ट आराध्य एवं भाग्योदय के संभावित आयु-वर्ष",
       ch6Tag: "अध्याय 06 • शुक्र-चंद्र भावनात्मक समन्वय एवं नवांश (D9) प्रकृति",
       ch6Title: "अंतरंग सामंजस्य एवं पारिवारिक/भावनात्मक मनोविज्ञान",
-      ch7Tag: "अध्याय 07 • सप्तम भाव, नवांश (D9), उपपद लग्न एवं सटीक विवाह आयु",
-      ch7Title: "विवाह की सटीक आयु, जीवनसाथी का स्वरूप एवं मांगलिक परिहार",
+      ch7Tag: "अध्याय 07 • सप्तम भाव, नवांश (D9), उपपद लग्न एवं संभावित विवाह आयु",
+      ch7Title: "विवाह की संभावित आयु, जीवनसाथी का स्वरूप एवं मांगलिक परिहार",
       chBabyTag: "अध्याय 08 • पंचम अक्ष, गुरु अष्टकवर्ग, सप्तांश (D7) एवं संतान आयु",
-      chBabyTitle: "संतान प्राप्ति की सटीक आयु एवं सप्तांश (D7) वंश-विश्लेषण",
+      chBabyTitle: "संतान प्राप्ति की संभावित आयु एवं सप्तांश (D7) वंश-विश्लेषण",
       ch8Tag: isFull ? "अध्याय 09 • नवग्रह स्पष्ट अंश, भाव-स्वामित्व, षड्बल एवं दृष्टियां" : "अध्याय 09 • जन्म-दिवस के नवग्रह स्पष्ट (Noon Ephemeris)",
       ch8Title: isFull ? "सभी 9 ग्रहों का स्वामित्व, दशा सक्रियता आयु, नवांश एवं दृष्टि फल" : "जन्म-दिवस के सभी 9 ग्रहों की राशि एवं नक्षत्र स्थिति",
       ch9Tag: "अध्याय 10 • विशेष लग्न, 337-बिंदु अष्टकवर्ग एवं द्वादश भाव सारणी",
@@ -2564,25 +2564,25 @@
       ch1Tag: `Chapter 01 • Rising Ascendant, Moon Nakshatra & Atmakaraka (Current Age: ${ageVal})`,
       ch1Title: `${RASHI_DATA[ctx.chart.Asc.d1].en.split(" ")[0]} Ascendant, ${RASHI_DATA[ctx.chart.Moon.d1].en.split(" ")[0]} Moon & Atmakaraka Synthesis`,
       ch2Tag: "Chapter 02 • Vidya Triad (4H-5H-9H), 5th Lord & Education Completion Age",
-      ch2Title: "Academic Specialization & Exact Competitive Breakthrough Age",
+      ch2Title: "Academic Specialization & Likely Competitive Breakthrough Age",
       ch3Tag: "Chapter 03 • Karma Axis (10H), D10 Dasamsa & Career Ignition/Peak Age",
       ch3Title: "First Career Ignition Age, Executive Rise & D10 Dasamsa Disposition",
       ch4Tag: "Chapter 04 • Artha Axis, Dhana Yogas & Property (D4) Acquisition Age",
-      ch4Title: "2nd & 11th Lords, SAV Balance & Exact Wealth/Property Ages",
+      ch4Title: "2nd & 11th Lords, SAV Balance & Likely Wealth/Property Ages",
       ch5Tag: "Chapter 05 • Purva-Punya (5H), 9th-Lord Bhagya & Fortune Ages",
-      ch5Title: "9th-Lord Disposition, Ishta Devata & Exact Fortune Activation Ages",
+      ch5Title: "9th-Lord Disposition, Ishta Devata & Likely Fortune Activation Ages",
       ch6Tag: "Chapter 06 • Venus-Moon Relational Matrix & D9 Emotional Harmony",
       ch6Title: "Emotional Chemistry & Navamsa Relational Disposition",
-      ch7Tag: "Chapter 07 • 7th House, D9 Navamsa, Upapada & Exact Marriage Age",
-      ch7Title: "Exact Parashari Marriage Age, Partner Profile & Manglik Audit",
+      ch7Tag: "Chapter 07 • 7th House, D9 Navamsa, Upapada & Likely Marriage Age",
+      ch7Title: "Likely Parashari Marriage Age, Partner Profile & Manglik Audit",
       chBabyTag: "Chapter 08 • 5th Axis, Putra-Karaka Jupiter, D7 Saptamsa & Progeny Age",
-      chBabyTitle: "Exact Progeny Completion Age & D7 Saptamsa Lineage Analysis",
+      chBabyTitle: "Likely Progeny Completion Age & D7 Saptamsa Lineage Analysis",
       ch8Tag: isFull ? "Chapter 09 • All 9 Planets: Exact DMS, Lordship, Shadbala & Aspects" : "Chapter 09 • Birth-Date Natal Planets (Noon Ephemeris)",
       ch8Title: isFull ? "Parashari Lordship, Chart Dasha Activation Ages & Aspect Geometry" : "Sidereal Sign & Nakshatra Placements of All 9 Natal Planets",
       ch9Tag: "Chapter 10 • Special Lagnas, 337-Bindu SAV & 12-House Summary Matrix",
       ch9Title: "Chandra, Surya, Navamsa, Arudha, 337-Bindu SAV & Yoga Verification",
       ch10Tag: "Chapter 11 • Full Life-Milestone Age Matrix & Vimshottari Dasha",
-      ch10Title: "Exact Completion Ages for Education, Career, Marriage, Progeny & Wealth",
+      ch10Title: "Likely Completion Ages for Education, Career, Marriage, Progeny & Wealth",
       ch11Title: "Technical Chart Sensitivity, Naam-Akshar, Gemstones & Vedic Remedies"
     };
 

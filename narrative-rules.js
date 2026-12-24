@@ -106,14 +106,14 @@
         <div class="p-4 rounded-2xl bg-slate-950/95 border-l-4 border-amber-400 border border-amber-400/40 my-3.5 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs md:text-sm font-extrabold text-amber-300 uppercase tracking-wider">
-              <i class="fas fa-calendar-check mr-1.5"></i>${titleHi} — सटीक आयु एवं दशा कालखंड:
+              <i class="fas fa-calendar-check mr-1.5"></i>${titleHi} — संभावित आयु एवं दशा कालखंड:
             </span>
             <span class="px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-xs">
               ${pw.ageSpanHi} (${pw.periodStr})
             </span>
           </div>
           <p class="text-xs md:text-sm text-gray-100 mb-0">
-            <strong>सक्रिय दशा सूत्र:</strong> यह योग <strong>${pw.adLabelHi}</strong>${pw.pdLabelHi ? ` [विशेषकर <strong>${pw.pdLabelHi}</strong>]` : ""} में पूर्ण रूप से फलीभूत होगा, क्योंकि <em>${reasons}</em>।
+            <strong>सक्रिय दशा सूत्र:</strong> यह योग <strong>${pw.adLabelHi}</strong>${pw.pdLabelHi ? ` [विशेषकर <strong>${pw.pdLabelHi}</strong>]` : ""} में बनने की संभावना है, क्योंकि <em>${reasons}</em>।
             ${sw ? `<br><span class="text-purple-200"><strong>द्वितीय प्रबल कालखंड:</strong> ${sw.ageSpanHi} (${sw.periodStr} • ${sw.adLabelHi})।</span>` : ""}
           </p>
         </div>
@@ -124,7 +124,7 @@
       <div class="p-4 rounded-2xl bg-slate-950/95 border-l-4 border-amber-400 border border-amber-400/40 my-3.5 space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs md:text-sm font-extrabold text-amber-300 uppercase tracking-wider">
-            <i class="fas fa-calendar-check mr-1.5"></i>${titleEn} — Exact Completion Age & Window:
+            <i class="fas fa-calendar-check mr-1.5"></i>${titleEn} — Likely Completion Age & Window:
           </span>
           <span class="px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-xs">
             ${pw.ageSpanEn} (${pw.periodStr})
@@ -174,7 +174,7 @@
     let stageBannerHi = "";
     let stageBannerEn = "";
     if (ls.code === "BALA") {
-      stageBannerHi = `<div class="p-3.5 rounded-xl bg-indigo-950/80 border border-indigo-400/50 text-xs md:text-sm text-indigo-100 mb-4">🧒 <strong>बाल-कुंडली विशेष मार्गदर्शन (आयु ${ls.integerAge} वर्ष):</strong> चूंकि जातक अभी बाल्यावस्था में है, अतः पाराशरी नियमों के अनुसार प्रथम 12 वर्षों में चंद्र-बल, लग्नेश की रोग-प्रतिरोधक क्षमता, स्मरण-शक्ति विकास और आगामी शिक्षा/करियर/विवाह की सटीक आयु का निर्धारण नीचे किया गया है।</div>`;
+      stageBannerHi = `<div class="p-3.5 rounded-xl bg-indigo-950/80 border border-indigo-400/50 text-xs md:text-sm text-indigo-100 mb-4">🧒 <strong>बाल-कुंडली विशेष मार्गदर्शन (आयु ${ls.integerAge} वर्ष):</strong> चूंकि जातक अभी बाल्यावस्था में है, अतः पाराशरी नियमों के अनुसार प्रथम 12 वर्षों में चंद्र-बल, लग्नेश की रोग-प्रतिरोधक क्षमता, स्मरण-शक्ति विकास और आगामी शिक्षा/करियर/विवाह की संभावित आयु का निर्धारण नीचे किया गया है।</div>`;
       stageBannerEn = `<div class="p-3.5 rounded-xl bg-indigo-950/80 border border-indigo-400/50 text-xs md:text-sm text-indigo-100 mb-4">🧒 <strong>Child Horoscope Mode Active (Current Age: ${ls.integerAge} Years):</strong> Because the native is in childhood (Bala Avastha), this Parashari reading focuses on foundational immunity, cognitive development, schooling stream selection, and exact future ages when career, marriage, and wealth yogas will unlock.</div>`;
     } else if (ls.code === "VIDYARTHI") {
       stageBannerHi = `<div class="p-3.5 rounded-xl bg-blue-950/80 border border-blue-400/50 text-xs md:text-sm text-blue-100 mb-4">🎓 <strong>विद्यार्थी अवस्था विश्लेषण (आयु ${ls.integerAge} वर्ष):</strong> यह कालखंड उच्च शिक्षा, प्रतियोगी परीक्षा और करियर की नींव रखने का है।</div>`;
@@ -468,7 +468,7 @@
     const ulRashi = specialLagnas.upapadaRashi;
     const manglik = findings.manglik;
     const mb = timeline?.marriageBaseline;
-    const marriageWinBox = renderMilestoneCalloutBox(timeline?.marriage, "विवाह एवं पाणिग्रहण संस्कार आयु", "Exact Marriage Age & Vivaha Dasha Window", lang);
+    const marriageWinBox = renderMilestoneCalloutBox(timeline?.marriage, "विवाह एवं पाणिग्रहण संस्कार आयु", "Likely Marriage Age & Vivaha Dasha Window", lang);
 
     let manglikHtml = "";
     if (manglik) {

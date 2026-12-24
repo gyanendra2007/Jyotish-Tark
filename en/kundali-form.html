@@ -420,6 +420,7 @@
   </style>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=33">
+<link rel="stylesheet" href="jt-kundali.css?v=1">
   <script src="jt-site.js?v=184" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -462,139 +463,73 @@
   </header>
     <main id="main">
 
-  <section class="cosmic-bg rounded-3xl shadow-2xl max-w-7xl mx-3 md:mx-4 xl:mx-auto mt-4 md:mt-6 p-5 md:p-10 text-center relative overflow-hidden border border-purple-500/30 no-print">
-    <div class="relative z-10">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs md:text-sm font-bold uppercase tracking-wider mb-3">
-        <i class="fas fa-compass"></i> Classical Parashari & Jaimini Vedic Kundali • Dynamic Age-to-Complete Engine
-      </div>
-      <h1 class="text-2xl sm:text-3xl md:text-5xl font-bold text-white mb-3 leading-tight">
-        Free birth chart in English — <span class="text-amber-300">Free Janam Kundali & Life Roadmap</span>
-      </h1>
-      <p class="text-xs sm:text-sm md:text-lg text-purple-100 max-w-3xl mx-auto">
-        Enter your <strong>Name, Date of Birth, Birth Time & City</strong> below to compute your <strong>Lahiri Lagna, Divisional Vargas (D1, D9, D10, D7), Sripati Chalit, Shadbala, 337-Bindu Ashtakavarga & Exact Completion Ages</strong> for Education, Career, Marriage, Progeny & Property.
-      </p>
-    </div>
+  <section class="kn-hero no-print">
+    <h1>Free birth chart in English<i> — </i><span>Free Janam Kundali & Life Roadmap</span></h1>
+    <p>Fill in the birth details and the kundali is made at once.</p>
   </section>
 
-  <section class="max-w-7xl mx-auto px-3 sm:px-4 py-6 md:py-8" id="topKundaliWorkspace">
+  <section id="topKundaliWorkspace">
 
-    <div class="flex flex-col sm:flex-row justify-center gap-3 md:gap-4 mb-6 md:mb-8 no-print">
-      <button type="button" id="tabInstantDossier" onclick="switchWorkspaceMode('instant')" class="mode-tab active flex-1 max-w-lg py-3.5 px-5 rounded-2xl border border-amber-400/50 glass-card flex items-center gap-3.5 text-left">
-        <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 text-amber-300 text-xl"><i class="fas fa-book-reader"></i></div>
-        <div class="min-w-0">
-          <div class="font-bold text-sm md:text-lg text-white">Make your free kundali now</div>
-          <div class="text-[11px] md:text-xs text-purple-200">D1/D9/D10/D7 charts, planet positions, dasha and life path</div>
+    <div id="instantWorkspaceContainer">
+
+      <form id="lifeDossierForm" onsubmit="handleDossierSubmit(event)" class="kn-f no-print" novalidate>
+        <div class="kn-r">
+          <label class="kn-l" for="userName">Name</label>
+          <input type="text" id="userName" name="userName" class="kn-i" autocomplete="name" aria-describedby="knE-name">
+          <p class="kn-e" id="knE-name" role="alert" hidden></p>
         </div>
-      </button>
-      <button type="button" id="tabSampurna" onclick="jtGoSampurna()" class="mode-tab flex-1 max-w-lg py-3.5 px-5 rounded-2xl border border-amber-400/60 glass-card flex items-center gap-3.5 text-left text-gray-300 hover:text-white">
-        <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 text-amber-300 text-xl"><i class="fas fa-file-pdf"></i></div>
-        <div class="min-w-0">
-          <div class="font-bold text-sm md:text-lg">Full Kundali Report (₹299)</div>
-          <div class="text-[11px] md:text-xs text-gray-400">35+ page PDF</div>
+        <fieldset class="kn-r" aria-describedby="knE-gender">
+          <legend>You are</legend>
+          <div class="kn-g">
+            <label><input type="radio" name="knG" id="knG1" value="male"><span>Male</span></label>
+            <label><input type="radio" name="knG" value="female"><span>Female</span></label>
+            <label><input type="radio" name="knG" value="other"><span>Other</span></label>
+          </div>
+          <p class="kn-e" id="knE-gender" role="alert" hidden></p>
+          <select id="userGender" name="userGender" hidden aria-hidden="true" tabindex="-1"><option value="male">male</option><option value="female">female</option><option value="other">other</option></select>
+        </fieldset>
+        <fieldset class="kn-r" aria-describedby="knE-dob">
+          <legend>Date of birth</legend>
+          <div class="kn-d">
+            <label><span>Day</span><input type="text" inputmode="numeric" maxlength="2" id="knD" class="kn-i" autocomplete="bday-day"></label>
+            <label><span>Month</span><select id="knM" class="kn-i" autocomplete="bday-month"><option value="">Choose</option></select></label>
+            <label><span>Year</span><input type="text" inputmode="numeric" maxlength="4" id="knY" class="kn-i" autocomplete="bday-year"></label>
+          </div>
+          <p class="kn-e" id="knE-dob" role="alert" hidden></p>
+          <input type="hidden" id="userDob" name="userDob">
+        </fieldset>
+        <div class="kn-r" id="knTimeR">
+          <label class="kn-l" for="birthTime">Time of birth</label>
+          <input type="time" id="birthTime" class="kn-i" onchange="this.setCustomValidity('')" aria-describedby="knTimeN knE-time">
+          <p class="kn-n" id="knTimeN" hidden></p>
+          <p class="kn-e" id="knE-time" role="alert" hidden></p>
+          <div id="knAcc" class="kn-r" hidden>
+            <label class="kn-l" for="timeAccuracy">How sure is the time?</label>
+            <select id="timeAccuracy" class="kn-i" disabled>
+              <option value="exact">Sure</option>
+              <option value="approx">May be half an hour off</option>
+              <option value="rough">A rough guess</option>
+            </select>
+          </div>
         </div>
-      </button>
-    </div>
-    <p id="spTabNote" class="hidden no-print text-center text-sm md:text-base text-amber-200 -mt-3 mb-6 px-4" role="status">First make your kundali below with your name, date, time and place of birth — a preview of the Full Kundali Report appears with your free reading. <a href="en/sampurna-kundali.html" class="underline font-bold">See a sample</a></p>
-
-    <div id="instantWorkspaceContainer" class="glass-card rounded-3xl p-4 sm:p-6 md:p-10 border border-purple-500/30">
-
-      <form id="lifeDossierForm" onsubmit="handleDossierSubmit(event)" class="space-y-6 no-print">
-
-        <div class="rounded-3xl bg-slate-900/75 border-2 border-amber-400/40 p-4 sm:p-6 md:p-8 shadow-2xl space-y-6">
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Step 1 • Birth Details Input</span>
-              <h2 class="text-xl md:text-3xl font-bold text-white mt-0.5">Enter your birth details</h2>
-            </div>
-            <span class="text-xs text-emerald-300 font-semibold"><i class="fas fa-bolt mr-1"></i> 750+ Indian Cities Instant Autocomplete</span>
+        <div class="kn-nt"><button type="button" class="kn-lk" id="knNoTime" aria-pressed="false">I don't know the birth time</button>
+          <p class="kn-n" id="knNoTimeN" style="margin-top:0" hidden>That's fine. From the date we show your sign, planets and nature, but not the lagna, houses or dasha.</p></div>
+        <div class="kn-r" id="knPlaceR">
+          <label class="kn-l" for="birthPlace">City of birth</label>
+          <div id="birthPlaceWrapper" style="position:relative">
+            <input type="text" id="birthPlace" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="selectedCoordsHint knE-place" aria-controls="birthPlaceDropdown">
+            <div id="birthPlaceDropdown" class="place-autocomplete-list hidden" role="listbox" aria-label="Cities"></div>
           </div>
-
-          <!-- ROW 1: CORE DETAILS -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="min-w-0">
-              <label for="userName" class="form-label"><i class="fas fa-signature text-amber-400 mr-1.5"></i>Your Full Name <span class="text-red-400">*</span></label>
-              <input type="text" id="userName" name="userName" class="form-input" placeholder="e.g., Virat Sharma" required>
-              <p class="text-[11px] text-gray-400 mt-1">Name for your Kundali header</p>
-            </div>
-            <div class="min-w-0">
-              <label for="userDob" class="form-label"><i class="fas fa-calendar-alt text-amber-400 mr-1.5"></i>Date of Birth <span class="text-red-400">*</span></label>
-              <input type="date" id="userDob" name="userDob" class="form-input" required>
-              <p class="text-[11px] text-gray-400 mt-1">Used for ephemeris & age stage</p>
-            </div>
-            <div class="min-w-0">
-              <label for="reportLang" class="form-label"><i class="fas fa-language text-amber-400 mr-1.5"></i>Report language <span class="text-red-400">*</span></label>
-              <select id="reportLang" name="reportLang" class="form-input font-semibold" required>
-                <option value="hi">हिंदी (Hindi)</option>
-                <option value="en">🇬🇧 English (Vedic Chart Reading)</option>
-              </select>
-              <p class="text-[11px] text-gray-400 mt-1">Switch anytime—updates live</p>
-            </div>
-            <div class="min-w-0">
-              <label for="userGender" class="form-label"><i class="fas fa-venus-mars text-amber-400 mr-1.5"></i>Gender <span class="text-red-400">*</span></label>
-              <select id="userGender" name="userGender" class="form-input" required>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
-              </select>
-              <p class="text-[11px] text-gray-400 mt-1">Calibrates Jupiter/Venus spouse karaka</p>
-            </div>
-          </div>
-
-          <!-- BILINGUAL GUIDANCE BANNER -->
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-purple-900/40 to-amber-500/15 border border-amber-400/40 text-xs md:text-sm text-amber-100 space-y-1">
-            <div class="font-bold text-amber-300 flex items-center gap-2">
-              <i class="fas fa-info-circle text-amber-400"></i>
-              <span>Why birth time &amp; city matter in Vedic astrology:</span>
-            </div>
-            <p class="hindi text-gray-200 mb-0">
-              If you also enter your <strong>birth time and place (city)</strong> below, you get <strong>the lagna (D1) and navamsa (D9) charts, panchang, exact planet degrees, an age table for education, job, marriage and children, 337-point ashtakavarga and the 120-year Vimshottari mahadasha</strong> — fully analysed.
-            </p>
-          </div>
-
-          <!-- ROW 2: OPTIONAL BIRTH TIME + CITY AUTOCOMPLETE + TIME ACCURACY -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-            <div class="min-w-0">
-              <label for="birthTime" class="form-label"><i class="fas fa-clock text-amber-400 mr-1.5"></i>Time of birth<span class="jt-opt"> (optional)</span><span class="jt-req text-red-400 hidden"> *</span></label>
-              <input type="time" id="birthTime" class="form-input" onchange="this.setCustomValidity(''); updateTimeAccuracyVisibility()">
-              <p class="text-[11px] text-gray-400 mt-1">Computes Rising Lagna, Vargas & Dasha</p>
-            </div>
-
-            <div class="min-w-0 relative" id="birthPlaceWrapper">
-              <label for="birthPlace" class="form-label"><i class="fas fa-map-marker-alt text-amber-400 mr-1.5"></i>Place of birth<span class="jt-opt"> (optional)</span><span class="jt-req text-red-400 hidden"> *</span></label>
-              <input type="text" id="birthPlace" class="form-input" placeholder="Type 1-3 letters (e.g., Luc, Del, Mum)..." autocomplete="off">
-              <div id="birthPlaceDropdown" class="place-autocomplete-list hidden"></div>
-              <p id="selectedCoordsHint" class="text-[11px] text-emerald-300 mt-1">All 750+ Indian Districts + Towns indexed</p>
-            </div>
-
-            <div class="min-w-0">
-              <label for="timeAccuracy" class="form-label"><i class="fas fa-crosshairs text-amber-400 mr-1.5"></i>Time accuracy</label>
-              <select id="timeAccuracy" class="form-input" disabled>
-                <option value="exact">Exact (±5 mins)</option>
-                <option value="approx">Approximate (±30 mins)</option>
-                <option value="rough">Rough (±2 hours)</option>
-              </select>
-              <p class="text-[11px] text-gray-400 mt-1">Flags Lagna/Nakshatra boundary sensitivity</p>
-            </div>
-          </div>
-
-          <p id="timeAccuracyNote" class="text-xs text-emerald-300 font-semibold hidden">
-            <i class="fas fa-check-circle mr-1"></i>Birth Time detected! Submitting will compute your sidereal longitudes, Sripati house cusps, D1/D9/D10/D7 charts, and Vimshottari Age-to-Complete roadmap.
-          </p>
+          <p id="selectedCoordsHint" class="kn-n"></p>
+          <p class="kn-e" id="knE-place" role="alert" hidden></p>
         </div>
-
-
-        <div class="text-center pt-1">
-          <button type="submit" class="primary-button w-full md:w-auto text-base sm:text-lg md:text-xl px-8 sm:px-12 py-4 shadow-2xl">
-            <i class="fas fa-compass mr-2.5"></i> <span id="submitBtnText">Generate My Vedic Kundali & Life Dossier</span>
-          </button>
-          <button type="button" id="spPayNowBtn" class="hidden w-full md:w-auto text-base sm:text-lg md:text-xl px-8 sm:px-12 py-4 mt-3 md:mt-0 md:ml-3 rounded-full font-extrabold shadow-2xl" style="background:#15803D;color:#fff;border:0" onclick="jtPayNow()"><i class="fas fa-indian-rupee-sign mr-2"></i> Pay ₹299</button>
-          <p class="text-xs text-gray-400 mt-2.5">
-            Includes Royal Page-1 Janampatri (D1+D9 Charts + Panchang), Graha Spashta, Age-to-Complete Roadmap & Dasha Timeline.
-          </p>
+        <select id="reportLang" name="reportLang" hidden aria-hidden="true" tabindex="-1"><option value="hi">हिंदी</option><option value="en" selected>English</option></select>
+        <div class="kn-r">
+          <button type="submit" class="kn-btn"><span id="submitBtnText">Make my free kundali</span></button>
+          <button type="button" id="spPayNowBtn" class="hidden kn-btn pay" onclick="jtPayNow()">Pay ₹299</button>
         </div>
       </form>
-      <!-- kf-book --><style>.kf-bk{display:flex;align-items:stretch;margin-top:28px;border-radius:20px;overflow:hidden;background:#3A0A12;border:1px solid #B8862B}.kf-bk picture,.kf-bk img{display:block;width:100%}.kf-bk .p{flex:0 0 42%;max-width:420px}.kf-bk .p img{height:100%;object-fit:cover;object-position:50% 40%}.kf-bk .t{flex:1;padding:28px 30px;display:flex;flex-direction:column;justify-content:center}html body .kf-bk h2{color:#F3D48A!important;font-size:28px;line-height:1.35;margin:0 0 8px}html body .kf-bk p,html body .kf-bk li{color:#FBEFDc!important;font-size:16.5px;line-height:1.65;margin:0}.kf-bk ul{margin:12px 0 14px;padding-left:20px;list-style:disc}html body .kf-bk .s{font-size:14.5px;color:#E3CDB4!important;margin-top:10px}.kf-bk .b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}html body .kf-bk .b a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none!important;border:1.5px solid #F3D48A;color:#F3D48A!important}html body .kf-bk .b a:first-child{background:#F3D48A;color:#3A0A12!important}body:has(#masterDossierOutput:not(.hidden)) .kf-bk{display:none}@media(max-width:700px){.kf-bk{flex-direction:column}.kf-bk .p{flex:none;max-width:none}.kf-bk .p img{height:auto;aspect-ratio:1/1.12;object-position:50% 45%}.kf-bk .t{padding:20px 18px 22px}html body .kf-bk h2{font-size:24px}}</style><aside class="kf-bk no-print"><div class="p"><img src="images/ui/gyanendra-kundali-book-480.webp" srcset="images/ui/gyanendra-kundali-book-480.webp 480w, images/ui/gyanendra-kundali-book-800.webp 800w" sizes="(max-width:700px) 92vw, 420px" width="480" height="600" loading="lazy" alt="Astrologer Gyanendra Singh Tomar holding the Sampurna Janam Kundali"></div><div class="t"><h2>Your complete Janam Kundali</h2><p>35+ pages, 17 chapters, made from your own birth details.</p><ul><li>Nature, education, career and money</li><li>Marriage and life partner</li><li>Dasha and the next 10 years</li><li>Yogas, doshas and simple remedies</li></ul><p class="s">₹299. It is a PDF, not a printed book. See the free preview first and pay only if you like it.</p><div class="b"><a href="en/kundali-form.html#lifeDossierForm" onclick="event.preventDefault();var n=document.getElementById('userName');n.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){n.focus({preventScroll:true})},500)">See my free preview</a><a href="en/sampurna-kundali.html">View a sample</a></div></div></aside><!-- /kf-book -->
+      <!-- kf-book --><style>.kf-bk{display:flex;align-items:stretch;margin-top:28px;border-radius:20px;overflow:hidden;background:#3A0A12;border:1px solid #B8862B}.kf-bk picture,.kf-bk img{display:block;width:100%}.kf-bk .p{flex:0 0 42%;max-width:420px}.kf-bk .p img{height:100%;object-fit:cover;object-position:50% 40%}.kf-bk .t{flex:1;padding:28px 30px;display:flex;flex-direction:column;justify-content:center}html body .kf-bk h2{color:#F3D48A!important;font-size:28px;line-height:1.35;margin:0 0 8px}html body .kf-bk p,html body .kf-bk li{color:#FBEFDc!important;font-size:16.5px;line-height:1.65;margin:0}.kf-bk ul{margin:12px 0 14px;padding-left:20px;list-style:disc}html body .kf-bk .s{font-size:14.5px;color:#E3CDB4!important;margin-top:10px}.kf-bk .b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}html body .kf-bk .b a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none!important;border:1.5px solid #F3D48A;color:#F3D48A!important}html body .kf-bk .b a:first-child{background:#F3D48A;color:#3A0A12!important}@media(max-width:700px){.kf-bk{flex-direction:column}.kf-bk .p{flex:none;max-width:none}.kf-bk .p img{height:auto;aspect-ratio:1/1.12;object-position:50% 45%}.kf-bk .t{padding:20px 18px 22px}html body .kf-bk h2{font-size:24px}}</style><aside class="kf-bk no-print"><div class="p"><img src="images/ui/gyanendra-kundali-book-480.webp" srcset="images/ui/gyanendra-kundali-book-480.webp 480w, images/ui/gyanendra-kundali-book-800.webp 800w" sizes="(max-width:700px) 92vw, 420px" width="480" height="600" loading="lazy" alt="Astrologer Gyanendra Singh Tomar holding the Sampurna Janam Kundali"></div><div class="t"><h2>Your complete Janam Kundali</h2><p>35+ pages, 17 chapters, made from your own birth details.</p><ul><li>Nature, education, career and money</li><li>Marriage and life partner</li><li>Dasha and the next 10 years</li><li>Yogas, doshas and simple remedies</li></ul><p class="s">₹299. It is a PDF, not a printed book. See the free preview first and pay only if you like it.</p><div class="b"><a href="en/kundali-form.html#sampurna" data-sp-open>See my free preview</a><a href="en/sampurna-kundali.html">View a sample</a></div></div></aside><!-- /kf-book -->
 
       <!-- =================================================================== -->
       <!-- MASTER DOSSIER OUTPUT CONTAINER                                     -->
@@ -874,14 +809,15 @@
 
     <!-- MANUAL BOOKING FORM WORKSPACE -->
     <!-- ₹299 SAMPURNA KUNDALI WORKSPACE (own screen; the birth-details form moves here) -->
-    <div id="sampurnaWorkspaceContainer" class="hidden glass-card rounded-3xl p-4 sm:p-6 md:p-10 max-w-4xl mx-auto border-2 border-amber-400/60 no-print">
+    <div id="sampurnaWorkspaceContainer" class="hidden max-w-4xl mx-auto no-print">
+      <p class="kn-back"><button type="button" class="kn-lk" data-kn="free">Back to the free kundali</button></p>
       <div class="text-center mb-6">
         <span class="px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase">35+ pages · 17 chapters · PDF</span>
         <h2 class="text-3xl md:text-4xl font-bold text-white mt-2">Full Kundali Report — ₹299</h2>
         <p class="text-gray-300 mt-2 text-sm md:text-base">Enter your birth details. Once your chart is calculated, a preview opens right here — a few lines of every chapter unlocked, the rest in the full report. The full PDF opens on this page as soon as the payment is confirmed. <a href="en/sampurna-kundali.html" class="text-amber-300 underline font-bold">See a sample</a></p>
       </div>
-      <div class="mb-5 max-w-sm"><label for="spMarital" class="form-label">Marital status <span class="text-red-400">*</span></label>
-        <select id="spMarital" class="form-input"><option value="">Choose</option><option value="single">Unmarried</option><option value="married">Married</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select></div>
+      <div class="kn-ms"><label for="spMarital">Marital status</label>
+        <select id="spMarital" class="kn-i"><option value="">Choose</option><option value="single">Unmarried</option><option value="married">Married</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select><p class="kn-e" id="knE-marital" role="alert" hidden></p></div>
       <div id="spFormSlot"></div>
       <div id="spPreviewHost" class="mt-8" aria-live="polite"></div>
     </div>
@@ -889,37 +825,18 @@
   </section>
 
   <!-- Sample Kundali Section -->
-  <section class="max-w-6xl mx-auto px-4 py-12 no-print">
-    <div class="text-center"><h2 class="text-3xl md:text-4xl font-bold text-white mb-6 section-title">Sample Kundali Report</h2></div>
-    <p class="text-lg text-gray-300 text-center mb-10 max-w-3xl mx-auto">Both samples are real reports in English, made by the same tools that make yours — for an example person (Aarav Sharma, born 21 March 1994, 07:45, Lucknow).</p>
-    <div class="grid grid-cols-1 gap-8 max-w-xl mx-auto">
-      <div class="glass-card rounded-2xl overflow-hidden border border-amber-400/40 flex flex-col justify-between">
-        <img src="sample-en-full.webp" alt="English sample of the Full Kundali Report: cover and contents" width="520" height="320" class="w-full h-64 object-cover" style="object-position:top" loading="lazy" decoding="async">
-        <div class="p-6">
-          <h3 class="text-xl font-bold text-amber-300 mb-2">Full Kundali Report (₹299) — English sample</h3>
-          <p class="text-gray-300 mb-4 text-sm">The complete detailed report — 17 chapters: charts, planet positions, the 12 houses, career, money, marriage, children, health, dasha and the next 10 years, yogas, doshas, Varshphal 2027 and remedies. Yours comes as a PDF once the payment is confirmed.</p>
-          <div class="flex flex-wrap gap-3"><a href="en/sample-kundali-full.pdf" target="_blank" rel="noopener" class="pdf-download-btn"><i class="fas fa-eye mr-2"></i>View full sample PDF</a><a href="en/sampurna-kundali.html" class="pdf-download-btn"><i class="fas fa-info-circle mr-2"></i>About the report</a></div>
-        </div>
-      </div>
-    </div>
+  <section class="kn-b no-print">
+    <h2>Sample Kundali Report</h2>
+    <p>Aarav Sharma (born 21 March 1994, 7:45 am, Lucknow) is an example. His full report was made on this website.</p>
+    <div class="kn-sl"><a class="kn-lk" href="en/sample-kundali-full.pdf" target="_blank" rel="noopener">View the full sample PDF</a><a class="kn-lk" href="en/sampurna-kundali.html">About the report</a></div>
   </section>
 
-  <section id="faq" class="max-w-6xl mx-auto px-4 py-14 glass-card rounded-2xl mb-12 no-print">
-    <div class="text-center"><h2 class="text-3xl md:text-4xl font-bold text-white mb-8 section-title">Frequently asked questions</h2></div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <div>
-        <h3 class="font-semibold text-lg text-amber-300 hindi">Q: I don't know my birth time. Can I still see my kundali?</h3>
-        <p class="mt-2 text-gray-300 text-sm hindi">A: Yes. With only your name and date of birth, instead of guessing a lagna, we show a reading based on the actual Sun, Moon and nakshatras of your birth day. When you add the birth time and city, the rising sign (D1), navamsa (D9), dashamsa (D10), saptamsa (D7), Sripati chalit and Vimshottari mahadasha are calculated.</p>
-        <h3 class="font-semibold text-lg text-amber-300 mt-6">Q: How much does the personal Kundali consultation cost?</h3>
-        <p class="mt-2 text-gray-300 text-sm">A: Our online Kundali analyzer is free to read and export. The detailed Sampurna Kundali (35+ pages, PDF instantly after payment) is ₹299. Consultation calls are listed on the <a href="en/consultation.html" class="text-amber-300 underline">consultation page</a>.</p>
-      </div>
-      <div>
-        <h3 class="font-semibold text-lg text-amber-300">Q: How soon do I get the Full Kundali Report?</h3>
-        <p class="mt-2 text-gray-300 text-sm">A: As soon as your UPI payment is confirmed (usually within minutes, at most 24 hours) the PDF opens on this page and the link is also sent on WhatsApp.</p>
-        <h3 class="font-semibold text-lg text-amber-300 mt-6">Q: Which Ayanamsa and House System are used in the calculations?</h3>
-        <p class="mt-2 text-gray-300 text-sm">A: When Birth Time and Place are entered, our calculator uses VSOP87/ELP2000 planetary ephemeris with True Lahiri Chitrapaksha Ayanamsa, Sripati Porphyry Bhava Chalit cusps, 365.25-day Julian Vimshottari years, and BPHS 337-bindu Ashtakavarga rules.</p>
-      </div>
-    </div>
+  <section id="faq" class="kn-b no-print">
+    <h2>Frequently asked questions</h2>
+    <details><summary><h3>I don't know my birth time. Can I still see my kundali?</h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><p>Yes. With only your name and date of birth, instead of guessing a lagna, we show a reading based on the actual Sun, Moon and nakshatras of your birth day. When you add the birth time and city, the rising sign (D1), navamsa (D9), dashamsa (D10), saptamsa (D7), Sripati chalit and Vimshottari mahadasha are calculated.</p></details>
+    <details><summary><h3>How much does the personal Kundali consultation cost?</h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><p>Our online Kundali analyzer is free to read and export. The detailed Sampurna Kundali (35+ pages, PDF instantly after payment) is ₹299. Consultation calls are listed on the <a href="en/consultation.html">consultation page</a>.</p></details>
+    <details><summary><h3>How soon do I get the Full Kundali Report?</h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><p>As soon as your UPI payment is confirmed (usually within minutes, at most 24 hours) the PDF opens on this page and the link is also sent on WhatsApp.</p></details>
+    <details><summary><h3>Which Ayanamsa and House System are used in the calculations?</h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A1F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><p>When Birth Time and Place are entered, our calculator uses VSOP87/ELP2000 planetary ephemeris with True Lahiri Chitrapaksha Ayanamsa, Sripati Porphyry Bhava Chalit cusps, 365.25-day Julian Vimshottari years, and BPHS 337-bindu Ashtakavarga rules.</p></details>
   </section>
 
   <a class="whatsapp-float no-print" id="whatsappButton" href="https://wa.me/919236491389" aria-label="Chat on WhatsApp" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
@@ -1000,8 +917,8 @@
   <script src="vedic-chart-analyzer.js?v=3" defer></script>
   <script src="findings-engine.js?v=2" defer></script>
   <script src="timing-engine.js?v=2" defer></script>
-  <script src="narrative-rules.js" defer></script>
-  <script src="kundali-engine.js?v=6" defer></script>
+  <script src="narrative-rules.js?v=2" defer></script>
+  <script src="kundali-engine.js?v=7" defer></script>
   <script src="jt-promo-en.js?v=8" defer></script>
   <script src="jt-ref.js?v=6" defer></script>
   <script src="jt-checkout.js?v=52" defer></script>
@@ -1009,7 +926,8 @@
   <script src="free-report.js?v=16" defer></script>
   <script src="jt-ai-lite.js?v=4" defer></script>
   <script src="jt-saar.js?v=1" defer></script>
-  <script src="jt-kundali-ai.js?v=7" defer></script>
+  <script src="jt-kundali.js?v=1" defer></script>
+  <script src="jt-kundali-ai.js?v=8" defer></script>
   <script src="sampurna-preview-en.js?v=8" defer></script>
   <script src="sampurna-names.js?v=1" defer></script>
   <script src="jt-life.js?v=1" defer></script>
@@ -1164,16 +1082,7 @@
         }
 
         dropEl.innerHTML = currentPlaceMatches.map((item, idx) => `
-          <div class="place-autocomplete-item" data-idx="${idx}" onmousedown="selectAutocompletePlace(${idx})">
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-white truncate">
-                <i class="fas fa-map-marker-alt text-amber-400 mr-1.5"></i>${item.label}
-              </div>
-            </div>
-            <span class="text-[10px] font-mono text-amber-300/90 bg-slate-900 px-2 py-0.5 rounded border border-amber-400/30 shrink-0">
-              ${Number(item.lat).toFixed(2)}°N, ${Number(item.lng).toFixed(2)}°E
-            </span>
-          </div>
+          <div class="place-autocomplete-item" role="option" data-idx="${idx}" onmousedown="selectAutocompletePlace(${idx})">${item.label}</div>
         `).join("");
         dropEl.classList.remove("hidden");
       }
@@ -1185,9 +1094,6 @@
         inputEl.setCustomValidity("");
         inputEl.dataset.lat = chosen.lat;
         inputEl.dataset.lng = chosen.lng;
-        if (hintEl) {
-          hintEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i>Locked: <strong>${chosen.label}</strong> (${Number(chosen.lat).toFixed(2)}°N, ${Number(chosen.lng).toFixed(2)}°E)`;
-        }
         dropEl.classList.add("hidden");
       };
 
@@ -1199,7 +1105,7 @@
 
         if (!q) {
           dropEl.classList.add("hidden");
-          if (hintEl) hintEl.textContent = "All 750+ Indian Districts + Towns indexed";
+          
           return;
         }
 
@@ -1281,7 +1187,7 @@
       const dob      = document.getElementById("userDob").value;
       const time     = document.getElementById("birthTime").value.trim();
       const placeEl  = document.getElementById("birthPlace");
-      const place    = placeEl.value.trim() || "Lucknow, Uttar Pradesh";
+      const place    = placeEl.value.trim();
       const explicitLat = placeEl.dataset.lat ? parseFloat(placeEl.dataset.lat) : undefined;
       const explicitLng = placeEl.dataset.lng ? parseFloat(placeEl.dataset.lng) : undefined;
       const accuracy = document.getElementById("timeAccuracy").value;
@@ -1291,11 +1197,19 @@
       const btnText = document.getElementById("submitBtnText");
       const origText = btnText ? btnText.textContent : "Generate My Vedic Kundali & Life Dossier";
 
-      // Without a birth time we still use real planet positions (noon, ascendant marked unconfirmed) —
-      // never a chart guessed from the name or date.
+      // No birth time, or no place picked from the list: read only what the date gives (Sun, Moon, planets).
+      // Never a lagna for noon or for a city the visitor did not choose.
+      if (!manualOn && window.BirthChartCalculator && (!time || explicitLat === undefined)) {
+        window.__jtVedicData = null;
+        window.__jtMode = "dob";
+        window.__jtViewFilter = "full_12";
+        window.generateCompleteLifeDossier(null);
+        refreshViralWidgetsFromCtx();
+        return;
+      }
       if (!manualOn && typeof window.BirthChartCalculator !== "undefined" && typeof window.VedicChartAnalyzer !== "undefined") {
         if (btn) btn.disabled = true;
-        if (btnText) btnText.textContent = "Computing Sidereal Ephemeris & Divisional Charts...";
+        if (btnText) btnText.textContent = "Making your kundali…";
 
         try {
           const birthChart = await window.BirthChartCalculator.calculateChart({
@@ -1964,7 +1878,7 @@
           ws.insertBefore(d, ws.firstChild);
         }
         const b = document.getElementById('spPayNowBtn');
-        if (b) b.innerHTML = '<i class="fas fa-indian-rupee-sign mr-2"></i> Pay ₹99';
+        if (b) b.innerHTML = 'Pay ₹99';
         document.title = R[0] + ' — ₹99 | Jyotish Tark';
       })();
       try { localStorage.removeItem('openManualTab'); } catch (e) {}

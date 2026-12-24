@@ -1,5 +1,5 @@
 /* Jyotish Tark — the short page (jt-saar.js) that opens just before the free kundali: rashi, nakshatra, lagna, running dasha
-   and Pandit Arjun's AI summary. Facts come from the same engine the chat uses (JTAI.factsFor). Not shown for the paid reports,
+   and Pandit Arjun's AI summary. On the kundali page jt-kundali.js shows it inside the page itself. Facts come from the same engine the chat uses (JTAI.factsFor). Not shown for the paid reports,
    for a chart typed in by hand, or again when the same kundali is only redrawn (language, view). */
 (function () {
   "use strict";
@@ -19,7 +19,9 @@
   document.addEventListener("jt:dossier-ready", function () {
     try {
       var q = new URLSearchParams(location.search), o = details(), man = $("enableChartToggle");
-      if (!window.JTSaar || window.__jtWorkspace === "sampurna" || q.get("jtpaid") || q.get("jtadmin") || q.get("report") || (man && man.checked) || !o.dob || isNaN(o.lat)) return;
+      if (!window.JTSaar || window.__jtWorkspace === "sampurna" || q.get("jtpaid") || q.get("jtadmin") || q.get("report") || (man && man.checked) || !o.dob) return;
+      if (!o.time) { o.lat = 28.61; o.lng = 77.21; o.place = "India"; }     // only the date is known: planets are the same for all of India, houses are not used
+      if (isNaN(o.lat)) return;
       var key = [o.name, o.dob, o.time, o.place].join("|"); if (key === last) return; last = key;
       var en = EN_PAGE || val("reportLang") === "en", T = function (h, x) { return en ? x : h; };
       var age = (Date.now() - new Date(o.dob)) / 31557600000, minor = age < 18;
@@ -27,7 +29,7 @@
         var nm = o.name && !/^seeker$/i.test(o.name) ? o.name : "", cards = [{ i: "🌙", t: T("चंद्र राशि", "Moon sign"), v: en ? R.moon[1] : R.moon[0] }, { i: "✨", t: T("जन्म नक्षत्र", "Birth star"), v: en ? R.nak[1] : R.nak[0] }];
         if (o.time) cards.push({ i: "🌅", t: T("लग्न", "Ascendant"), v: en ? R.asc[1] : R.asc[0] });
         cards.push({ i: "☀️", t: T("सूर्य राशि", "Sun sign"), v: en ? R.sun[1] : R.sun[0] });
-        window.JTSaar.show({
+        (window.JTKundali && window.JTKundali.saar ? window.JTKundali.saar : window.JTSaar.show)({
           lang: en ? "en" : "hi", persona: "arjun", ev: "kundali", cards: cards,
           h1: nm ? nm + T(" जी, आपकी कुंडली का सार", ", your kundali in short") : T("आपकी कुंडली का सार", "Your kundali in short"),
           sub: T("पहले काम की बातें पढ़ लीजिए, पूरी कुंडली नीचे के बटन से खुलेगी।", "Read the main points first. The full kundali opens from the button below."),
