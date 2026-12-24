@@ -47,7 +47,7 @@ async def one(b, name):
     pg.on("response", lambda r: asyncio.ensure_future(back(r)))
     await pg.goto(SITE, wait_until="load"); await pg.wait_for_timeout(2500)
     await pg.add_style_tag(content="#jtAd,.jt-ad,.jt-ai-nudge{display:none!important}")
-    await pg.evaluate("p=>{window.JT_AI_PERSONA=p;window.jtBotOpen("ai")}", s["p"]); await pg.locator('.jt-ai [data-k="call"]').first.click(timeout=30000); await pg.wait_for_selector(".jtc-go", timeout=30000)
+    await pg.evaluate("p=>{window.JT_AI_PERSONA=p;window.jtBotOpen()}", s["p"]); await pg.locator('.jt-ai [data-k="call"]').first.click(timeout=30000); await pg.wait_for_selector(".jtc-go", timeout=30000)
     print("card:", (await pg.locator(".jtc-chart").inner_text()).replace("\n", " "))
     await pg.locator(".jtc-go").first.click()
     n = 0; quiet = 0; end = time.time() + 170
