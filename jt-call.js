@@ -372,12 +372,12 @@
     if (sc.inputTranscription && sc.inputTranscription.text) { C.me += sc.inputTranscription.text; C.heard = Date.now(); caption(); }   // real words, not room noise
     if (sc.outputTranscription && sc.outputTranscription.text) { if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; } C.ai += sc.outputTranscription.text; caption(); }
     if (sc.modelTurn && sc.modelTurn.parts) {
-      C.turnDone = false;
+      C.turnDone = false; C.partAt = 0;
       sc.modelTurn.parts.forEach(function (pt) { if (pt.inlineData && pt.inlineData.data) play(pt.inlineData.data, pt.inlineData.mimeType); });
     }
     if (sc.turnComplete) {
       meter();
-      C.turnDone = true;
+      C.turnDone = !(C.partAt && Date.now() - C.partAt < 9000);
       if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
       if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
       caption(); rescue();
@@ -486,7 +486,7 @@
     var said2 = function (ns, i) { return i < 2 && bits.length > 1 && bits.filter(function (x) { return ns.indexOf(x) >= 0; }).length >= 2 && !/भाव|घर (में|के)/.test(ns); };
     var keep = parts.filter(function (s, i) {
       var ns = norm(s), again = res.map(function (re) { return re.test(ns); });
-      var drop = badAspect(s) || badPlace(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
+      var drop = badAspect(s) || badPlace(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
       if (!drop && i > 1 && i === parts.length - 1 && /[?]\s*$/.test(s)) drop = true;   // the closing question comes separately
       if (drop) cut++; else again.forEach(function (x, j) { if (x) used[j] = true; });
       return !drop;
@@ -583,9 +583,10 @@
     var cover = setTimeout(function () {
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
+      C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
       reply(short ? { ok: true, partial: true, short_answer: short, how_to_use: "Give this short answer now in one or two warm sentences, dates exactly as written." + LATER }
         : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict." + LATER });
-    }, short ? 50 : 3500);
+    }, short ? 50 : 5000);
   }
   var FROM = "Explain this to the caller from these chart_lines only: 4 to 6 warm spoken sentences on why the chart says so and what it means in daily life. Hindi names for planets and signs. Never say that you cannot see it. ";
   // the prepared reading on this topic, if it has not been told yet
@@ -636,7 +637,7 @@
     }
     // a full answer that was still being written when the expert began to talk: spoken in the next real pause
     if (talking) C.spoke = Date.now();
-    if (C.ready.length && C.live && C.turnDone && !talking && Date.now() - Math.max(C.heard || 0, C.spoke || 0) > 700) {
+    if (C.ready.length && C.live && (C.turnDone || Date.now() - Math.max(C.partAt || 0, C.spoke || 0) > 9000) && !talking && Date.now() - Math.max(C.heard || 0, C.spoke || 0) > 700) {
       var rd = C.ready.shift(), say;
       if (rd.a && !rd.done) { rd.a = fresh(rd.a, rd.s); rd.n = closing(rd.n, rd.tp); rd.done = 1; }
       say = rd.a ? "[FULL ANSWER to the caller's question: " + rd.q + "]\n" + rd.a + "\n[" + HOW + "You gave the short answer a moment ago: do not greet, do not restate the question or that short answer, go straight on to the reasons. " + ASKH(rd.n) + "]"
