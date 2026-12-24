@@ -498,10 +498,13 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=27").then(function () {
+    script("jt-call.js?v=28").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
+        // shown on the caller's own screen only: whose chart this is. A chart left over from a form filled for someone else must not pass as theirs
+        chartInfo: function () { return (S.chart && S.chart.det) || null; },
+        dropChart: function () { S.chart = null; S.noMe = 1; persist(); if (root && root.isConnected) chips(); },
         setChart: callChart });
     }).catch(function () { bubble("b", md(T("कॉल अभी नहीं खुल सकी — इंटरनेट जाँचकर फिर कोशिश करें।", "The call couldn't open — check the connection and try again."))); });
   }
@@ -519,7 +522,7 @@
       return useChart(o).then(function () { return context("", true); }).then(function (facts) {
         facts = String(facts || "").split("\n").filter(function (l) { return !/^TAROT/.test(l); }).join("\n").replace(/^CHART FACTS \(cite[^\n]*$/m, "CHART FACTS:").replace(/\[F\d+\]\s*/g, "- ").slice(0, 16000);
         if (other) { S.chart = keep; persist(); }
-        else try { var me = JSON.parse(localStorage.getItem("jt_me") || "{}"); if (!me.dob) localStorage.setItem("jt_me", JSON.stringify({ name: o.name || me.name || "", dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng })); } catch (e) { /* */ }
+        else try { var me = JSON.parse(localStorage.getItem("jt_me") || "{}"); localStorage.setItem("jt_me", JSON.stringify({ name: o.name || (me.dob === o.dob ? me.name : "") || "", dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng })); } catch (e) { /* */ }
         try { if (window.gtag) window.gtag("event", "call_chart_spoken", { who: other ? "other" : "self", time: o.time ? 1 : 0 }); } catch (e) { /* */ }
         return { ok: true, place: hit.label, date: o.dob, time: o.time || "unknown (Moon-sign reading)", saved_in_browser: !other, chart_facts: facts };
       });

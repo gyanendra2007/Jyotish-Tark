@@ -128,6 +128,14 @@
     b.onclick = onClick;
     post("callinfo").then(function (r) { plans(r); }).catch(function () { plans({ ok: false, error: "net" }); });
   }
+  var lastInfo = null;
+  function chartLine() {
+    var d = O.chartInfo && O.chartInfo(); if (!d || !d.dob) return "";
+    var p = d.dob.split("-"), t = String(d.time || "").split(":"), h = +t[0];
+    var M = T("जनवरी,फ़रवरी,मार्च,अप्रैल,मई,जून,जुलाई,अगस्त,सितंबर,अक्टूबर,नवंबर,दिसंबर", "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec").split(",");
+    var tm = t.length < 2 ? T("समय नहीं दिया", "time not given") : T(h < 4 ? "रात " : h < 12 ? "सुबह " : h < 16 ? "दोपहर " : h < 19 ? "शाम " : "रात ", "") + (h % 12 || 12) + ":" + t[1] + T("", h < 12 ? " AM" : " PM");
+    return [d.name, +p[2] + " " + M[+p[1] - 1] + " " + p[0], tm, String(d.place || "").split(",")[0]].filter(String).join(" · ");
+  }
   function plans(info, msg) {
     var p = P[O.persona], b = shell(), sec = info && info.ok ? Math.round(info.seconds || 0) : 0;
     var buyer = {}; try { buyer = JSON.parse(lsGet("jt-call-buyer", "{}")) || {}; } catch (e) { buyer = {}; }
@@ -138,7 +146,8 @@
       fbusy ? '<span class="jtc-live mid">● ' + T("AI एक्सपर्ट · मुफ़्त लाइन अभी भरी है", "AI expert · free line is full right now") + "</span>" : '<span class="jtc-live ok">● ' + T("AI एक्सपर्ट · अभी उपलब्ध", "AI expert · available now") + "</span>";
     var wait = '<button type="button" class="jtc-go" data-c="again" style="background:linear-gradient(180deg,#B45309,#92400E);box-shadow:none">🔄 ' + T("थोड़ी देर में फिर देखें", "Check again in a while") + "</button>" +
       '<button type="button" class="jtc-btn2 full" data-c="done">💬 ' + T("तब तक चैट में मुफ़्त पूछें", "Meanwhile, ask free in the chat") + "</button>";
-    var chart = O.hasChart ? '<div class="jtc-chart">✅ ' + T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.") + "</div>" :
+    lastInfo = info;
+    var chart = O.hasChart ? '<div class="jtc-chart">✅ ' + (chartLine() ? T("उत्तर इस कुंडली से आएँगे: ", "Answers will come from this chart: ", "এই কুণ্ডলী থেকে উত্তর আসবে: ") + "<b>" + esc(chartLine()) + "</b>" : T("आपकी कुंडली जुड़ी है — उत्तर उसी से आएँगे।", "Your chart is added — answers come from it.")) + (O.dropChart ? '<button type="button" data-c="notmine">' + T("यह मेरी नहीं है", "Not mine", "এটা আমার নয়") + "</button>" : "") + "</div>" :
       '<div class="jtc-chart">ℹ️ ' + T("कुंडली नहीं जुड़ी — अपने बारे में सटीक उत्तर के लिए पहले जोड़ें।", "No chart yet — add it first for answers about you.") + (O.addChart ? '<button type="button" data-c="chart">' + T("कुंडली जोड़ें", "Add chart") + "</button>" : "") + "</div>";
     b.innerHTML = head(p) + chart +
       live +
@@ -178,6 +187,7 @@
     if (t.dataset.buy) return buy(t);
     var c = t.dataset.c;
     if (c === "x") { if (C && !C.over) return end("user"); return close(); }
+    if (c === "notmine") { if (C && !C.over) return; O.dropChart(); O.hasChart = false; plans(lastInfo, ""); return; }
     if (c === "chart") { if (C && !C.over) return; close(); if (O.addChart) O.addChart(); return; }
     if (c === "start") return start(t);
     if (c === "end") return end("user");
@@ -235,6 +245,7 @@
       C.best = r.free ? 0 : 2; C.su = r.su;
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
+      if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
       callScreen(); mic(); connect(false);
       C.timer = setInterval(tick, 1000);
       C.hb = setInterval(heartbeat, 20000);
@@ -378,6 +389,7 @@
     if (!/जन्म|birth|জন্ম/i.test(a[1]) || !/(बता सक|बताइए|बताएँ|बताएं|चाहिए|दोबारा|दे सकते|could you|can you|please (tell|share)|need your|বলুন|বলতে পার)/i.test(a[1])) return;
     var other = /उनक|उनकी|उसक|पत्नी|पति|साथी|दोस्त|भाई|बहन|माँ|पिता|बेट|बच्च|partner|wife|husband|friend|her |his |son|daughter|স্ত্রী|স্বামী|বন্ধু/i, us = L.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; });
     if (other.test(a[1]) || other.test(us.slice(-2).join(" "))) return;
+    if (C.wrong || /स्क्रीन|screen/i.test(a[1]) || us.slice(-3).some(function (u) { return /^\s*(नहीं|नही|no\b|nahi)|मेरी नहीं|मेरा नहीं|ग़लत|गलत|किसी और|दूसरे की|not mine|wrong/i.test(u); })) { C.wrong = 1; return; }   // the chart on file is not theirs: the voice is right to ask
     var q = us.filter(function (u) { return u.length > 12 && !/(19|20)\d\d|पहले ही|दे दिया|बता दिया|already/.test(u) && /[?？]|कब|कौन|क्या|कैस|किस|कहाँ|कहां|when|what|which|how/i.test(u); }).slice(-1)[0] || "";
     C.resc = (C.resc || 0) + 1; C.stat.resc = C.resc;
     try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[NOTE FROM THE WEBSITE: the caller's own chart is already on file, so no birth details are needed. Say in one short warm line that their kundali is in front of you" + (q ? ", then call consult_chart for their question: " + q : ", then give THE FIRST INSIGHT or ask what they would like to know") + "]" }] }], turnComplete: true } })); C.turnDone = false; } catch (e) { /* */ }
@@ -391,8 +403,8 @@
     status(T("कुंडली बन रही है…", "Casting your chart…", "কুণ্ডলী তৈরি হচ্ছে…"));
     O.setChart(fc.args || {}).then(function (res) {
       var same = !!(res && res.ok && C.full && planetsOf(res.chart_facts) && planetsOf(res.chart_facts) === planetsOf(C.full));   // told aloud, but this chart was loaded already
-      if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; book(res.chart_facts); O.hasChart = true; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
-      reply(res && res.ok ? Object.assign({}, res, { chart_facts: same && C.facts0 && C.facts0.length > 200 ? "The same chart you already have: use the CHART FACTS from your instructions." : voiceFacts(res.chart_facts) }) : res || { ok: false });
+      if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; book(res.chart_facts); O.hasChart = true; C.wrong = 0; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
+      reply(res && res.ok ? Object.assign({}, res, { chart_facts: planetsOf(C.facts0) && planetsOf(C.facts0) === planetsOf(res.chart_facts) ? "The same chart you already have: use the CHART FACTS from your instructions." : voiceFacts(res.chart_facts), note: planetsOf(C.facts0) === planetsOf(res.chart_facts) ? undefined : "This chart replaces any chart in your instructions: use only this one from now on." }) : res || { ok: false });
     }, function () { reply({ ok: false, error: "could_not_calculate" }); });
   }
   // The voice model gets only the basics of the chart; every real answer comes through consult_chart. With the full list in
@@ -494,47 +506,50 @@
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
-    if (a.kind === "broad" && N[tp] && N[tp].length > 330 && !C.told[tp]) {
-      C.told[tp] = 1; C.stat.fast++;
+    if (a.kind === "broad" && N[tp] && N[tp].length > 230 && !C.told[tp]) {
+      C.told[tp] = 1; C.used = C.used || {}; C.used[tp] = 1; C.stat.fast++;
       return reply({ ok: true, answer: fresh(N[tp]), how_to_use: HOW + ASKH(closing(C.asks[tp], tp)) });
     }
     // a plain fact of the chart needs no writer: the lines themselves are the answer
     if (tp === "chartfact" && C.full) {
       C.stat.fast++;
       var fl = C.full.split("\n").filter(function (l) { return /^- (PLANETS|CONJUNCTIONS|ASPECTS|YOGAS PRESENT|NAKSHATRAS|PLANET STRENGTH|VERDICTS|DASHA NOW|NEXT ANTARDASHAS|SPECIAL LAGNAS|JAIMINI|NAVAMSA|DASHAMSA|लग्न|शनि चरण)/.test(l); });
-      return reply({ ok: true, chart_lines: fl, how_to_use: "Answer their exact question from these lines and nothing else: 4 to 6 spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. " + ASKH(closing("", tp)) });
+      return reply({ ok: true, chart_lines: hiLines(fl), how_to_use: "Answer their exact question from these lines and nothing else: 4 to 6 spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. " + ASKH(closing("", tp)) });
     }
     var short = verdictOf(tp);
     C.told[tp] = 1; C.stat.slow++;
-    var t0 = Date.now(), over = false, early = false, tried = 0, lastErr = "";
+    var t0 = Date.now(), over = false, early = false, lastErr = "";
     waitOn(q, tp);
-    var hist = C.lines.concat(C.ai ? [["", C.ai]] : []).slice(-24).map(function (l) { return { r: l[0] === "u" ? "u" : "a", t: l[1] }; });
+    var hist = C.lines.concat(C.ai ? [["", C.ai]] : []).slice(-24).filter(function (l) { return !l[2]; }).map(function (l) { return { r: l[0] === "u" ? "u" : "a", t: l[1] }; });
     var ctx = C.other ? Promise.resolve(C.other) : O.getCtx ? Promise.race([Promise.resolve(O.getCtx(q)), new Promise(function (ok) { setTimeout(function () { ok(""); }, 6000); })]).catch(function () { return ""; }) : Promise.resolve("");
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
-    function ask(tier) {
-      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, tier: tier, short: short, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+    function ask(tier, part) {
+      if (tier === "quick") sent++;
+      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, tier: tier, part: part || 1, short: short, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { got(r); }, function () { got(null); });
     }
     function got(r) {
       if (over || !C || C.over) return;
-      if (!r || !r.ok) { lastErr = (r && r.error) || "network"; if (++tried < 2) { if (!quick) hedge(); return; } }
-      over = true; clearTimeout(qt); clearTimeout(cover);
+      if (!r || !r.ok) { lastErr = (r && r.error) || "network"; if (++back < sent + strong) return; if (sent < 2) { clearTimeout(q2); ask("quick", sent ? 2 : 1); return; } }
+      over = true; clearTimeout(qt); clearTimeout(q2); clearTimeout(cap); clearTimeout(cover);
       C.stat.ms = Math.max(C.stat.ms, Date.now() - t0); if (r && r.by) C.stat.by[r.by] = (C.stat.by[r.by] || 0) + 1;
       if (r && r.ok) {
         if (!early) { waitOff(); return reply({ ok: true, answer: fresh(r.answer), how_to_use: HOW + ASKH(closing(r.ask, tp)) }); }
         C.ready.push({ q: q, a: r.answer, n: r.ask || "", s: short, tp: tp });   // cleaned when it is spoken: more may have been said by then
       } else {
         C.stat.fail++;
-        if (!early) { waitOff(); return reply({ ok: false, error: lastErr, say: "Answer carefully and briefly from the chart lines you have; do not guess anything that is not written there." }); }
-        C.ready.push({ q: q, a: "", n: "" });
+        var nt = own(tp), ls = hiLines(houseLines(tp)); C.stat.err = lastErr;
+        if (!early) { waitOff(); return reply(nt ? { ok: true, answer: fresh(nt), how_to_use: HOW + ASKH(closing("", tp)) } : { ok: true, chart_lines: ls, how_to_use: FROM + ASKH(closing("", tp)) }); }
+        C.ready.push({ q: q, a: nt, n: "", s: short, tp: tp, lines: ls });
       }
     }
-    var quick = 0;
-    function hedge() { quick = 1; ask("quick"); }
+    var quick = 0, q2 = 0, sent = 0, back = 0, strong = 0;
+    function hedge() { quick = 1; ask("quick"); q2 = setTimeout(function () { if (!over && sent < 2) ask("quick", 2); }, 6000); }
+    var cap = setTimeout(function () { if (!over) { lastErr = lastErr || "slow"; sent = 9; back = 99; got(null); } }, 15000);
     // the stronger model: only for paying callers (and the owner), and only the first two worked-out questions of a call
-    quick = 0; var qt = 0;
-    if (C.best > 0) { C.best--; ask("strong"); qt = setTimeout(function () { if (!over && !quick) hedge(); }, 2500); }
-    else { tried = 1; hedge(); }
+    var qt = 0;
+    if (C.best > 0) { C.best--; strong = 1; ask("strong"); qt = setTimeout(function () { if (!over && !quick) hedge(); }, 2500); }
+    else hedge();
     // no silence: where the engine already has the verdict it is told at once; otherwise, after 3.5 s, one true thing.
     // Either way the expert says the full answer is on its way, and asks nothing until it has been given.
     var LATER = " Then ONE short line that you are now looking into the reasons and the finer points and the full answer follows — in fresh words each time. Stop there: no question, no reasons, no remedy, do not repeat their question back.";
@@ -542,8 +557,16 @@
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       reply(short ? { ok: true, partial: true, short_answer: short, how_to_use: "Give this short answer now in one or two warm sentences, dates exactly as written." + LATER }
-        : { ok: true, partial: true, chart_lines: houseLines(tp), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict." + LATER });
+        : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict." + LATER });
     }, short ? 50 : 3500);
+  }
+  var FROM = "Explain this to the caller from these chart_lines only: 4 to 6 warm spoken sentences on why the chart says so and what it means in daily life. Hindi names for planets and signs. Never say that you cannot see it. ";
+  // the prepared reading on this topic, if it has not been told yet
+  function own(tp) {
+    var N = C.notes || {}, g = { lovetime: ["lovetime", "marriage"], marriagetime: ["marriagetime", "marriage"], spouse: ["spouse", "marriage"], jobtype: ["jobtype", "career"], field: ["field", "career"], govtjob: ["govtjob", "career"], income: ["income", "money"], career: ["career", "field"], money: ["money", "income"] }[tp] || [tp];
+    C.used = C.used || {};
+    for (var i = 0; i < g.length; i++) if (N[g[i]] && N[g[i]].length > 150 && !C.used[g[i]]) { C.used[g[i]] = 1; return N[g[i]]; }
+    return "";
   }
   function verdictOf(tp) {
     var key = { marriage: "marriagetime", money: "income", career: "careertime", studies: "studytime" }[tp] || tp, l = String(C.full || "").match(/^- VERDICTS[^\n]*?\): ([^\n]*)/m);
@@ -590,7 +613,7 @@
       var rd = C.ready.shift(), say;
       if (rd.a && !rd.done) { rd.a = fresh(rd.a, rd.s); rd.n = closing(rd.n, rd.tp); rd.done = 1; }
       say = rd.a ? "[FULL ANSWER to the caller's question: " + rd.q + "]\n" + rd.a + "\n[" + HOW + "You gave the short answer a moment ago: do not greet, do not restate the question or that short answer, go straight on to the reasons. " + ASKH(rd.n) + "]"
-        : "[The full reading of \"" + rd.q + "\" could not be finished. Say honestly in one line that you cannot see this clearly right now, and offer to look at it from another side.]";
+        : "[FULL ANSWER to the caller's question: " + rd.q + "]\nCHART LINES: " + (rd.lines || []).join("; ") + "\n[" + FROM + "Do not greet and do not repeat the short answer. " + ASKH(closing("", rd.tp)) + "]";
       C.turnDone = false; waitOff();
       try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: say }] }], turnComplete: true } })); } catch (e) { C.turnDone = true; C.ready.unshift(rd); }
     }
@@ -598,6 +621,9 @@
   }
   // the reading: a long, explained reading of the chart, written in two halves while the call starts, kept in this page
   // only and handed to the voice topic by topic through consult_chart
+  // English names in the chart lines came out as "मरकरी", "सैटर्न": on a Hindi call the lines go in Hindi
+  var HW = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु", Aries: "मेष", Taurus: "वृषभ", Gemini: "मिथुन", Cancer: "कर्क", Leo: "सिंह", Virgo: "कन्या", Libra: "तुला", Scorpio: "वृश्चिक", Sagittarius: "धनु", Capricorn: "मकर", Aquarius: "कुंभ", Pisces: "मीन" };
+  function hiLines(l) { return EN || BN ? l : l.map(function (x) { return x.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu|Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\b/g, function (w) { return HW[w]; }); }); }
   function planetsOf(f) { var m = String(f || "").match(/^(?:- |\[F\d+\]\s*)?PLANETS:[^\n]*/m); return m ? m[0].replace(/^(- |\[F\d+\]\s*)/, "") : ""; }
   function book(facts) {
     if (C.full && planetsOf(facts) && planetsOf(facts) === planetsOf(C.full)) return;   // the same chart again: its reading is already here
@@ -653,7 +679,7 @@
     C.stat.last = +u.promptTokenCount || 0; C.un = 0;
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) : ""); }
+  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) : ""); }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;

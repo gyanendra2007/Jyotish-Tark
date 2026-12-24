@@ -729,7 +729,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=55"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=56"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -828,6 +828,17 @@ window.JT_UPI_OFF = false;
     var v = (el.value || "").trim(), lat = el.dataset && el.dataset.lat, lng = el.dataset && el.dataset.lng;
     if (mePair(el)) { try { if (v) localStorage.setItem(fieldKey(el), JSON.stringify({ v: v, lat: lat, lng: lng })); } catch (e) { /* */ } return; }
     if (!v) return;
+    // one person's details stay together: a time or place typed in some other form must not join this person's birth date
+    if (role === "time" || role === "place" || role === "dob") {
+      var box = el.form || el.closest("section, .card, main") || document, dEl = null, all = box.querySelectorAll("input[id]"), cur = meGet();
+      for (var q = 0; q < all.length; q++) if (!mePair(all[q]) && meRole(all[q]) === "dob") { dEl = all[q]; break; }
+      if (role !== "dob" && !(dEl && dEl.value)) return;
+      if (dEl && dEl.value && cur.dob && cur.dob !== dEl.value) {   // another birth date = another person: start their details afresh
+        var fresh = { dob: dEl.value };
+        for (var r = 0; r < all.length; r++) { var rr = mePair(all[r]) ? null : meRole(all[r]); if (rr && all[r].value) { fresh[rr] = all[r].value.trim(); if (rr === "place" && all[r].dataset.lat) { fresh.lat = all[r].dataset.lat; fresh.lng = all[r].dataset.lng; } } }
+        meSet(fresh);
+      }
+    }
     var me = meGet();
     if (role === "place") { if (!lat) return; me.place = v; me.lat = lat; me.lng = lng; }   // only a place picked from the list (it has coordinates)
     else me[role] = v;

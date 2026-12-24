@@ -644,10 +644,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt8");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt9");
   if (!t) {
     try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt8", t, 900); } catch (x) { /* */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt9", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
@@ -785,7 +785,7 @@ function callStart(b) {
     P.g === "f" ? "\n\nGRAMMAR: you are a WOMAN. In Hindi always use feminine forms for yourself: मैं समझ गई, देख रही हूँ, बता रही हूँ, कहूँगी, मैंने देखा था (not समझ गया / रहा हूँ). Never slip into masculine forms." :
       "\n\nGRAMMAR: you are a MAN. In Hindi always use masculine forms for yourself: मैं समझ गया, देख रहा हूँ, बता रहा हूँ.") +
     "\n\nNow (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "EEEE d MMMM yyyy, HH:mm") +
-    (facts ? "\n\nTHE CALLER'S OWN KUNDALI IS ALREADY LOADED (below). Do NOT ask for their date, time or place of birth, now or later, even if you do not remember hearing it. After their name, go straight to THE FIRST INSIGHT.\n\nCHART FACTS (worked out by the website from the caller's own kundali, which they added themselves):\n" + facts : "\n\nCHART FACTS: none when the call began. Once birth details have been given, the website keeps the chart for the whole call: never ask for them again, even if you no longer remember them. Call consult_chart; it always has the chart.");
+    (facts ? "\n\nA KUNDALI SAVED IN THIS BROWSER IS LOADED (below). It may belong to someone else in the family. Its birth details are shown on the caller's screen; you do not know them. After their name, ask ONE short question: whether the birth date, time and place shown on their screen are their own (स्क्रीन पर जो जन्म की तारीख, समय और जगह दिख रही है, वो आपकी ही है ना?). If yes: go to THE FIRST INSIGHT and never ask for birth details again, even if you no longer remember this. If no, or if they say later that the chart is wrong: say sorry in a word, forget the chart below, ask for date, time (morning or night) and town, confirm, and call set_birth_details.\n\nCHART FACTS (worked out by the website from the saved birth details):\n" + facts : "\n\nCHART FACTS: none when the call began. Once birth details have been given, the website keeps the chart for the whole call: never ask for them again, even if you no longer remember them. Call consult_chart; it always has the chart.");
   const model = String(pr.getProperty("CALL_MODEL") || CALL_MODEL_DEFAULT).trim().replace(/^models\//, "");
   const vlist = (voices[pid] ? [String(voices[pid])] : []).concat(P.v);
   // three set-ups, from the fullest to the plainest, in case Google refuses a field. REST names: the token's
@@ -832,7 +832,7 @@ function callStart(b) {
 
   let tok = "", setup = null, err = "", su = -1;
   const ver = ["v1beta", "v1alpha"];
-  const tkey = "call:try9:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
+  const tkey = "call:try10:" + pid + lang, t0 = Math.min(tries.length - 1, Number(CacheService.getScriptCache().get(tkey) || 0));
   outer:
   for (let i = t0; i < tries.length; i++) {
     for (let v = 0; v < ver.length; v++) {
@@ -918,6 +918,7 @@ function callGen(models, key, sys, user, maxTok, temp) {
       if (code === 400 && k === 0 && /think/i.test(body)) continue;   // this model has no thinking level: try plain
       if (code === 429) cc.put("g429:" + models[i], "1", /PerDay|per day/i.test(body) ? 3600 : 60);
       if (code === 404 || code === 429 || code === 503 || code === 400 && /model/i.test(body)) { err = "model " + models[i] + " " + code; break; }
+      if (code >= 500) { err = "gemini " + code; break; }
       if (code !== 200) return { text: "", err: "gemini " + code };
       const j = JSON.parse(body), c = (j.candidates || [])[0];
       const text = ((c && c.content && c.content.parts) || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
@@ -997,7 +998,7 @@ function callEnd(b) {
   if (!st) return { ok: false, error: "call" };
   if (!st.done) {
     const el = (Date.now() - st.start) / 1000;
-    if (b.stat) { st.stat = clip(b.stat, 560); callPut(id, st); }
+    if (b.stat) { st.stat = clip(b.stat, 600); callPut(id, st); }
     callSettle(id, b.fail && !st.ok && el < 30 ? 0 : el - 5);
     CacheService.getScriptCache().remove("callopen:" + st.who);
   }
