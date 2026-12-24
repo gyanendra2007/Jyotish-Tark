@@ -110,9 +110,11 @@
     if (list) out.push("</ul>");
     return out.join("");
   }
-  function split(text) {   // answer text + the SUGGEST follow-up questions
+  function split(text, hard) {   // answer text + the SUGGEST follow-up questions
     var m = String(text || "").match(/\n?[ \t]*\**SUGGEST\**:\**([\s\S]*)$/i), sug = [];
     if (m) { sug = m[1].split("|").map(function (s) { return s.replace(/[*_]/g, "").trim(); }).filter(function (s) { return s && s.length < 80; }).slice(0, 3); text = text.slice(0, m.index); }
+    text = String(text).replace(/तारत/g, "टैरो").replace(/बुद्ध ग्रह/g, "बुध ग्रह");
+    if (hard) text = text.split("\n").filter(function (l) { return !/\]\([^)]*(report|sampurna|consultation|mera-2027|poochho)[^)]*\)|₹/.test(l); }).join("\n");   // nothing for sale under such an answer
     return { text: String(text).replace(/[ \t]*\[[^\]\n]{0,80}\](?!\()/g, "").trim(), sug: sug };   // [F1], [ ], [card: …]: labels, not links
   }
 
@@ -169,10 +171,21 @@
   // R = the open reading: {sig, q, name, lang, ctx, cards:[[name, rev]], thread:[{r,t}], sug, state:"wait|ok|fb|pay", pend}
   var R = null;
   function rule(q) { return window.JTGuard ? window.JTGuard.rule(q) : ""; }
+  // health, court, debt, luck: the third card is not an "outcome"; nothing here may sound like a forecast
+  var POSC = { hi: ["अभी मन की स्थिति", "क्या भारी लग रहा है", "ताक़त कहाँ से मिलेगी"], en: ["How you feel now", "What weighs on you", "Where strength can come from"] };
+  // a short follow-up without a subject of its own ("mann ki shanti ke liye kya karu") stays under the rule of the question before it
+  function hardQ(q) { if (kind(q)) return q; if (!R || topicOf(q) !== "life") return ""; for (var i = R.thread.length - 1; i >= 0; i--) if (R.thread[i].r === "u" && !R.thread[i].same && R.thread[i].t !== q) return kind(R.thread[i].t) ? R.thread[i].t : ""; return ""; }
+  function address(q) {
+    var all = (R && R.q ? R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" ") + " " : "") + q;
+    if (/\b(mere|mera|merey) (pati|husband|boyfriend|bf)\b|\bmy (husband|boyfriend|bf)\b|\b(chahti|karti|rahi|sakti) (hu|hun|hoon)\b|मेरे पति|(चाहती|करती|रही|सकती) (हूँ|हूं)/i.test(all)) return "VISITOR: a woman (her own words show it).";
+    if (/\bmeri (patni|wife|biwi|girlfriend|gf)\b|\bmy (wife|girlfriend|gf)\b|\b(chahta|karta|raha|sakta) (hu|hun|hoon)\b|मेरी पत्नी|(चाहता|करता|रहा|सकता) (हूँ|हूं)/i.test(all)) return "VISITOR: a man (his own words show it).";
+    return "VISITOR: man or woman is not known, so write आप चाहते हैं / कर रहे हैं / चाहेंगे, never चाहती हैं / रही हैं / चाहेंगी.";
+  }
   function kind(q) { return window.JTGuard ? window.JTGuard.kind(q) : ""; }
   function care(q) { return window.JTGuard ? window.JTGuard.careWord(q) : ""; }
   function cardCtx(info) {
-    var hi = info.lang !== "en";
+    var hi = info.lang !== "en", hq = hardQ(info.q || "");
+    if (hq && info.picked.length === 3) info.pos = POSC[hi ? "hi" : "en"];
     var lines = ["READING LANGUAGE: " + (hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
       (info.same === 2 ? "NO NEW QUESTION — the visitor only acknowledged the last answer; these are the cards already read" :
         info.same ? "SAME QUESTION, SAME CARDS — the visitor only asked for the last answer in this language. Give the same reading of these same cards again, complete, in the READING LANGUAGE; same verdict, no comment about the language" :
@@ -185,10 +198,10 @@
         (c.feelingsEn && /love|marriage/.test(info.topic) ? "; feelings: " + clip(c.feelingsEn) : "") + (c.careerEn && /career|money/.test(info.topic) ? "; work: " + clip(c.careerEn) : ""));
     });
     var band = info.prob >= 72 ? "favourable" : info.prob >= 48 ? "mixed — possible with effort or conditions" : "unfavourable for now";
-    lines.push("Favourability meter shown on the page: " + info.prob + "% (" + band + ") — your answer must agree with it.");
-    if (rule(info.q)) lines.push(rule(info.q));
+    if (!hq) lines.push("Favourability meter shown on the page: " + info.prob + "% (" + band + ") — your answer must agree with it.");
     lines.push("Topic (guessed from the words): " + info.topic + (info.name ? "; visitor's name: " + info.name : ""));
-    return lines.join("\n").slice(0, 4800);
+    lines.push(address(info.q || "")); if (hq) lines.push(rule(hq) + " In every part: no words like \"will improve\", \"in your favour\", \"good days are coming\"; no link to a report.");
+    return lines.join("\n").slice(0, 6500);
   }
   function save() { try { ss(KEEP, JSON.stringify(R)); } catch (e) { /* too big: fine */ } }
 
@@ -226,7 +239,7 @@
   function offerHTML() {
     var tp = "life"; for (var i = R.thread.length - 1; i >= 0 && tp === "life"; i--) if (R.thread[i].r === "u" && !R.thread[i].same) tp = topicOf(R.thread[i].t);
     // nothing for sale under a question about illness, court, debt or fear; no "when will I marry" report for someone who speaks of a husband or wife
-    var all = R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" "), hard = kind(all);
+    var all = R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" "), hard = kind(all) || (window.JTGuard && window.JTGuard.kind(R.q));
     if (tp === "marriage" && /\bpati\b|patni|husband|\bwife\b|\bbiwi\b|sasural|पति|पत्नी|बीवी|ससुराल/i.test(all)) tp = "life";
     var o = tp === "nazar" || hard ? null : OFFER[tp] || OFFER.y27, e = R.lang === "en", base = document.documentElement.lang === "en" ? "/en/" : "/";
     return '<div class="tt-ai-of"><b>' + esc(e ? "Want to look at this from your birth chart too?" : "यही बात अपनी जन्म कुंडली से भी देखनी है?") + "</b>" +
@@ -311,7 +324,7 @@
     }
     R.state = "wait"; R.pend = first ? null : turn; paint(host);
     ask(shown, hist, ctx, lang, !first && turn.same === 1).then(function (j) {
-      var s = split(j.text);
+      var s = split(j.text, hardQ(q));
       if (first) R.thread.push({ r: "u", t: q });
       R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); paint(host);
       try { if (window.gtag) window.gtag("event", first ? "tarot_ai_reading" : "tarot_ai_followup", { page_location: location.href }); } catch (e) { /* */ }
