@@ -96,5 +96,6 @@ def one(en):
     '''
     rest = rest[:i] + body + rest[j:]
     rest = re.sub(r'(href="[^"]*kp-astrology\.html") aria-current="page"', r"\1", rest)
+    rest, n = re.subn(r"<body ", "<body data-no-offer ", rest, count=1); assert n == 1   # the pop-up covered the form while people were writing
     open(pre + "prashna-kundali.html", "w", encoding="utf-8").write(head + "</head>" + rest)
 one(False); one(True); print("built")
