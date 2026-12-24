@@ -638,7 +638,7 @@
     if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी|घर|परिवार|लोग|कोई|वो|वह)/.test(k)) { C.asked[k] = 1; return k; }
     if (hurtCall() || C.lines.some(function (x) { return x[0] === "u" && /^(share|pulled|sad|heart)$/.test(moodOf(x[1])); })) return "";   // they have a story: the question comes from that
     var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x] && heard.indexOf(key(x)) < 0; }); if (!l.length) return "";
-    C.asked[l[0]] = 1; return l[0];
+    var one = l[Math.floor(Math.random() * Math.min(l.length, 3))]; C.asked[one] = 1; return one;
   }
   function takeNotes(txt, strong) {
     var cur = "", N = C.notes, seen = {};
@@ -667,7 +667,7 @@
   function moodOf(u) {
     u = norm(tidy(u || "")).trim(); var w = u.split(/\s+/).length, N0 = function (r) { return new RegExp(norm(r.source), r.flags).test(u); };
     if (!u || w > 60) return "";
-    if (N0(HEARTW)) return "heart";
+    if (N0(HEARTW) && N0(ASKW)) return "heart";
     if (N0(ASKW)) return "";
     if (N0(SADW)) return "sad"; if (N0(PULLW)) return "pulled";
     if (w <= 14 && N0(/^(जी )?(नहीं|नही|ना |ग़लत|गलत|ऐसा (तो )?नहीं|no\b|not\b|না)/i)) return "disagree";
@@ -681,7 +681,7 @@
     share: "They are telling you about their life, not asking the chart. Say back the exact thing, and what it is like to be there; then the ONE question about it that you need answered before you can guide them (which stage, since when, what they want themselves).",
     disagree: "It does not fit them: take their word at once and lightly (\"अच्छा! यहाँ मैं चूक गया/चूक गई\"), without defending or praising the opposite, and ask with real interest how it is then.",
     agree: "They agree. Be pleased for a second, add ONE small thing in daily life that follows from it, and ask about that.",
-    heart: "They ask about ANOTHER person's heart. Say first, kindly: nobody can see that person's heart in the caller's own chart. Give no love period and no reason for the other one's silence. Then one line on how the caller loves (from chart_lines, in everyday words), one simple, dignified thing they could say to that person, and one question about the two of them." };
+    heart: "They ask about ANOTHER person's heart. Say first, kindly: nobody can see another person's heart in a chart, neither in the caller's nor in that person's. Give no love period and no reason for the other one's silence. Then one line on how the caller loves (from chart_lines, in everyday words), one simple, dignified thing they could say to that person, and one question about the two of them." };
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
