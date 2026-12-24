@@ -27,7 +27,7 @@
     rule("में|मे|mein|me|main|in", "$1mein"); rule("पर|par|pe|on|ওপর|উপর|ওপরে|উপরে", "$1par"); rule("का|के|की|ka|ke|ki|of", "$1ka"); rule("और|तथा|व|aur|and|এবং|ও|আর", "$1&"); rule("साथ|sath|saath|with|সঙ্গে|সাথে", "$1sath");
     rule("स्वामी|मालिक|अधिपति|swami|swaami|malik|maalik|lord|ruler|অধিপতি", "$1swami"); rule("आपके|आपकी|आपका|aapke|aapki|aapka|your|the|আপনার|भी|ही|खुद|ख़ुद|स्वयं|khud|bhi|hi|also", "$1");
     rule("हैं|है|hain|hai|hein|is|are|sits|sit|sitting|placed|positioned|बैठे|बैठा|बैठी|स्थित|विराजमान|विराजित|मौजूद|baithe|baitha|sthit|maujood|virajman|আছেন|আছে|বসে|রয়েছেন|রয়েছে|অবস্থিত", "$1HAI"); rule("होकर|होने|होना|hokar|hone|being", "$1HAI");
-    rule("प्रभाव|असर|prabhav|prabhaav|asar|influence|effect|প্রভাব", "$1PRABHAV"); rule("युति|yuti|conjunction|conjunct|conjoined|যুতি", "$1YUTI"); rule("महादशा|mahadasha|মহাদশা|মহাদশায়|মহাদশার", "$1MAHA"); rule("अंतर्दशा|अन्तर्दशा|antardasha|bhukti|অন্তর্দশা|অন্তর্দশায়", "$1ANTAR");
+    rule("प्रभाव|असर|prabhav|prabhaav|asar|influence|effect|প্রভাব", "$1PRABHAV"); rule("दृष्टि|नज़र|नजर|drishti|nazar|nazr|aspect|দৃষ্টি", "$1DRISHTI"); rule("(?:देख|dekh)(?:ते|ता|ती|te|ta|ti)?", "$1DEKH"); rule("उन्हें|इन्हें|उनको|इनको|unhe|unhein|unko|inhe|inko|তাঁকে", "$1UNHE"); rule("को|ko", "$1ko"); rule("युति|yuti|conjunction|conjunct|conjoined|যুতি", "$1YUTI"); rule("महादशा|mahadasha|মহাদশা|মহাদশায়|মহাদশার", "$1MAHA"); rule("अंतर्दशा|अन्तर्दशा|antardasha|bhukti|অন্তর্দশা|অন্তর্দশায়", "$1ANTAR");
   })();
   function canon(s) {
     s = " " + nf(s).toLowerCase().replace(/[*_`]/g, "").replace(/\([^)]*\)/g, " ").replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; }).replace(/[–—-]/g, " ").replace(/\s+/g, " ") + " ";
@@ -72,12 +72,12 @@
       var mh = c.match(/@(\w+)(?: ka)? MAHA/g) || [], an = c.match(/@(\w+)(?: ka)? ANTAR/g) || [];
       if (mh.length === 1 && F.maha && mh[0].match(/@(\w+)/)[1] !== F.maha || an.length === 1 && F.antar && an[0].match(/@(\w+)/)[1] !== F.antar) return "the running period is " + F.maha + " mahadasha, " + F.antar + " antardasha";
     }
-    if (/MOONSIGN|नवांश|नवमांश|दशमांश|सप्तमांश|वर्ग|गोचर|आज |\bd\d+\b|navamsh?a|dasha?ms|varga|transit|gochar|\btoday\b|\baaj\b|from (the |your )?(moon|venus|sun)|(chandra(ma)?|shukra|venus|moon) se |से (दूसर|तीसर|चौथ|पा|पंच|छठ|सात|सप्त|आठ|अष्ट|नौ|नव|दस|दश|ग्यार|एका|बार|द्वा)|গোচর|নবাংশ|থেকে|उनकी कुंडली|साथी की कुंडली|partner's chart|साढ़े|sade ?sati/.test(c + raw)) return "";
+    if (/चंद्र(मा)? से|चन्द्रमा से|MOONSIGN|नवांश|नवमांश|दशमांश|सप्तमांश|वर्ग|गोचर|आज |\bd\d+\b|navamsh?a|dasha?ms|varga|transit|gochar|\btoday\b|\baaj\b|from (the |your )?(moon|venus|sun)|(chandra(ma)?|shukra|venus|moon) se |से (दूसर|तीसर|चौथ|पा|पंच|छठ|सात|सप्त|आठ|अष्ट|नौ|नव|दस|दश|ग्यार|एका|बार|द्वा)|গোচর|নবাংশ|থেকে|उनकी कुंडली|साथी की कुंडली|partner's chart|साढ़े|sade ?sati/.test(c + raw)) return "";
     var bad = "", hit = function (g) { if (!bad) bad = say(F, g); };
     var each = function (re, fn) { var x; re.lastIndex = 0; while ((x = re.exec(c))) { if (!(x[0].match(/@(\w+)/g) || []).some(function (g) { return !F.p[g.slice(1)]; })) fn(x); if (re.lastIndex === x.index) re.lastIndex++; } };
     // who rules a house
     var HL = "#(\\d+)(?:(?: &|,) #(\\d+))?", rules = function (g, a, b) { var o = F.p[g].own; if (o.length && (o.indexOf(+a) < 0 || b && o.indexOf(+b) < 0)) hit(g); };
-    each(new RegExp(HL + "(?: ka)? swami(?: HAI)? @(\\w+)(?! (?:ka|sath|se|par|&|@))", "g"), function (x) { rules(x[3], x[1], x[2]); });
+    each(new RegExp(HL + "(?: ka)? swami(?: HAI)? @(\\w+)(?! (?:ka sath|sath|&|@))", "g"), function (x) { rules(x[3], x[1], x[2]); });
     each(new RegExp("@(\\w+),?(?: jo| who| which| kundali mein)? " + HL + " ka swami (?:HAI|,)", "g"), function (x) { rules(x[1], x[2], x[3]); });
     each(new RegExp("swami ka " + HL + "(?: HAI)? @(\\w+)(?! (?:ka|sath|&|@))", "g"), function (x) { rules(x[3], x[1], x[2]); });
     each(new RegExp("@(\\w+),?(?: HAI)?,? swami ka " + HL, "g"), function (x) { rules(x[1], x[2], x[3]); });
@@ -102,6 +102,14 @@
         each(/@(\w+) (?:HAI )?ka sath @(\w+) HAI/g, function (x) { two(x[1], x[2]); });
         each(/YUTI (?:ka|sath) @(\w+) (?:&|sath) @(\w+)/g, function (x) { two(x[1], x[2]); }); each(/@(\w+) HAI (?:YUTI )?(?:sath )@(\w+)/g, function (x) { two(x[1], x[2]); });
       }
+      // who looks where
+      var see = function (g, h) { if (!sees(F, g, +h) && !bad) bad = say(F, g) + "; it does not aspect house " + h; }, W0 = "(?: (?!MAHA|ANTAR|PRABHAV)[^ @#,]+){0,3}", last = function (i) { var a = c.slice(0, i).match(/@(\w+)/g); return a && a[a.length - 1].slice(1); };
+      each(new RegExp("#(\\d+) (?:par|ko) @(\\w+)(?: & @(\\w+))? ka" + W0 + " DRISHTI", "g"), function (x) { see(x[2], x[1]); if (x[3]) see(x[3], x[1]); });
+      each(new RegExp("@(\\w+) ka" + W0 + " DRISHTI #(\\d+) par", "g"), function (x) { see(x[1], x[2]); });
+      each(new RegExp("@(\\w+) (?:ka )?par @(\\w+) ka" + W0 + " DRISHTI", "g"), function (x) { if (x[1] !== x[2]) see(x[2], F.p[x[1]].h); });
+      each(new RegExp("@(\\w+) #(\\d+) ko" + W0 + " DEKH", "g"), function (x) { see(x[1], x[2]); });
+      each(new RegExp("@(\\w+)(?: [^ @#,]+){0,2} UNHE" + W0 + " DEKH", "g"), function (x) { var a = last(x.index); if (a && F.p[a] && a !== x[1]) see(x[1], F.p[a].h); });
+      each(new RegExp("(?:उन|इन|un|in) par @(\\w+) ka" + W0 + " DRISHTI", "g"), function (x) { var a = last(x.index); if (a && F.p[a] && a !== x[1]) see(x[1], F.p[a].h); });
       // "Rahu's influence on the 7th house": it must sit there, look there, rule it, or touch its ruler
       var inf = function (g, h) { var l = lordOf(F, h); if (F.p[g].h !== h && !sees(F, g, h) && l !== g && !(l && touch(F, g, l))) { if (!bad) bad = say(F, g) + "; it has no link with house " + h; } };
       var W = "(?: (?!MAHA|ANTAR)[^ @#,]+){0,2}";
@@ -116,6 +124,16 @@
     }
     return bad;
   }
+  // the engine reads work from the Moon sign too: "काम के घर के मालिक मंगल" is true only from there, so that is said
+  function fix(t, facts) {
+    var F = parse(String(facts || "")); if (!F) return t; t = nf(t);
+    var S = Object.keys(G), hi = {}; Object.keys(P).forEach(function (g) { P[g].split("|").forEach(function (w) { hi[nf(w)] = g; }); });
+    var moon10 = RULER[S[(S.indexOf(F.p.Moon.s) + 9) % 12]], h10 = (F.p.Moon.h + 8) % 12 + 1;
+    var gs = Object.keys(hi).filter(function (w) { return /[\u0900-\u097f]/.test(w); }).sort(function (a, b) { return b.length - a.length; }).join("|"), ho = "((?:आपके |आपकी कुंडली के )?)((?:काम|कर्म) (?:के |का )?(?:घर|भाव|स्थान)|दसवें (?:घर|भाव)|दशम भाव)";
+    var moon = function (all, m, you, at) { return m ? all : (at ? nf("आपकी चंद्र राशि से ") : nf("चंद्र राशि से ")) + all.slice(you.length); };
+    t = t.replace(new RegExp(nf("(चंद्र[^।,]{0,20} से )?" + ho + " के (?:मालिक|स्वामी) (" + gs + ")"), "g"), function (all, m, you, h, g) { return F.p[hi[g]].own.indexOf(10) < 0 && hi[g] === moon10 ? moon(all, m, you, you) : all; });
+    return t.replace(new RegExp(nf("(चंद्र[^।,]{0,20} से )?" + ho + " पर (?:देवगुरु )?(" + gs + ") की [^।,]{0,16}?(?:दृष्टि|नज़र)"), "g"), function (all, m, you, h, g) { return !sees(F, hi[g], 10) && sees(F, hi[g], h10) ? moon(all, m, you, you) : all; });
+  }
   var MN = ["जनवरी|january|jan|জানুয়ারি", "फ़रवरी|फरवरी|february|feb|ফেব্রুয়ারি", "मार्च|march|mar|মার্চ", "अप्रैल|april|apr|এপ্রিল", "मई|may|মে", "जून|june|jun|জুন", "जुलाई|july|jul|জুলাই", "अगस्त|august|aug|আগস্ট", "सितंबर|सितम्बर|september|sept|sep|সেপ্টেম্বর", "अक्टूबर|अक्तूबर|october|oct|অক্টোবর", "नवंबर|नवम्बर|november|nov|নভেম্বর", "दिसंबर|दिसम्बर|december|dec|ডিসেম্বর"].map(nf);
   function months(t) {
     var o = [], m, iso = /(20\d\d)-(0[1-9]|1[0-2])(?!\d)/g; t = nf(t).toLowerCase().replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; }).replace(/\*/g, "");
@@ -123,5 +141,5 @@
     MN.forEach(function (r, i) { var x = new RegExp("(?:^|[^" + L + "])(?:" + r + ")\\.?,? ?(?:\\d{1,2},? )?(20\\d\\d)", "g"); while ((m = x.exec(t))) o.push(m[1] + "-" + (i + 1)); });
     return o;
   }
-  window.JTTruth = { wrong: wrong, months: months, canon: canon };
+  window.JTTruth = { fix: fix, wrong: wrong, months: months, canon: canon };
 })();
