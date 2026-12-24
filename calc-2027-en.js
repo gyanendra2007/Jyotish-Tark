@@ -78,6 +78,7 @@
     $("#yrRes").innerHTML = `${note ? `<p class="jc-note">⚠️ ${esc(note)}</p>` : ""}
       <div class="jc-big${avg >= 0 ? " ok" : ""}"><div class="v" style="font-size:1.9rem">${theme}</div><div class="t"><b>${esc(nm)}’s 2027 (${R0})</b><br>At the start of the year Jupiter is in the ${ORD[jH - 1]} house from your sign (${JUP[jH - 1]}) and Saturn in the ${ORD[sH - 1]} house (${SAT[sH - 1]}).</div></div>
       <div id="yrAI"></div>
+      <div id="yrNext" style="margin:16px 0;padding:16px;border:2px solid #166534;border-radius:16px;background-color:#F0FDF4"><b style="display:block;font-size:18px;color:#14532D">What matters most to you this year?</b><p style="margin:4px 0 12px;color:#2B1810">Pick one. Our AI expert takes it from here; your first 11 questions are free.</p><div class="jc-act" style="margin:0"><button class="jc-btn l" type="button" data-yx="arjun" data-yq="My Moon sign is ${R0}. How will my job and work go in 2027, and what should I do when?">💼 Job and work</button><button class="jc-btn l" type="button" data-yx="meera" data-yq="My Moon sign is ${R0}. How does 2027 look for my marriage and relationship?">💍 Marriage and love</button><button class="jc-btn l" type="button" data-yx="arjun" data-yq="My Moon sign is ${R0}. When in 2027 should I move ahead with money, and when should I be careful?">💰 Money</button><button class="jc-btn l" type="button" data-yx="arjun" data-yq="My Moon sign is ${R0}. Which months of 2027 are good for studies and exams?">📚 Studies</button><button class="jc-btn" type="button" data-yx="arjun" data-yc="1" style="background-color:#166534;border-color:#166534;color:#FFFFFF">📞 Ask on a call · first 2 minutes free</button></div></div>
       <h3>The big planet changes of 2027 and how they affect you</h3>${evRows.length ? `<ul>${evRows.join("")}</ul>` : "<p>Jupiter, Saturn and Rahu do not change sign in 2027 — the positions above hold all year.</p>"}
       <h3>Best months</h3><div class="jc-chips">${best.map((x) => `<span class="jc-chip" style="background:#E3F4E7;border-color:#4F9D63;color:#14532D">✨ ${MON[x.i]}</span>`).join("")}</div>
       <p class="jc-note">In these months the planets are in the most favourable houses for your sign — use them for new beginnings, interviews, purchases or auspicious events.</p>
@@ -89,6 +90,11 @@
       <div id="vpHost"></div>
       <div class="jc-up"><b>Everyone shares a sign, but not a kundali.</b> How is your own dasha in 2027? — <a href="kp-astrology.html">KP detailed report ₹99 →</a> · <a href="numerology.html#nm-sample">Numerology report →</a></div>
       <p class="jc-note">This is worked out from the real 2027 planetary transits (Lahiri ayanamsa) seen from your Moon sign. It is general guidance, not a guarantee.</p>`;
+    $("#yrNext").addEventListener("click", (e) => {   // the AI expert carries on from the card (chat, or the call screen)
+      const b = e.target.closest("[data-yx]"); if (!b || !window.JT_ASK) return;
+      window.JT_AI_PERSONA = b.dataset.yx; if (b.dataset.yc) window.JT_AI_CALLNOW = 1;
+      C.track("calc_2027_next", { how: b.dataset.yc ? "call" : "chat" }); window.JT_ASK(b.dataset.yq || "");
+    });
     $("#yrShare").addEventListener("click", () => C.share({ title: "My 2027 ✨", sub: `${o.name ? o.name + " · " : ""}${R0}`, big: theme.replace("Year of ", ""), bigSize: theme.length > 14 ? 70 : 84, bigSub: "— a year of", lines: [`Good months: ${best.map((x) => MON[x.i]).join(", ")}`, `Careful: ${hard.map((x) => MON[x.i]).join(", ")}`].concat(P0 ? [`Personal Year ${py} — ${P0[0]} · colour: ${P0[2]}`] : []), foot: "See yours too — free “Your 2027”" }, "mera-2027"));
     if (window.JTVarshphal) window.JTVarshphal.offer($("#vpHost"), () => { const r = C.read("yr", { name: true, time: true, place: true }); return mode === "birth" ? r : { o: {}, miss: ["the name in the \"Birth details\" tab", "time of birth", "place of birth"] }; });
     if (window.JTAIL) {

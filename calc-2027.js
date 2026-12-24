@@ -77,6 +77,7 @@
     $("#yrRes").innerHTML = `${note ? `<p class="jc-note">⚠️ ${esc(note)}</p>` : ""}
       <div class="jc-big${avg >= 0 ? " ok" : ""}"><div class="v" style="font-size:1.9rem">${theme}</div><div class="t"><b>${esc(nm)} का 2027 (${R0} राशि)</b><br>साल की शुरुआत में गुरु आपकी राशि से ${ORD[jH - 1]} भाव (${JUP[jH - 1]}) और शनि ${ORD[sH - 1]} भाव (${SAT[sH - 1]}) में।</div></div>
       <div id="yrAI"></div>
+      <div id="yrNext" style="margin:16px 0;padding:16px;border:2px solid #166534;border-radius:16px;background-color:#F0FDF4"><b style="display:block;font-size:18px;color:#14532D">इस साल आपके लिए सबसे ज़रूरी क्या है?</b><p style="margin:4px 0 12px;color:#2B1810">एक चुनिए। हमारे AI एक्सपर्ट आगे बताएँगे, पहले 11 प्रश्न मुफ़्त।</p><div class="jc-act" style="margin:0"><button class="jc-btn l" type="button" data-yx="arjun" data-yq="मेरी चंद्र राशि ${R0} है। 2027 में मेरी नौकरी और काम कैसा रहेगा, और किस समय क्या करूँ?">💼 नौकरी व काम</button><button class="jc-btn l" type="button" data-yx="meera" data-yq="मेरी चंद्र राशि ${R0} है। 2027 मेरी शादी और रिश्ते के लिए कैसा रहेगा?">💍 शादी व रिश्ता</button><button class="jc-btn l" type="button" data-yx="arjun" data-yq="मेरी चंद्र राशि ${R0} है। 2027 में पैसे के मामले में कब आगे बढ़ूँ और कब सावधान रहूँ?">💰 पैसा</button><button class="jc-btn l" type="button" data-yx="arjun" data-yq="मेरी चंद्र राशि ${R0} है। 2027 में पढ़ाई और परीक्षा के लिए कौन सा समय अच्छा है?">📚 पढ़ाई</button><button class="jc-btn" type="button" data-yx="arjun" data-yc="1" style="background-color:#166534;border-color:#166534;color:#FFFFFF">📞 कॉल पर पूछें · पहले 2 मिनट मुफ़्त</button></div></div>
       <h3>2027 के बड़े ग्रह-परिवर्तन और आप पर असर</h3>${evRows.length ? `<ul>${evRows.join("")}</ul>` : "<p>2027 में गुरु, शनि या राहु राशि नहीं बदलते — पूरा साल ऊपर वाली स्थिति रहेगी।</p>"}
       <h3>सबसे अच्छे महीने</h3><div class="jc-chips">${best.map((x) => `<span class="jc-chip" style="background:#E3F4E7;border-color:#4F9D63;color:#14532D">✨ ${MON[x.i]}</span>`).join("")}</div>
       <p class="jc-note">इन महीनों में ग्रह आपकी राशि के लिए सबसे अनुकूल भावों में हैं — नई शुरुआत, इंटरव्यू, ख़रीदारी या शुभ कार्य के लिए उपयोग करें।</p>
@@ -88,6 +89,11 @@
       <div id="vpHost"></div>
       <div class="jc-up"><b>राशि सबकी एक जैसी होती है, कुण्डली नहीं।</b> 2027 में आपकी अपनी दशा कैसी है? — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹99 →</a> · <a href="numerology.html#nm-sample">अंक ज्योतिष रिपोर्ट →</a></div>
       <p class="jc-note">यह गणना 2027 के वास्तविक ग्रह-गोचर (लाहिड़ी अयनांश) को आपकी चंद्र राशि से देखकर की गई है। यह सामान्य मार्गदर्शन है, गारंटी नहीं।</p>`;
+    $("#yrNext").addEventListener("click", (e) => {   // the AI expert carries on from the card (chat, or the call screen)
+      const b = e.target.closest("[data-yx]"); if (!b || !window.JT_ASK) return;
+      window.JT_AI_PERSONA = b.dataset.yx; if (b.dataset.yc) window.JT_AI_CALLNOW = 1;
+      C.track("calc_2027_next", { how: b.dataset.yc ? "call" : "chat" }); window.JT_ASK(b.dataset.yq || "");
+    });
     $("#yrShare").addEventListener("click", () => C.share({ title: "मेरा 2027 ✨", sub: `${o.name ? o.name + " · " : ""}${R0} राशि`, big: theme.replace(" का वर्ष", ""), bigSize: theme.length > 14 ? 70 : 84, bigSub: "का वर्ष", lines: [`अच्छे महीने: ${best.map((x) => MON[x.i]).join(", ")}`, `सावधानी: ${hard.map((x) => MON[x.i]).join(", ")}`].concat(P0 ? [`पर्सनल ईयर ${py} — ${P0[0]} · रंग: ${P0[2]}`] : []), foot: "आप भी देखें — मुफ़्त “आपका 2027”" }, "mera-2027"));
     if (window.JTVarshphal) window.JTVarshphal.offer($("#vpHost"), () => { const r = C.read("yr", { name: true, time: true, place: true }); return mode === "birth" ? r : { o: {}, miss: ["\"जन्म विवरण\" टैब में नाम", "जन्म समय", "जन्म स्थान"] }; });
     if (window.JTAIL) {
