@@ -383,7 +383,7 @@
     info.topic = topicOf(info.q);
     // a percentage has no place next to a question about health, a court case, a debt or sudden money
     if (kind(info.q) && v) { var mt = v.querySelector(".tt-meter"), vh = v.querySelector("h2"); if (mt) mt.remove(); if (vh) vh.textContent = T("आपके कार्ड", "Your cards");
-      fb.innerHTML = '<p class="tt-panel">' + esc(T("अभी विस्तृत उत्तर नहीं आ सका, थोड़ी देर बाद फिर पूछें। ऐसी बात का फ़ैसला कार्ड से नहीं होता: सेहत के लिए डॉक्टर और क़ानूनी या पैसे के मामले में उसके जानकार से ज़रूर मिलें।", "The full answer could not come just now, please ask again in a while. Cards cannot decide a matter like this: please see a doctor about health, and a qualified adviser about law or money.")) + "</p>"; }
+      fb.innerHTML = '<p class="tt-panel">' + esc(T("ऐसी बात का फ़ैसला कार्ड से नहीं होता: सेहत के लिए डॉक्टर और क़ानूनी या पैसे के मामले में उसके जानकार से ज़रूर मिलें।", "Cards cannot decide a matter like this: please see a doctor about health, and a qualified adviser about law or money.")) + "</p>"; }
     var asked = langAsked(info.q);
     info.lang = asked ? asked.l : langOf(info.q, info.lang === "en" ? "en" : "hi");
     if (info.picked.length === 3) info.pos = POS3[info.lang];

@@ -77,8 +77,8 @@ async def main():
     with wave.open("/tmp/quiet.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\0\0" * 160000)
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--use-file-for-fake-audio-capture=/tmp/quiet.wav", "--autoplay-policy=no-user-gesture-required"])
-        for name in (x for x in open("tools/call-test/scenarios.txt").read().split() if x in SC or x in ("kp", "text", "exam")):
-            if name in ("kp", "text", "exam"):
+        for name in (x for x in open("tools/call-test/scenarios.txt").read().split() if x in SC or x in ("kp", "text", "exam", "tarot")):
+            if name in ("kp", "text", "exam", "tarot"):
                 import importlib.util as iu; sp = iu.spec_from_file_location(name, "tools/call-test/%s.py" % name); m = iu.module_from_spec(sp); sp.loader.exec_module(m)
                 try: await (m.run(b) if name == "kp" else m.run(b, ME, SITE))
                 except Exception as e: print("FAILED", name, str(e)[:600])
