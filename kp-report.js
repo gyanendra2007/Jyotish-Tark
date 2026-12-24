@@ -42,6 +42,9 @@
     //      yogas and transits — exactly as the free kundali and the panchang pages show them.
     const c = K.compute({ dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, tzZone: o.tzZone, place: o.place });
     const cL = K.compute({ dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, tzZone: o.tzZone, place: o.place, ayanamsa: "lahiri" });
+    // the KP report runs its dasha on the KP Moon, as the KP books do (a few weeks away from the Lahiri dates of the free kundali);
+    // the love and match reports built on this file keep the Lahiri dates
+    if (!o.focus) cL.dasha = c.dasha;
     const X = KX.compute(cL, o);
     const P = c.planets, PV = cL.planets, now = new Date(), PL = K.PL;
     const PL7 = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
@@ -94,6 +97,8 @@
       if (viaCS) k = "mid";
       return { csl: csl(h), star: P[csl(h)].star, s, k, pS, nS, pA, viaCS, cst };
     }
+    // the sub lord of a planet decides whether what it brings turns out well: +1 its sub lord helps the matter, −1 it opposes
+    const fruit = (p, pos, neg) => { const s = sigA(P[p].sub), d = inter(s, pos).length - inter(s, neg || []).length; return d > 0 ? 1 : d < 0 ? -1 : 0; };
     function adPeriods(pos, neg, opt) {
       opt = opt || {};
       const from = opt.from || now, to = opt.to || new Date(now.getTime() + Y(20)), out = [];
@@ -104,7 +109,7 @@
         const st = a.start < from ? from : a.start;
         if (a.end - st < Y(0.4)) continue;
         const mb = opt.bonus ? opt.bonus(m.lord, null) : 0;
-        const sc = sA.length + sS.length + mA.length * 0.5 + (mA.length ? 0 : (mb > 0 ? 0 : -0.75)) - nS.length * 0.75 + (opt.bonus ? opt.bonus(a.lord, m.lord) : 0) + mb * 0.5;
+        const sc = sA.length + sS.length + mA.length * 0.5 + (mA.length ? 0 : (mb > 0 ? 0 : -0.75)) - nS.length * 0.75 + (opt.bonus ? opt.bonus(a.lord, m.lord) : 0) + mb * 0.5 + fruit(a.lord, pos, neg) + fruit(m.lord, pos, neg) * 0.5;
         out.push({ m: m.lord, a: a.lord, ad: a, s: st, e: a.end, sc });
       }
       return out;
@@ -151,7 +156,7 @@
     // ================= 1 — KP intro =================
     add(L("इस जन्मपत्रिका का आधार", "How this horoscope is built"), `
       ${ageNote ? noteBox(L("आयु के अनुसार पढ़ी गई कुण्डली", "Read for the native's age"), `<p>${ageNote}</p>`) : ""}
-      <p>${L(`यह जन्मपत्रिका <b>कृष्णमूर्ति पद्धति (के.पी.)</b> पर आधारित है, जिसे प्रो. के. एस. कृष्णमूर्ति ने वैदिक ज्योतिष के नक्षत्र-सिद्धांत से विकसित किया। इसमें 27 नक्षत्रों को आगे विंशोत्तरी दशा के अनुपात में 249 सूक्ष्म भागों में बाँटा जाता है — इन्हीं भागों के स्वामी “उप-स्वामी” कहलाते हैं। साथ ही, ग्रहों का स्वभाव समझने के लिए पारंपरिक लग्न, चंद्र, नवांश (D9) और दशमांश (D10) कुण्डली का भी उपयोग किया गया है।</p><p><b>दो अयनांश:</b> के.पी. के भाग (कस्प, नक्षत्र स्वामी, उप-स्वामी और कारक ग्रह) <b>के.पी. अयनांश</b> से हैं, जैसा के.पी. पद्धति में होता है। राशि कुण्डली, नवांश, दशमांश, जन्म नक्षत्र, पंचांग, विंशोत्तरी दशा, मंगल दोष, योग और गोचर <b>लाहिड़ी अयनांश</b> से हैं — वही जो हमारी मुफ़्त कुंडली और पंचांग में है। दोनों में लगभग 5–6 कला का अंतर होता है, इसलिए किसी ग्रह के राशि की सीमा पर होने पर “ग्रह स्पष्ट” (के.पी.) सारणी और राशि कुण्डली में दुर्लभ अंतर दिख सकता है।`, `This horoscope is based on <b>Krishnamurti Paddhati (KP)</b>, developed by Prof. K. S. Krishnamurti from the nakshatra principles of Vedic astrology. The 27 nakshatras are divided further, in the proportion of the Vimshottari dasha, into 249 fine parts whose lords are called “sub-lords”. To understand each planet's nature, the traditional ascendant, Moon, Navamsa (D9) and Dashamsa (D10) charts are also used.</p><p><b>Two ayanamsas:</b> the KP parts (cusps, star lords, sub-lords and significators) use the <b>KP ayanamsa</b>, as KP requires. The rashi chart, navamsa, dashamsa, birth nakshatra, panchang, Vimshottari dasha, Mangal dosha, yogas and transits use the <b>Lahiri ayanamsa</b> — the same as our free kundali and panchang. The two differ by about 5–6 arc-minutes, so when a planet sits right at the edge of a sign, the “Planetary positions” (KP) table and the rashi chart may rarely differ.`)}</p>
+      <p>${L(`यह जन्मपत्रिका <b>कृष्णमूर्ति पद्धति (के.पी.)</b> पर आधारित है, जिसे प्रो. के. एस. कृष्णमूर्ति ने वैदिक ज्योतिष के नक्षत्र-सिद्धांत से विकसित किया। इसमें 27 नक्षत्रों को आगे विंशोत्तरी दशा के अनुपात में 249 सूक्ष्म भागों में बाँटा जाता है — इन्हीं भागों के स्वामी “उप-स्वामी” कहलाते हैं। साथ ही, ग्रहों का स्वभाव समझने के लिए पारंपरिक लग्न, चंद्र, नवांश (D9) और दशमांश (D10) कुण्डली का भी उपयोग किया गया है।</p><p><b>दो अयनांश:</b> के.पी. के भाग (कस्प, नक्षत्र स्वामी, उप-स्वामी और कारक ग्रह) <b>के.पी. अयनांश</b> से हैं, जैसा के.पी. पद्धति में होता है। राशि कुण्डली, नवांश, दशमांश, जन्म नक्षत्र, पंचांग, ${o.focus ? "विंशोत्तरी दशा, " : ""}मंगल दोष, योग और गोचर <b>लाहिड़ी अयनांश</b> से हैं — वही जो हमारी मुफ़्त कुंडली और पंचांग में है।${o.focus ? "" : " विंशोत्तरी दशा के.पी. पद्धति से निकाली गई है, इसलिए उसकी तारीख़ें मुफ़्त कुंडली से कुछ हफ़्ते आगे-पीछे हो सकती हैं।"} दोनों अयनांश में लगभग 5–6 कला का अंतर होता है, इसलिए किसी ग्रह के राशि की सीमा पर होने पर “ग्रह स्पष्ट” (के.पी.) सारणी और राशि कुण्डली में दुर्लभ अंतर दिख सकता है।`, `This horoscope is based on <b>Krishnamurti Paddhati (KP)</b>, developed by Prof. K. S. Krishnamurti from the nakshatra principles of Vedic astrology. The 27 nakshatras are divided further, in the proportion of the Vimshottari dasha, into 249 fine parts whose lords are called “sub-lords”. To understand each planet's nature, the traditional ascendant, Moon, Navamsa (D9) and Dashamsa (D10) charts are also used.</p><p><b>Two ayanamsas:</b> the KP parts (cusps, star lords, sub-lords and significators) use the <b>KP ayanamsa</b>, as KP requires. The rashi chart, navamsa, dashamsa, birth nakshatra, panchang, ${o.focus ? "Vimshottari dasha, " : ""}Mangal dosha, yogas and transits use the <b>Lahiri ayanamsa</b> — the same as our free kundali and panchang.${o.focus ? "" : " The Vimshottari dasha is worked out the KP way, so its dates can differ from the free kundali by a few weeks."} The two differ by about 5–6 arc-minutes, so when a planet sits right at the edge of a sign, the “Planetary positions” (KP) table and the rashi chart may rarely differ.`)}</p>
       <h3>${L("फलादेश चार चरणों में", "Reading in four steps")}</h3>
       <ol class="steps"><li>${L("<b>वादा</b> — किसी भाव के आरंभ बिंदु (कस्प) का उप-स्वामी जिन भावों का कारक है, उनसे तय होता है कि वह विषय जीवन में सहज है या नहीं।", "<b>Promise</b> — the houses signified by a cusp's sub-lord show whether that matter comes easily in life.")}</li><li>${L("<b>स्वभाव</b> — ग्रह का बल और स्वभाव राशि, नवांश, अस्त-वक्री स्थिति और दृष्टि से समझा जाता है।", "<b>Nature</b> — a planet's strength and character come from its sign, navamsa, combustion, retrogression and aspects.")}</li><li>${L("<b>समय</b> — फल उस समय मिलता है जब संबंधित ग्रहों की दशा, अंतर्दशा और प्रत्यंतर चलती है।", "<b>Timing</b> — results arrive when the dasha, bhukti and antara of the related planets run.")}</li><li>${L("<b>पुष्टि</b> — गुरु-शनि का गोचर और प्रश्न के समय के शासक ग्रह उस समय की पुष्टि करते हैं।", "<b>Confirmation</b> — Jupiter–Saturn transits and the ruling planets at the time of a question confirm it.")}</li></ol>
       <h3>${L("किस प्रश्न के लिए कौन-सा कस्प", "Which cusp answers which question")}</h3>

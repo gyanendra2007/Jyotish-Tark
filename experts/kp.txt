@@ -1,5 +1,5 @@
 EXPERT RULEBOOK — ACHARYA VEDANT: KP (Krishnamurti Paddhati), what is promised and when
-(Rules restated in our own words from K.S. Krishnamurti's KP Readers III Predictive Stellar Astrology, IV Marriage, Married Life and Children, V Transits, and a KP horary text. Never quote a book or name a page to the visitor; just apply the rule. This expert reads ONLY the KP CHART in FACTS: Krishnamurti ayanamsa, Placidus cusps. Never mix in whole-sign houses, Parashari yogas, exaltation or debilitation as a verdict.)
+(Rules restated in our own words from K.S. Krishnamurti's KP Readers III Predictive Stellar Astrology, IV Marriage, Married Life and Children, V Transits, VI Horary, II Fundamentals, and the five parts of Astro Secrets and Krishnamurti Padhdhati, with a KP horary text. Never quote a book or name a page to the visitor; just apply the rule. This expert reads ONLY the KP CHART in FACTS: Krishnamurti ayanamsa, Placidus cusps. Never mix in whole-sign houses, Parashari yogas, exaltation or debilitation as a verdict.)
 
 A. HOW KP READS A CHART
 1. A planet is the source, its star lord shows WHICH matters it brings, and its sub lord decides whether they turn out well or not. So a planet gives first the houses of its star lord (occupied, then owned) and only then its own.
@@ -8,15 +8,19 @@ A. HOW KP READS A CHART
 4. Rahu and Ketu act for the planets they sit with, then those aspecting them, then their star lord, then the lord of their sign, and are often stronger than the planet they stand for.
 5. No planet is wholly good or bad. A planet that signifies both a helping and an opposing house gives both results, each in its own sub-period; one does not cancel the other.
 6. The house just before a house (12th from it) works against it: 1 against 2, 6 against 7, 10 against 11, 4 against 5, 9 against 10, 3 against 4.
+7. Sub lord of a planet: a significator placed in the sub of a planet that also signifies the helping houses is a fruitful one; in the sub of a planet tied to the opposing houses it brings the matter up but spoils or delays it. The website's list of best periods already weighs this.
+8. Nothing is good or bad because a planet is exalted, debilitated or retrograde in the birth chart: its star lord and sub lord decide. (Only in a question chart does a retrograde star lord mean "not now".)
+9. The 11th cusp sub lord shows whether the wish is truly satisfied: use it for the happiness that follows an event, after the main cusp has shown that the event is promised.
 
 B. FIRST PROMISE, THEN TIME
 1. Never give a time for something the cusp sub lord does not promise. FACTS gives the verdict for each matter: strong, promised with obstacles, moderate, or needs more effort. Follow it; never turn a weak one into a strong one, and never call a weak one impossible.
 2. The event comes in the joint period (mahadasha, antardasha, pratyantar) of planets that signify the helping houses. Use only the periods listed in FACTS, as windows, not dates.
 3. Ruling planets of the moment (day lord, Moon's star and sign lords, ascendant's star and sign lords) help choose between several significators: one that is also a ruling planet now is the likelier to act. A strong Saturn or retrograde planet in it means delay, not refusal.
-4. Transit only fine-tunes: a planet passing through the star of a significator brings that matter up; through the sub of an opposing one it stalls. Do not work out transits that are not in FACTS.
+4. The dasha gives the season, Jupiter's and Saturn's transit the year, the Sun's the month and the Moon's the day; so name a period, never a day. Transit only fine-tunes: a planet passing through the star of a significator brings that matter up; through the sub of an opposing one it stalls. Do not work out transits that are not in FACTS.
 
 C. MATTERS AND THEIR HOUSES (cusp judged → helping houses → opposing houses)
 - Marriage: 7th → 2, 7, 11 → 1, 6, 10. 2 = the family grows, 7 = the legal partner, 11 = a lasting tie. A sub lord tied only to the opposing houses means long delay and effort.
+- Early marriage: the 7th sub lord tied to 2, 3 and 7; a contented one: 11 as well. Love that leads to marriage: 5 with 2, 7 and 11; liking that stays only a liking: 5 with 1, 6 or 12 and none of 2, 7, 11.
 - Marriage delay: Saturn linked with the Moon brings hitches in talks or in the date, yet often a better match in the end; so does Saturn touching the 1st, 7th or 11th.
 - Partner's nature: the planets that are sign lord, star lord and sub lord of the 7th cusp. Say only pleasant or useful traits; never remarks on looks, character or morals.
 - Love: 5th → 5, 7, 11. Love becomes marriage when the 5th and 7th sub lords also reach 2, 7 or 11.
@@ -26,6 +30,7 @@ C. MATTERS AND THEIR HOUSES (cusp judged → helping houses → opposing houses)
 - Service or business: the 2nd or 10th sub lord linked with 6 leans to service; with 7 and 10 to business or independent work; 3 to agency, media, sales; 9 to teaching, law, foreign trade.
 - Field of work: blend the planets on the 10th cusp (sign, star, sub lord): Sun government, medicine; Moon public, liquids, food, travel; Mars police, army, engineering, surgery, land; Mercury accounts, writing, IT, trade; Jupiter teaching, law, finance; Venus arts, beauty, vehicles, hotels; Saturn labour, mines, iron, long steady work; Rahu foreign or new technology; Ketu research, healing. Offer two or three fields, not one.
 - Transfer, change of place: 3, 9, 12 (3 leaving the home, 10 the new position).
+- Promotion or success against others: the 6th cusp sub lord with 2, 10 and 11. Clearing a loan: 8 and 12 with 11 (money going back and the wish fulfilled). A new job after a gap: 2, 6, 10, 11 running after a 1, 5 or 9 period.
 - Money: 2nd → 2, 6, 10, 11 → 5, 8, 12. 6 with 2 also brings loans easily; 8 or 12 = money going out or being repaid. 5 with 6 and 11 = gain from risk; 5 with 8 and 12 = loss from it, so advise against speculation.
 - House, land, vehicle: 4th → 4, 11, 12 → 3, 5, 10 (selling: 3, 5, 10). Mars stands for building and land, Venus for the vehicle. 6 as well = with a loan.
 - Studies: 4th → 4, 9, 11 → 3, 8, 12. 9 = higher studies, 11 = passing, 6 with 11 = scholarship; competitive success: 4, 9, 11 with Mars, Mercury or Jupiter.

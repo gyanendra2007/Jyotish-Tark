@@ -16,7 +16,7 @@
   };
   var WORD = { good: ["प्रबल वादा", "Strong promise"], mixed: ["वादा है, कुछ बाधा के साथ", "Promised, with some obstacles"], mid: ["सामान्य", "Moderate"], weak: ["अधिक प्रयास आवश्यक", "Needs more effort"] };
   function read(o) {
-    var K = window.JTKP, c = K.compute({ dob: o.dob, time: o.time, lat: +o.lat, lng: +o.lng, place: o.place }), L = K.compute({ dob: o.dob, time: o.time, lat: +o.lat, lng: +o.lng, place: o.place, ayanamsa: "lahiri" });
+    var K = window.JTKP, c = K.compute({ dob: o.dob, time: o.time, lat: +o.lat, lng: +o.lng, place: o.place }), L = c;
     var now = new Date(), age = (now - c.birthUTC) / YR, R = { c: c, age: age, now: K.currentDasha(L.dasha, now), a: {} };
     var birth = +c.birthUTC, at = function (n) { return Math.max(+now, birth + n * YR); }, by = function (n) { return birth + n * YR; }, occ = function (h) { return K.PL.filter(function (p) { return c.planets[p].house === h; }); };
     var in7 = occ(7), in4 = occ(4), c7 = c.cusps[7], c10 = c.cusps[10], c4 = c.cusps[4], own5 = c.cusps[5].signLord;
@@ -27,6 +27,7 @@
       work: [at(18), Math.min(at(18) + 20 * YR, by(62)), 2, function (a) { return a === c10.sub || a === c10.star ? 1 : 0; }], money: [at(18), at(18) + 25 * YR, 1.25],
       home: [at(22), at(22) + 20 * YR, 2, function (a) { return in4.indexOf(a) >= 0 || a === c4.sub ? 1 : 0; }], study: [at(14), Math.min(+now + 12 * YR, by(35)), 1.5], abroad: [at(16), at(16) + 20 * YR, 1.5]
     };
+    var fruit = function (p, pos, neg) { var s = c.sig[c.planets[p].sub].all, d = inter(s, pos).length - inter(s, neg).length; return d > 0 ? 1 : d < 0 ? -1 : 0; };
     function periods(k, A) {
       var w = WIN[k], bonus = w[3] || function () { return 0; }, pos = k === "study" ? [6, 11, 9, 10] : A[1], neg = k === "study" ? [8, 12] : A[2], out = [];
       if (w[1] <= w[0]) return out;
@@ -34,7 +35,7 @@
         if (+a.end < w[0] || +a.start > w[1]) return;
         var x = inter(c.sig[a.lord].all, pos).length, y = inter(c.sig[a.lord].viaStar, pos).length, z = inter(c.sig[m.lord].all, pos).length, n = inter(c.sig[a.lord].viaStar, neg).length, st = Math.max(+a.start, w[0]), mb = bonus(m.lord);
         if (!x || +a.end - st < 0.4 * YR) return;
-        out.push({ m: m.lord, a: a.lord, s: new Date(st), e: a.end, sc: x + y + z * 0.5 + (z || mb > 0 ? 0 : -0.75) - n * 0.75 + bonus(a.lord) + mb * 0.5 });
+        out.push({ m: m.lord, a: a.lord, s: new Date(st), e: a.end, sc: x + y + z * 0.5 + (z || mb > 0 ? 0 : -0.75) - n * 0.75 + bonus(a.lord) + mb * 0.5 + fruit(a.lord, pos, neg) + fruit(m.lord, pos, neg) * 0.5 });
       }); });
       var early = function (p, q) { return p.s - q.s; }, ok = out.filter(function (p) { return p.sc >= w[2]; }).sort(early).slice(0, 2);
       return ok.length ? ok : out.sort(function (p, q) { return q.sc - p.sc || p.s - q.s; }).slice(0, 2).sort(early);
