@@ -414,8 +414,8 @@
   var lastKp = "";   // the KP facts the last question was sent with; the answer is checked against them
   function kpCtx() {
     if (window.JT_KP_CTX) return Promise.resolve(window.JT_KP_CTX);
-    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=9"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
-    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=9"]]); }).then(function () {
+    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=10"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
+    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=10"]]); }).then(function () {
       var o = { name: "", dob: d.dob, time: d.time, lat: +d.lat, lng: +d.lng, place: d.place, gender: d.gender || "", lang: EN || BN ? "en" : "hi" };   // the name stays on the phone, as the form promises
       return window.JTKPAI.facts(o, window.JTKPAI.read(o));
     });
@@ -558,7 +558,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241535").then(function () {
+    script("jt-call.js?v=202612241536").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -753,7 +753,7 @@
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
     var g = (S.chart && S.chart.det && S.chart.det.gender) || "";
     for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती|समझती|जानती|लेती|देती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
-    if (g !== "female") t = t.replace(/^\s*(प्यारी|बहन|बेटी|बिटिया)( बहन| बेटी)?,\s*/, "");
+    if (g !== "female") t = t.replace(/(ना )चाहती हैं/g, "$1चाहते हैं").replace(/^\s*(प्यारी|बहन|बेटी|बिटिया)( बहन| बेटी)?,\s*/, "");
     t = t.replace(/पक्क(ा|े|ी) (वादा|वादे|योग|संकेत|भरोसा)/g, "$2").replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1");
     // the birth star: today's star from the panchang was once given as the visitor's own
     var bn = S.chart && String(S.chart.sum || "").match(/birth nakshatra: (.+?) pada/), bi = bn ? NAK.map(function (x) { return x.toLowerCase(); }).indexOf(bn[1].toLowerCase()) : -1;

@@ -157,7 +157,7 @@
       late ? "DELAY: the star lord " + st + " is retrograde, which in a question chart means it comes late, not at once." : "",
       "FULFILMENT (11th cusp): " + PW[r11.lv][1],
       yes(r.lv) || r.lv === "mid" ? "TIME by the periods of the question chart: " + (say.length ? per.map(function (x, i) { return say[i] + " (" + x.p + " pratyantar" + (x.rp ? ", also a ruling planet now: the likelier one" : "") + ")"; }).join("; ") : "none stands out in the " + (far < 1 ? "next four months" : far === 1 ? "next year" : "next three years")) : "TIME: none is given, because the matter is not promised now.",
-      asked ? "ASKED TIME: the question says " + asked[0] + ", which ends " + my(lim) + ". " + (per.some(function (x) { return +x.s <= +lim; }) ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the first sentence must say so (" + (en ? "not within that time, but later" : "उस समय में नहीं, उसके बाद") + ").") : "",
+      asked ? "ASKED TIME: the question says " + asked[0] + ", which ends " + my(lim) + ". " + (per.some(function (x) { return +x.s <= +lim; }) ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the first sentence must say so (" + (en ? "not within that time, but later" : asked[0] + " नहीं, उसके बाद") + ").") : "",
       sincere ? "" : "The Moon does not show this matter: in KP that can mean the question was asked casually; say kindly that a number given with full attention, on another day, would be clearer."];
     return { c: c, r: r, r11: r11, A: A, per: per, say: say, far: far, late: late, sincere: sincere, facts: L.filter(String).join("\n") };
   }
