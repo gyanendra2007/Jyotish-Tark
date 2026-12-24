@@ -667,7 +667,11 @@ const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the 
 const LINK_PRICE = { "vivah-milan-report": 399, "prem-report": 299, "sampurna-kundali": 299, "career-report": 99, "vivah-samay-report": 99, "santan-report": 99, "shiksha-report": 99, "videsh-yog-report": 99,
   "shani-sade-sati-report": 99, "guru-shani-gochar-report": 99, "upay-report": 99, "kp-astrology": 99, "numerology": 199, "mobile-number-numerology": 199, "family-varshphal-2027": 299, "shishu-naam-report": 199, "vyaktigat-muhurat": 251, "gift-kundali": 499 };
 function fixPrices(text) {
-  return String(text).split(/(\n|[।!?](?=\s)|\.(?=\s))/).map(function (s) {
+  // "[page.html]" with no link behind it is not clickable: give it one
+  text = String(text).replace(/\[((?:en\/)?[a-z0-9-]+\.html)\](?!\()/g, "[$1]($1)");
+  return text.split(/(\n|[।!?](?=\s)|\.(?=\s))/).map(function (s) {
+    // the two match products share a page; by name the full report is ₹399 and the Patra ₹49
+    if (/(?:vivah|marriage|विवाह|शादी)[^₹]{0,12}(?:mil[a-z]*|match[a-z]*|मिल[^\s]*)[^₹]{0,8}(?:report|रिपोर्ट)/i.test(s) && !/patra|पत्र/i.test(s) && (s.match(/₹\s?[\d,]+/g) || []).length === 1) return s.replace(/₹\s?[\d,]+/, "₹399");
     const links = s.match(/\]\([^)]*\)/g) || [], am = s.match(/₹\s?[\d,]+/g) || [];
     if (links.length !== 1 || am.length !== 1) return s;
     const m = links[0].match(/([a-z0-9-]+)\.html/), p = m && LINK_PRICE[m[1]];
