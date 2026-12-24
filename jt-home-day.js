@@ -169,7 +169,7 @@
     ready.then(function () { show(r); }); try { if (window.gtag) window.gtag("event", "home_rashi", { r: K[r] }); } catch (x) { /* */ }
   });
   function go() {
-    return (window.JTP ? Promise.resolve() : load("astronomy.min.js?v=1").then(function () { return load(EN ? "panchang-engine-en.js?v=6" : "panchang-engine.js?v=6"); }))
+    return (window.JTP ? Promise.resolve() : load("astronomy.min.js?v=1").then(function () { return load(EN ? "panchang-engine-en.js?v=7" : "panchang-engine.js?v=7"); }))
       .then(function () { return window.JTLOC ? 0 : load("jt-cities.js?v=1").catch(function () { /* Lucknow times */ }); }).then(pan)
       .then(function () { return window.JT_BHAVA ? 0 : load(EN ? "jt-bhava-en.js?v=1" : "jt-bhava.js?v=1"); }).then(function () { bh = window.JT_BHAVA; var s = saved(); if (s >= 0) show(s); }).catch(function (e) { try { console.warn("today panel:", e); } catch (x) { /* */ } });
   }

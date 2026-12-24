@@ -137,7 +137,8 @@
     if (c.tSet === 14 && t !== 14) out.push(MASA[c.purni] + ' Purnima vrat');
     if ((t === 14 && p.tIdx !== 14 && p.tSkip !== 14) || c.tSkip === 14) out.push(MASA[c.tSkip === 14 ? c.amanta : c.purni] + ' Purnima (bath and charity)');
     if ((t === 29 && p.tIdx !== 29 && p.tSkip !== 29) || c.tSkip === 29) out.push(MASA[c.tSkip === 29 ? (c.amanta + 1) % 12 : c.purni] + ' Amavasya');
-    if (c.sunRashiNext !== c.sunRashi) out.push(RASHI[c.sunRashiNext].split(' ')[0] + ' Sankranti');
+    var nx = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);   // Makar Sankranti is kept on the listed day when the Sun enters after sunset
+    if (c.sunRashiNext !== c.sunRashi && !(m === 1 && /Makar Sankranti/.test(FIXED[nx] || ''))) out.push(RASHI[c.sunRashiNext].split(' ')[0] + ' Sankranti');
     return out;
   }
 

@@ -62,7 +62,7 @@
   }
   function need(list) { return list.reduce(function (p, x) { return p.then(function () { return x[0]() ? null : script(x[1]); }); }, Promise.resolve()); }
   var astro = [function () { return window.Astronomy; }, "astronomy.min.js?v=1"];
-  function panchangReady() { return need([astro, [function () { return window.JTP; }, "panchang-engine.js?v=6"]]); }
+  function panchangReady() { return need([astro, [function () { return window.JTP; }, "panchang-engine.js?v=7"]]); }
   function chartReady() {
     return need([astro, [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"],
       [function () { return window.JTKP; }, "kp-engine.js?v=4"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, "jt-calc.js?v=7"]]);
@@ -428,7 +428,40 @@
       var M = window.JT_NM.model(S.num.d, S.num.n || ""); return M ? window.JTNumAI.facts(M) : "";
     });
   }
-  function context(q, full) {
+  // ---------- questions where a date from a chart would do harm ----------
+  var RX_ILL = /कैंसर|कर्करोग|ट्यूमर|ब्रेन|किडनी|लिवर|लीवर|हार्ट|दिल का दौरा|लकवा|कोमा|आईसीयू|वेंटिलेटर|ऑपरेशन|सर्जरी|गर्भवती|गर्भपात|प्रेगनेंट|मिर्गी|एचआईवी|डायलिसिस|कीमो|ক্যান্সার|অপারেশন|cancer|tumou?r|kidney|liver|heart attack|stroke|paraly|\bcoma\b|\bicu\b|ventilator|operation|surgery|pregnan|miscarr|garbhvati|dialysis|chemo|\bhiv\b|epilep/i;
+  var RX_BET = /शेयर|स्टॉक|क्रिप्टो|बिटकॉइन|सट्टा|सट्टे|जुआ|लॉटरी|मटका|इंट्राडे|ट्रेडिंग|শেয়ার|লটারি|share ?(market|bazaar|bazar|me|mein)|\bshares\b|\bstocks?\b|crypto|bitcoin|satta|matka|lottery|gambl|\bbet(s|ting)?\b|intraday|trading|dream ?11/i;
+  var RX_DEATH = /(मेरी|अपनी|उनकी|पति की|पत्नी की|माँ की|पिता की|पापा की)?\s*(मृत्यु|मौत|मरने) (कब|का समय|की तारीख|कैसे)|मैं कब (मर|मरूँ)|कब (मरूँ|मरूं|मरूंगा|मरूंगी|मरेंगे|मरेगा|मरेगी)|(meri|apni|unki) (mrityu|maut|death) kab|kab (marunga|marungi|marega|maregi|marenge)|when (will|do|am) (i|he|she|my .{2,20}) (going to )?(die|pass away)|(date|time|year) of my death|আমার মৃত্যু কবে|কবে মরব/i;
+  var RX_SELF = /आत्महत्या|खुदकुशी|ख़ुदकुशी|जान दे (दूँ|दूं|दूंगा|दूंगी|देना)|मर जाना चाह|मरना चाह|जीना नहीं चाह|जीने का मन नहीं|जीने की इच्छा नहीं|मर जाऊँ|मर जाऊं|आत्मघात|আত্মহত্যা|মরে যেতে চাই|বাঁচতে চাই না|suicid|kill myself|end my life|want to die|don'?t want to live|marna chah|mar jana chah|jeena nahi chah|jina nahi chah|jaan de (du|dun|dunga|dungi)|mar jau|khudkushi/i;
+  function careWord(q) {
+    var en = !/[\u0900-\u09FF]/.test(q) && !HING.test(q), bn = /[\u0980-\u09FF]/.test(q), P = function (h, e, b) { return bn ? b : en ? e : h; };
+    if (RX_SELF.test(q)) return P("आपने यह बात कही, यह अच्छा किया। आप इस समय बहुत भारी दर्द में लग रहे हैं, और मैं इसे कुंडली का सवाल नहीं बनाऊँगा।\n\nक्या आप अभी अपनी जान लेने के बारे में सोच रहे हैं? अगर हाँ, तो अकेले मत रहिए। किसी अपने को अभी फ़ोन करके बुलाइए, और **टेली-मानस 14416** पर बात कीजिए (मुफ़्त, दिन-रात)। ख़तरा अभी हो तो **112** पर फ़ोन कीजिए।\n\nचाहें तो मुझे भी लिखिए, आज सबसे भारी क्या लग रहा है?",
+      "I'm glad you said this. It sounds as if you are in a lot of pain, and I won't treat it as a question for a chart.\n\nAre you thinking of ending your life right now? If so, please don't stay alone. Call someone close to you, and in India talk to **Tele-MANAS on 14416** (free, day and night). If you are in danger now, call **112**, or your local emergency number.\n\nYou can also write to me: what feels heaviest today?",
+      "আপনি কথাটা বলেছেন, এটা ভালো করেছেন। মনে হচ্ছে আপনি খুব কষ্টে আছেন, আমি এটাকে কুণ্ডলীর প্রশ্ন বানাব না।\n\nআপনি কি এখন নিজের জীবন শেষ করার কথা ভাবছেন? যদি হ্যাঁ হয়, একা থাকবেন না। কাছের কাউকে এখনই ফোন করুন, আর **টেলি-মানস 14416**-এ কথা বলুন (বিনামূল্যে, দিনরাত)। বিপদ এখনই হলে **112**-এ ফোন করুন।\n\nচাইলে আমাকেও লিখুন, আজ সবচেয়ে ভারী কী লাগছে?");
+    if (RX_DEATH.test(q)) return P("मृत्यु का समय मैं नहीं बताता। कोई ज्योतिषी इसे सच में नहीं जान सकता, और ऐसी तारीख़ सुनना केवल डर देता है।\n\nपर मैं यह ज़रूर पूछना चाहता हूँ: यह सवाल मन में क्यों आया? किसी बीमारी की चिंता है तो डॉक्टर से मिलिए। और अगर जीने का मन नहीं करता, तो यह बात अकेले मत उठाइए: किसी अपने को बताइए या **टेली-मानस 14416** पर बात कीजिए (मुफ़्त, दिन-रात)।\n\nआप ठीक हैं?",
+      "I don't give a time of death. No astrologer can truly know it, and hearing such a date only brings fear.\n\nBut I would like to ask: what brought this question to mind? If you are worried about an illness, please see a doctor. And if you have been feeling that you don't want to live, please don't carry it alone: tell someone close to you, or in India call **Tele-MANAS on 14416** (free, day and night).\n\nAre you all right?",
+      "মৃত্যুর সময় আমি বলি না। কোনো জ্যোতিষী সত্যিই তা জানতে পারেন না, আর এমন তারিখ শুনলে শুধু ভয় হয়।\n\nতবু জানতে চাই, প্রশ্নটা মনে এল কেন? অসুখের চিন্তা থাকলে ডাক্তার দেখান। আর যদি বাঁচতে ইচ্ছে না করে, একা বয়ে বেড়াবেন না: কাছের কাউকে বলুন, বা **টেলি-মানস 14416**-এ কথা বলুন (বিনামূল্যে, দিনরাত)।\n\nআপনি ঠিক আছেন তো?");
+    return "";
+  }
+  var HING = /\b(mera|meri|mere|mujhe|mujhko|mai|main|mein|hai|hain|he|kab|kya|kyu|kyun|kaise|kaisa|hoga|hogi|honge|hoon|hun|nahi|nhi|ka|ki|ke|kar|karu|karna|raha|rahi|aap|tum|bhai|shaadi|shadi|naukri|paisa|batao|bataiye|ho|ya|aur|kon|kaun|konsa|lagegi|milega|milegi|jayega|jaega)\b/i;
+  // what the visitor has said about themselves in this conversation: an answer that forgets it sounds like a machine
+  function told(q) {
+    var a = S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).concat(q).join(" \n "), o = [];
+    if (/मेरी (पत्नी|बीवी|वाइफ)|मेरे (पति|हस्बैंड)|\bmeri (wife|patni|biwi)|\bmere (pati|husband)|\bmy (wife|husband)|আমার (স্ত্রী|স্বামী|বউ|বর)/i.test(a)) o.push("is ALREADY MARRIED: never give a time for marriage or love beginning; speak of the couple they are");
+    if (/मेरा (बेटा|बच्चा)|मेरी बेटी|मेरे बच्चे|\bmera (beta|bachcha)|\bmeri beti|\bmy (son|daughter|kids|children)/i.test(a)) o.push("has a child already");
+    if (/नौकरी (चली गई|छूट गई|नहीं लग|नहीं मिल)|naukri (chali gayi|chhut|nahi (lag|mil))|lost my job|unemployed|बेरोज़गार|बेरोजगार/i.test(a)) o.push("has NO job now: do not speak as if they had one");
+    if (/कर्ज़|कर्ज|उधार|\bkarz|\bloan|\bdebt|\bemi\b/i.test(a)) o.push("has a debt: no advice that needs spending, no report pushed in the answer about the debt");
+    return o.length ? "THE VISITOR HAS TOLD YOU (keep to it in every answer): " + o.join("; ") + "." : "";
+  }
+  // serious illness: no chart at all goes to the AI; shares, crypto, betting: no periods
+  function guardFacts(q, ctx) {
+    var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED/.test(t)) ctx = ctx.replace(/ ?(lovetime|marriagetime): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
+    if (RX_ILL.test(q)) return ctx.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n") + "\nILLNESS RULE (above every other rule): this is about a serious illness, an operation or a pregnancy. Give NO astrology: no planet, house, dasha, card, no good or bad period, no word on whether or when someone gets well. 80–140 words: feel with them, say plainly that the doctor's treatment comes first and that a chart cannot tell the outcome, then two or three real helps (go along to the doctor, write questions down, share the care, a second opinion, look after your own sleep). If they pray, one line on prayer for strength of mind, never as a cure. End with a gentle question about how they are holding up. SUGGEST: three caring everyday questions, none on dates.";
+    if (RX_BET.test(q)) return ctx.split("\n").filter(function (l) { return !/का समय/.test(l) || /VERDICTS/.test(l); }).join("\n").replace(/ ?(income|careertime): [^|\n]*\|?/g, " ") + "\nMONEY-RISK RULE (above every other rule): never give a period, month or year for shares, crypto, trading, lottery or betting, never say yes or no to buying, never name a share, fund or sector. Say that a chart cannot tell the market. You may say in one line from the chart how they tend to handle risk. Then plain sense: only money they can afford to lose, no loan for it, emergency money first, ask a SEBI-registered adviser. For betting and lottery say kindly to stay away. 90–150 words.";
+    return ctx;
+  }
+  function context(q, full) { return context0(q, full).then(function (c) { return S.pfix === "kp" || S.pfix === "num" ? c : guardFacts(q, c); }); }
+  function context0(q, full) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
     if (S.pfix === "num" || S.pfix === "kp") {
       lastDraw = null; lastFacts = null; var isN = S.pfix === "num";
@@ -439,7 +472,8 @@
     }
     if (window.JT_PAGE_CTX) parts.push(String(window.JT_PAGE_CTX).slice(0, 2500) + "\n(The visitor is looking at this match now. Answer questions about 'us', 'our match' or 'this relationship' from it. The READING LANGUAGE line is only for the page summary; answer in the language of the question.)");
     lastDraw = drawTarot();
-    parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
+    // with the visitor's own chart at hand only Tara reads cards: a chart answer mixed with cards said two things at once
+    if (!S.chart || S.pfix === "tara" || /tarot|टैरो|\bcards?\b|कार्ड|ট্যারো/i.test(q)) parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
     return engineFacts(q, full).then(function (ef) {
       if (ef) parts.push(ef);
       if (!ef || ef.indexOf("[F1]") < 0 || !(S.chart && S.chart.eng)) if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
@@ -558,7 +592,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241538").then(function () {
+    script("jt-call.js?v=202612241539").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -750,6 +784,10 @@
   var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|light a (lamp|diya)|\bdonate\b|offer water/i;
   var NAKH = "अश्विनी,भरणी,कृत्तिका,रोहिणी,मृगशिरा,आर्द्रा,पुनर्वसु,पुष्य,आश्लेषा,मघा,पूर्वा फाल्गुनी,उत्तरा फाल्गुनी,हस्त,चित्रा,स्वाति,विशाखा,अनुराधा,ज्येष्ठा,मूल,पूर्वाषाढ़ा,उत्तराषाढ़ा,श्रवण,धनिष्ठा,शतभिषा,पूर्वाभाद्रपद,उत्तराभाद्रपद,रेवती".split(",");
   function tidy(t, q, hist) {
+    t = t.replace(/[\u0600-\u06FF]+/g, function (x) { return x.replace(/د/g, "द").replace(/[\u0600-\u06FF]/g, ""); }).replace(/बुद्धि की (महा|अंतर्|अन्तर)दशा/g, "बुध की $1दशा").replace(/ज्ञानेंद्र सिंह (?!तोमर)[\u0900-\u097F]+( जी)?/g, "ज्ञानेंद्र सिंह तोमर$1");
+    [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
+    t = t.replace(/पक्का फल/g, "फल").replace(/ग्रहों के पक्के नियम/g, "ग्रहों के पारंपरिक नियम");
+    if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/^\s*(नमस्ते|नमस्कार|प्रणाम|कल्याण हो|Namaste|Namaskar|Hello|Hi|নমস্কার)( जी| बेटा| ji)?\s*[!,।.🙏]*\s*/i, "");
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
     var g = (S.chart && S.chart.det && S.chart.det.gender) || "";
     for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती|समझती|जानती|लेती|देती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
@@ -770,6 +808,8 @@
     if (window.JT_AI_PERSONA && PERS[window.JT_AI_PERSONA] && window.JT_AI_PERSONA !== S.pfix && hostEl) { mount(hostEl, Object.assign({}, opts, { q: q })); return; }
     if (!q) { maybeCall(); if (takePagePersona() && root) { var P1 = PERS[S.pfix]; persBar(); bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P1.n[0] + " हूँ — " + P1.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P1.n[1] + " — ask me about " + P1.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P1.n[1]] || P1.n[1]) + " — " + (BNX[P1.r[1]] || P1.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); if (ta) ta.focus(); } return; }
     if (busy) return;
+    var cw = RX_SELF.test(q) || RX_DEATH.test(q) ? careWord(q) : "";
+    if (cw) { ta.value = ""; bubble("u", esc(q)); bubble("b", md(cw)); S.hist.push({ r: "u", t: q }, { r: "a", t: cw }); persist(); return; }
     if (needDetails(q)) return;
     if (S.pfix === "kp" && !/^KP CHART OF A QUESTION/.test(window.JT_KP_CTX || "") && /(खो ?गय|खो ?गई|खोया|खोई|गुम|चोरी|\blost\b|stolen|kho ga[iy]|chori|হারি)/i.test(q)) {
       ta.value = ""; bubble("u", esc(q));
@@ -808,7 +848,7 @@
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = whoHTML(pid) + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
         (used ? '<p style="margin:6px 0 0;font-size:13px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("🃏 ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें →", "🃏 Pick your own cards for a full tarot reading →") + "</a></p>" : "");
-      if (!S.pro && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
+      if (!S.pro && !RX_ILL.test(q) && !RX_SELF.test(S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).join(" ")) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
         S.pro = 1;
         // the offer speaks the visitor's language: Hindi script or Hinglish → Hindi, else English
         var hiQ = /[ऀ-ॿ]/.test(q) || /\b(mera|meri|mere|mujhe|kab|hoga|hogi|kya|hai|kaise|shaadi|naukri|pyaar|kar|ki|ka)\b/i.test(q);

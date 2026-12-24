@@ -423,10 +423,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt18");
+  let t = cache.get("ai:prompt19");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt18", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt19", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -489,7 +489,7 @@ function ai(b) {
     (b.abroad === true ? "VISITOR: outside India — quote prices in US dollars from PRICES ABROAD.\n" : "") + (PERS[b.persona] || b.abroad === true ? "\n" : "");
   const note = rep + tar + (wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here; today's panchang IS in FACTS — answer panchang, muhurat and festival questions directly from it, then add the panchang link only as “more”). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "");
   const mid = (!b.mode || b.mode === "tarot" && !b.again) ? followNote(b) : "", ack = !!mid && isAck(b);   // an "ok" goes without FACTS, or the model reads the chart all over again
-  const contents = hist.concat([{ role: "user", parts: [{ text: ack ? "The visitor wrote only: “" + q + "”." + mid : note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q + mid }] }]);
+  const contents = hist.concat([{ role: "user", parts: [{ text: ack ? "The visitor wrote only: “" + q + "”." + mid : note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q + mid + (!b.mode && langOf(q) && w3(q) ? "\n\n(Answer in " + langOf(q) + ".)" : "") }] }]);
   const models = String(pr.getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
   let text = "", err = "";
   for (let i = 0; i < models.length && !text; i++) {
@@ -688,9 +688,21 @@ function followNote(b) {
     (isAck(b) ? " The visitor is only acknowledging your last answer, not asking anything: reply in one or two short, warm sentences, with no reading, no headings, no chart facts, no links, no reports and no prices, and leave out the SUGGEST line. If your last message ended with an offer or a question, you may take that one step in two or three sentences." : "");
 }
 function askLang(q) {
-  q = String(q || "");
-  const l = /[\u0980-\u09FF]/.test(q) ? "Bengali, in Bengali script" : /[\u0900-\u097F]/.test(q) ? "Hindi, in Devanagari letters" : /[a-z]/i.test(q) ? "the language of the question: plain English if it is written in English (then no Hindi sentence at all; the Hindi examples above only show the tone), Hinglish in Roman letters only if the question itself is Hindi typed in Roman letters, with any spelling (\"mere pas riste bahot aate he\")" : "";
+  const l = langOf(q);
   return l ? "\n\nLAST CHECK, LANGUAGE: write the whole answer, headings and SUGGEST line in " + l + ". Two exceptions: if the visitor asks, now or earlier, for a language by name (\"Hindi me likho\"), use that one from then on, Hindi in Devanagari; and if the message is only a word or two like ok, yes or haan, a name or a date, stay in the language of the conversation so far. Never use a letter of the Urdu/Arabic script." : "";
+}
+// English or Hindi in Roman letters? Decided by common words: left to the model, English questions came back in Hindi
+function w3(q) { return String(q).trim().split(/\s+/).length > 2; }
+function langOf(q) {
+  q = String(q || "");
+  if (/[\u0980-\u09FF]/.test(q)) return "Bengali, in Bengali script (no Hindi sentence at all; the Hindi in FACTS and examples must be put into Bengali)";
+  if (/[\u0900-\u097F]/.test(q)) return "Hindi, in Devanagari letters";
+  if (!/[a-z]/i.test(q)) return "";
+  const w = q.toLowerCase().match(/[a-z']+/g) || [], n = function (re) { return w.filter(function (x) { return re.test(x); }).length; };
+  const en = n(/^(the|is|are|am|was|will|would|should|can|could|do|does|did|my|me|i|i'm|you|your|he|she|we|they|it|this|that|what|when|which|why|how|who|where|for|of|to|in|on|and|or|if|not|with|about|from|have|has|been|be|get|a|an|there|any|tell)$/);
+  const hi = n(/^(mera|meri|mere|mujhe|mujhko|mujh|mai|main|mein|me|hai|hain|he|h|kab|kya|kyu|kyun|kyon|kaise|kaisa|kaisi|hoga|hogi|honge|hoon|hun|hu|nahi|nhi|nahin|ka|ki|ke|ko|se|par|kar|karu|karun|karna|karo|raha|rahi|rahe|aap|tum|bhai|shaadi|shadi|naukri|paisa|paise|batao|bataiye|ho|ya|aur|kon|kaun|konsa|lagegi|lagega|milega|milegi|jayega|jayegi|jaega|sakta|sakti|chahiye|abhi|bhi|wo|woh|vo|uska|uski|apna|apni|aayegi|aayega|kitna|kitne|sach|accha|achha|gaya|gayi|diya|liye|le|lu|lun|du|dun)$/);
+  if (!en && !hi) return "";
+  return hi >= en ? "Hinglish: Hindi words typed in Roman letters, the way the visitor wrote, no Devanagari letter" : "plain English (no Hindi sentence at all; Hindi lines in FACTS and in the examples must be put into English)";
 }
 // the page works out the language of a tarot question; the earlier messages may be in another one
 function tarotLang(l) {
