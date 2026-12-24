@@ -1,0 +1,40 @@
+/* ==========================================================================
+   JYOTISH TARK: KP PAGE (kp-astrology.html, en/kp-astrology.html)
+   The form and result of the kundali page (jt-kundali.css) on the report page layout (jt-report.css).
+   ========================================================================== */
+#main.rp .kn-f { margin: 20px 0 0; }
+#main.rp .kn-f .kn-n, #main.rp .kn-f .kn-e { font-size: 15px; line-height: 1.5; }
+#main.rp .kn-f .kn-n { color: #6B5444; } #main.rp .kn-f .kn-n.ok { color: #166534; } #main.rp .kn-f .kn-e { margin-top: 6px; font-size: 16px; color: #B3261E; }
+.kn-g.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rp .kn-f .kp-list { position: absolute; left: 0; right: 0; z-index: 30; max-height: 264px; margin: 4px 0 0; padding: 0; overflow: auto; list-style: none; border: 1.5px solid #A08A6C; border-radius: 8px; background: #FFFFFF; box-shadow: 0 8px 20px rgba(43, 24, 16, .14); }
+.kp-list li { display: flex; align-items: center; min-height: 48px; padding: 6px 14px; border-bottom: 1px solid #E8DCC4; color: #2B1810; font-size: 17px; line-height: 1.4; cursor: pointer; }
+.kp-list li:last-child { border-bottom: 0; } .kp-list li:is(:hover, [aria-selected="true"]) { background: #FBF6EC; color: #7A1F1F; }
+#main.rp .kn-lk { min-height: 44px; }
+#kpRes:empty { display: none; }
+body.kp-done .kp-top { display: none; } body:not(.kp-done) #kpRes { display: none; }
+
+/* result */
+#kpRes { padding-top: 16px; scroll-margin-top: 72px; }
+#main.rp #kpRes .kn-top h2 { font-size: 30px; }
+#kpRes dd.v-good { color: #166534; } #kpRes dd.v-mixed { color: #8A4B08; } #kpRes dd.v-weak { color: #9A3412; }
+#main.rp .kp-m { margin-top: 12px; font-size: 15px; line-height: 1.55; color: #6B5444; }
+.kp-ch { max-width: 440px; margin-left: 0; }
+.kp-ch .cp { font: 600 15px Mukta, sans-serif; fill: #2B1810; text-anchor: middle; } .kp-ch .cn { font: 500 14px Mukta, sans-serif; fill: #7A1F1F; text-anchor: middle; }
+.kp-ch figcaption { margin-top: 8px; font-size: 15px; color: #6B5444; }
+.kp-tabs details > div { padding-bottom: 16px; }
+#main.rp .kp-tabs .rp-tb { margin-top: 0; }
+#main.rp .rp-tb small { display: block; font-size: 15px; font-weight: 400; line-height: 1.45; color: #6B5444; }
+#main.rp .kp-tabs .rp-tb td { font-variant-numeric: tabular-nums; } #main.rp .kp-tabs .rp-tb td:first-child { color: #2B1810; }
+#main.rp .rp-tb td b { font-weight: 600; }
+#main.rp .kp-w .rp-tb td:last-child { font-weight: 400; }
+
+/* paying */
+#main.rp #kpPay { max-width: 480px; }
+.kp-promo summary { font-size: 17px !important; min-height: 52px !important; }
+.kp-promo form { display: flex; gap: 8px; max-width: 480px; } .kp-promo form .kn-i { flex: 1 1 0; }
+.kp-promo form button { flex: none; min-height: 52px; padding: 0 20px; border: 1.5px solid #7A1F1F; border-radius: 8px; background: none; color: #7A1F1F; font: 600 17px/1.3 var(--jt-sans); cursor: pointer; }
+#main.rp #kpPromoMsg { min-height: 26px; margin-top: 8px; padding: 0 0 12px; font-weight: 600; color: #2B1810; }
+#main.rp h3 { margin: 24px 0 0; font: 600 20px/1.4 var(--jt-sans) !important; color: #2B1810; }
+#main.rp .rp-s > h2 + p, #main.rp h3 + p { margin-top: 8px; } #main.rp .rp-s > p + p { margin-top: 12px; }
+#main.rp .kn-f .kn-n { margin-top: 6px; } #main.rp .rp-tb + p { margin-top: 12px; } #main.rp .rp-tb caption { padding-bottom: 4px; text-align: left; } #kpNow .rp-sm { margin-top: 12px !important; }
+html.jtd body #main .kp-ch path[fill="#F6E6CC"] { fill: #4A2C20 !important; }

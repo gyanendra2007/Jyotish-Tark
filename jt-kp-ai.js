@@ -105,7 +105,7 @@
     return L.join("\n");
   }
   // o = form details, paid, next() = open the chart / report
-  function show(o, paid, next) {
+  function show(o, paid, next, html) {
     var en = o.lang === "en", T = function (h, e) { return en ? e : h; }, R, F;
     try { R = read(o); F = facts(o, R); } catch (e) { return next(); }     // the report must open whatever happens here
     window.JT_KP_CTX = F; try { sessionStorage.setItem("jt-kp-ctx", F); } catch (e) { /* */ }
@@ -115,18 +115,21 @@
     var Q = minor ? [T("मुझे पढ़ाई में किस विषय पर ध्यान देना चाहिए?", "Which subjects should I focus on?"), T("मेरे लिए कौन-सा करियर ठीक रहेगा?", "Which career would suit me?")]
       : married ? [T("मेरे काम में तरक्की कब होगी?", "When will I grow in my work?"), T("पैसा कब टिकेगा?", "When will my savings grow?"), T("अपना घर कब होगा?", "When will I have my own home?")]
         : [T("मेरी शादी का सबसे अच्छा समय कब है?", "When is my best time for marriage?"), T("मेरी नौकरी कब लगेगी?", "When will I get a job?"), T("पैसा कब सुधरेगा?", "When will my finances improve?")];
-    window.JTSaar.show({
+    var S = {
       lang: o.lang, persona: "kp", ev: "kp", next: next,
       h1: o.name ? o.name + T(" जी, आपकी KP कुंडली का सार", ", your KP chart in short") : T("आपकी KP कुंडली का सार", "Your KP chart in short"),
       sub: T("पहले काम की बातें पढ़ लीजिए, पूरी कुंडली नीचे के बटन से खुलेगी।", "Read the main points first. The full chart opens from the button below."),
-      cards: keys.map(function (k) { var A = AREA[k], r = R.a[k]; return { i: A[5], t: en ? A[4] : A[3], v: WORD[r.lv][en ? 1 : 0], k: r.lv, s: firmText(r, en) }; }),
+      cards: keys.map(function (k) { var A = AREA[k], r = R.a[k]; return { i: A[5], t: en ? A[4] : A[3], v: WORD[r.lv][en ? 1 : 0], k: r.lv, s: firmText(r, en), f: r.firm }; }),
       now: R.now ? T("अभी <b>" + pn(R.now.md.lord) + "</b> की महादशा में <b>" + pn(R.now.ad.lord) + "</b> की अंतर्दशा चल रही है, " + my(R.now.ad.end) + " तक।", "You are in the <b>" + R.now.md.lord + "</b> mahadasha and <b>" + R.now.ad.lord + "</b> antardasha, until " + my(R.now.ad.end) + ".") + (R.loose ? "<br>🕐 " + T("KP में मिनट मायने रखते हैं: जन्म समय 4 मिनट बदले तो " + R.count + " में से " + R.loose + " फ़ैसले बदलते हैं। समय पक्का न हो तो नीचे वाली प्रश्न कुंडली बेहतर है।", "In KP minutes matter: if the birth time is 4 minutes off, " + R.loose + " of " + R.count + " verdicts change. If you are unsure of the time, use the question chart on this page.") : "") : "",
       askT: T("आचार्य वेदांत से पूछिए", "Ask Acharya Vedant"), qs: Q, btn: paid ? T("पूरी रिपोर्ट खोलें", "Open the full report") : T("मेरी KP कुंडली खोलें", "Open my KP chart"),
       ai: { fix: function (t) { return clean(t, F, true); }, mode: "kpsum", persona: "kp", ctx: "READING LANGUAGE: " + (en ? "English" : "Hindi in Devanagari, simple everyday words") + "\n" + F.replace(/^Ruling planets[^\n]*\n?/m, ""),
         title: T("🎯 आचार्य वेदांत का सार", "🎯 Acharya Vedant’s summary"), load: T("आपकी कुंडली पढ़ी जा रही है…", "Reading your chart…"),
         note: T("यह सार AI ने KP के पारंपरिक नियमों से लिखा है। समय केवल संकेत है, पक्की भविष्यवाणी नहीं।", "AI wrote this summary from traditional KP rules. The periods are indications, not certain predictions."),
         q: "Write the short summary of this KP chart. Areas shown above: " + keys.map(function (k) { return AREA[k][4]; }).join(", ") + "." }
-    });
+    };
+    // the free chart is shown on the page itself (jt-kp.js); a paid report keeps the summary screen
+    try { if (!paid && window.JTKPForm && window.JTKPForm.result(o, S, R, html, next)) return; } catch (e) { console.warn("kp result:", e); }
+    window.JTSaar.show(S);
   }
   // ---------- KP prashna: one question, one number from 1 to 249, no birth time ----------
   // cusp judged, helping, opposing houses. Judged for the site's own place (Lucknow), as KP does for the astrologer's place.

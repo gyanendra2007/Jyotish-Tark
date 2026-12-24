@@ -104,7 +104,7 @@ for hi, en, bn, _ in RASHI: D[hi] = (en, bn)
 
 # ---------- home of Dec 2026 (one question, three ways to start) ----------
 D.update({
-    '24 अध्याय: विवाह, करियर, घटनाओं का समय': ('24 chapters: marriage, career, timing of events', '২৪ অধ্যায়: বিবাহ, কেরিয়ার, ঘটনার সময়'),
+    '22 भाग: विवाह, करियर, घटनाओं का समय': ('22 parts: marriage, career, timing of events', '২২ ভাগ: বিবাহ, কেরিয়ার, ঘটনার সময়'),
     '3 टैरो कार्ड से': ('From 3 tarot cards', '৩টি ট্যারো কার্ড থেকে'),
     '35+ पेज: करियर, धन, विवाह, दशा': ('35+ pages: career, money, marriage, dasha', '৩৫+ পাতা: কেরিয়ার, অর্থ, বিবাহ, দশা'),
     '36 गुण, मंगल दोष, दशा का मेल': ('36 gunas, Mangal dosha, dasha match', '৩৬ গুণ, মঙ্গল দোষ, দশার মিল'),

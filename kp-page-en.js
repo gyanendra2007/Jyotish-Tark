@@ -16,15 +16,16 @@
 
   const CSS = `
   .jtx-ov{position:fixed;inset:0;z-index:300;background:rgba(20,10,5,.78);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Mukta',system-ui,sans-serif}
-  .jtx-card{width:100%;max-width:460px;background:#FBF6EC;border:3px double #B8892B;border-radius:16px;padding:22px;color:#2B1810;text-align:center}
-  .jtx-card h2{margin:0 0 8px;font-size:23px;color:#7A1F1F;line-height:1.3}.jtx-card p{margin:0 0 12px;font-size:16px;color:#4A3628;line-height:1.6}
-  .jtx-spin{width:42px;height:42px;margin:6px auto 14px;border:4px solid #E9D9B4;border-top-color:#7A1F1F;border-radius:50%;animation:jtxs 1s linear infinite}
+  .jtx-card{width:100%;max-width:440px;background:#FBF6EC;border-radius:8px;padding:24px 20px;color:#2B1810;text-align:center}
+  .jtx-card h2{margin:0 0 8px;font:400 24px/1.35 'Tiro Devanagari Hindi',serif;color:#2B1810}.jtx-card p{margin:0 0 16px;font-size:17px;color:#4A3628;line-height:1.6}
+  .jtx-spin{width:36px;height:36px;margin:4px auto 14px;border:3px solid #E8DCC4;border-top-color:#7A1F1F;border-radius:50%;animation:jtxs 1s linear infinite}
   @keyframes jtxs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.jtx-spin{animation:none}}
-  .jtx-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:0;border-radius:10px;background:#7A1F1F;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}
-  .jtx-btn.g{background:#15803D}.jtx-btn.l{background:#FFFFFF;color:#7A1F1F;border:1.5px solid #7A1F1F}.jtx-btn:focus-visible{outline:3px solid #B8892B;outline-offset:2px}
-  .jtx-view{position:fixed;inset:0;z-index:310;background:#3B2A20;display:flex;flex-direction:column}
-  .jtx-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#7A1F1F;color:#FFFFFF;font-family:'Mukta',system-ui,sans-serif}
-  .jtx-top b{flex:1 1 220px;font-size:16px;line-height:1.35}.jtx-top small{display:block;font-weight:400;font-size:13px;color:#F3E9D6}
+  .jtx-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:1.5px solid transparent;border-radius:8px;background:#7A1F1F;color:#FFFFFF;font:600 17px/1.3 'Mukta',system-ui,sans-serif;cursor:pointer;text-decoration:none}
+  .jtx-btn.g{background:#166534}.jtx-btn.l{background:#FFFFFF;color:#7A1F1F;border-color:#7A1F1F}.jtx-btn:focus-visible{outline:3px solid #B8892B;outline-offset:2px}
+  .jtx-view{position:fixed;inset:0;z-index:310;background:#FBF6EC;display:flex;flex-direction:column}
+  .jtx-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#FBF6EC;color:#2B1810;border-bottom:1px solid #E8DCC4;font-family:'Mukta',system-ui,sans-serif}
+  .jtx-top b{flex:1 1 260px;font-size:18px;font-weight:600;line-height:1.4}.jtx-top small{display:block;font-weight:400;font-size:15px;color:#6B5444}
+  .jtx-top .jtx-btn{flex:1 1 auto}.jtx-top .t{border:0;background:none;color:#7A1F1F;text-decoration:underline;text-underline-offset:5px;padding:8px 10px}@media (min-width:760px){.jtx-top .jtx-btn{flex:none}}
   .jtx-view iframe{flex:1;width:100%;border:0;background:#EDE6D9}
   html.jtx-on .jt-bot,html.jtx-on .jt-ad,html.jtx-on .whatsapp-float{display:none!important}`;
   let cssDone = false;
@@ -50,9 +51,9 @@
     const en = o.lang === "en", T = (h, e) => (en ? e : h);
     const v = document.createElement("div");
     v.className = "jtx-view";
-    v.innerHTML = `<div class="jtx-top"><b>${paid ? T("Your detailed KP birth chart is ready 🙏", "Your detailed KP Janm Kundali is ready 🙏") : T("Your free KP kundali is ready", "Your free KP chart is ready")}<small>${T("\"Download PDF\" , then choose \"Save as PDF\" in the print window.", "Press \"Download PDF\", then choose \"Save as PDF\" in the print window.")}</small></b>
-      <button type="button" class="jtx-btn g" id="jtxPdf">${T("Download PDF", "Download PDF")}</button>
-      <a class="jtx-btn l" href="${wa(T(`Hello, my KP report is ready (name ${o.name}). I want to ask a question.`, `Hello, my KP report is ready (name ${o.name}). I have a question.`))}" target="_blank" rel="noopener">${T("WhatsApp help", "WhatsApp help")}</a>
+    v.innerHTML = `<div class="jtx-top"><b>${paid ? T("Your detailed KP report is ready", "Your detailed KP Janm Kundali is ready") : T("Your free KP kundali is ready", "Your free KP chart is ready")}<small>${T("\"Download PDF\" , then choose \"Save as PDF\" in the print window.", "Press \"Download PDF\", then choose \"Save as PDF\" in the print window.")}</small></b>
+      <button type="button" class="jtx-btn" id="jtxPdf">${T("Download PDF", "Download PDF")}</button>
+      <a class="jtx-btn t" href="${wa(T(`Hello, my KP report is ready (name ${o.name}). I want to ask a question.`, `Hello, my KP report is ready (name ${o.name}). I have a question.`))}" target="_blank" rel="noopener">${T("WhatsApp help", "WhatsApp help")}</a>
       <button type="button" class="jtx-btn l" id="jtxClose">${T("Close", "Close")}</button></div><iframe title="${T("KP report", "KP report")}"></iframe>`;
     document.body.appendChild(v);
     const fr = v.querySelector("iframe");
@@ -71,6 +72,7 @@
   // ---------- form ----------
   function readForm(needAll) {
     const f = $("kpForm"); if (!f) return null;
+    if (needAll !== false && window.JTKPForm && !window.JTKPForm.check()) return null;   // jt-kp.js shows each mistake under its field
     const o = { name: f.kpName.value.trim(), dob: f.kpDob.value, time: f.kpTime.value, place: f.kpPlace.value.trim(), lat: parseFloat(f.kpPlace.dataset.lat), lng: parseFloat(f.kpPlace.dataset.lng), lang: (f.querySelector("input[name=kpLang]:checked") || {}).value || "hi", gender: f.kpGender ? f.kpGender.value : "", status: f.kpStatus ? f.kpStatus.value : "single" };
     const err = $("kpErr");
     const miss = [];
@@ -128,7 +130,7 @@
       let html;
       try { html = window.JTKPReport.build({ ...o, paid, orderId }); }
       catch (e) { overlay(`<h2>The report could not be made</h2><p>${esc(e.message || e)}</p><a class="jtx-btn g" href="${wa("Hello, my KP report was not made automatically. Please help.")}" target="_blank" rel="noopener">Send a WhatsApp message</a> <button class="jtx-btn l" type="button" onclick="this.closest('.jtx-ov').remove();document.documentElement.classList.remove('jtx-on')">Close</button>`); return; }
-      if (window.JTKPAI) { closeOverlay(); window.JTKPAI.show(o, paid, () => viewer(html, o, paid)); } else viewer(html, o, paid);
+      if (window.JTKPAI) { closeOverlay(); window.JTKPAI.show(o, paid, () => viewer(html, o, paid), html); } else viewer(html, o, paid);
     }, 300), () => overlay(`<h2>The page did not load fully</h2><p>Please check your internet and open the page again.</p><button class="jtx-btn" type="button" onclick="location.reload()">Open again</button>`));
   }
 
@@ -149,11 +151,11 @@
     f.addEventListener("input", () => { const e = $("kpErr"); if (e && !e.hidden && readForm(false)) { const o = readForm(false); if (o.name && o.dob && o.time && !isNaN(o.lat)) e.hidden = true; } });
     f.addEventListener("submit", (e) => { e.preventDefault(); const o = readForm(); if (o) { ga("kp_free"); buildAndShow(o, false); } });
     const pay = $("kpPay");
-    if (pay && CO() && CO().currency("kp") === "USD") pay.textContent = `💳 Pay ${CO().price("kp").txt} — international cards`;
-    if (pay && window.JTRef && window.JTRef.offer("kp")) { pay.insertAdjacentHTML("beforebegin", window.JTRef.note("kp")); pay.textContent = "💳 Pay ₹44 (friend discount) — Card / UPI"; }
+    if (pay && CO() && CO().currency("kp") === "USD") pay.textContent = `Pay ${CO().price("kp").txt} — international cards`;
+    if (pay && window.JTRef && window.JTRef.offer("kp")) { pay.insertAdjacentHTML("beforebegin", window.JTRef.note("kp")); pay.textContent = "Get the report for ₹44 (friend discount)"; }
     if (pay) pay.addEventListener("click", (e) => {
       e.preventDefault();
-      const o = readForm(); if (!o) { $("kpForm").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      const o = readForm(); if (!o) { if (!window.JTKPForm) $("kpForm").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       if (CO()) { saveOrder(o, {}); CO().pay("kp", det(o), { title: o.lang === "en" ? "Detailed KP report" : "Detailed KP report", lang: o.lang }); return; }
       const rl = window.JTRef && window.JTRef.link("kp");
       saveOrder(o, rl ? { ref: window.JTRef.code() } : {}); ga("begin_checkout", { value: rl ? 269 : 299, currency: "INR", items: [{ item_name: "KP report" }] });
@@ -197,7 +199,7 @@
     try { order = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { order = null; }
     if (order && Date.now() - (order.ts || 0) > 30 * 864e5) order = null;
     if (!order || !order.dob || !order.time || isNaN(order.lat)) {
-      overlay(`<h2>Thank you for the payment 🙏</h2><p>Your birth details were not found on this phone/browser (maybe the payment was made from another phone). Send your name, date, time and place of birth on WhatsApp — the report will be sent there.</p><a class="jtx-btn g" href="${wa("Hello, I have paid for the ₹99 KP report. My details: ")}" target="_blank" rel="noopener">Send a WhatsApp message</a>`);
+      overlay(`<h2>Thank you for the payment</h2><p>Your birth details were not found on this phone/browser (maybe the payment was made from another phone). Send your name, date, time and place of birth on WhatsApp — the report will be sent there.</p><a class="jtx-btn g" href="${wa("Hello, I have paid ₹99 for the KP report. My details: ")}" target="_blank" rel="noopener">Send a WhatsApp message</a>`);
       return;
     }
     buildAndShow(order, true, order.oid);
