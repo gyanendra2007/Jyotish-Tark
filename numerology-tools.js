@@ -301,6 +301,8 @@
     }, LANG);
     if (e) out.scrollIntoView({ behavior: "smooth", block: "start" });
     track("numerology_report", { mulank: p.mulank, lang: LANG });
+    // the short summary page (jt-num-ai.js) opens over a report the visitor asked for, not on a language switch
+    if (e) { try { document.dispatchEvent(new CustomEvent("jt:num-ready", { detail: { M, lang: LANG, next: () => out.scrollIntoView({ block: "start" }) } })); } catch (x) { /* old browsers */ } }
   }
 
   // ---------- PDF (print-ready A4 document in a new tab) ----------

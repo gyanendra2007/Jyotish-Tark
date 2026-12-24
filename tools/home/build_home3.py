@@ -534,7 +534,7 @@ def tools_box(html, lg):
         a = html.find('<form class="jh-form" id="enQuick"')
     if 'id="jht"' in html:
         html = re.sub(r'<div class="jht-tabs".*?</div>', lambda m: bar, html, count=1, flags=re.S)
-        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=62', html)
+        return re.sub(r'jt-home-tools\.js\?v=\d+', 'jt-home-tools.js?v=63', html)
     if a < 0:
         return html
     b = html.index('</form>', a) + len('</form>')

@@ -23,7 +23,7 @@
   function load(k, d) { try { var v = JSON.parse(sessionStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   var S = load("jt-ai", { hist: [], chart: null });
-  if (S.pfix === "kp" && !/kp-astrology/.test(location.pathname)) { S.pfix = S.plast = ""; S.hist = []; }   // the KP expert stays on the KP page, so the two systems never mix in one chat
+  if ((S.pfix === "kp" && !/kp-astrology/.test(location.pathname)) || (S.pfix === "num" && !/numerology/.test(location.pathname))) { S.pfix = S.plast = ""; S.hist = []; }   // the KP and numerology experts stay on their own pages, so two systems never mix in one chat
   var OWNER = (function () { try { var k = new URLSearchParams(location.search).get("jtowner"); if (k === "off") localStorage.removeItem("jt-owner"); else if (k) localStorage.setItem("jt-owner", k.slice(0, 80)); return localStorage.getItem("jt-owner") || ""; } catch (e) { return ""; } })();
   var SID = (function () { try { var x = localStorage.getItem("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("jt-ai-sid", x); } return x; } catch (e) { return "anon"; } })();
   function persist() { S.hist = S.hist.slice(-20); save("jt-ai", S); }
@@ -410,6 +410,7 @@
   function kpCtx() { try { return window.JT_KP_CTX || sessionStorage.getItem("jt-kp-ctx") || ""; } catch (e) { return window.JT_KP_CTX || ""; } }
   function context(q, full) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
+    if (S.pfix === "num") { lastDraw = null; lastFacts = null; var nc = ""; try { nc = window.JT_NUM_CTX || sessionStorage.getItem("jt-num-ctx") || ""; } catch (e) { /* */ } return Promise.resolve(parts.concat(nc || "No numerology report yet: ask the visitor to fill name and date of birth on [numerology](numerology.html).").join("\n")); }
     if (S.pfix === "kp") { lastDraw = null; lastFacts = null; return Promise.resolve(parts.concat(kpCtx() || "No KP chart yet: ask the visitor to make it on [KP kundali](kp-astrology.html).").join("\n")); }
     if (window.JT_PAGE_CTX) parts.push(String(window.JT_PAGE_CTX).slice(0, 2500) + "\n(The visitor is looking at this match now. Answer questions about 'us', 'our match' or 'this relationship' from it. The READING LANGUAGE line is only for the page summary; answer in the language of the question.)");
     lastDraw = drawTarot();
@@ -451,7 +452,7 @@
   }
 
   // ---------- UI ----------
-  var CSS = ".jt-ai[data-p=kp] [data-k=chart]{display:none!important}.jt-ai{display:flex;flex-direction:column;gap:8px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}" +
+  var CSS = ".jt-ai[data-p=kp] [data-k=chart],.jt-ai[data-p=num] [data-k=chart]{display:none!important}.jt-ai{display:flex;flex-direction:column;gap:8px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}" +
     ".jt-ai-log{display:flex;flex-direction:column;gap:10px;max-height:min(52vh,430px);overflow-y:auto;padding:2px 2px 4px;overscroll-behavior:contain}.jt-ai-host{display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}.jt-ai-host>.jt-ai{flex:1;min-height:0;gap:0}.jt-ai-host .jt-ai-log{flex:1;min-height:0;max-height:none;padding:18px 18px 12px}.jt-ai-host .jt-ai-foot{display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;background:#fff;border-top:1px solid #EADFC9;box-shadow:0 -8px 20px rgba(43,24,16,.05)}.jt-ai-host .jt-ai-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.jt-ai-host .jt-ai-chips>*{flex:none}.jt-ai-in{animation:jtaiIn .35s ease-out}@keyframes jtaiIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.jt-ai-wel{text-align:center;padding:4px 2px 8px}.jt-ai-wheel{width:96px;height:96px;margin:0 auto 6px;animation:none}@keyframes jtaiSpin{to{transform:rotate(360deg)}}.jt-ai-wel h3{margin:4px 0 4px;font:700 22px/1.3 Mukta,system-ui,sans-serif;color:#4A1230}.jt-ai-wel>p{margin:0 auto 12px;max-width:440px;font-size:15.5px;line-height:1.55;color:#5B4636}.jt-ai-today{display:grid;gap:4px;text-align:left;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#FFF6DF,#FDEBD0);border:1px solid #EBCF94;font-size:14.5px;color:#3B2416;min-height:84px}.jt-ai-today b.h{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9A3412}.jt-ai-today span{display:block}.jt-ai-today a{justify-self:start;color:#7A1F1F;font-weight:700}.jt-ai-sk{height:12px;border-radius:6px;background:linear-gradient(90deg,#F3E2BE,#FBF1DC,#F3E2BE);background-size:200% 100%;animation:jtaiSk 1.2s infinite}@keyframes jtaiSk{to{background-position:-200% 0}}.jt-ai-wel>p.jt-ai-k{max-width:none;margin:0 0 8px;text-align:left;font-weight:700;font-size:14px;color:#7A1F1F}.jt-ai-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.jt-ai-topics button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;border:1px solid #E8DCC4;background:#fff;color:#3B2416;font:600 14px/1.25 Mukta,system-ui,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}.jt-ai-topics button i{font-style:normal;font-size:24px}.jt-ai-topics button:hover{transform:translateY(-2px);border-color:#B8892B;box-shadow:0 6px 16px rgba(122,31,31,.12)}.jt-ai-addc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:0;background:linear-gradient(120deg,#4A1230,#7A1F1F);color:#fff;cursor:pointer;font-family:Mukta,system-ui,sans-serif;box-shadow:0 8px 20px rgba(74,18,48,.25)}.jt-ai-addc i{font-style:normal;font-size:26px}.jt-ai-addc b{display:block;font-size:16px}.jt-ai-addc small{display:block;font-size:12.5px;color:#F1D99A;line-height:1.4}@media (max-width:420px){.jt-ai-topics{grid-template-columns:repeat(2,1fr)}}@media (prefers-reduced-motion:reduce){.jt-ai-wheel,.jt-ai-in,.jt-ai-sk{animation:none}}" +
     ".jt-ai-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15.5px;line-height:1.55;word-wrap:break-word}" +
     ".jt-ai-m p{margin:0 0 6px}.jt-ai-m p:last-child{margin:0}.jt-ai-m ul{margin:2px 0 6px;padding-left:20px}.jt-ai-m li{margin:2px 0}.jt-ai-m a{color:#7A1F1F;font-weight:700;text-decoration:underline}" +
@@ -492,7 +493,9 @@
     devvrat: { n: ["गुरु देवव्रत", "Guru Devvrat"], r: ["उपाय · मुहूर्त · साढ़ेसाती · गोचर", "Remedies · muhurat · Sade Sati · transits"], i: "🕉️", c: "#B45309" },
     tara: { n: ["तारा दीदी", "Tara Didi"], r: ["टैरो", "Tarot"], i: "🃏", c: "#6D28D9" },
     // only from the KP page: reads the KP chart kept by jt-kp-ai.js, never the Parashari one
-    kp: { n: ["आचार्य वेदांत", "Acharya Vedant"], r: ["KP पद्धति · घटना का समय", "KP system · timing of events"], i: "🎯", c: "#0F766E" }
+    kp: { n: ["आचार्य वेदांत", "Acharya Vedant"], r: ["KP पद्धति · घटना का समय", "KP system · timing of events"], i: "🎯", c: "#0F766E" },
+    // only from the numerology page: reads the numerology report kept by jt-num-ai.js
+    num: { n: ["आचार्या अनन्या", "Acharya Ananya"], r: ["अंक ज्योतिष · स्वभाव और नाम", "Numerology · nature and name"], i: "🔢", c: "#1D4ED8" }
   };
   var PRX = [
     ["tara", /tarot|टैरो|card|कार्ड/i],
@@ -503,6 +506,7 @@
     arjun: [["मेरी नौकरी कब लगेगी?", "When will I get a job?"], ["मेरे लिए कौन-सा करियर सही है?", "Which career suits me?"], ["धन लाभ कब होगा?", "When will money improve?"]],
     meera: [["मेरी शादी किस साल होगी?", "Which year will I marry?"], ["मेरा जीवनसाथी कैसा होगा?", "What will my partner be like?"], ["रिश्ते में मधुरता का उपाय?", "A remedy for harmony in my relationship?"]],
     devvrat: [["मेरे लिए सबसे सरल उपाय क्या है?", "What is the simplest remedy for me?"], ["शनि का असर कब तक रहेगा?", "How long will Saturn's effect last?"], ["अगले महीने का शुभ मुहूर्त?", "A good muhurat next month?"]],
+    num: [["मेरा सबसे मज़बूत गुण क्या है?", "What is my strongest quality?"], ["मेरे लिए कौन-सा काम ठीक है?", "Which work suits me?"], ["लो शू ग्रिड में जो अंक नहीं है उसका क्या करूँ?", "What do I do about my missing numbers?"]],
     kp: [["मेरा सबसे अच्छा समय कब है?", "When is my best period?"], ["मेरे लिए नौकरी ठीक है या व्यापार?", "Is a job or a business better for me?"], ["अपना घर कब होगा?", "When will I have my own home?"]],
     tara: [["इसका परिणाम क्या होगा?", "What will the outcome be?"], ["मुझे अभी क्या करना चाहिए?", "What should I do now?"], ["अगले 3 महीने कैसे रहेंगे?", "How will the next 3 months go?"]]
   };
@@ -661,7 +665,7 @@
     host.addEventListener("click", onClick);
     if (opts.q) ask(opts.q); else setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
     maybeCall(); giftCheck();
-    if (!S.chart && S.pfix !== "kp") meChart().then(function (ok) { if (ok && root && root.isConnected) { var ac = root.querySelector('.jt-ai-wel [data-k="chart"]'); if (ac) ac.remove(); bubble("b", md(T("✅ आपकी सहेजी जन्म-जानकारी से कुंडली जोड़ दी है — अब उत्तर आपकी अपनी कुंडली से आएँगे। (बदलनी हो तो “मेरी कुंडली हटाएँ” दबाएँ)", "✅ Your chart was added from the birth details saved in this browser — answers now come from your own chart. (To change it, press “Remove my chart”.)", "✅ এই ব্রাউজারে রাখা জন্মতথ্য থেকে আপনার কুণ্ডলী যোগ করা হয়েছে — এখন উত্তর আসবে আপনার নিজের কুণ্ডলী থেকে। (বদলাতে “আমার কুণ্ডলী সরান” চাপুন)"))); chips(); } });
+    if (!S.chart && S.pfix !== "kp" && S.pfix !== "num") meChart().then(function (ok) { if (ok && root && root.isConnected) { var ac = root.querySelector('.jt-ai-wel [data-k="chart"]'); if (ac) ac.remove(); bubble("b", md(T("✅ आपकी सहेजी जन्म-जानकारी से कुंडली जोड़ दी है — अब उत्तर आपकी अपनी कुंडली से आएँगे। (बदलनी हो तो “मेरी कुंडली हटाएँ” दबाएँ)", "✅ Your chart was added from the birth details saved in this browser — answers now come from your own chart. (To change it, press “Remove my chart”.)", "✅ এই ব্রাউজারে রাখা জন্মতথ্য থেকে আপনার কুণ্ডলী যোগ করা হয়েছে — এখন উত্তর আসবে আপনার নিজের কুণ্ডলী থেকে। (বদলাতে “আমার কুণ্ডলী সরান” চাপুন)"))); chips(); } });
   }
   function onClick(e) {
     // report links inside answers: count which expert's suggestion was opened
