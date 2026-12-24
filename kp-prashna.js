@@ -18,6 +18,8 @@
     if (/(कब मर|मृत्यु|मौत|मर जा|आत्महत्या|जान दे|suicide|\bdie\b|death|\bkill)/i.test(q)) return say(T("इस विषय का उत्तर हम ज्योतिष से नहीं देते। अगर मन बहुत भारी है तो किसी अपने से या टेली-मानस 14416 पर अभी बात कीजिए।", "We do not answer this through astrology. If things feel very heavy, please talk to someone close to you, or in India call Tele-MANAS on 14416 now."));
     if (/(सट्टा|जुआ|लॉटरी|मटका|satta|matka|lottery|\bbet(s|ting)?\b|gambl|बीमारी|रोग|कैंसर|ऑपरेशन|गर्भ|pregnan|cancer|disease|surgery)/i.test(q)) return say(T("सेहत और सट्टे के सवाल यहाँ नहीं लिए जाते। सेहत के लिए डॉक्टर से मिलिए।", "Health and gambling questions are not taken here. For health, please see a doctor."));
     if (!/^\d+$/.test(raw) || n < 1 || n > 249) return say(T("1 से 249 के बीच कोई एक अंक लिखिए।", "Write one number between 1 and 249."));
+    var at = window.JTKPAI && window.JTKPAI.askedTime && window.JTKPAI.askedTime(q, new Date(), en);
+    if (at && at.past) return say(T(at.txt.replace(/ तक$/, "") + " तो बीत चुका है। सवाल में आगे का समय लिखिए, या समय हटा दीजिए।", at.txt + " has already passed. Please write a time ahead, or leave the time out."));
     say("");
     var list = old(), was = list.filter(function (x) { return x.topic === topic && norm(x.q) === norm(q); })[0], me = was || { topic: topic, q: q.slice(0, 200), n: n, when: Date.now() };
     if (!was) try { localStorage.setItem(KEY, JSON.stringify(list.concat(me).slice(-20))); } catch (x) { /* works without it */ }

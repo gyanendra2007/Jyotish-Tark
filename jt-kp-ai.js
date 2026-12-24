@@ -136,8 +136,25 @@
     money: [2, [2, 6, 11], [5, 8, 12], "रुका पैसा, आमदनी", "Money due, income", "💰"], home: [4, [4, 11, 12], [3, 5], "घर, ज़मीन, वाहन", "House, land, vehicle", "🏠"],
     abroad: [12, [3, 9, 12], [4], "विदेश, दूर जाना", "Going abroad", "✈️"], lost: [11, [2, 6, 11], [8, 12], "खोई चीज़", "A lost thing", "🔑"]
   };
-  var PW = { good: ["हाँ का संकेत", "Points to yes"], mixed: ["हाँ, पर रुकावट के साथ", "Yes, with some obstacles"], mid: ["अभी साफ़ नहीं", "Not clear yet"], weak: ["अभी नहीं का संकेत", "Points to not now"] };
+  var PW = { good: ["हाँ का संकेत", "Points to yes"], soft: ["हल्का हाँ का संकेत", "Leans to yes"], mixed: ["हाँ, पर रुकावट के साथ", "Yes, with some obstacles"], mid: ["अभी साफ़ नहीं", "Not clear yet"], weak: ["अभी नहीं का संकेत", "Points to not now"] };
   var LK = { lat: 26.85, lng: 80.95 };
+  // the time a question names: "जून 2027 तक", "june tak", "in 2027", "इस साल" → its last moment
+  var MRX = ["जनवरी|january|jan", "फ़रवरी|फरवरी|february|feb", "मार्च|march|mar", "अप्रैल|april|apr", "मई|may|mai", "जून|june|jun", "जुलाई|july|jul|julai", "अगस्त|august|aug|agast", "सितंबर|सितम्बर|september|sept|sep|sitambar", "अक्टूबर|अक्तूबर|october|oct|aktubar", "नवंबर|नवम्बर|november|nov", "दिसंबर|दिसम्बर|december|dec|disambar"];
+  function askedTime(q, when, en) {
+    q = String(q || "").toLowerCase().replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; });
+    var ld = new Date(+when + 330 * 6e4), Y = ld.getUTCFullYear(), M = ld.getUTCMonth(), end = function (y, m) { return new Date(Date.UTC(y, m + 1, 1) - 330 * 6e4 - 1000); };
+    var yr = (q.match(/(?:^|\D)(20[2-4]\d)(?!\d)/) || [])[1], mo = -1;
+    MRX.forEach(function (r, i) { var m = q.match(new RegExp("(?:^|[\\s,(])(" + r + ")(?=[\\s,.?।)]|\\d|$)")); if (m && mo < 0 && (yr || !/^(may|mai|mar|jan)$/.test(m[1]))) mo = i; });
+    var by = /तक|\btak\b|\bby\b|before|till|until|से पहले|se pehle/.test(q), out = function (e, t) { return { end: e, past: +e < +when, txt: t + (by && !en ? " तक" : "") }; };
+    if (mo >= 0) { var y = yr ? +yr : mo < M ? Y + 1 : Y; return out(end(y, mo), (en ? ME : MH)[mo] + " " + y); }
+    if (yr) return out(end(+yr, 11), yr);
+    if (/इस (साल|वर्ष)|\bis sa+l\b|this year/.test(q)) return out(end(Y, 11), en ? "this year" : "इस साल");
+    if (/अगले (साल|वर्ष)|\bagle sa+l\b|next year/.test(q)) return out(end(Y + 1, 11), en ? "next year" : "अगले साल");
+    if (/इस (महीने|माह)|\bis mahine\b|this month/.test(q)) return out(end(Y, M), en ? "this month" : "इस महीने");
+    if (/अगले (महीने|माह)|\bagle mahine\b|next month/.test(q)) return out(end(Y, M + 1), en ? "next month" : "अगले महीने");
+    if (/इस (हफ़्ते|हफ्ते|सप्ताह)|\bis hafte\b|this week/.test(q)) return out(new Date(+when + 7 * 864e5), en ? "this week" : "इस हफ़्ते");
+    return null;
+  }
   function prashna(o) {   // { topic, n, q, when, lang }
     var K = window.JTKP, A = PQ[o.topic], when = new Date(o.when), c = K.horary(o.n, when, LK.lat, LK.lng), r = level(c, A), en = o.lang === "en";
     var st = c.planets[r.sub].star, late = !!c.planets[st].retro && st !== "Rahu" && st !== "Ketu", moon = c.sig.Moon.all, sincere = inter(moon, [A[0]].concat(A[1])).length > 0;
@@ -148,18 +165,18 @@
     var one = per.filter(function (x) { return ruling.indexOf(x.p) >= 0; }); if (one.length === 1) one[0].rp = true;   // only useful when it tells the two apart
     var my = function (d) { d = new Date(+d + 330 * 6e4); return (en ? ME : MH)[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
     var say = per.map(function (x) { var a = my(x.s), b = my(x.e); return a === b ? a : a + (en ? " to " : " से ") + b; });
-    var asked = String(o.q || "").match(/इस (साल|वर्ष|महीने|माह|हफ़्ते|हफ्ते|सप्ताह)|\b(is (saal|sal|mahine)|this (year|month|week))\b/i), lim = null;
-    if (asked) { var ld = new Date(+when + 330 * 6e4), wk = /हफ|सप्ताह|week/i.test(asked[0]), yr = /साल|वर्ष|sa+l|year/i.test(asked[0]); lim = wk ? new Date(+when + 7 * 864e5) : new Date(Date.UTC(ld.getUTCFullYear(), yr ? 12 : ld.getUTCMonth() + 1, 1) - 330 * 6e4 - 1000); }
+    var show = r.lv === "good" && !yes(r11.lv) ? "soft" : r.lv;
+    var ask = askedTime(o.q, when, en), lim = ask && ask.end, inside = !!ask && per.some(function (x) { return +x.s <= +lim; });
     var L = ["KP CHART OF A QUESTION (prashna / horary; worked out by the website: number " + o.n + " of 249 gives the ascendant, planets at " + new Date(+when + 330 * 6e4).toISOString().slice(0, 16).replace("T", " ") + " IST, Placidus cusps, judged at Lucknow). It answers ONLY this one question; it is not a birth chart and says nothing about the person's nature or other matters.",
       "MATTER: " + A[4] + ". Question in the visitor's words: " + (String(o.q || "").replace(/\s+/g, " ").slice(0, 200) || "(not written)"),
       "Planets (house; star lord; sub lord; houses signified through star | by itself): " + K.PL.map(function (p) { var x = c.planets[p]; return p + " (" + x.house + "; " + x.star + "; " + x.sub + "; " + c.sig[p].viaStar.join(",") + " | " + c.sig[p].self.join(",") + ")"; }).join("; "),
-      "VERDICT: " + PW[r.lv][1] + ". REASON (copy it, these are the only house numbers you may give): " + reason(c, o.topic, A, r, en),
+      "VERDICT: " + PW[show][1] + (show === "soft" ? " (the matter's own cusp says yes, but the 11th cusp, which shows the wish fulfilled, is not clear: say both)" : "") + ". REASON (copy it, these are the only house numbers you may give): " + reason(c, o.topic, A, r, en),
       late ? "DELAY: the star lord " + st + " is retrograde, which in a question chart means it comes late, not at once." : "",
       "FULFILMENT (11th cusp): " + PW[r11.lv][1],
       yes(r.lv) || r.lv === "mid" ? "TIME by the periods of the question chart: " + (say.length ? per.map(function (x, i) { return say[i] + " (" + x.p + " pratyantar" + (x.rp ? ", also a ruling planet now: the likelier one" : "") + ")"; }).join("; ") : "none stands out in the " + (far < 1 ? "next four months" : far === 1 ? "next year" : "next three years")) : "TIME: none is given, because the matter is not promised now.",
-      asked ? "ASKED TIME: the question says " + asked[0] + ", which ends " + my(lim) + ". " + (per.some(function (x) { return +x.s <= +lim; }) ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the first sentence must say so (" + (en ? "not within that time, but later" : asked[0] + " नहीं, उसके बाद") + ").") : "",
+      ask ? "ASKED TIME: the question names " + ask.txt + ". " + (inside ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the FIRST sentence must say so (" + (en ? "not by then, later" : ask.txt + " नहीं, उसके बाद") + "), before any talk of yes.") : "",
       sincere ? "" : "The Moon does not show this matter: in KP that can mean the question was asked casually; say kindly that a number given with full attention, on another day, would be clearer."];
-    return { c: c, r: r, r11: r11, A: A, per: per, say: say, far: far, late: late, sincere: sincere, facts: L.filter(String).join("\n") };
+    return { c: c, show: show, ask: ask, inside: inside, r: r, r11: r11, A: A, per: per, say: say, far: far, late: late, sincere: sincere, facts: L.filter(String).join("\n") };
   }
   function showPrashna(o) {
     var en = o.lang === "en", T = function (h, e) { return en ? e : h; }, X = prashna(o), y = yes(X.r.lv);
@@ -167,13 +184,13 @@
     window.JTSaar.show({
       lang: o.lang, persona: "kp", ev: "kpq", next: null, h1: T("आपके प्रश्न का उत्तर", "The answer to your question"),
       sub: (o.q ? "“" + o.q + "” · " : "") + T("अंक ", "Number ") + o.n,
-      cards: [{ i: X.A[5], t: X.A[en ? 4 : 3], v: PW[X.r.lv][en ? 1 : 0], k: X.r.lv, s: X.late ? T("देर से होने का संकेत", "It may come late") : "" },
+      cards: [{ i: X.A[5], t: X.A[en ? 4 : 3], v: X.ask && !X.inside && X.r.lv !== "weak" ? T(X.ask.txt + " नहीं", "Not " + (/^(this|next)/.test(X.ask.txt) ? "" : "by ") + X.ask.txt) : PW[X.show][en ? 1 : 0], k: X.ask && !X.inside ? "mid" : X.show === "soft" ? "mixed" : X.show, s: X.ask && !X.inside && X.r.lv !== "weak" ? T("उसके बाद: ", "After that: ") + PW[X.show][en ? 1 : 0] : X.late ? T("देर से होने का संकेत", "It may come late") : "" },
         { i: "📅", t: T("अनुकूल समय", "Supportive time"), v: X.r.lv === "weak" ? T("अभी नहीं दिखता", "None shows now") : X.say[0] || (X.far < 1 ? T("अगले 4 महीनों में साफ़ नहीं", "Not clear in the next 4 months") : X.far === 1 ? T("अगले एक साल में साफ़ नहीं", "Not clear within a year") : T("तीन साल में साफ़ नहीं", "Not clear within three years")), k: y && X.say[0] ? "good" : "mid", s: X.r.lv !== "weak" && X.say[1] ? T("फिर ", "Then ") + X.say[1] : "" }],
       now: o.again ? T("यही प्रश्न आप आज पूछ चुके हैं, इसलिए उत्तर वही है। KP में एक बात एक ही बार पूछी जाती है।", "You asked this today, so the answer is the same. In KP a matter is asked only once.") : "",
       askT: T("आचार्य वेदांत से पूछिए", "Ask Acharya Vedant"), btn: T("ठीक है, बंद करें", "Done, close"),
       qs: [T("ये उत्तर कैसे निकला?", "How was this answer found?"), T("मुझे अभी क्या करना चाहिए?", "What should I do now?")].concat(X.r.lv === "good" ? [] : [T("रुकावट किस बात की है?", "What is the obstacle?")]),
       ai: { mode: "kpq", persona: "kp", ctx: "READING LANGUAGE: " + (en ? "English" : "Hindi in Devanagari, simple everyday words") + "\n" + X.facts, title: T("🎯 आचार्य वेदांत कहते हैं", "🎯 Acharya Vedant says"), load: T("प्रश्न कुंडली पढ़ी जा रही है…", "Reading the question chart…"),
-        note: T("यह उत्तर AI ने KP के पारंपरिक नियमों से लिखा है। यह संकेत है, पक्की भविष्यवाणी नहीं।", "AI wrote this from traditional KP rules. It is an indication, not a certain prediction."), q: "Answer the visitor's question from this question chart.", fix: function (t) { return clean(t, X.facts, true); } }
+        note: T("यह उत्तर AI ने KP के पारंपरिक नियमों से लिखा है। यह संकेत है, पक्की भविष्यवाणी नहीं।", "AI wrote this from traditional KP rules. It is an indication, not a certain prediction."), q: "Answer the visitor's question from this question chart.", fix: function (t) { return clean(t, X.facts, true).replace(/^\s*(नमस्ते|नमस्कार|Namaste|Hello)[^।.!\n]*[।.!]\s*/i, "").replace(/[^।\n]*(खुद-ब-खुद|ख़ुद-ब-ख़ुद|अपने आप आगे|सही समय का इंतज़ार)[^।\n]*।?/g, "").trim(); } }
     });
   }
   // ---------- last check of an answer: house numbers that are not that planet's, big words, stray labels, repeated links ----------
@@ -203,5 +220,5 @@
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     clean.cut = cut; return out.length > 80 ? out : t;
   }
-  window.JTKPAI = { show: show, read: read, facts: facts, prashna: prashna, showPrashna: showPrashna, PQ: PQ, clean: clean };
+  window.JTKPAI = { show: show, read: read, facts: facts, prashna: prashna, showPrashna: showPrashna, PQ: PQ, askedTime: askedTime, clean: clean };
 })();
