@@ -27,7 +27,7 @@
   // ---------- topic of a free-text question (used for the backup reading and the card headings) ----------
   var TOPIC_RX = [
     ["nazar", /nazar|नज़र|नजर|टोना|tona|jadu|जादू|black ?magic|बुरी|negativ|evil/i],
-    ["marriage", /shaadi|shadi|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल/i],
+    ["marriage", /shaadi|shadi|\bsh?aa?di\b|\brisht?e\b|\briste\b|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल/i],
     ["love", /love|pyaar|pyar|प्यार|प्रेम|prem|\bex\b|एक्स|crush|gf|bf|girlfriend|boyfriend|relationship|रिश्त|breakup|ब्रेकअप|वापस आ|wapas|feel|महसूस|dil|दिल/i],
     ["career", /job|naukri|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection/i],
     ["money", /paisa|पैसा|पैसे|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन/i],
@@ -190,6 +190,7 @@
     ".tt-ai-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.tt-ai-chips button{padding:8px 12px;border:1px solid #D9C6A0;border-radius:999px;background:#FFFBF2;color:#2B1810;font:inherit;font-size:14.5px;cursor:pointer;text-align:left}" +
     ".tt-ai-chips button:hover{border-color:#B8892B;background:#FEF3C7}" +
     ".tt-ai-u{margin:14px 0 8px;padding:10px 14px;border-radius:12px 12px 4px 12px;background:#F3E8D2;font-weight:600;margin-left:auto;max-width:90%;width:fit-content}" +
+    ".tt-ai-of{margin-top:14px;padding:12px 14px;border:1px solid #D9C6A0;border-radius:12px;background:#FFFBF2;color:#2B1810}.tt-ai-of b{display:block;margin-bottom:8px;font-size:16.5px}.tt-ai-of a{display:block;padding:10px 0;border-top:1px solid #EADDC2;font-size:16.5px;color:#7A1F1F}.tt-ai-of small{display:block;font-size:14px;font-weight:400;color:#6B5444}" +
     ".tt-ai-more{margin-top:14px;border-top:1px dashed #D9C6A0;padding-top:12px}.tt-ai-more h3{margin:0 0 4px;font-size:18px;color:#7A1F1F}" +
     ".tt-ai-f{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.tt-ai-f textarea{flex:1;min-height:48px;max-height:140px;padding:11px 12px;border:1.5px solid #D9C6A0;border-radius:12px;font:inherit;font-size:16px;resize:none}" +
     ".tt-ai-f button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#7A1F1F;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.tt-ai-f button:disabled{opacity:.6}" +
@@ -203,10 +204,25 @@
   function chipsHTML(list) { return list.length ? '<div class="tt-ai-chips">' + list.map(function (s) { return '<button type="button" data-q="' + esc(s) + '">💬 ' + esc(s) + "</button>"; }).join("") + "</div>" : ""; }
 
   // draw the reading area from R (used for a fresh reading, a language switch, and after a payment redirect)
+  // one quiet line of paid help under the answer, only where a report fits the question; the free kundali is always offered with it
+  var OFFER = {
+    marriage: ["vivah-samay-report.html", 99, "विवाह समय रिपोर्ट", "Marriage Timing Report", "जन्म विवरण से विवाह के अनुकूल समय", "favourable periods for marriage, from your birth details"],
+    love: ["prem-report.html", 299, "प्रेम जीवन रिपोर्ट", "Love Life Report", "जन्म विवरण से आपका प्रेम-जीवन विस्तार से", "your love life in detail, from your birth details"],
+    career: ["career-report.html", 99, "करियर रिपोर्ट", "Career Report", "जन्म विवरण से काम की दिशा और अनुकूल समय", "work direction and favourable periods, from your birth details"],
+    study: ["shiksha-report.html", 99, "शिक्षा रिपोर्ट", "Education Report", "जन्म विवरण से पढ़ाई की दिशा और अनुकूल समय", "study direction and favourable periods, from your birth details"],
+    y27: ["mera-2027.html", Date.now() < Date.parse("2027-01-06T00:00:00+05:30") ? 99 : 0, "आपका 2027", "Your 2027", "जन्म विवरण से आपके नए साल की झलक", "a look at your new year, from your birth details"]
+  };
+  function offerHTML() {
+    var tp = "life"; for (var i = R.thread.length - 1; i >= 0 && tp === "life"; i--) if (R.thread[i].r === "u" && !R.thread[i].same) tp = topicOf(R.thread[i].t);
+    var o = tp === "nazar" ? null : OFFER[tp] || OFFER.y27, e = R.lang === "en", base = document.documentElement.lang === "en" ? "/en/" : "/";
+    return '<div class="tt-ai-of"><b>' + esc(e ? "Want to look at this from your birth chart too?" : "यही बात अपनी जन्म कुंडली से भी देखनी है?") + "</b>" +
+      '<a data-of="free" href="' + base + 'kundali-form.html">' + esc(e ? "Free kundali" : "मुफ़्त कुंडली बनाएँ") + "</a>" +
+      (o ? '<a data-of="' + o[0].replace(".html", "") + '" href="' + base + o[0] + '">' + esc(o[e ? 3 : 2]) + (o[1] && !ABROAD ? " · ₹" + o[1] : "") + "<small>" + esc(o[e ? 5 : 4]) + "</small></a>" : "") + "</div>";
+  }
   function paint(host) {
     document.documentElement.classList.add("tt-ai-open");              // the site's floating chat button would cover the ask box
     var w = host.querySelector(".tt-ai");
-    if (!w) { w = el('<section class="tt-panel tt-ai" aria-live="polite"></section>'); var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", w); else host.prepend(w); }
+    if (!w) { w = el('<section class="tt-panel tt-ai" data-no-en aria-live="polite"></section>');   /* data-no-en: already in its own language, the English page's word translator must leave it alone */ var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", w); else host.prepend(w); }
     var fb = host.querySelector(".tt-ai-fb");
     if (fb) fb.hidden = R.state !== "fb" && !(R.state === "pay" && R.thread.length < 2);
     w.hidden = R.state === "fb";
@@ -224,6 +240,7 @@
     if (R.state === "ok" || R.state === "err") {
       h += chipsHTML(R.sug || []);
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>";
+      if (R.state === "ok") h += offerHTML();
       h += '<div class="tt-ai-more"><h3>' + esc(T("एक और प्रश्न पूछें — उसके लिए नए कार्ड निकलेंगे", "Ask another question — new cards are drawn for it")) + '</h3><form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
         esc(T("जैसे: यह कब तक होगा? क्या मुझे पहल करनी चाहिए?", "e.g. When will this happen? Should I make the first move?")) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
     }
@@ -241,7 +258,8 @@
       f.addEventListener("submit", function (e) { e.preventDefault(); var q = t.value.trim(); if (q) follow(q, host); });
       t.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } });
     }
-    w.querySelectorAll("a[href]").forEach(function (a) { a.addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "ai_link_click", { link_url: a.getAttribute("href"), persona: "tara" }); } catch (e) { /* */ } }); });
+    w.querySelectorAll("[data-of]").forEach(function (a) { a.addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "tarot_offer_click", { offer: a.getAttribute("data-of") }); } catch (e) { /* */ } }); });
+    w.querySelectorAll("a[href]:not([data-of])").forEach(function (a) { a.addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "ai_link_click", { link_url: a.getAttribute("href"), persona: "tara" }); } catch (e) { /* */ } }); });
     w.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", function () { follow(b.getAttribute("data-q"), host); }); });
   }
 
