@@ -669,7 +669,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241560").then(function () {
+    script("jt-call.js?v=202612241561").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -952,6 +952,8 @@
     t = trueChart(t); t = onlyKnownDates(t, q);
     if (/कैसे (पता|जाना)|kaise pata|how do you know/i.test(q)) { var f1 = t.match(/^[^।?!\n]+[।?!]*\**\s*/); if (f1 && t.length - f1[0].length > 150 && /(स्थिति|संबंध|रिश्त|प्रभाव|positions?|sthiti)/i.test(f1[0]) && !new RegExp(Object.keys(GRX).map(function (g) { return GRX[g]; }).join("|"), "i").test(f1[0])) t = t.slice(f1[0].length); }   // "it shows from the planets": says nothing
     t = t.replace(/,? (?:with|having|at) (?:a score of )?\d{1,2} (?:bindus?|points)(?: in [^,.;]{0,50}?(?:grid|chart|ashtakavarga|table))?/gi, "").replace(/\s*\(?(?:SAV|अष्टकवर्ग)[^।,.)]{0,12}\d{1,2}[^।,.)]{0,12}\)/g, "").replace(/\d{1,2} (?:बिंदुओं|बिंदु|अंकों) (?:के साथ|से) /g, "");
+    t = t.replace(/(मेरे अनुभव (में|से)|मैंने (अक्सर )?देखा है कि|mere anubhav (mein|me|se)|in my experience),? ?/gi, "");   // it has no life of its own to speak from
+    if ((t.match(/[\u0900-\u097F]/g) || []).length > (t.match(/[a-z]/gi) || []).length) [["Sun", "सूर्य"], ["Moon", "चंद्र"], ["Mars", "मंगल"], ["Mercury", "बुध"], ["Jupiter", "गुरु"], ["Venus", "शुक्र"], ["Saturn", "शनि"], ["Rahu", "राहु"], ["Ketu", "केतु"]].concat(RAS.map(function (x, i) { return [x, RASH[i]]; })).forEach(function (x) { t = t.replace(new RegExp("\\b" + x[0] + "\\b", "g"), x[1]); });
     t = t.replace(/--+/g, "-").replace(/\b(strongly |clearly )?promises\b/gi, "points to");
     t = t.replace(/^\s*\*\*\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim(); if ((t.match(/\*\*/g) || []).length % 2) t = t.replace(/\*\*/g, "");   // half of a bold pair left behind
     if (S.pfix === "num") t = ownNumbers(t);

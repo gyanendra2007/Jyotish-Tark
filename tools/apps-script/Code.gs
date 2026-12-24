@@ -722,19 +722,22 @@ function talkKind(b) {
 const OTHER_RX = /(छोड़ (देगा|देगी|देंगे)|chh?od deg|प्यार करता|प्यार करती|pyaa?r kart|love(s)? me|miss me|याद करता|याद करती|yaad kart|उसके (मन|दिल)|uske? (man|dil)|वापस (आएगा|आएगी|आयेग)|wap[ai]s aay?eg|come back|धोखा दे|dhokha de|cheating|बात (नहीं|क्यों नहीं) करत|baat (nahi|kyu nahi) kart|does (he|she)|is (he|she) )/i;
 // nobody can say from this chart what another person feels: that line comes first, and made-up reasons for their silence go
 function heartGuard(b, text) {
-  const q = String(b.q || ""), us = (Array.isArray(b.hist) ? b.hist : []).filter(function (h) { return h && h.r !== "a"; }).map(function (h) { return h.t; }).join(" \n ") + " \n " + q, ask = OTHER_RX.test(q);
+  const q = String(b.q || ""), us = (Array.isArray(b.hist) ? b.hist : []).filter(function (h) { return h && h.r !== "a"; }).map(function (h) { return h.t; }).join(" \n ") + " \n " + q, ask = OTHER_RX.test(q) && !talkKind(b);
   if (b.persona === "tara" || !ask && !/\b(bf|gf|boyfriend|girlfriend|crush|ex|husband|wife|pati|patni)\b|बॉयफ्रेंड|गर्लफ्रेंड|पति|पत्नी|বয়ফ্রেন্ড|গার্লফ্রেন্ড/i.test(us)) return text;
   const lines = text.split("\n").map(function (l) {
     if (/SUGGEST/.test(l)) return l;
     return (l.match(/[^।?!.]+(?:[।?!.]+|$)[*\s]*/g) || [l]).filter(function (x) {
       if (/[?？]/.test(x)) return true;
-      const they = /(\bwo\b|\bwoh\b|\bunk[aei]|\buski|\buske|\buska|\bunhe|samne wal|saamne wal|\bhe\b|\bshe\b|\bhis\b|\bher\b|वो |वह |उनक|उसक|उन्हें|सामने वाल)/i.test(x);
+      const they = /(\bwo\b|\bwoh\b|\bunk[aei]|\buski|\buske|\buska|\bunhe|samne wal|saamne wal|\bhe\b|\bshe\b|\bhis\b|\bher\b|वो |वे |वह |लड़के|ladke |doori|उनक|उसक|उन्हें|सामने वाल)/i.test(x);
       if (they && /(stress|tension|pressure|tanav|tanaav|uljan|busy|vyast|chinta|dabav|dabaav|तनाव|दबाव|व्यस्त|उलझन|चिंता|परेशान|pareshan|overwhelm)/i.test(x) && !/(पूछ|puchh?|\bask\b)/i.test(x)) return false;
       return !(ask && /(chh?od|छोड़|leave you|love you|pyaa?r kart|प्यार कर|धोखा|dhokha|wap[ai]s|वापस|door ja)/i.test(x) && /(nahi|नहीं|bilkul|बिल्कुल|zaroor|ज़रूर|will|won't|not|hai\b|है)/i.test(x) && !/(nahi bat|nahi jaan|नहीं बता|नहीं जान|cannot|can't|nobody|koi nahi)/i.test(x));
     }).join("");
   });
   let t = lines.join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\s*\*\*\s*$/gm, "").trim(); if ((t.match(/\*\*/g) || []).length % 2) t = t.replace(/\*\*/g, "");
-  if (t.replace(/\n[\s*_]*SUGGEST[\s\S]*$/i, "").length < 60) t = text;
+  if (t.replace(/\n[\s*_]*SUGGEST[\s\S]*$/i, "").length < 60) {
+    const l0 = langOf(langQ(b)); t = ask ? text : /^Hinglish/.test(l0) ? "Achha, samajh gayi. Bina kisi baat ke aayi khamoshi sabse zyada chubhti hai, kyunki poochhne ko kuch milta hi nahi. Aap dono ne aakhri baar khul kar kab baat ki thi?" : /^plain/.test(l0) ? "I see. Silence without a reason is the hardest kind, because there is nothing to hold on to. When did the two of you last talk openly?" : /^Bengali/.test(l0) ? "বুঝলাম। কারণ ছাড়া চুপ হয়ে যাওয়াটাই সবচেয়ে বেশি কষ্ট দেয়। শেষ কবে আপনারা মন খুলে কথা বলেছিলেন?" : "अच्छा, समझ गई। बिना वजह की ख़ामोशी सबसे ज़्यादा चुभती है, क्योंकि पकड़ने को कुछ होता ही नहीं। आप दोनों ने आख़िरी बार खुलकर कब बात की थी?";
+    if (!ask && !/^(meera|num|tara)$/.test(String(b.persona))) t = t.replace("samajh gayi", "samajh gaya").replace("समझ गई", "समझ गया");
+  }
   if (!ask) return t;
   const l = langOf(langQ(b)), head = /^Hinglish/.test(l) ? "Sach kahun to, unke dil mein kya chal raha hai, ye aapki kundali se koi nahi bata sakta." : /^plain/.test(l) ? "To be honest, no chart of yours can show what is in their heart." : /^Bengali/.test(l) ? "সত্যি বলতে, ওঁর মনে কী চলছে, তা আপনার কুণ্ডলী থেকে কেউ বলতে পারে না।" : "सच कहूँ तो, उनके मन में क्या चल रहा है, ये आपकी कुंडली से कोई नहीं बता सकता।";
   const first = t.slice(0, 260); return /(nahi bat|nahi jaan|नहीं बता|नहीं जान|cannot|can't|no chart|বলতে পারে না)/i.test(first) ? t : "**" + head + "**\n\n" + t;
