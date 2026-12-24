@@ -114,7 +114,10 @@
     var m = String(text || "").match(/\n?[ \t]*\**SUGGEST\**:\**([\s\S]*)$/i), sug = [];
     if (m) { sug = m[1].split("|").map(function (s) { return s.replace(/[*_]/g, "").trim(); }).filter(function (s) { return s && s.length < 80; }).slice(0, 3); text = text.slice(0, m.index); }
     text = String(text).replace(/तारत/g, "टैरो").replace(/बुद्ध ग्रह/g, "बुध ग्रह");
-    if (hard) text = text.split("\n").filter(function (l) { return !/\]\([^)]*(report|sampurna|consultation|mera-2027|poochho)[^)]*\)|₹/.test(l); }).join("\n");   // nothing for sale under such an answer
+    if (hard) {                                                    // nothing for sale under such an answer
+      var kept = text.split("\n").filter(function (l) { return !/\]\([^)]*(report|sampurna|consultation|mera-2027|poochho)[^)]*\)|₹/.test(l); }).join("\n");
+      text = kept.trim().length > text.length / 2 ? kept : text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+    }
     return { text: String(text).replace(/[ \t]*\[[^\]\n]{0,80}\](?!\()/g, "").trim(), sug: sug };   // [F1], [ ], [card: …]: labels, not links
   }
 
