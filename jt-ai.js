@@ -414,8 +414,8 @@
   var lastKp = "";   // the KP facts the last question was sent with; the answer is checked against them
   function kpCtx() {
     if (window.JT_KP_CTX) return Promise.resolve(window.JT_KP_CTX);
-    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=11"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
-    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=11"]]); }).then(function () {
+    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=12"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
+    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=12"]]); }).then(function () {
       var o = { name: "", dob: d.dob, time: d.time, lat: +d.lat, lng: +d.lng, place: d.place, gender: d.gender || "", lang: EN || BN ? "en" : "hi" };   // the name stays on the phone, as the form promises
       return window.JTKPAI.facts(o, window.JTKPAI.read(o));
     });
@@ -558,7 +558,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241537").then(function () {
+    script("jt-call.js?v=202612241538").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -773,7 +773,7 @@
     if (needDetails(q)) return;
     if (S.pfix === "kp" && !/^KP CHART OF A QUESTION/.test(window.JT_KP_CTX || "") && /(खो ?गय|खो ?गई|खोया|खोई|गुम|चोरी|\blost\b|stolen|kho ga[iy]|chori|হারি)/i.test(q)) {
       ta.value = ""; bubble("u", esc(q));
-      bubble("b", whoHTML("kp") + md(T("खोई चीज़ का उत्तर जन्म कुंडली से नहीं निकलता, KP में इसके लिए प्रश्न कुंडली बनती है। मन में यही सवाल रखिए और [KP प्रश्न कुंडली](kp-astrology.html#kp-prashna) में “खोई चीज़” चुनकर 1 से 249 के बीच एक अंक लिखिए। जन्म समय नहीं चाहिए।\n\nतब तक आख़िरी बार जहाँ इस्तेमाल हुई थी वहाँ, बैग और जेबों में, और घर वालों से पूछकर देख लीजिए।", "A birth chart cannot answer about a lost thing; KP makes a chart of the question for that. Keep the question in mind, open the [KP question chart](kp-astrology.html#kp-prashna), choose “Lost thing” and write one number from 1 to 249. No birth time is needed.\n\nMeanwhile, look where it was last used, in bags and pockets, and ask the people at home.")));
+      bubble("b", whoHTML("kp") + md(T("खोई चीज़ का उत्तर जन्म कुंडली से नहीं निकलता, KP में इसके लिए प्रश्न कुंडली बनती है। मन में यही सवाल रखिए और [KP प्रश्न कुंडली](prashna-kundali.html) में “खोई चीज़” चुनकर 1 से 249 के बीच एक अंक लिखिए। जन्म समय नहीं चाहिए।\n\nतब तक आख़िरी बार जहाँ इस्तेमाल हुई थी वहाँ, बैग और जेबों में, और घर वालों से पूछकर देख लीजिए।", "A birth chart cannot answer about a lost thing; KP makes a chart of the question for that. Keep the question in mind, open the [KP question chart](prashna-kundali.html), choose “Lost thing” and write one number from 1 to 249. No birth time is needed.\n\nMeanwhile, look where it was last used, in bags and pockets, and ask the people at home.")));
       return;
     }
     if (q.length > 700) q = q.slice(0, 700);

@@ -338,7 +338,7 @@ REPORTS_HI = '''<section class="jh-sec" style="background:#fff"><div class="jh-w
 TOOLS = [('🔮','कुंडली से पूछो','नौकरी, शादी, विदेश — टैप करें','kundali-se-poochho.html'),('❤️','गुण मिलान','36 गुण + पार्टनर को लिंक','guna-milan-calculator.html'),
  ('🔥','मंगल दोष','क्या मैं मांगलिक हूँ?','manglik-dosh-calculator.html'),('🪐','साढ़ेसाती','कब है, कौन सा चरण','sade-sati-calculator.html'),
  ('✨','आपका 2027','अच्छे महीने + 2027 कार्ड','mera-2027.html'),('🌟','आपका नक्षत्र','स्वभाव, करियर, प्यार','nakshatra-personality.html'),
- ('👶','नाम अक्षर','1,200+ बच्चों के नाम','naam-akshar-calculator.html'),('🐍','काल सर्प','है या नहीं, कौन सा प्रकार','kaal-sarp-dosh-calculator.html'),
+ ('👶','नाम अक्षर','1,200+ बच्चों के नाम','naam-akshar-calculator.html'),('🙏','प्रश्न कुंडली','एक सवाल, जन्म समय नहीं चाहिए','prashna-kundali.html'),
  ('🔢','अंक ज्योतिष','मूलांक, भाग्यांक, नाम अंक','numerology.html'),('📱','मोबाइल नंबर','आपके नंबर का अंक','mobile-number-numerology.html'),
  ('🃏','टैरो','आज का कार्ड','tarot.html'),('🌌','जन्म-आकाश पोस्टर','प्रिंट वाला पोस्टर','birth-sky-poster.html')]
 TOOLS = [t for t in TOOLS if t[3] not in ('tarot.html', 'birth-sky-poster.html', 'nakshatra-personality.html', 'mobile-number-numerology.html')]
@@ -465,7 +465,7 @@ REPORTS_EN = '''<section class="jh-sec" style="background:#fff"><div class="jh-w
 TOOLS_EN = [('🔮','Answers from your kundali','Job, marriage, abroad — tap a question','kundali-se-poochho.html'),('❤️','Guna milan','36 gunas + a link for your partner','guna-milan-calculator.html'),
  ('🔥','Mangal dosha','Am I manglik?','manglik-dosh-calculator.html'),('🪐','Sade sati','When it runs, which phase','sade-sati-calculator.html'),
  ('✨','Your 2027','Good months + a 2027 card','mera-2027.html'),('🌟','Your nakshatra','Nature, career, love','nakshatra-personality.html'),
- ('👶','Name letters','Baby names by nakshatra','naam-akshar-calculator.html'),('🐍','Kaal sarp','Is it there, which type','kaal-sarp-dosh-calculator.html'),
+ ('👶','Name letters','Baby names by nakshatra','naam-akshar-calculator.html'),('🙏','Prashna Kundali','One question, no birth time','prashna-kundali.html'),
  ('🔢','Numerology','Birth, life path, name number','numerology.html'),('📱','Mobile number','The number of your phone','mobile-number-numerology.html'),
  ('🃏','Tarot','Today\'s card','tarot.html'),('🌌','Birth-sky poster','A printable poster (Hindi)','../birth-sky-poster.html')]
 TOOLS_EN = [t for t in TOOLS_EN if t[3] not in ('tarot.html', '../birth-sky-poster.html', 'nakshatra-personality.html', 'mobile-number-numerology.html')]

@@ -100,7 +100,7 @@
     if (R.now) L.push("Running now: " + R.now.md.lord + " mahadasha (to " + my(R.now.md.end) + "), " + R.now.ad.lord + " antardasha (to " + my(R.now.ad.end) + "), " + R.now.pd.lord + " pratyantar (to " + my(R.now.pd.end) + ")");
     L.push("Ruling planets at this moment: day " + rp.day + "; Moon sign " + rp.moonSign + ", star " + rp.moonStar + "; ascendant sign " + rp.lagnaSign + ", star " + rp.lagnaStar);
     if (!minor && (o.status || o.marital) === "married") L.push("The person is married: read the Marriage verdict as harmony at home, never as a coming marriage; do not bring up children unless asked.");
-    L.push("BIRTH TIME: " + R.loose + " of the " + R.count + " verdicts above would change if the birth time were 4 minutes off." + (R.loose ? " Say so once when giving a verdict whose FIRMNESS is weak; the birth-time page is janm-samay-sudhaar.html, and a question chart (KP prashna, kp-astrology.html) needs no birth time." : ""));
+    L.push("BIRTH TIME: " + R.loose + " of the " + R.count + " verdicts above would change if the birth time were 4 minutes off." + (R.loose ? " Say so once when giving a verdict whose FIRMNESS is weak; the birth-time page is janm-samay-sudhaar.html, and a question chart (prashna-kundali.html) needs no birth time." : ""));
     if (minor) L.push("This is a child or teenager: speak of studies, nature and support from the family only; nothing about marriage, love or children.");
     return L.join("\n");
   }
@@ -198,7 +198,7 @@
     var map = {}, m, re = /(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu) \(\d+; (\w+); \w+; ([\d,]*) \| ([\d,]*)\)/g, N = function (x) { return x ? x.split(",").map(Number) : []; };
     while ((m = re.exec(ctx || ""))) map[m[1]] = { star: m[2], via: N(m[3]), all: N(m[3]).concat(N(m[4])) };
     // the same page is linked once, and the question chart by its own place on it; planets by their Hindi names
-    t = String(t).replace(/\[([^\]]+)\]\(kp-astrology\.html[^)]*\)/g, function (all, x) { var h = /प्रश्न|prashna|question/i.test(x); if (linked && !h) return x; if (!h) linked = true; return "[" + x + "](kp-astrology.html" + (h ? "#kp-prashna" : "") + ")"; });
+    t = String(t).replace(/\[([^\]]+)\]\(kp-astrology\.html[^)]*\)/g, function (all, x) { var h = /प्रश्न|prashna|question/i.test(x); if (linked && !h) return x; if (!h) linked = true; return "[" + x + "](" + (h ? "prashna-kundali.html" : "kp-astrology.html") + ")"; });
     [["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"], ["जुपिटर", "गुरु"], ["मार्स", "मंगल"], ["मून", "चंद्र"]].forEach(function (x) { t = t.replace(new RegExp("(^|[\\s*(–-])" + x[0] + "(?=[\\s*)–।,-]|$)", "g"), "$1" + x[1]); });
     if (/[\u0900-\u097F]/.test(t)) t = t.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)\b(?![^\[]*\]\()/g, function (p) { return HP[p]; });
     t = t.replace(/(का |एक )?सटीक (उत्तर|जवाब|संकेत)/g, function (a, x, y) { return (x || "") + y; }).replace(/स्थिति पक्की है/g, "स्थिति रहती है").replace(/साफ़ इशारा/g, "इशारा");
