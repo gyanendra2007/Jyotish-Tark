@@ -85,7 +85,7 @@
       askT: T("आचार्य वेदांत से पूछिए", "Ask Acharya Vedant"), qs: Q, btn: paid ? T("पूरी रिपोर्ट खोलें", "Open the full report") : T("मेरी KP कुंडली खोलें", "Open my KP chart"),
       ai: { mode: "kpsum", persona: "kp", ctx: "READING LANGUAGE: " + (en ? "English" : "Hindi in Devanagari, simple everyday words") + "\n" + F.replace(/^Ruling planets[^\n]*\n?/m, ""),
         title: T("🎯 आचार्य वेदांत का सार", "🎯 Acharya Vedant’s summary"), load: T("आपकी कुंडली पढ़ी जा रही है…", "Reading your chart…"),
-        note: T("यह सार AI ने ऊपर की KP गणना से लिखा है। यह मार्गदर्शन है, गारंटी नहीं।", "AI wrote this summary from the KP calculation. It is guidance, not a guarantee."),
+        note: T("यह सार AI ने KP के पारंपरिक नियमों से लिखा है। समय केवल संकेत है, पक्की भविष्यवाणी नहीं।", "AI wrote this summary from traditional KP rules. The periods are indications, not certain predictions."),
         q: "Write the short summary of this KP chart. Areas shown above: " + keys.map(function (k) { return AREA[k][4]; }).join(", ") + "." }
     });
   }

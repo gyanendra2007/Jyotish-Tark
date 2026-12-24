@@ -7,7 +7,7 @@ CHEV = '<svg class="jt-chev" width="14" height="14" viewBox="0 0 24 24" fill="no
 TOOLS = [
     ("guna-milan-calculator", "💞", "गुण मिलान", "शादी के लिए मिलान", "Gun Milan", "Match two kundalis", 0),
     ("numerology", "🔢", "अंक ज्योतिष", "मूलांक और भाग्यांक", "Numerology", "Life path, name number", 0),
-    ("kp-astrology", "🎯", "KP ज्योतिष", "सटीक प्रश्न और समय", "KP Astrology", "Precise timing", 0),
+    ("kp-astrology", "🎯", "KP ज्योतिष", "प्रश्न और अनुकूल समय", "KP Astrology", "Precise timing", 0),
     ("mobile-number-numerology", "📱", "मोबाइल नंबर अंक", "आपका नंबर शुभ है या नहीं", "Mobile number", "Is your number lucky", 0),
     ("manglik-dosh-calculator", "🔥", "मांगलिक जाँच", "मंगल दोष है या नहीं", "Manglik check", "Is Mangal dosha present", 0),
     ("sade-sati-calculator", "🪐", "साढ़ेसाती", "शनि का समय जानें", "Sade Sati", "Your Saturn period", 0),
