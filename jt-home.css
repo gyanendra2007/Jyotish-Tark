@@ -46,6 +46,10 @@
 .hm .hm-o.p { border-color: #7A1F1F; background: #7A1F1F; color: #FFFFFF; }
 .hm-o b, .hm-o small { display: block; } .hm-o b { font-size: 18px; } .hm-o small { font-size: 17px; }
 .hm-o img { border-radius: 3px; flex: none; } .hm-o svg { flex: none; }
+/* a call to our expert: outlined, so the question stays the one filled button */
+.hm .hm-call { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 12px; padding: 8px 14px; border: 1.5px solid #7A1F1F; border-radius: 8px; background: transparent; color: #7A1F1F; text-align: left; line-height: 1.35; }
+.hm-call svg { flex: none; } .hm-call b, .hm-call small { display: block; } .hm-call b { font-size: 18px; } .hm-call small { font-size: 15px; color: #4A3628; }
+.hm .hm-call:hover { background: #F3E8D2; }
 
 @media (max-width: 379px) { .hm-hero { grid-template-columns: minmax(0, 1fr) 128px; column-gap: 10px; } .hm h1 { font-size: 30px; } }
 
@@ -112,6 +116,7 @@ html body .hm-band h2 { color: #F7E9CE; font-size: 32px; } .hm-band p { color: #
 /* ---------- dark ---------- */
 html.jtd body .hm .hm-btn, html.jtd body .hm .hm-o.p { background: #B03A3A; border-color: #B03A3A; color: #FFFFFF; }
 html.jtd body .hm .hm-btn:hover, html.jtd body .hm .hm-o.p:hover { background: #9A3030; }
+html.jtd body .hm .hm-call { border-color: #F2BC8A; color: #F2BC8A; } html.jtd body .hm .hm-call small { color: #E3CDB4; } html.jtd body .hm .hm-call:hover { background: #2E2022; }
 html.jtd body .hm-band { background: #4D1A1D; } html.jtd body .hm-band :is(h2, p, a) { color: #F7E9CE; } html.jtd body .hm-band .hm-gh { border-color: #D9B26A; }
 html.jtd body .hm .hm-ch text { fill: #7A1F1F; }
 html.jtd body .hm-ras [aria-pressed="true"] img { outline-color: #F2BC8A; }

@@ -89,6 +89,15 @@
     document.getElementById("hmTarot").addEventListener("click", function () { try { sessionStorage.setItem("jt-tarot-q", ta.value.trim()); } catch (e) { /* */ } ga("home_path", { how: "tarot" }); });   // tarot-ai.js opens with this question written in
     document.getElementById("hmChart").addEventListener("click", function () { ga("home_path", { how: "chart" }); ask(ta.value.trim()); });
   }
+  // ---------- a call to our expert: the call screen opens over the chat (jt-ai.js maybeCall). Love and marriage go to Meera, the rest to Arjun ----------
+  document.querySelectorAll('[data-ai-open="call"]').forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = document.querySelector('#jhAsk [data-tp][aria-pressed="true"]'), tp = on ? on.getAttribute("data-tp") : "", q = (document.getElementById("jhAskQ") || {}).value || "", n = 0;
+      var who = /^(love|marriage)$/.test(tp) || /shaa?di|vivah|pyaa?r|\blove\b|marri|rishta|शादी|विवाह|प्यार|प्रेम|रिश्त|বিয়ে|প্রেম|ভালোবাসা/i.test(q) ? "meera" : "arjun";
+      ga("home_ai_open", { how: "call", persona: who });
+      (function go() { if (window.JT_ASK) { window.JT_AI_CALLNOW = 1; window.JT_AI_PERSONA = who; window.JT_ASK(""); } else if (n++ < 60) setTimeout(go, 150); })();
+    });
+  });
   document.querySelectorAll("[data-go]").forEach(function (a) { a.addEventListener("click", function () { ga("home_start", { to: a.getAttribute("data-go") }); }); });
 
   // ---------- today ----------
