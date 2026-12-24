@@ -449,7 +449,7 @@
   var HO = ["पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"];
   // a planet put in a house it is not in: the sentence goes
   function badPlace(s) {
-    s = norm(s); if (/दृष्टि|नवांश|नवमांश|दशमांश|वर्ग कुंडली|गोचर|चंद्र[^।,]{0,25} से|स्वामी[^।]*स्वामी/.test(s)) return false;
+    s = norm(s); if (/दृष्टि|नवांश|नवमांश|दशमांश|वर्ग कुंडली|गोचर/.test(s)) return false;
     var pl = planetsOf(C.full); if (!pl) return false;
     var hs = "(" + norm(HN.join("|")) + ")", gs = "(" + norm(Object.keys(GH).join("|")) + ")", bad = false;
     var chk = function (g, h) {
@@ -458,8 +458,11 @@
       if (m && n && +m[1] !== n) bad = true;
     };
     var m, a = new RegExp(hs + "( भाव| घर)? में (?:ही |ख़ुद |खुद |स्वयं )?(?:बैठे|बैठा|स्थित|विराजमान|मौजूद)(?: हुए)? (?:देवगुरु |हैं |है )?" + gs, "g"), b = new RegExp(gs + "(?: महाराज| देव| ग्रह)?(?: आपके| आपकी कुंडली के| आपकी कुंडली में| का)? " + hs + "( भाव| घर)? में (?:ही )?(?:बैठ|स्थित|विराजमान|मौजूद|हैं|है|होना|होने)", "g");
-    while ((m = a.exec(s))) chk(m[3], m[1]);
-    while ((m = b.exec(s))) chk(m[1], m[2]);
+    var fromMoon = function (i) { return /चंद्र[^।,]{0,25} से/.test(s.slice(Math.max(0, i - 45), i)); };
+    while ((m = a.exec(s))) if (!fromMoon(m.index)) chk(m[3], m[1]);
+    while ((m = b.exec(s))) if (!fromMoon(m.index)) chk(m[1], m[2]);
+    var c = new RegExp(hs + "( भाव| घर)? में (?:ही |ख़ुद |खुद |स्वयं )?" + gs + "(?: महाराज| देव| ग्रह)? (?:बैठ|स्थित|विराजमान|मौजूद|हैं|है)", "g");
+    while ((m = c.exec(s))) if (!fromMoon(m.index)) chk(m[3], m[1]);
     return bad;
   }
   // planets said to sit together that do not
@@ -474,12 +477,30 @@
     return bad;
   }
   // words that would fit anybody, and the names of books, are not worth a caller's minute
-  var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)/;
-  function empty(s) { s = norm(s); return new RegExp(norm(EMPTY.source)).test(s) && !new RegExp(norm("भाव|घर के|लग्न|नवांश|दशा|" + Object.keys(GH).join("|"))).test(s) && !/20\d\d/.test(s); }
+  var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)|लोग आपको[^।]*(लेकिन|पर|मगर)[^।]*(अपनों|भीतर|अंदर)/;
+  function empty(s) { s = norm(s); if (/लोग आपको/.test(s) && new RegExp(norm("(लेकिन|मगर)[^।]*(अपनों|भीतर|अंदर)")).test(s)) return true; return new RegExp(norm(EMPTY.source)).test(s) && !new RegExp(norm("भाव|घर के|लग्न|नवांश|दशा|" + Object.keys(GH).join("|"))).test(s) && !/20\d\d/.test(s); }
+  // years in words or Devanagari digits hid a repeated date from the check
+  var YW = { "छब्बीस": 26, "सत्ताईस": 27, "सत्ताइस": 27, "अट्ठाईस": 28, "अट्ठाइस": 28, "अठ्ठाईस": 28, "उनतीस": 29, "तीस": 30, "इकतीस": 31, "बत्तीस": 32, "तैंतीस": 33, "तेंतीस": 33, "चौंतीस": 34, "पैंतीस": 35, "छत्तीस": 36, "सैंतीस": 37, "अड़तीस": 38 };
+  function years(t) {
+    t = norm(t).replace(/[०-९]/g, function (d) { return "०१२३४५६७८९".indexOf(d); });
+    var map = {}; Object.keys(YW).forEach(function (k) { map[norm(k)] = YW[k]; });
+    return t.replace(new RegExp(norm("दो हज़ार ") + "(" + Object.keys(map).sort(function (a, b) { return b.length - a.length; }).join("|") + ")", "g"), function (all, w) { return "20" + map[w]; }).replace(new RegExp(norm("फरवरी"), "g"), norm("फ़रवरी"));
+  }
+  // the writer's set phrases: fine once, a tic by the third answer
+  function vary(t) {
+    var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
+    t = norm(t);
+    if (new RegExp(norm("सबसे बड़ा इशारा")).test(said)) t = t.replace(new RegExp(norm("(देखिए|देखिये),? ([^\\s,]+ जी,? )?सबसे बड़ा इशारा (ये|यह) है कि "), "g"), "").replace(new RegExp(norm("सबसे बड़ा इशारा (ये|यह) है कि "), "g"), "");
+    else return t;
+    var n = (said.match(new RegExp(norm("एक काम कीजिए"), "g")) || []).length, alt = ["इस बीच, ", "मेरी राय में, ", "अभी के लिए, ", "और हाँ, "];
+    if (n) t = t.replace(new RegExp(norm("(तब तक|अभी|इस बीच|बस)?,? ?(आप )?(बस )?एक काम कीजिए ?[:,;]? ?(कि )?")), alt[n % alt.length]);
+    if (new RegExp(norm("दूसरी बात")).test(said)) t = t.replace(new RegExp(norm("दूसरी बात,? ?")), ["साथ ही, ", "इसके अलावा, ", "और एक चीज़, "][n % 3]);
+    return t.replace(/^\s*(देखिए|देखिये),? /, n % 2 ? "" : "$1, ");
+  }
   function noBook(t) { return t.replace(/(बृहत् ?पाराशर[^।,\s]*( होरा शास्त्र)?|फल[ा]?दीपिका|सारावली|जातक पारिजात|शास्त्रों?|ग्रंथों?|नियमों)( के नियमों)? (के अनुसार|के हिसाब से|में (कहा|लिखा|बताया) (गया )?है कि),? ?/g, "")
     .replace(/(भी )?(पूरे )?[^\s,।]+ बिंदु(ओं)?( पाकर| के साथ| मिलने से| होने से| हैं और)/g, "").replace(/ (और|तथा) (आपका|आपकी|आपके|इसका|उसका)(?:(?! और )[^,।]){0,60}(स्कोर|बिंदु)(?:(?! और )[^,।]){0,30}(है|हैं)(?=[,।])/g, "").replace(/पक्का (मौका|मौक़ा|रिश्ता)/g, "अच्छा $1"); }
   function lords(t) {
-    t = norm(t).replace(new RegExp(norm("(अपनी )?(तीसरी|चौथी|पांचवीं|पाँचवीं|पंचम|सातवीं|सप्तम|आठवीं|नौवीं|नवम|दसवीं) (पूर्ण )?दृष्टि"), "g"), function (all) { return /^अपनी/.test(all) ? "अपनी दृष्टि" : "दृष्टि"; });
+    t = norm(t).replace(new RegExp(norm("(अपनी )?(तीसरी|चौथी|पांचवीं|पाँचवीं|पांचवी|पाँचवी|सातवी|नौवी|पंचम|सातवीं|सप्तम|आठवीं|नौवीं|नवम|दसवीं) (पूर्ण )?दृष्टि"), "g"), function (all) { return /^अपनी/.test(all) ? "अपनी दृष्टि" : "दृष्टि"; });
     var own = {}, gs = norm(Object.keys(GH).join("|")), pl = planetsOf(C.full);
     Object.keys(GH).forEach(function (k) { var m = pl.match(new RegExp(GH[k] + " in [^;]*?lord of (H[\\dH+]+)")); own[norm(k)] = m ? m[1].match(/\d+/g).map(Number) : []; });
     if (!pl) return t;
@@ -495,7 +516,7 @@
     }).join("");
   }
   function fresh(t, short) {
-    t = tidy(t); if (EN || BN) return t; t = lords(noBook(t));
+    t = tidy(t); if (EN || BN) return t; t = vary(years(lords(noBook(t)))); short = years(short || "");
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     var res = TRAIT.map(function (re) { return new RegExp(norm(re.source)); }), used = res.map(function (re) { return re.test(said); });
     var dates = (norm(short || "").match(/[^\s;]+ 20\d\d/g) || []), cut = 0, parts = t.match(/[^।?!\n]+[।?!]*\s*/g) || [t];
@@ -523,9 +544,11 @@
   var QG = { lovetime: "love", marriage: "marriage", marriagetime: "marriage", spouse: "marriage", manglik: "marriage", career: "work", jobtype: "work", field: "work", govtjob: "work", studies: "work", money: "money", income: "money" };
   function closing(k, tp) {
     C.asked = C.asked || {}; k = tidy(k || "").trim();
+    var key = function (x) { return norm(x).replace(/[ँं़,।?:\s]/g, "").replace(/ये/g, "यह"); }, heard = key(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + C.ai);
+    if (k && heard.indexOf(key(k)) >= 0) k = "";
     if (EN || BN) return k;
     if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी|घर|परिवार|लोग|कोई|वो|वह)/.test(k)) { C.asked[k] = 1; return k; }
-    var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x]; }); if (!l.length) return "";
+    var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x] && heard.indexOf(key(x)) < 0; }); if (!l.length) return "";
     C.asked[l[0]] = 1; return l[0];
   }
   function takeNotes(txt, strong) {
@@ -548,6 +571,11 @@
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
+    var me0 = C.lines.filter(function (l) { return l[0] === "u"; }).slice(-1)[0], lastU = C.me || (me0 && me0[1]) || "", lastA = C.lines.filter(function (l) { return !l[0] && !l[2]; }).slice(-1)[0];
+    if (!EN && !BN && lastU && lastA && /[?？]\s*$/.test(lastA[1]) && !/[?？]|कब|क्या|कौन|कैस|किस|कहाँ|कहां|क्यों|क्यूं|कितन|बता|चाहिए|चाहता|चाहती|उपाय|\b(kab|kya|kaun|kon|kais|kis|kaha|kyu|kyo|kitn|bata|upay|chahiye|when|what|why|how|which|tell)/i.test(lastU)) {
+      C.stat.chat = (C.stat.chat || 0) + 1;
+      return reply({ ok: true, how_to_use: "The caller was only answering your own question (they said: " + lastU.slice(0, 200) + "). This is not a chart question. React like a person in ONE or TWO short sentences to exactly what they said. If they disagreed, take their word: do not explain it away, praise them for the opposite, or ask it again. No chart, no prediction. Then ask simply what they would like to know next." });
+    }
     // the topic decides which short answer is given: plain wording wins over the model's guess
     if (/साढ़े ?साती|sade ?sati|সাড়ে ?সাতি/i.test(norm(q)) || norm(q).indexOf(norm("साढ़े")) >= 0) tp = "sadesati";
     else if (norm(q).indexOf(norm("मांगलिक")) >= 0 || /manglik/i.test(q)) tp = "manglik";
@@ -563,7 +591,7 @@
     if (tp === "chartfact" && C.full) {
       C.stat.fast++;
       var fl = C.full.split("\n").filter(function (l) { return /^- (PLANETS|CONJUNCTIONS|ASPECTS|YOGAS PRESENT|NAKSHATRAS|PLANET STRENGTH|VERDICTS|DASHA NOW|NEXT ANTARDASHAS|SPECIAL LAGNAS|JAIMINI|NAVAMSA|DASHAMSA|लग्न|शनि चरण)/.test(l); });
-      return reply({ ok: true, chart_lines: hiLines(fl), how_to_use: "Answer their exact question from these lines and nothing else: 4 to 6 spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. " + ASKH(closing("", tp)) });
+      return reply({ ok: true, chart_lines: hiLines(fl), how_to_use: "Answer their exact question from these lines and nothing else: 4 to 6 spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. Never speak bindus, scores, /8 or अष्टकवर्ग. Tie it to something concrete in their life, not a general meaning of the house. " + ASKH(closing("", tp)) });
     }
     var short = verdictOf(tp);
     C.told[tp] = 1; C.stat.slow++;
@@ -605,7 +633,7 @@
     else hedge();
     // no silence: where the engine already has the verdict it is told at once; otherwise, after 3.5 s, one true thing.
     // Either way the expert says the full answer is on its way, and asks nothing until it has been given.
-    var LATER = " Then ONE short line that you are now looking into the reasons and the finer points and the full answer follows — in fresh words each time. Stop there: no question, no reasons, no remedy, do not repeat their question back.";
+    var LATER = " Then " + bridge() + " Stop there: no question, no reasons, no remedy, do not repeat their question back.";
     var cover = setTimeout(function () {
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
@@ -621,6 +649,12 @@
     C.used = C.used || {};
     for (var i = 0; i < g.length; i++) if (N[g[i]] && N[g[i]].length > 150 && !C.used[g[i]]) { C.used[g[i]] = 1; return N[g[i]]; }
     return "";
+  }
+  function bridge() {
+    if (EN || BN) return "ONE short line that you are now looking into the reasons and the full answer follows — in fresh words each time.";
+    var f = O.persona === "meera" || O.persona === "tara", l = ["ऐसा क्यों है, ये भी " + (f ? "बताती" : "बताता") + " हूँ।", "एक पल, इसकी वजह देख " + (f ? "लेती" : "लेता") + " हूँ।", "अब ज़रा इसका कारण देखते हैं।", "नवांश से भी मिला " + (f ? "लेती" : "लेता") + " हूँ।", "रुकिए, इसके पीछे की बात भी " + (f ? "बताती" : "बताता") + " हूँ।", "इसकी जड़ कुंडली में कहाँ है, वो देखते हैं।", "चलिए, इसे थोड़ा खोलकर देखते हैं।"];
+    C.br = (C.br == null ? Math.floor(Math.random() * l.length) : C.br + 1);
+    return "say exactly this one line: \"" + l[C.br % l.length] + "\"";
   }
   function verdictOf(tp) {
     var key = { marriage: "marriagetime", money: "income", career: "careertime", studies: "studytime" }[tp] || tp, l = String(C.full || "").match(/^- VERDICTS[^\n]*?\): ([^\n]*)/m);
@@ -739,7 +773,7 @@
     C.stat.last = +u.promptTokenCount || 0; C.un = 0;
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) : ""); }
+  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) + ", chat " + (x.chat || 0) : ""); }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;

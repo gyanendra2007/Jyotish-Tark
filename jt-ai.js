@@ -153,13 +153,16 @@
     } catch (e) { /* no such verdict */ }
     // which field: planets in the 10th from lagna, Moon and Sun; where that house is empty, the navamsa lord of its lord (same rule as CAREER KEYS)
     if (AV) try {
-      var FLD = { Sun: "प्रशासन, सरकारी सेवा या चिकित्सा", Moon: "लोगों से जुड़ा काम, सेवा, भोजन या यात्रा", Mars: "इंजीनियरिंग, ज़मीन-मकान, सुरक्षा सेवा या सर्जरी", Mercury: "लेखन, संचार, हिसाब-किताब, व्यापार या आईटी", Jupiter: "पढ़ाना, सलाह देना, क़ानून, वित्त या प्रबंधन", Venus: "कला, डिज़ाइन, मीडिया या सुंदरता से जुड़ा काम", Saturn: "बड़ी संस्था, उद्योग या धैर्य वाला लंबा काम" }, pt = {};
-      (fromMoon ? [[sg.Moon, 2], [sg.Sun, 1]] : [[asc, 2], [sg.Moon, 1.5], [sg.Sun, 0.8]]).forEach(function (r) {
+      var FLD = { Sun: "प्रशासन, सरकारी सेवा या चिकित्सा", Moon: "लोगों से जुड़ा काम, सेवा, भोजन या यात्रा", Mars: "इंजीनियरिंग, ज़मीन-मकान, सुरक्षा सेवा या सर्जरी", Mercury: "लेखन, संचार, हिसाब-किताब, व्यापार या आईटी", Jupiter: "पढ़ाना, सलाह देना, क़ानून, वित्त या प्रबंधन", Venus: "कला, डिज़ाइन, मीडिया या सुंदरता से जुड़ा काम", Saturn: "बड़ी संस्था, उद्योग या धैर्य वाला लंबा काम" }, pt = {}, why = {}, GHN = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि" };
+      (fromMoon ? [[sg.Moon, 2], [sg.Sun, 1]] : [[asc, 2], [sg.Moon, 1.5], [sg.Sun, 0.8]]).forEach(function (r, ri) {
         var t = ((r[0] + 8) % 12) + 1, ins = GR.slice(0, 7).filter(function (g) { return sg[g] === t; });
-        (ins.length ? ins : [E.SIGN_LORD[ch.grahas[E.SIGN_LORD[t]].vargas.D9]]).forEach(function (g) { pt[g] = (pt[g] || 0) + r[1]; });
+        (ins.length ? ins : [E.SIGN_LORD[ch.grahas[E.SIGN_LORD[t]].vargas.D9]]).forEach(function (g) {
+          pt[g] = (pt[g] || 0) + r[1];
+          var nm = ["लग्न से", "चंद्र से", "सूर्य से"][(fromMoon ? 1 : 0) + ri]; (why[g] = why[g] || []).push(ins.length ? nm + " दसवें घर में " + GHN[g] + " बैठे हैं" : nm + " दसवाँ घर ख़ाली है; उसके स्वामी " + GHN[E.SIGN_LORD[t]] + " नवांश में " + GHN[g] + " की राशि में हैं, इसलिए काम का स्वभाव " + GHN[g] + " से देखा जाता है");
+        });
       });
       var fl = Object.keys(pt).filter(function (g) { return FLD[g]; }).sort(function (a, b) { return pt[b] + AV.bav[b][sg[b]] / 8 - pt[a] - AV.bav[a][sg[a]] / 8; });
-      if (fl.length) out.push("field: सबसे पहले " + FLD[fl[0]] + (fl[1] ? "; उसके बाद " + FLD[fl[1]] : ""));
+      if (fl.length) out.push("field: सबसे पहले " + FLD[fl[0]] + (fl[1] ? "; उसके बाद " + FLD[fl[1]] : ""), "fieldwhy: " + fl.slice(0, 2).map(function (g, i) { return (i ? "दूसरा: " : "पहला: ") + why[g][0]; }).join("; "));
     } catch (e) { /* no field verdict */ }
     if (AV) try {
       var DG = { uchcha: 2, moolatrikona: 1.5, swa: 1.5, neecha: -2 }, sc = GR.slice(0, 7).map(function (g) { var d = DG[E.dignity(g, sg[g])] || 0, n = ch.grahas[g].vargas && DG[E.dignity(g, ch.grahas[g].vargas.D9)] || 0; return { g: g, b: AV.bav[g][sg[g]], s: AV.bav[g][sg[g]] + d + n / 2 }; }).sort(function (a, b) { return b.s - a.s; });
@@ -506,7 +509,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=35").then(function () {
+    script("jt-call.js?v=36").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
