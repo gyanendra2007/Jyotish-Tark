@@ -127,7 +127,7 @@
       let html;
       try { html = window.JTKPReport.build({ ...o, paid, orderId }); }
       catch (e) { overlay(`<h2>रिपोर्ट नहीं बन सकी</h2><p>${esc(e.message || e)}</p><a class="jtx-btn g" href="${wa("नमस्ते, मेरी KP रिपोर्ट अपने-आप नहीं बनी। कृपया मदद करें।")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a> <button class="jtx-btn l" type="button" onclick="this.closest('.jtx-ov').remove();document.documentElement.classList.remove('jtx-on')">बंद करें</button>`); return; }
-      viewer(html, o, paid);
+      if (window.JTKPAI) { closeOverlay(); window.JTKPAI.show(o, paid, () => viewer(html, o, paid)); } else viewer(html, o, paid);
     }, 300), () => overlay(`<h2>पेज पूरा लोड नहीं हुआ</h2><p>कृपया इंटरनेट जाँचकर पेज दोबारा खोलें।</p><button class="jtx-btn" type="button" onclick="location.reload()">दोबारा खोलें</button>`));
   }
 
