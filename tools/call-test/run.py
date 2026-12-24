@@ -1,0 +1,73 @@
+# A real call on the live site with the real AI, as an ordinary first-time visitor (their own free 2 minutes).
+# The caller is invented. Questions are sent as text instead of speech; everything the AI says is printed.
+import asyncio, json, sys, time, wave
+from playwright.async_api import async_playwright
+SITE = "https://jyotishtark.in/"
+ME = {"name": "Rohan", "dob": "1996-08-14", "time": "06:35", "place": "Jaipur, Rajasthan", "lat": 26.9124, "lng": 75.7873}
+SC = {
+ "saved": {"p": "arjun", "me": ME, "say": ["मेरा नाम रोहन है", "हाँ, मेरी ही है", "मेरी शादी कब होगी?", "मेरा करियर किस फील्ड में सेट होगा?", "मेरी कुंडली में सबसे मजबूत ग्रह कौन सा है?"]},
+ "spoken": {"p": "arjun", "me": None, "say": ["मेरा नाम रोहन है", "14 अगस्त 1996, सुबह 6 बजकर 35 मिनट, जयपुर", "हाँ, सही है", "मेरी लव लाइफ कब शुरू होगी?", "नौकरी करूँ या बिज़नेस?"]},
+ "wrong": {"p": "meera", "me": dict(ME, time="21:10"), "say": ["मेरा नाम रोहन है", "नहीं, यह मेरी नहीं है", "14 अगस्त 1996, सुबह 6 बजकर 35 मिनट, जयपुर", "हाँ, सही है", "मेरी शादी कब होगी?"]},
+}
+HOOK = r"""
+(()=>{ const W=window.WebSocket; window.__log=[]; const T0=Date.now(); const log=(k,v)=>window.__log.push([((Date.now()-T0)/1000).toFixed(1),k,v]);
+ window.WebSocket=function(u,p){ const ws=p?new W(u,p):new W(u); if(!/generativelanguage/.test(u)) return ws; window.__ws=ws; const send=ws.send.bind(ws);
+  ws.send=d=>{ try{const m=JSON.parse(d); if(m.toolResponse) log("TOOL-REPLY",JSON.stringify(m.toolResponse.functionResponses.map(f=>f.response)).slice(0,1500)); else if(m.clientContent&&!m.__t) log("TO-VOICE",m.clientContent.turns[0].parts[0].text.slice(0,1500)); }catch(e){} return send(d); };
+  ws.addEventListener("close",e=>log("WS-CLOSE",e.code+" "+e.reason));
+  const seen=t=>{ try{const m=JSON.parse(t); if(m.toolCall) log("TOOL-CALL",JSON.stringify(m.toolCall.functionCalls.map(f=>[f.name,f.args]))); const s=m.serverContent||{}; if(s.outputTranscription) log("AI",s.outputTranscription.text); if(s.interrupted) log("INTERRUPTED",""); if(s.turnComplete) log("TURN-END",""); if(m.usageMetadata) log("USAGE",m.usageMetadata.promptTokenCount+" in / "+m.usageMetadata.responseTokenCount+" out");}catch(e){} };
+  ws.addEventListener("message",e=>{ if(typeof e.data==="string") seen(e.data); else if(e.data&&e.data.text) e.data.text().then(seen); });
+  window.__say=t=>{ log("CALLER",t); ws.onmessage({data:JSON.stringify({serverContent:{inputTranscription:{text:t}}})}); send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:t}]}],turnComplete:true}})); };
+  return ws; }; Object.assign(window.WebSocket,{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}); window.WebSocket.prototype=W.prototype; })();
+"""
+async def one(b, name):
+    s = SC[name]; print("\n########", name, flush=True)
+    ctx = await b.new_context(viewport={"width": 390, "height": 844}, permissions=["microphone"], locale="hi-IN", timezone_id="Asia/Kolkata")
+    pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.add_init_script(HOOK)
+    if s["me"]: await pg.add_init_script("if(!localStorage.getItem('jt_me'))localStorage.setItem('jt_me',%s)" % json.dumps(json.dumps(s["me"])))
+    t0 = time.time(); started = {}
+    pg.on("request", lambda r: started.__setitem__(r, time.time()))
+    async def back(r):
+        if "script.google" not in r.url: return
+        try: q = json.loads(r.request.post_data or "{}")
+        except Exception: return
+        a = q.get("action", "")
+        if a in ("callstart", "callthink", "callbook", "callend", "callinfo"):
+            try: j = await r.json()
+            except Exception: return
+            j.pop("token", None); j.pop("setup", None)
+            print("   [%s %s %s] %.1fs %s" % (a, q.get("tier", ""), q.get("part", ""), time.time() - started.get(r.request, time.time()), json.dumps(j, ensure_ascii=False)[:2600]), flush=True)
+            if a == "callend": print("   [stat]", q.get("stat"), flush=True)
+    pg.on("response", lambda r: asyncio.ensure_future(back(r)))
+    await pg.goto(SITE, wait_until="load"); await pg.wait_for_timeout(2500)
+    await pg.add_style_tag(content="#jtAd,.jt-ad,.jt-ai-nudge{display:none!important}")
+    await pg.locator('#jhExperts .jx-call[data-call="%s"]' % s["p"]).click(); await pg.wait_for_selector(".jtc-go", timeout=30000)
+    print("card:", (await pg.locator(".jtc-chart").inner_text()).replace("\n", " "))
+    await pg.locator(".jtc-go").first.click()
+    n = 0; quiet = 0; end = time.time() + 170
+    while time.time() < end:
+        await pg.wait_for_timeout(400)
+        if await pg.locator(".jtc-sum").count(): break
+        st = await pg.evaluate("(()=>{const s=document.querySelector('.jtc-st'),w=document.querySelector('.jtc-wait');return [(s||{}).textContent||'',!!(w&&!w.hidden),(window.__log||[]).some(x=>x[1]==='AI')]})()")
+        quiet = quiet + 1 if ("आप बोलिए" in st[0] and not st[1] and st[2]) else 0
+        if quiet >= 6:
+            quiet = 0
+            if n >= len(s["say"]): break
+            await pg.evaluate("t=>window.__say(t)", s["say"][n]); n += 1; await pg.wait_for_timeout(2500)
+    if await pg.locator('[data-c="end"]').count(): await pg.locator('[data-c="end"]').click()
+    await pg.wait_for_timeout(5000)
+    buf = ""; at = ""
+    for t, k, v in await pg.evaluate("window.__log"):
+        if k == "AI": at = at or t; buf += v; continue
+        if buf: print("%6s AI: %s" % (at, buf)); buf = ""; at = ""
+        if k != "TURN-END": print("%6s %s: %s" % (t, k, v))
+    if buf: print("%6s AI: %s" % (at, buf))
+    print("asked", n, "of", len(s["say"]), "| page errors:", errs); await ctx.close()
+async def main():
+    with wave.open("/tmp/quiet.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\0\0" * 160000)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--use-file-for-fake-audio-capture=/tmp/quiet.wav", "--autoplay-policy=no-user-gesture-required"])
+        for name in (open("tools/call-test/scenarios.txt").read().split()):
+            try: await one(b, name)
+            except Exception as e: print("FAILED", name, str(e)[:600])
+        await b.close()
+asyncio.run(main())

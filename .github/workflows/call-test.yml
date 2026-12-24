@@ -1,0 +1,18 @@
+# Runs a real AI call on the live site with an invented caller and prints the conversation. Started by hand, or by changing scenarios.txt.
+name: AI call test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/call-test/scenarios.txt"]
+concurrency: ai-call-test
+permissions:
+  contents: read
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && playwright install --with-deps chromium > /dev/null
+      - run: python -u tools/call-test/run.py
