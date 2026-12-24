@@ -545,5 +545,5 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
     lang: () => LANG, MT, model, sections, nameSuggestions, nameNum, match, root, master, sumDigits, reduceSteps, compound, cName, cText,
     pl, rel, esc, L, LUCKY, COLORS, DAYS, RUDRA, PM, MON, CHALD, LOSHU, PLANES, stampSvg, mandalaSvg, MOBILE: () => MOBILE, numCalc, fromDob, pairKind, PURPOSE,
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  if (window.JT_NM_LIB) { /* loaded by the chat only for the calculations */ } else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -12,7 +12,7 @@
   function ai() {     // the chat code holds the chart engine; load it if the page has not yet
     return window.JTAI ? Promise.resolve() : new Promise(function (ok, no) {
       var m = [].map.call(document.scripts, function (s) { return s.src; }).filter(function (s) { return /jt-ai\.js/.test(s); })[0], n = 0;
-      if (!m) { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=79"; s.onerror = no; document.head.appendChild(s); }
+      if (!m) { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=82"; s.onerror = no; document.head.appendChild(s); }
       (function w() { if (window.JTAI) ok(); else if (n++ < 80) setTimeout(w, 150); else no(); })();
     });
   }

@@ -23,7 +23,6 @@
   function load(k, d) { try { var v = JSON.parse(sessionStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   var S = load("jt-ai", { hist: [], chart: null });
-  if ((S.pfix === "kp" && !/kp-astrology/.test(location.pathname)) || (S.pfix === "num" && !/numerology/.test(location.pathname))) { S.pfix = S.plast = ""; S.hist = []; }   // the KP and numerology experts stay on their own pages, so two systems never mix in one chat
   var OWNER = (function () { try { var k = new URLSearchParams(location.search).get("jtowner"); if (k === "off") localStorage.removeItem("jt-owner"); else if (k) localStorage.setItem("jt-owner", k.slice(0, 80)); return localStorage.getItem("jt-owner") || ""; } catch (e) { return ""; } })();
   var SID = (function () { try { var x = localStorage.getItem("jt-ai-sid"); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("jt-ai-sid", x); } return x; } catch (e) { return "anon"; } })();
   function persist() { S.hist = S.hist.slice(-20); save("jt-ai", S); }
@@ -407,11 +406,37 @@
     return out;
   }
   var lastDraw = null;
-  function kpCtx() { try { return window.JT_KP_CTX || sessionStorage.getItem("jt-kp-ctx") || ""; } catch (e) { return window.JT_KP_CTX || ""; } }
+  // The KP and numerology experts read their own fact sheets, never the Parashari one: the report open on this page first,
+  // then the visitor's own details from this chat, then the last report made in this tab.
+  function ses(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function kpChart() { var d = S.chart && S.chart.det; return d && d.dob && d.time && d.lat != null && !isNaN(d.lat) ? d : null; }
+  function ownHave() { return S.pfix === "num" ? !!(window.JT_NUM_CTX || S.num || ses("jt-num-ctx")) : S.pfix === "kp" ? !!(window.JT_KP_CTX || kpChart() || (!S.chart && ses("jt-kp-ctx"))) : true; }
+  var lastKp = "";   // the KP facts the last question was sent with; the answer is checked against them
+  function kpCtx() {
+    if (window.JT_KP_CTX) return Promise.resolve(window.JT_KP_CTX);
+    var d = kpChart(); if (!d) return Promise.resolve(S.chart ? "" : ses("jt-kp-ctx"));
+    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=7"]]); }).then(function () {
+      var o = { name: "", dob: d.dob, time: d.time, lat: +d.lat, lng: +d.lng, place: d.place, gender: d.gender || "", lang: EN || BN ? "en" : "hi" };   // the name stays on the phone, as the form promises
+      return window.JTKPAI.facts(o, window.JTKPAI.read(o));
+    });
+  }
+  function numCtx() {
+    if (window.JT_NUM_CTX) return Promise.resolve(window.JT_NUM_CTX);
+    if (!S.num) return Promise.resolve(ses("jt-num-ctx"));
+    if (!window.JT_NM) window.JT_NM_LIB = 1;   // only the calculations: do not touch this page
+    return need([[function () { return window.NM_CONTENT; }, "numerology-content.js?v=1"], [function () { return window.JT_NM; }, "numerology-tools.js?v=25"], [function () { return window.JTNumAI; }, "jt-num-ai.js?v=1"]]).then(function () {
+      var M = window.JT_NM.model(S.num.d, S.num.n || ""); return M ? window.JTNumAI.facts(M) : "";
+    });
+  }
   function context(q, full) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
-    if (S.pfix === "num") { lastDraw = null; lastFacts = null; var nc = ""; try { nc = window.JT_NUM_CTX || sessionStorage.getItem("jt-num-ctx") || ""; } catch (e) { /* */ } return Promise.resolve(parts.concat(nc || "No numerology report yet: ask the visitor to fill name and date of birth on [numerology](numerology.html).").join("\n")); }
-    if (S.pfix === "kp") { lastDraw = null; lastFacts = null; return Promise.resolve(parts.concat(kpCtx() || "No KP chart yet: ask the visitor to make it on [KP kundali](kp-astrology.html).").join("\n")); }
+    if (S.pfix === "num" || S.pfix === "kp") {
+      lastDraw = null; lastFacts = null; var isN = S.pfix === "num";
+      return (isN ? numCtx() : kpCtx()).catch(function () { return ""; }).then(function (x) {
+        if (!isN) lastKp = x || "";
+        return parts.concat(x || (isN ? "No numerology report yet: say that the reading needs the name and date of birth, which can be added with the button in this chat." : "No KP chart yet: say that KP needs the date, exact time and place of birth, which can be added with the button in this chat.")).join("\n");
+      });
+    }
     if (window.JT_PAGE_CTX) parts.push(String(window.JT_PAGE_CTX).slice(0, 2500) + "\n(The visitor is looking at this match now. Answer questions about 'us', 'our match' or 'this relationship' from it. The READING LANGUAGE line is only for the page summary; answer in the language of the question.)");
     lastDraw = drawTarot();
     parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
@@ -452,7 +477,7 @@
   }
 
   // ---------- UI ----------
-  var CSS = ".jt-ai[data-p=kp] [data-k=chart],.jt-ai[data-p=num] [data-k=chart]{display:none!important}.jt-ai{display:flex;flex-direction:column;gap:8px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}" +
+  var CSS = ".jt-ai[data-own] [data-k=chart],.jt-ai[data-own] [data-k=drop]{display:none!important}.jt-ai{display:flex;flex-direction:column;gap:8px;font-family:Mukta,system-ui,sans-serif;color:#2B1810}" +
     ".jt-ai-log{display:flex;flex-direction:column;gap:10px;max-height:min(52vh,430px);overflow-y:auto;padding:2px 2px 4px;overscroll-behavior:contain}.jt-ai-host{display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}.jt-ai-host>.jt-ai{flex:1;min-height:0;gap:0}.jt-ai-host .jt-ai-log{flex:1;min-height:0;max-height:none;padding:18px 18px 12px}.jt-ai-host .jt-ai-foot{display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;background:#fff;border-top:1px solid #EADFC9;box-shadow:0 -8px 20px rgba(43,24,16,.05)}.jt-ai-host .jt-ai-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.jt-ai-host .jt-ai-chips>*{flex:none}.jt-ai-in{animation:jtaiIn .35s ease-out}@keyframes jtaiIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.jt-ai-wel{text-align:center;padding:4px 2px 8px}.jt-ai-wheel{width:96px;height:96px;margin:0 auto 6px;animation:none}@keyframes jtaiSpin{to{transform:rotate(360deg)}}.jt-ai-wel h3{margin:4px 0 4px;font:700 22px/1.3 Mukta,system-ui,sans-serif;color:#4A1230}.jt-ai-wel>p{margin:0 auto 12px;max-width:440px;font-size:15.5px;line-height:1.55;color:#5B4636}.jt-ai-today{display:grid;gap:4px;text-align:left;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#FFF6DF,#FDEBD0);border:1px solid #EBCF94;font-size:14.5px;color:#3B2416;min-height:84px}.jt-ai-today b.h{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9A3412}.jt-ai-today span{display:block}.jt-ai-today a{justify-self:start;color:#7A1F1F;font-weight:700}.jt-ai-sk{height:12px;border-radius:6px;background:linear-gradient(90deg,#F3E2BE,#FBF1DC,#F3E2BE);background-size:200% 100%;animation:jtaiSk 1.2s infinite}@keyframes jtaiSk{to{background-position:-200% 0}}.jt-ai-wel>p.jt-ai-k{max-width:none;margin:0 0 8px;text-align:left;font-weight:700;font-size:14px;color:#7A1F1F}.jt-ai-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.jt-ai-topics button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;border:1px solid #E8DCC4;background:#fff;color:#3B2416;font:600 14px/1.25 Mukta,system-ui,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}.jt-ai-topics button i{font-style:normal;font-size:24px}.jt-ai-topics button:hover{transform:translateY(-2px);border-color:#B8892B;box-shadow:0 6px 16px rgba(122,31,31,.12)}.jt-ai-addc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:0;background:linear-gradient(120deg,#4A1230,#7A1F1F);color:#fff;cursor:pointer;font-family:Mukta,system-ui,sans-serif;box-shadow:0 8px 20px rgba(74,18,48,.25)}.jt-ai-addc i{font-style:normal;font-size:26px}.jt-ai-addc b{display:block;font-size:16px}.jt-ai-addc small{display:block;font-size:12.5px;color:#F1D99A;line-height:1.4}@media (max-width:420px){.jt-ai-topics{grid-template-columns:repeat(2,1fr)}}@media (prefers-reduced-motion:reduce){.jt-ai-wheel,.jt-ai-in,.jt-ai-sk{animation:none}}" +
     ".jt-ai-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15.5px;line-height:1.55;word-wrap:break-word}" +
     ".jt-ai-m p{margin:0 0 6px}.jt-ai-m p:last-child{margin:0}.jt-ai-m ul{margin:2px 0 6px;padding-left:20px}.jt-ai-m li{margin:2px 0}.jt-ai-m a{color:#7A1F1F;font-weight:700;text-decoration:underline}" +
@@ -492,9 +517,9 @@
     meera: { n: ["आचार्या मीरा", "Acharya Meera"], r: ["विवाह · प्रेम · मिलान · संतान", "Marriage · love · matching · children"], i: "💞", c: "#BE185D" },
     devvrat: { n: ["गुरु देवव्रत", "Guru Devvrat"], r: ["उपाय · मुहूर्त · साढ़ेसाती · गोचर", "Remedies · muhurat · Sade Sati · transits"], i: "🕉️", c: "#B45309" },
     tara: { n: ["तारा दीदी", "Tara Didi"], r: ["टैरो", "Tarot"], i: "🃏", c: "#6D28D9" },
-    // only from the KP page: reads the KP chart kept by jt-kp-ai.js, never the Parashari one
-    kp: { n: ["आचार्य वेदांत", "Acharya Vedant"], r: ["KP पद्धति · घटना का समय", "KP system · timing of events"], i: "🎯", c: "#0F766E" },
-    // only from the numerology page: reads the numerology report kept by jt-num-ai.js
+    // reads the KP chart (jt-kp-ai.js), never the Parashari one
+    kp: { n: ["आचार्य वेदांत", "Acharya Vedant"], r: ["KP पद्धति · काम · धन · घर", "KP system · work · money · home"], i: "🎯", c: "#0F766E" },
+    // reads the numerology report (jt-num-ai.js)
     num: { n: ["आचार्या अनन्या", "Acharya Ananya"], r: ["अंक ज्योतिष · स्वभाव और नाम", "Numerology · nature and name"], i: "🔢", c: "#1D4ED8" }
   };
   var PRX = [
@@ -507,7 +532,7 @@
     meera: [["मेरी शादी किस साल होगी?", "Which year will I marry?"], ["मेरा जीवनसाथी कैसा होगा?", "What will my partner be like?"], ["रिश्ते में मधुरता का उपाय?", "A remedy for harmony in my relationship?"]],
     devvrat: [["मेरे लिए सबसे सरल उपाय क्या है?", "What is the simplest remedy for me?"], ["शनि का असर कब तक रहेगा?", "How long will Saturn's effect last?"], ["अगले महीने का शुभ मुहूर्त?", "A good muhurat next month?"]],
     num: [["मेरा सबसे मज़बूत गुण क्या है?", "What is my strongest quality?"], ["मेरे लिए कौन-सा काम ठीक है?", "Which work suits me?"], ["लो शू ग्रिड में जो अंक नहीं है उसका क्या करूँ?", "What do I do about my missing numbers?"]],
-    kp: [["मेरा सबसे अच्छा समय कब है?", "When is my best period?"], ["मेरे लिए नौकरी ठीक है या व्यापार?", "Is a job or a business better for me?"], ["अपना घर कब होगा?", "When will I have my own home?"]],
+    kp: [["मेरी कुंडली में सबसे मज़बूत क्या है?", "What is strongest in my chart?"], ["मेरे लिए नौकरी ठीक है या व्यापार?", "Is a job or a business better for me?"], ["अपना घर कब होगा?", "When will I have my own home?"]],
     tara: [["इसका परिणाम क्या होगा?", "What will the outcome be?"], ["मुझे अभी क्या करना चाहिए?", "What should I do now?"], ["अगले 3 महीने कैसे रहेंगे?", "How will the next 3 months go?"]]
   };
   // experts who also take voice calls (jt-call.js): ₹99 = 10 min, ₹11 a minute, first call 2 min free
@@ -588,11 +613,11 @@
   }
   function persBar() {
     var bar = root.querySelector(".jt-ai-pers"); if (!bar) return;
-    headFor(); root.setAttribute("data-p", S.pfix || "");
+    headFor(); if (S.pfix === "num" || (S.pfix === "kp" && window.JT_KP_CTX)) root.setAttribute("data-own", "1"); else root.removeAttribute("data-own");
     if (S.pfix && PERS[S.pfix]) { bar.hidden = true; bar.innerHTML = ""; return; }   // one expert's chat: no other choices on screen
     bar.hidden = false;
     var cur = S.pfix || S.plast || "arjun";
-    bar.innerHTML = '<span class="lb">' + esc(T("किससे पूछें?", "Ask whom?")) + "</span>" + ["arjun", "meera", "devvrat", "tara"].map(function (id) {
+    bar.innerHTML = '<span class="lb">' + esc(T("किससे पूछें?", "Ask whom?")) + "</span>" + ["arjun", "meera", "devvrat", "num", "kp", "tara"].map(function (id) {
       var p = PERS[id]; return '<button type="button" data-pers="' + id + '" aria-pressed="' + (S.pfix === id) + '" class="' + (cur === id ? "cur" : "") + '" title="' + esc(T(p.r[0], p.r[1])) + '"><i style="background:' + p.c + '">' + p.i + "</i><span>" + esc(T(p.n[0], p.n[1]).split(" ").slice(-1)[0]) + "</span></button>";
     }).join("") + '<button type="button" data-pers="auto" aria-pressed="' + (!S.pfix) + '" class="auto">' + esc(T("अपने-आप", "Auto")) + "</button>";
   }
@@ -622,7 +647,9 @@
         (CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="background:linear-gradient(120deg,#15803D,#16A34A);margin:0 0 12px;box-shadow:0 8px 20px rgba(21,128,61,.3)"><i aria-hidden="true">📞</i><span><b>' + T(P.n[0] + " से फ़ोन की तरह बात करें", "Talk to " + P.n[1] + " like a phone call") + "</b><small style=\"color:#DCFCE7\">" +
           T("₹99 में 10 मिनट · या ₹11/मिनट · पहली कॉल के 2 मिनट मुफ़्त", "₹99 for 10 min · or ₹11/min · first call 2 min free") + "</small></span></button>" : "") +
         '<div class="jt-ai-chips" style="justify-content:center;flex-wrap:wrap;margin:0 0 12px">' + (NEXTQ[S.pfix] || []).map(function (x) { var q = T(x[0], x[1]); return '<button type="button" data-q="' + esc(q) + '">💬 ' + esc(q) + "</button>"; }).join("") + "</div>" +
-        (S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — मेरे लिए सटीक उत्तर", "Add my chart — answers for me") + "</b><small>" +
+        (S.pfix === "num" ? (ownHave() ? "" : '<button type="button" class="jt-ai-addc" data-k="num"><i aria-hidden="true">🔢</i><span><b>' + T("मेरे अंक निकालें", "Work out my numbers") + "</b><small>" + T("बस नाम और जन्मतिथि चाहिए।", "Only your name and date of birth.") + "</small></span></button>") :
+          S.pfix === "kp" && !ownHave() ? '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी KP कुंडली बनाएँ", "Make my KP chart") + "</b><small>" + T("जन्म तिथि, सही समय और जगह चाहिए।", "Needs your date, exact time and place of birth.") + "</small></span></button>" :
+         S.chart ? "" : '<button type="button" class="jt-ai-addc" data-k="chart"><i aria-hidden="true">✨</i><span><b>' + T("मेरी कुंडली जोड़ें — मेरे लिए सटीक उत्तर", "Add my chart — answers for me") + "</b><small>" +
           T("आपकी अपनी कुंडली देखकर उत्तर। नाम या फ़ोन नहीं माँगा जाता।", "Answers from your own chart. No name or phone asked.") + "</small></span></button>");
       log.appendChild(d); return;
     }
@@ -665,7 +692,7 @@
     host.addEventListener("click", onClick);
     if (opts.q) ask(opts.q); else setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
     maybeCall(); giftCheck();
-    if (!S.chart && S.pfix !== "kp" && S.pfix !== "num") meChart().then(function (ok) { if (ok && root && root.isConnected) { var ac = root.querySelector('.jt-ai-wel [data-k="chart"]'); if (ac) ac.remove(); bubble("b", md(T("✅ आपकी सहेजी जन्म-जानकारी से कुंडली जोड़ दी है — अब उत्तर आपकी अपनी कुंडली से आएँगे। (बदलनी हो तो “मेरी कुंडली हटाएँ” दबाएँ)", "✅ Your chart was added from the birth details saved in this browser — answers now come from your own chart. (To change it, press “Remove my chart”.)", "✅ এই ব্রাউজারে রাখা জন্মতথ্য থেকে আপনার কুণ্ডলী যোগ করা হয়েছে — এখন উত্তর আসবে আপনার নিজের কুণ্ডলী থেকে। (বদলাতে “আমার কুণ্ডলী সরান” চাপুন)"))); chips(); } });
+    if (!S.chart && S.pfix !== "num" && !(S.pfix === "kp" && (window.JT_KP_CTX || opts.q))) meChart().then(function (ok) { if (ok && root && root.isConnected) { var ac = root.querySelector('.jt-ai-wel [data-k="chart"]'); if (ac) ac.remove(); bubble("b", md(T("✅ आपकी सहेजी जन्म-जानकारी से कुंडली जोड़ दी है — अब उत्तर आपकी अपनी कुंडली से आएँगे। (बदलनी हो तो “मेरी कुंडली हटाएँ” दबाएँ)", "✅ Your chart was added from the birth details saved in this browser — answers now come from your own chart. (To change it, press “Remove my chart”.)", "✅ এই ব্রাউজারে রাখা জন্মতথ্য থেকে আপনার কুণ্ডলী যোগ করা হয়েছে — এখন উত্তর আসবে আপনার নিজের কুণ্ডলী থেকে। (বদলাতে “আমার কুণ্ডলী সরান” চাপুন)"))); chips(); } });
   }
   function onClick(e) {
     // report links inside answers: count which expert's suggestion was opened
@@ -673,7 +700,8 @@
     if (lk) { try { if (window.gtag) window.gtag("event", "ai_link_click", { link_url: lk.getAttribute("href"), persona: S.plast || "" }); } catch (x) { /* */ } }
     var pb = e.target.closest("[data-pers]");
     if (pb) {
-      var id = pb.dataset.pers; S.pfix = id === "auto" ? "" : id; if (S.pfix) S.plast = S.pfix; persist(); persBar();
+      var id = pb.dataset.pers; if (id === "kp" || id === "num") { S.hist = []; S.pro = 0; }   // another system = a new conversation
+      S.pfix = id === "auto" ? "" : id; if (S.pfix) S.plast = S.pfix; persist(); persBar();
       if (S.pfix) { if (!S.hist.length) { mount(hostEl, Object.assign({}, opts, { q: "" })); return; } var P = PERS[S.pfix]; bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P.n[0] + " हूँ — " + P.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P.n[1] + " — ask me about " + P.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P.n[1]] || P.n[1]) + " — " + (BNX[P.r[1]] || P.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); }
       try { if (window.gtag) window.gtag("event", "ai_persona_pick", { persona: id }); } catch (x) { /* */ }
       return;
@@ -685,17 +713,41 @@
     if (k === "book" && window.jtBotOpen) return window.jtBotOpen("book");
     if (k === "drop") { S.chart = null; S.noMe = 1; persist(); chips(); bubble("b", md(T("आपकी कुंडली हटा दी गई।", "Your chart has been removed."))); return; }
     if (k === "chart") return chartForm();
+    if (k === "num") return numForm();
     if (k === "call") return openCall();
     if (k === "refer") return openRefer();
+  }
+  // KP and numerology cannot say anything without the person's details: ask for them first, so no free question is spent on it
+  var skipOwn = 0, triedMe = 0, reask = "";
+  function needDetails(q) {
+    if ((S.pfix !== "kp" && S.pfix !== "num") || skipOwn === S.pfix || ownHave() || /भुगतान|कीमत|दाम|payment|\bpay\b|price|refund|পেমেন্ট|দাম/i.test(q)) return false;
+    if (S.pfix === "kp" && !S.chart && !triedMe) { triedMe = 1; meChart().then(function () { ask(q); }); return true; }
+    ta.value = ""; bubble("u", esc(q));
+    bubble("b", whoHTML(S.pfix) + md(S.pfix === "num" ? T("आपके अंक देखकर ही सही उत्तर दूँगी। नाम और जन्मतिथि भर दीजिए।", "I answer from your own numbers. Please fill in your name and date of birth.") : T("KP में उत्तर जन्म के सही समय से निकलता है। जन्म तिथि, समय और जगह भर दीजिए।", "KP works from the exact time of birth. Please fill in the date, time and place.")));
+    reask = q; if (S.pfix === "num") numForm(q); else chartForm(q); return true;
+  }
+  function numForm(q) {
+    var me = {}; try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; }
+    var v = S.num || { n: (S.chart && S.chart.det && S.chart.det.name) || me.name || "", d: (S.chart && S.chart.det && S.chart.det.dob) || me.dob || "" };
+    var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपने अंक निकालें", "Work out your numbers") + "</b><label>" + T("नाम (अंग्रेज़ी में, जैसा लोग बुलाते हैं)", "Name (in English letters, as people call you)") + '<input name="n" autocomplete="name" maxlength="60" value="' + esc(v.n || "") + '"></label><label>' + T("जन्म तिथि", "Date of birth") + '<input type="date" name="d" min="1900-01-01" max="2100-12-31" required value="' + esc(v.d || "") + '"></label><p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("अंक देखें", "Show my numbers") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + '</button></div><small style="font-size:12px;color:#7A6656">' + T("नाम के अंक निकालने के लिए नाम और उसके अंक AI को जाते हैं।", "To read the name number, your name and its numbers go to the AI.") + "</small></form>");
+    box.classList.add("jt-ai-wide"); var f = box.querySelector("form"), err = f.querySelector(".jt-ai-err");
+    f.addEventListener("click", function (e) { if (e.target.dataset.x) { box.remove(); if (q) { skipOwn = S.pfix; ta.value = q; } } });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); if (!f.d.value) { err.textContent = T("जन्म तिथि भरें।", "Please enter the date of birth."); f.d.focus(); return; }
+      S.num = { n: (f.n.value || "").trim(), d: f.d.value }; window.JT_NUM_CTX = ""; persist(); box.remove(); chips(); var a = log.querySelector('.jt-ai-addc[data-k="num"]'); if (a) a.remove();
+      if (q) return ask(q);
+      bubble("b", md(T("✅ आपके अंक तैयार हैं। अब पूछिए।", "✅ Your numbers are ready. Now ask.")));
+    });
   }
   function ask(q) {
     q = String(q || "").trim();
     if (window.JT_AI_PERSONA && PERS[window.JT_AI_PERSONA] && window.JT_AI_PERSONA !== S.pfix && hostEl) { mount(hostEl, Object.assign({}, opts, { q: q })); return; }
     if (!q) { maybeCall(); if (takePagePersona() && root) { var P1 = PERS[S.pfix]; persBar(); bubble("b", whoHTML(S.pfix) + md(T("नमस्ते 🙏 मैं " + P1.n[0] + " हूँ — " + P1.r[0] + " पर पूछिए।", "Namaste 🙏 I'm " + P1.n[1] + " — ask me about " + P1.r[1].toLowerCase() + ".", "নমস্কার 🙏 আমি " + (BNX[P1.n[1]] || P1.n[1]) + " — " + (BNX[P1.r[1]] || P1.r[1]) + " নিয়ে জিজ্ঞেস করুন।"))); if (ta) ta.focus(); } return; }
     if (busy) return;
+    if (needDetails(q)) return;
     if (q.length > 700) q = q.slice(0, 700);
     busy = true; sendBtn.disabled = true; ta.value = ""; ta.style.height = "";
-    bubble("u", esc(q));
+    var lu = log.querySelectorAll(".jt-ai-u"); lu = lu[lu.length - 1]; if (!(lu && lu.textContent === q && reask === q)) bubble("u", esc(q)); reask = "";
     var wait = bubble("b", '<span class="jt-ai-dots" aria-label="' + esc(T("सोच रहा हूँ", "Thinking")) + '"><i></i><i></i><i></i></span>');
     var hist = S.hist.slice(-8).map(function (h) { return { r: h.r, t: h.t }; });
     var pid = pickPersona(q); S.plast = pid; persBar();
@@ -715,7 +767,7 @@
       j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "");
       // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
       var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
-      if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, kpCtx(), S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
+      if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, lastKp, S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
       if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = whoHTML(pid) + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +
@@ -837,11 +889,12 @@
       return { facts: facts, moon: sg(P.Moon.sign), sun: sg(P.Sun.sign), asc: sg(r.c.cusps[1].sign), nak: [NH[P.Moon.nak - 1], NAK[P.Moon.nak - 1]], dasha: d && { md: [HP[d.md.lord], d.md.lord], ad: [HP[d.ad.lord], d.ad.lord], end: [MHI[e.getUTCMonth()] + " " + e.getUTCFullYear(), MON[e.getUTCMonth()] + " " + e.getUTCFullYear()] } };
     }).catch(function (x) { back(); throw x; });
   }
-  function chartForm() {
+  function chartForm(q) {
+    var kp = S.pfix === "kp";
     var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपनी कुंडली जोड़ें", "Add your chart") + "</b>" +
       '<div class="row"><label>' + T("नाम", "Name") + '<input name="n" autocomplete="given-name" maxlength="60" placeholder="' + esc(T("वैकल्पिक", "optional")) + '"></label><label>' + T("लिंग", "Gender") + '<select name="g" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="">' + T("बताना नहीं", "Prefer not") + '</option><option value="male">' + T("पुरुष", "Male") + '</option><option value="female">' + T("स्त्री", "Female") + "</option></select></label></div>" +
       '<div class="row"><label>' + T("जन्म तिथि", "Date of birth") + '<input type="date" name="d" min="1900-01-01" max="2100-12-31" required></label><label>' + T("जन्म समय", "Time of birth") + '<input type="time" name="t"></label></div>' +
-      '<small style="font-size:12px;color:#7A6656;margin-top:-4px">' + T("समय नहीं पता? खाली छोड़ दें — चंद्र राशि से बताएँगे।", "Don't know the time? Leave it empty — we'll read from your Moon sign.") + "</small>" +
+      '<small style="font-size:12px;color:#7A6656;margin-top:-4px">' + (kp ? T("KP के लिए सही जन्म समय ज़रूरी है।", "KP needs the exact time of birth.") : T("समय नहीं पता? खाली छोड़ दें — चंद्र राशि से बताएँगे।", "Don't know the time? Leave it empty — we'll read from your Moon sign.")) + "</small>" +
       '<label>' + T("जन्म स्थान", "Place of birth") + '<input name="p" autocomplete="off" placeholder="' + esc(T("शहर के 2–3 अक्षर, जैसे Luc", "2–3 letters of the city, e.g. Luc")) + '" role="combobox" aria-autocomplete="list" aria-expanded="false"></label><ul class="jt-ai-pl" role="listbox" hidden></ul>' +
       '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("जोड़ें", "Add") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + "</button></div>" +
       '<label style="display:flex;flex-direction:row;align-items:flex-start;gap:6px;font-size:13px;font-weight:400;color:#5B4636"><input type="checkbox" name="ok" style="width:auto;min-height:0;margin-top:3px"> ' + T("मेरा जन्म विवरण ज्योतिष तर्क के पास सुरक्षित रखें — अगली बार दोबारा न भरना पड़े और गणना बेहतर बने (वैकल्पिक)", "Keep my birth details with Jyotish Tark so I don't have to enter them again and the readings improve (optional)") + "</label>" +
@@ -870,10 +923,11 @@
       }).catch(function () { /* */ });
     });
     pl.addEventListener("mousedown", function (e) { var li = e.target.closest("li"); if (!li) return; e.preventDefault(); var x = items[+li.dataset.i]; inp.value = x.label; inp.dataset.lat = x.lat; inp.dataset.lng = x.lng; pl.hidden = true; });
-    f.addEventListener("click", function (e) { if (e.target.dataset.x) { box.remove(); } });
+    f.addEventListener("click", function (e) { if (e.target.dataset.x) { box.remove(); if (q) { skipOwn = S.pfix; ta.value = q; } } });
     f.addEventListener("submit", function (e) {
       e.preventDefault(); err.textContent = "";
       if (!f.d.value) { err.textContent = T("जन्म तिथि भरें।", "Please enter the date of birth."); f.d.focus(); return; }
+      if (kp && !f.t.value) { err.textContent = T("KP के लिए जन्म समय भरें।", "Please enter the time of birth for KP."); f.t.focus(); return; }
       if (!inp.dataset.lat) { err.textContent = T("जन्म स्थान सूची से चुनें।", "Please pick the place from the list."); inp.focus(); return; }
       var o = { name: (f.n.value || "").trim(), gender: f.g.value, dob: f.d.value, time: f.t.value, lat: +inp.dataset.lat, lng: +inp.dataset.lng, place: inp.value, consent: !!(f.ok && f.ok.checked) };
       if (ACC && f.sv && f.sv.checked) ACC.addChart({ name: T("मेरी कुंडली", "My chart"), rel: T("स्वयं", "Me"), dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng });
@@ -881,7 +935,8 @@
     });
     function done() {
         box.remove(); chips();
-        var addc = log.querySelector(".jt-ai-addc"); if (addc) addc.remove();
+        var addc = log.querySelector('.jt-ai-addc[data-k="chart"]'); if (addc) addc.remove();
+        if (q) return ask(q);
         bubble("b", md(T("✅ आपकी कुंडली जुड़ गई। अब पूछिए — जैसे “मेरा लग्न और राशि क्या है?” या “अभी कौन सी दशा चल रही है?”", "✅ Your chart is added. Now ask — e.g. “What are my ascendant and Moon sign?” or “Which dasha is running now?”")));
     }
     setTimeout(function () { try { f.d.focus(); } catch (e) { /* */ } }, 30);

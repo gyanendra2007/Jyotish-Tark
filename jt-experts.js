@@ -1,7 +1,7 @@
 /* Jyotish Tark — the named AI experts on pages (the same experts as in the site chat, jt-ai.js PERS).
    Loaded by jt-site.js on any page that has one of:
      <section data-jt-experts>          → the full "आज किससे पूछेंगे?" section (swipe cards on phones)
-     <a data-jt-exp-strip href="#jhExperts"> → the small strip with the four faces (hero)
+     <a data-jt-exp-strip href="#jhExperts"> → the small strip with their faces (hero)
      <div data-jt-expert="meera">       → one compact card for that topic's expert
    A card's question opens the chat with that expert chosen and asks it; Tara Didi's opens the tarot page.
    Shareable link: jyotishtark.in/?ask=meera opens the chat with that expert. No invented numbers on purpose. */
@@ -18,15 +18,19 @@
     devvrat: { i: "🕉️", c: "#B45309", n: ["गुरु देवव्रत", "Guru Devvrat"], s: ["गुरु जी", "Guru ji"], r: ["उपाय · मुहूर्त · साढ़ेसाती · गोचर", "Remedies · muhurat · Sade Sati · transits"],
       q: [["मेरी साढ़ेसाती कब ख़त्म होगी?", "When does my Sade Sati end?"], ["मेरे लिए सबसे सरल उपाय क्या है?", "What is the simplest remedy for me?"], ["गृह प्रवेश का शुभ मुहूर्त बताइए", "A good muhurat for griha pravesh"]] },
     tara: { i: "🃏", c: "#6D28D9", n: ["तारा दीदी", "Tara Didi"], s: ["तारा दीदी", "Tara Didi"], r: ["टैरो · हाँ या ना · आने वाले 3 महीने", "Tarot · yes or no · the next 3 months"],
-      q: [["क्या मेरा एक्स वापस आएगा?", "Will my ex come back?"], ["इस नौकरी को स्वीकार करूँ या नहीं?", "Should I accept this job offer?"], ["अगले 3 महीने कैसे रहेंगे?", "How will the next 3 months go?"]] }
+      q: [["क्या मेरा एक्स वापस आएगा?", "Will my ex come back?"], ["इस नौकरी को स्वीकार करूँ या नहीं?", "Should I accept this job offer?"], ["अगले 3 महीने कैसे रहेंगे?", "How will the next 3 months go?"]] },
+    num: { i: "🔢", c: "#1D4ED8", n: ["आचार्या अनन्या", "Acharya Ananya"], s: ["अनन्या जी", "Ananya ji"], r: ["अंक ज्योतिष · नाम · स्वभाव", "Numerology · name · nature"],
+      q: [["क्या मेरे नाम की स्पेलिंग ठीक है?", "Is my name's spelling right for me?"], ["मेरा मूलांक मेरे बारे में क्या कहता है?", "What does my birth number say about me?"], ["मेरे लिए कौन-सा काम ठीक है?", "Which work suits me?"]] },
+    kp: { i: "🎯", c: "#0F766E", n: ["आचार्य वेदांत", "Acharya Vedant"], s: ["वेदांत जी", "Vedant ji"], r: ["KP पद्धति · काम · धन · घर", "KP system · work · money · home"],
+      q: [["मेरे लिए नौकरी ठीक है या व्यापार?", "Is a job or a business better for me?"], ["मेरी KP कुंडली में सबसे मज़बूत क्या है?", "What is strongest in my KP chart?"], ["अपने घर का योग कैसा है?", "How are the signs for my own home?"]] }
   };
-  var ORDER = ["meera", "arjun", "devvrat", "tara"];
+  var ORDER = ["meera", "arjun", "num", "kp", "devvrat", "tara"];
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var CSS =
     ".jx{padding:30px 0 34px;background:radial-gradient(120% 70% at 50% 0%,#4A1230 0%,#2A0D1C 72%);color:#fff}.jx .jx-k{display:block;text-align:center;font-size:12px;letter-spacing:.14em;color:#F5D98B;font-weight:700}" +
     ".jx h2{margin:6px 0 4px;text-align:center;font-size:clamp(24px,5vw,34px);color:#FFF3D6!important}.jx .jx-sub{text-align:center;color:#EBD9C0!important;margin:0 0 18px;font-size:15px}" +
     ".jx-free{display:inline-block;background:#F5D98B;color:#4A1230!important;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}" +
-    ".jx-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.jx-card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFBF2,#FFF2DA);color:#2B1810;border-radius:20px;padding:16px 15px;box-shadow:0 10px 26px rgba(0,0,0,.35)}" +
+    ".jx-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.jx-card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFBF2,#FFF2DA);color:#2B1810;border-radius:20px;padding:16px 15px;box-shadow:0 10px 26px rgba(0,0,0,.35)}" +
     ".jx-av{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 8px;box-shadow:0 0 0 4px #fff,0 0 0 6px #E8C77A,0 8px 22px rgba(0,0,0,.22)}" +
     ".jx-on{position:absolute;top:14px;right:14px;font-size:11.5px;color:#15803D;font-weight:700}.jx-n{text-align:center;font-size:19px;font-weight:800;color:#7A1F1F;margin:0}.jx-r{text-align:center;font-size:13px;color:#6B5444;margin:2px 0 10px}" +
     ".jx-q{display:block;width:100%;text-align:left;background:#fff;border:1px dashed #D9C7A3;border-radius:12px;padding:8px 10px;font:15px/1.4 Mukta,system-ui,sans-serif;color:#2B1810;margin:0 0 6px;cursor:pointer}.jx-q:hover{border-color:#B8892B;border-style:solid}" +
@@ -64,7 +68,7 @@
       '<p class="jx-n">' + esc(T(x.n[0], x.n[1])) + '</p><p class="jx-r">' + esc(T(x.r[0], x.r[1])) + "</p>" +
       qs.map(function (q) { return '<button type="button" class="jx-q" data-x="' + id + '" data-q="' + esc(T(q[0], q[1])) + '">💬 “' + esc(T(q[0], q[1])) + "”</button>"; }).join("") +
       '<button type="button" class="jx-go" data-x="' + id + '" data-q="">' + esc(id === "tara" ? T("तारा दीदी से टैरो खुलवाएँ →", "Get a tarot reading →") : T(x.s[0] + " से पूछें →", "Ask " + x.s[1] + " →")) + "</button>" +
-      (id === "tara" ? "" : '<button type="button" class="jx-call" data-call="' + id + '">📞 ' + esc(T("कॉल पर बात करें", "Talk on a call")) + "<small>" + T("₹99 · 10 मिनट — पहली कॉल 2 मिनट मुफ़्त", "₹99 · 10 min — first call 2 min free") + "</small></button>") + "</div>";
+      (!/^(meera|arjun|devvrat)$/.test(id) ? "" : '<button type="button" class="jx-call" data-call="' + id + '">📞 ' + esc(T("कॉल पर बात करें", "Talk on a call")) + "<small>" + T("₹99 · 10 मिनट — पहली कॉल 2 मिनट मुफ़्त", "₹99 · 10 min — first call 2 min free") + "</small></button>") + "</div>";
   }
   function bind(root) {
     root.addEventListener("click", function (e) { var cb = e.target.closest("[data-call]"); if (cb) { e.preventDefault(); call(cb.getAttribute("data-call")); return; } var b = e.target.closest("[data-x]"); if (!b) return; e.preventDefault(); ask(b.getAttribute("data-x"), b.getAttribute("data-q")); });
@@ -96,7 +100,7 @@
     // shareable link: ?ask=meera opens the chat with that expert
     var mc = location.search.match(/[?&]call=(meera|arjun|devvrat)\b/);   // jyotishtark.in/?call=arjun opens the call screen
     if (mc) { var tc = 0; (function goc() { if (window.JT_ASK) call(mc[1]); else if (tc++ < 40) setTimeout(goc, 150); })(); }
-    var m = location.search.match(/[?&]ask=(meera|arjun|devvrat|tara)\b/);
+    var m = location.search.match(/[?&]ask=(meera|arjun|devvrat|tara|num|kp)\b/);
     if (m) { track("expert_link_open", { persona: m[1] }); var tries = 0; (function go() { if (m[1] === "tara") return ask("tara", ""); if (window.JT_ASK) ask(m[1], ""); else if (tries++ < 40) setTimeout(go, 150); })(); }
   }
   window.JTExperts = { ask: ask, call: call, X: X };
