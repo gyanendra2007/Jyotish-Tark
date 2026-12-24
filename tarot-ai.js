@@ -165,7 +165,8 @@
   function cardCtx(info) {
     var hi = info.lang !== "en";
     var lines = ["READING LANGUAGE: " + (hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
-      (info.same ? "SAME QUESTION, SAME CARDS — the visitor only asked for the last answer in this language. Give the same reading of these same cards again, complete, in the READING LANGUAGE; same verdict, no comment about the language" :
+      (info.same === 2 ? "NO NEW QUESTION — the visitor only acknowledged the last answer; these are the cards already read" :
+        info.same ? "SAME QUESTION, SAME CARDS — the visitor only asked for the last answer in this language. Give the same reading of these same cards again, complete, in the READING LANGUAGE; same verdict, no comment about the language" :
         info.follow ? "NEW QUESTION, NEW DRAW — fresh cards drawn just now for this question only (read these, not earlier cards)" : "TAROT CARDS (drawn by the visitor just now") + ", in spread order; " + info.picked.length + "-card spread):"];
     info.picked.forEach(function (p, i) {
       var c = p.card, rev = !!p.reversed, clip = function (s) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
@@ -264,12 +265,16 @@
   }
 
   // a later question: {r:"u", t, d:[[cardId, reversed]...], p: meter %, l: language}; drawn once, kept through a payment
+  var ACK = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?)$/i;   // same list as Code.gs
   function newTurn(q) {
+    if (ACK.test(q.replace(/[\s.!,।]+/g, " ").trim()) && R.d && R.d.length) {   // "ok", "thanks": nothing asked, so no new cards
+      return { r: "u", t: q, d: R.d, p: R.p, l: R.lang, same: 2, q0: q, pos: R.d.length === 3 ? null : R.pos };
+    }
     var a = langAsked(q); if (a) R.force = a.l;                        // asked for by name: kept for the rest of the conversation
     var l = R.force || langOf(q, R.lang);
     R.lang = l;                                                        // the next short message ("ok", "haan") stays in this language
     if (a && a.only) {                                                 // only the language was asked for: same question, same cards
-      for (var i = R.thread.length - 1; i > 0; i--) { var u = R.thread[i]; if (u.r === "u" && u.d) return { r: "u", t: q, d: u.d, p: u.p, l: l, same: 1, q0: u.q0 || u.t }; }
+      for (var i = R.thread.length - 1; i > 0; i--) { var u = R.thread[i]; if (u.r === "u" && u.d && u.same !== 2) return { r: "u", t: q, d: u.d, p: u.p, l: l, same: 1, q0: u.q0 || u.t }; }
       if (R.d && R.d.length) return { r: "u", t: q, d: R.d, p: R.p, l: l, same: 1, q0: R.q, pos: R.d.length === 3 ? null : R.pos };
     }
     var picked = draw3();
@@ -292,7 +297,7 @@
       R.thread.push(turn);
     }
     R.state = "wait"; R.pend = first ? null : turn; paint(host);
-    ask(shown, hist, ctx, lang, !first && turn.same).then(function (j) {
+    ask(shown, hist, ctx, lang, !first && turn.same === 1).then(function (j) {
       var s = split(j.text);
       if (first) R.thread.push({ r: "u", t: q });
       R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); paint(host);

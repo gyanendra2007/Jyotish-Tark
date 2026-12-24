@@ -457,6 +457,10 @@ function ai(b) {
     const ak = "tag:" + sha256(String(b.sid || "")).slice(0, 20), an = Number(cache.get(ak)) || 0;
     if (an < 3) { cache.put(ak, String(an + 1), 21600); qt = { ok: true, key: "" }; }
   }
+  if (!qt && (!b.mode || b.mode === "tarot") && isAck(b)) {
+    const ok = "ack:" + sha256(String(b.sid || "")).slice(0, 20), on = Number(cache.get(ok)) || 0;
+    if (on < 5) { cache.put(ok, String(on + 1), 21600); qt = { ok: true, key: "" }; }
+  }
   if (!qt) qt = aiQuota(b);
   if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
   const lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
@@ -490,7 +494,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q)) }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q)) + (!b.mode || b.mode === "tarot" && !b.again ? followNote(b) : "") }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -657,6 +661,17 @@ const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the 
   "TIME: the call has {{MIN}} minutes. When a note says [TIME] 1 minute left, finish your point and say goodbye warmly within 40 seconds.";
 // Each expert's rulebook (experts/<id>.txt on the site: rules from the classical books, in our own words), read every 15 min
 // the rulebooks carry Hindi examples, so the language of the question is said once more at the very end
+// "ok", "thanks", "theek hai": nothing is being asked, so it gets a line or two and does not use up a question (5 in 6 hours)
+const ACK_RX = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?|ওকে|ঠিক আছে|ধন্যবাদ)$/i;
+function isAck(b) {
+  if (!Array.isArray(b.hist) || !b.hist.length) return false;
+  return ACK_RX.test(String(b.q || "").replace(/[\s.!,।🙏👍😊❤️]+/gu, " ").trim());
+}
+function followNote(b) {
+  if (!Array.isArray(b.hist) || !b.hist.length) return "";
+  return "\n\nTHIS IS THE MIDDLE OF A CONVERSATION: do not greet or introduce yourself again, and do not repeat what you already said." +
+    (isAck(b) ? " The visitor is only acknowledging your last answer, not asking anything: reply in one or two short, warm sentences, with no reading, no headings and no chart facts. If your last message ended with an offer or a question, you may take that one step in two or three sentences." : "");
+}
 function askLang(q) {
   q = String(q || "");
   const l = /[\u0980-\u09FF]/.test(q) ? "Bengali, in Bengali script" : /[\u0900-\u097F]/.test(q) ? "Hindi, in Devanagari letters" : /[a-z]/i.test(q) ? "the language of the question: plain English if it is written in English (then no Hindi sentence at all; the Hindi examples above only show the tone), Hinglish in Roman letters only if the question itself is Hindi typed in Roman letters, with any spelling (\"mere pas riste bahot aate he\")" : "";
