@@ -12,6 +12,6 @@ async def run(b, me, site):
             last = ""; same = 0
             for i in range(70):
                 await pg.wait_for_timeout(1000); now = await pg.evaluate("(document.querySelector('.jt-ai-log')||{}).innerText||''"); same = same + 1 if now == last else 0; last = now
-                if same >= 9 and len(now) > len(before) + len(q) + 60: break
-            i0 = last.rfind(q); print("\nQ:", q, "(%d s)" % (i - 8), "\nA:", last[i0 + len(q):] if i0 >= 0 else last[-1500:], flush=True)
+                if same >= 6 and not await pg.locator(".jt-ai-dots").count() and len(now) > len(before) + len(q) + 60: break
+            i0 = last.rfind(q); print("\nQ:", q, "(%d s)" % (i - 5), "\nA:", last[i0 + len(q):] if i0 >= 0 else last[-1500:], flush=True)
         print("page errors:", errs); await ctx.close()

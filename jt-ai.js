@@ -557,7 +557,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241533").then(function () {
+    script("jt-call.js?v=202612241534").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -744,6 +744,20 @@
       bubble("b", md(T("✅ आपके अंक तैयार हैं। अब पूछिए।", "✅ Your numbers are ready. Now ask.")));
     });
   }
+  // A remedy only for someone who asked for one: the model keeps adding a lamp or a mantra to every answer about a chart
+  var RX_ASK = /उपाय|उपचार|टोटक|मंत्र|मन्त्र|पूजा|दान|व्रत|रत्न|दोष|शांति|शान्ति|क्या कर(ूँ|ूं|ना|ें)|कैसे (ठीक|दूर|कम|सुधर)|त्योहार|मुहूर्त|एकादशी|प्रतिकार|রত্ন|মন্ত্র|পূজা|প্রতিকার|remed|mantra|puja|pooja|upay|upaay|gem|stone|dosh|what (should|can) i do|kya kar/i;
+  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|light a (lamp|diya)|\bdonate\b|offer water/i;
+  function tidy(t, q, hist) {
+    t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
+    var g = (S.chart && S.chart.det && S.chart.det.gender) || "";
+    for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
+    if (!S.chart || RX_ASK.test(q) || hist.slice(-2).some(function (h) { return h.r === "u" && /उपाय|remed|upay/i.test(h.t); })) return t;
+    var out = t.split("\n").map(function (l) {
+      if (!RX_DO.test(l)) return l;
+      return (l.match(/[^।?!]+[।?!]*\s*/g) || [l]).filter(function (s) { return !RX_DO.test(s); }).join("").replace(/^\s*(?:[-*•]|\d+[.)])\s*(\*\*[^*]*\*\*:?)?\s*$/, "").replace(/^\s*\*\*[^*]*$/, "");
+    }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    return out.length > 200 ? out : t;
+  }
   function ask(q) {
     q = String(q || "").trim();
     if (window.JT_AI_PERSONA && PERS[window.JT_AI_PERSONA] && window.JT_AI_PERSONA !== S.pfix && hostEl) { mount(hostEl, Object.assign({}, opts, { q: q })); return; }
@@ -776,6 +790,7 @@
       j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "").replace(/[ \t]*\[[^\]\n]{1,60}\](?!\()/g, "");   // and any other label in brackets that is not a link
       // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
       var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
+      j.text = tidy(j.text, q, S.hist);
       if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, lastKp, S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
       if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
