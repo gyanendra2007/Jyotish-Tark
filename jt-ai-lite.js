@@ -56,6 +56,7 @@
       esc(o.load ? o.load : en ? "Writing your personal message…" : "आपका व्यक्तिगत संदेश लिखा जा रहा है…") + "</span></div></div>";
     var box = host.firstElementChild;
     ask(o).then(function (t) {
+      if (o.fix) try { t = o.fix(t) || t; } catch (e) { /* as it came */ }
       box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t) + (o.note ? '<p class="jtl-n">' + esc(o.note) + "</p>" : "");
       if (o.type) typeOut(box);
       if (o.onDone) try { o.onDone(t); } catch (e) { /* */ }
