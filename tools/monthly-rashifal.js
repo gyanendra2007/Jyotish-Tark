@@ -112,7 +112,7 @@ const HEAD_TOP = SRC.slice(0, SRC.indexOf("<title>"));
 const HEADER = SRC.slice(SRC.indexOf('<header class="jt-header'), SRC.indexOf("</header>") + 9).replace(/ aria-current="page"/g, "");
 const FOOTER = SRC.slice(SRC.indexOf('<footer class="jt-footer'), SRC.indexOf("</footer>") + 9);
 const ICONS = SRC.split("\n").filter((l) => /rel="icon"|apple-touch-icon/.test(l)).map((l) => l.trim()).join("\n");
-const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=139"])[0];
+const SITEJS = (SRC.match(/jt-site\.js\?v=\d+/) || ["jt-site.js?v=140"])[0];
 const THEME = (SRC.match(/jt-theme\.css\?v=\d+/) || ["jt-theme.css?v=30"])[0];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const slug = `masik-rashifal-${MON_EN[M - 1]}-${Y}`;

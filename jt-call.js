@@ -431,6 +431,13 @@
     var l = String(C.full || "").match(/^- ASPECTS RECEIVED[^\n]*?\): ([^\n]*)/m); if (!l) return false;
     var hs = "(" + norm(HN.join("|")) + ")", gs = "(" + norm(Object.keys(GH).join("|")) + ")";
     var a = s.match(new RegExp(gs + " की [^।,]{0,22}?" + hs + "( भाव| घर)? पर[^।,]{0,18}दृष्टि")), b = a ? null : s.match(new RegExp(hs + "( भाव| घर)? पर [^।,]{0,14}?" + gs + " की [^।,]{0,18}दृष्टि"));
+    // "शनि … उन पर बुध की दृष्टि": the aspect is on a planet, so its house is looked up
+    var pp = !a && !b && (s.match(new RegExp(gs + "[^।]{0,60}?(?:उन|इन) पर (?:भी |सीधे )?" + gs + " की [^।,]{0,14}दृष्टि")) || s.match(new RegExp(gs + " पर (?:भी |सीधे )?" + gs + " की [^।,]{0,14}दृष्टि")));
+    if (pp) {
+      var e1 = "", e2 = ""; for (var kk in GH) { if (norm(kk) === pp[1]) e1 = GH[kk]; if (norm(kk) === pp[2]) e2 = GH[kk]; }
+      var ph = planetsOf(C.full).match(new RegExp(e1 + " in [A-Za-z]+ H(\\d+)")), rw = ph && l[1].split("; ").filter(function (x) { return x.indexOf("H" + ph[1] + ":") === 0; })[0];
+      return !!(e1 && e2 && e1 !== e2 && rw && rw.indexOf(e2 + " ") < 0);
+    }
     var g = a ? a[1] : b && b[3], hw = a ? a[2] : b && b[1]; if (!g || !hw) return false;
     var n = 0, gr = ""; HN.forEach(function (x, i) { if (norm(x).split("|").indexOf(hw) >= 0) n = i + 1; });
     for (var k in GH) if (norm(k) === g) gr = GH[k];
@@ -470,9 +477,9 @@
   var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)/;
   function empty(s) { s = norm(s); return new RegExp(norm(EMPTY.source)).test(s) && !new RegExp(norm("भाव|घर के|लग्न|नवांश|दशा|" + Object.keys(GH).join("|"))).test(s) && !/20\d\d/.test(s); }
   function noBook(t) { return t.replace(/(बृहत् ?पाराशर[^।,\s]*( होरा शास्त्र)?|फल[ा]?दीपिका|सारावली|जातक पारिजात|शास्त्रों?|ग्रंथों?|नियमों)( के नियमों)? (के अनुसार|के हिसाब से|में (कहा|लिखा|बताया) (गया )?है कि),? ?/g, "")
-    .replace(/(भी )?(पूरे )?[^\s,।]+ बिंदु(ओं)?( पाकर| के साथ| मिलने से| होने से| हैं और)/g, "").replace(/पक्का (मौका|मौक़ा|रिश्ता)/g, "अच्छा $1"); }
+    .replace(/(भी )?(पूरे )?[^\s,।]+ बिंदु(ओं)?( पाकर| के साथ| मिलने से| होने से| हैं और)/g, "").replace(/ (और|तथा) [^,।]{0,70}(स्कोर|बिंदु)[^,।]{0,30}(है|हैं)(?=[,।])/g, " हैं").replace(/ हैं हैं/g, " हैं").replace(/पक्का (मौका|मौक़ा|रिश्ता)/g, "अच्छा $1"); }
   function lords(t) {
-    t = norm(t).replace(new RegExp(norm("(अपनी )?(तीसरी|चौथी|पांचवीं|पाँचवीं|पंचम|सातवीं|सप्तम|आठवीं|नौवीं|नवम|दसवीं) (पूर्ण )?दृष्टि(?= (से|डाल|पड़|है|इस|का|के))"), "g"), function (all) { return /^अपनी/.test(all) ? "अपनी दृष्टि" : "दृष्टि"; });
+    t = norm(t).replace(new RegExp(norm("(अपनी )?(तीसरी|चौथी|पांचवीं|पाँचवीं|पंचम|सातवीं|सप्तम|आठवीं|नौवीं|नवम|दसवीं) (पूर्ण )?दृष्टि"), "g"), function (all) { return /^अपनी/.test(all) ? "अपनी दृष्टि" : "दृष्टि"; });
     var own = {}, gs = norm(Object.keys(GH).join("|")), pl = planetsOf(C.full);
     Object.keys(GH).forEach(function (k) { var m = pl.match(new RegExp(GH[k] + " in [^;]*?lord of (H[\\dH+]+)")); own[norm(k)] = m ? m[1].match(/\d+/g).map(Number) : []; });
     if (!pl) return t;
