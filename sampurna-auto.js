@@ -82,7 +82,7 @@
     btn.disabled = true; btn.textContent = T("बन रहा है…", "Making it…");
     const load = (src, ok) => { const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = () => { btn.disabled = false; btn.textContent = T("दोबारा दबाएँ", "Tap again"); }; document.head.appendChild(x); };
     const go = () => { try { const h = window.JTVarshphal.build({ name: order.n, dob: order.d, time: order.t, lat: +order.lat, lng: +order.lng, place: order.p, oid: order.o }); btn.disabled = false; btn.textContent = T("वर्षफल 2027 PDF", "Varshphal 2027 PDF"); const u = URL.createObjectURL(new Blob([h], { type: "text/html" })), w = window.open(u, "_blank"); if (w) w.addEventListener("load", () => setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* */ } }, 900)); else location.href = u; } catch (e) { btn.disabled = false; btn.textContent = T("WhatsApp करें", "Message us on WhatsApp"); } };
-    if (window.JTVarshphal && window.JTKP) go(); else load("kp-engine.js?v=3", () => load(EN ? "varshphal-report-en.js?v=7" : "varshphal-report.js?v=7", go));
+    if (window.JTVarshphal && window.JTKP) go(); else load("kp-engine.js?v=4", () => load(EN ? "varshphal-report-en.js?v=7" : "varshphal-report.js?v=7", go));
   }
   // ₹99 report open → the full report for ₹200 more, with the birth details already known
   function upgradeBar(v) {

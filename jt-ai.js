@@ -66,7 +66,7 @@
   function panchangReady() { return need([astro, [function () { return window.JTP; }, "panchang-engine.js?v=6"]]); }
   function chartReady() {
     return need([astro, [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"],
-      [function () { return window.JTKP; }, "kp-engine.js?v=3"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, "jt-calc.js?v=7"]]);
+      [function () { return window.JTKP; }, "kp-engine.js?v=4"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, "jt-calc.js?v=7"]]);
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
@@ -149,7 +149,7 @@
       var sm = String((S.chart && S.chart.sum) || ""), hm = function (t) { return t.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/g, function (x) { return { Jan: "जनवरी", Feb: "फ़रवरी", Mar: "मार्च", Apr: "अप्रैल", May: "मई", Jun: "जून", Jul: "जुलाई", Aug: "अगस्त", Sep: "सितंबर", Oct: "अक्टूबर", Nov: "नवंबर", Dec: "दिसंबर" }[x.slice(0, 3)]; }); };
       var s1 = sm.match(/^Shani sade sati: running now \((.+?) – (.+?)\)/m), s2 = sm.match(/^Shani sade sati: not now(?:; next (.+?) – (.+))?$/m), dy = sm.match(/^Shani dhaiya .*running till (.+)$/m), mg = sm.match(/^Mangal dosha: (no|partial\/mild|yes) \(Mars in house (\d+) from lagna[^;)]*(?:; (\d+) reducing)?/m);
       if (s1) out.push("sadesati: हाँ, साढ़ेसाती चल रही है, " + hm(s1[1]) + " से " + hm(s1[2]) + " तक");
-      else if (s2) out.push("sadesati: नहीं, अभी साढ़ेसाती नहीं चल रही" + (dy ? "; हाँ, शनि की ढैया " + hm(dy[1]) + " तक है" : ", ढैया भी नहीं") + (s2[1] ? "; अगली साढ़ेसाती " + hm(s2[1]) + " से" : ""));
+      else if (s2) out.push("sadesati: नहीं, अभी साढ़ेसाती नहीं चल रही" + (dy ? "; हाँ, शनि की ढैया " + hm(dy[1]) + " तक है" : ", ढैया भी नहीं") + (s2[1] ? "; अगली साढ़ेसाती " + hm(s2[1]) + " से, जब शनि चंद्र राशि से ठीक पहले वाली राशि में आएँगे" : ""));
       if (mg && !fromMoon) out.push("manglik: " + (mg[1] === "no" ? "नहीं, कुंडली मांगलिक नहीं है" : mg[1] === "yes" ? "हाँ, कुंडली मांगलिक है" + (+mg[3] ? ", पर दोष कम करने वाले योग भी हैं" : "") : "हल्का मांगलिक प्रभाव है, पूरा दोष नहीं"));
     } catch (e) { /* no such verdict */ }
     // which field: planets in the 10th from lagna, Moon and Sun; where that house is empty, the navamsa lord of its lord (same rule as CAREER KEYS)
@@ -527,7 +527,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241530").then(function () {
+    script("jt-call.js?v=202612241531").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -715,6 +715,7 @@
       j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "");
       // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
       var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
+      if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, kpCtx(), S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
       if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
       wait.innerHTML = whoHTML(pid) + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><i aria-hidden="true">🃏</i><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + md(j.text) +

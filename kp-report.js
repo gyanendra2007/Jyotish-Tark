@@ -117,7 +117,7 @@
     // earliest periods that are strong enough; fall back to the strongest ones
     const firstGood = (arr, n, th) => { const ok = arr.filter((x) => x.sc >= th).sort((x, y) => x.s - y.s).slice(0, n); return ok.length ? ok : arr.slice().sort((x, y) => y.sc - x.sc || x.s - y.s).slice(0, n).sort((x, y) => x.s - y.s); };
     const top = (arr, n) => arr.slice().sort((x, y) => y.sc - x.sc || x.s - y.s).slice(0, n).sort((x, y) => x.s - y.s);
-    const VB = { good: [["प्रबल वादा", "Strong promise"], "v-good"], mixed: [["वादा है — कुछ बाधा के साथ", "Promised — with some obstacles"], "v-mixed"], mid: [["सामान्य", "Moderate"], "v-mid"], weak: [["अधिक प्रयास आवश्यक", "Needs more effort"], "v-weak"] };
+    const VB = { good: [["वादा है", "Promised"], "v-good"], mixed: [["वादा है — कुछ बाधा के साथ", "Promised — with some obstacles"], "v-mixed"], mid: [["सामान्य", "Moderate"], "v-mid"], weak: [["अधिक प्रयास आवश्यक", "Needs more effort"], "v-weak"] };
     const badge = (k) => `<span class="vb ${VB[k][1]}">${H(VB[k][0])}</span>`;
     const calc = (h, j, pos, neg) => `<p class="calc">${L(`${ov(h)} कस्प का उप-स्वामी <b>${pn(j.csl)}</b> → नक्षत्र स्वामी <b>${pn(j.star)}</b> → कारक भाव <b>${hs(j.s.viaStar)}</b> (स्वयं ${hs(j.s.self)}) · शुभ भाव ${pos.join(", ")} · बाधक ${neg.join(", ")}`, `Cusp ${h} sub-lord <b>${j.csl}</b> → star lord <b>${j.star}</b> → houses <b>${hs(j.s.viaStar)}</b> (itself ${hs(j.s.self)}) · favourable ${pos.join(", ")} · opposing ${neg.join(", ")}`)}</p>`;
     const sumBox = (lbl, txt) => `<div class="sum"><b>${lbl}:</b> ${txt}</div>`;

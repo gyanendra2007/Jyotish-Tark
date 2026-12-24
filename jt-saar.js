@@ -14,7 +14,7 @@
     var old = document.querySelector(".kps"); if (old) old.remove();
     var v = document.createElement("div"); v.className = "kps"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", o.h1);
     v.innerHTML = '<div class="kps-w"><h1>' + esc(o.h1) + '</h1><p class="kps-s">' + esc(o.sub) + '</p><div class="kps-g">' +
-      o.cards.map(function (c) { return '<div class="kps-c"><b>' + c.i + " " + esc(c.t) + '</b><span class="kps-' + (c.k || "mid") + '">' + esc(c.v) + "</span></div>"; }).join("") + "</div>" +
+      o.cards.map(function (c) { return '<div class="kps-c"><b>' + c.i + " " + esc(c.t) + '</b><span class="kps-' + (c.k || "mid") + '">' + esc(c.v) + "</span>" + (c.s ? '<small style="display:block;margin-top:4px;font-size:14px;line-height:1.35;color:#5B463A">' + esc(c.s) + "</small>" : "") + "</div>"; }).join("") + "</div>" +
       (o.now ? '<p class="kps-n">⏳ ' + o.now + "</p>" : "") + "<div data-ai></div><h2>" + esc(o.askT) + '</h2><div class="kps-q">' +
       o.qs.map(function (q) { return '<button type="button" data-kq="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + '<button type="button" data-kq="">' + (en ? "Write my own question" : "अपना सवाल लिखूँ") + "</button></div></div>" +
       '<div class="kps-f"><button type="button" data-next>' + esc(o.btn) + "</button></div>";

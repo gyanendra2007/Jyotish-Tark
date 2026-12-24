@@ -11,5 +11,10 @@ async def run(b):
     for q in QS:
         r = await pg.evaluate("a=>fetch(a.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(a.b)}).then(r=>r.json())", {"api": api, "b": {"action": "ai", "q": q, "hist": hist, "ctx": facts, "lang": "hi", "page": "kp-astrology.html", "sid": sid, "persona": "kp"}})
         t = r.get("text") or r.get("answer") or r.get("a") or json.dumps(r, ensure_ascii=False)
-        print("\nQ:", q, "\nA:", t, flush=True); hist += [{"r": "u", "t": q}, {"r": "m", "t": t[:1500]}]; await pg.wait_for_timeout(4500)
+        t = await pg.evaluate("a=>JTKPAI.clean(a.t,a.f,a.l)", {"t": t, "f": facts, "l": any("](kp-astrology.html" in h["t"] for h in hist)})
+        print("\nQ:", q, "\nA:", t, "\n(sentences cut:", await pg.evaluate("JTKPAI.clean.cut"), ")", flush=True); hist += [{"r": "u", "t": q}, {"r": "a", "t": t[:1500]}]; await pg.wait_for_timeout(4500)
+    for topic, n, q, lang in [("lost", 118, "मेरी मौसी की चाभी खो गई है, क्या मिलेगी?", "hi"), ("job", 7, "क्या इस साल नौकरी बदलेगी?", "hi"), ("money", 201, "Will my friend return my money?", "en")]:
+        x = await pg.evaluate("a=>{const X=JTKPAI.prashna({topic:a[0],n:a[1],q:a[2],lang:a[3],when:Date.now()});return X.facts}", [topic, n, q, lang])
+        r = await pg.evaluate("a=>fetch(a.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(a.b)}).then(r=>r.json())", {"api": api, "b": {"action": "ai", "mode": "kpq", "q": "Answer the visitor's question from this question chart.", "hist": [], "ctx": "READING LANGUAGE: " + ("English" if lang == "en" else "Hindi in Devanagari, simple everyday words") + "\n" + x, "lang": lang, "page": "kp-astrology.html", "sid": sid, "persona": "kp"}})
+        print("\nPRASHNA", topic, n, q, "\n" + "\n".join(l for l in x.split("\n") if l[:4] in ("VERD", "TIME", "DELA", "The ")), "\nA:", r.get("text") or r, flush=True); await pg.wait_for_timeout(4500)
     await ctx.close()

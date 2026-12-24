@@ -53,7 +53,10 @@
   // Placidus cusps (tropical). Returns array index 1..12.
   function placidus(date, lat, lng) {
     const { gmst, eps } = sidereal(date);
-    const ramc = norm(gmst + lng), e = eps * R, phi = lat * R;
+    return placidusAt(norm(gmst + lng), eps, lat);
+  }
+  function placidusAt(ramc, eps, lat) {
+    const e = eps * R, phi = lat * R;
     const lonFromRA = (ra) => norm(Math.atan2(Math.sin(ra * R), Math.cos(ra * R) * Math.cos(e)) / R);
     const asc = norm(Math.atan2(Math.cos(ramc * R), -(Math.sin(ramc * R) * Math.cos(e) + Math.tan(phi) * Math.sin(e))) / R);
     const mc = lonFromRA(ramc);
@@ -139,12 +142,17 @@
 
   function compute(o) {
     const lat = +o.lat, lng = +o.lng;
-    const { date, tz } = utcFrom(o.dob, o.time, lat, lng, o.tzZone, o.place, o.tzMins);
+    let { date, tz } = utcFrom(o.dob, o.time, lat, lng, o.tzZone, o.place, o.tzMins);
+    if (o.shiftMin) date = new Date(date.getTime() + o.shiftMin * 60000);     // the same birth a few minutes earlier or later: how firm is a verdict?
     const ayanType = o.ayanamsa === "lahiri" ? "lahiri" : "kp";
     const { pos, ay } = positions(date, ayanType);
     const tc = placidus(date, lat, lng), cusps = [];
     for (let h = 1; h <= 12; h++) cusps[h] = norm(tc[h] - ay);
+    return core({ o, date, tz, ay, ayanType, pos, cusps, lat, lng });
+  }
 
+  // everything that follows from planet positions and cusps (a birth chart or a horary chart)
+  function core({ o, date, tz, ay, ayanType, pos, cusps, lat, lng }) {
     const planets = {};
     PL.forEach((p) => { const L = lords(pos[p].lon); planets[p] = { name: p, lon: pos[p].lon, retro: pos[p].retro, house: houseOf(pos[p].lon, cusps), ...L }; });
     const cuspInfo = [];
@@ -183,16 +191,49 @@
     return { input: o, birthUTC: date, tz, ayanamsa: ay, ayanType, planets, cusps: cuspInfo, owns, sig, houseSig, dasha: tree, lat, lng };
   }
 
+  // KP horary: the 249 subs of the zodiac (243, and 6 more where a sub crosses a sign). Number n → its sub, whose start is the ascendant.
+  let T249 = null;
+  function table249() {
+    if (T249) return T249;
+    T249 = [];
+    for (let n = 0; n < 27; n++) {
+      let a = n * NAK;
+      for (let k = 0; k < 9; k++) {
+        const sub = SEQ[((n % 9) + k) % 9], b = a + (YRS[sub] / 120) * NAK, edge = Math.ceil(a / 30 - 1e-9) * 30;
+        const parts = edge > a + 1e-7 && edge < b - 1e-7 ? [[a, edge], [edge, b]] : [[a, b]];
+        parts.forEach(([x, y]) => T249.push({ n: T249.length + 1, from: x, to: y, sign: Math.floor(x / 30 + 1e-9) + 1, star: SEQ[n % 9], sub }));
+        a = b;
+      }
+    }
+    return T249;
+  }
+  // Planets at the moment of the question; cusps for the place, turned so that the ascendant is the number's sub.
+  function horary(n, when, lat, lng) {
+    const row = table249()[n - 1]; if (!row) throw new Error("number must be 1 to 249");
+    const { pos, ay } = positions(when, "kp"), { eps } = sidereal(when), e = eps * R;
+    const lam = norm(row.from + 1e-4 + ay) * R, dec = Math.asin(Math.sin(e) * Math.sin(lam)), ra = Math.atan2(Math.sin(lam) * Math.cos(e), Math.cos(lam)) / R;
+    const ad = Math.asin(Math.max(-1, Math.min(1, Math.tan(lat * R) * Math.tan(dec)))) / R;
+    const tc = placidusAt(norm(ra - ad - 90), eps, lat), cusps = [];
+    for (let h = 1; h <= 12; h++) cusps[h] = norm(tc[h] - ay);
+    const c = core({ o: { horary: n }, date: when, tz: { tzMinutes: 330, tzLabel: "IST" }, ay, ayanType: "kp", pos, cusps, lat, lng });
+    c.number = row; return c;
+  }
+
   // Ruling planets at a moment for a place
   function rulingPlanets(when, lat, lng) {
     const { pos } = positions(when);
     const ay = kpAyanamsa(when);
     const asc = norm(placidus(when, lat, lng)[1] - ay);
     const m = lords(pos.Moon.lon), a = lords(asc);
-    const local = new Date(when.getTime() + 330 * 60000);
+    // the KP day runs from sunrise to sunrise: before sunrise it is still yesterday's lord
+    const tzm = lng > 68 && lng < 97.5 ? 330 : lng * 4, sid = sidereal(when), sl = norm(pos.Sun.lon + ay) * R, se = sid.eps * R;
+    const sDec = Math.asin(Math.sin(se) * Math.sin(sl)), sRa = Math.atan2(Math.sin(sl) * Math.cos(se), Math.cos(sl)) / R;
+    const ha = norm(sid.gmst + lng - sRa + 180) - 180, alt = Math.asin(Math.sin(lat * R) * Math.sin(sDec) + Math.cos(lat * R) * Math.cos(sDec) * Math.cos(ha * R)) / R;
+    let local = new Date(when.getTime() + tzm * 60000);
+    if (alt < -0.833 && local.getUTCHours() < 12) local = new Date(local.getTime() - 864e5);
     const DAY = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
     return { when, day: DAY[local.getUTCDay()], moonSign: m.signLord, moonStar: m.star, moonSub: m.sub, lagnaSign: a.signLord, lagnaStar: a.star, lagnaSub: a.sub, asc, moon: pos.Moon.lon };
   }
 
-  window.JTKP = { compute, rulingPlanets, currentDasha, lords, placidus, kpAyanamsa, ayFor, PL, SEQ, YRS, SIGN_LORD, NAK };
+  window.JTKP = { compute, horary, table249, rulingPlanets, currentDasha, lords, placidus, kpAyanamsa, ayFor, PL, SEQ, YRS, SIGN_LORD, NAK };
 })();

@@ -445,7 +445,7 @@ function ai(b) {
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
   // the summary under a guna milan result comes by itself, so it does not use up a free question (12 in 6 hours per browser); the same match = the same text
   let qt = null, mlKey = "";
-  if (b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum") {
+  if (b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq") {
     const mc = CacheService.getScriptCache(), sk = "mls:" + sha256(String(b.sid || "")).slice(0, 20), n = Number(mc.get(sk)) || 0;
     mlKey = "ml:" + sha256(String(b.lang) + String(b.ctx)).slice(0, 40);
     const had = mc.get(mlKey); if (had) return { ok: true, text: had };
@@ -470,6 +470,7 @@ function ai(b) {
     teaser: "MODE: REPORT TEASER on a ₹99 report's preview — follow the REPORT TEASER rules in your instructions exactly.",
     milan: "MODE: MILAN CARD under the website's guna milan result — follow the MILAN CARD rules in your instructions exactly. 110–160 words, plain everyday words, no greeting, no self-introduction, no question back, no links; the total is always 'X out of 36'.",
     kpsum: "MODE: KP SUMMARY shown just before a KP chart opens — follow the KP SUMMARY rules in your instructions exactly. 120–170 words, plain everyday words, no greeting, no self-introduction, no question back, no links, no prices. Write it as short paragraphs under bold headings, in this order: one opening line; **सबसे मज़बूत बात (Your strongest side)**; **ध्यान देने की बात** (What needs care); **अभी का समय** (The time now); **एक सलाह** (One suggestion). In English use the English headings. Never write house numbers; the suggestion must be one concrete everyday action.",
+    kpq: "MODE: KP PRASHNA — follow section E of your rulebook exactly. 80–120 words, plain everyday words, two or three short paragraphs, no headings, no greeting, no self-introduction, no question back, no links, no prices, no labels from FACTS.",
     kundali: "MODE: KUNDALI SUMMARY shown just before a free kundali opens — follow the KUNDALI SUMMARY rules in your instructions exactly. 120–170 words, plain everyday words, no greeting, no self-introduction, no question back, no links, no prices. Write it as short paragraphs under bold headings, in this order: one opening line; **आपकी सबसे बड़ी ताकत (Your biggest strength)**; **ध्यान देने की बात** (What needs care); **अभी का समय** (The time now); **एक सलाह** (One suggestion). In English use the English headings. Never write house numbers; the suggestion must be one concrete everyday action.",
     numsum: "MODE: NUMEROLOGY SUMMARY shown just before a numerology report opens — follow the NUMEROLOGY SUMMARY rules in your instructions exactly. 120–170 words, plain everyday words, no greeting, no self-introduction, no question back, no links, no prices. Write it as short paragraphs under bold headings, in this order: one opening line; **आपकी सबसे बड़ी ताकत** (Your biggest strength); **ध्यान देने की बात** (What needs care); **2027 का विषय** (The theme of 2027; always the year in THEME YEAR); **एक सलाह** (One suggestion). In English use the English headings. Use only numbers written in FACTS; the suggestion must be one concrete everyday action.",
     career: "MODE: CAREER PAGE on the 'Sarkari naukri kab lagegi' page — follow the CAREER PAGE rules in your instructions exactly." };
@@ -497,7 +498,7 @@ function ai(b) {
   if (!text) return { ok: false, error: err || "no answer" };
   try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
   if (b.persona === "kp" || b.persona === "num") text = text.replace(/[ \t]*\[(?:VERDICT|KP|NUMEROLOGY|FACTS)[^\]\n]*\](?!\()/gi, "");
-  if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
+  if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
   if (mlKey) { try { CacheService.getScriptCache().put(mlKey, text.slice(0, 7000), 21600); } catch (x) { /* */ } }
   let fr = null; try { fr = rfFriend(b); } catch (x) { fr = null; }
   if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
@@ -661,10 +662,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt13");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt14");
   if (!t) {
     try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt13", t, 900); } catch (x) { /* */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt14", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
