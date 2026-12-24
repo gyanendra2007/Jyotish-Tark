@@ -29,7 +29,7 @@
     ["nazar", /nazar|नज़र|नजर|टोना|tona|jadu|जादू|black ?magic|बुरी|negativ|evil/i],
     ["marriage", /shaadi|shadi|\bsh?aa?di\b|\brisht?e\b|\briste\b|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल/i],
     ["love", /love|pyaar|pyar|प्यार|प्रेम|prem|\bex\b|एक्स|crush|gf|bf|girlfriend|boyfriend|relationship|रिश्त|breakup|ब्रेकअप|वापस आ|wapas|feel|महसूस|dil|दिल/i],
-    ["career", /job|naukri|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection/i],
+    ["career", /job|naukri|now?kri|naukari|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection/i],
     ["money", /paisa|पैसा|पैसे|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन/i],
     ["study", /exam|परीक्षा|pariksha|padhai|पढ़ाई|पढाई|result|रिज़ल्ट|college|कॉलेज|neet|jee|upsc|admission|study/i],
     ["family", /family|परिवार|parivar|mummy|papa|माँ|पिता|bhai|भाई|behen|बहन|ghar me|घर में|saas/i]
@@ -81,6 +81,12 @@
     // the studio re-renders the hidden lists on language change; keep our question as the active one
     var orig = A.render; A.render = function () { orig.apply(A, arguments); syncState(); };
     labels(); syncState();
+    form.addEventListener("submit", function (e) {
+      var cw = care(ta.value), old = $("#ttCare"); if (old) old.remove();
+      if (!cw) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      var d = document.createElement("div"); d.id = "ttCare"; d.setAttribute("data-no-en", ""); d.className = "tt-panel tt-ai"; d.setAttribute("role", "alert"); d.innerHTML = md(cw); box.insertAdjacentElement("afterend", d); d.scrollIntoView({ block: "center" });
+    }, true);
   }
 
   // ---------- markdown (bold, lists, mini-headings, links to our own pages only) ----------
@@ -107,7 +113,7 @@
   function split(text) {   // answer text + the SUGGEST follow-up questions
     var m = String(text || "").match(/\n?[ \t]*\**SUGGEST\**:\**([\s\S]*)$/i), sug = [];
     if (m) { sug = m[1].split("|").map(function (s) { return s.replace(/[*_]/g, "").trim(); }).filter(function (s) { return s && s.length < 80; }).slice(0, 3); text = text.slice(0, m.index); }
-    return { text: String(text).replace(/\[F\d+\]/g, "").trim(), sug: sug };
+    return { text: String(text).replace(/[ \t]*\[[^\]\n]{0,80}\](?!\()/g, "").trim(), sug: sug };   // [F1], [ ], [card: …]: labels, not links
   }
 
   // ---------- talking to the backend ----------
@@ -162,6 +168,9 @@
   // ---------- the reading ----------
   // R = the open reading: {sig, q, name, lang, ctx, cards:[[name, rev]], thread:[{r,t}], sug, state:"wait|ok|fb|pay", pend}
   var R = null;
+  function rule(q) { return window.JTGuard ? window.JTGuard.rule(q) : ""; }
+  function kind(q) { return window.JTGuard ? window.JTGuard.kind(q) : ""; }
+  function care(q) { return window.JTGuard ? window.JTGuard.careWord(q) : ""; }
   function cardCtx(info) {
     var hi = info.lang !== "en";
     var lines = ["READING LANGUAGE: " + (hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
@@ -177,6 +186,7 @@
     });
     var band = info.prob >= 72 ? "favourable" : info.prob >= 48 ? "mixed — possible with effort or conditions" : "unfavourable for now";
     lines.push("Favourability meter shown on the page: " + info.prob + "% (" + band + ") — your answer must agree with it.");
+    if (rule(info.q)) lines.push(rule(info.q));
     lines.push("Topic (guessed from the words): " + info.topic + (info.name ? "; visitor's name: " + info.name : ""));
     return lines.join("\n").slice(0, 4800);
   }
@@ -215,7 +225,10 @@
   };
   function offerHTML() {
     var tp = "life"; for (var i = R.thread.length - 1; i >= 0 && tp === "life"; i--) if (R.thread[i].r === "u" && !R.thread[i].same) tp = topicOf(R.thread[i].t);
-    var o = tp === "nazar" ? null : OFFER[tp] || OFFER.y27, e = R.lang === "en", base = document.documentElement.lang === "en" ? "/en/" : "/";
+    // nothing for sale under a question about illness, court, debt or fear; no "when will I marry" report for someone who speaks of a husband or wife
+    var all = R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" "), hard = kind(all);
+    if (tp === "marriage" && /\bpati\b|patni|husband|\bwife\b|\bbiwi\b|sasural|पति|पत्नी|बीवी|ससुराल/i.test(all)) tp = "life";
+    var o = tp === "nazar" || hard ? null : OFFER[tp] || OFFER.y27, e = R.lang === "en", base = document.documentElement.lang === "en" ? "/en/" : "/";
     return '<div class="tt-ai-of"><b>' + esc(e ? "Want to look at this from your birth chart too?" : "यही बात अपनी जन्म कुंडली से भी देखनी है?") + "</b>" +
       '<a data-of="free" href="' + base + 'kundali-form.html">' + esc(e ? "Free kundali" : "मुफ़्त कुंडली बनाएँ") + "</a>" +
       (o ? '<a data-of="' + o[0].replace(".html", "") + '" href="' + base + o[0] + '">' + esc(o[e ? 3 : 2]) + (o[1] && !ABROAD ? " · ₹" + o[1] : "") + "<small>" + esc(o[e ? 5 : 4]) + "</small></a>" : "") + "</div>";
@@ -238,7 +251,7 @@
     });
     if (R.state === "wait") h += '<div class="tt-ai-load"><i></i><span>' + esc(R.thread.length < 2 ? T("आपके कार्ड और प्रश्न को ध्यान से पढ़ा जा रहा है…", "Reading your cards for your question…") : T("उत्तर लिखा जा रहा है…", "Writing the answer…")) + "</span></div>";
     if (R.state === "pay") h += '<div class="tt-ai-payhost"></div>';
-    if (R.state === "ok" || R.state === "err") {
+    if (R.state === "ok" || R.state === "err" || R.state === "care") {
       h += chipsHTML(R.sug || []);
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>";
       if (R.state === "ok") h += offerHTML();
@@ -292,7 +305,7 @@
     if (!first) {
       turn = turn || newTurn(q);
       var pk = turnPicked(turn);
-      ctx = cardCtx({ picked: pk, pos: turn.pos || POS3[turn.l], prob: turn.p, topic: topicOf(turn.q0 || q), name: R.name, lang: turn.l, follow: true, same: turn.same }); lang = turn.l;
+      ctx = cardCtx({ picked: pk, pos: turn.pos || POS3[turn.l], prob: turn.p, topic: topicOf(turn.q0 || q), name: R.name, lang: turn.l, follow: true, same: turn.same, q: turn.q0 || q }); lang = turn.l;
       if (turn.same) shown = turn.q0;
       R.thread.push(turn);
     }
@@ -311,7 +324,12 @@
         : T("अभी उत्तर नहीं आ सका — एक मिनट बाद फिर पूछें।", "Couldn't answer just now — please ask again in a minute."); paint(host);
     });
   }
-  function follow(q, host) { if (R && R.state !== "wait") run(host, q); }       // every new question gets its own fresh cards
+  function follow(q, host) {
+    if (!R || R.state === "wait") return;
+    var cw = care(q);
+    if (cw) { R.thread.push({ r: "u", t: q }, { r: "a", t: cw }); R.sug = []; R.state = "care"; save(); paint(host); return; }   // someone in despair: no cards
+    run(host, q);
+  }       // every new question gets its own fresh cards
 
   // ---------- ₹11 per question after the free ones (same product and count as the site chat) ----------
   function payCard(host) {
@@ -363,6 +381,9 @@
     var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", fb); else host.prepend(fb);
     if (R && R.sig === sig) { paint(host); return; }                      // same draw (e.g. language switch): no new request
     info.topic = topicOf(info.q);
+    // a percentage has no place next to a question about health, a court case, a debt or sudden money
+    if (kind(info.q) && v) { var mt = v.querySelector(".tt-meter"), vh = v.querySelector("h2"); if (mt) mt.remove(); if (vh) vh.textContent = T("आपके कार्ड", "Your cards");
+      fb.innerHTML = '<p class="tt-panel">' + esc(T("अभी विस्तृत उत्तर नहीं आ सका, थोड़ी देर बाद फिर पूछें। ऐसी बात का फ़ैसला कार्ड से नहीं होता: सेहत के लिए डॉक्टर और क़ानूनी या पैसे के मामले में उसके जानकार से ज़रूर मिलें।", "The full answer could not come just now, please ask again in a while. Cards cannot decide a matter like this: please see a doctor about health, and a qualified adviser about law or money.")) + "</p>"; }
     var asked = langAsked(info.q);
     info.lang = asked ? asked.l : langOf(info.q, info.lang === "en" ? "en" : "hi");
     if (info.picked.length === 3) info.pos = POS3[info.lang];
@@ -393,6 +414,6 @@
     mountAsk();
     resume();
   }
-  window.JT_TAROT_AI = { enhance: enhance, topicOf: topicOf, langOf: langOf, langAsked: langAsked };
+  window.JT_TAROT_AI = { enhance: enhance, topicOf: topicOf, langOf: langOf, langAsked: langAsked, split: split, state: function () { return R; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 0); }); else setTimeout(start, 0);
 })();

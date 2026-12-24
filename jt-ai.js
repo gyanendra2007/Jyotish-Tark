@@ -766,16 +766,45 @@
   }
   // KP and numerology cannot say anything without the person's details: ask for them first, so no free question is spent on it
   var skipOwn = 0, triedMe = 0, reask = "";
+  // "Rajesh 13 9 1979 4 30pm bombay" typed as a message: the AI cannot work out a chart, so the form opens filled in, to be checked and sent
+  function typedBirth(q) {
+    var s = " " + String(q).replace(/[०-९]/g, function (c) { return c.charCodeAt(0) - 0x966; }).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 0x9E6; }).toLowerCase() + " ";
+    var M = [/^(jan|जन)/, /^(feb|फर|फ़र)/, /^(mar|मार)/, /^(apr|अप)/, /^(may|मई)/, /^(jun|जून)/, /^(jul|जुल)/, /^(aug|अग)/, /^(sep|सित)/, /^(oct|अक)/, /^(nov|नव)/, /^(dec|दिस)/];
+    var m = s.match(/(\d{1,2})(?:st|nd|rd|th)?\s*[\s\/.,-]\s*(\d{1,2}|[a-z]{3,9}|[\u0900-\u097F]{2,8})\s*[\s\/.,-]\s*((?:19|20)\d\d)(?!\d)/), d, mo, y;
+    if (m) { d = +m[1]; y = +m[3]; mo = +m[2] || 0; if (!mo) M.forEach(function (r, i) { if (r.test(m[2])) mo = i + 1; }); }
+    else if ((m = s.match(/((?:19|20)\d\d)-(\d{1,2})-(\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    if (!m || !(d >= 1 && d <= 31 && mo >= 1 && mo <= 12) || y > new Date().getFullYear()) return null;
+    var rest = s.replace(m[0], " "), tm = rest.match(/(\d{1,2})(?:\s*[:.\s]\s*(\d{2}))?\s*(a\.?m\.?|p\.?m\.?|बजे|baje)(?![a-z])/) || rest.match(/(\d{1,2})\s*[:.]\s*(\d{2})()/), time = "";
+    if (tm) {
+      var h = +tm[1], mi = +(tm[2] || 0), pm = /^p/.test(tm[3] || "") || /शाम|रात|दोपहर|shaam|\bsham\b|raat|dopahar|evening|night/.test(rest), am = /^a/.test(tm[3] || "") || /सुबह|subah|morning/.test(rest);
+      if (pm && !am && h < 12 && !(/रात|raat|night/.test(rest) && h < 5)) h += 12; if (am && h === 12) h = 0;
+      if (h < 24 && mi < 60) time = (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi; rest = rest.replace(tm[0], " ");
+    }
+    var said = /जन्म|dob|birth|\bborn\b|janm|janam|पैदा/.test(rest), w = rest.replace(/जन्म(तिथि|स्थान|समय)?|date|time|place|birth|\bborn\b|\bof\b|\bdob\b|janm\S*|janam\S*|तिथि|समय|स्थान|तारीख़?|मेरा|मेरी|नाम|\bmera\b|\bmeri\b|\bmy\b|\bname\b|\bis\b|\bhai\b|है|सुबह|शाम|रात|दोपहर|subah|shaam|\bsham\b|raat|dopahar|morning|evening|night|\bat\b|\bin\b|\bon\b|\bko\b|को|में|\bme\b|\bmein\b/g, " ").match(/[a-z\u0900-\u097F]{2,}/g) || [];
+    if (!time && !said && w.length > 3) return null;             // "3 march 2024 ko shaadi hui thi": a date in a story, not a birth
+    if (!said && w.length > 6) return null;
+    return { d: y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (d < 10 ? "0" : "") + d, t: time, w: w, only: w.length <= 4 && !/[?？]/.test(q) };
+  }
   function needDetails(q) {
+    var tb = typedBirth(q);
+    if (tb && !(S.pfix === "num" ? S.num : S.chart)) {
+      var before = S.hist.filter(function (h) { return h.r === "u" && !typedBirth(h.t); }).pop();
+      ta.value = ""; bubble("u", esc(q));
+      bubble("b", whoHTML(S.pfix) + md(T("जन्म विवरण मिल गया। सही कुंडली गणना से बनती है, इसलिए नीचे एक बार जाँचकर “जोड़ें” दबाइए।", "Got your birth details. The chart has to be worked out properly, so please check them below and press “Add”.")));
+      var nq = tb.only ? (before && before.t) || T("मेरी कुंडली की मुख्य बातें बताइए", "Tell me the main points of my chart") : q;
+      reask = nq;
+      if (S.pfix === "num") numForm(nq, tb); else chartForm(nq, tb);
+      return true;
+    }
     if ((S.pfix !== "kp" && S.pfix !== "num") || skipOwn === S.pfix || ownHave() || /भुगतान|कीमत|दाम|payment|\bpay\b|price|refund|পেমেন্ট|দাম/i.test(q)) return false;
     if (S.pfix === "kp" && !S.chart && !triedMe) { triedMe = 1; meChart().then(function () { ask(q); }); return true; }
     ta.value = ""; bubble("u", esc(q));
     bubble("b", whoHTML(S.pfix) + md(S.pfix === "num" ? T("आपके अंक देखकर ही सही उत्तर दूँगी। नाम और जन्मतिथि भर दीजिए।", "I answer from your own numbers. Please fill in your name and date of birth.") : T("KP में उत्तर जन्म के सही समय से निकलता है। जन्म तिथि, समय और जगह भर दीजिए।", "KP works from the exact time of birth. Please fill in the date, time and place.")));
     reask = q; if (S.pfix === "num") numForm(q); else chartForm(q); return true;
   }
-  function numForm(q) {
+  function numForm(q, tb) {
     var me = {}; try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; }
-    var v = S.num || { n: (S.chart && S.chart.det && S.chart.det.name) || me.name || "", d: (S.chart && S.chart.det && S.chart.det.dob) || me.dob || "" };
+    var v = S.num || { n: (S.chart && S.chart.det && S.chart.det.name) || me.name || "", d: (S.chart && S.chart.det && S.chart.det.dob) || me.dob || "" }; if (tb) v = { n: v.n, d: tb.d };
     var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपने अंक निकालें", "Work out your numbers") + "</b><label>" + T("नाम (अंग्रेज़ी में, जैसा लोग बुलाते हैं)", "Name (in English letters, as people call you)") + '<input name="n" autocomplete="name" maxlength="60" value="' + esc(v.n || "") + '"></label><label>' + T("जन्म तिथि", "Date of birth") + '<input type="date" name="d" min="1900-01-01" max="2100-12-31" required value="' + esc(v.d || "") + '"></label><p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("अंक देखें", "Show my numbers") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Cancel") + '</button></div><small style="font-size:12px;color:#7A6656">' + T("नाम के अंक निकालने के लिए नाम और उसके अंक AI को जाते हैं।", "To read the name number, your name and its numbers go to the AI.") + "</small></form>");
     box.classList.add("jt-ai-wide"); var f = box.querySelector("form"), err = f.querySelector(".jt-ai-err");
     f.addEventListener("click", function (e) { if (e.target.dataset.x) { box.remove(); if (q) { skipOwn = S.pfix; ta.value = q; } } });
@@ -1006,7 +1035,7 @@
       return { facts: facts, moon: sg(P.Moon.sign), sun: sg(P.Sun.sign), asc: sg(r.c.cusps[1].sign), nak: [NH[P.Moon.nak - 1], NAK[P.Moon.nak - 1]], dasha: d && { md: [HP[d.md.lord], d.md.lord], ad: [HP[d.ad.lord], d.ad.lord], end: [MHI[e.getUTCMonth()] + " " + e.getUTCFullYear(), MON[e.getUTCMonth()] + " " + e.getUTCFullYear()] } };
     }).catch(function (x) { back(); throw x; });
   }
-  function chartForm(q) {
+  function chartForm(q, tb) {
     var kp = S.pfix === "kp";
     var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपनी कुंडली जोड़ें", "Add your chart") + "</b>" +
       '<div class="row"><label>' + T("नाम", "Name") + '<input name="n" autocomplete="given-name" maxlength="60" placeholder="' + esc(T("वैकल्पिक", "optional")) + '"></label><label>' + T("लिंग", "Gender") + '<select name="g" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="">' + T("बताना नहीं", "Prefer not") + '</option><option value="male">' + T("पुरुष", "Male") + '</option><option value="female">' + T("स्त्री", "Female") + "</option></select></label></div>" +
@@ -1031,6 +1060,16 @@
     }
     if (ACC) { var lab = document.createElement("label"); lab.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:6px;font-size:13.5px"; lab.innerHTML = '<input type="checkbox" name="sv" checked style="width:auto;min-height:0"> ' + T("मेरे खाते में सहेजें", "Save to my account"); f.insertBefore(lab, err); }
     var ready = chartReady();
+    if (tb) {                                                      // typed in the message: filled in here, the visitor checks it
+      f.d.value = tb.d; f.t.value = tb.t;
+      ready.then(function () {
+        var AL = { bombay: "Mumbai", calcutta: "Kolkata", madras: "Chennai", banaras: "Varanasi", allahabad: "Prayagraj", bangalore: "Bengaluru", baroda: "Vadodara", poona: "Pune" };
+        for (var i = tb.w.length - 1; i >= 0; i--) {
+          var hit = window.BirthChartCalculator.searchPlaces(AL[tb.w[i]] || tb.w[i], 1)[0], city = hit && String(hit.label).split(",")[0].toLowerCase();
+          if (hit && tb.w[i].length > 2 && city.indexOf((AL[tb.w[i]] || tb.w[i]).toLowerCase()) === 0) { inp.value = hit.label; inp.dataset.lat = hit.lat; inp.dataset.lng = hit.lng; break; }
+        }
+      }).catch(function () { /* they pick the place themselves */ });
+    }
     inp.addEventListener("input", function () {
       delete inp.dataset.lat; var q = inp.value.trim();
       ready.then(function () {
@@ -1077,5 +1116,5 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !p.hidden) close(); });
   }
 
-  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, floating: floating, _summary: summary, _md: md, _context: context };
+  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, floating: floating, _birth: typedBirth, _summary: summary, _md: md, _context: context };
 })();
