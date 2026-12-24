@@ -659,7 +659,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241546").then(function () {
+    script("jt-call.js?v=202612241547").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -918,9 +918,10 @@
     if (i >= 0) t = t.replace(new RegExp("(आपकी (?:चंद्र |जन्म )?राशि )(" + RASH.join("|") + ")(?= है| हैं| होने)", "g"), function (all, a) { return a + RASH[i]; });
     var facts = (lastFacts || []).map(function (x) { return x.text; }).join("\n"), TR = window.JTTruth, no = function (s) { try { return TR ? !!TR.wrong(s, facts) : false; } catch (e) { return false; } };   // lords, yogas, signs, pairs, influence, running dasha: jt-truth.js
     var out = t.split("\n").map(function (l) {
-      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at) || wrongAspect(s, at) || no(s); if (w) cut++; return !w; }).join("");
+      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at) || wrongAspect(s, at) || no(s); if (w && TEST) console.log("JT-CUT " + s); if (w) cut++; return !w; }).join("");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_place", { n: cut }); } catch (e) { /* */ }
+    out = out.replace(/^\s*\*\*\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim(); if ((out.match(/\*\*/g) || []).length % 2) out = out.replace(/\*\*/g, "");   // half of a bold pair left behind
     return out.length > 90 ? out : t;
   }
   function tidy(t, q, hist) {
@@ -932,6 +933,7 @@
     t = t.replace(/[\u0600-\u06FF]+/g, function (x) { return x.replace(/د/g, "द").replace(/[\u0600-\u06FF]/g, ""); }).replace(/बुद्धि की (महा|अंतर्|अन्तर)दशा/g, "बुध की $1दशा").replace(/ज्ञानेंद्र सिंह (?!तोमर)[\u0900-\u097F]+( जी)?/g, "ज्ञानेंद्र सिंह तोमर$1");
     [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"], ["मरकरी", "बुध"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
     if (!/[\u0A00-\u0DFF]/.test(q)) t = t.replace(/[\u0A00-\u0DFF]+/g, "").replace(/chadh(?![a-z])/g, "chadhav");   // a few letters of another script slip in
+    t = t.replace(/,\s*([.।])/g, "$1");
     t = t.replace(/पक्का फल/g, "फल").replace(/ग्रहों के पक्के नियम/g, "ग्रहों के पारंपरिक नियम");
     if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/^\s*(नमस्ते|नमस्कार|प्रणाम|कल्याण हो|Namaste|Namaskar|Hello|Hi|নমস্কার)( जी| बेटा| ji)?\s*[!,।.🙏]*\s*/i, "");
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
@@ -972,7 +974,7 @@
     var pid = pickPersona(q); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
-    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=1"]]).catch(function () { /* the answer comes without this check */ });
+    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=2"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
