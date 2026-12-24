@@ -491,6 +491,11 @@
     return o;
   }
   var lastCtx = "";
+  function leadTime(q) {
+    var k = (topicKeys(q) || [])[0], v = k && lastCtx.match(new RegExp("\\b" + k + ": ([^|\\n]*)")), at = function (x) { var a = x.split("-"); return a[0] * 12 + +a[1]; }, m = v ? monthsIn(v[1].split(";")[0]).sort(function (a, b) { return at(a) - at(b); }) : []; if (m.length !== 2) return "";
+    var bn = /[\u0980-\u09FF]/.test(q), hi = /[\u0900-\u097F]/.test(q), hl = !bn && !hi && HING.test(q), n = function (x) { var a = x.split("-"), w = MNS[a[1] - 1].split("|"), i = bn ? w.length - 1 : hi ? 0 : w.findIndex(function (y) { return /^[a-z]/.test(y); }); w = w[i]; return (/^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w) + " " + (bn ? a[0].replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; }) : a[0]); };
+    return "**" + (bn ? "সবচেয়ে অনুকূল সময় " + n(m[0]) + " থেকে " + n(m[1]) + "।" : hi ? "सबसे अनुकूल समय " + n(m[0]) + " से " + n(m[1]) + " का है।" : hl ? "Sabse anukool samay " + n(m[0]) + " se " + n(m[1]) + " ka hai." : "The most favourable period is " + n(m[0]) + " to " + n(m[1]) + ".") + "**";
+  }
   function onlyKnownDates(t, q) {
     if (!lastCtx || !(S.chart || S.pfix === "kp") || S.pfix === "num" || /त्योहार|त्यौहार|होली|दिवाली|दीपावली|नवरात्र|festival|holi|diwali|navratri|eid|sankranti|संक्रांति/i.test(q)) return t;
     var ok = {}, cut = 0; monthsIn(lastCtx + " \n " + S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).join(" ") + " " + q).forEach(function (x) { ok[x] = 1; });
@@ -498,8 +503,10 @@
     var out = t.split("\n").map(function (l) {
       return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var bad = monthsIn(s).some(function (x) { return !ok[x]; }); if (bad) cut++; return !bad; }).join("");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-    if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_date", { n: cut }); } catch (e) { /* */ }
-    return out.length > 160 ? out : t;
+    if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_date", { n: cut }); if (TEST) console.log("JT-CUT date: " + t.slice(0, 260)); } catch (e) { /* */ }
+    var one = (t.match(/^[^।?!\n]+/) || [""])[0];   // the answer itself was cut: the engine's own period takes its place
+    if (cut && monthsIn(one).some(function (x) { return !ok[x]; })) { var ld = leadTime(q); if (ld) return ld + "\n\n" + out; }
+    return out.length > 90 ? out : t;
   }
   // "आपका मूलांक 7": the number must be the one in the report
   function ownNumbers(t) {
@@ -659,7 +666,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241549").then(function () {
+    script("jt-call.js?v=202612241550").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -922,11 +929,14 @@
       return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at) || wrongAspect(s, at) || no(s); if (w && TEST) console.log("JT-CUT " + s); if (w) cut++; return !w; }).join("");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_place", { n: cut }); } catch (e) { /* */ }
-    out = out.replace(/^\s*\*\*\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim(); if ((out.match(/\*\*/g) || []).length % 2) out = out.replace(/\*\*/g, "");   // half of a bold pair left behind
     return out.length > 90 ? out : t;
   }
   function tidy(t, q, hist) {
-    t = trueChart(t); t = onlyKnownDates(t, q); if (S.pfix === "num") t = ownNumbers(t);
+    t = trueChart(t); t = onlyKnownDates(t, q);
+    if (/कैसे (पता|जाना)|kaise pata|how do you know/i.test(q)) { var f1 = t.match(/^[^।?!\n]+[।?!]*\**\s*/); if (f1 && t.length - f1[0].length > 150 && /(स्थिति|संबंध|रिश्त|प्रभाव|positions?|sthiti)/i.test(f1[0]) && !new RegExp(Object.keys(GRX).map(function (g) { return GRX[g]; }).join("|"), "i").test(f1[0])) t = t.slice(f1[0].length); }   // "it shows from the planets": says nothing
+    t = t.replace(/--+/g, "-").replace(/\b(strongly |clearly )?promises\b/gi, "points to");
+    t = t.replace(/^\s*\*\*\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim(); if ((t.match(/\*\*/g) || []).length % 2) t = t.replace(/\*\*/g, "");   // half of a bold pair left behind
+    if (S.pfix === "num") t = ownNumbers(t);
     t = t.replace(/बुद्ध (की|के|का|महा|अंतर)/g, "बुध $1").replace(/(शादी|विवाह|नौकरी)( की बात)?( KP पद्धति से)? पक्की है/g, "$1$2 बनती दिखती है").replace(/पक्का और /g, "");
     if (!(S.chart && S.chart.det && S.chart.det.gender === "female")) t = t.replace(/((?:^|[।?!\n])[^।?!\n]*आप[^।?!\n]* )रही हैं\?/g, "$1रहे हैं?");
     t = t.replace(/इस बात का पक्का इशारा/g, "यह इशारा").replace(/निश्चित रूप से |पूरी गारंटी से /g, "").replace(/पक्का (इशारा|गणित|फल|लाभ)/g, "$1").replace(/(safalta|सफलता) (zaroor|ज़रूर|जरूर) (dega|degi|milegi|देगा|देगी|मिलेगी)/gi, function (all, a) { return /[a-z]/i.test(a) ? "safalta mein madad karega" : "सफलता में मदद करेगा"; });
@@ -976,7 +986,7 @@
     var pid = pickPersona(q); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
-    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=4"]]).catch(function () { /* the answer comes without this check */ });
+    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=5"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };

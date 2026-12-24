@@ -63,7 +63,7 @@
     .map(function (y) { return [new RegExp("(^|[^" + L + "])(?:" + nf(y[0]) + ")(?![" + L + "])"), y[1]]; });
   function say(F, g) { var x = F.p[g]; return g + " is in " + x.s + ", house " + x.h + (x.own.length ? ", and rules house " + x.own.join(" and ") : ""); }
   function wrong(sentence, facts) {
-    var F = parse(String(facts || "")); if (!F || !sentence) return "";
+    var F = parse(String(facts || "")); if (!F || !sentence) return ""; sentence = nf(sentence).replace(/(चंद्र |चन्द्र |chandra )?(लग्न|lagna) (से|se) |from (the |your )?(lagna|ascendant)/gi, function (all, m) { return m ? all : " "; });
     var raw = nf(sentence).toLowerCase(), neg = /नहीं|नही|न ही|nahi|nahin|\bnot\b|\bno\b|নেই|নয়/.test(raw), iff = /अगर|यदि|\bagar\b|\byadi\b|\bif\b|\bwhen\b|जब |तब |\bjab\b|যদি|যখন/.test(raw), i, m;
     if (!neg && !iff) for (i = 0; i < YG.length; i++) if (YG[i][0].test(raw.replace(/[-–]/g, " "))) { var ok = typeof YG[i][1] === "function" ? YG[i][1](F) : YG[i][1].test(F.yoga); if (!ok) return "this yoga is not in the chart; the yogas present are only: " + F.yoga.split(" ; ").map(function (x) { return x.split(" — ")[0].trim(); }).join(", "); }
     var c = canon(sentence);
