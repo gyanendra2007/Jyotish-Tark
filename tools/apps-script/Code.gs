@@ -485,7 +485,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode ? "" : askLang(b.q)) }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -651,6 +651,12 @@ const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the 
   "REPORTS: near the end you may mention once the ₹99 written report on the topic on the website.\n" +
   "TIME: the call has {{MIN}} minutes. When a note says [TIME] 1 minute left, finish your point and say goodbye warmly within 40 seconds.";
 // Each expert's rulebook (experts/<id>.txt on the site: rules from the classical books, in our own words), read every 15 min
+// the rulebooks carry Hindi examples, so the language of the question is said once more at the very end
+function askLang(q) {
+  q = String(q || "");
+  const l = /[\u0980-\u09FF]/.test(q) ? "Bengali, in Bengali script" : /[\u0900-\u097F]/.test(q) ? "Hindi, in Devanagari letters" : /[a-z]/i.test(q) ? "the language of the question: plain English if it is written in English (then no Hindi sentence at all; the Hindi examples above only show the tone), Hinglish in Roman letters only if the question itself is Hindi typed in Roman letters" : "";
+  return l ? "\n\nLAST CHECK, LANGUAGE: write the whole answer, headings and SUGGEST line in " + l + ". Never use a letter of the Urdu/Arabic script." : "";
+}
 function expertRules(pid) {
   if (!/^(arjun|meera|devvrat|kp|num)$/.test(String(pid || ""))) return "";
   const c = CacheService.getScriptCache(), k = "xr:" + pid; let t = c.get(k);
