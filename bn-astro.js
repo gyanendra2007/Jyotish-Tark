@@ -198,7 +198,7 @@
       "<h4>মঙ্গল দোষ মিলান</h4><p>" + esc(na) + ": <b>" + MG(ra.X.manglik) + "</b> · " + esc(nb) + ": <b>" + MG(rb.X.manglik) + "</b> — " + mgNote + "</p>" +
       '<p class="bk-note"><b>গুণের প্রচলিত অর্থ:</b> ১৮-র কম — সুপারিশ নয় · ১৮–২৪ — সাধারণ · ২৫–৩২ — ভালো · ৩৩–৩৬ — উত্তম।</p>' +
       '<p class="bk-nat"><b>শুধু ৩৬ গুণই সব নয়।</b> বিয়ের জন্য দুজনের সপ্তম ভাব, দশা আর মঙ্গলের অবস্থানও দেখা দরকার।</p>' +
-      '<div class="bk-cta"><button type="button" data-bk="ask">💬 এই মিলান নিয়ে AI জ্যোতিষীকে প্রশ্ন করুন</button></div>' +
+      '<div class="bk-cta"><button type="button" data-bk="ask">💬 এই মিলান নিয়ে জ্যোতিষ এক্সপার্টকে প্রশ্ন করুন</button></div>' +
       '<p class="bk-note">হিসাব প্রচলিত অষ্টকূট সারণি থেকে (লাহিড়ী অয়নাংশে চন্দ্রের নক্ষত্র)। বিভিন্ন পঞ্জিকায় সামান্য পার্থক্য হতে পারে।</p></div>';
     out.onclick = function (e) {
       if (!e.target.closest("[data-bk=ask]")) return;

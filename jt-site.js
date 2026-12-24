@@ -668,7 +668,7 @@ window.JT_UPI_OFF = false;
         '<button type="button" class="jt-ad-x" data-ad-close aria-label="' + L("बंद करें", "Close") + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
         '<div class="jt-ad-k">' + H.map(function (h, i) { return '<button type="button" class="jt-ad-h jt-ad-' + h[0] + '" data-ad-h="' + i + '"><b>' + h[1] + "</b>" + (h[2] ? "<span>" + h[2] + "</span>" : "") + "</button>"; }).join("") +
         '<svg viewBox="0 0 340 340" fill="none" aria-hidden="true"><path class="g" d="M1.5 1.5h337v337h-337zM0 0l85 85M340 0l-85 85M0 340l85-85M340 340l-85-85M170 0L340 170L170 340L0 170z"/><path class="m" d="M85 85l170 170M255 85L85 255"/></svg></div>' +
-        '<p class="jt-ad-n">' + L("जवाब हमारे AI एक्सपर्ट देंगे। पहले 11 सवाल मुफ़्त।", "Our AI experts answer. The first 11 questions are free.") + '</p>' +
+        '<p class="jt-ad-n">' + L("ज्योतिष एक्सपर्ट से पहले 11 सवाल मुफ़्त।", "Your first 11 questions to Jyotish Expert are free.") + '</p>' +
         '<div class="jt-ad-me"><img src="' + siteRoot() + 'images/ui/gyanendra.webp" alt="" width="54" height="54"><p><b>' + L("ज्ञानेंद्र जी से बात", "Gyanendra ji") + "</b><br>" + L("ऑडियो कॉल ₹301 से", "Audio call from ₹301") + '</p><a href="' + siteRoot() + (EN || BNP ? "en/" : "") + 'consultation.html#plan">' + L("समय चुनें", "Pick a time") + "</a></div>" +
         '</div>';
       o.addEventListener("click", function (e) {
@@ -744,7 +744,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=72"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=73"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -1039,7 +1039,7 @@ window.JT_UPI_OFF = false;
 (function () {
   var m = /[?&]dost=(D[A-Z2-9]{6})\b/i.exec(location.search); if (!m) return;
   try { if (localStorage.getItem("jt-ai-sid") || localStorage.getItem("jt-dost")) return; localStorage.setItem("jt-dost", m[1].toUpperCase()); } catch (e) { return; }
-  function go() { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-refer.js?v=1"; s.onload = function () { if (window.JTRefer) window.JTRefer.welcome(); }; document.head.appendChild(s); }
+  function go() { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-refer.js?v=2"; s.onload = function () { if (window.JTRefer) window.JTRefer.welcome(); }; document.head.appendChild(s); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 

@@ -40,7 +40,7 @@ window.JT_BN = {
 "Does my chart show going abroad?": "আমার কুণ্ডলীতে বিদেশ যাওয়ার যোগ আছে কি?",
 "When will I have my own home?": "আমার নিজের বাড়ি কবে হবে?",
 "When will I get married?": "আমার বিয়ে কবে হবে?",
-"Our AI experts answer. The first 11 questions are free.": "উত্তর দেবেন আমাদের AI এক্সপার্ট। প্রথম ১১টি প্রশ্ন বিনামূল্যে।",
+"Your first 11 questions to Jyotish Expert are free.": "জ্যোতিষ এক্সপার্টকে প্রথম ১১টি প্রশ্ন বিনামূল্যে।",
 "Gyanendra ji": "জ্ঞানেন্দ্রজির সঙ্গে কথা",
 "Audio call from ₹301": "অডিও কল ₹৩০১ থেকে",
 "Pick a time": "সময় বাছুন",

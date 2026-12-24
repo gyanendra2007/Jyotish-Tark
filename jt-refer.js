@@ -93,7 +93,7 @@
   function welcome() {
     track("refer_land");
     var b = shell("🙏 " + T("आपके दोस्त ने आपको यहाँ भेजा है", "A friend sent you here"),
-      "<p>" + T("अपना पहला प्रश्न पूछिए या AI ज्योतिषी से कॉल पर बात कीजिए। शुरू के 11 प्रश्न और पहली कॉल के 2 मिनट वैसे भी मुफ़्त हैं।", "Ask your first question, or talk to our AI astrologer on a call. Your first 11 questions and first 2 call minutes are free anyway.") + "</p><p>" +
+      "<p>" + T("अपना पहला प्रश्न पूछिए या ज्योतिष एक्सपर्ट से कॉल पर बात कीजिए। शुरू के 11 प्रश्न और पहली कॉल के 2 मिनट वैसे भी मुफ़्त हैं।", "Ask your first question, or talk to Jyotish Expert on a call. Your first 11 questions and first 2 call minutes are free anyway.") + "</p><p>" +
       T("इसके बाद आप और आपके दोस्त, दोनों को 1-1 इनाम मिलेगा: 2 मिनट कॉल या 3 AI प्रश्न।", "After that you and your friend each get a gift: 2 call minutes or 3 AI questions.") + '</p><div class="jtrf-two"><button type="button" class="jtrf-b go" data-w="ask">💬 ' + T("प्रश्न पूछें", "Ask a question") + '</button><button type="button" class="jtrf-b" data-w="call">📞 ' + T("कॉल करें", "Make a call") + "</button></div>");
     b.onclick = function (e) {
       var w = e.target.closest("[data-w]"); if (!w) return; close(); var n = 0;

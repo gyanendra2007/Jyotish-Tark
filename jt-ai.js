@@ -509,7 +509,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=43").then(function () {
+    script("jt-call.js?v=202612241528").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -738,10 +738,10 @@
     try { localStorage.removeItem("jt-dost"); if (r === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }
     return r === "ok" ? '<div class="jt-ai-chips" style="margin-top:8px;flex-wrap:wrap"><button type="button" data-k="refer" style="flex:0 1 auto;text-align:left;white-space:normal">🎁 ' + T("आपको और आपके दोस्त को इनाम मिला — अपना चुनें", "You and your friend each got a gift — choose yours") + "</button></div>" : "";
   }
-  function openRefer(fn) { script("jt-refer.js?v=1").then(function () { window.JTRefer.open({ onSpent: fn }); }).catch(function () { /* */ }); }
+  function openRefer(fn) { script("jt-refer.js?v=2").then(function () { window.JTRefer.open({ onSpent: fn }); }).catch(function () { /* */ }); }
   function giftCheck() {
     try { if (localStorage.getItem("jt-gift") !== "1" && localStorage.getItem("jt-refer-on") !== "1") return; } catch (e) { return; }
-    script("jt-refer.js?v=1").then(function () { window.JTRefer.check(function () { var b = root && root.querySelector(".jt-ai-foot [data-k=refer]"); if (b) b.textContent = "🎁 " + T("आपका इनाम आया है", "You have a gift"); }); }).catch(function () { /* */ });
+    script("jt-refer.js?v=2").then(function () { window.JTRefer.check(function () { var b = root && root.querySelector(".jt-ai-foot [data-k=refer]"); if (b) b.textContent = "🎁 " + T("आपका इनाम आया है", "You have a gift"); }); }).catch(function () { /* */ });
   }
 
   // ---------- paid questions: 11 free (per browser, or per signed-in account), then ₹11 each (packs of 1, 5 or 10, paid like any report) ----------

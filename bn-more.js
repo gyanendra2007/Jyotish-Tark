@@ -139,7 +139,7 @@
     });
   }
   function chart(o) { return window.JTCalc.chart({ dob: o.dob, time: o.time || "12:00", lat: o.lat, lng: o.lng, place: o.place }); }
-  var askBtn = function (q, label) { return '<div class="bk-cta"><button type="button" data-ask="' + esc(q) + '">💬 ' + (label || "এ নিয়ে AI জ্যোতিষীকে প্রশ্ন করুন") + "</button></div>"; };
+  var askBtn = function (q, label) { return '<div class="bk-cta"><button type="button" data-ask="' + esc(q) + '">💬 ' + (label || "এ নিয়ে জ্যোতিষ এক্সপার্টকে প্রশ্ন করুন") + "</button></div>"; };
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ask]"); if (b) { track("bn_ask", {}); ask(b.dataset.ask); } });
 
   // ---------- rashi page: today, this week, this month ----------
@@ -182,7 +182,7 @@
         (ev.length ? "<h4>এই মাসে রাশি পরিবর্তন</h4><ul class=\"bk-l\">" + ev.map(function (e) { return "<li>" + e.txt + "</li>"; }).join("") + "</ul>" : "") +
         (sade ? '<p class="bk-nat">⚠️ ' + sade + ' বিস্তারিত দেখুন: <a href="bn/sade-sati.html">সাড়েসাতি ক্যালকুলেটর</a>।</p>' : "") +
         '<p class="bk-note">গোচরের ফল চন্দ্ররাশি থেকে (ফলদীপিকা, অধ্যায় ২৬ অনুযায়ী, আমাদের ভাষায়)। নিজের পুরো কুণ্ডলীর দশা মিলিয়ে দেখলে ফল আরও নির্দিষ্ট হয়।</p></div>' +
-        askBtn("আমার রাশি " + RS[r - 1] + "। এই সপ্তাহ আর এই মাস আমার কাজ, টাকা আর সম্পর্কে কেমন যাবে?", RS[r - 1] + " রাশির জন্য AI জ্যোতিষীকে প্রশ্ন করুন");
+        askBtn("আমার রাশি " + RS[r - 1] + "। এই সপ্তাহ আর এই মাস আমার কাজ, টাকা আর সম্পর্কে কেমন যাবে?", RS[r - 1] + " রাশির জন্য জ্যোতিষ এক্সপার্টকে প্রশ্ন করুন");
       box.innerHTML = html;
       track("bn_rashi", { r: r });
     });
