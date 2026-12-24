@@ -502,7 +502,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(langQ(b)) + askShape(b)) + mid }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(langQ(b)) + askShape(b)) + mid }] }, contents: contents, generationConfig: b.mode ? { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } : { maxOutputTokens: 6500, thinkingConfig: { thinkingLevel: "medium" } } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -513,6 +513,7 @@ function ai(b) {
     if (!text) err = "empty answer" + (c && c.finishReason ? " (" + c.finishReason + ")" : "");
   }
   if (!text) return { ok: false, error: err || "no answer" };
+  if (kind) text = talkTrim(kind, text);
   if (!b.mode && !b.redo) cache.put(rk, "1", 180);
   // an English question still answered in Hindi: put into English once, same content
   const wl = b.mode ? "" : langOf(langQ(b)), dv = (text.match(/[\u0900-\u0963\u0966-\u097F]/g) || []).length, bg = (text.match(/[\u0980-\u09FF]/g) || []).length;
@@ -713,11 +714,24 @@ function talkKind(b) {
   if (SAD_RX.test(q) || SAD_RX.test(us) && w <= 25) return "sad";
   if (H.length && w <= 7 && /^(haa?n?|hn|ha ji|ji|yes|yeah|yep|right|correct|true|sahi|bilkul|sach|ekdum|ekdam|हाँ|हां|हा|जी|सही|बिल्कुल|बिलकुल|सच|एकदम|হ্যাঁ|ঠিক)(?=\s|$)/i.test(q)) return "agree";
   if (H.length && w <= 14 && /^(nahi+|nhi|nahin|na|no|nope|not|galat|wrong|नहीं|नही|ना|ग़लत|गलत|ऐसा (तो )?(कुछ )?नहीं|aisa (to |kuch )?nahi|না)(?=\s|$)/i.test(q)) return "disagree";
+  if (/(घर ?वाले|घर के लोग|परिवार|पापा|पिता|मम्मी|माँ|\bghar ?wale|\bgharwale|\bfamily|\bparents|\bpapa|\bmummy|\bfather|\bmother|পরিবার|বাবা|মা ).{0,60}(बोल|कह|चाह|दबाव|ज़ोर|मान|मना|\bbol|\bkeh|\bkah|\bchah|pressure|force|want|say|told|mana|বল|চায়)/i.test(q)) return "pulled";
   return w >= 3 ? "share" : "";
+}
+// the small model runs on: a thank-you or an "it does not fit" gets a few sentences, whatever it wrote
+function talkTrim(kind, text) {
+  const m = /^(thanks|disagree|sad|greet)$/.exec(kind); if (!m) return text;
+  const sg = (text.match(/\n[\s*_]*SUGGEST[\s\S]*$/i) || [""])[0], body = text.slice(0, text.length - sg.length).replace(/\*\*/g, "");
+  let s = body.replace(/\n+/g, " ").match(/[^।?!.]+[।?!.]+[\s🙏✨🌙🪔❤️😊]*/gu) || [body];
+  if (kind !== "greet") s = s.filter(function (x) { return !/कुंडली|दशा|भाव|ग्रह|शनि|शुक्र|मंगल|गुरु (की|का|के)|राहु|केतु|सितार|kundali|dasha|graha?|planet|chart|report|रिपोर्ट|₹|ज़रूर (आ|मि|ले|हो)|zaroor (aa|mi|le|ho)|हमेशा आपके साथ|always (be )?here|मैं (पंडित|आचार्या?|गुरु)/i.test(x); });
+  const n = kind === "thanks" ? 2 : kind === "disagree" ? 2 : kind === "sad" ? 5 : 4, last = s[s.length - 1] || "";
+  let o = s.slice(0, n); if (kind !== "thanks" && s.length > n && /\?/.test(last)) o = o.concat(last);
+  o = o.join("").trim(); if (o.length < 25) return text;
+  return o + (kind === "greet" ? sg : "");
 }
 // of the chart, only what such a reply may need: with all of it in hand the model reads the chart again
 function talkFacts(kind, facts) {
   if (kind === "share" || !kind) return facts;
+  if (kind === "pulled") return facts.split("\n").filter(function (l) { return /NATURE KEYS|VERDICTS|^Now|TOLD YOU|^Birth number|^Life path/.test(l); }).join("\n");
   if (kind === "greet" || kind === "agree") return facts.split("\n").filter(function (l) { return /NATURE KEYS|^Now|^Name|already|TOLD YOU|^Birth number/i.test(l); }).join("\n");
   return facts.split("\n").filter(function (l) { return /^Now|TOLD YOU/.test(l); }).join("\n");
 }
@@ -727,7 +741,8 @@ const TALK = {
   agree: "they agree with you, or say yes to your question. 40 to 80 words, in the language of the conversation: react like a person (\"मुझे यही लग रहा था\"), add ONE small thing that follows from it in their daily life, and ask one easy question about their situation that helps you guide them. If your last message offered or asked something, take that step now. Do not repeat a period, a planet or a reason you gave. No report.",
   disagree: "they say something does not fit them. 30 to 60 words: take their word at once, without defending, explaining away or finding another planet for it. Do not turn it into advice. Ask them, simply and with interest, how it really is. No chart, no period, no report, no SUGGEST line.",
   sad: "they tell you something painful; they have asked nothing. 45 to 90 words. Only a kind person now: say back in plain words the thing that hurts, using their own words; let it be hard. NO planet, house, dasha, period or prediction; no reason why it happened; nothing against the person they lost; no \"better will come\", no \"stay strong\", no \"focus on work\". End with one gentle question, or let them choose: to talk about it, or to see what the time ahead looks like when they want to. No report, no SUGGEST line.",
-  share: "they tell you about their situation; it is not a question. 80 to 140 words. First show that you heard it: name the exact thing (the two years, the shop, the family) and what it is like to stand there. Then ONE thing from the chart that bears on exactly this, in plain words. If other people want something from them, do not take a side and do not announce a decision: say what speaks for each way. Keep to what you said earlier. End with the one question whose answer you need before advising. No report."
+  pulled: "someone at home wants one thing and they may want another; they have asked nothing yet. 70 to 120 words. Do NOT say who is right and do not recommend either way yet. Say in one sentence how it is to stand between the two. Then what each way would give THEM, one sentence each, true to the verdict jobtype and to NATURE KEYS, equally fair. No planet or house needed. Your LAST SENTENCE is the question that matters most: what do they themselves want, or what would make them give the other way an honest try? No report.",
+  share: "they tell you about their situation; it is not a question. 80 to 140 words. First show that you heard it: name the exact thing (the two years, the shop, the family) and what it is like to stand there. Then ONE thing from the chart that bears on exactly this, in plain words. If other people want something from them, do not take a side and do not announce a decision: say what speaks for each way. Keep to what you said earlier. No period unless they asked for one, no advice yet. YOUR LAST SENTENCE IS A QUESTION: the one whose answer you need before advising. No report."
 };
 const ACK_RX = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?|ওকে|ঠিক আছে|ধন্যবাদ)$/i;
 function isAck(b) {
@@ -743,6 +758,7 @@ function followNote(b) {
 function askShape(b) {
   const q = String(b.q || ""), pid = String(b.persona || ""), kind = b.channel ? "" : talkKind(b), H = (Array.isArray(b.hist) ? b.hist : []).filter(function (h) { return h; });
   if (kind) return "\n\nLAST CHECK, SHAPE (above every rule on length and shape): " + TALK[kind];
+  const decide = /क्या (करूँ|करूं|करु|करना चाहिए)|\bkya kar(u|un|na chahiye|e)\b|should i|छोड़ (दूँ|दूं)|chh?od d(u|oo)|बदल(ूँ|ूं)|बंद कर/i.test(q) ? " THIS IS A DECISION: say plainly what you would do in their place, as one clear way, with the condition or the month at which you would look again. It must agree with the verdict jobtype and with what you said before, and it must take seriously what THEY want, not only what others want; do not lean to a side because somebody mentioned it." : "";
   const hurt = SAD_RX.test(H.filter(function (h) { return h.r !== "a"; }).map(function (h) { return h.t; }).join(" \n ") + " \n " + q) ? " THEY ARE HURTING (read what they told you): let the first sentence carry that, answer softly and honestly, call nobody they lost wrong for them, name no report and no price." : "";
   // one human touch, a different one each time
   const touch = [" Put in one small everyday scene of how this shows in their life.", " Let one line show that you see THEM: a trait from NATURE KEYS that this answer explains, said as something you just noticed.", " Tie the answer to something they told you earlier; if there is nothing, say honestly the one thing that stands against it, and how it is got round.", " End with one easy question about their situation, the one you would really ask across the table."][Math.floor(H.length / 2) % 4];
@@ -753,7 +769,7 @@ function askShape(b) {
     which = /कौन|किस |कैसा|कैसी|कैसे|\b(kaun|kon|konsa|kaunsa|kaisa|kaisi|which|what kind|what)\b|কোন|কেমন/i.test(q);
   if (/कैसे (पता|जाना|कह)|kaise (pata|kaha)|how do you know|how did you/i.test(q)) return "\n\nLAST CHECK, SHAPE: they ask what your last answer rests on. The first sentence names the one placement that decided it; then what that placement shows; then a second one if there was one. 120 to 200 words, no headings, no dates, nothing general about how astrology works.";
   const k = why ? "a WHY question: the one deciding reason first, then how it shows in life; no dates, no advice unless asked" : when ? "a WHEN question: the period with month and year is the first sentence, bold; then why then; then what that time will look like for them" : which ? "a WHICH / WHAT IS IT LIKE question: name the thing or paint the picture first; then the reason" : "answer which way it leans in the first sentence, bold; then the reason; then one step";
-  return "\n\nLAST CHECK, SHAPE: this is " + k + ". The first sentence is the plain answer itself, without any planet, house, yoga or dasha in it. " + (long ? "They want a LONG answer: 350 to 500 words, never under 350, under four short bold headings, 80 to 120 words under each." : "150 to 250 words, never under 150, in three or four short paragraphs, no headings, no bullet list.") + " Two reasons, three at most, each naming its planet and what it means in this person's daily life; never a phrase like \"benefic planets\" or \"the movement of planets\" without the name. Do not end with a list of tips." + touch + hurt;
+  return "\n\nLAST CHECK, SHAPE: this is " + k + ". The first sentence is the plain answer itself, without any planet, house, yoga or dasha in it. " + (long ? "They want a LONG answer: 350 to 500 words, never under 350, under four short bold headings, 80 to 120 words under each." : "150 to 250 words, never under 150, in three or four short paragraphs, no headings, no bullet list.") + " Two reasons, three at most, each naming its planet and what it means in this person's daily life; never a phrase like \"benefic planets\" or \"the movement of planets\" without the name. Do not end with a list of tips." + decide + (decide ? "" : touch) + hurt + " Name times as month and year, never \"later this year\" or \"in the coming months\".";
 }
 // "haan sahi kaha" says too little: the language of what they wrote before counts
 function langQ(b) {

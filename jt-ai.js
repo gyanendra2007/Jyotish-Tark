@@ -669,7 +669,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241556").then(function () {
+    script("jt-call.js?v=202612241557").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -961,7 +961,8 @@
     t = t.replace(/[\u0600-\u06FF]+/g, function (x) { return x.replace(/د/g, "द").replace(/[\u0600-\u06FF]/g, ""); }).replace(/बुद्धि की (महा|अंतर्|अन्तर)दशा/g, "बुध की $1दशा").replace(/ज्ञानेंद्र सिंह (?!तोमर)[\u0900-\u097F]+( जी)?/g, "ज्ञानेंद्र सिंह तोमर$1");
     [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"], ["मरकरी", "बुध"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
     if (!/[\u0A00-\u0DFF]/.test(q)) t = t.replace(/[\u0A00-\u0DFF]+/g, "").replace(/chadh(?![a-z])/g, "chadhav");   // a few letters of another script slip in
-    t = t.replace(/,\s*([.।])/g, "$1");
+    t = t.replace(/,\s*([.।])/g, "$1"); if (new Date().getMonth() > 9) t = t.replace(/later this year/gi, "in the coming year");
+    if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/(^|[।!\n]\s*)मैं (पंडित|आचार्या?|गुरु) [^\s।]+ हूँ।\s*/g, "$1");
     t = t.replace(/पक्का फल/g, "फल").replace(/ग्रहों के पक्के नियम/g, "ग्रहों के पारंपरिक नियम");
     if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/^\s*(नमस्ते|नमस्कार|प्रणाम|कल्याण हो|Namaste|Namaskar|Hello|Hi|নমস্কার)( जी| बेटा| ji)?\s*[!,।.🙏]*\s*/i, "");
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
@@ -1033,7 +1034,8 @@
       j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "").replace(/[ \t]*\[[^\]\n]{1,60}\](?!\()/g, "");   // and any other label in brackets that is not a link
       // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
       var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
-      j.text = tidy(j.text, q, S.hist);
+      var was = j.text; j.text = tidy(j.text, q, S.hist);
+      if (TEST && was.replace(/\W/g, "").slice(0, 20) !== j.text.replace(/\W/g, "").slice(0, 20) || TEST && was.slice(0, 30) !== j.text.slice(0, 30)) console.log("JT-CUT start: " + was.slice(0, 300));
       if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, lastKp, S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
       if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
