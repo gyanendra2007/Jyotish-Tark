@@ -115,14 +115,34 @@
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
-  function ask(q, hist, ctx, lang) {
-    return post({ action: "ai", mode: "tarot", q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
+  function ask(q, hist, ctx, lang, again) {
+    return post({ action: "ai", mode: "tarot", again: again || undefined, q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
       sid: SID, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined, dost: (function () { try { return localStorage.getItem("jt-dost") || undefined; } catch (e) { return undefined; } })() })
       .then(function (j) { if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
   }
 
   // ---------- language, positions and a fresh draw for every new question ----------
-  function langOf(q, fallback) { return /[\u0900-\u097F]/.test(q) ? "hi" : (/[a-z]{3}/i.test(q) && !/\b(kya|meri|mera|mujhe|hoga|hogi|kab|kaise|shaadi|naukri|pyaar|wapas)\b/i.test(q) ? "en" : (fallback || "hi")); }
+  // Most visitors type Hindi in English letters, with any spelling, so both languages are counted; when the words do not
+  // settle it, the language of the conversation so far stays (fallback).
+  var HIW = /^(k[yi]+a+|kaya|kyu+n?|kyon|kab|kaha+n?|kais[aei]|kaun|kon|kitn[aei]|kis(ko|ka|ki|se|ne|liye)?|kuch|kuchh|koi|mer[aei]|mei?n?|mai|main|mujh?[eai]*|muj(he|se|ko)|ham|hum|ham[ae]r[aei]|ap|aap|ap[kn][aeiou]|aap[kn][aeio]|apn[aei]|tum|tumhar[aei]|tu|wo|woh|vo|voh|ye|yeh|yah|us(ka|ki|ke|ko|se|ne)?|un(ka|ki|ke|ko|se)|is(ka|ki|ke|ko|se|ne)|in(ka|ki|ke|ko|se)|h|hai+|hain|hei|hu|hun|hoon|ho|hog[aei]|hoga|hong[ei]|hua|hui|hue|hot[aei]|hona|honi|tha|thi|raha|rah[aei]|rhi|rha|rhe|kar|karu|karun|karo|karna|karni|karta|karti|karte|karega|karegi|karke|kiya|kar(e|en|enge)|jayeg[aei]|jaeg[aei]|jana|jata|jati|jate|gaya|gay[aei]|gyi|gya|aayeg[aei]|aaeg[aei]|ayeg[aei]|aat[aei]|aat|aana|ana|aaya|aayi|mileg[aei]|milna|mil|milta|chahiye|chaiye|chahie|chaht[aei]|sakt[aei]|sakhta|lag(eg[aei]|ta|ti|na)?|nahi+n?|nai|nhi|nah[ie]|mat|na|aur|or|ya|lekin|magar|par|pe|pas+|paas|pads|se|ko|ka|ki|ke|bhi|bhee|to|toh|hi|liye|liya|sath|saath|bahu?t|bohu?t|bhot|bahot|jyada|zyada|jaldi|abhi|ab|phir|fir|kabhi|sab|sabhi|acch?[aei]|ach+[aei]|sahi|galat|shadi|shaadi|sadi|saadi|vivah|byah|rist[aei]|risht[aei]|rishton?|naukri|nokri|pyar|pyaar|pati|patni|ladk[aei]|ladka|beta|beti|bacch?[aei]|paisa|paise|ghar|dil|zindagi|jindagi|jeevan|jivan|saal|sal|mahin[aei]|din|log|baat|bat|bata(o|iye|ye|do|na)?|likho|likhiye|bolo|boliye|pasand|wapas|vapas|dost|kaam|kam|samay|upay|dusr[aei]|doosr[aei]|pehl[aei]|pahl[aei]|namaste|ji)$/;
+  var ENW = /^(the|a|an|i|im|my|mine|myself|am|are|was|were|will|would|should|shall|can|could|does|did|do|have|has|had|been|be|being|what|when|where|which|who|why|how|if|this|that|these|those|there|he|she|they|we|you|your|his|her|him|them|our|us|it|its|and|but|not|of|for|with|from|about|in|on|at|by|after|before|get|getting|got|go|going|come|coming|back|find|give|tell|know|think|feel|want|need|make|take|start|leave|ever|any|some|more|most|good|right|time|soon|really|still|again|next|now|please)$/;
+  function langOf(q, fallback) {
+    if (/[\u0900-\u097F]/.test(q)) return "hi";
+    var h = 0, e = 0;
+    String(q).toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).forEach(function (w) { if (!w) return; if (HIW.test(w)) h++; if (ENW.test(w)) e++; });
+    return h > e ? "hi" : e > h ? "en" : (fallback || "hi");
+  }
+  // "Hindi me likho", "in English please": the language asked for by name, and whether the message says nothing else
+  function langAsked(q) {
+    var s = " " + String(q).toLowerCase().replace(/[^a-z\u0900-\u097F\s]/g, " ").replace(/\s+/g, " ") + " ";
+    var hi = /( hind[ie]e? | hindhi |हिंदी|हिन्दी)/.test(s), eng = /( english | inglish | angre[zj]i |अंग्रेज़?ी|अंग्रेजी|इंग्लिश)/.test(s);
+    if (hi === eng) return null;
+    var rest = s.replace(/ (hindi|hinde|hindee|hindhi|english|inglish|angre[zj]i) /g, " ").replace(/हिंदी|हिन्दी|अंग्रेज़ी|अंग्रेजी|इंग्लिश/g, " ").split(/\s+/).filter(function (w) {
+      return w && !/^(me|mei|mein|mai|main|m|in|to|ko|please|pls|plz|likho|likhiye|likhe|likhen|likhna|likh|lik|bolo|boliye|bol|bole|bataye|batao|bataiye|batayen|bata|do|dijiye|de|jawab|answer|reply|write|speak|tell|say|translate|language|bhasha|karo|kare|kijiye|kar|samjhao|samjhaiye|samjha|ji|mujhe|muje|mere|liye|ye|yeh|isko|ise|it|this|the|again|can|could|you|only|sirf|hi|में|मे|लिखो|लिखिए|लिखें|बोलो|बोलिए|बताओ|बताइए|बताएं|बताएँ|दो|दीजिए|जवाब|उत्तर|कृपया|मुझे|इसे|यह|करो|समझाओ|समझाइए)$/.test(w);
+    });
+    var says = / (me|mei|mein|mai|main|m|in|to|ko|please|pls|plz) |में|मे /.test(s) || !rest.length;
+    return says && rest.length <= 4 && (rest.length === 0 || /likh|bol|bata|jawab|answer|reply|write|speak|लिख|बोल|बता|जवाब|उत्तर/.test(s)) ? { l: hi ? "hi" : "en", only: rest.length === 0 } : null;
+  }
   var POS3 = { hi: ["अभी की स्थिति", "रुकावट", "परिणाम"], en: ["Where things stand", "The obstacle", "The outcome"] };
   function deck() { return (window.JT_TAROT && window.JT_TAROT.deck) || []; }
   function byId(id) { var d = deck(); for (var i = 0; i < d.length; i++) if (d[i].id === id) return d[i]; return null; }
@@ -145,7 +165,8 @@
   function cardCtx(info) {
     var hi = info.lang !== "en";
     var lines = ["READING LANGUAGE: " + (hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
-      (info.follow ? "NEW QUESTION, NEW DRAW — fresh cards drawn just now for this question only (read these, not earlier cards)" : "TAROT CARDS (drawn by the visitor just now") + ", in spread order; " + info.picked.length + "-card spread):"];
+      (info.same ? "SAME QUESTION, SAME CARDS — the visitor only asked for the last answer in this language. Give the same reading of these same cards again, complete, in the READING LANGUAGE; same verdict, no comment about the language" :
+        info.follow ? "NEW QUESTION, NEW DRAW — fresh cards drawn just now for this question only (read these, not earlier cards)" : "TAROT CARDS (drawn by the visitor just now") + ", in spread order; " + info.picked.length + "-card spread):"];
     info.picked.forEach(function (p, i) {
       var c = p.card, rev = !!p.reversed, clip = function (s) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
       var mean = rev ? (hi ? c.reversedHi : c.reversedEn) || c.reversedEn : (hi ? c.uprightHi : c.uprightEn) || c.uprightEn;
@@ -193,7 +214,7 @@
     R.thread.forEach(function (m, i) {
       if (m.r === "u" && i > 0) {
         h += '<p class="tt-ai-u">' + esc(m.t) + "</p>";
-        if (m.d) h += '<div class="tt-ai-draw"><span class="tt-ai-dl">' + esc(m.l === "en" ? "New cards for this question · Signs " : "इस प्रश्न के लिए नए कार्ड · संकेत ") + m.p + "%</span>" +
+        if (m.d && !m.same) h += '<div class="tt-ai-draw"><span class="tt-ai-dl">' + esc(m.l === "en" ? "New cards for this question · Signs " : "इस प्रश्न के लिए नए कार्ड · संकेत ") + m.p + "%</span>" +
           '<div class="tt-minis">' + turnPicked(m).map(function (p, k) { return '<figure><div class="tt-mini" data-tc="' + i + ":" + k + '"></div><figcaption>' + esc(POS3[m.l][k]) + "<br><b>" + esc(cname(p.card, m.l)) + "</b>" + (p.reversed ? " <small>(" + esc(m.l === "en" ? "reversed" : "उल्टा") + ")</small>" : "") + "</figcaption></figure>"; }).join("") + "</div></div>";
       }
       if (m.r === "a") h += md(m.t);
@@ -226,7 +247,14 @@
 
   // a later question: {r:"u", t, d:[[cardId, reversed]...], p: meter %, l: language}; drawn once, kept through a payment
   function newTurn(q) {
-    var picked = draw3(), l = langOf(q, R.lang);
+    var a = langAsked(q); if (a) R.force = a.l;                        // asked for by name: kept for the rest of the conversation
+    var l = R.force || langOf(q, R.lang);
+    R.lang = l;                                                        // the next short message ("ok", "haan") stays in this language
+    if (a && a.only) {                                                 // only the language was asked for: same question, same cards
+      for (var i = R.thread.length - 1; i > 0; i--) { var u = R.thread[i]; if (u.r === "u" && u.d) return { r: "u", t: q, d: u.d, p: u.p, l: l, same: 1, q0: u.q0 || u.t }; }
+      if (R.d && R.d.length) return { r: "u", t: q, d: R.d, p: R.p, l: l, same: 1, q0: R.q, pos: R.d.length === 3 ? null : R.pos };
+    }
+    var picked = draw3();
     return { r: "u", t: q, d: picked.map(function (p) { return [p.card.id, !!p.reversed]; }), p: score(picked), l: l };
   }
   function turnPicked(u) { return (u.d || []).map(function (x) { return { card: byId(x[0]), reversed: x[1] }; }).filter(function (p) { return p.card; }); }
@@ -241,11 +269,12 @@
     if (!first) {
       turn = turn || newTurn(q);
       var pk = turnPicked(turn);
-      ctx = cardCtx({ picked: pk, pos: POS3[turn.l], prob: turn.p, topic: topicOf(q), name: R.name, lang: turn.l, follow: true }); lang = turn.l;
+      ctx = cardCtx({ picked: pk, pos: turn.pos || POS3[turn.l], prob: turn.p, topic: topicOf(turn.q0 || q), name: R.name, lang: turn.l, follow: true, same: turn.same }); lang = turn.l;
+      if (turn.same) shown = turn.q0;
       R.thread.push(turn);
     }
     R.state = "wait"; R.pend = first ? null : turn; paint(host);
-    ask(shown, hist, ctx, lang).then(function (j) {
+    ask(shown, hist, ctx, lang, !first && turn.same).then(function (j) {
       var s = split(j.text);
       if (first) R.thread.push({ r: "u", t: q });
       R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); paint(host);
@@ -311,9 +340,10 @@
     var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", fb); else host.prepend(fb);
     if (R && R.sig === sig) { paint(host); return; }                      // same draw (e.g. language switch): no new request
     info.topic = topicOf(info.q);
-    info.lang = langOf(info.q, info.lang === "en" ? "en" : "hi");
+    var asked = langAsked(info.q);
+    info.lang = asked ? asked.l : langOf(info.q, info.lang === "en" ? "en" : "hi");
     if (info.picked.length === 3) info.pos = POS3[info.lang];
-    R = { sig: sig, q: info.q, name: info.name || "", lang: info.lang, ctx: cardCtx(info), thread: [], sug: [], state: "wait", pend: null,
+    R = { sig: sig, q: info.q, name: info.name || "", lang: info.lang, force: asked ? asked.l : "", d: info.picked.map(function (p) { return [p.card.id, !!p.reversed]; }), p: info.prob, pos: info.pos, ctx: cardCtx(info), thread: [], sug: [], state: "wait", pend: null,
       cards: info.picked.map(function (p) { return [p.card.nameEn, String(p.card.nameHi || "").replace(/\s*\(.*$/, ""), !!p.reversed]; }) };
     run(host, info.q);
   }
@@ -340,6 +370,6 @@
     mountAsk();
     resume();
   }
-  window.JT_TAROT_AI = { enhance: enhance, topicOf: topicOf };
+  window.JT_TAROT_AI = { enhance: enhance, topicOf: topicOf, langOf: langOf, langAsked: langAsked };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 0); }); else setTimeout(start, 0);
 })();

@@ -452,6 +452,11 @@ function ai(b) {
     if (n >= 12) return { ok: false, error: "slow-down" };   // shared by milan, KP and kundali summaries
     mc.put(sk, String(n + 1), 21600); qt = { ok: true, key: "" };
   }
+  // "Hindi me likho" after a tarot reading: the same cards told again in the other language is not a new question (3 in 6 hours)
+  if (!qt && b.mode === "tarot" && b.again && (b.hist || []).length) {
+    const ak = "tag:" + sha256(String(b.sid || "")).slice(0, 20), an = Number(cache.get(ak)) || 0;
+    if (an < 3) { cache.put(ak, String(an + 1), 21600); qt = { ok: true, key: "" }; }
+  }
   if (!qt) qt = aiQuota(b);
   if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
   const lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
@@ -485,7 +490,7 @@ function ai(b) {
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode ? "" : askLang(b.q)) }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q)) }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -654,8 +659,12 @@ const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the 
 // the rulebooks carry Hindi examples, so the language of the question is said once more at the very end
 function askLang(q) {
   q = String(q || "");
-  const l = /[\u0980-\u09FF]/.test(q) ? "Bengali, in Bengali script" : /[\u0900-\u097F]/.test(q) ? "Hindi, in Devanagari letters" : /[a-z]/i.test(q) ? "the language of the question: plain English if it is written in English (then no Hindi sentence at all; the Hindi examples above only show the tone), Hinglish in Roman letters only if the question itself is Hindi typed in Roman letters" : "";
-  return l ? "\n\nLAST CHECK, LANGUAGE: write the whole answer, headings and SUGGEST line in " + l + ". Never use a letter of the Urdu/Arabic script." : "";
+  const l = /[\u0980-\u09FF]/.test(q) ? "Bengali, in Bengali script" : /[\u0900-\u097F]/.test(q) ? "Hindi, in Devanagari letters" : /[a-z]/i.test(q) ? "the language of the question: plain English if it is written in English (then no Hindi sentence at all; the Hindi examples above only show the tone), Hinglish in Roman letters only if the question itself is Hindi typed in Roman letters, with any spelling (\"mere pas riste bahot aate he\")" : "";
+  return l ? "\n\nLAST CHECK, LANGUAGE: write the whole answer, headings and SUGGEST line in " + l + ". Two exceptions: if the visitor asks, now or earlier, for a language by name (\"Hindi me likho\"), use that one from then on, Hindi in Devanagari; and if the message is only a word or two like ok, yes or haan, a name or a date, stay in the language of the conversation so far. Never use a letter of the Urdu/Arabic script." : "";
+}
+// the page works out the language of a tarot question; the earlier messages may be in another one
+function tarotLang(l) {
+  return "\n\nLAST CHECK, LANGUAGE: write the whole answer, every heading and the SUGGEST line in " + (l === "en" ? "plain English" : l === "bn" ? "Bengali, in Bengali script" : "Hindi, in Devanagari letters (also when the question is Hindi typed in Roman letters)") + ", even if earlier messages are in another language. Never use a letter of the Urdu/Arabic script.";
 }
 function expertRules(pid) {
   if (!/^(arjun|meera|devvrat|kp|num)$/.test(String(pid || ""))) return "";
