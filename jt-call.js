@@ -634,6 +634,7 @@
     if (k && heard.indexOf(key(k)) >= 0) k = "";
     if (EN || BN) return k;
     if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी|घर|परिवार|लोग|कोई|वो|वह)/.test(k)) { C.asked[k] = 1; return k; }
+    if (hurtCall() || C.lines.some(function (x) { return x[0] === "u" && /^(share|pulled|sad|heart)$/.test(moodOf(x[1])); })) return "";   // they have a story: the question comes from that
     var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x] && heard.indexOf(key(x)) < 0; }); if (!l.length) return "";
     C.asked[l[0]] = 1; return l[0];
   }
@@ -652,17 +653,48 @@
     });
   }
   // the closing question: about THIS person, tied to the answer
-  var ASKH = function (k) { return "Then close with exactly one personal question" + (k ? ", in these words (only fit the grammar to a woman caller): " + k : " that joins this answer to how this person's mind works (NATURE KEYS)") + " — said warmly, as if you have read them; not one already asked in this call, never yes/no filler. Then listen."; };
+  var ASKH = function (k) { return "Then close with exactly one personal question" + (k ? ", in these words (only fit the grammar to a woman caller): " + k : " of your own that follows from what THEY told you in this call (their exam, the shop, the person they lost), or, if they told you nothing, about where they stand in this matter now") + " — said warmly, as if you have read them; not one already asked in this call, never yes/no filler. Then listen."; };
   // it used to get a finished paragraph and "speak this fully", and read it out like a newsreader (8 letters a second)
   var HOW = "These are your NOTES, not a script: do NOT read them out. Explain them to the caller the way you would to someone sitting across from you: SLOWLY, one small thought at a time, in short everyday sentences of your own. Say a point, let it land with a real pause, then say what it means for them (\"मतलब ये कि…\", \"यूँ समझिए…\"), then the next. Join the thoughts so that each follows from the one before and the caller sees WHY it is so. Speak as a learned, affectionate guruji (शनिदेव, शुक्रदेव, देवगुरु बृहस्पति … विराजमान हैं). Slow down and stress the main word; say every month with its year. Keep every planet, house and date exactly as noted, add no astrology fact, and leave out anything you already said in this call. ";
+  // What did the caller just do: ask, tell, agree, disagree? Only a question about their life goes to the chart.
+  var ASKW = /[?？]|कब|क्या|कैस|कौन|किस|क्यों|क्यूं|क्यूँ|कहाँ|कहां|कितन|चाहिए|बताइ|बताओ|बता दी|सकता|सकती|होगा|होगी|मिलेग|लगेग|आएग|करूँ|करूं|কবে|কি |কী|কেন|কেমন|কোন|\b(kab|kya|kaise|kaisa|kaun|kon|kis|kyu|kyun|kitna|chahiye|bata|hoga|hogi|milega|lagegi|when|what|why|how|which|will|should|can|could|does|is|are)\b/i;
+  var SADW = /टूट (ग|चुक)|तोड़ (दी|दिया)|ब्रेकअप|break ?up|छोड़ (दिया|कर चल|गई|गया|गयी)|देहांत|गुज़र ग|गुजर ग|नहीं रहे|नहीं रहीं|मर ग|passed away|\bdied\b|नौकरी (चली|छूट)|lost my|फेल हो ग|अकेला|अकेली|lonely|दुखी|heartbroken|गर्भपात|miscarriage|धोखा (दि|मिल)|बीमार|अस्पताल|hospital/i;
+  var HEARTW = /प्यार करत|पसंद करत|love(s)? me|like(s)? me|(उसके|उनके) (मन|दिल)|याद करत|छोड़ (देगा|देगी|देंगे)|वापस (आएग|आयेग)|बात (क्यों |क्यूँ )?नहीं कर|come back|ভালোবাসে/i;
+  var PULLW = /(घर ?वाले|घर के लोग|परिवार|पापा|पिता|मम्मी|माँ|family|parents|father|mother).{0,50}(बोल|कह|चाह|दबाव|ज़ोर|मना|मान|want|say|told|force|pressure)/i;
+  function hurtCall() { return SADW.test(C.lines.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; }).join(" \n ") + " " + (C.me || "")); }
+  function moodOf(u) {
+    u = norm(tidy(u || "")).trim(); var w = u.split(/\s+/).length, N0 = function (r) { return new RegExp(norm(r.source), r.flags).test(u); };
+    if (!u || w > 60) return "";
+    if (N0(HEARTW)) return "heart";
+    if (N0(ASKW)) return "";
+    if (N0(SADW)) return "sad"; if (N0(PULLW)) return "pulled";
+    if (w <= 14 && N0(/^(जी )?(नहीं|नही|ना |ग़लत|गलत|ऐसा (तो )?नहीं|no\b|not\b|না)/i)) return "disagree";
+    if (w <= 8 && N0(/^(हाँ|हां|जी|सही|बिल्कुल|बिलकुल|सच|एकदम|अरे|वाह|yes|right|true|exactly|হ্যাঁ|ঠিক)/i)) return "agree";
+    return w >= 4 && !N0(/नाम |my name|जन्म|बजकर|\d{4}/i) ? "share" : "";   // a name or a date of birth is not a story
+  }
+  var NOCALL = " Never say \"अब आप क्या जानना चाहेंगे\", \"मैं समझ सकता हूँ\", \"स्वाभाविक है\" or anything a call centre says. Two to four short spoken sentences, then stop and listen.";
+  var VOICE = {
+    sad: "They told you something painful and asked nothing. Lower your voice. Say what hurts, plainly, in your own words; let it be hard. No planet, no period, no reason why, nothing against the person they lost, no \"हिम्मत रखिए\". One gentle question, or let them choose: to talk about it, or to see the time ahead.",
+    pulled: "Someone at home wants one thing and they may want another. Do not say who is right. One fair sentence on what each way would give THIS person, then ask what their own heart says. No planet needed, no advice yet.",
+    share: "They are telling you about their life, not asking the chart. Say back the exact thing, and what it is like to be there; then the ONE question about it that you need answered before you can guide them (which stage, since when, what they want themselves).",
+    disagree: "It does not fit them: take their word at once and lightly (\"अच्छा! यहाँ मैं चूक गया/चूक गई\"), without defending or praising the opposite, and ask with real interest how it is then.",
+    agree: "They agree. Be pleased for a second, add ONE small thing in daily life that follows from it, and ask about that.",
+    heart: "They ask about ANOTHER person's heart. Say first, kindly: nobody can see that person's heart in the caller's own chart. Give no love period and no reason for the other one's silence. Then one line on how the caller loves (from chart_lines, in everyday words), one simple, dignified thing they could say to that person, and one question about the two of them." };
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
     var me0 = C.lines.filter(function (l) { return l[0] === "u"; }).slice(-1)[0], lastU = C.me || (me0 && me0[1]) || "", lastA = C.lines.filter(function (l) { return !l[0] && !l[2]; }).slice(-1)[0];
-    if (!EN && !BN && lastU && lastA && /[?？]\s*$/.test(lastA[1]) && !/[?？]|कब|क्या|कौन|कैस|किस|कहाँ|कहां|क्यों|क्यूं|कितन|बता|चाहिए|चाहता|चाहती|उपाय|\b(kab|kya|kaun|kon|kais|kis|kaha|kyu|kyo|kitn|bata|upay|chahiye|when|what|why|how|which|tell)/i.test(lastU)) {
+    var md = lastA && /स्क्रीन|screen/i.test(lastA[1]) ? "" : moodOf(lastU);
+    if (md === "agree" && !(lastA && /[?？।.!]\s*$/.test(lastA[1]))) md = "";
+    if (md) {
       C.stat.chat = (C.stat.chat || 0) + 1;
-      return reply({ ok: true, how_to_use: "The caller was only answering your own question (they said: " + lastU.slice(0, 200) + "). This is not a chart question. React like a person in ONE or TWO short sentences to exactly what they said. If they disagreed, take their word: do not explain it away, praise them for the opposite, or ask it again. No chart, no prediction. Then ask simply what they would like to know next." });
+      return reply({ ok: true, they_said: lastU.slice(0, 300), chart_lines: md === "heart" ? hiLines(houseLines("lovetime").slice(0, 2)) : undefined, how_to_use: VOICE[md] + NOCALL });
     }
+    if (!EN && !BN && lastU && lastA && /[?？]\s*$/.test(lastA[1]) && !new RegExp(norm(ASKW.source), "i").test(norm(lastU)) && !/उपाय|चाहता|चाहती/.test(lastU)) {
+      C.stat.chat = (C.stat.chat || 0) + 1;
+      return reply({ ok: true, how_to_use: "The caller was only answering your own question (they said: " + lastU.slice(0, 200) + "). This is not a chart question. React like a person to exactly what they said, believe it, and take it one step further with them: a small remark or the next natural question about it." + NOCALL });
+    }
+    var care = (hurtCall() ? "The caller is hurting (read what they told you). The first sentence is soft and carries that; nothing against the person they lost; no cheerful lines, no \"focus on work\". " : "") + (/क्या (करूँ|करूं|करना चाहिए)|चाहिए क्या|should i|what should i do/i.test(norm(lastU + " " + q)) ? "This is a DECISION: say plainly what you would do in their place, one clear way, with the month at which you would look again. It must agree with the verdict jobtype and take seriously what THEY want, not only what others want. " : "");
     // the topic decides which short answer is given: plain wording wins over the model's guess
     if (/साढ़े ?साती|sade ?sati|সাড়ে ?সাতি/i.test(norm(q)) || norm(q).indexOf(norm("साढ़े")) >= 0) tp = "sadesati";
     else if (norm(q).indexOf(norm("मांगलिक")) >= 0 || /manglik/i.test(q)) tp = "manglik";
@@ -689,7 +721,7 @@
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier, part) {
       if (tier === "quick") sent++;
-      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, short: short + (tp === "field" && verdictOf("fieldwhy") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words: " + verdictOf("fieldwhy") : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, care: care || undefined, short: short + (tp === "field" && verdictOf("fieldwhy") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words: " + verdictOf("fieldwhy") : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { if (tier === "strong") strongIn = 1; got(r); }, function () { if (tier === "strong") strongIn = 1; got(null); });
     }
     function got(r) {
@@ -725,7 +757,7 @@
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
-      reply(short ? { ok: true, partial: true, short_answer: short, how_to_use: "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written." + LATER }
+      reply(short ? { ok: true, partial: true, short_answer: short, how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"." + LATER }
         : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict." + LATER });
     }, short ? 50 : 5000);
   }
