@@ -443,13 +443,13 @@ function ai(b) {
   if (!isOwner && per >= (b.channel === "wa" ? 40 : 25)) return { ok: false, error: "slow-down" };
   if (all >= cap) return { ok: false, error: "busy" };
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
-  // the summary under a guna milan result comes by itself, so it does not use up a free question (6 a day per browser); the same match = the same text
+  // the summary under a guna milan result comes by itself, so it does not use up a free question (12 in 6 hours per browser); the same match = the same text
   let qt = null, mlKey = "";
   if (b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali") {
     const mc = CacheService.getScriptCache(), sk = "mls:" + sha256(String(b.sid || "")).slice(0, 20), n = Number(mc.get(sk)) || 0;
     mlKey = "ml:" + sha256(String(b.lang) + String(b.ctx)).slice(0, 40);
     const had = mc.get(mlKey); if (had) return { ok: true, text: had };
-    if (n >= 6) return { ok: false, error: "slow-down" };
+    if (n >= 12) return { ok: false, error: "slow-down" };   // shared by milan, KP and kundali summaries
     mc.put(sk, String(n + 1), 21600); qt = { ok: true, key: "" };
   }
   if (!qt) qt = aiQuota(b);
