@@ -7,7 +7,7 @@
   var P = { Sun: "सूर्यदेव|सूर्य|surya|sun|সূর্য|রবি", Moon: "चंद्रमा|चन्द्रमा|चंद्र|चन्द्र|chandrama|chandra|moon|চন্দ্র|চাঁদ", Mars: "मंगल|mangal|mars|মঙ্গল", Mercury: "बुध|budh|mercury|বুধ", Jupiter: "बृहस्पति|देवगुरु|गुरु|brihaspati|guru|jupiter|বৃহস্পতি|গুরু", Venus: "शुक्र|shukra|venus|শুক্র", Saturn: "शनिदेव|शनि|shani|saturn|শনি", Rahu: "राहु|rahu|রাহু", Ketu: "केतु|ketu|কেতু" };
   var H = ["पहले|प्रथम|pehle|pahle|pratham|first|1st|প্রথম", "दूसरे|द्वितीय|doosre|dusre|dwitiya|second|2nd|দ্বিতীয়", "तीसरे|तृतीय|teesre|tisre|tritiya|third|3rd|তৃতীয়", "चौथे|चतुर्थ|chauthe|chouthe|chaturth|fourth|4th|চতুর্থ", "पाँचवें|पांचवें|पांचवे|पाँचवे|पंचम|paanchve|panchve|paanchvein|panchvein|pancham|fifth|5th|পঞ্চম", "छठे|छठें|षष्ठ|chhathe|chhate|chathe|shashth|sixth|6th|ষষ্ঠ", "सातवें|सातवे|सप्तम|saatve|satve|saatvein|saptam|seventh|7th|সপ্তম", "आठवें|आठवे|अठवें|अष्टम|aathve|athve|aathvein|ashtam|eighth|8th|অষ্টম", "नौवें|नवें|नौवे|नवम|nauve|navve|nauvein|navam|ninth|9th|নবম", "दसवें|दसवे|दशम|dasve|dasvein|dasham|tenth|10th|দশম", "ग्यारहवें|ग्यारहवे|एकादश|gyarahve|gyarahvein|ekadash|eleventh|11th|একাদশ", "बारहवें|बारहवे|द्वादश|barahve|barahvein|baarahve|dwadash|twelfth|12th|দ্বাদশ"];
   var HB = ["लग्न|तनु", "धन", "पराक्रम|सहज", "सुख", "संतान|विद्या|पुत्र", "रोग|शत्रु|ऋण", "विवाह|कलत्र", "आयु", "भाग्य|धर्म", "कर्म", "लाभ|आय", "व्यय"];   // only together with भाव
-  var ES = ["लग्नेश|lagnesh|লগ্নেশ", "द्वितीयेश|धनेश|dhanesh", "तृतीयेश", "चतुर्थेश|सुखेश", "पंचमेश|panchmesh", "षष्ठेश", "सप्तमेश|saptmesh|saptamesh|সপ্তমেশ", "अष्टमेश", "नवमेश|भाग्येश|bhagyesh", "दशमेश|कर्मेश|dashmesh|karmesh|দশমেশ", "एकादशेश|लाभेश|labhesh", "द्वादशेश|व्ययेश"];
+  var ES = ["लग्नेश|lagnesh|লগ্নেশ", "द्वितीयेश|धनेश|dhanesh", "तृतीयेश", "चतुर्थेश|सुखेश", "पंचमेश|panchmesh", "षष्ठेश", "सप्तमेश|saptmesh|saptamesh|সপ্তমেশ|সপ্তম পতি|সপ্তমপতি", "अष्टमेश", "नवमेश|भाग्येश|bhagyesh", "दशमेश|कर्मेश|dashmesh|karmesh|দশমেশ", "एकादशेश|लाभेश|labhesh", "द्वादशेश|व्ययेश"];
   var G = { Aries: "मेष|mesh|aries|মেষ", Taurus: "वृषभ|वृष|vrishabh|taurus|বৃষ", Gemini: "मिथुन|mithun|gemini|মিথুন", Cancer: "कर्क|kark|cancer|কর্কট", Leo: "सिंह|singh|simha|leo|সিংহ", Virgo: "कन्या|kanya|virgo|কন্যা", Libra: "तुला|tula|libra|তুলা", Scorpio: "वृश्चिक|vrishchik|scorpio|বৃশ্চিক", Sagittarius: "धनु|dhanu|sagittarius|ধনু", Capricorn: "मकर|makar|capricorn|মকর", Aquarius: "कुंभ|कुम्भ|kumbh|aquarius|কুম্ভ", Pisces: "मीन|meen|pisces|মীন" };
   var RULER = { Aries: "Mars", Taurus: "Venus", Gemini: "Mercury", Cancer: "Moon", Leo: "Sun", Virgo: "Mercury", Libra: "Venus", Scorpio: "Mars", Sagittarius: "Jupiter", Capricorn: "Saturn", Aquarius: "Saturn", Pisces: "Jupiter" };
   var nf = function (t) { return String(t == null ? "" : t).normalize ? String(t == null ? "" : t).normalize("NFC") : String(t); };
@@ -24,7 +24,7 @@
     for (var n = 12; n > 0; n--) rule("house (?:number |no\\.? )?" + n + "|घर (?:नंबर |संख्या )?" + n + "|भाव (?:संख्या )?" + n + "|" + n + " (?:नंबर|number) (?:के |ke )?(?:घर|भाव|ghar)|" + n + "(?:वें|वे|ve|vein) (?:घर|भाव|ghar|bhav)", "$1#" + n);
     Object.keys(P).forEach(function (g) { rule(P[g], "$1@" + g + " ka", "(?:র|ের|'s|’s)"); rule(P[g], "$1@" + g, "(?: महाराज| देव| ग्रह| जी| ji| dev| maharaj| graha)?"); });
     Object.keys(G).forEach(function (s) { rule(G[s], "$1~" + s + " mein", "(?: রাশিতে)"); rule(G[s], "$1~" + s, "(?: राशि| rashi| রাশি)?"); });
-    rule("में|मे|mein|me|main|in", "$1mein"); rule("पर|par|pe|on", "$1par"); rule("का|के|की|ka|ke|ki|of", "$1ka"); rule("और|तथा|व|aur|and|এবং|ও|আর", "$1&"); rule("साथ|sath|saath|with|সঙ্গে|সাথে", "$1sath");
+    rule("में|मे|mein|me|main|in", "$1mein"); rule("पर|par|pe|on|ওপর|উপর|ওপরে|উপরে", "$1par"); rule("का|के|की|ka|ke|ki|of", "$1ka"); rule("और|तथा|व|aur|and|এবং|ও|আর", "$1&"); rule("साथ|sath|saath|with|সঙ্গে|সাথে", "$1sath");
     rule("स्वामी|मालिक|अधिपति|swami|swaami|malik|maalik|lord|ruler|অধিপতি", "$1swami"); rule("आपके|आपकी|आपका|aapke|aapki|aapka|your|the|আপনার|भी|ही|खुद|ख़ुद|स्वयं|khud|bhi|hi|also", "$1");
     rule("हैं|है|hain|hai|hein|is|are|sits|sit|sitting|placed|positioned|बैठे|बैठा|बैठी|स्थित|विराजमान|विराजित|मौजूद|baithe|baitha|sthit|maujood|virajman|আছেন|আছে|বসে|রয়েছেন|রয়েছে|অবস্থিত", "$1HAI"); rule("होकर|होने|होना|hokar|hone|being", "$1HAI");
     rule("प्रभाव|असर|prabhav|prabhaav|asar|influence|effect|প্রভাব", "$1PRABHAV"); rule("युति|yuti|conjunction|conjunct|conjoined|যুতি", "$1YUTI"); rule("महादशा|mahadasha|মহাদশা|মহাদশায়|মহাদশার", "$1MAHA"); rule("अंतर्दशा|अन्तर्दशा|antardasha|bhukti|অন্তর্দশা|অন্তর্দশায়", "$1ANTAR");
@@ -46,6 +46,7 @@
         F.p[g] = { s: m[1], h: +m[2], up: /uchcha/.test(m[3]), low: /neecha/.test(m[3]), retro: /retrograde/.test(m[3]) || g === "Rahu" || g === "Ketu", own: (m[4].match(/\d+/g) || []).map(Number) };
       });
       var d = row("DASHA NOW"), a = d.match(/mahadasha (\w+)/), b = d.match(/antardasha (\w+)/); F.maha = a ? a[1] : ""; F.antar = b ? b[1] : "";
+      var nv = row("NAVAMSA D9"), any = f.match(/NAVAMSA D9[^\n]*/); nv = any ? any[0] : nv; Object.keys(F.p).forEach(function (g) { var q = nv.match(new RegExp("[;,] " + g + " (\\w+) H")); F.p[g].d9 = q ? q[1] : ""; });
       if (Object.keys(F.p).length < 9) F = null;
     }
     memo = [f, F]; return F;
@@ -107,6 +108,9 @@
       each(new RegExp("#(\\d+) (?:par|mein) @(\\w+)(?: & @(\\w+))? ka" + W + " PRABHAV", "g"), function (x) { inf(x[2], +x[1]); if (x[3]) inf(x[3], +x[1]); });
       each(new RegExp("(?:@(\\w+) & )?@(\\w+) ka" + W + " PRABHAV #(\\d+) par", "g"), function (x) { inf(x[2], +x[3]); if (x[1]) inf(x[1], +x[3]); });
       each(/PRABHAV ka @(\w+) (?:par|mein) #(\d+)/g, function (x) { inf(x[1], +x[2]); }); each(/@(\w+) ka PRABHAV par #(\d+)/g, function (x) { inf(x[1], +x[2]); });
+      each(new RegExp("@(\\w+) (?:ka )?par @(\\w+)(?: & @(\\w+))? ka" + W + " PRABHAV", "g"), function (x) {   // planet on planet: together, by aspect, or as ruler of its sign in the birth chart or the navamsa
+        [x[2], x[3]].forEach(function (b) { var a = x[1]; if (b && a !== b && !bad && !touch(F, a, b) && RULER[F.p[a].d9] !== b && RULER[F.p[b].d9] !== a) bad = say(F, a) + "; " + say(F, b) + "; they have no link"; });
+      });
       // "Mercury sits in the lagna, but there Rahu's influence …"
       if ((m = c.match(new RegExp("#(\\d+)[^#]*?(?:" + nf("वहाँ|वहां|wahan|there|সেখানে") + ")(?: par)? @(\\w+) ka" + W + " PRABHAV")))) inf(m[2], +m[1]);
     }

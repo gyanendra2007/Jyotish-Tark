@@ -659,7 +659,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241547").then(function () {
+    script("jt-call.js?v=202612241548").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -891,7 +891,7 @@
     if (/नवांश|नवमांश|दशमांश|सप्तमांश|वर्ग|गोचर|\bd\d+\b|navamsa|transit|gochar|चंद्र(मा)?( राशि| लग्न)? से|शुक्र से|chandra(ma)? se|from (the |your )?(moon|venus)|साढ़े|sade ?sati/.test(x)) return false;
     var G = "(" + Object.keys(GRX).map(function (g) { return GRX[g]; }).join("|") + ")", H = "(" + HRX.join("|") + ")", hw = "(?: भाव| घर| स्थान| house| ghar| bhav)?", vb = "(?: ही| खुद| ख़ुद| स्वयं| वक्री| hi| khud)?(?: होकर| अवस्था में)? ?(?:बैठ|स्थित|विराजमान|विराजित|मौजूद|होने|होना|होकर|हैं|है|baith|sthit|maujood|hone|hona|hokar|hain|hai|मे)", bad = false, m;
     var chk = function (g, h) { var gr = "", n = 0; Object.keys(GRX).forEach(function (k) { if (GRX[k].split("|").indexOf(g) >= 0) gr = k; }); HRX.forEach(function (r, i) { if (r.split("|").indexOf(h) >= 0) n = i + 1; }); if (gr && n && at[gr] && at[gr] !== n) bad = true; };
-    var gap = "((?:(?!" + G.slice(1, -1) + "|दृष्टि|drishti|aspect)[^।,.;:]){0,70}?)";
+    var gap = "((?:(?!" + G.slice(1, -1) + "|दृष्टि|drishti|aspect| और | aur | and )[^।,.;:]){0,70}?)";
     var a = new RegExp("[ \\-]" + G + gap + " " + H + hw + " (?:में|mein|me)" + vb, "g"), b = new RegExp(" " + H + hw + " (?:में|mein|me)(?: ही| स्वयं| खुद| hi)? " + G + "(?: और " + G + ")?(?: महाराज| देव| ग्रह| ji| जी)?(?: की युति)? (?:बैठ|स्थित|विराजमान|मौजूद|हैं|है|baith|sthit|hain|hai)", "g");
     var e = new RegExp(" " + G + "(?: and " + G + ")?(?: is| are| sits| sit| placed| sitting| positioned| being| retrograde){1,4} in (?:your |the )" + H + " house", "g");
     while ((m = a.exec(x))) chk(m[1], m[3]);
@@ -941,6 +941,7 @@
     for (var k = 0; k < 3 && g !== "female"; k++) t = t.replace(/(आप[^।?!\n]{0,90}?)(चाहती|सकती|रही|सोचती|रखती|करती|समझती|जानती|लेती|देती) हैं/g, function (all, a, v) { return /(कुंडली|दशा|राशि|स्थिति|माँ|माता|पत्नी|साथी|बात|शादी|वजह|आदत|सोच|लाइफ|इच्छा|नौकरी|ऊर्जा|रेखा|मेहनत|जो |वह |वे )/.test(a.slice(2)) ? all : a + v.replace(/ी$/, "े") + " हैं"; });
     if (g !== "female") t = t.replace(/(\baap\b[^.?!\n]{0,90}?\b(?:sak|chah|rakh|soch|kar|samajh|jaan|le|de))ti (hain|ho)\b/gi, "$1te $2");
     if (g !== "female") t = t.replace(/(आप[^।?!\n]*? (?:देख|ले|कर|जान|पूछ|बना|पढ़|समझ|पा) )सकती हैं/g, "$1सकते हैं");
+    if (g !== "female") t = t.replace(/((?:^|[\s,।])आप (?!की |के |का )[^।,?!\n]{0,70}? )(समझ लेती|कर लेती|लेती|करती|रखती|देती|जानती|सोचती|चाहती|सकती|समझती) हैं/g, function (all, a, v) { return a + v.replace(/ती$/, "ते") + " हैं"; }).replace(/(नहीं |से साझा नहीं )(कर|रख|चाह|जान|सोच|ले|दे|सक|समझ)तीं/g, "$1$2ते");
     if (g !== "female") t = t.replace(/(ना )चाहती हैं/g, "$1चाहते हैं").replace(/^\s*(प्यारी|बहन|बेटी|बिटिया)( बहन| बेटी)?,\s*/, "");
     t = t.replace(/पक्क(ा|े|ी) (वादा|वादे|योग|संकेत|भरोसा)/g, "$2").replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1");
     // the birth star: today's star from the panchang was once given as the visitor's own
@@ -974,7 +975,7 @@
     var pid = pickPersona(q); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
-    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=2"]]).catch(function () { /* the answer comes without this check */ });
+    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=3"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
