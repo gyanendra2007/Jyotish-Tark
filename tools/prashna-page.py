@@ -86,6 +86,7 @@ def one(en):
       <div><h3>{t("3. दशा से समय", "3. Dasha for time")}</h3><p>{t("सवाल के पल के चंद्रमा से दशा निकलती है। जिस दशा का स्वामी विषय के भावों से जुड़ा हो, वही समय अनुकूल माना जाता है।", "The dasha is worked out from the Moon of that moment. The period whose lord connects with the houses of the matter is taken as supportive.")}</p></div>
     </div>
     <p>{t("गणना आपके फ़ोन पर होती है। उसे आसान भाषा में AI समझाता है।", "The chart is worked out on your phone. AI then explains it in plain words.")} <a href="{pre}kp-astrology.html" {lk}>{t("KP ज्योतिष के बारे में पढ़ें", "Read about KP astrology")}</a>{t("।", ".")}</p>
+    {t(f'<p><a href="prashna-kundali-kya-hai.html" {lk}>लेख पढ़ें: प्रश्न कुंडली क्या है और किस काम आती है?</a></p>', "")}
   </section>
 
   <section class="kp-sec kp-faq">
