@@ -8,6 +8,9 @@ import os, re, sys, json, html
 from bs4 import BeautifulSoup, NavigableString, Comment
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
 from lang_dict import D, H, RASHI, GRAHA, BHAV, NAK, VRAT, VRAT2
+EMO = re.compile(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B50\uFE0F\u200D]+')
+for _k, _v in list(D.items()):          # the page shows these names without their old emoji
+    if EMO.search(_k): D.setdefault(re.sub(r'\s+', ' ', EMO.sub('', _k)).strip(), tuple(re.sub(r'\s+', ' ', EMO.sub('', x)).strip() for x in _v))
 rd = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
 def wr(p, s): open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(s)
 DEV = re.compile(r'[\u0900-\u0963\u0966-\u097F]')
@@ -30,6 +33,8 @@ def rule(s, k):
     if m and m[1] in VRAT: return (f'{VRAT[m[1]][0]} Ekadashi vrat story', f'{VRAT[m[1]][1]} একাদশী ব্রতকথা')[k]
     m = re.fullmatch(r'(.+) व्रत कथा', s)
     if m and m[1] in VRAT2: return (f'{VRAT2[m[1]][0]} vrat story', f'{VRAT2[m[1]][1]} ব্রতকথা')[k]
+    m = re.fullmatch(r'(\S+) राशिफल 2027', s)
+    if m and m[1] in RN: return (RN[m[1]][0] + ' horoscope 2027', RN[m[1]][1] + ' রাশিফল ২০২৭')[k]
     m = re.fullmatch(r'(\S+) राशि', s)
     if m and m[1] in RN: return (RN[m[1]][0], RN[m[1]][1] + ' রাশি')[k]
     m = re.fullmatch(r'([A-Z][a-z]+) · (\S+)', s)
@@ -55,7 +60,7 @@ def link(h, k):
     return BN_PAGE.get(f, ('en/' if en else '') + f) + rest
 
 def region(page):
-    a = page.index('<style>', page.index('<main')); return a, page.index('</main>', a)
+    a = re.search(r'<main[^>]*>', page).end(); return a, page.index('</main>', a)
 
 def build(master, k):
     lg = ('en', 'bn')[k]; so = BeautifulSoup(master, 'html.parser')
@@ -73,15 +78,9 @@ def build(master, k):
         if el.name == 'a' and el.get('href'): el['href'] = link(el['href'], k)
         if k == 0:
             for a in ('src', 'srcset'):
-                if el.get(a) and not re.match(r'(https?:|/|\.\./)', el[a]): el[a] = '../' + el[a]
+                if el.get(a) and not re.match(r'(https?:|/|\.\./)', el[a]): el[a] = re.sub(r'(^|, *)(?=\S)', r'\1../', el[a]) if a == 'srcset' else '../' + el[a]
         if el.get('data-lang') == 'hi': el['data-lang'] = lg
-    sel = so.select_one('#homeUserLang'); o = '<option value="en">English</option><option value="hi">हिंदी</option>'
-    sel.clear(); sel.append(BeautifulSoup(('' if k == 0 else '<option value="bn">বাংলা</option>') + o, 'html.parser'))
     s = so.decode(formatter='minimal')
-    if k == 0: s = re.sub(r'url\((["\']?)(images/)', r'url(\1../\2', s)
-    if k == 1:
-        s = s.replace("'Tiro Devanagari Hindi'", "'Tiro Bangla','Tiro Devanagari Hindi'").replace('নাম ও জন্মতারিখ দিন — ১২ অধ্যায়ের বিশ্লেষণ তখনই, মোবাইল PDF সহ (হিন্দি বা English-এ)।', 'নাম ও জন্মতারিখ দিন। পরের পাতায় জন্মসময় ও স্থান দিলেই বাংলায় কুণ্ডলী।')
-        s = s.replace('</style>', 'html[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=bn] .jh,html[lang=bn] .jt-ai,html[lang=bn] .jx,html[lang=bn] .jtc{font-family:"Hind Siliguri",Mukta,system-ui,sans-serif}.jhB .jh-ask button,.jh-btn,.jht button,.jht input,.jht select{font-family:"Hind Siliguri",Mukta,system-ui,sans-serif}</style>', 1)
     return s
 
 def faq_ld(body):

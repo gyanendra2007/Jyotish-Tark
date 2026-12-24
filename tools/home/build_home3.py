@@ -5,6 +5,7 @@ usage:  python3 tools/home/build_home3.py      -> rewrites index.html (<main>) a
 Order (Hindi): hero with AI ask box · trust bar · "आपका आज" (panchang + your rashi today) · services ·
 reports · free tools · rashi 2027 · founder + reviews · festivals · articles · FAQ · everything else (collapsed).
 """
+raise SystemExit("Old home generator, not used since Dec 2026: edit index.html, then run build_twins.py")
 import os, re, sys, json
 if "--old" not in sys.argv: sys.exit("Retired: edit index.html, then run tools/home/build_twins.py (this old builder would undo later changes).")
 HERE = os.path.dirname(os.path.abspath(__file__))

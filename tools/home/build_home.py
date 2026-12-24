@@ -5,6 +5,7 @@ usage:  python3 tools/home/build_home.py preview   -> writes _prevA.html and _pr
         python3 tools/home/build_home.py apply A|B -> rewrites index.html between the JH markers
 The first apply replaces the old hero (ABOVE-THE-FOLD …) and the old founder + services blocks.
 """
+raise SystemExit("Old home generator, not used since Dec 2026: edit index.html, then run build_twins.py")
 import re, sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSS = open(os.path.join(ROOT, 'tools/home/new-top.css'), encoding='utf-8').read().replace('../../images/', 'images/')
