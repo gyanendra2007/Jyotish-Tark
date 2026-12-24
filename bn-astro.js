@@ -21,56 +21,82 @@
   function wait(test, fn) { var n = 0; (function go() { if (test()) return fn(); if (n++ < 120) setTimeout(go, 100); })(); }
 
   // ---------- free kundali ----------
-  function kundali(box) {
-    box.innerHTML = '<form class="bk-f" novalidate autocomplete="off">' +
-      '<label>নাম <small>(ঐচ্ছিক)</small><input name="n" maxlength="60"></label>' +
-      '<label>জন্মতারিখ<input name="d" type="date" required min="1900-01-01" max="2030-12-31"></label>' +
-      '<label>জন্মসময় <small>(জানা না থাকলে খালি রাখুন)</small><input name="t" type="time"></label>' +
-      '<label class="bk-pl">জন্মস্থান<input name="p" placeholder="শহরের নাম ইংরেজিতে, যেমন Kolkata" required><div class="bk-sug" role="listbox"></div></label>' +
-      '<button type="submit">কুণ্ডলী তৈরি করুন →</button><p class="bk-err" role="alert"></p></form><div class="bk-out" aria-live="polite"></div>';
-    var f = $("form", box), sug = $(".bk-sug", box), err = $(".bk-err", box), out = $(".bk-out", box), place = null;
+  var GS = { Sun: "র", Moon: "চ", Mars: "ম", Mercury: "বু", Jupiter: "বৃ", Venus: "শু", Saturn: "শ", Rahu: "রা", Ketu: "কে" };
+  function kundali(box) {     // styles: jt-kundali.css, the same as the Hindi and English kundali page
+    var er = function (k) { return '<p class="kn-e" data-e="' + k + '" role="alert" hidden></p>'; };
+    box.innerHTML = '<form class="kn-f" novalidate autocomplete="off">' +
+      '<div class="kn-r"><label class="kn-l" for="bkN">নাম</label><input class="kn-i" id="bkN" name="n" maxlength="60"></div>' +
+      '<fieldset class="kn-r"><legend>জন্মতারিখ</legend><div class="kn-d"><label><span>দিন</span><input class="kn-i" name="dd" type="text" inputmode="numeric" maxlength="2"></label><label><span>মাস</span><select class="kn-i" name="mm"><option value="">বাছুন</option>' + MON.map(function (m, i) { return '<option value="' + (i + 1) + '">' + m + "</option>"; }).join("") + '</select></label><label><span>সাল</span><input class="kn-i" name="yy" type="text" inputmode="numeric" maxlength="4"></label></div>' + er("d") + "</fieldset>" +
+      '<div class="kn-r" data-r="t"><label class="kn-l" for="bkT">জন্মসময়</label><input class="kn-i" id="bkT" name="t" type="time">' + er("t") + "</div>" +
+      '<div><button type="button" class="kn-lk" data-nt>জন্মসময় জানা নেই</button><p class="kn-n" data-ntn hidden style="margin-top:0">অসুবিধা নেই। রাশি ও গ্রহ দেখাব, লগ্ন ও ভাব নয়।</p></div>' +
+      '<div class="kn-r"><label class="kn-l" for="bkP">জন্মের শহর</label><div style="position:relative"><input class="kn-i" id="bkP" name="p" spellcheck="false"><div class="place-autocomplete-list hidden" role="listbox"></div></div><p class="kn-n" data-pn>ইংরেজিতে দু-তিনটি অক্ষর লিখুন (যেমন Kol), তারপর তালিকা থেকে বাছুন</p>' + er("p") + "</div>" +
+      '<div class="kn-r"><button type="submit" class="kn-btn">আমার কুণ্ডলী তৈরি করুন</button></div></form><div class="bk-out" aria-live="polite"></div>';
+    var f = $("form", box), sug = $(".place-autocomplete-list", box), pn = $("[data-pn]", box), out = $(".bk-out", box), place = null, noT = false, found = [];
+    var err = function (k, m) { var e = $('[data-e="' + k + '"]', box); e.textContent = m; e.hidden = !m; return m ? k : ""; };
+    var pick = function (x) { place = x; f.p.value = x.label; sug.classList.add("hidden"); pn.textContent = "শহর বাছা হয়েছে"; pn.classList.add("ok"); err("p", ""); };
     f.p.addEventListener("input", function () {
-      place = null; var q = f.p.value.trim();
-      if (q.length < 2 || !window.BirthChartCalculator) { sug.innerHTML = ""; return; }
-      var r = window.BirthChartCalculator.searchPlaces(q, 6);
-      sug.innerHTML = r.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x.label) + "</button>"; }).join("");
-      sug.onclick = function (e) { var b = e.target.closest("[data-i]"); if (!b) return; place = r[+b.dataset.i]; f.p.value = place.label; sug.innerHTML = ""; };
+      place = null; pn.classList.remove("ok"); pn.textContent = "তালিকা থেকে শহর বাছুন"; err("p", ""); var q = f.p.value.trim();
+      found = q.length > 1 && window.BirthChartCalculator ? window.BirthChartCalculator.searchPlaces(q, 6) : [];
+      sug.classList.toggle("hidden", !found.length);
+      sug.innerHTML = found.map(function (x, i) { return '<div class="place-autocomplete-item" role="option" data-i="' + i + '">' + esc(x.label) + "</div>"; }).join("");
     });
+    sug.addEventListener("mousedown", function (e) { var b = e.target.closest("[data-i]"); if (b) { e.preventDefault(); pick(found[+b.dataset.i]); } });
+    f.p.addEventListener("blur", function () { setTimeout(function () { sug.classList.add("hidden"); }, 150); });
+    $("[data-nt]", box).addEventListener("click", function () { noT = !noT; if (noT) f.t.value = ""; $('[data-r="t"]', box).hidden = noT; $("[data-ntn]", box).hidden = !noT; this.textContent = noT ? "জন্মসময় জানা আছে, লিখব" : "জন্মসময় জানা নেই"; err("t", ""); });
     f.addEventListener("submit", function (e) {
-      e.preventDefault(); err.textContent = "";
-      if (!f.d.value) { err.textContent = "জন্মতারিখ লিখুন।"; return; }
-      if (!place) { var r = window.BirthChartCalculator ? window.BirthChartCalculator.searchPlaces(f.p.value.trim(), 1) : []; place = r[0] || null; }
-      if (!place) { err.textContent = "তালিকা থেকে জন্মস্থান বাছুন।"; return; }
-      out.innerHTML = "<p>হিসাব হচ্ছে…</p>";
+      e.preventDefault();
+      var d = +f.dd.value, m = +f.mm.value, y = +f.yy.value, x = new Date(y, m - 1, d), ok = d && m && y >= 1900 && x.getFullYear() === y && x.getMonth() === m - 1 && x <= new Date();
+      if (!place && window.BirthChartCalculator) {   // a full name typed without tapping counts only when one city has it
+        var q = f.p.value.trim().toLowerCase(), h = q ? window.BirthChartCalculator.searchPlaces(q, 10).filter(function (z) { return z.cityLower === q || z.label.toLowerCase() === q; }) : [];
+        if (h.length === 1) pick(h[0]);
+      }
+      var bad = [err("d", ok ? "" : "ঠিক জন্মতারিখ লিখুন, যেমন ২১ মার্চ ১৯৯৪।"), err("t", noT || f.t.value ? "" : "জন্মসময় লিখুন, না জানলে নিচের বোতামটি চাপুন।"), err("p", place ? "" : "তালিকা থেকে জন্মের শহর বাছুন। না পেলে কাছের বড় শহর নিন।")].filter(String);
+      if (bad.length) { var g = { d: f.dd, t: f.t, p: f.p }[bad[0]]; g.focus({ preventScroll: true }); g.closest(".kn-r").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+      out.innerHTML = '<p class="kn-n">হিসাব হচ্ছে…</p>';
       wait(function () { return window.JTCalc && window.JTKP; }, function () {
-        var o = { name: f.n.value.trim(), dob: f.d.value, time: f.t.value, place: place.label, lat: place.lat, lng: place.lng };
-        try { show(out, o); track("bn_kundali", {}); } catch (x) { out.innerHTML = '<p class="bk-err">হিসাব করা গেল না — আবার চেষ্টা করুন।</p>'; }
+        var o = { name: f.n.value.trim(), dob: y + "-" + ("0" + m).slice(-2) + "-" + ("0" + d).slice(-2), time: f.t.value, place: place.label, lat: place.lat, lng: place.lng };
+        try { show(out, o, f); track("bn_kundali", {}); } catch (z) { out.innerHTML = '<p class="kn-e">হিসাব করা গেল না। আবার চেষ্টা করুন।</p>'; f.hidden = false; }
       });
     });
   }
-  function show(out, o) {
+  // North Indian chart: house h → sign number, planets
+  function chartSvg(lag, by) {
+    var N = [0, [150, 132], [75, 64], [62, 80], [134, 154], [62, 229], [75, 242], [150, 178], [225, 242], [238, 229], [168, 154], [238, 80], [225, 64]];
+    var C = [0, [150, 74], [75, 32], [30, 78], [78, 154], [30, 228], [75, 278], [150, 232], [225, 278], [270, 228], [222, 154], [270, 78], [225, 32]], s = "";
+    for (var h = 1; h <= 12; h++) {
+      s += '<text x="' + N[h][0] + '" y="' + N[h][1] + '" font-size="11" fill="#6B5444">' + bnNum((lag + h - 2) % 12 + 1) + "</text>";
+      var g = by[h] || [], n = h % 3 === 1 ? 3 : 2, L = []; for (var i = 0; i < g.length; i += n) L.push(g.slice(i, i + n).join(" "));
+      L.forEach(function (t, i) { s += '<text x="' + C[h][0] + '" y="' + (C[h][1] + (i - (L.length - 1) / 2) * 17) + '" font-size="15" font-weight="600" fill="#2B1810">' + t + "</text>"; });
+    }
+    return '<svg viewBox="0 0 300 300" role="img" aria-label="লগ্ন কুণ্ডলী" style="max-width:440px;margin:0 auto"><rect x="1" y="1" width="298" height="298" fill="#FFFFFF" stroke="#7A1F1F" stroke-width="2"/><path d="M1 1L299 299M299 1L1 299M150 1L1 150L150 299L299 150Z" fill="none" stroke="#7A1F1F" stroke-width="1.4"/><g text-anchor="middle">' + s + "</g></svg>";
+  }
+  function show(out, o, f) {
     var r = window.JTCalc.chart({ dob: o.dob, time: o.time || "12:00", lat: o.lat, lng: o.lng, place: o.place }), c = r.c, P = r.P, X = r.X, now = new Date();
-    var lag = c.cusps[1].sign, m = P.Moon, noTime = !o.time;
+    var lag = c.cusps[1].sign, m = P.Moon, noTime = !o.time, by = {}, dp = o.dob.split("-");
     var rows = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"].map(function (g) {
-      var p = P[g]; return "<tr><td>" + GN[g] + (p.retro && g !== "Rahu" && g !== "Ketu" ? " <small>(বক্রী)</small>" : "") + "</td><td>" + RE[p.sign - 1] + " " + RS[p.sign - 1] + " " + bnNum(Math.floor(p.deg)) + "°</td><td>" + (noTime ? "—" : bnNum(X.rh[g])) + "</td><td>" + NK[p.nak - 1] + " " + bnNum(p.pada) + "</td></tr>";
+      var p = P[g]; (by[X.rh[g]] = by[X.rh[g]] || []).push(GS[g]);
+      return "<tr><td>" + GN[g] + (p.retro && g !== "Rahu" && g !== "Ketu" ? " <small>(বক্রী)</small>" : "") + "</td><td>" + RS[p.sign - 1] + " " + bnNum(Math.floor(p.deg)) + "°</td><td>" + (noTime ? "—" : bnNum(X.rh[g])) + "</td><td>" + NK[p.nak - 1] + (noTime ? "" : " " + bnNum(p.pada)) + "</td></tr>";
     }).join("");
     var cd = null; try { cd = window.JTKP.currentDasha(c.dasha, now); } catch (e) { cd = null; }
     var mg = X.manglik || {}, mgT = { none: "নেই", mild: "আংশিক (প্রতিকার/পরিহার আছে)", full: "আছে" }[mg.level] || "—";
     var ssT = "এখন চলছে না"; try {
       var ss = X.sadeSati(new Date(now - 10 * 365.25 * 864e5), new Date(+now + 12 * 365.25 * 864e5)), t = +now, on = null, nx = null;
       ss.episodes.forEach(function (e) { if (t >= +new Date(e.start) && t < +new Date(e.end)) on = e; else if (+new Date(e.start) > t && !nx) nx = e; });
-      ssT = on ? "চলছে (" + ym(on.start) + " – " + ym(on.end) + ")" : "এখন নয়" + (nx ? "; পরের সাড়েসাতি " + ym(nx.start) + " থেকে" : "");
+      ssT = on ? "চলছে (" + ym(on.start) + " – " + ym(on.end) + ")" : "এখন নয়" + (nx ? "; পরেরটি " + ym(nx.start) + " থেকে" : "");
     } catch (e) { /* */ }
-    out.innerHTML = '<div class="bk-card"><h3>' + (o.name ? esc(o.name) + "-এর " : "আপনার ") + "কুণ্ডলী</h3>" +
-      '<div class="bk-keys"><div><small>লগ্ন</small><b>' + (noTime ? "—" : RE[lag - 1] + " " + RS[lag - 1]) + "</b></div><div><small>চন্দ্ররাশি</small><b>" + RE[m.sign - 1] + " " + RS[m.sign - 1] + "</b></div><div><small>নক্ষত্র</small><b>" + NK[m.nak - 1] + " " + bnNum(m.pada) + "</b></div></div>" +
-      (noTime ? '<p class="bk-note">জন্মসময় দেওয়া হয়নি — লগ্ন ও ভাব দেখানো হচ্ছে না; চন্দ্ররাশি দুপুর ১২টা ধরে।</p>' : '<p class="bk-nat">✨ ' + RS[lag - 1] + " লগ্ন: " + LAG[lag - 1] + "</p>") +
-      '<table class="bk-t"><thead><tr><th>গ্রহ</th><th>রাশি</th><th>ভাব</th><th>নক্ষত্র·পদ</th></tr></thead><tbody>' + rows + "</tbody></table>" +
-      '<ul class="bk-l">' + (cd ? "<li><b>চলতি দশা:</b> " + GN[cd.md.lord] + " মহাদশা (" + ym(cd.md.end) + " পর্যন্ত), " + GN[cd.ad.lord] + " অন্তর্দশা (" + ym(cd.ad.end) + " পর্যন্ত)</li>" : "") +
-      "<li><b>মঙ্গল দোষ:</b> " + mgT + "</li><li><b>শনির সাড়েসাতি:</b> " + ssT + "</li></ul>" +
-      '<div class="bk-cta"><button type="button" data-bk="ask">✨ এই কুণ্ডলী নিয়ে AI-কে জিজ্ঞেস করুন</button><button type="button" data-bk="call" class="g">📞 পণ্ডিত অর্জুনের সঙ্গে কথা বলুন</button></div>' +
-      '<p class="bk-note">হিসাব আপনার ফোনেই হয়েছে। বিস্তারিত পূর্ণ কুণ্ডলী (১৭ অধ্যায়ের PDF) <a href="en/sampurna-kundali.html">এখানে</a>।</p></div>';
+    var row = function (k, v, s) { return "<div><dt>" + k + "</dt><dd>" + v + (s ? "<small>" + s + "</small>" : "") + "</dd></div>"; };
+    out.innerHTML = '<div class="kn kn-top"><h2 tabindex="-1">' + (o.name ? esc(o.name) + ", আপনার " : "আপনার ") + 'কুণ্ডলী</h2><div class="kn-who"><p>' + bnNum(+dp[2]) + " " + MON[+dp[1] - 1] + " " + bnNum(dp[0]) + (o.time ? ", " + bnNum(o.time) : "") + ", " + esc(o.place.split(",")[0]) + '</p><button type="button" class="kn-lk" data-bk="edit">বিবরণ বদলান</button></div>' +
+      (noTime ? '<div class="kn-w"><p><b>এই কুণ্ডলী শুধু জন্মতারিখ থেকে তৈরি।</b> লগ্ন, ভাব, দশা ও মঙ্গল দোষের জন্য জন্মসময় দরকার। চন্দ্ররাশি ও নক্ষত্র দুপুর ১২টা ধরে।</p></div>' : "") + "<dl>" +
+      row("চন্দ্ররাশি", RS[m.sign - 1]) + row("জন্মনক্ষত্র", NK[m.nak - 1], noTime ? "জন্মসময় অনুযায়ী বদলাতে পারে" : "পদ " + bnNum(m.pada)) +
+      (noTime ? "" : row("লগ্ন", RS[lag - 1], LAG[lag - 1])) + (cd && !noTime ? row("চলতি দশা", GN[cd.md.lord] + ", " + GN[cd.ad.lord], ym(cd.ad.end) + " পর্যন্ত") : "") + (noTime ? "" : row("মঙ্গল দোষ", mgT)) + row("সাড়েসাতি", ssT) + "</dl>" +
+      (noTime ? "" : '<div class="kn-c">' + chartSvg(lag, by) + "</div>") +
+      '<div class="kn-s"><h2>নয় গ্রহ</h2><table class="bk-t"><thead><tr><th>গ্রহ</th><th>রাশি</th><th>ভাব</th><th>নক্ষত্র</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<div class="kn-s"><button type="button" class="kn-btn" data-bk="ask">এই কুণ্ডলী নিয়ে প্রশ্ন করুন</button><button type="button" class="kn-lk" data-bk="call">পণ্ডিত অর্জুনের সঙ্গে কথা বলুন</button></div>' +
+      '<p class="kn-s" style="margin-top:16px">পূর্ণ কুণ্ডলী চাই? ১৭ অধ্যায়ের PDF, ₹২৯৯ (ইংরেজি বা হিন্দিতে)। <a href="en/sampurna-kundali.html">নমুনা দেখুন</a></p></div>';
+    f.hidden = true; document.body.classList.add("kn-done");
     out.onclick = function (e) {
       var b = e.target.closest("[data-bk]"); if (!b) return;
+      if (b.dataset.bk === "edit") { f.hidden = false; out.innerHTML = ""; document.body.classList.remove("kn-done"); f.n.focus(); return; }
       var go = function () {
         if (b.dataset.bk === "call") { window.JT_AI_CALLNOW = 1; window.JT_AI_PERSONA = "arjun"; }
         window.JT_ASK(""); wait(function () { return window.JTAI && window.JTAI.useChart; }, function () {
@@ -79,7 +105,7 @@
       };
       wait(function () { return window.JT_ASK; }, go); track("bn_kundali_" + b.dataset.bk, {});
     };
-    out.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo(0, 0); $("h2", out).focus({ preventScroll: true });
   }
 
   // ---------- today's rashifal (Moon's transit from each Moon sign) ----------

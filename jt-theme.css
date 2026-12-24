@@ -674,3 +674,27 @@ html body .jt-header .jt-tw ~ .jt-lang{margin-left:8px}
 @media (max-width:379px){html body .jt-header .jts-bar{flex-basis:38px;width:38px;min-width:38px}html[lang="en"] body .jt-header .jt-brand-hi{font-size:16px}}
 @media (max-width:639px){html body .jt-header .jt-lang{min-height:44px;min-width:44px}html body .jt-brand{min-height:44px}}
 .jt-sh.jt-sh{min-width:44px;min-height:44px}
+
+/* ---------- payment window (jt-checkout.js): looks only, no logic. The coupon box opens when its line is tapped. ---------- */
+html body .jco { padding: 12px; background: rgba(20, 10, 5, .62); }
+html body .jco .jco-c { padding: 22px 20px; border: 0; border-radius: 8px; font-size: 17px; }
+html body .jco .jco-c h3 { margin: 0; font-size: 26px !important; line-height: 1.35; color: #2B1810; }
+html body .jco .jco-c p { margin: 6px 0; font-size: 16px; line-height: 1.55; }
+html body .jco .jco-c :is(p.sm, p[style*="13px"], .jco-cur) { font-size: 15px !important; color: #6B5444 !important; }
+html body .jco .jco-c .jco-p { margin: 2px 0 6px; font-size: 26px; font-weight: 600; color: #7A1F1F; }
+html body .jco .jco-c label { margin: 14px 0 6px; font-size: 17px; font-weight: 600; }
+html body .jco .jco-c :is(input, textarea) { min-height: 52px; padding: 10px 14px; border: 1.5px solid #A08A6C !important; border-radius: 8px; font-size: 18px; }
+html body .jco label[for="jcoCd"] { display: inline-flex; align-items: center; min-height: 44px; margin: 0; color: #7A1F1F; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; cursor: pointer; }
+html body .jco .jco-cd:not(:focus-within):has(input:placeholder-shown) { height: 0; overflow: hidden; opacity: 0; }
+html body .jco .jco-cd button { min-height: 52px; border-radius: 8px; }
+html body .jco .jco-cm:empty { display: none; }
+html body .jco .jco-e { margin: 8px 0 0; font-size: 16px; color: #B3261E; } html body .jco .jco-e:empty { display: none; }
+html body .jco .jco-b { flex-direction: column-reverse; gap: 4px; margin-top: 18px; }
+html body .jco .jco-b button { flex: none; width: 100%; min-height: 52px; border-radius: 8px; font-size: 18px; font-weight: 600; }
+html body .jco .jco-b button.l { min-height: 44px; border: 0; background: none; font-size: 17px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+html body .jco .jco-c a.wa { min-height: 48px; border-radius: 8px; background: #166534; font-weight: 600; }
+html body .jco .jco-upi a.app { min-height: 52px; border-radius: 8px; font-size: 18px; font-weight: 600; }
+html body .jco .jco-upi .qr { border: 1px solid #E8DCC4; border-radius: 8px; background: #FFFFFF !important; }
+html body .jco .jco-upi .id code { border: 1px solid #E8DCC4; border-radius: 4px; font-family: inherit; }
+html body .jco .jco-upi .id button { min-height: 44px; border-radius: 8px; font-weight: 600; }
+html body .jco .jco-upi .st { border-top: 1px solid #E8DCC4; }

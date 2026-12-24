@@ -215,7 +215,17 @@
     var sw = window.switchWorkspaceMode;
     window.switchWorkspaceMode = function (m) { sw(m); document.body.classList.toggle("kn-sp", window.__jtWorkspace === "sampurna"); if (window.__jtWorkspace === "sampurna" && noTime) setNoTime(false); };
     window.focusBirthTimeInput = function () { setNoTime(false); edit("birthTime"); };
-    window.addEventListener("hashchange", openHash);
+    window.addEventListener("hashchange", openHash); buyBar();
+  }
+  // paid preview: the price button stays at hand until the real one is on the screen
+  function buyBar() {
+    var host = $("spPreviewHost"), bar, seen = false, inside = false; if (!host || !window.IntersectionObserver) return;
+    bar = document.createElement("div"); bar.id = "knBuy"; bar.className = "no-print"; bar.hidden = true; bar.innerHTML = '<button type="button"></button>'; document.body.appendChild(bar);
+    var pay = function () { return host.querySelector("#spPayBtn"); }, draw = function () { bar.hidden = !(inside && !seen && pay() && window.__jtWorkspace === "sampurna"); };
+    bar.firstChild.addEventListener("click", function () { ga("preview_buy_bar"); pay().click(); });
+    var end = new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting || es[es.length - 1].boundingClientRect.top < 0; draw(); });
+    new IntersectionObserver(function (es) { inside = es[es.length - 1].isIntersecting; draw(); }, { rootMargin: "0px 0px -35% 0px" }).observe(host);
+    new MutationObserver(function () { var p = pay(), pr = host.querySelector(".sp-cta .p"); end.disconnect(); if (p) { end.observe(p.closest(".sp-cta") || p); bar.firstChild.textContent = T("पूरी रिपोर्ट लें", "Get the full report") + (pr ? ", " + pr.textContent.trim() : ""); } draw(); }).observe(host, { childList: true });
   }
   window.JTKundali = { saar: saar, check: check };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

@@ -20,7 +20,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Mukta:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="tailwind.css?v=1">
-  <link rel="stylesheet" href="jt-theme.css?v=33">
+  <link rel="stylesheet" href="jt-theme.css?v=34">
+<link rel="stylesheet" href="jt-kundali.css?v=3">
+<style>.bk-t{width:100%;margin-top:8px;border-collapse:collapse;font-size:16px}.bk-t th,.bk-t td{padding:10px 6px 10px 0;border-bottom:1px solid #E8DCC4;text-align:left;vertical-align:top;color:#2B1810}.bk-t th{font-weight:600}#main #topKundaliWorkspace .kn-top{max-width:720px;margin:0 auto}</style>
   <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script src="jt-bn.js?v=7" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js" defer></script>
@@ -28,7 +30,7 @@
   <script src="kp-engine.js?v=4" defer></script>
   <script src="kp-extra.js?v=3" defer></script>
   <script src="jt-calc-en.js?v=7" defer></script>
-  <script src="bn-astro.js?v=6" defer></script>
+  <script src="bn-astro.js?v=7" defer></script>
   <script src="jt-site.js?v=188" defer></script>
 <style>
 html[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=bn] .jt-ai,html[lang=bn] .jx,html[lang=bn] .jtc{font-family:"Hind Siliguri",Mukta,system-ui,sans-serif}
@@ -45,8 +47,6 @@ html[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=b
 @media (max-width:760px){.bn-steps,.bn-tools{grid-template-columns:1fr}}
 </style>
 <style>
-.bk-hero{background:radial-gradient(120% 80% at 50% 0%,#5A1736 0%,#2A0D1C 75%);color:#FFF3D6;padding:36px 0 46px;text-align:center}.bk-hero h1{color:#FFF3D6!important;font-size:clamp(26px,5.5vw,40px);margin:0 0 10px}.bk-hero p{max-width:680px;margin:0 auto;color:#EBD9C0;font-size:17px;line-height:1.6}
-.bk-tool{max-width:820px;margin:-26px auto 0;background:#FFFBF2;border:1px solid #EADFC9;border-radius:20px;padding:18px;box-shadow:0 14px 30px rgba(43,24,16,.12);position:relative}
 .bk-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bk-f label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:#4A1230;min-width:0;position:relative}.bk-f small{font-weight:500;color:#6B5444}
 .bk-f input{width:100%;box-sizing:border-box;min-width:0;padding:11px;border-radius:12px;border:1px solid #D9C7A3;font:16px "Hind Siliguri",Mukta,sans-serif;background:#fff;color:#2B1810;-webkit-appearance:none;appearance:none}
 .bk-f button[type=submit]{grid-column:1/-1;padding:14px;border-radius:14px;border:0;background:#7A1F1F;color:#fff;font:700 18px "Hind Siliguri",Mukta,sans-serif;cursor:pointer}
@@ -61,7 +61,6 @@ html[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=b
 .br-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.br-c{background:#fff;border:1px solid #EADFC9;border-radius:16px;padding:14px;display:flex;flex-direction:column}.br-c b{font-size:19px;color:#4A1230}.br-c p{margin:6px 0;line-height:1.6;font-size:15.5px}.br-c small{color:#6B5444;line-height:1.5;margin-bottom:8px}
 .br-c button{margin-top:auto;padding:9px;border-radius:999px;border:1.5px solid #E8C77A;background:#fff;color:#7A1F1F;font:700 14.5px "Hind Siliguri",Mukta,sans-serif;cursor:pointer}
 .br-c b span{font-size:12px;padding:2px 8px;border-radius:999px;vertical-align:3px}.br-c b .br-ok{background:#DCFCE7;color:#166534}.br-c b .br-w{background:#FEF3C7;color:#92400E}
-.bk-sec{padding:28px 0}.bk-sec h2{color:#7A1F1F;font-size:clamp(21px,4vw,27px);margin:0 0 10px}.bk-sec p{line-height:1.7;font-size:16.5px}
 @media (max-width:760px){.bk-f{grid-template-columns:1fr}.br-g{grid-template-columns:1fr 1fr}}@media (max-width:460px){.br-g{grid-template-columns:1fr}.bk-keys b{font-size:16px}}
 </style>
 <script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
@@ -96,9 +95,9 @@ html[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=b
       <a class="jt-cta" href="https://wa.me/919236491389" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp-এ কথা বলুন</a>
     </nav>
   </header>
-<main id="main"><section class="bk-hero"><div class="jt-wrap"><h1>বিনামূল্যে কুণ্ডলী — বাংলায়</h1><p>জন্মতারিখ, সময় ও স্থান দিন — লগ্ন, চন্দ্ররাশি, নক্ষত্র, নয় গ্রহের অবস্থান, চলতি দশা, মঙ্গল দোষ ও সাড়েসাতি সঙ্গে সঙ্গে দেখুন। নাম বা ফোন লাগে না।</p></div></section>
-<section><div class="jt-wrap"><div class="bk-tool" data-bn="kundali"></div></div></section>
-<section class="bk-sec"><div class="jt-wrap"><h2>এই কুণ্ডলী কীভাবে তৈরি হয়</h2><p>বৈদিক পরাশরী পদ্ধতি: লাহিড়ী অয়নাংশ, লগ্ন থেকে সম্পূর্ণ-রাশি ভাব, বিংশোত্তরী দশা। হিসাব আপনার ফোনেই হয়। কুণ্ডলী তৈরি হলে “AI-কে জিজ্ঞেস করুন” চাপুন — আপনার বিয়ে, কেরিয়ার, টাকাপয়সা বা সাড়েসাতি নিয়ে আমাদের জ্যোতিষ এক্সপার্ট বাংলায় উত্তর দেবেন, প্রথম ১১টি প্রশ্ন বিনামূল্যে।</p></div></section></main>
+<main id="main"><section class="kn-hero"><h1>বিনামূল্যে কুণ্ডলী<i> — </i> বাংলায়</h1><p>জন্মতারিখ, সময় ও শহর দিন। লগ্ন, চন্দ্ররাশি, নক্ষত্র, নয় গ্রহ, চলতি দশা, মঙ্গল দোষ ও সাড়েসাতি সঙ্গে সঙ্গে দেখুন।</p></section>
+<section id="topKundaliWorkspace"><div data-bn="kundali"></div></section>
+<section class="kn-b"><h2>এই কুণ্ডলী কীভাবে তৈরি হয়</h2><p>বৈদিক পরাশরী পদ্ধতি: লাহিড়ী অয়নাংশ, লগ্ন থেকে সম্পূর্ণ-রাশি ভাব, বিংশোত্তরী দশা। হিসাব আপনার ফোনেই হয়। কুণ্ডলী তৈরি হলে “এই কুণ্ডলী নিয়ে প্রশ্ন করুন” চাপুন, আপনার বিয়ে, কেরিয়ার, টাকাপয়সা বা সাড়েসাতি নিয়ে আমাদের জ্যোতিষ এক্সপার্ট বাংলায় উত্তর দেবেন, প্রথম ১১টি প্রশ্ন বিনামূল্যে।</p></section></main>
 <footer class="jt-footer no-print">
     <div class="jt-footer-cta">
       <div class="jt-wrap">

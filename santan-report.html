@@ -40,8 +40,10 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="tailwind.css?v=1">
-  <link rel="stylesheet" href="jt-theme.css?v=33">
+  <link rel="stylesheet" href="jt-theme.css?v=34">
   <link rel="stylesheet" href="rashi.css?v=5">
+<link rel="stylesheet" href="jt-report.css?v=1">
+<script src="jt-report.js?v=1" defer></script>
   <script src="jt-site.js?v=188" defer></script>
   <style>
   .sp{max-width:760px;margin:0 auto;background:#F6EEDC;color:#2B1810;border-radius:6px;font-family:'Mukta',system-ui,sans-serif;overflow:hidden;border:3px double #B8892B;text-align:left}
@@ -123,43 +125,47 @@
     </nav>
   </header>
 
-  <main id="main" class="rs-page sk-page">
+  <main id="main" class="rp">
     <nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/">होम</a> / <a href="sampurna-kundali.html">रिपोर्ट</a> / <span>संतान रिपोर्ट</span></nav>
-    <section class="rs-hero">
-      <div>
-        <p class="rs-kicker">॥ संतान योग · दशा · गोचर · PDF · ₹99 ॥</p>
-        <h1>संतान रिपोर्ट — <span>₹99 में</span></h1>
-        <p class="rs-lead">संतान के लिए कुंडली का पंचम भाव, उसका स्वामी और कारक गुरु देखे जाते हैं; समय दशा और गुरु-शनि के गोचर से। यह रिपोर्ट आपकी कुंडली के संकेत, अनुकूल समय और परंपरागत उपाय सरल भाषा में देती है — चिकित्सा सलाह के साथ पढ़ें, उसकी जगह नहीं।</p>
-        <div class="rs-row" style="margin-top:16px"><a class="rs-btn solid" href="kundali-form.html?report=santan">₹99 में अपनी रिपोर्ट बनवाएँ</a><a class="rs-btn line" href="#contents">क्या-क्या मिलेगा</a></div>
-      </div>
+    <section>
+      <h1>संतान रिपोर्ट<i> — </i><span>₹99 में</span></h1>
+      <p class="rp-lead">संतान के लिए कुंडली का पंचम भाव, उसका स्वामी और कारक गुरु देखे जाते हैं; समय दशा और गुरु-शनि के गोचर से। यह रिपोर्ट आपकी कुंडली के संकेत, अनुकूल समय और परंपरागत उपाय सरल भाषा में देती है — चिकित्सा सलाह के साथ पढ़ें, उसकी जगह नहीं।</p>
+      <div class="rp-go"><a class="rp-btn" data-at="top" href="kundali-form.html?report=santan">अपनी रिपोर्ट की झलक देखें</a><p class="rp-sm">झलक मुफ़्त है। पूरी रिपोर्ट लेनी हो तो ₹99, एक बार।</p></div>
     </section>
-    <section class="rs-sec" id="contents">
+    <section class="rp-s" id="sample">
+      <h2>रिपोर्ट के असली पेज</h2>
+      <p class="rp-sm">एक उदाहरण व्यक्ति (आरव शर्मा) के लिए इसी वेबसाइट पर बने। पूरी रिपोर्ट लगभग 20 पेज की PDF है। पेज दबाकर बड़ा देखें।</p>
+      <div class="rp-pg" tabindex="0" role="group" aria-label="नमूना पेज"><figure><button type="button" data-p="hi-santan-1" aria-label="बड़ा करके देखें: कवर"><img src="images/sample/hi-santan-1.webp" width="900" height="1273" loading="lazy" decoding="async" alt="नमूना रिपोर्ट: कवर"></button><figcaption>कवर</figcaption></figure><figure><button type="button" data-p="hi-santan-3" aria-label="बड़ा करके देखें: संतान के योग और समय"><img src="images/sample/hi-santan-3.webp" width="900" height="1273" loading="lazy" decoding="async" alt="नमूना रिपोर्ट: संतान के योग और समय"></button><figcaption>संतान के योग और समय</figcaption></figure><figure><button type="button" data-p="hi-santan-2" aria-label="बड़ा करके देखें: परिवार"><img src="images/sample/hi-santan-2.webp" width="900" height="1273" loading="lazy" decoding="async" alt="नमूना रिपोर्ट: परिवार"></button><figcaption>परिवार</figcaption></figure></div>
+    </section>
+    <section class="rp-s" id="contents">
       <h2>रिपोर्ट में क्या-क्या मिलेगा</h2>
-      <div class="vm-table-wrap"><table class="vm-table sk-tbl" style="min-width:0"><thead><tr><th scope="col">क्रम</th><th scope="col">अध्याय</th></tr></thead><tbody><tr><td>1</td><td><b>जन्म विवरण, पंचांग व नामाक्षर</b></td></tr><tr><td>2</td><td><b>कुंडली चक्र — लग्न, चंद्र, नवांश, सप्तांश</b></td></tr><tr><td>3</td><td><b>परिवार व संतान — पंचम भाव का विश्लेषण</b></td></tr><tr><td>4</td><td><b>संतान के योग और समय — दशा व गोचर से अनुकूल अवधि</b></td></tr><tr><td>5</td><td><b>दशा फल — वर्तमान व अगली महादशा</b></td></tr><tr><td>6</td><td><b>अगले 10 वर्ष — वर्ष-वार संकेत</b></td></tr><tr><td>7</td><td><b>संतान के उपाय — मंत्र, व्रत, दान (कई विकल्प)</b></td></tr></tbody></table></div>
-      <p>गणना वैदिक पाराशरी पद्धति से — लाहिड़ी अयनांश, पूर्ण राशि भाव और विंशोत्तरी दशा। रिपोर्ट हिंदी या अंग्रेज़ी में, A4 PDF।</p>
+      <ol class="rp-ol"><li><span>जन्म विवरण, पंचांग व नामाक्षर</span></li><li><span>कुंडली चक्र — लग्न, चंद्र, नवांश, सप्तांश</span></li><li><span>परिवार व संतान — पंचम भाव का विश्लेषण</span></li><li><span>संतान के योग और समय — दशा व गोचर से अनुकूल अवधि</span></li><li><span>दशा फल — वर्तमान व अगली महादशा</span></li><li><span>अगले 10 वर्ष — वर्ष-वार संकेत</span></li><li><span>संतान के उपाय — मंत्र, व्रत, दान (कई विकल्प)</span></li></ol>
+      <p class="rp-sm">गणना वैदिक पाराशरी पद्धति से — लाहिड़ी अयनांश, पूर्ण राशि भाव और विंशोत्तरी दशा। रिपोर्ट हिंदी या अंग्रेज़ी में, A4 PDF।</p>
     </section>
-    <section class="rs-sec" id="who">
+    <section class="rp-s" id="who">
       <h2>यह रिपोर्ट किसके लिए है</h2>
       <p>विवाहित दंपती जो परिवार बढ़ाने की योजना बना रहे हैं, या जो संतान में देरी का ज्योतिषीय कारण और उपाय समझना चाहते हैं।</p>
     </section>
-    <section class="rs-sec" id="how">
+    <section class="rp-s" id="how">
       <h2>रिपोर्ट कैसे मिलेगी</h2>
-      <ol><li>नीचे के बटन से फ़ॉर्म खोलें और नाम, जन्म तिथि, जन्म समय व स्थान भरें।</li>
-      <li>“₹99 भुगतान करें” दबाकर UPI से भुगतान करें (QR या UPI ऐप)।</li>
-      <li>भुगतान की पुष्टि होते ही रिपोर्ट उसी पेज पर खुलेगी — PDF में सेव करें। लिंक WhatsApp पर भी भेजा जाता है।</li></ol>
-      <p><a class="rs-btn solid" href="kundali-form.html?report=santan">₹99 में अपनी रिपोर्ट बनवाएँ →</a></p>
-      <p style="margin-top:10px">और रिपोर्ट (₹99): <a href="career-report.html">करियर रिपोर्ट</a> · <a href="guru-shani-gochar-report.html">गुरु-शनि गोचर रिपोर्ट</a> · <a href="shani-sade-sati-report.html">शनि साढ़ेसाती रिपोर्ट</a> · <a href="upay-report.html">उपाय रिपोर्ट</a> · <a href="vivah-samay-report.html">विवाह समय रिपोर्ट</a> · <a href="videsh-yog-report.html">विदेश योग रिपोर्ट</a> · <a href="shiksha-report.html">शिक्षा रिपोर्ट</a> · <a href="sampurna-kundali.html">सम्पूर्ण कुंडली (₹299)</a></p>
+      <ol class="rp-ol"><li><span>नाम, जन्म तिथि, जन्म समय और शहर भरिए।</span></li><li><span>अपनी रिपोर्ट की झलक मुफ़्त में देखिए।</span></li><li><span>लेनी हो तो ₹99 UPI से दीजिए। पुष्टि होते ही पूरी रिपोर्ट उसी पेज पर खुलती है और PDF में सेव होती है। लिंक WhatsApp पर भी आता है।</span></li></ol>
+      <div class="rp-go"><a class="rp-btn" data-at="how" href="kundali-form.html?report=santan">अपनी रिपोर्ट की झलक देखें</a><p class="rp-sm">झलक मुफ़्त है। पूरी रिपोर्ट लेनी हो तो ₹99, एक बार।</p></div>
     </section>
-    <section class="rs-sec" id="compare">
+    <section class="rp-s" id="compare">
       <h2>तुलना करें — कौन-सी लें?</h2>
       <div data-jt-tiers="santan"></div>
     </section>
-    <section class="rs-sec" id="faq">
+    <section class="rp-s" id="faq">
       <h2>अक्सर पूछे जाने वाले प्रश्न</h2>
       <details><summary>क्या यह रिपोर्ट डॉक्टर की जगह ले सकती है?</summary><p>बिल्कुल नहीं। स्वास्थ्य और जाँच के लिए हमेशा डॉक्टर से मिलें; ज्योतिष केवल समय और उपाय का संकेत देता है।</p></details><details><summary>जन्म समय ज़रूरी है?</summary><p>हाँ। भाव, उनके स्वामी और दशा की तारीख़ें जन्म समय से निकलती हैं, इसलिए जितना सही समय, उतनी सही रिपोर्ट।</p></details><details><summary>क्या पति-पत्नी दोनों की रिपोर्ट लेनी चाहिए?</summary><p>बेहतर है — दोनों की कुंडली में अनुकूल समय मिले तो संभावना अधिक मानी जाती है।</p></details><details><summary>रिपोर्ट कैसे मिलेगी?</summary><p>जन्म विवरण भरकर UPI से ₹99 भुगतान करें — पुष्टि होते ही रिपोर्ट उसी पेज पर खुलती है और PDF में सेव हो जाती है।</p></details>
-      <p class="rs-note">ज्योतिष मार्गदर्शन है, गारंटी नहीं — चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं।</p>
+      <p class="rp-sm rp-note">ज्योतिष मार्गदर्शन है, गारंटी नहीं — चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं।</p>
     </section>
-  </main>
+    <section class="rp-s" id="more">
+      <h2>दूसरी रिपोर्ट</h2>
+      <ul class="rp-ls"><li><a href="career-report.html"><span><b>करियर रिपोर्ट</b></span><span>₹99</span></a></li><li><a href="guru-shani-gochar-report.html"><span><b>गुरु-शनि गोचर रिपोर्ट</b></span><span>₹99</span></a></li><li><a href="shani-sade-sati-report.html"><span><b>शनि साढ़ेसाती रिपोर्ट</b></span><span>₹99</span></a></li><li><a href="upay-report.html"><span><b>उपाय रिपोर्ट</b></span><span>₹99</span></a></li><li><a href="vivah-samay-report.html"><span><b>विवाह समय रिपोर्ट</b></span><span>₹99</span></a></li><li><a href="videsh-yog-report.html"><span><b>विदेश योग रिपोर्ट</b></span><span>₹99</span></a></li><li><a href="shiksha-report.html"><span><b>शिक्षा रिपोर्ट</b></span><span>₹99</span></a></li><li><a href="sampurna-kundali.html"><span><b>सम्पूर्ण कुंडली</b></span><span>₹299</span></a></li></ul>
+    </section>
+    
+</main>
 
   <a class="whatsapp-float" href="https://wa.me/919236491389?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20%E2%82%B91%2C100%20%E0%A4%B5%E0%A4%BE%E0%A4%B2%E0%A5%80%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AA%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%A3%20%E0%A4%95%E0%A5%81%E0%A4%82%E0%A4%A1%E0%A4%B2%E0%A5%80%20%E0%A4%AC%E0%A4%A8%E0%A4%B5%E0%A4%BE%E0%A4%A8%E0%A5%80%20%E0%A4%B9%E0%A5%88%E0%A5%A4" target="_blank" rel="noopener" aria-label="WhatsApp पर बात करें"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg></a>
 
