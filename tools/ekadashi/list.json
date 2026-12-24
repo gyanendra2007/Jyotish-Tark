@@ -1,0 +1,420 @@
+[
+{
+"f": "utpanna-ekadashi-vrat-katha",
+"hi": "उत्पन्ना एकादशी",
+"en": "Utpanna Ekadashi",
+"his": "मार्गशीर्ष कृष्ण एकादशी",
+"ens": "Margashirsha Krishna Ekadashi",
+"d": [
+[
+2026,
+12,
+4,
+false
+],
+[
+2027,
+11,
+24,
+false
+]
+]
+},
+{
+"f": "mokshada-ekadashi-vrat-katha",
+"hi": "मोक्षदा एकादशी",
+"en": "Mokshada Ekadashi",
+"his": "मार्गशीर्ष शुक्ल एकादशी",
+"ens": "Margashirsha Shukla Ekadashi",
+"d": [
+[
+2026,
+12,
+20,
+false
+],
+[
+2027,
+12,
+9,
+false
+]
+]
+},
+{
+"f": "saphala-ekadashi-vrat-katha",
+"hi": "सफला एकादशी",
+"en": "Saphala Ekadashi",
+"his": "पौष कृष्ण एकादशी",
+"ens": "Paush Krishna Ekadashi",
+"d": [
+[
+2027,
+1,
+3,
+false
+],
+[
+2027,
+12,
+23,
+false
+]
+]
+},
+{
+"f": "paush-putrada-ekadashi-vrat-katha",
+"hi": "पौष पुत्रदा एकादशी",
+"en": "Paush Putrada Ekadashi",
+"his": "पौष शुक्ल एकादशी",
+"ens": "Paush Shukla Ekadashi",
+"d": [
+[
+2027,
+1,
+18,
+false
+],
+[
+2027,
+1,
+19,
+true
+]
+]
+},
+{
+"f": "shattila-ekadashi-vrat-katha",
+"hi": "षटतिला एकादशी",
+"en": "Shattila Ekadashi",
+"his": "माघ कृष्ण एकादशी",
+"ens": "Magh Krishna Ekadashi",
+"d": [
+[
+2027,
+2,
+2,
+false
+]
+]
+},
+{
+"f": "jaya-ekadashi-vrat-katha",
+"hi": "जया एकादशी",
+"en": "Jaya Ekadashi",
+"his": "माघ शुक्ल एकादशी",
+"ens": "Magh Shukla Ekadashi",
+"d": [
+[
+2027,
+2,
+17,
+false
+]
+]
+},
+{
+"f": "vijaya-ekadashi-vrat-katha",
+"hi": "विजया एकादशी",
+"en": "Vijaya Ekadashi",
+"his": "फाल्गुन कृष्ण एकादशी",
+"ens": "Phalgun Krishna Ekadashi",
+"d": [
+[
+2027,
+3,
+4,
+false
+]
+]
+},
+{
+"f": "amalaki-ekadashi-vrat-katha",
+"hi": "आमलकी एकादशी",
+"en": "Amalaki Ekadashi",
+"his": "फाल्गुन शुक्ल एकादशी",
+"ens": "Phalgun Shukla Ekadashi",
+"d": [
+[
+2027,
+3,
+18,
+false
+]
+]
+},
+{
+"f": "papmochani-ekadashi-vrat-katha",
+"hi": "पापमोचनी एकादशी",
+"en": "Papmochani Ekadashi",
+"his": "चैत्र कृष्ण एकादशी",
+"ens": "Chaitra Krishna Ekadashi",
+"d": [
+[
+2027,
+4,
+2,
+false
+]
+]
+},
+{
+"f": "kamada-ekadashi-vrat-katha",
+"hi": "कामदा एकादशी",
+"en": "Kamada Ekadashi",
+"his": "चैत्र शुक्ल एकादशी",
+"ens": "Chaitra Shukla Ekadashi",
+"d": [
+[
+2027,
+4,
+17,
+false
+]
+]
+},
+{
+"f": "varuthini-ekadashi-vrat-katha",
+"hi": "वरूथिनी एकादशी",
+"en": "Varuthini Ekadashi",
+"his": "वैशाख कृष्ण एकादशी",
+"ens": "Vaishakh Krishna Ekadashi",
+"d": [
+[
+2027,
+5,
+2,
+false
+]
+]
+},
+{
+"f": "mohini-ekadashi-vrat-katha",
+"hi": "मोहिनी एकादशी",
+"en": "Mohini Ekadashi",
+"his": "वैशाख शुक्ल एकादशी",
+"ens": "Vaishakh Shukla Ekadashi",
+"d": [
+[
+2027,
+5,
+16,
+false
+]
+]
+},
+{
+"f": "apara-ekadashi-vrat-katha",
+"hi": "अपरा एकादशी",
+"en": "Apara Ekadashi",
+"his": "ज्येष्ठ कृष्ण एकादशी",
+"ens": "Jyeshtha Krishna Ekadashi",
+"d": [
+[
+2027,
+6,
+1,
+false
+]
+]
+},
+{
+"f": "nirjala-ekadashi-vrat-katha",
+"hi": "निर्जला एकादशी",
+"en": "Nirjala Ekadashi",
+"his": "ज्येष्ठ शुक्ल एकादशी",
+"ens": "Jyeshtha Shukla Ekadashi",
+"d": [
+[
+2027,
+6,
+14,
+false
+]
+]
+},
+{
+"f": "yogini-ekadashi-vrat-katha",
+"hi": "योगिनी एकादशी",
+"en": "Yogini Ekadashi",
+"his": "आषाढ़ कृष्ण एकादशी",
+"ens": "Ashadha Krishna Ekadashi",
+"d": [
+[
+2027,
+6,
+30,
+false
+]
+]
+},
+{
+"f": "devshayani-ekadashi-vrat-katha",
+"hi": "देवशयनी एकादशी",
+"en": "Devshayani Ekadashi",
+"his": "आषाढ़ शुक्ल एकादशी",
+"ens": "Ashadha Shukla Ekadashi",
+"d": [
+[
+2027,
+7,
+14,
+false
+]
+]
+},
+{
+"f": "kamika-ekadashi-vrat-katha",
+"hi": "कामिका एकादशी",
+"en": "Kamika Ekadashi",
+"his": "श्रावण कृष्ण एकादशी",
+"ens": "Shravan Krishna Ekadashi",
+"d": [
+[
+2027,
+7,
+29,
+false
+],
+[
+2027,
+7,
+30,
+true
+]
+]
+},
+{
+"f": "shravan-putrada-ekadashi-vrat-katha",
+"hi": "श्रावण पुत्रदा एकादशी",
+"en": "Shravan Putrada Ekadashi",
+"his": "श्रावण शुक्ल एकादशी",
+"ens": "Shravan Shukla Ekadashi",
+"d": [
+[
+2027,
+8,
+12,
+false
+]
+]
+},
+{
+"f": "aja-ekadashi-vrat-katha",
+"hi": "अजा एकादशी",
+"en": "Aja Ekadashi",
+"his": "भाद्रपद कृष्ण एकादशी",
+"ens": "Bhadrapada Krishna Ekadashi",
+"d": [
+[
+2027,
+8,
+28,
+false
+]
+]
+},
+{
+"f": "parivartini-ekadashi-vrat-katha",
+"hi": "परिवर्तिनी एकादशी",
+"en": "Parivartini Ekadashi",
+"his": "भाद्रपद शुक्ल एकादशी",
+"ens": "Bhadrapada Shukla Ekadashi",
+"d": [
+[
+2027,
+9,
+11,
+false
+]
+]
+},
+{
+"f": "indira-ekadashi-vrat-katha",
+"hi": "इंदिरा एकादशी",
+"en": "Indira Ekadashi",
+"his": "आश्विन कृष्ण एकादशी (पितृ पक्ष)",
+"ens": "Ashwin Krishna Ekadashi (Pitru paksha)",
+"d": [
+[
+2027,
+9,
+26,
+false
+]
+]
+},
+{
+"f": "papankusha-ekadashi-vrat-katha",
+"hi": "पापांकुशा एकादशी",
+"en": "Papankusha Ekadashi",
+"his": "आश्विन शुक्ल एकादशी",
+"ens": "Ashwin Shukla Ekadashi",
+"d": [
+[
+2027,
+10,
+11,
+false
+]
+]
+},
+{
+"f": "rama-ekadashi-vrat-katha",
+"hi": "रमा एकादशी",
+"en": "Rama Ekadashi",
+"his": "कार्तिक कृष्ण एकादशी",
+"ens": "Kartik Krishna Ekadashi",
+"d": [
+[
+2027,
+10,
+25,
+false
+],
+[
+2027,
+10,
+26,
+true
+]
+]
+},
+{
+"f": "devuthani-ekadashi-vrat-katha",
+"hi": "देवउठनी एकादशी",
+"en": "Devuthani Ekadashi",
+"his": "कार्तिक शुक्ल एकादशी",
+"ens": "Kartik Shukla Ekadashi",
+"d": [
+[
+2026,
+11,
+20,
+false
+],
+[
+2027,
+11,
+10,
+false
+]
+]
+},
+{
+"f": "padmini-ekadashi-vrat-katha",
+"hi": "पद्मिनी एकादशी",
+"en": "Padmini Ekadashi",
+"his": "अधिक (पुरुषोत्तम) मास, शुक्ल पक्ष की एकादशी",
+"ens": "Ekadashi of Shukla paksha in Adhik (Purushottam) maas",
+"d": []
+},
+{
+"f": "parama-ekadashi-vrat-katha",
+"hi": "परमा एकादशी",
+"en": "Parama Ekadashi",
+"his": "अधिक (पुरुषोत्तम) मास, कृष्ण पक्ष की एकादशी",
+"ens": "Ekadashi of Krishna paksha in Adhik (Purushottam) maas",
+"d": []
+}
+]
