@@ -463,6 +463,7 @@
     var noChart = function (c) { return c.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n"); };
     if (RX_DOUBT.test(q)) return noChart(ctx) + "\nDOUBT RULE (above every other rule): the visitor doubts you or this site. No chart, no planet, no remark on their mind or their stars, no report, no pep talk. 70–120 words, calm: doubt is sensible. What can be checked: planet positions and dasha dates are arithmetic, and any other kundali software gives the same. What they mean is tradition; it is not scientifically proven. The free kundali and the first questions cost nothing, prices are shown before paying. If money was paid and something went wrong, ask what happened and point to the WhatsApp payment help below the chat.";
     if (RX_BOT.test(q)) return noChart(ctx) + "\nWHO ARE YOU: say in one or two plain sentences that you are Jyotish Tark's AI astrologer, not a human; the chart is worked out by calculation and you explain it; for a human, astrologer Gyanendra Singh Tomar answers himself (written answer or a call). Then ask what they would like to know. No chart, no dates.";
+    if (S.pfix === "tara" && /^TAROT/m.test(ctx)) return noChart(ctx.replace(/^TAROT/m, "CARDS")).replace(/^CARDS/m, "TAROT") + "\nCARDS ONLY: no kundali, planet, dasha, question chart or 'stars' in this answer.";
     if (RX_EX.test(q)) ctx = ctx.replace(/ ?(lovetime|marriagetime): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "") + "\nSOMEONE WHO LEFT: never say that the bond is not over, that they will return or when; nobody's heart can be read from the visitor's chart, say this early and kindly. Then, from the chart, only what helps the visitor now, and one step: one honest message at most, respect a no, lean on friends. No report.";
     if (RX_BET.test(q)) return ctx.split("\n").filter(function (l) { return !/का समय/.test(l) || /VERDICTS/.test(l); }).join("\n").replace(/ ?(income|careertime): [^|\n]*\|?/g, " ") + "\nMONEY-RISK RULE (above every other rule): never give a period, month or year for shares, crypto, trading, lottery or betting, never say yes or no to buying, never name a share, fund or sector. Say that a chart cannot tell the market. You may say in one line from the chart how they tend to handle risk. Then plain sense: only money they can afford to lose, no loan for it, emergency money first, ask a SEBI-registered adviser. For betting and lottery say kindly to stay away. 90–150 words.";
     return ctx;
@@ -484,6 +485,7 @@
     return engineFacts(q, full).then(function (ef) {
       if (ef) parts.push(ef);
       if (!ef || ef.indexOf("[F1]") < 0 || !(S.chart && S.chart.eng)) if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
+      var mt = S.chart && String(S.chart.sum || "").match(/^MAHADASHA TABLE[^\n]*/m); if (mt && /दशा|dasha|দশা/i.test(q)) parts.push(mt[0]);
       return panchangReady();
     }).then(function () {
       var J = window.JTP, t = J.todayIn("Asia/Kolkata"), tm = new Date(Date.UTC(t[0], t[1] - 1, t[2] + 1));
@@ -506,7 +508,7 @@
     var lag = c.cusps[1].sign, m = P.Moon, pada = Math.floor((((m.lon % (40 / 3)) + 40 / 3) % (40 / 3)) / (10 / 3)) + 1;
     var lines = ["Method: Vedic Parashari — Lahiri ayanamsa, whole-sign houses from the ascendant, Vimshottari dasha (same as the site's free kundali). Do not use KP.", "Ascendant (lagna): " + RAS[lag - 1], "Moon sign (rashi): " + RAS[m.sign - 1] + "; birth nakshatra: " + NAK[m.nak - 1] + " pada " + pada, "Sun sign (sidereal): " + RAS[P.Sun.sign - 1]];
     lines.push("Planets (sign, house from ascendant): " + PLS.map(function (p) { return p + " " + RAS[P[p].sign - 1] + " h" + X.rh[p] + (P[p].retro && p !== "Rahu" && p !== "Ketu" ? " (R)" : ""); }).join("; "));
-    try { var cd = window.JTKP.currentDasha(c.dasha, now); if (cd) lines.push("Vimshottari dasha now: " + cd.md.lord + " mahadasha (till " + ym(cd.md.end) + "), " + cd.ad.lord + " antardasha (till " + ym(cd.ad.end) + ")"); } catch (e) { /* */ }
+    try { var cd = window.JTKP.currentDasha(c.dasha, now); if (cd) lines.push("MAHADASHA TABLE (whole life): " + c.dasha.md.map(function (d) { return d.lord + " " + ym(d.start) + "–" + ym(d.end); }).join("; "), "Vimshottari dasha now: " + cd.md.lord + " mahadasha (till " + ym(cd.md.end) + "), " + cd.ad.lord + " antardasha (till " + ym(cd.ad.end) + ")"); } catch (e) { /* */ }
     try { var mg = X.manglik; lines.push("Mangal dosha: " + ({ none: "no", mild: "partial/mild", full: "yes" }[mg.level] || mg.level) + " (Mars in house " + mg.from.lagna + " from lagna, " + mg.from.moon + " from Moon, " + mg.from.venus + " from Venus" + (mg.cancel && mg.cancel.length ? "; " + mg.cancel.length + " reducing factor(s)" : "") + ")"); } catch (e) { /* */ }
     try {
       var ss = X.sadeSati(new Date(now.getTime() - 9 * 365.25 * 864e5), new Date(now.getTime() + 12 * 365.25 * 864e5)), t = now.getTime(), on = null, nx = null;
@@ -599,7 +601,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241540").then(function () {
+    script("jt-call.js?v=202612241541").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -839,13 +841,25 @@
     while ((m = e.exec(x))) { chk(m[1], m[3]); if (m[2]) chk(m[2], m[3]); }
     return bad;
   }
+  var ASP = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
+  function wrongAspect(s, at) {
+    var x = " " + s.toLowerCase().replace(/\*/g, "").replace(/\([^)]*\)/g, "").replace(/भाग्य भाव/g, "नवम भाव").replace(/लाभ भाव/g, "एकादश भाव").replace(/धन भाव/g, "द्वितीय भाव").replace(/विवाह भाव/g, "सप्तम भाव").replace(/कर्म भाव/g, "दशम भाव").replace(/\s+/g, " ");
+    if (!/दृष्टि|drishti|aspect/.test(x) || /नवांश|दशमांश|वर्ग|गोचर|navamsa|transit|gochar|चंद्र(मा)?( राशि| लग्न)? से|chandra(ma)? se|from (the |your )?moon/.test(x)) return false;
+    var G = "(" + Object.keys(GRX).map(function (g) { return GRX[g]; }).join("|") + ")", H = "(" + HRX.join("|") + ")", bad = false, m;
+    var no = function (g, h) { var gr = "", n = 0; Object.keys(GRX).forEach(function (k) { if (GRX[k].split("|").indexOf(g) >= 0) gr = k; }); HRX.forEach(function (r, i) { if (r.split("|").indexOf(h) >= 0) n = i + 1; }); if (gr && n && at[gr] && (ASP[gr] || [7]).map(function (d) { return (at[gr] + d - 2) % 12 + 1; }).indexOf(n) < 0) bad = true; };
+    var a = new RegExp("[ \\-]" + G + "(?: महाराज| देव)? (?:की|ki) (?:[^ ।]+ ){0,2}?(?:दृष्टि|drishti) ([^।;.]{0,90})", "g"), h1 = new RegExp("(?:^| )" + H + " (?:भाव|घर|bhav|ghar|house)?(?: और [^ ]+ (?:भाव|घर))? ?(?:पर|par)", "g");
+    while ((m = a.exec(x))) { var seg = m[2].split(new RegExp(G + " (?:की|ki)"))[0], k; h1.lastIndex = 0; while ((k = h1.exec(seg))) no(m[1], k[1]); }
+    var b = new RegExp(" " + H + " (?:भाव|घर|bhav|ghar|house) (?:पर|par) (?:(?!और |aur )[^ ।,]+ ){0,2}?" + G + " (?:की|ki) (?:[^ ।]+ ){0,2}?(?:दृष्टि|drishti)", "g"); while ((m = b.exec(x))) no(m[2], m[1]);
+    var e = new RegExp(" " + G + "(?:'s|’s)? (?:[a-z]+ )?aspects? (?:on |to )?(?:your |the )" + H + " house", "g"); while ((m = e.exec(x))) no(m[1], m[2]);
+    return bad;
+  }
   var RASH = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
   function trueChart(t) {
     var at = planetHouses(), cut = 0; if (!at || !S.chart) return t;
     var ms = String(S.chart.sum || "").match(/Moon sign \(rashi\): (\w+)/), i = ms ? RAS.indexOf(ms[1]) : -1;
     if (i >= 0) t = t.replace(new RegExp("(आपकी (?:चंद्र |जन्म )?राशि )(" + RASH.join("|") + ")(?= है| हैं| होने)", "g"), function (all, a) { return a + RASH[i]; });
     var out = t.split("\n").map(function (l) {
-      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at); if (w) cut++; return !w; }).join("");
+      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at) || wrongAspect(s, at); if (w) cut++; return !w; }).join("");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_place", { n: cut }); } catch (e) { /* */ }
     return out.length > 160 ? out : t;
@@ -932,7 +946,7 @@
       }
       if (!sugg.length) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(function (t) { return t !== q; }).slice(0, 3);
       if (sugg.length) wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-chips" style="margin-top:8px">' + sugg.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">💬 ' + esc(t) + "</button>"; }).join("") + "</div>");
-      if (typeof j.left === "number" && j.left <= 1) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
+      if (typeof j.left === "number" && (j.left <= 1 || j.left === 3)) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 3 ? T("3 प्रश्न बाक़ी हैं, सबसे ज़रूरी सवाल पहले पूछिए।", "3 questions left: ask what matters most first.") : j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
       var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
       if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }
@@ -965,11 +979,14 @@
   function aiqOrders() { try { return JSON.parse(localStorage.getItem("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
   function aiqAdd(oid) { try { var a = aiqOrders(); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10))); } catch (e) { /* */ } }
   function payCard(host, q) {
+    var ph0 = ""; try { ph0 = localStorage.getItem("jt-ph") || ""; } catch (e) { /* */ }
     host.innerHTML = '<div class="jt-ai-card"><b>' + T("आपके " + (S.free || 11) + " मुफ़्त प्रश्न पूरे हुए 🙏", "Your " + (S.free || 11) + " free questions are used 🙏") + "</b>" +
-      '<p style="margin:0;font-size:14.5px">' + T("आगे हर प्रश्न ₹11 का है — आपकी पूरी कुंडली, दशा और गोचर देखकर उत्तर। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question is ₹11 — answered from your full chart, dasha and transits. Buy a few at once to avoid paying every time.") + "</p>" +
-      '<div class="row"><label>' + T("नाम", "Name") + '<input name="pn" autocomplete="name" value="' + esc((S.chart && S.chart.det && S.chart.det.name) || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"></label></div>' +
-      '<div class="jt-ai-chips">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '">' + x[0] + " " + T(x[0] === 1 ? "प्रश्न" : "प्रश्न", x[0] === 1 ? "question" : "questions") + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
-      '<p class="jt-ai-err" role="alert"></p><p class="jt-ai-note">' + T("भुगतान के बाद वही प्रश्न फिर भेजें — उत्तर तुरंत मिलेगा।", "After paying, send your question again — the answer comes at once.") + "</p>" +
+      (q ? '<p style="margin:0;padding:8px 10px;border-radius:8px;background:rgba(201,162,39,.14);font-size:15px">' + T("आपका सवाल सँभालकर रखा है: ", "Your question is kept: ") + "<b>" + esc(q.slice(0, 160)) + "</b></p>" : "") +
+      '<p style="margin:0;font-size:14.5px">' + T("इसका उत्तर ₹11 में मिलेगा, आपकी कुंडली, दशा और गोचर देखकर।", "The answer costs ₹11, from your chart, dasha and transits.") + "</p>" +
+      '<ul style="margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.55"><li>' + T("✓ एक बार का भुगतान, कोई ऑटो-पे नहीं", "✓ One payment, no auto-pay") + "</li><li>" + T("✓ बचे हुए प्रश्न इसी फ़ोन पर बाद में भी चलेंगे", "✓ Unused questions stay for later on this phone") + "</li><li>" + T("✓ भुगतान के बाद उत्तर न मिले तो WhatsApp पर लिखें, पूरा पैसा वापस", "✓ If you pay and get no answer, write on WhatsApp for a full refund") + "</li></ul>" +
+      '<div class="row"><label>' + T("नाम", "Name") + '<input name="pn" autocomplete="name" value="' + esc((S.chart && S.chart.det && S.chart.det.name) || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(ph0) + '"></label></div>' +
+      '<div class="jt-ai-chips" style="flex-wrap:wrap;overflow:visible">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '" style="flex:1 1 88px;min-height:48px;justify-content:center;text-align:center;background:#7A1F1F;border-color:#7A1F1F;color:#fff;font-size:16px">' + x[0] + " " + T(x[0] === 1 ? "प्रश्न" : "प्रश्न", x[0] === 1 ? "question" : "questions") + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
+      '<p class="jt-ai-err" role="alert"></p><p class="jt-ai-note">' + T("भुगतान होते ही यही सवाल अपने आप पूछ लिया जाएगा।", "Once paid, this question is asked for you automatically.") + "</p>" +
       '<div class="jt-ai-chips" style="flex-wrap:wrap"><button type="button" data-gift="1" style="flex:0 1 auto;text-align:left;white-space:normal">🎁 ' + T("या दोस्त को भेजकर 3 प्रश्न मुफ़्त पाएँ", "Or invite a friend and get 3 free questions") + "</button></div></div>";
     var c = host.querySelector(".jt-ai-card"), er = c.querySelector(".jt-ai-err");
     c.addEventListener("click", function (e) {
@@ -979,7 +996,7 @@
       if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }
       if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
       var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
-      try { sessionStorage.setItem("jt-aiq-q", q); } catch (x) { /* */ }
+      try { sessionStorage.setItem("jt-aiq-q", q); localStorage.setItem("jt-ph", phone); } catch (x) { /* */ }
       script("jt-checkout.js?v=51").then(function () {
         return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: EN || BN ? "en" : "hi", extra: { qty: qty } });
       }).then(function (r) {
@@ -994,7 +1011,7 @@
 
   // ---------- optional: real life events help us check and improve the calculations ----------
   function eventCard() {
-    var box = bubble("b", '<form class="jt-ai-card"><b>' + T("हमारी गणना और सटीक बनाने में मदद करें (वैकल्पिक)", "Help us make the readings more accurate (optional)") + "</b>" +
+    var box = bubble("b", '<form class="jt-ai-card"><b>' + T("हमारी गणना बेहतर बनाने में मदद करें (वैकल्पिक)", "Help us make the readings more accurate (optional)") + "</b>" +
       '<p style="margin:0;font-size:14px">' + T("आपके जीवन की कोई बड़ी घटना हो चुकी हो तो उसका महीना-साल बताएँ। इससे हम जाँचते हैं कि दशा-गोचर कितना सही बैठता है।", "If a major event has already happened in your life, share its month and year. We use it to check how well the dasha and transits fit.") + "</p>" +
       '<div class="row"><label>' + T("घटना", "Event") + '<select name="a" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="vivah">' + T("विवाह", "Marriage") + '</option><option value="career">' + T("पहली नौकरी / बड़ा करियर बदलाव", "First job / big career change") + '</option><option value="videsh">' + T("विदेश जाना", "Going abroad") + '</option><option value="santan">' + T("संतान का जन्म", "Birth of a child") + '</option><option value="shiksha">' + T("बड़ी परीक्षा/दाख़िला", "Major exam / admission") + '</option><option value="dhan">' + T("घर/संपत्ति ख़रीदी", "Bought a home/property") + "</option></select></label><label>" + T("महीना-साल", "Month-year") + '<input type="month" name="m" max="' + new Date().toISOString().slice(0, 7) + '"></label></div>' +
       '<p class="jt-ai-err" role="alert"></p><div class="row"><button type="submit" class="jt-bot-send" style="margin:0">' + T("भेजें", "Send") + '</button><button type="button" data-x="1" class="jt-bot-back" style="margin:0">' + T("रहने दें", "Skip") + "</button></div></form>");
