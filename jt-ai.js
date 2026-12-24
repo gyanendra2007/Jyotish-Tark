@@ -818,6 +818,20 @@
       persist(); if (root && root.isConnected) chips();
     });
   }
+  // for the summary page before the free kundali: facts and a few names for one chart, without changing the visitor's own
+  function factsFor(o) {
+    var keep = S.chart, HP = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
+    var RH = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"], NH = ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा", "पूर्वा फाल्गुनी", "उत्तरा फाल्गुनी", "हस्त", "चित्रा", "स्वाति", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढ़ा", "उत्तराषाढ़ा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वा भाद्रपद", "उत्तरा भाद्रपद", "रेवती"];
+    var MHI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"], hist = S.pfix; S.pfix = "";
+    var back = function () { S.chart = keep; S.pfix = hist; persist(); if (root && root.isConnected) chips(); };
+    return useChart(o).then(function () { return context("", true); }).then(function (facts) {
+      var r = window.JTCalc.chart({ dob: o.dob, time: o.time || "12:00", lat: +o.lat, lng: +o.lng, place: o.place }), P = r.P, sg = function (n) { return [RH[n - 1], RAS[n - 1]]; };
+      var d = window.JTKP.currentDasha(r.c.dasha, new Date()), e = d && new Date(+d.ad.end + 330 * 6e4);
+      back();
+      facts = String(facts || "").split("\n").filter(function (l) { return !/^(TAROT|Now \(IST\)|TODAY|TOMORROW|UPCOMING)/.test(l); }).join("\n").replace(/^CHART FACTS \(cite[^\n]*$/m, "CHART FACTS:").replace(/\[F\d+\]\s*/g, "- ").slice(0, 14000);
+      return { facts: facts, moon: sg(P.Moon.sign), sun: sg(P.Sun.sign), asc: sg(r.c.cusps[1].sign), nak: [NH[P.Moon.nak - 1], NAK[P.Moon.nak - 1]], dasha: d && { md: [HP[d.md.lord], d.md.lord], ad: [HP[d.ad.lord], d.ad.lord], end: [MHI[e.getUTCMonth()] + " " + e.getUTCFullYear(), MON[e.getUTCMonth()] + " " + e.getUTCFullYear()] } };
+    }).catch(function (x) { back(); throw x; });
+  }
   function chartForm() {
     var box = bubble("b", '<form class="jt-ai-card" novalidate><b>' + T("अपनी कुंडली जोड़ें", "Add your chart") + "</b>" +
       '<div class="row"><label>' + T("नाम", "Name") + '<input name="n" autocomplete="given-name" maxlength="60" placeholder="' + esc(T("वैकल्पिक", "optional")) + '"></label><label>' + T("लिंग", "Gender") + '<select name="g" style="min-height:42px;border:1.5px solid #D9C7A3;border-radius:10px;font:16px Mukta,system-ui,sans-serif;background:#fff"><option value="">' + T("बताना नहीं", "Prefer not") + '</option><option value="male">' + T("पुरुष", "Male") + '</option><option value="female">' + T("स्त्री", "Female") + "</option></select></label></div>" +
@@ -886,5 +900,5 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !p.hidden) close(); });
   }
 
-  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, ask: function (q) { if (root && root.isConnected) ask(q); }, floating: floating, _summary: summary, _md: md, _context: context };
+  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, floating: floating, _summary: summary, _md: md, _context: context };
 })();
