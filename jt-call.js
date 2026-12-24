@@ -242,7 +242,7 @@
         C.over = true; post("callinfo").then(function (i) { plans(i, m); }).catch(function () { plans({ ok: true, seconds: 0 }, m); }); return;
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
-      C.best = r.free ? 1 : 3; C.su = r.su;
+      C.best = 0;   // the stronger free models took over a minute on real calls: the quick one, given time to think, writes them all C.su = r.su;
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
@@ -458,7 +458,8 @@
   // words that would fit anybody, and the names of books, are not worth a caller's minute
   var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)/;
   function empty(s) { s = norm(s); return new RegExp(norm(EMPTY.source)).test(s) && !new RegExp(norm("भाव|घर के|लग्न|नवांश|दशा|" + Object.keys(GH).join("|"))).test(s) && !/20\d\d/.test(s); }
-  function noBook(t) { return t.replace(/(बृहत् ?पाराशर[^।,\s]*( होरा शास्त्र)?|फल[ा]?दीपिका|सारावली|जातक पारिजात|शास्त्रों?|ग्रंथों?|नियमों)( के नियमों)? (के अनुसार|के हिसाब से|में (कहा|लिखा|बताया) (गया )?है कि),? ?/g, ""); }
+  function noBook(t) { return t.replace(/(बृहत् ?पाराशर[^।,\s]*( होरा शास्त्र)?|फल[ा]?दीपिका|सारावली|जातक पारिजात|शास्त्रों?|ग्रंथों?|नियमों)( के नियमों)? (के अनुसार|के हिसाब से|में (कहा|लिखा|बताया) (गया )?है कि),? ?/g, "")
+    .replace(/(भी )?(पूरे )?[^\s,।]+ बिंदु(ओं)?( पाकर| के साथ| मिलने से| होने से| हैं और)/g, "").replace(/पक्का (मौका|मौक़ा|रिश्ता)/g, "अच्छा $1"); }
   function lords(t) {
     t = norm(t).replace(new RegExp(norm("(अपनी )?(तीसरी|चौथी|पांचवीं|पाँचवीं|पंचम|सातवीं|सप्तम|आठवीं|नौवीं|नवम|दसवीं) (पूर्ण )?दृष्टि(?= (से|डाल|पड़|है|इस|का|के))"), "g"), function (all) { return /^अपनी/.test(all) ? "अपनी दृष्टि" : "दृष्टि"; });
     var own = {}, gs = norm(Object.keys(GH).join("|")), pl = planetsOf(C.full);
@@ -504,7 +505,7 @@
   function closing(k, tp) {
     C.asked = C.asked || {}; k = tidy(k || "").trim();
     if (EN || BN) return k;
-    if (k && !C.asked[k] && !/(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस)/.test(k)) { C.asked[k] = 1; return k; }
+    if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी)/.test(k)) { C.asked[k] = 1; return k; }
     var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x]; }); if (!l.length) return "";
     C.asked[l[0]] = 1; return l[0];
   }
@@ -570,8 +571,8 @@
       }
     }
     var quick = 0, q2 = 0, sent = 0, back = 0, strong = 0, strongIn = 0, held = null;
-    function hedge() { quick = 1; ask("quick"); q2 = setTimeout(function () { if (!over && sent < 2) ask("quick", 2); }, 6000); }
-    var cap = setTimeout(function () { if (!over) { lastErr = lastErr || "slow"; sent = 9; back = 99; got(null); } }, 15000);
+    function hedge() { quick = 1; ask("quick"); q2 = setTimeout(function () { if (!over && sent < 2) ask("quick", 2); }, 4000); }
+    var cap = setTimeout(function () { if (!over) { lastErr = lastErr || "slow"; sent = 9; back = 99; got(null); } }, 18000);
     // the stronger model: only for paying callers (and the owner), and only the first two worked-out questions of a call
     var qt = 0;
     if (C.best > 0) { C.best--; strong = 1; ask("strong"); qt = setTimeout(function () { if (!over && !quick) hedge(); }, 2500); }
