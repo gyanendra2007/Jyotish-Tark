@@ -427,7 +427,7 @@
     try { var cd = window.JTKP.currentDasha(c.dasha, now); if (cd) lines.push("Vimshottari dasha now: " + cd.md.lord + " mahadasha (till " + ym(cd.md.end) + "), " + cd.ad.lord + " antardasha (till " + ym(cd.ad.end) + ")"); } catch (e) { /* */ }
     try { var mg = X.manglik; lines.push("Mangal dosha: " + ({ none: "no", mild: "partial/mild", full: "yes" }[mg.level] || mg.level) + " (Mars in house " + mg.from.lagna + " from lagna, " + mg.from.moon + " from Moon, " + mg.from.venus + " from Venus" + (mg.cancel && mg.cancel.length ? "; " + mg.cancel.length + " reducing factor(s)" : "") + ")"); } catch (e) { /* */ }
     try {
-      var ss = X.sadeSati(new Date(now.getTime() - 3 * 365.25 * 864e5), new Date(now.getTime() + 12 * 365.25 * 864e5)), t = now.getTime(), on = null, nx = null;
+      var ss = X.sadeSati(new Date(now.getTime() - 9 * 365.25 * 864e5), new Date(now.getTime() + 12 * 365.25 * 864e5)), t = now.getTime(), on = null, nx = null;
       ss.episodes.forEach(function (e) { if (t >= e.start && t < e.end) on = e; else if (e.start > t && !nx) nx = e; });
       lines.push("Shani sade sati: " + (on ? "running now (" + ym(on.start) + " – " + ym(on.end) + ")" : "not now" + (nx ? "; next " + ym(nx.start) + " – " + ym(nx.end) : "")));
       var dh = (ss.dhaiya || []).filter(function (d) { return t >= d.start && t < d.end; })[0];
@@ -506,7 +506,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=32").then(function () {
+    script("jt-call.js?v=33").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },

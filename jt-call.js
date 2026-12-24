@@ -540,6 +540,13 @@
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
+    // the topic decides which short answer is given: plain wording wins over the model's guess
+    if (/साढ़े ?साती|sade ?sati|সাড়ে ?সাতি/i.test(norm(q)) || norm(q).indexOf(norm("साढ़े")) >= 0) tp = "sadesati";
+    else if (norm(q).indexOf(norm("मांगलिक")) >= 0 || /manglik/i.test(q)) tp = "manglik";
+    else if (/^(career|jobtype|other|govtjob)$/.test(tp) && /(फील्ड|फ़ील्ड|क्षेत्र|कौन.?सा करियर|which (field|career))/i.test(q)) tp = "field";
+    else if (/^(career|field|other)$/.test(tp) && /नौकरी.{0,12}(या|कि).{0,12}(बिज|व्यापार|व्यवसाय|अपना काम)|job or (a )?business/i.test(q)) tp = "jobtype";
+    else if (/^(marriage|other)$/.test(tp) && /(शादी|विवाह).{0,14}कब|कब.{0,14}(शादी|विवाह)/.test(q)) tp = "marriagetime";
+    else if (/^(marriage|marriagetime|other)$/.test(tp) && /(लव|प्यार|प्रेम).{0,20}कब/.test(q)) tp = "lovetime";
     if ((EN || BN) && a.kind === "broad" && N[tp] && N[tp].length > 230 && !C.told[tp]) {
       C.told[tp] = 1; C.used = C.used || {}; C.used[tp] = 1; C.stat.fast++;
       return reply({ ok: true, answer: fresh(N[tp]), how_to_use: HOW + ASKH(closing(C.asks[tp], tp)) });
