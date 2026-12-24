@@ -143,6 +143,14 @@
         out.push("jobtype: " + (biz - job > 0.6 ? "अपना काम / बिज़नेस ज़्यादा अनुकूल; नौकरी सहारे के लिए" : job - biz > 0.6 ? "नौकरी ज़्यादा अनुकूल; बिज़नेस साथ में छोटे स्तर पर" : "दोनों का सहारा है: पहले नौकरी या पेशे का अनुभव, फिर अपना काम"));
       }
     } catch (e) { /* no job verdict */ }
+    // yes/no matters are told from the calculation, never left to the writer
+    try {
+      var sm = String((S.chart && S.chart.sum) || ""), hm = function (t) { return t.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/g, function (x) { return { Jan: "जनवरी", Feb: "फ़रवरी", Mar: "मार्च", Apr: "अप्रैल", May: "मई", Jun: "जून", Jul: "जुलाई", Aug: "अगस्त", Sep: "सितंबर", Oct: "अक्टूबर", Nov: "नवंबर", Dec: "दिसंबर" }[x.slice(0, 3)]; }); };
+      var s1 = sm.match(/^Shani sade sati: running now \((.+?) – (.+?)\)/m), s2 = sm.match(/^Shani sade sati: not now(?:; next (.+?) – (.+))?$/m), dy = sm.match(/^Shani dhaiya .*running till (.+)$/m), mg = sm.match(/^Mangal dosha: (no|partial\/mild|yes) \(Mars in house (\d+) from lagna[^;)]*(?:; (\d+) reducing)?/m);
+      if (s1) out.push("sadesati: हाँ, साढ़ेसाती चल रही है, " + hm(s1[1]) + " से " + hm(s1[2]) + " तक");
+      else if (s2) out.push("sadesati: नहीं, अभी साढ़ेसाती नहीं चल रही" + (dy ? "; हाँ, शनि की ढैया " + hm(dy[1]) + " तक है" : ", ढैया भी नहीं") + (s2[1] ? "; अगली साढ़ेसाती " + hm(s2[1]) + " से" : ""));
+      if (mg && !fromMoon) out.push("manglik: " + (mg[1] === "no" ? "नहीं, कुंडली मांगलिक नहीं है" : mg[1] === "yes" ? "हाँ, कुंडली मांगलिक है" + (+mg[3] ? ", पर दोष कम करने वाले योग भी हैं" : "") : "हल्का मांगलिक प्रभाव है, पूरा दोष नहीं"));
+    } catch (e) { /* no such verdict */ }
     // which field: planets in the 10th from lagna, Moon and Sun; where that house is empty, the navamsa lord of its lord (same rule as CAREER KEYS)
     if (AV) try {
       var FLD = { Sun: "प्रशासन, सरकारी सेवा या चिकित्सा", Moon: "लोगों से जुड़ा काम, सेवा, भोजन या यात्रा", Mars: "इंजीनियरिंग, ज़मीन-मकान, सुरक्षा सेवा या सर्जरी", Mercury: "लेखन, संचार, हिसाब-किताब, व्यापार या आईटी", Jupiter: "पढ़ाना, सलाह देना, क़ानून, वित्त या प्रबंधन", Venus: "कला, डिज़ाइन, मीडिया या सुंदरता से जुड़ा काम", Saturn: "बड़ी संस्था, उद्योग या धैर्य वाला लंबा काम" }, pt = {};
@@ -498,7 +506,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=31").then(function () {
+    script("jt-call.js?v=32").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },

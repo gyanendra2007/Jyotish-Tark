@@ -455,6 +455,17 @@
     while ((m = b.exec(s))) chk(m[1], m[2]);
     return bad;
   }
+  // planets said to sit together that do not
+  function badPair(s) {
+    s = norm(s); if (/दृष्टि|नवांश|नवमांश|दशमांश|महादशा|अंतर्दशा|गोचर/.test(s)) return false;
+    var pl = planetsOf(C.full); if (!pl) return false;
+    var gs = "(" + norm(Object.keys(GH).join("|")) + ")", at = function (g) { for (var k in GH) if (norm(k) === g) { var m = pl.match(new RegExp(GH[k] + " in [A-Za-z]+ H(\\d+)")); return m ? m[1] : ""; } return ""; }, bad = false;
+    var two = function (x, y) { if (x !== y && at(x) && at(y) && at(x) !== at(y)) bad = true; };
+    var m = s.match(new RegExp(gs + " और " + gs + "( का| की| के)? ?(दोनों )?(एक साथ|साथ में|साथ बैठ|युति|मेल)")); if (m) two(m[1], m[2]);
+    m = s.match(new RegExp(gs + " के साथ " + gs)); if (m) two(m[1], m[2]);
+    m = s.match(new RegExp(gs + "[^।]{0,60}?(?:उनके|इनके) साथ (?:ही )?" + gs)); if (m && s.indexOf(m[0]) >= 0) two(m[1], m[2]);
+    return bad;
+  }
   // words that would fit anybody, and the names of books, are not worth a caller's minute
   var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)/;
   function empty(s) { s = norm(s); return new RegExp(norm(EMPTY.source)).test(s) && !new RegExp(norm("भाव|घर के|लग्न|नवांश|दशा|" + Object.keys(GH).join("|"))).test(s) && !/20\d\d/.test(s); }
@@ -486,13 +497,13 @@
     var said2 = function (ns, i) { return i < 2 && bits.length > 1 && bits.filter(function (x) { return ns.indexOf(x) >= 0; }).length >= 2 && !/भाव|घर (में|के)/.test(ns); };
     var keep = parts.filter(function (s, i) {
       var ns = norm(s), again = res.map(function (re) { return re.test(ns); });
-      var drop = badAspect(s) || badPlace(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
+      var drop = badAspect(s) || badPlace(s) || badPair(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
       if (!drop && i > 1 && i === parts.length - 1 && /[?]\s*$/.test(s)) drop = true;   // the closing question comes separately
       if (drop) cut++; else again.forEach(function (x, j) { if (x) used[j] = true; });
       return !drop;
     }).join("").trim();
     C.stat.cut = (C.stat.cut || 0) + cut;
-    return keep.length > 90 ? keep : parts.filter(function (s) { return !badAspect(s) && !badPlace(s); }).join("").trim() || t;
+    return keep.length > 220 ? keep : parts.filter(function (s) { return !badAspect(s) && !badPlace(s) && !badPair(s); }).join("").trim() || t;
   }
   // closing questions that make people talk: used when the writer gives a yes/no question or none
   var QS = {
@@ -505,7 +516,7 @@
   function closing(k, tp) {
     C.asked = C.asked || {}; k = tidy(k || "").trim();
     if (EN || BN) return k;
-    if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी)/.test(k)) { C.asked[k] = 1; return k; }
+    if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी|घर|परिवार|लोग|कोई|वो|वह)/.test(k)) { C.asked[k] = 1; return k; }
     var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x]; }); if (!l.length) return "";
     C.asked[l[0]] = 1; return l[0];
   }
