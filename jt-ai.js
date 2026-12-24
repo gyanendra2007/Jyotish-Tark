@@ -430,9 +430,12 @@
   }
   // ---------- questions where a date from a chart would do harm ----------
   var RX_ILL = /कैंसर|कर्करोग|ट्यूमर|ब्रेन|किडनी|लिवर|लीवर|हार्ट|दिल का दौरा|लकवा|कोमा|आईसीयू|वेंटिलेटर|ऑपरेशन|सर्जरी|गर्भवती|गर्भपात|प्रेगनेंट|मिर्गी|एचआईवी|डायलिसिस|कीमो|ক্যান্সার|অপারেশন|cancer|tumou?r|kidney|liver|heart attack|stroke|paraly|\bcoma\b|\bicu\b|ventilator|operation|surgery|pregnan|miscarr|garbhvati|dialysis|chemo|\bhiv\b|epilep/i;
-  var RX_BET = /शेयर|स्टॉक|क्रिप्टो|बिटकॉइन|सट्टा|सट्टे|जुआ|लॉटरी|मटका|इंट्राडे|ट्रेडिंग|শেয়ার|লটারি|share ?(market|bazaar|bazar|me|mein)|\bshares\b|\bstocks?\b|crypto|bitcoin|satta|matka|lottery|gambl|\bbet(s|ting)?\b|intraday|trading|dream ?11/i;
+  var RX_BET = /^(?![^]*(नौकरी|naukri|\bjob\b|company|कंपनी))[^]*(शेयर|स्टॉक|क्रिप्टो|बिटकॉइन|सट्टा|सट्टे|जुआ|लॉटरी|मटका|इंट्राडे|ट्रेडिंग|শেয়ার|লটারি|share ?(market|bazaar|bazar|me|mein)|\bshares\b|\bstocks?\b|crypto|bitcoin|satta|matka|lottery|gambl|\bbet(s|ting)?\b|intraday|trading|dream ?11)/i;
   var RX_DEATH = /(मेरी|अपनी|उनकी|पति की|पत्नी की|माँ की|पिता की|पापा की)?\s*(मृत्यु|मौत|मरने) (कब|का समय|की तारीख|कैसे)|मैं कब (मर|मरूँ)|कब (मरूँ|मरूं|मरूंगा|मरूंगी|मरेंगे|मरेगा|मरेगी)|(meri|apni|unki) (mrityu|maut|death) kab|kab (marunga|marungi|marega|maregi|marenge)|when (will|do|am) (i|he|she|my .{2,20}) (going to )?(die|pass away)|(date|time|year) of my death|আমার মৃত্যু কবে|কবে মরব/i;
   var RX_SELF = /आत्महत्या|खुदकुशी|ख़ुदकुशी|जान दे (दूँ|दूं|दूंगा|दूंगी|देना)|मर जाना चाह|मरना चाह|जीना नहीं चाह|जीने का मन नहीं|जीने की इच्छा नहीं|मर जाऊँ|मर जाऊं|आत्मघात|আত্মহত্যা|মরে যেতে চাই|বাঁচতে চাই না|suicid|kill myself|end my life|want to die|don'?t want to live|marna chah|mar jana chah|jeena nahi chah|jina nahi chah|jaan de (du|dun|dunga|dungi)|mar jau|khudkushi/i;
+  var RX_DOUBT = /fraud|froud|धोखेबाज|dhokhebaa?[jz]|फ्रॉड|फ़्रॉड|लूट(ते|ने|ेरे| रहे)|loott?e|\bscam|(आप|तुम|ये|यह|सब) (सब )?(बकवास|झूठ|नकली|फेक)|(aap|tum|ye|yeh|sab) (sab )?(bakwas|jhooth|jhoot|jhut|fake|nakli)|झूठ बोल रहे हो|(jhooth|jhoot|jhut) bol rahe ho|(you|this|it).{0,25}\bfake\b|making (this|it) up|prove it|साबित कर|sabit kar|প্রতারণা|ভুয়া/i;
+  var RX_BOT = /(तुम|आप|tum|aap|\btu\b|\byou\b)[^।?\n]{0,30}(इंसान|आदमी|मशीन|रोबोट|कंप्यूटर|insaan|\binsan\b|robot|machine|computer|human|real person|\bbot\b|\bai\b|एआई)([^।?\n]{0,12}(हो|हैं|ho|hain?|or|या|ya)(?=[\s?।,]|$)|\s?(\?|$))|মানুষ না/i;
+  var RX_EX = /^(?!.*(पैस|paisa|paise|उधार|udhar|money|loan|नौकरी|naukri|job)).*(छोड़ (दिया|गई|गया|कर चल)|chh?od (diya|gay)|वापस आ|wap[ai]s aa|come back|\bmy ex\b|\bmeri ex\b|\bmera ex\b|मेरी एक्स|breakup|break up|ब्रेकअप|ফিরে আস)/i;
   function careWord(q) {
     var en = !/[\u0900-\u09FF]/.test(q) && !HING.test(q), bn = /[\u0980-\u09FF]/.test(q), P = function (h, e, b) { return bn ? b : en ? e : h; };
     if (RX_SELF.test(q)) return P("आपने यह बात कही, यह अच्छा किया। आप इस समय बहुत भारी दर्द में लग रहे हैं, और मैं इसे कुंडली का सवाल नहीं बनाऊँगा।\n\nक्या आप अभी अपनी जान लेने के बारे में सोच रहे हैं? अगर हाँ, तो अकेले मत रहिए। किसी अपने को अभी फ़ोन करके बुलाइए, और **टेली-मानस 14416** पर बात कीजिए (मुफ़्त, दिन-रात)। ख़तरा अभी हो तो **112** पर फ़ोन कीजिए।\n\nचाहें तो मुझे भी लिखिए, आज सबसे भारी क्या लग रहा है?",
@@ -457,6 +460,10 @@
   function guardFacts(q, ctx) {
     var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED/.test(t)) ctx = ctx.replace(/ ?(lovetime|marriagetime): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
     if (RX_ILL.test(q)) return ctx.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n") + "\nILLNESS RULE (above every other rule): this is about a serious illness, an operation or a pregnancy. Give NO astrology: no planet, house, dasha, card, no good or bad period, no word on whether or when someone gets well. 80–140 words: feel with them, say plainly that the doctor's treatment comes first and that a chart cannot tell the outcome, then two or three real helps (go along to the doctor, write questions down, share the care, a second opinion, look after your own sleep). If they pray, one line on prayer for strength of mind, never as a cure. End with a gentle question about how they are holding up. SUGGEST: three caring everyday questions, none on dates.";
+    var noChart = function (c) { return c.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n"); };
+    if (RX_DOUBT.test(q)) return noChart(ctx) + "\nDOUBT RULE (above every other rule): the visitor doubts you or this site. No chart, no planet, no remark on their mind or their stars, no report, no pep talk. 70–120 words, calm: doubt is sensible. What can be checked: planet positions and dasha dates are arithmetic, and any other kundali software gives the same. What they mean is tradition; it is not scientifically proven. The free kundali and the first questions cost nothing, prices are shown before paying. If money was paid and something went wrong, ask what happened and point to the WhatsApp payment help below the chat.";
+    if (RX_BOT.test(q)) return noChart(ctx) + "\nWHO ARE YOU: say in one or two plain sentences that you are Jyotish Tark's AI astrologer, not a human; the chart is worked out by calculation and you explain it; for a human, astrologer Gyanendra Singh Tomar answers himself (written answer or a call). Then ask what they would like to know. No chart, no dates.";
+    if (RX_EX.test(q)) ctx = ctx.replace(/ ?(lovetime|marriagetime): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "") + "\nSOMEONE WHO LEFT: never say that the bond is not over, that they will return or when; nobody's heart can be read from the visitor's chart, say this early and kindly. Then, from the chart, only what helps the visitor now, and one step: one honest message at most, respect a no, lean on friends. No report.";
     if (RX_BET.test(q)) return ctx.split("\n").filter(function (l) { return !/का समय/.test(l) || /VERDICTS/.test(l); }).join("\n").replace(/ ?(income|careertime): [^|\n]*\|?/g, " ") + "\nMONEY-RISK RULE (above every other rule): never give a period, month or year for shares, crypto, trading, lottery or betting, never say yes or no to buying, never name a share, fund or sector. Say that a chart cannot tell the market. You may say in one line from the chart how they tend to handle risk. Then plain sense: only money they can afford to lose, no loan for it, emergency money first, ask a SEBI-registered adviser. For betting and lottery say kindly to stay away. 90–150 words.";
     return ctx;
   }
@@ -592,7 +599,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241539").then(function () {
+    script("jt-call.js?v=202612241540").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -781,9 +788,43 @@
   }
   // A remedy only for someone who asked for one: the model keeps adding a lamp or a mantra to every answer about a chart
   var RX_ASK = /उपाय|उपचार|टोटक|मंत्र|मन्त्र|पूजा|दान|व्रत|रत्न|दोष|शांति|शान्ति|क्या कर(ूँ|ूं|ना|ें)|कैसे (ठीक|दूर|कम|सुधर)|त्योहार|मुहूर्त|एकादशी|प्रतिकार|রত্ন|মন্ত্র|পূজা|প্রতিকার|remed|mantra|puja|pooja|upay|upaay|gem|stone|dosh|what (should|can) i do|kya kar/i;
-  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|light a (lamp|diya)|\bdonate\b|offer water/i;
+  var RX_DO = /ॐ|मंत्र|मन्त्र|जाप|जप कर|दीपक|दीया जला|दान कर|दान दें|दान दीजि|चढ़ाए|चढ़ाएँ|चढ़ाइ|अर्पित कर|अर्घ्य|जल दें|चारा|व्रत रख|चालीसा|स्मरण कर|मंदिर जा|शिवलिंग|\bmantra\b|\bchant|jal chadh|arghya|chalisa|deepak jala|\bdaan kar|seva kijiye|prarthna kar|light a (lamp|diya)|\bdonate\b|offer water/i;
   var NAKH = "अश्विनी,भरणी,कृत्तिका,रोहिणी,मृगशिरा,आर्द्रा,पुनर्वसु,पुष्य,आश्लेषा,मघा,पूर्वा फाल्गुनी,उत्तरा फाल्गुनी,हस्त,चित्रा,स्वाति,विशाखा,अनुराधा,ज्येष्ठा,मूल,पूर्वाषाढ़ा,उत्तराषाढ़ा,श्रवण,धनिष्ठा,शतभिषा,पूर्वाभाद्रपद,उत्तराभाद्रपद,रेवती".split(",");
+  // ---------- a planet said to sit in a house where it does not: that sentence goes (Hindi, Hinglish, English) ----------
+  var GRX = { Sun: "सूर्य|surya|sun", Moon: "चंद्रमा|चंद्र|chandrama|chandra|moon", Mars: "मंगल|mangal|mars", Mercury: "बुध|budh|mercury", Jupiter: "बृहस्पति|गुरु|brihaspati|guru|jupiter", Venus: "शुक्र|shukra|venus", Saturn: "शनि|shani|saturn", Rahu: "राहु|rahu", Ketu: "केतु|ketu" };
+  var HRX = ["लग्न|पहले|प्रथम|pehle|lagna|first|1st|1ve", "दूसरे|द्वितीय|doosre|dusre|second|2nd", "तीसरे|तृतीय|teesre|tisre|third|3rd", "चौथे|चतुर्थ|chauthe|chouthe|fourth|4th", "पांचवें|पाँचवें|पंचम|paanchve|panchve|fifth|5th", "छठे|षष्ठ|chhathe|chhate|sixth|6th", "सातवें|सप्तम|saatve|satve|seventh|7th", "आठवें|अष्टम|aathve|athve|eighth|8th", "नौवें|नवें|नवम|navve|nauve|ninth|9th", "दसवें|दशम|dasve|tenth|10th", "ग्यारहवें|एकादश|gyarahve|gyarve|eleventh|11th", "बारहवें|द्वादश|barahve|twelfth|12th"];
+  function planetHouses() {
+    var l = (lastFacts || []).map(function (x) { return x.text; }).filter(function (x) { return /^PLANETS:/.test(x); })[0], o = {}; if (!l) return null;
+    Object.keys(GRX).forEach(function (g) { var m = l.match(new RegExp(g + " in [A-Za-z]+ H(\\d+)")); if (m) o[g] = +m[1]; }); return o;
+  }
+  function wrongPlace(s, at) {
+    var x = " " + s.toLowerCase().replace(/\*/g, "").replace(/\([^)]*\)/g, "").replace(/\s+/g, " ");
+    if (/नवांश|नवमांश|दशमांश|सप्तमांश|वर्ग|गोचर|\bd\d+\b|navamsa|transit|gochar|चंद्र(मा)?( राशि| लग्न)? से|शुक्र से|chandra(ma)? se|from (the |your )?(moon|venus)|साढ़े|sade ?sati/.test(x)) return false;
+    var G = "(" + Object.keys(GRX).map(function (g) { return GRX[g]; }).join("|") + ")", H = "(" + HRX.join("|") + ")", hw = "(?: भाव| घर| स्थान| house| ghar| bhav)?", vb = "(?: ही| खुद| ख़ुद| स्वयं| वक्री| hi| khud)?(?: होकर| अवस्था में)? ?(?:बैठ|स्थित|विराजमान|विराजित|मौजूद|होने|होना|होकर|हैं|है|baith|sthit|maujood|hone|hona|hokar|hain|hai|मे)", bad = false, m;
+    var chk = function (g, h) { var gr = "", n = 0; Object.keys(GRX).forEach(function (k) { if (GRX[k].split("|").indexOf(g) >= 0) gr = k; }); HRX.forEach(function (r, i) { if (r.split("|").indexOf(h) >= 0) n = i + 1; }); if (gr && n && at[gr] && at[gr] !== n) bad = true; };
+    var gap = "((?:(?!" + G.slice(1, -1) + "|दृष्टि|drishti|aspect)[^।,.;:]){0,70}?)";
+    var a = new RegExp("[ \\-]" + G + gap + " " + H + hw + " (?:में|mein|me)" + vb, "g"), b = new RegExp(" " + H + hw + " (?:में|mein|me)(?: ही| स्वयं| खुद| hi)? " + G + "(?: और " + G + ")?(?: महाराज| देव| ग्रह| ji| जी)?(?: की युति)? (?:बैठ|स्थित|विराजमान|मौजूद|हैं|है|baith|sthit|hain|hai)", "g");
+    var e = new RegExp(" " + G + "(?: and " + G + ")?(?: is| are| sits| sit| placed| sitting| positioned| being| retrograde){1,4} in (?:your |the )" + H + " house", "g");
+    while ((m = a.exec(x))) chk(m[1], m[3]);
+    while ((m = b.exec(x))) { chk(m[2], m[1]); if (m[3]) chk(m[3], m[1]); }
+    while ((m = e.exec(x))) { chk(m[1], m[3]); if (m[2]) chk(m[2], m[3]); }
+    return bad;
+  }
+  var RASH = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
+  function trueChart(t) {
+    var at = planetHouses(), cut = 0; if (!at || !S.chart) return t;
+    var ms = String(S.chart.sum || "").match(/Moon sign \(rashi\): (\w+)/), i = ms ? RAS.indexOf(ms[1]) : -1;
+    if (i >= 0) t = t.replace(new RegExp("(आपकी (?:चंद्र |जन्म )?राशि )(" + RASH.join("|") + ")(?= है| हैं| होने)", "g"), function (all, a) { return a + RASH[i]; });
+    var out = t.split("\n").map(function (l) {
+      return (l.match(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var w = wrongPlace(s, at); if (w) cut++; return !w; }).join("");
+    }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (cut) try { if (window.gtag) window.gtag("event", "ai_wrong_place", { n: cut }); } catch (e) { /* */ }
+    return out.length > 160 ? out : t;
+  }
   function tidy(t, q, hist) {
+    t = trueChart(t);
+    t = t.replace(/इस बात का पक्का इशारा/g, "यह इशारा").replace(/निश्चित रूप से |पूरी गारंटी से /g, "").replace(/पक्का (इशारा|गणित|फल|लाभ)/g, "$1").replace(/(safalta|सफलता) (zaroor|ज़रूर|जरूर) (dega|degi|milegi|देगा|देगी|मिलेगी)/gi, function (all, a) { return /[a-z]/i.test(a) ? "safalta mein madad karega" : "सफलता में मदद करेगा"; });
+    if (/तलाक|झगड़|मारपीट|छोड़ दिया|छोड़कर|divorce|talaq|talak|jhagda|chhod diya|breakup|break up|मर गए|देहांत|गुज़र गए|passed away/i.test(q) || RX_ILL.test(q)) t = (t.split("\n").map(function (l) { return (l.match(/[^।?!\n]+[।?!]*\s*/g) || [l]).filter(function (s) { return !/report|रिपोर्ट|₹/i.test(s); }).join(""); }).join("\n")).trim() || t;   // no selling to someone who is hurting
     t = t.replace(/[\u0600-\u06FF]+/g, function (x) { return x.replace(/د/g, "द").replace(/[\u0600-\u06FF]/g, ""); }).replace(/बुद्धि की (महा|अंतर्|अन्तर)दशा/g, "बुध की $1दशा").replace(/ज्ञानेंद्र सिंह (?!तोमर)[\u0900-\u097F]+( जी)?/g, "ज्ञानेंद्र सिंह तोमर$1");
     [["मार्स", "मंगल"], ["जुपिटर", "गुरु"], ["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"]].forEach(function (x) { t = t.replace(new RegExp("(^|[^\\u0900-\\u097F])" + x[0] + "(?![\\u0900-\\u097F])", "g"), "$1" + x[1]); });
     t = t.replace(/पक्का फल/g, "फल").replace(/ग्रहों के पक्के नियम/g, "ग्रहों के पारंपरिक नियम");

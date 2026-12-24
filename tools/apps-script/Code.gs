@@ -506,6 +506,16 @@ function ai(b) {
     if (!text) err = "empty answer" + (c && c.finishReason ? " (" + c.finishReason + ")" : "");
   }
   if (!text) return { ok: false, error: err || "no answer" };
+  // an English question still answered in Hindi: put into English once, same content
+  const wl = b.mode ? "" : langOf(q), dv = (text.match(/[\u0900-\u0963\u0966-\u097F]/g) || []).length, bg = (text.match(/[\u0980-\u09FF]/g) || []).length;
+  if (w3(q) && (/^(plain English|Hinglish)/.test(wl) && dv > 60 || /^Bengali/.test(wl) && dv > bg)) {
+    try {
+      const r2 = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[0]) + ":generateContent", { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+        payload: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Put this chat answer into " + wl.replace(/ \(.*/, "") + ". Keep the meaning, dates, bold marks, links [text](page.html), [F…] ids and the last line starting SUGGEST: (its questions too). Give only the result.\n\n" + text }] }], generationConfig: { maxOutputTokens: 3000, temperature: 0.2 } }) });
+      const t2 = r2.getResponseCode() === 200 ? ((((JSON.parse(r2.getContentText()).candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim() : "";
+      if (t2.length > text.length * 0.4) text = t2;
+    } catch (x) { /* the first answer stands */ }
+  }
   try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, clip(b.page, 120), clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
   if (b.persona === "kp" || b.persona === "num") text = text.replace(/[ \t]*\[(?:VERDICT|KP|NUMEROLOGY|FACTS)[^\]\n]*\](?!\()/gi, "");
   if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
