@@ -423,10 +423,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt16");
+  let t = cache.get("ai:prompt17");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt16", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt17", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }

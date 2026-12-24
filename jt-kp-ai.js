@@ -100,7 +100,7 @@
     if (R.now) L.push("Running now: " + R.now.md.lord + " mahadasha (to " + my(R.now.md.end) + "), " + R.now.ad.lord + " antardasha (to " + my(R.now.ad.end) + "), " + R.now.pd.lord + " pratyantar (to " + my(R.now.pd.end) + ")");
     L.push("Ruling planets at this moment: day " + rp.day + "; Moon sign " + rp.moonSign + ", star " + rp.moonStar + "; ascendant sign " + rp.lagnaSign + ", star " + rp.lagnaStar);
     if (!minor && (o.status || o.marital) === "married") L.push("The person is married: read the Marriage verdict as harmony at home, never as a coming marriage; do not bring up children unless asked.");
-    L.push("BIRTH TIME: " + R.loose + " of the " + R.count + " verdicts above would change if the birth time were 4 minutes off." + (R.loose ? " Say so once when giving a verdict whose FIRMNESS is weak; the birth-time page is janm-samay-sudhaar.html, and a question chart (KP prashna, on this page) needs no birth time." : ""));
+    L.push("BIRTH TIME: " + R.loose + " of the " + R.count + " verdicts above would change if the birth time were 4 minutes off." + (R.loose ? " Say so once when giving a verdict whose FIRMNESS is weak; the birth-time page is janm-samay-sudhaar.html, and a question chart (KP prashna, kp-astrology.html) needs no birth time." : ""));
     if (minor) L.push("This is a child or teenager: speak of studies, nature and support from the family only; nothing about marriage, love or children.");
     return L.join("\n");
   }

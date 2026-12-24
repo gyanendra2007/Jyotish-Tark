@@ -415,7 +415,7 @@
   function kpCtx() {
     if (window.JT_KP_CTX) return Promise.resolve(window.JT_KP_CTX);
     var d = kpChart(); if (!d) return Promise.resolve(S.chart ? "" : ses("jt-kp-ctx"));
-    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=7"]]); }).then(function () {
+    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=8"]]); }).then(function () {
       var o = { name: "", dob: d.dob, time: d.time, lat: +d.lat, lng: +d.lng, place: d.place, gender: d.gender || "", lang: EN || BN ? "en" : "hi" };   // the name stays on the phone, as the form promises
       return window.JTKPAI.facts(o, window.JTKPAI.read(o));
     });
@@ -538,8 +538,13 @@
   // experts who also take voice calls (jt-call.js): ₹99 = 10 min, ₹11 a minute, first call 2 min free
   var CALLP = { arjun: 1, meera: 1, devvrat: 1 };
   // details saved in this browser (any form on the site, or said on a call) → the chart is added by itself
-  function meChart() {
+  var meP = null;
+  function meChart() {   // one run at a time: the first question and the welcome both wait for the same chart
     if (S.chart || S.noMe) return Promise.resolve(false);
+    if (meP) return meP;
+    meP = meChart1(); meP.then(function () { meP = null; }); return meP;
+  }
+  function meChart1() {
     var me = {}; try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(me.dob || "") || me.lat == null || me.lat === "" || !me.place) return Promise.resolve(false);
     return useChart({ name: me.name || "", dob: me.dob, time: me.time || "", place: me.place, lat: +me.lat, lng: +me.lng, gender: me.gender || "" }).then(function () { S.chart.auto = 1; persist(); return true; }, function () { return false; });
@@ -552,7 +557,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241531").then(function () {
+    script("jt-call.js?v=202612241533").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -751,11 +756,15 @@
     var wait = bubble("b", '<span class="jt-ai-dots" aria-label="' + esc(T("सोच रहा हूँ", "Thinking")) + '"><i></i><i></i><i></i></span>');
     var hist = S.hist.slice(-8).map(function (h) { return { r: h.r, t: h.t }; });
     var pid = pickPersona(q); S.plast = pid; persBar();
-    context(q).then(function (ctx) {
+    // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
+    var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
+    own.then(function () { return context(q); }).then(function (ctx) {
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
-      return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
-    }).then(function (r) { return r.json(); }).then(function (j) {
+      var go = function () { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
+      var again = function () { return new Promise(function (ok) { setTimeout(ok, 2500); }).then(go); };
+      return go().then(function (j) { return j && !j.ok && /^(gemini 5|empty answer|no answer)/.test(j.error || "") ? again() : j; }, again);   // a hiccup: once more, quietly
+    }).then(function (j) {
       if (!j || !j.ok) { if (j && j.free) S.free = Number(j.free); throw new Error((j && j.error) || "no answer"); }
       // the AI cites engine facts as [F12]; check the ids, then hide them from the visitor
       var raw = j.text, cites = (raw.match(/F\d+/g) || []);
@@ -764,7 +773,7 @@
         var bad = cites.filter(function (c) { return !ids[c]; });
         if (bad.length) { try { if (window.gtag) window.gtag("event", "ai_bad_cite", { n: bad.length }); } catch (e) { /* */ } }
       }
-      j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "");
+      j.text = raw.replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "").replace(/[ \t]*\[[^\]\n]{1,60}\](?!\()/g, "");   // and any other label in brackets that is not a link
       // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
       var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
       if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, lastKp, S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
