@@ -119,6 +119,8 @@ const INTENT = {
   "marriage-tarot.html": { q: "mar_when", ctx: "yes", hi: ["विवाह टैरो — शादी कब होगी?", "विवाह टैरो", "विवाह से जुड़ा प्रश्न मन में रखकर एक कार्ड खींचिए। विवाह के सही समय के लिए कुंडली ज़्यादा भरोसेमंद है — टैरो केवल दिशा देता है।"],
     en: ["Marriage Tarot — when will I marry?", "Marriage tarot", "Hold your marriage question in mind and draw a card. For the right timing of marriage the birth chart is more reliable — tarot only gives a direction."], kw: ["विवाह टैरो, शादी कब होगी टैरो, marriage tarot hindi", "marriage tarot, when will I get married tarot"] }
 };
+// page titles carry the words people type in Google (Search Console, Dec 2026)
+const TITLES = {"yes-no-tarot.html": ["Tarot Card Reading in Hindi Yes or No — हाँ या ना टैरो, मुफ़्त", "Yes or No Tarot — Free One-Card Answer"], "love-tarot.html": ["Love Tarot Reading in Hindi (Free) — वो मेरे बारे में क्या सोचते हैं?", "Love Tarot (Free) — What Do They Feel About Me?"], "ex-back-tarot.html": ["Ex Back Tarot Reading in Hindi — क्या मेरा एक्स वापस आएगा? मुफ़्त", "Will My Ex Come Back? Free Tarot Reading"], "career-tarot.html": ["Career Tarot Reading in Hindi (Free) — नौकरी, प्रमोशन और काम", "Career Tarot (Free) — Job, Promotion and Work"], "7-card-tarot.html": ["7 Card Tarot Reading Free in Hindi — 7 कार्ड टैरो रीडिंग", "7 Card Tarot Reading Free Online — What Each Card Means"], "marriage-tarot.html": ["Marriage Tarot Reading in Hindi (Free) — शादी कब होगी?", "Marriage Tarot (Free) — When Will I Marry?"]};
 function intentPage(file, lang) {
   const I = INTENT[file], en = lang === "en", T = (h, e) => (en ? e : h), P = en ? "en/" : "", t = I[lang];
   const full = `${P}tarot.html?q=${I.q}${I.p ? "&p=" + I.p : ""}${I.n ? "&n=" + I.n : ""}`;
@@ -136,10 +138,10 @@ ${extra}<div class="jc-sec"><h2>${T("सही प्रश्न कैसे �
 <div class="jc-sec"><h2>${T("टैरो या कुंडली?", "Tarot or birth chart?")}</h2><p>${T("टैरो किसी एक प्रश्न पर अभी की दिशा बताता है। “कब” और “क्यों” के लिए कुंडली, दशा और गोचर ज़्यादा भरोसेमंद हैं।", "Tarot shows the present direction on one question. For “when” and “why”, the birth chart, dasha and transits are more reliable.")} <a href="${P}kundali-form.html">${T("मुफ़्त कुंडली →", "Free kundali →")}</a> · <a href="${P}consultation.html">${T("ज्योतिषी से बात — ₹301 से", "Talk to the astrologer — from ₹301")}</a></p><p>${T("और पढ़ें", "More")}: ${others}</p></div>
 <p class="jc-note" style="margin:18px 0 28px">${T("टैरो मार्गदर्शन और आत्म-चिंतन का साधन है, पक्की भविष्यवाणी नहीं।", "Tarot is a tool for guidance and reflection, not a fixed prediction.")}</p></div>
 <script src="tarot-cards.js?v=2" defer></script><script src="jt-tarot-quick.js?v=2" defer></script>`;
-  const faq = [[T(`क्या ${t[1]} मुफ़्त है?`, `Is the ${t[1].toLowerCase()} free?`), T("हाँ, पूरी तरह मुफ़्त — कोई जानकारी सेव नहीं होती।", "Yes, completely free — nothing is saved.")],
+  const faq = [[T(`क्या ${t[1]} मुफ़्त है?`, `Is the ${t[1].toLowerCase()} free?`), T("हाँ, एक कार्ड वाली रीडिंग हमेशा मुफ़्त है और उसमें कोई जानकारी नहीं ली जाती।", "Yes, the one-card draw is always free and asks for no details.")],
     [T("उल्टा कार्ड आए तो?", "What if the card comes reversed?"), T("उल्टा कार्ड बताता है कि ऊर्जा अटकी है या देर है — सीधा “ना” नहीं; कार्ड के पेज पर उल्टा अर्थ पढ़ें।", "A reversed card says the energy is blocked or delayed — not a flat “no”; read the reversed meaning on the card’s page.")],
     [T("क्या टैरो सटीक होता है?", "Is tarot accurate?"), T("टैरो दिशा और सोच के लिए अच्छा साधन है, पक्की भविष्यवाणी नहीं; बड़े फ़ैसले कुंडली और समझ से लें।", "Tarot is a good tool for direction and reflection, not a fixed prediction; take big decisions with your chart and good sense.")]];
-  return page(lang, file, `${t[0]} | ${en ? "Free" : "मुफ़्त"} | Jyotish Tark`, `${t[2]} ${en ? "Free one-card draw and a full 3-card reading." : "मुफ़्त एक कार्ड और 3 कार्ड की पूरी रीडिंग।"}`, main, faq,
+  return page(lang, file, `${TITLES[file][en ? 1 : 0]} | Jyotish Tark`, `${t[2]} ${en ? "Free one-card draw and a full 3-card reading." : "मुफ़्त एक कार्ड और 3 कार्ड की पूरी रीडिंग।"}`, main, faq,
     [[T("होम", "Home"), P], [T("टैरो", "Tarot"), P + "tarot.html"], [t[1], P + file]], CSS);
 }
 
