@@ -513,7 +513,7 @@ function ai(b) {
   let fr = null; try { fr = rfFriend(b); } catch (x) { fr = null; }
   if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
   let gift; if (b.dost) { gift = "no"; try { if (rfJoin(fr)) gift = "ok"; } catch (x) { /* the answer matters more */ } }
-  return { ok: true, text: text.slice(0, 7000), left: qt.left, dost: gift };
+  return { ok: true, text: (b.abroad === true ? text : fixPrices(text)).slice(0, 7000), left: qt.left, dost: gift };
 }
 
 // ------------------------------------------------------------------ AI questions: 11 free, then ₹11 each
@@ -662,6 +662,20 @@ const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the 
   "TIME: the call has {{MIN}} minutes. When a note says [TIME] 1 minute left, finish your point and say goodbye warmly within 40 seconds.";
 // Each expert's rulebook (experts/<id>.txt on the site: rules from the classical books, in our own words), read every 15 min
 // the rulebooks carry Hindi examples, so the language of the question is said once more at the very end
+// The AI sometimes puts a wrong price next to a right link. One link and one ₹ amount in a sentence: the amount is set to the real one.
+// Keep in step with the price list in ai-prompt.txt.
+const LINK_PRICE = { "vivah-milan-report": 399, "prem-report": 299, "sampurna-kundali": 299, "career-report": 99, "vivah-samay-report": 99, "santan-report": 99, "shiksha-report": 99, "videsh-yog-report": 99,
+  "shani-sade-sati-report": 99, "guru-shani-gochar-report": 99, "upay-report": 99, "kp-astrology": 99, "numerology": 199, "mobile-number-numerology": 199, "family-varshphal-2027": 299, "shishu-naam-report": 199, "vyaktigat-muhurat": 251, "gift-kundali": 499 };
+function fixPrices(text) {
+  return String(text).split(/(\n|[।!?](?=\s)|\.(?=\s))/).map(function (s) {
+    const links = s.match(/\]\([^)]*\)/g) || [], am = s.match(/₹\s?[\d,]+/g) || [];
+    if (links.length !== 1 || am.length !== 1) return s;
+    const m = links[0].match(/([a-z0-9-]+)\.html/), p = m && LINK_PRICE[m[1]];
+    if (!p) return s;
+    const patra = m[1] === "vivah-milan-report" && /patra|पत्र|পত্র/i.test(s) && !/report|रिपोर्ट|রিপোর্ট/i.test(s.replace(/\([^)]*\)/g, ""));
+    return s.replace(am[0], "₹" + (patra ? 49 : p));
+  }).join("");
+}
 // "ok", "thanks", "theek hai": nothing is being asked, so it gets a line or two and does not use up a question (5 in 6 hours)
 const ACK_RX = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?|ওকে|ঠিক আছে|ধন্যবাদ)$/i;
 function isAck(b) {
@@ -671,7 +685,7 @@ function isAck(b) {
 function followNote(b) {
   if (!Array.isArray(b.hist) || !b.hist.length) return "";
   return "\n\nTHIS IS THE MIDDLE OF A CONVERSATION: do not greet, do not say your own name or role again, and do not repeat a point (a planet, a yoga, a house) you have already explained; answer the new question directly from the first sentence." +
-    (isAck(b) ? " The visitor is only acknowledging your last answer, not asking anything: reply in one or two short, warm sentences, with no reading, no headings and no chart facts. If your last message ended with an offer or a question, you may take that one step in two or three sentences." : "");
+    (isAck(b) ? " The visitor is only acknowledging your last answer, not asking anything: reply in one or two short, warm sentences, with no reading, no headings, no chart facts, no links, no reports and no prices, and leave out the SUGGEST line. If your last message ended with an offer or a question, you may take that one step in two or three sentences." : "");
 }
 function askLang(q) {
   q = String(q || "");
