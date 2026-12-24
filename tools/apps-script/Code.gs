@@ -1000,7 +1000,7 @@ function callEnd(b) {
   if (!st) return { ok: false, error: "call" };
   if (!st.done) {
     const el = (Date.now() - st.start) / 1000;
-    if (b.stat) { st.stat = clip(b.stat, 600); callPut(id, st); }
+    if (b.stat) { st.stat = clip(b.stat, 700); callPut(id, st); }
     callSettle(id, b.fail && !st.ok && el < 30 ? 0 : el - 5);
     CacheService.getScriptCache().remove("callopen:" + st.who);
   }

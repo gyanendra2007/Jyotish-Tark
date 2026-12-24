@@ -297,13 +297,28 @@
       var g = ctx.createGain(); g.gain.value = 0; src.connect(sp); sp.connect(g); g.connect(ctx.destination); C.node = sp; C.src = src;
     }
   }
+  // The voice runs on without breathing. Where it already falls silent between phrases (0.12 s and more), the silence is
+  // made longer; inside words nothing is touched. SLOW = a touch slower on top (a change of pitch too small to notice).
+  var SLOW = 0.96, GAP = 0.2;
+  function breathe(pcm, rate) {
+    var F = Math.round(rate / 100), n = pcm.length, cuts = [], i, j, v = C.vad = C.vad || { pk: 600, run: 0, done: false };
+    for (i = 0; i < n; i += F) {
+      var e = 0, m = Math.min(F, n - i); for (j = 0; j < m; j++) e += pcm[i + j] * pcm[i + j];
+      var r = Math.sqrt(e / m); v.pk = Math.max(r, v.pk * 0.9985, 300);
+      if (r < v.pk * 0.05) { v.run += m / rate; if (v.run >= 0.12 && !v.done) { v.done = true; cuts.push(i + m); } } else { v.run = 0; v.done = false; }
+    }
+    var g = Math.round(GAP * rate), out = new Float32Array(n + cuts.length * g), o = 0, k = 0;
+    for (i = 0; i < n; i++) { out[o++] = pcm[i] / 32768; if (cuts[k] === i + 1) { k++; o += g; } }
+    if (C.stat) { C.stat.said = (C.stat.said || 0) + n / rate; C.stat.gaps = (C.stat.gaps || 0) + cuts.length; }
+    return out;
+  }
   function play(b64data, mime) {
     var ctx = C.ctx, rate = +(String(mime || "").match(/rate=(\d+)/) || [0, 24000])[1] || 24000;
     var pcm = new Int16Array(unb64(b64data)); if (!pcm.length) return;
-    var buf = ctx.createBuffer(1, pcm.length, rate), ch = buf.getChannelData(0);
-    for (var i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
-    var s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
-    var at = Math.max(ctx.currentTime + 0.03, C.playEnd); s.start(at); C.playEnd = at + buf.duration;
+    var data = breathe(pcm, rate), buf = ctx.createBuffer(1, data.length, rate);
+    buf.getChannelData(0).set(data);
+    var s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = SLOW; s.connect(ctx.destination);
+    var at = Math.max(ctx.currentTime + 0.03, C.playEnd); s.start(at); C.playEnd = at + buf.duration / SLOW;
     C.srcs.push(s); s.onended = function () { var k = C.srcs.indexOf(s); if (k >= 0) C.srcs.splice(k, 1); };
   }
   function hush() { C.srcs.forEach(function (s) { try { s.stop(); } catch (e) { /* */ } }); C.srcs = []; C.playEnd = 0; }
@@ -660,7 +675,10 @@
   }
   function points(t) {
     if (EN || BN) return t;
-    return (t.match(/[^।?!\n]+[।?!]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return "• " + x; }).join("\n");
+    return (t.match(/[^।?!\n]+[।?!]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
+      // cause and effect apart, so there is no ready sentence to read out
+      return "• " + norm(x).replace(new RegExp(norm("^(देखिए|देखिये),? |^(दूसरी बात|साथ ही|इसके अलावा),? ")), "").replace(new RegExp(norm(",? (जिससे|जिसका मतलब है कि|इसलिए|जिसका असर ये होता है कि) "), "g"), "\n   असर: ").replace(new RegExp(norm(",? (क्योंकि) "), "g"), "\n   वजह: ").replace(/[।]$/, "");
+    }).join("\n");
   }
   function verdictOf(tp) {
     var key = { marriage: "marriagetime", money: "income", career: "careertime", studies: "studytime" }[tp] || tp, l = String(C.full || "").match(/^- VERDICTS[^\n]*?\): ([^\n]*)/m);
@@ -779,7 +797,7 @@
     C.stat.last = +u.promptTokenCount || 0; C.un = 0;
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) + ", chat " + (x.chat || 0) : ""); }
+  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) + ", chat " + (x.chat || 0) + ", breaths " + (x.gaps || 0) + " in " + Math.round(x.said || 0) + " s of speech" : ""); }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;
