@@ -669,7 +669,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241558").then(function () {
+    script("jt-call.js?v=202612241559").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -977,10 +977,11 @@
     // the birth star: today's star from the panchang was once given as the visitor's own
     var bn = S.chart && String(S.chart.sum || "").match(/birth nakshatra: (.+?) pada/), bi = bn ? NAK.map(function (x) { return x.toLowerCase(); }).indexOf(bn[1].toLowerCase()) : -1;
     if (bi >= 0) t = t.replace(new RegExp("(आपका (?:जन्म[- ]?|चंद्र )?नक्षत्र )(" + NAKH.join("|") + ")", "g"), function (all, a) { return a + NAKH[bi]; });
+    var dropped = false;   // a remedy that goes takes its "इससे…" with it
     if (!S.chart || RX_ASK.test(q) || hist.slice(-2).some(function (h) { return h.r === "u" && /उपाय|remed|upay/i.test(h.t); })) return t;
     var out = t.split("\n").map(function (l) {
       if (!RX_DO.test(l)) return l;
-      return (l.match(/(?:[^।?!.]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { return !RX_DO.test(s); }).join("").replace(/^\s*(?:[-*•]|\d+[.)])\s*(\*\*[^*]*\*\*:?)?\s*$/, "").replace(/^\s*\*\*[^*]*$/, "");
+      return (l.match(/(?:[^।?!.]|\.(?=\S))+[।?!.]*\s*/g) || [l]).filter(function (s) { var d = RX_DO.test(s) || dropped && /^\s*(इससे|इसके बाद|इस उपाय|ऐसा करने|इन उपाय|isse|is upay|aisa karne|this will|doing this|এতে)/i.test(s); dropped = d; return !d; }).join("").replace(/^\s*(?:[-*•]|\d+[.)])\s*(\*\*[^*]*\*\*:?)?\s*$/, "").replace(/^\s*\*\*[^*]*$/, "");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     return out.length > 200 ? out : t;
   }
@@ -1002,6 +1003,8 @@
     var lu = log.querySelectorAll(".jt-ai-u"); lu = lu[lu.length - 1]; if (!(lu && lu.textContent === q && reask === q)) bubble("u", esc(q)); reask = "";
     var wait = bubble("b", '<span class="jt-ai-dots" aria-label="' + esc(T("सोच रहा हूँ", "Thinking")) + '"><i></i><i></i><i></i></span>');
     var hist = S.hist.slice(-8).map(function (h) { return { r: h.r, t: h.t }; });
+    var fem = /^(meera|num|tara)$/.test(S.pfix || ""), wt = [T("आपकी बात पढ़ " + (fem ? "रही" : "रहा") + " हूँ…", "Reading what you wrote…", "আপনার কথা পড়ছি…"), T("सोचकर लिख " + (fem ? "रही" : "रहा") + " हूँ…", "Thinking it through…", "ভেবে লিখছি…"), T("बस, हो गया…", "Almost there…", "এই তো, হয়ে গেল…")];
+    [2500, 6000, 11000].forEach(function (ms, i) { setTimeout(function () { var d = wait.querySelector(".jt-ai-dots"); if (!d) return; var w = wait.querySelector(".jt-ai-wt"); if (!w) { w = document.createElement("span"); w.className = "jt-ai-wt"; w.style.cssText = "display:block;margin-top:6px;font-size:14.5px;color:#5B463A"; w.setAttribute("aria-live", "polite"); wait.appendChild(w); } w.textContent = wt[i]; }, ms); });
     var pid = pickPersona(q); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
