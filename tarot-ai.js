@@ -113,7 +113,7 @@
   function split(text, hard) {   // answer text + the SUGGEST follow-up questions
     var m = String(text || "").match(/\n?[ \t]*\**SUGGEST\**:\**([\s\S]*)$/i), sug = [];
     if (m) { sug = m[1].split("|").map(function (s) { return s.replace(/[*_]/g, "").trim(); }).filter(function (s) { return s && s.length < 80; }).slice(0, 3); text = text.slice(0, m.index); }
-    text = String(text).replace(/तारत/g, "टैरो").replace(/बुद्ध ग्रह/g, "बुध ग्रह");
+    text = String(text).replace(/तारत/g, "टैरो").replace(/बुद्ध ग्रह/g, "बुध ग्रह").replace(/غ/g, "ग").replace(/[\u0600-\u06FF]+/g, "");
     if (hard) {                                                    // nothing for sale under such an answer
       var kept = text.split("\n").filter(function (l) { return !/\]\([^)]*(report|sampurna|consultation|mera-2027|poochho)[^)]*\)|₹/.test(l); }).join("\n");
       text = kept.trim().length > text.length / 2 ? kept : text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
@@ -126,8 +126,13 @@
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
+  // a hiccup (network, a busy model): once more, quietly; a payment or limit answer is final
+  function postTwice(body) {
+    var again = function () { return new Promise(function (ok) { setTimeout(ok, 2500); }).then(function () { return post(body); }); };
+    return post(body).then(function (j) { return j && !j.ok && /^(busy|gemini 5|empty answer|no answer)/.test(j.error || "") ? again() : j; }, again);
+  }
   function ask(q, hist, ctx, lang, again) {
-    return post({ action: "ai", mode: "tarot", again: again || undefined, q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
+    return postTwice({ action: "ai", mode: "tarot", again: again || undefined, q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
       sid: SID, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined, dost: (function () { try { return localStorage.getItem("jt-dost") || undefined; } catch (e) { return undefined; } })() })
       .then(function (j) { if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
   }
