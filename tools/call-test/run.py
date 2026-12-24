@@ -27,15 +27,17 @@ async def one(b, name):
     t0 = time.time(); started = {}
     pg.on("request", lambda r: started.__setitem__(r, time.time()))
     async def back(r):
-        if "script.google" not in r.url: return
-        try: q = json.loads(r.request.post_data or "{}")
+        if "googleusercontent" not in r.url and "script.google" not in r.url: return
+        rq = r.request
+        while rq.redirected_from: rq = rq.redirected_from   # the web app answers through a redirect
+        try: q = json.loads(rq.post_data or "{}")
         except Exception: return
         a = q.get("action", "")
         if a in ("callstart", "callthink", "callbook", "callend", "callinfo"):
             try: j = await r.json()
             except Exception: return
             j.pop("token", None); j.pop("setup", None)
-            print("   [%s %s %s] %.1fs %s" % (a, q.get("tier", ""), q.get("part", ""), time.time() - started.get(r.request, time.time()), json.dumps(j, ensure_ascii=False)[:2600]), flush=True)
+            print("   [%s %s %s] %.1fs %s" % (a, q.get("tier", ""), q.get("part", ""), time.time() - started.get(rq, time.time()), json.dumps(j, ensure_ascii=False)[:9000 if a == "callbook" else 3500]), flush=True)
             if a == "callend": print("   [stat]", q.get("stat"), flush=True)
     pg.on("response", lambda r: asyncio.ensure_future(back(r)))
     await pg.goto(SITE, wait_until="load"); await pg.wait_for_timeout(2500)
@@ -66,7 +68,7 @@ async def main():
     with wave.open("/tmp/quiet.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\0\0" * 160000)
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--use-file-for-fake-audio-capture=/tmp/quiet.wav", "--autoplay-policy=no-user-gesture-required"])
-        for name in (open("tools/call-test/scenarios.txt").read().split()):
+        for name in (x for x in open("tools/call-test/scenarios.txt").read().split() if x in SC):
             try: await one(b, name)
             except Exception as e: print("FAILED", name, str(e)[:600])
         await b.close()
