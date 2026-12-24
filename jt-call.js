@@ -242,7 +242,7 @@
         C.over = true; post("callinfo").then(function (i) { plans(i, m); }).catch(function () { plans({ ok: true, seconds: 0 }, m); }); return;
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
-      C.best = r.free ? 0 : 2; C.su = r.su;
+      C.best = r.free ? 1 : 3; C.su = r.su;
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
@@ -440,6 +440,25 @@
   // who rules what is taken from the chart, never from the writer's memory; "9th aspect" and the like are left out of speech
   var ES = ["लग्नेश", "द्वितीयेश|धनेश", "तृतीयेश", "चतुर्थेश|सुखेश", "पंचमेश", "षष्ठेश", "सप्तमेश", "अष्टमेश", "नवमेश|भाग्येश", "दशमेश|कर्मेश", "एकादशेश|लाभेश", "द्वादशेश|व्ययेश"];
   var HO = ["पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"];
+  // a planet put in a house it is not in: the sentence goes
+  function badPlace(s) {
+    s = norm(s); if (/दृष्टि|नवांश|नवमांश|दशमांश|वर्ग कुंडली|गोचर|चंद्र[^।,]{0,25} से|स्वामी[^।]*स्वामी/.test(s)) return false;
+    var pl = planetsOf(C.full); if (!pl) return false;
+    var hs = "(" + norm(HN.join("|")) + ")", gs = "(" + norm(Object.keys(GH).join("|")) + ")", bad = false;
+    var chk = function (g, h) {
+      var gr = ""; for (var k in GH) if (norm(k) === g) gr = GH[k];
+      var m = pl.match(new RegExp(gr + " in [A-Za-z]+ H(\\d+)")), n = 0; HN.forEach(function (x, i) { if (norm(x).split("|").indexOf(h) >= 0) n = i + 1; });
+      if (m && n && +m[1] !== n) bad = true;
+    };
+    var m, a = new RegExp(hs + "( भाव| घर)? में (?:ही |ख़ुद |खुद |स्वयं )?(?:बैठे|बैठा|स्थित|विराजमान|मौजूद)(?: हुए)? (?:देवगुरु |हैं |है )?" + gs, "g"), b = new RegExp(gs + "(?: महाराज| देव| ग्रह)?(?: आपके| आपकी कुंडली के| आपकी कुंडली में| का)? " + hs + "( भाव| घर)? में (?:ही )?(?:बैठ|स्थित|विराजमान|मौजूद|हैं|है|होना|होने)", "g");
+    while ((m = a.exec(s))) chk(m[3], m[1]);
+    while ((m = b.exec(s))) chk(m[1], m[2]);
+    return bad;
+  }
+  // words that would fit anybody, and the names of books, are not worth a caller's minute
+  var EMPTY = /धैर्य (रख|बनाए)|जल्दबाज़?ी (न |ना |से बच|करने से)|चिंता (न|मत|ना) |मेहनत[^।]{0,25}(जारी|लगन|करते रह)|सब (कुछ )?(अच्छा|ठीक) होगा|समय आने पर|महत्वपूर्ण (निर्णय|फ़ैसला|फैसला) (है|होता)|सकारात्मक बदलाव|नमस्ते,? मैं|आपके हाथ में है|निर्भर कर(ता|ेगा)/;
+  function empty(s) { s = norm(s); return new RegExp(norm(EMPTY.source)).test(s) && !new RegExp(norm("भाव|घर के|लग्न|नवांश|दशा|" + Object.keys(GH).join("|"))).test(s) && !/20\d\d/.test(s); }
+  function noBook(t) { return t.replace(/(बृहत् ?पाराशर[^।,\s]*( होरा शास्त्र)?|फल[ा]?दीपिका|सारावली|जातक पारिजात|शास्त्रों?|ग्रंथों?|नियमों)( के नियमों)? (के अनुसार|के हिसाब से|में (कहा|लिखा|बताया) (गया )?है कि),? ?/g, ""); }
   function lords(t) {
     t = norm(t).replace(new RegExp(norm("(अपनी )?(तीसरी|चौथी|पांचवीं|पाँचवीं|पंचम|सातवीं|सप्तम|आठवीं|नौवीं|नवम|दसवीं) (पूर्ण )?दृष्टि(?= (से|डाल|पड़|है|इस|का|के))"), "g"), function (all) { return /^अपनी/.test(all) ? "अपनी दृष्टि" : "दृष्टि"; });
     var own = {}, gs = norm(Object.keys(GH).join("|")), pl = planetsOf(C.full);
@@ -457,19 +476,22 @@
     }).join("");
   }
   function fresh(t, short) {
-    t = tidy(t); if (EN || BN) return t; t = lords(t);
+    t = tidy(t); if (EN || BN) return t; t = lords(noBook(t));
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     var res = TRAIT.map(function (re) { return new RegExp(norm(re.source)); }), used = res.map(function (re) { return re.test(said); });
     var dates = (norm(short || "").match(/[^\s;]+ 20\d\d/g) || []), cut = 0, parts = t.match(/[^।?!\n]+[।?!]*\s*/g) || [t];
+    // the short answer without dates (fields, job first or business first) is not opened with again either
+    var bits = dates.length ? [] : norm(short || "").split(/[,;:]| या /).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
+    var said2 = function (ns, i) { return i < 2 && bits.length > 1 && bits.filter(function (x) { return ns.indexOf(x) >= 0; }).length >= 2 && !/भाव|घर (में|के)/.test(ns); };
     var keep = parts.filter(function (s, i) {
       var ns = norm(s), again = res.map(function (re) { return re.test(ns); });
-      var drop = badAspect(s) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
+      var drop = badAspect(s) || badPlace(s) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
       if (!drop && i > 1 && i === parts.length - 1 && /[?]\s*$/.test(s)) drop = true;   // the closing question comes separately
       if (drop) cut++; else again.forEach(function (x, j) { if (x) used[j] = true; });
       return !drop;
     }).join("").trim();
     C.stat.cut = (C.stat.cut || 0) + cut;
-    return keep.length > 90 ? keep : parts.filter(function (s) { return !badAspect(s); }).join("").trim() || t;
+    return keep.length > 90 ? keep : parts.filter(function (s) { return !badAspect(s) && !badPlace(s); }).join("").trim() || t;
   }
   // closing questions that make people talk: used when the writer gives a yes/no question or none
   var QS = {
@@ -506,7 +528,7 @@
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
-    if (a.kind === "broad" && N[tp] && N[tp].length > 230 && !C.told[tp]) {
+    if ((EN || BN) && a.kind === "broad" && N[tp] && N[tp].length > 230 && !C.told[tp]) {
       C.told[tp] = 1; C.used = C.used || {}; C.used[tp] = 1; C.stat.fast++;
       return reply({ ok: true, answer: fresh(N[tp]), how_to_use: HOW + ASKH(closing(C.asks[tp], tp)) });
     }
@@ -525,12 +547,16 @@
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier, part) {
       if (tier === "quick") sent++;
-      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, tier: tier, part: part || 1, short: short, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
-        .then(function (r) { got(r); }, function () { got(null); });
+      return ctx.then(function (facts) { return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, short: short, ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+        .then(function (r) { if (tier === "strong") strongIn = 1; got(r); }, function () { if (tier === "strong") strongIn = 1; got(null); });
     }
     function got(r) {
       if (over || !C || C.over) return;
+      if (!(r && r.ok) && held) r = held;
       if (!r || !r.ok) { lastErr = (r && r.error) || "network"; if (++back < sent + strong) return; if (sent < 2) { clearTimeout(q2); ask("quick", sent ? 2 : 1); return; } }
+      if (r && r.ok && strong && /lite/.test(r.by || "") && !strongIn && early && Date.now() - t0 < 11000) {   // the stronger one may still come
+        if (!held) { held = r; setTimeout(function () { if (!over) { strongIn = 1; got(held); } }, Math.max(0, 11000 - (Date.now() - t0))); } return;
+      }
       over = true; clearTimeout(qt); clearTimeout(q2); clearTimeout(cap); clearTimeout(cover);
       C.stat.ms = Math.max(C.stat.ms, Date.now() - t0); if (r && r.by) C.stat.by[r.by] = (C.stat.by[r.by] || 0) + 1;
       if (r && r.ok) {
@@ -543,7 +569,7 @@
         C.ready.push({ q: q, a: nt, n: "", s: short, tp: tp, lines: ls });
       }
     }
-    var quick = 0, q2 = 0, sent = 0, back = 0, strong = 0;
+    var quick = 0, q2 = 0, sent = 0, back = 0, strong = 0, strongIn = 0, held = null;
     function hedge() { quick = 1; ask("quick"); q2 = setTimeout(function () { if (!over && sent < 2) ask("quick", 2); }, 6000); }
     var cap = setTimeout(function () { if (!over) { lastErr = lastErr || "slow"; sent = 9; back = 99; got(null); } }, 15000);
     // the stronger model: only for paying callers (and the owner), and only the first two worked-out questions of a call
@@ -624,6 +650,11 @@
   // English names in the chart lines came out as "मरकरी", "सैटर्न": on a Hindi call the lines go in Hindi
   var HW = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु", Aries: "मेष", Taurus: "वृषभ", Gemini: "मिथुन", Cancer: "कर्क", Leo: "सिंह", Virgo: "कन्या", Libra: "तुला", Scorpio: "वृश्चिक", Sagittarius: "धनु", Capricorn: "मकर", Aquarius: "कुंभ", Pisces: "मीन" };
   function hiLines(l) { return EN || BN ? l : l.map(function (x) { return x.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu|Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\b/g, function (w) { return HW[w]; }); }); }
+  function callerSex() {
+    var g = String(((O.chartInfo && O.chartInfo()) || {}).gender || "").toLowerCase(); if (/^(f|w|महिला|स्त्री)/.test(g)) return "f"; if (/^m/.test(g)) return "m";
+    var u = norm(C.lines.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; }).join(" ") + " " + (C.me || ""));
+    return /(रही हूँ|रही हूं|ती हूँ|ती हूं|गई हूँ|गई हूं|करूँगी|करूंगी|चाहूँगी)/.test(u) ? "f" : /(रहा हूँ|रहा हूं|ता हूँ|ता हूं|गया हूँ|गया हूं|करूँगा|करूंगा)/.test(u) ? "m" : "";
+  }
   function planetsOf(f) { var m = String(f || "").match(/^(?:- |\[F\d+\]\s*)?PLANETS:[^\n]*/m); return m ? m[0].replace(/^(- |\[F\d+\]\s*)/, "") : ""; }
   function book(facts) {
     if (C.full && planetsOf(facts) && planetsOf(facts) === planetsOf(C.full)) return;   // the same chart again: its reading is already here
@@ -633,13 +664,14 @@
     var id = C.id, gen = C.gen = (C.gen || 0) + 1, t0 = Date.now(), have = {};
     // written by the quick models (500 free runs a day each); the stronger one has only 20 a day and is kept for real questions
     var get = function (part, tier) {
-      post("callbook", { call_id: id, part: part, tier: tier, ctx: C.full.replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
+      post("callbook", { call_id: id, part: part, tier: tier, cg: callerSex(), ctx: C.full.replace(/\[F\d+\]\s*/g, "- ") }).then(function (r) {
         if (!C || C.over || C.id !== id || C.gen !== gen) return;
         if (r && r.ok && r.notes) { takeNotes(r.notes, tier === "strong"); if (!have[part]) { have[part] = 1; C.stat.notes++; C.stat.nms = Date.now() - t0; } }
         else { C.stat.nerr = String((r && r.error) || "none").slice(0, 60); }
       }).catch(function () { if (C) C.stat.nerr = "network"; });
     };
-    get(1, "quick"); get(3, "quick"); get(2, "quick");
+    // in Hindi every answer is written fresh; the ten ready answers are the safety net
+    get(3, "quick"); if (EN || BN) { get(1, "quick"); get(2, "quick"); }
   }
   function heartbeat() {
     if (!C || C.over || !C.id) return;

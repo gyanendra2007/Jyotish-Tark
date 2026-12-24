@@ -414,17 +414,17 @@ function lead(b) {
 // The browser sends the question, the last few turns and some facts it worked out itself
 // (today's panchang, the visitor's own chart if they added it). The key never leaves this script.
 const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"];
-const CALL_THINK_MODELS = ["gemini-3.6-flash"];   // a call answer is worth the stronger model; falls back to AI_MODELS when busy
+const CALL_THINK_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash"];   // a call answer is worth the stronger model; falls back to AI_MODELS when busy
 // The helper's instructions and site facts live in ai-prompt.txt on the website, so they can be
 // changed with a normal site update (no redeploy). This short copy is used only if that file can't be read.
 const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt10");
+  let t = cache.get("ai:prompt11");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt10", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt11", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -904,13 +904,15 @@ function callModels(b, pr) {
   return b.tier === "quick" ? (Number(b.part) >= 2 ? lite.slice().reverse() : lite)   // the parts share the load between the two lite models
     : b.tier === "strong" ? strong : strong.concat(AI_MODELS);
 }
-function callGen(models, key, sys, user, maxTok, temp) {
+// the caller's own grammar: said outright, or a woman expert calls every caller "रखती हैं"
+function callerLine(b) { return b.cg === "f" ? "CALLER: a woman — address her with आप and feminine verb forms (आप करती हैं, रहती हैं).\n" : "CALLER: " + (b.cg === "m" ? "a man" : "not known") + " — address them with आप and the plain forms (आप करते हैं, रहते हैं), never करती हैं.\n"; }
+function callGen(models, key, sys, user, maxTok, temp, think) {
   let err = "";
   const cc = CacheService.getScriptCache();
   for (let i = 0; i < models.length; i++) {
     if (cc.get("g429:" + models[i])) { err = "model " + models[i] + " resting (limit)"; continue; }   // its free limit was hit a moment ago: do not lose time on it
     for (let k = 0; k < 2; k++) {
-      const gc = { maxOutputTokens: maxTok, temperature: temp }; if (k === 0) gc.thinkingConfig = { thinkingLevel: "minimal" };   // the facts are already worked out: speed matters on a call
+      const gc = { maxOutputTokens: maxTok, temperature: temp }; if (k === 0) gc.thinkingConfig = { thinkingLevel: think || "minimal" };
       const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
         method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
         payload: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gc }) });
@@ -942,11 +944,11 @@ function callThink(b) {
   const talk = (Array.isArray(b.hist) ? b.hist : []).slice(-24).map(function (h) { return (h && h.r === "u" ? "Caller: " : "You: ") + String((h && h.t) || "").slice(0, 900); }).join("\n");
   const note = "MODE: CALL ANSWER — you are on a live phone call; follow the CALL ANSWER rules in your instructions exactly.\nPERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself (देख रही हूँ, बताऊँगी).\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself (देख रहा हूँ, बताऊँगा).\n") +
-    "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\n";
+    callerLine(b) + "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\n";
   const user = note + (facts ? "FACTS (worked out by the website from the caller's kundali just now):\n" + facts + "\n\n" : "FACTS: none — the caller has not given birth details yet.\n\n") +
     (talk ? "THE CALL SO FAR (everything on the \"You\" lines is already said — do not say it again, bring new reasons):\n" + talk + "\n\n" : "") + callSaid(b.hist) + (b.short ? "SHORT ANSWER the caller has just been told (it is final; do not say it again, give the reasons behind it): " + String(b.short).slice(0, 400) + "\n\n" : "") + "Caller's question (spoken): " + q;
   const models = callModels(b, pr);
-  const g = callGen(models, key, callRules(lang, "CALL ANSWER") + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 1400, 0.5);
+  const g = callGen(models, key, callRules(lang, "CALL ANSWER") + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 3000, 0.6, "low");   // the short answer is being spoken meanwhile (some 15 s), so there is time to think
   let text = g.text, err = g.err;
   if (!text) return { ok: false, error: err || "no answer" };
   let next = []; const nm = text.match(/\n?[ \t]*NEXT:\s*([^\n]*)/i);
@@ -970,11 +972,11 @@ function callBook(b) {
   const facts = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 20000);
   if (facts.length < 200) return { ok: false, error: "no-chart" };
   const part = Number(b.part) === 3 ? 3 : Number(b.part) === 2 ? 2 : 1;   // written in two halves at once, so the first arrives sooner
-  const c = CacheService.getScriptCache(), ck = "call:book9" + (b.tier === "quick" ? "q" : "") + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
+  const c = CacheService.getScriptCache(), ck = "call:book10" + (b.cg === "f" ? "f" : "") + (b.tier === "quick" ? "q" : "") + part + ":" + pid + lang + ":" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, facts.replace(/Now \(IST\)[^\n]*/g, ""), Utilities.Charset.UTF_8)).slice(0, 22);
   const hit = c.get(ck); if (hit) return { ok: true, notes: hit };
   const user = (part === 3 ? "MODE: CALL READY — follow the CALL READY rules in your instructions exactly.\n" : "MODE: CALL BOOK — follow the CALL BOOK rules in your instructions exactly.\n") + (part === 3 ? "" : part === 1 ? "PART 1 of 2: write ONLY these sections: स्वभाव, तारीफ़ की सच्ची बातें, करियर, धन, अभी का समय, दिलचस्प बातें (800–1200 words).\n" : "PART 2 of 2: write ONLY these sections: विवाह और रिश्ते, पढ़ाई, सेहत, परिवार और घर, आने वाले 12–24 महीने, ख़ास योग, विशेष लग्न (800–1200 words).\n") + "PERSONA: you are " + P.n + " — follow the PERSONAS rules.\n" +
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself.\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself.\n") +
-    "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\nFACTS (the caller's kundali, worked out by the website):\n" + facts;
+    callerLine(b) + "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\nFACTS (the caller's kundali, worked out by the website):\n" + facts;
   const models = callModels(b, pr);
   const g = callGen(models, key, callRules(lang, part === 3 ? "CALL READY" : "CALL BOOK") + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 6000, 0.6);
   let text = g.text, err = g.err;
