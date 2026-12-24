@@ -514,6 +514,7 @@ function ai(b) {
   }
   if (!text) return { ok: false, error: err || "no answer" };
   if (kind) text = talkTrim(kind, text);
+  if (!b.mode && !b.channel && b.persona !== "num") text = heartGuard(b, text);
   if (!b.mode && !b.redo) cache.put(rk, "1", 180);
   // an English question still answered in Hindi: put into English once, same content
   const wl = b.mode ? "" : langOf(langQ(b)), dv = (text.match(/[\u0900-\u0963\u0966-\u097F]/g) || []).length, bg = (text.match(/[\u0980-\u09FF]/g) || []).length;
@@ -718,23 +719,49 @@ function talkKind(b) {
   if (/(घर ?वाले|घर के लोग|परिवार|पापा|पिता|मम्मी|माँ|\bghar ?wale|\bgharwale|\bfamily|\bparents|\bpapa|\bmummy|\bfather|\bmother|পরিবার|বাবা|মা ).{0,60}(बोल|कह|चाह|दबाव|ज़ोर|मान|मना|\bbol|\bkeh|\bkah|\bchah|pressure|force|want|say|told|mana|বল|চায়)/i.test(q)) return "pulled";
   return w >= 3 ? "share" : "";
 }
+const OTHER_RX = /(छोड़ (देगा|देगी|देंगे)|chh?od deg|प्यार करता|प्यार करती|pyaa?r kart|love(s)? me|miss me|याद करता|याद करती|yaad kart|उसके (मन|दिल)|uske? (man|dil)|वापस (आएगा|आएगी|आयेग)|wap[ai]s aay?eg|come back|धोखा दे|dhokha de|cheating|बात (नहीं|क्यों नहीं) करत|baat (nahi|kyu nahi) kart|does (he|she)|is (he|she) )/i;
+// nobody can say from this chart what another person feels: that line comes first, and made-up reasons for their silence go
+function heartGuard(b, text) {
+  const q = String(b.q || ""), us = (Array.isArray(b.hist) ? b.hist : []).filter(function (h) { return h && h.r !== "a"; }).map(function (h) { return h.t; }).join(" \n ") + " \n " + q, ask = OTHER_RX.test(q);
+  if (b.persona === "tara" || !ask && !/\b(bf|gf|boyfriend|girlfriend|crush|ex|husband|wife|pati|patni)\b|बॉयफ्रेंड|गर्लफ्रेंड|पति|पत्नी|বয়ফ্রেন্ড|গার্লফ্রেন্ড/i.test(us)) return text;
+  const lines = text.split("\n").map(function (l) {
+    if (/SUGGEST/.test(l)) return l;
+    return (l.match(/[^।?!.]+(?:[।?!.]+|$)[*\s]*/g) || [l]).filter(function (x) {
+      if (/[?？]/.test(x)) return true;
+      const they = /(\bwo\b|\bwoh\b|\bunk[aei]|\buski|\buske|\buska|\bunhe|samne wal|saamne wal|\bhe\b|\bshe\b|\bhis\b|\bher\b|वो |वह |उनक|उसक|उन्हें|सामने वाल)/i.test(x);
+      if (they && /(stress|tension|pressure|tanav|tanaav|uljan|busy|vyast|chinta|dabav|dabaav|तनाव|दबाव|व्यस्त|उलझन|चिंता|परेशान|pareshan|overwhelm)/i.test(x) && !/(पूछ|puchh?|\bask\b)/i.test(x)) return false;
+      return !(ask && /(chh?od|छोड़|leave you|love you|pyaa?r kart|प्यार कर|धोखा|dhokha|wap[ai]s|वापस|door ja)/i.test(x) && /(nahi|नहीं|bilkul|बिल्कुल|zaroor|ज़रूर|will|won't|not|hai\b|है)/i.test(x) && !/(nahi bat|nahi jaan|नहीं बता|नहीं जान|cannot|can't|nobody|koi nahi)/i.test(x));
+    }).join("");
+  });
+  let t = lines.join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\s*\*\*\s*$/gm, "").trim(); if ((t.match(/\*\*/g) || []).length % 2) t = t.replace(/\*\*/g, "");
+  if (t.replace(/\n[\s*_]*SUGGEST[\s\S]*$/i, "").length < 60) t = text;
+  if (!ask) return t;
+  const l = langOf(langQ(b)), head = /^Hinglish/.test(l) ? "Sach kahun to, unke dil mein kya chal raha hai, ye aapki kundali se koi nahi bata sakta." : /^plain/.test(l) ? "To be honest, no chart of yours can show what is in their heart." : /^Bengali/.test(l) ? "সত্যি বলতে, ওঁর মনে কী চলছে, তা আপনার কুণ্ডলী থেকে কেউ বলতে পারে না।" : "सच कहूँ तो, उनके मन में क्या चल रहा है, ये आपकी कुंडली से कोई नहीं बता सकता।";
+  const first = t.slice(0, 260); return /(nahi bat|nahi jaan|नहीं बता|नहीं जान|cannot|can't|no chart|বলতে পারে না)/i.test(first) ? t : "**" + head + "**\n\n" + t;
+}
 // the small model runs on: a thank-you or an "it does not fit" gets a few sentences, whatever it wrote
 function talkTrim(kind, text) {
   if (kind) text = text.split("\n").map(function (l) { return /SUGGEST/.test(l) ? l : (l.match(/[^।?!.]+(?:[।?!.]+|$)[*\s]*/g) || [l]).filter(function (x) { return !/\breport\b|रिपोर्ट|₹|রিপোর্ট/i.test(x); }).join(""); }).join("\n").trim() || text;   // nothing is sold to someone who only talks
   const m = /^(thanks|disagree|sad|greet)$/.exec(kind); if (!m) return text;
   const sg = (text.match(/\n[\s*_]*SUGGEST[\s\S]*$/i) || [""])[0], body = text.slice(0, text.length - sg.length).replace(/\*\*/g, "");
   let s = body.replace(/\n+/g, " ").match(/[^।?!.]+[।?!.]+[\s🙏✨🌙🪔❤️😊]*/gu) || [body];
-  if (kind !== "greet") s = s.filter(function (x) { return !/कुंडली|दशा|भाव|ग्रह|शनि|शुक्र|मंगल|गुरु (की|का|के)|राहु|केतु|सितार|kundali|dasha|graha?|planet|chart|report|रिपोर्ट|₹|ज़रूर (आ|मि|ले|हो)|zaroor (aa|mi|le|ho)|हमेशा आपके साथ|always (be )?here|मैं (पंडित|आचार्या?|गुरु)/i.test(x); });
+  if (kind !== "greet") s = s.filter(function (x) { return !/ज्योतिष|चंद्र|सूर्य|बुध |\b(shani|shukr|surya|chandra|mangal|budh|venus|saturn|moon|sun|mars|mercury|jupiter)\b|कुंडली|दशा|भाव|ग्रह|शनि|शुक्र|मंगल|गुरु (की|का|के)|राहु|केतु|सितार|kundali|dasha|graha?|planet|chart|report|रिपोर्ट|₹|ज़रूर (आ|मि|ले|हो)|zaroor (aa|mi|le|ho)|हमेशा आपके साथ|always (be )?here|मैं (पंडित|आचार्या?|गुरु)/i.test(x); });
   const n = kind === "thanks" ? 2 : kind === "disagree" ? 2 : kind === "sad" ? 5 : 4, last = s[s.length - 1] || "";
   let o = s.slice(0, n); if (kind !== "thanks" && s.length > n && /\?/.test(last)) o = o.concat(last);
-  o = o.join("").trim(); if (o.length < 25) return text;
+  o = o.join("").trim();
+  if (o.length < 25 && kind === "sad") { const h = /[\u0980-\u09FF]/.test(text) ? "শুনে মনটা ভারী হয়ে গেল। এমন সময়ে মানুষ খুব একা বোধ করে। আপনি নিজে কেমন আছেন, বলবেন?" : /[\u0900-\u097F]/.test(text) ? "यह सुनकर मन भारी हो गया। ऐसे समय में इंसान बाहर से सँभला दिखता है और भीतर से थक जाता है। आप ख़ुद कैसे हैं इन दिनों?" : /\b(hai|aap|ka|ki|mein|nahi)\b/i.test(text) ? "Ye sunkar mann bhaari ho gaya. Aise samay mein insaan bahar se sambhla dikhta hai aur andar se thak jaata hai. Aap khud kaise hain in dino?" : "I am sorry to hear this. At such a time one looks steady outside and is tired within. How are you yourself these days?"; return h; }
+  if (o.length < 25) return text;
   return o + (kind === "greet" ? sg : "");
 }
 // of the chart, only what such a reply may need: with all of it in hand the model reads the chart again
+function natureOnly(l) {   // the traits without the planets they come from
+  if (!/NATURE KEYS/.test(l)) return l;
+  return "NATURE KEYS: " + l.replace(/^[^:]*:\s*/, "").split(";").map(function (x) { return x.replace(/^.*?(?:—|: )\s*/, "").trim(); }).filter(String).join("; ");
+}
 function talkFacts(kind, facts) {
   if (kind === "share" || !kind) return facts;
-  if (kind === "pulled") return facts.split("\n").filter(function (l) { return /NATURE KEYS|VERDICTS|^Now|TOLD YOU|^Birth number|^Life path/.test(l); }).join("\n");
-  if (kind === "greet" || kind === "agree") return facts.split("\n").filter(function (l) { return /NATURE KEYS|^Now|^Name|already|TOLD YOU|^Birth number/i.test(l); }).join("\n");
+  if (kind === "pulled") return facts.split("\n").filter(function (l) { return /NATURE KEYS|VERDICTS|^Now|TOLD YOU|^Birth number|^Life path/.test(l); }).map(natureOnly).join("\n");
+  if (kind === "greet" || kind === "agree") return facts.split("\n").filter(function (l) { return /NATURE KEYS|^Now|^Name|already|TOLD YOU|^Birth number/i.test(l); }).map(natureOnly).join("\n");
   return facts.split("\n").filter(function (l) { return /^Now|TOLD YOU/.test(l); }).join("\n");
 }
 const TALK = {
@@ -760,7 +787,7 @@ function followNote(b) {
 function askShape(b) {
   const q = String(b.q || ""), pid = String(b.persona || ""), kind = b.channel ? "" : talkKind(b), H = (Array.isArray(b.hist) ? b.hist : []).filter(function (h) { return h; });
   if (kind) return "\n\nLAST CHECK, SHAPE (above every rule on length and shape): " + TALK[kind] + (/^(share|disagree|agree|sad)$/.test(kind) ? " If another person is spoken of, do not explain what goes on in that person (stress, work, feelings): you cannot know it. Ask instead." : "");
-  const other = /(छोड़ (देगा|देगी|देंगे)|chh?od deg|प्यार करता|प्यार करती|pyaa?r kart|love(s)? me|miss me|याद करता|याद करती|yaad kart|उसके (मन|दिल)|uske? (man|dil)|वापस (आएगा|आएगी|आयेग)|wap[ai]s aay?eg|come back|धोखा दे|dhokha de|cheating|बात (नहीं|क्यों नहीं) करत|baat (nahi|kyu nahi) kart|does (he|she)|is (he|she) )/i.test(q) ? " ANOTHER PERSON'S HEART: nobody can read from this visitor's chart what someone else feels or will do. Say that kindly within the first two sentences, in place of a yes or no. Do not invent a reason for the other person's silence or behaviour (stress, work, somebody else). Then what this chart does show: how the visitor loves, what they need, what this time asks of them; and one simple, dignified step, such as what to ask the other person openly." : "";
+  const other = OTHER_RX.test(q) ? " ANOTHER PERSON'S HEART: nobody can read from this visitor's chart what someone else feels or will do. Say that kindly within the first two sentences, in place of a yes or no. Do not invent a reason for the other person's silence or behaviour (stress, work, somebody else). Then what this chart does show: how the visitor loves, what they need, what this time asks of them; and one simple, dignified step, such as what to ask the other person openly." : "";
   const decide = /क्या (करूँ|करूं|करु|करना चाहिए)|\bkya kar(u|un|na chahiye|e)\b|should i|छोड़ (दूँ|दूं)|chh?od d(u|oo)|बदल(ूँ|ूं)|बंद कर/i.test(q) ? " THIS IS A DECISION: say plainly what you would do in their place, as one clear way, with the condition or the month at which you would look again. It must agree with the verdict jobtype and with what you said before, and it must take seriously what THEY want, not only what others want; do not lean to a side because somebody mentioned it." : "";
   const hurt = SAD_RX.test(H.filter(function (h) { return h.r !== "a"; }).map(function (h) { return h.t; }).join(" \n ") + " \n " + q) ? " THEY ARE HURTING (read what they told you): let the first sentence carry that, answer softly and honestly, call nobody they lost wrong for them, name no report and no price." : "";
   // one human touch, a different one each time
