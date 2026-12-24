@@ -488,13 +488,14 @@ function ai(b) {
   const tar = (MODES[b.mode] ? MODES[b.mode] + "\n\n" : "") + (PERS[b.persona] ? "PERSONA: you are " + PERS[b.persona] + " — follow the PERSONAS rules.\n" : "") +
     (b.abroad === true ? "VISITOR: outside India — quote prices in US dollars from PRICES ABROAD.\n" : "") + (PERS[b.persona] || b.abroad === true ? "\n" : "");
   const note = rep + tar + (wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here; today's panchang IS in FACTS — answer panchang, muhurat and festival questions directly from it, then add the panchang link only as “more”). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "");
-  const contents = hist.concat([{ role: "user", parts: [{ text: note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q }] }]);
+  const mid = (!b.mode || b.mode === "tarot" && !b.again) ? followNote(b) : "", ack = !!mid && isAck(b);   // an "ok" goes without FACTS, or the model reads the chart all over again
+  const contents = hist.concat([{ role: "user", parts: [{ text: ack ? "The visitor wrote only: “" + q + "”." + mid : note + (facts ? "FACTS (worked out by the website just now):\n" + facts + "\n\n" : "") + "Page: " + clip(b.page, 120) + "\nQuestion: " + q + mid }] }]);
   const models = String(pr.getProperty("GEMINI_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS);
   let text = "", err = "";
   for (let i = 0; i < models.length && !text; i++) {
     const r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q)) + (!b.mode || b.mode === "tarot" && !b.again ? followNote(b) : "") }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(b.q)) + mid }] }, contents: contents, generationConfig: { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } })
     });
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -669,7 +670,7 @@ function isAck(b) {
 }
 function followNote(b) {
   if (!Array.isArray(b.hist) || !b.hist.length) return "";
-  return "\n\nTHIS IS THE MIDDLE OF A CONVERSATION: do not greet or introduce yourself again, and do not repeat what you already said." +
+  return "\n\nTHIS IS THE MIDDLE OF A CONVERSATION: do not greet, do not say your own name or role again, and do not repeat a point (a planet, a yoga, a house) you have already explained; answer the new question directly from the first sentence." +
     (isAck(b) ? " The visitor is only acknowledging your last answer, not asking anything: reply in one or two short, warm sentences, with no reading, no headings and no chart facts. If your last message ended with an offer or a question, you may take that one step in two or three sentences." : "");
 }
 function askLang(q) {
