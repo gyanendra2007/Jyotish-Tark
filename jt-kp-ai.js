@@ -146,8 +146,15 @@
   var LK = { lat: 26.85, lng: 80.95 };
   // the time a question names: "जून 2027 तक", "june tak", "in 2027", "इस साल" → its last moment
   var MRX = ["जनवरी|january|jan", "फ़रवरी|फरवरी|february|feb", "मार्च|march|mar", "अप्रैल|april|apr", "मई|may|mai", "जून|june|jun", "जुलाई|july|jul|julai", "अगस्त|august|aug|agast", "सितंबर|सितम्बर|september|sept|sep|sitambar", "अक्टूबर|अक्तूबर|october|oct|aktubar", "नवंबर|नवम्बर|november|nov", "दिसंबर|दिसम्बर|december|dec|disambar"];
+  var MB = "জানুয়ারি,ফেব্রুয়ারি,মার্চ,এপ্রিল,মে,জুন,জুলাই,আগস্ট,সেপ্টেম্বর,অক্টোবর,নভেম্বর,ডিসেম্বর".split(",");
+  function bnTime(q) {   // the time words of a Bengali question in the English forms read below
+    q = q.normalize("NFC").replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; });
+    MB.forEach(function (m, i) { var w = m.normalize("NFC").replace(/য\u09BC/g, "(?:য\u09BC|য়)"); q = q.replace(new RegExp("(^|[\\s,(])" + w + "(?:র|ের|তে|ে)?(?=[\\s,.?।)]|\\d|$)", "g"), "$1" + ME[i].toLowerCase()); });
+    return q.replace(/(এ|এই) (বছর)(ের|ে)?/g, "this year").replace(/(আগামী|সামনের|পরের) (বছর)(ের|ে)?/g, "next year").replace(/(এ|এই) মাস(ের|ে)?/g, "this month").replace(/(আগামী|সামনের|পরের) মাস(ের|ে)?/g, "next month").replace(/(এ|এই) সপ্তাহ(ের|ে)?/g, "this week").replace(/মধ্যে|পর্যন্ত|আগে/g, "by");
+  }
   function askedTime(q, when, en) {
     q = String(q || "").toLowerCase().replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; });
+    if (BN) q = bnTime(q);
     var ld = new Date(+when + 330 * 6e4), Y = ld.getUTCFullYear(), M = ld.getUTCMonth(), end = function (y, m) { return new Date(Date.UTC(y, m + 1, 1) - 330 * 6e4 - 1000); };
     var yr = (q.match(/(?:^|\D)(20[2-4]\d)(?!\d)/) || [])[1], mo = -1;
     MRX.forEach(function (r, i) { var m = q.match(new RegExp("(?:^|[\\s,(])(" + r + ")(?=[\\s,.?।)]|\\d|$)")); if (m && mo < 0 && (yr || !/^(may|mai|mar|jan)$/.test(m[1]))) mo = i; });
@@ -170,17 +177,19 @@
     var ruling = [rp.day, rp.moonSign, rp.moonStar, rp.lagnaSign, rp.lagnaStar];
     var one = per.filter(function (x) { return ruling.indexOf(x.p) >= 0; }); if (one.length === 1) one[0].rp = true;   // only useful when it tells the two apart
     var my = function (d) { d = new Date(+d + 330 * 6e4); return (en ? ME : MH)[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
-    var say = per.map(function (x) { var a = my(x.s), b = my(x.e); return a === b ? a : a + (en ? " to " : " से ") + b; });
+    var say = per.map(function (x) { var a = my(x.s), b = my(x.e); return a === b ? a : a + (en ? " to " : " से ") + b; }), sayF = say, askF;
+    if (BN) sayF = say.map(function (t) { MH.forEach(function (m, i) { t = t.split(m).join(ME[i]); }); return t.replace(" से ", " to "); });
     var show = r.lv === "good" && !yes(r11.lv) ? "soft" : r.lv;
     var ask = askedTime(o.q, when, en), lim = ask && ask.end, inside = !!ask && per.some(function (x) { return +x.s <= +lim; });
+    askF = BN && ask ? askedTime(o.q, when, true) : ask;
     var L = ["KP CHART OF A QUESTION (prashna / horary; worked out by the website: number " + o.n + " of 249 gives the ascendant, planets at " + new Date(+when + 330 * 6e4).toISOString().slice(0, 16).replace("T", " ") + " IST, Placidus cusps, judged at Lucknow). It answers ONLY this one question; it is not a birth chart and says nothing about the person's nature or other matters.",
       "MATTER: " + A[4] + ". Question in the visitor's words: " + (String(o.q || "").replace(/\s+/g, " ").slice(0, 200) || "(not written)"),
       "Planets (house; star lord; sub lord; houses signified through star | by itself): " + K.PL.map(function (p) { var x = c.planets[p]; return p + " (" + x.house + "; " + x.star + "; " + x.sub + "; " + c.sig[p].viaStar.join(",") + " | " + c.sig[p].self.join(",") + ")"; }).join("; "),
       "VERDICT: " + PW[show][1] + (show === "soft" ? " (the matter's own cusp says yes, but the 11th cusp, which shows the wish fulfilled, is not clear: say both)" : "") + ". REASON (copy it, these are the only house numbers you may give): " + reason(c, o.topic, A, r, en || BN),
       late ? "DELAY: the star lord " + st + " is retrograde, which in a question chart means it comes late, not at once." : "",
       "FULFILMENT (11th cusp): " + PW[r11.lv][1],
-      yes(r.lv) || r.lv === "mid" ? "TIME by the periods of the question chart: " + (say.length ? per.map(function (x, i) { return say[i] + " (" + x.p + " pratyantar" + (x.rp ? ", also a ruling planet now: the likelier one" : "") + ")"; }).join("; ") : "none stands out in the " + (far < 1 ? "next four months" : far === 1 ? "next year" : "next three years")) : "TIME: none is given, because the matter is not promised now.",
-      ask ? "ASKED TIME: the question names " + ask.txt + ". " + (inside ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the FIRST sentence must say so (" + (en || BN ? "not by then, later" : ask.txt + " नहीं, उसके बाद") + "), before any talk of yes.") : "",
+      yes(r.lv) || r.lv === "mid" ? "TIME by the periods of the question chart: " + (say.length ? per.map(function (x, i) { return sayF[i] + " (" + x.p + " pratyantar" + (x.rp ? ", also a ruling planet now: the likelier one" : "") + ")"; }).join("; ") : "none stands out in the " + (far < 1 ? "next four months" : far === 1 ? "next year" : "next three years")) : "TIME: none is given, because the matter is not promised now.",
+      ask ? "ASKED TIME: the question names " + askF.txt + ". " + (inside ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the FIRST sentence must say so (" + (en || BN ? "not by then, later" : ask.txt + " नहीं, उसके बाद") + "), before any talk of yes.") : "",
       sincere ? "" : "The Moon does not show this matter: in KP that can mean the question was asked casually; say kindly that a number given with full attention, on another day, would be clearer."];
     return { c: c, show: show, ask: ask, inside: inside, r: r, r11: r11, A: A, per: per, say: say, far: far, late: late, sincere: sincere, facts: L.filter(String).join("\n") };
   }

@@ -1,0 +1,5 @@
+/* JYOTISH TARK: prashna kundali page (hi, en, bn), on top of jt-report.css, jt-kundali.css and jt-milan.css */
+#main.rp.pk .kn-f { max-width: 480px; margin-top: 20px; } .pk .kn-g span { text-align: center; }
+.pk-ex { display: grid; margin: 0 0 12px; border-top: 1px solid #E8DCC4; } .pk-ex[hidden] { display: none; }
+#main .pk-ex button { min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid #E8DCC4; background: none; color: #7A1F1F; font: 600 17px/1.4 var(--jt-sans); text-align: left; cursor: pointer; } #main .pk-ex button:hover { text-decoration: underline; } #main .pk-ex button:focus-visible { outline: 3px solid #B8892B; outline-offset: 2px; }
+#main .kn-i.pk-n { max-width: 128px; font-size: 24px; text-align: center; } #main.rp .pk-t td:first-child { width: 52%; padding-right: 16px; color: #2B1810; font-weight: 600; } #main.rp .pk-t td:last-child { font-weight: 400; color: #6B5444; }

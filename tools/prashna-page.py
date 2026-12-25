@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Builds prashna-kundali.html and en/prashna-kundali.html (KP question chart, 1–249) from the header, footer and styles of the KP page.
    Run from the repo root: python3 tools/prashna-page.py   (the form is handled by kp-prashna.js)"""
+import sys; sys.exit("Old layout: the page is now edited by hand (Bengali: tools/bn/build.py).")
 import re, json, datetime
 CH = [("marriage","💍","शादी, रिश्ता","Marriage, match"),("love","💗","प्रेम","Love"),("job","💼","नौकरी, काम","Job, work"),("exam","🎓","परीक्षा, पढ़ाई","Exam, studies"),("money","💰","रुका पैसा","Money due"),("home","🏠","घर, गाड़ी","House, vehicle"),("abroad","✈️","विदेश","Going abroad"),("lost","🔑","खोई चीज़","Lost thing")]
 FAQ_HI = [
