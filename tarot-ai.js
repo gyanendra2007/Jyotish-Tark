@@ -59,6 +59,7 @@
     if (!box) return;
     $(".tt-ai-lg", box).textContent = T("आपके मन में क्या सवाल है?", "What is on your mind?");
     TP.forEach(function (t, i) { var b = $$(".tt-tp", box)[i]; if (b) b.textContent = T(t[0], t[1]); });
+    $("[data-other]", box).textContent = W3("कुछ और", "Something else", "অন্য কিছু"); $("[data-other]", box).setAttribute("data-no-en", "");
     $(".tt-ai-hint", box).textContent = T("हिंदी, English या meri shaadi kab hogi, जैसे चाहें लिखें।",
       "Write it the way you would say it to a friend.");
     var ex = EX[en() ? "en" : "hi"], i = 0;
@@ -73,7 +74,7 @@
     var pb = $("#ttPersonBox"); if (pb) pb.classList.add("tt-ai-gone");
     box = document.createElement("fieldset");
     box.className = "tt-step"; box.id = "ttAiAsk";
-    box.innerHTML = '<legend><span class="tt-ai-lg"></span></legend><div class="tt-tps">' + TP.map(function () { return '<button type="button" class="tt-tp" aria-pressed="false"></button>'; }).join("") + "</div>" +
+    box.innerHTML = '<legend><span class="tt-ai-lg"></span></legend><div class="tt-tps">' + TP.map(function () { return '<button type="button" class="tt-tp" aria-pressed="false"></button>'; }).join("") + '<button type="button" class="tt-tp" data-other aria-pressed="false"></button></div>' +
       '<textarea id="ttAiQ" class="tt-ai-q" rows="3" maxlength="300" enterkeyhint="done"></textarea>' +
       '<p class="tt-ai-hint"></p>';
     tp.closest("fieldset").insertAdjacentElement("beforebegin", box);
@@ -83,13 +84,20 @@
     var fromLink = A.state.q !== "custom" && /[?&]q=/.test(location.search) ? A.questionText() : "";
     ta.value = BNW(fromLink) || ss("jt-tarot-q") || "";
     ta.addEventListener("input", syncState); ta.setAttribute("aria-label", BNW(T("अपना सवाल लिखें", "Write your question")));
-    var chips = $$(".tt-tp", box), mark = function () { chips.forEach(function (b, i) { b.setAttribute("aria-pressed", String(ta.value === BNW(TP[i][2]) || ta.value === TP[i][3])); }); };
+    var other = $("[data-other]", box), chips = $$(".tt-tp", box).filter(function (b) { return b !== other; }), els = false;
+    var isTp = function (t) { return ta.value === t[2] || ta.value === BNW(t[2]) || ta.value === t[3]; };
+    var mark = function () { chips.forEach(function (b, i) { b.setAttribute("aria-pressed", String(isTp(TP[i]))); }); other.setAttribute("aria-pressed", String(ta.value.trim() ? !TP.some(isTp) : els)); };
     ta.addEventListener("input", mark); mark();
     chips.forEach(function (b, i) { b.addEventListener("click", function () {
-      var ready = !ta.value.trim() || TP.some(function (t) { return ta.value === t[2] || ta.value === t[3]; });   // never over the visitor's own words
-      if (ready) { ta.value = BNW(T(TP[i][2], TP[i][3])); syncState(); mark(); } else ta.focus();
+      var ready = !ta.value.trim() || TP.some(isTp);   // never over the visitor's own words
+      els = false; if (ready) { ta.value = BNW(T(TP[i][2], TP[i][3])); syncState(); mark(); } else ta.focus();
       try { if (window.gtag) window.gtag("event", "tarot_topic_tap", { topic: TP[i][1] }); } catch (e) { /* */ }
     }); });
+    other.addEventListener("click", function () {   // an empty box and the keyboard: their own question
+      els = true; if (TP.some(isTp)) { ta.value = ""; syncState(); } mark(); ta.focus();
+      ta.placeholder = W3("अपना सवाल यहाँ लिखें या बोलें", "Write or speak your own question here", "আপনার প্রশ্ন এখানে লিখুন বা বলুন"); clearInterval(exTimer);
+      try { if (window.gtag) window.gtag("event", "tarot_topic_tap", { topic: "Other" }); } catch (e) { /* */ }
+    });
     ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); } });
     document.querySelectorAll(".tt-lang button").forEach(function (b) { b.addEventListener("click", function () { setTimeout(labels, 0); }); });
     var step1 = document.querySelector(".tt-steps li span"); if (step1) { step1.setAttribute("data-tt-hi", "प्रश्न लिखें"); step1.setAttribute("data-tt-en", "Write your question"); step1.textContent = T("प्रश्न लिखें", "Write your question"); }
@@ -146,17 +154,23 @@
   }
 
   // ---------- talking to the backend ----------
+  // no answer in 25 seconds: the request is given up and sent once more. The server knows it by its number (rid), so an
+  // answer that was already written comes back at once and is counted once.
+  var LIMIT = 25000;
   function post(body) {
-    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); });
+    var ac = window.AbortController ? new AbortController() : null, tm;
+    return Promise.race([fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }),
+      new Promise(function (ok, no) { tm = setTimeout(function () { no(new Error("slow")); if (ac) ac.abort(); }, LIMIT); })])
+      .then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
   }
+  function newId() { return Math.random().toString(36).slice(2, 12) + Date.now().toString(36); }
   // a hiccup (network, a busy model): once more, quietly; a payment or limit answer is final
   function postTwice(body) {
-    var again = function () { return new Promise(function (ok) { setTimeout(ok, 2500); }).then(function () { return post(body); }); };
+    var again = function () { return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { body.tries = 2; return post(body); }); };
     return post(body).then(function (j) { return j && !j.ok && /^(busy|gemini 5|empty answer|no answer)/.test(j.error || "") ? again() : j; }, again);
   }
-  function ask(q, hist, ctx, lang, again) {
-    return postTwice({ action: "ai", mode: "tarot", again: again || undefined, q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
+  function ask(q, hist, ctx, lang, again, rid) {
+    return postTwice({ action: "ai", rid: rid, mode: "tarot", again: again || undefined, q: q, hist: hist, ctx: ctx || R.ctx, lang: lang || R.lang, page: location.pathname.split("/").slice(-2).join("/"),
       sid: SID, test: ls("jt-test") || undefined, token: token(), aiq: orders(), owner: owner(), persona: "tara", abroad: ABROAD || undefined, dost: (function () { try { return localStorage.getItem("jt-dost") || undefined; } catch (e) { return undefined; } })() })
       .then(function (j) { if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } if (!j || !j.ok) { var e = new Error((j && j.error) || "no answer"); e.free = j && j.free; throw e; } return j; });
   }
@@ -339,7 +353,7 @@
     var w = host.querySelector(".tt-ai");
     if (!w) { w = el('<section class="tt-panel tt-ai" data-no-en aria-live="polite"></section>');   /* data-no-en: already in its own language, the English page's word translator must leave it alone */ var v = host.querySelector(".tt-verdict"); if (v) v.insertAdjacentElement("afterend", w); else host.prepend(w); }
     var fb = host.querySelector(".tt-ai-fb");
-    if (fb) fb.hidden = R.state !== "fb" && !(R.state === "pay" && R.thread.length < 2);
+    if (fb) fb.hidden = R.state !== "fb" && !R.slow && !(R.state === "pay" && R.thread.length < 2);
     w.hidden = R.state === "fb";
     var h = "";
     R.thread.forEach(function (m, i) {
@@ -353,7 +367,7 @@
     if (R.state === "wait") h += '<div class="tt-ai-load"><i></i><span>' + esc(R.thread.length < 2 ? T("आपके सवाल के लिए रीडिंग लिखी जा रही है, करीब 15 सेकंड", "Writing the reading for your question, about 15 seconds") : T("उत्तर लिखा जा रहा है…", "Writing the answer…")) + "</span></div>" + waitCards();
     if (R.state === "pay") h += '<div class="tt-ai-payhost"></div>';
     if (R.state === "ok" || R.state === "err" || R.state === "care") {
-      if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>";
+      if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>" + (R.pend ? '<p class="tt-ai-u">' + esc(R.pend.t) + '</p><p><button type="button" class="tt-btn" data-again="1">' + esc(W3("फिर कोशिश करें", "Try again", "আবার চেষ্টা করুন")) + "</button></p>" : "");
       if (R.state === "ok") h += offerHTML();
       h += '<div class="tt-ai-more"><h3>' + esc(T("कुछ और पूछना है?", "Anything else on your mind?")) + "</h3><p>" + esc(T("हर नए सवाल के लिए नए कार्ड निकलते हैं।", "New cards are drawn for every new question.")) + "</p>" + chipsHTML(R.sug || []) + '<form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
         esc(BNW(T("अपना सवाल लिखें", "Write your question"))) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
@@ -377,6 +391,7 @@
         if (window.JTFB) put(); else { var sc = document.createElement("script"); sc.src = (/\/(en|bn)\//.test(location.pathname) ? "../" : "") + "jt-fb.js?v=3"; sc.onload = put; document.head.appendChild(sc); }
       }
     }
+    var ag = w.querySelector("[data-again]"); if (ag) ag.addEventListener("click", function () { var p = R.pend; if (p && R.state === "err") run(host, p.t, p); });
     var f = w.querySelector(".tt-ai-f");
     if (f) {
       var t = f.querySelector("textarea");
@@ -423,18 +438,27 @@
       R.thread.push(turn);
     }
     R.state = "wait"; R.pend = first ? null : turn; paint(host);
-    ask(shown, hist, ctx, lang, !first && (turn.same === 1 || turn.same === 3)).then(function (j) {
+    var me = R, keep = first ? R : turn; keep.rid = keep.rid || newId(); R.slow = 0;
+    var note = function (ms, f) { return setTimeout(function () { if (R === me && R.state === "wait") f(); }, ms); };
+    var say = function (h, e, b) { var sp = host.querySelector(".tt-ai-load span"); if (sp) sp.textContent = W3(h, e, b); };
+    var t1 = note(11000, function () { say("जवाब लिखा जा रहा है, बस थोड़ी देर और…", "Still writing, just a little longer…", "উত্তর লেখা হচ্ছে, আর একটু সময়…"); });
+    // the short reading of the same cards is ready on the page: nobody looks at a turning wheel for longer than this
+    var t2 = note(18000, function () { say(first ? "पूरा जवाब आने में देर लग रही है। तब तक आपके कार्ड का छोटा मतलब नीचे पढ़ें।" : "आज जवाब आने में थोड़ी देर लग रही है। पेज खुला रखें।", first ? "The full answer is taking longer. Meanwhile, a short meaning of your cards is below." : "The answer is taking a little longer. Please keep the page open.", first ? "পুরো উত্তর আসতে দেরি হচ্ছে। ততক্ষণ নিচে আপনার কার্ডের ছোট অর্থ পড়ুন।" : "উত্তর আসতে একটু দেরি হচ্ছে। পাতাটি খোলা রাখুন।"); if (first) { R.slow = 1; var fb = host.querySelector(".tt-ai-fb"); if (fb) fb.hidden = false; } });
+    ask(shown, hist, ctx, lang, !first && (turn.same === 1 || turn.same === 3), keep.rid).then(function (j) {
+      clearTimeout(t1); clearTimeout(t2); if (R !== me) return;   // another reading was opened meanwhile
+      R.slow = 0;
       var s = split(j.text, hardQ(q));
       if (first) R.thread.push({ r: "u", t: q });
       R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); keepOld(); paint(host);
       try { if (window.gtag) window.gtag("event", first ? "tarot_ai_reading" : "tarot_ai_followup", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (e) {
+      clearTimeout(t1); clearTimeout(t2); if (R !== me) return; R.slow = 0;
       var m = String(e && e.message || "");
       if (!first) R.thread.pop();
       if (m === "pay") { if (!first) R.pend = turn; R.free = Number(e.free) || 11; R.state = "pay"; save(); paint(host); return; }
       if (first) { R.state = "fb"; R.pend = null; save(); paint(host); return; }    // backup reading, quietly
-      R.state = "err"; R.err = m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — थोड़ी देर बाद फिर पूछें।", "Too many questions in a short time — please ask again a little later.")
-        : T("अभी उत्तर नहीं आ सका — एक मिनट बाद फिर पूछें।", "Couldn't answer just now — please ask again in a minute."); paint(host);
+      R.state = "err"; R.pend = m === "slow-down" ? null : turn; R.err = m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — थोड़ी देर बाद फिर पूछें।", "Too many questions in a short time — please ask again a little later.")
+        : W3("जवाब नहीं आ सका। आपका सवाल और कार्ड सुरक्षित हैं।", "The answer did not come through. Your question and cards are kept.", "উত্তর আসেনি। আপনার প্রশ্ন ও কার্ড রাখা আছে।"); paint(host);
     });
   }
   function follow(q, host, chip) {

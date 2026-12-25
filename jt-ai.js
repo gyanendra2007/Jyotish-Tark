@@ -720,7 +720,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612251901").then(function () {
+    script("jt-call.js?v=202612251902").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1114,14 +1114,20 @@
       // length: 150 to 250 words, longer when asked (decided by the site owner on 25 Dec 2026; askShape in Code.gs and LENGTH in ai-prompt.txt say it). Do not shorten.
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
-      var go = function () { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
-      var again = function () { return new Promise(function (ok) { setTimeout(ok, 2500); }).then(go); };
+      body.rid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);   // sent again after a stall, the server knows it: written and counted once
+      var go = function () {
+        var ac = window.AbortController ? new AbortController() : null, tm;
+        return Promise.race([fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }),
+          new Promise(function (ok, no) { tm = setTimeout(function () { no(new Error("slow")); if (ac) ac.abort(); }, 45000); })])   // never an endless wait
+          .then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
+      };
+      var again = function () { return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { body.tries = 2; return go(); }); };
       return go().then(function (j) { return j && !j.ok && /^(gemini 5|empty answer|no answer)/.test(j.error || "") ? again() : j; }, again)   // a hiccup: once more, quietly
         .then(function (j) {   // checked against the chart; a draft with a mistake is written once more (no question used)
           var f = []; try { if (j && j.ok) f = faults(j.text, q); } catch (e) { f = []; }
           if (!f.length) return j;
           if (TEST) console.log("JT-CUT redo: " + JSON.stringify(f));
-          body.redo = { draft: j.text.slice(0, 3500), wrong: f.map(function (x) { return "- " + x[0].slice(0, 260) + "  → " + x[1].slice(0, 420); }).join("\n") }; delete body.save;
+          body.redo = { draft: j.text.slice(0, 3500), wrong: f.map(function (x) { return "- " + x[0].slice(0, 260) + "  → " + x[1].slice(0, 420); }).join("\n") }; delete body.save; delete body.rid; delete body.tries;
           try { if (window.gtag) window.gtag("event", "ai_redo", { n: f.length }); } catch (e) { /* */ }
           return Promise.race([go(), new Promise(function (ok) { setTimeout(function () { ok(null); }, 15000); })]).then(function (k) {
             if (k && k.ok && k.text && faults(k.text, q).length <= f.length) j.text = k.text;
