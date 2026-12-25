@@ -37,8 +37,9 @@ def translate(m, page):
     m = re.sub(r'(</(?:a|b|i)>)\s+(-[\u0980-\u09FF])', r'\1\2', m)
     return m, miss
 SHELL = rd("bn/kundali-milan.html"); BH = SHELL[SHELL.index("<header"):SHELL.index("<main")]; BF = SHELL[SHELL.index('<footer class="jt-footer'):SHELL.rindex("</footer>") + 9]
+OUT = {"naam-akshar-calculator.html": "naam-akshar.html"}   # Bengali pages that keep their older file name
 def build(page):
-    s = rd(page); main, miss = translate(seg.main_of(s), page)
+    s = rd(page); file = OUT.get(page, page); main, miss = translate(seg.main_of(s), file)
     if miss: print(page, "MISSING", len(miss), miss[:5]); return False
     head = s[:s.index("</head>")]; TT, DD = PAGES[page]; esc = lambda x: html.escape(x, quote=True)
     head, n = re.subn(r'<html[^>]*>', '<html lang="bn">', head, count=1); assert n == 1
@@ -47,22 +48,22 @@ def build(page):
     head = re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*', lambda m: m[1] + esc(DD), head)
     head = re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*', lambda m: m[1] + esc(TT.split(" | ")[0]), head)
     head = re.sub(r'\s*<meta name="keywords"[^>]*>', "", head)
-    head = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + U + "bn/" + page, head).replace('content="hi_IN"', 'content="bn_IN"')
-    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head).replace("og-naam-en.png", "og-naam-bn.png")
+    head = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + U + "bn/" + file, head).replace('content="hi_IN"', 'content="bn_IN"')
+    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head).replace("og-naam-en.png", "og-naam-bn.png").replace("og-akshar-en.png", "og-akshar-bn.png")
     head = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', "", head)
-    alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")))
-    head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{page}">' + alt, head, count=1)
+    alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{file if h == "bn" else page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")))
+    head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{file}">' + alt, head, count=1)
     head = head.replace("family=Tiro+Devanagari+Hindi&family=Mukta", "family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=Mukta")
     head = re.sub(r'(<script src="jt-site\.js\?v=\d+" defer></script>)', r'<script src="jt-bn.js?v=7" defer></script>' + "\n  " + r"\1", head, count=1)
     # structured data: page, questions as shown, breadcrumb
     q = [(html.unescape(re.sub(r"<[^>]+>", "", a)).strip(), html.unescape(re.sub(r"<[^>]+>", " ", b)).strip()) for a, b in re.findall(r"<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", main, re.S)]
     q = [(a, re.sub(r"\s+", " ", b)) for a, b in q if a.endswith("?")]
-    G = [{"@type": "WebPage", "@id": U + "bn/" + page, "url": U + "bn/" + page, "name": TT, "description": DD, "inLanguage": "bn-IN", "publisher": {"@id": U + "#organization"}}]
+    G = [{"@type": "WebPage", "@id": U + "bn/" + file, "url": U + "bn/" + file, "name": TT, "description": DD, "inLanguage": "bn-IN", "publisher": {"@id": U + "#organization"}}]
     old = [x for j in re.findall(r'<script type="application/ld\+json">(.*?)</script>', head, re.S) for J in [json.loads(j)] for x in (J.get("@graph", [J]) if isinstance(J, dict) else J)]
     for x in old:
-        if x.get("@type") in ("Service", "Product") and x.get("offers"): G.append({"@type": x["@type"], "name": TT.split(" | ")[0], "description": DD, "url": U + "bn/" + page, "provider": x.get("provider") or {"@id": U + "#organization"}, "offers": x["offers"]} if x["@type"] == "Service" else {"@type": "Product", "name": TT.split(" | ")[0], "description": DD, "image": x.get("image"), "brand": x.get("brand"), "offers": x["offers"]})
+        if x.get("@type") in ("Service", "Product") and x.get("offers"): G.append({"@type": x["@type"], "name": TT.split(" | ")[0], "description": DD, "url": U + "bn/" + file, "provider": x.get("provider") or {"@id": U + "#organization"}, "offers": x["offers"]} if x["@type"] == "Service" else {"@type": "Product", "name": TT.split(" | ")[0], "description": DD, "image": x.get("image"), "brand": x.get("brand"), "offers": x["offers"]})
     if q: G.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in q]})
-    G.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "হোম", "item": U + "bn/"}, {"@type": "ListItem", "position": 2, "name": TT.split(" — ")[0].split(" | ")[0], "item": U + "bn/" + page}]})
+    G.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "হোম", "item": U + "bn/"}, {"@type": "ListItem", "position": 2, "name": TT.split(" — ")[0].split(" | ")[0], "item": U + "bn/" + file}]})
     head = re.sub(r'\s*<script type="application/ld\+json">.*?</script>', "", head, flags=re.S)
     J = json.dumps({"@context": "https://schema.org", "@graph": G}, ensure_ascii=False)
     # scripts that write Hindi into the page: bn-runtime.js turns their words into Bengali
@@ -76,7 +77,7 @@ def build(page):
     body = re.search(r"<body[^>]*>", s)[0]
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
-    open(R + "bn/" + page, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + page, len(out), "Hindi left:", left[:6]); return True
+    open(R + "bn/" + file, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + file, len(out), "Hindi left:", left[:6]); return True
 RV = 6   # raise after every change of bn-words.js or bn-runtime.js
 def after():
     """everything that points at a page which now exists in Bengali"""

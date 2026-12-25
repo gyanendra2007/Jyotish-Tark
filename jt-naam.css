@@ -1,4 +1,4 @@
-/* Jyotish Tark: baby name page (hi, en, bn), on top of jt-report.css, jt-kundali.css, jt-milan.css */
+/* Jyotish Tark: baby name page and name letter page and name letter page and name letter page and name letter page (hi, en, bn), on top of jt-report.css, jt-kundali.css, jt-milan.css */
 #shRes:empty { display: none; } #shRes { padding-top: 8px; }
 #main.rp .sh-big { margin-top: 12px; font: 400 96px/1.25 var(--jt-serif); color: #7A1F1F; } .sh-big small { margin-left: 14px; font-size: 40px; color: #6B5444; }
 .sh-dl { margin: 16px 0 0; border-top: 1px solid #E8DCC4; } .sh-dl > div { padding: 12px 0; border-bottom: 1px solid #E8DCC4; } .sh-dl dt { font-size: 15px; line-height: 1.5; color: #6B5444; } .sh-dl dd { margin: 2px 0 0; font-size: 18px; line-height: 1.55; color: #2B1810; }
@@ -7,3 +7,12 @@
 .sh-ckr { display: flex; gap: 8px; max-width: 480px; } .sh-ckr .kn-i { flex: 1 1 0; min-width: 0; } #main .sh-ckr button { flex: none; width: auto; min-height: 52px; padding: 0 20px; }
 #main.rp .sh-ck { margin-top: 12px; } #main.rp .sh-v { margin-top: 12px; color: #2B1810; } #main.rp .sh-v + p { margin-top: 6px; }
 #shBuy { max-width: 480px !important; } #shFirst .kn-btn { text-decoration: none; }
+/* name letter page */
+.ak-m { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; } #main.rp #akP1 > h2, #main.rp #akP2 > h2 { margin-top: 28px; } #main.rp .ak .kn-f, #main.rp #akTop .kn-f { max-width: 480px; margin-top: 12px; }
+#akP1[hidden], #akP2[hidden], body.ak-done #akTop, #akBirthO:empty { display: none; } #akBirthO { padding-top: 8px; } #main.rp .ak-sw { margin-top: 16px; }
+#main.rp .ak-o { margin-top: 28px; } #main.rp .ak-o h3 { margin: 0; } #main.rp .ak-big { font: 400 48px/1.4 var(--jt-serif); color: #7A1F1F; } #main.rp .ak-snd-t { margin-top: 8px; } #main.rp .ak-o dl + p { margin-top: 12px; }
+#main.rp .ak-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; margin: 8px 0 0; padding: 0; list-style: none; } .ak-l li { padding: 8px 0; border-bottom: 1px solid #E8DCC4; font-size: 17px; line-height: 1.45; color: #2B1810; } .ak-l small { font-size: 15px; color: #6B5444; } .ak-l em { display: block; font-style: normal; font-size: 15px; color: #6B5444; }
+#main.rp .ak-q { max-width: 480px; margin-top: 12px; } #akQO { margin-top: 12px; } #akAll > details { scroll-margin-top: 72px; } #akAll summary small { display: block; font-size: 15px; font-weight: 400; line-height: 1.5; color: #6B5444; } #akAll details > ul:last-child { margin-bottom: 20px; } #akAll[hidden] { display: none; } #main.rp #akAll details h3 { margin-top: 12px; }
+#main.rp .ak .rp-tb td small, #main.rp.ak .rp-tb td small { display: block; font-size: 15px; font-weight: 400; color: #6B5444; } #main.rp.ak .rp-tb td:first-child { color: #2B1810; } #main.rp.ak .ak-r td:first-child { width: 34%; } #main.rp.ak .ak-r a { font-weight: 600; } #main.rp.ak .ak-r tr { position: relative; } #main.rp.ak .ak-r a::after { content: ""; position: absolute; inset: 0; }
+#main.rp.ak #akN td { font-weight: 600; } #main.rp.ak #akN td:first-child { width: 40%; } #main.rp.ak #akN th { font-size: 15px; }
+@media (min-width: 720px) { #main.rp .ak-l { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -109,6 +109,9 @@
     C.ready(function () { setTimeout(function () { try { R = window.JTPNaam.calc(o); end(); show(); } catch (x) { console.error(x); no(); } }, 30); }, no);
   });
 
+  // details already written on the name letter page (jt-akshar.js), same tab only
+  try { var pb = JSON.parse(sessionStorage.getItem("jt-baby") || "null"), pi = $("#sh1Place"); if (pb && pb.dob) { var hd = $("#sh1Dob"); hd.value = pb.dob; hd.dispatchEvent(new Event("change")); $("#sh1Time").value = pb.time; pi.value = pb.place; pi.dataset.lat = pb.lat; pi.dataset.lng = pb.lng; } } catch (x) { /* */ }
+
   // ---------- the paid report, in Hindi or English ----------
   $("#shBuy").addEventListener("submit", function (e) {
     e.preventDefault(); var p = $("#sh1Par"), lang = EN ? "en" : ($("[name=shLang]:checked") || {}).value || "hi"; if (bad(p, p.value.trim().length < 2 ? T("माता या पिता का नाम लिखिए।", "Write the name of the mother or father.", "মা বা বাবার নাম লিখুন।") : "")) { p.focus(); return; }
