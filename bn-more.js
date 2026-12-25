@@ -194,25 +194,27 @@
   function panjika(box) {
     var tp = istParts(Date.now()), iso = tp.y + "-" + String(tp.m + 1).padStart(2, "0") + "-" + String(tp.d).padStart(2, "0"), city = "kolkata";
     try { city = localStorage.getItem("jt_bn_city") || "kolkata"; if (!CITY[city]) city = "kolkata"; } catch (e) { /* */ }
-    box.innerHTML = '<div class="pj-bar"><label>তারিখ<input type="date" name="d" value="' + iso + '" min="1950-01-01" max="2050-12-31"></label><label>শহর<select name="c">' +
-      Object.keys(CITY).map(function (k) { return '<option value="' + k + '"' + (k === city ? " selected" : "") + ">" + CITY[k][0] + "</option>"; }).join("") + '</select></label></div><div class="pj-out" aria-live="polite"><p>হিসাব হচ্ছে…</p></div>';
+    box.innerHTML = '<div class="kn-f pj-f"><div class="kn-r"><label class="kn-l" for="pjD">তারিখ</label><input id="pjD" type="date" name="d" class="kn-i" value="' + iso + '" min="1950-01-01" max="2050-12-31"></div><div class="kn-r"><label class="kn-l" for="pjC">শহর</label><select id="pjC" name="c" class="kn-i">' +
+      Object.keys(CITY).map(function (k) { return '<option value="' + k + '"' + (k === city ? " selected" : "") + ">" + CITY[k][0] + "</option>"; }).join("") + '</select></div></div><div class="pj-out" aria-live="polite"><p>হিসাব হচ্ছে…</p></div>';
     var di = $("[name=d]", box), ci = $("[name=c]", box), out = $(".pj-out", box);
+    // "08:05 PM (27 Dec)" -> "রাত ৮:০৫ (পরের দিন)"; "X (time तक), उपरांत Y" -> X with "time পর্যন্ত, তারপর Y" under the name
+    var tw = function (x) { return String(x).replace(/(\d\d):(\d\d) (AM|PM)(?: \((\d+) [^)]*\))?/g, function (_, h, m, ap, d) { h = (+h % 12) + (ap === "PM" ? 12 : 0); return (h < 4 ? "রাত " : h < 12 ? "সকাল " : h < 16 ? "দুপুর " : h < 19 ? "বিকেল " : "রাত ") + bnNum(h % 12 || 12) + ":" + bnNum(m) + (d ? " (পরের দিন)" : ""); }); };
+    var sp = function (x) { var q = tw(x).replace(/ \([^)]*চৌ.*\)| \(.*चौघड़िया\)/, "").split(" - "); if (q.length < 2) return hiToBn(q[0]); var u = q[0].split(" "), w = q[1].split(" "); return q[0] + " থেকে " + (u[0] === w[0] ? w.slice(1).join(" ") : q[1]); };
+    var li = function (k, sm, v2) { return "<li><span><b>" + k + "</b>" + (sm ? "<small>" + sm + "</small>" : "") + "</span><span>" + v2 + "</span></li>"; };
+    var limb = function (k, x) { var m = /^(.*?) \((.*?) तक\), उपरांत (.*)$/.exec(x); return m ? li(k, tw(m[2]) + " পর্যন্ত, তারপর " + hiToBn(m[3]), hiToBn(m[1])) : li(k, "", hiToBn(tw(x))); };
     function draw() {
       var v = (di.value || iso).split("-").map(Number), c = CITY[ci.value];
       try { localStorage.setItem("jt_bn_city", ci.value); } catch (e) { /* */ }
       var r = window.JTP.day(v[0], v[1], v[2], { lat: c[1], lng: c[2], tz: "Asia/Kolkata" }), p = r.p, bd = banglaDate(v[0], v[1] - 1, v[2]);
       var fest = (r.festivals || []).filter(function (x) { return /एकादशी|पूर्णिमा|अमावस्या|संक्रांति|प्रदोष|चतुर्थी|शिवरात्रि|अष्टमी/.test(x); }).map(hiToBn);
       var bf = (window.JT_BN_FEST || {})[di.value]; if (bf) fest.unshift(bf);
-      var row = function (k, v2) { return "<tr><th>" + k + "</th><td>" + v2 + "</td></tr>"; };
-      out.innerHTML = '<div class="pj-date"><b>' + WD[r.dow] + ", " + bnNum(bd.d) + " " + BM[bd.m] + " " + bnNum(bd.y) + ' বঙ্গাব্দ</b><span>' + bnNum(v[2]) + " " + MON[v[1] - 1] + " " + bnNum(v[0]) + " · " + c[0] + "</span>" +
-        (fest.length ? '<p class="pj-fest">🪔 ' + fest.map(esc).join(" · ") + "</p>" : "") + "</div>" +
-        '<div class="bk-tw"><table class="bk-t pj-t"><tbody>' +
-        row("তিথি", hiToBn(p.tithi)) + row("পক্ষ", hiToBn(p.paksha)) + row("নক্ষত্র", hiToBn(p.nakshatra)) + row("যোগ", hiToBn(p.yoga)) + row("করণ", hiToBn(p.karana)) +
-        row("চান্দ্র মাস", CM[r.raw.amanta] + " (অমান্ত)") + row("সূর্যোদয় / সূর্যাস্ত", hiToBn(p.sunrise) + " / " + hiToBn(p.sunset)) + row("চন্দ্রোদয় / চন্দ্রাস্ত", hiToBn(p.moonrise) + " / " + hiToBn(p.moonset)) +
-        row("চন্দ্র রাশি", hiToBn(p.moonSign)) + row("সূর্য রাশি", hiToBn(p.sunSign)) + "</tbody></table></div>" +
-        '<h3 class="pj-h">শুভ সময়</h3><div class="bk-tw"><table class="bk-t pj-t"><tbody>' + row("ব্রাহ্মমুহূর্ত", hiToBn(p.brahmaMuhurat)) + row("অভিজিৎ মুহূর্ত", hiToBn(p.abhijitMuhurat)) + row("অমৃত / শুভ সময়", hiToBn(p.amritKaal)) + row("গোধূলি", hiToBn(p.godhuliMuhurat)) + "</tbody></table></div>" +
-        '<h3 class="pj-h">যে সময় এড়িয়ে চলবেন</h3><div class="bk-tw"><table class="bk-t pj-t"><tbody>' + row("রাহুকাল", hiToBn(p.rahuKaal)) + row("যমগণ্ড", hiToBn(p.yamaganda)) + row("গুলিক কাল", hiToBn(p.gulikaKaal)) + row("কাল ও রোগ বেলা", hiToBn(p.varjyam)) + "</tbody></table></div>" +
-        '<p class="bk-note">তিথি-নক্ষত্রের সময় আধুনিক (দৃক্) গণনায়, লাহিড়ী অয়নাংশে। বঙ্গাব্দের তারিখ পশ্চিমবঙ্গের পঞ্জিকার নিয়মে (সূর্যসিদ্ধান্তের সংক্রান্তি)। ছাপা পঞ্জিকার সঙ্গে তিথির সময়ে কয়েক মিনিট থেকে কিছু ঘণ্টার তফাত হতে পারে।</p>';
+      var ul = function (h) { return '<ul class="rp-ls pc-l">' + h + "</ul>"; }, mn = /\((\d\d:\d\d [AP]M(?: \(\d+ [^)]*\))?) के बाद (.*?)\)$/.exec(p.moonSign);
+      out.innerHTML = '<p class="rf-d">' + WD[r.dow] + ", " + bnNum(bd.d) + " " + BM[bd.m] + " " + bnNum(bd.y) + ' বঙ্গাব্দ</p><p class="pj-e">' + bnNum(v[2]) + " " + MON[v[1] - 1] + " " + bnNum(v[0]) + ", " + c[0] + "</p>" + (fest.length ? '<p id="pcVrat">' + fest.map(esc).join(", ") + "</p>" : "") +
+        "<h2>পঞ্জিকা</h2>" + ul(limb("তিথি", p.tithi) + limb("নক্ষত্র", p.nakshatra) + limb("যোগ", p.yoga) + limb("করণ", p.karana) + li("চান্দ্র মাস ও পক্ষ", "অমান্ত", CM[r.raw.amanta] + ", " + hiToBn(p.paksha))) +
+        "<h2>শুভ সময়</h2>" + ul(li("অমৃত বা শুভ সময়", "", sp(p.amritKaal)) + (r.dow === 3 ? li("অভিজিৎ মুহূর্ত", "বুধবার ধরা হয় না", "নেই") : li("অভিজিৎ মুহূর্ত", "দুপুরের সবচেয়ে ভালো সময়", sp(p.abhijitMuhurat))) + li("ব্রাহ্মমুহূর্ত", "পূজা ও পড়াশোনা", sp(p.brahmaMuhurat)) + li("গোধূলি", "", sp(p.godhuliMuhurat))) +
+        "<h2>যে সময় এড়িয়ে চলবেন</h2>" + ul(li("রাহুকাল", "নতুন কাজ শুরু করা হয় না", sp(p.rahuKaal)) + li("যমগণ্ড", "", sp(p.yamaganda)) + li("গুলিক কাল", "", sp(p.gulikaKaal)) + li("কাল ও রোগ বেলা", hiToBn(p.varjyam.split(", ").map(function (z) { var q = z.split(" "); return q[0] + " " + sp(q.slice(1).join(" ")); }).join(", ")), "")) +
+        "<h2>সূর্য ও চন্দ্র</h2>" + ul(li("সূর্যোদয়", "", tw(p.sunrise)) + li("সূর্যাস্ত", "", tw(p.sunset)) + li("চন্দ্রোদয়", "", hiToBn(tw(p.moonrise))) + li("চন্দ্রাস্ত", "", hiToBn(tw(p.moonset))) + li("চন্দ্র রাশি", mn ? tw(mn[1]) + "-এর পরে " + hiToBn(mn[2]) : "", hiToBn(p.moonSign.replace(/ \(.*/, ""))) + li("সূর্য রাশি", "", hiToBn(p.sunSign.replace(/ \(.*/, "")))) +
+        '<p class="rp-sm rp-note">তিথি-নক্ষত্রের সময় আধুনিক (দৃক্) গণনায়, লাহিড়ী অয়নাংশে। বঙ্গাব্দের তারিখ পশ্চিমবঙ্গের পঞ্জিকার নিয়মে (সূর্যসিদ্ধান্তের সংক্রান্তি)। ছাপা পঞ্জিকার সঙ্গে তিথির সময়ে কয়েক মিনিট থেকে কিছু ঘণ্টার তফাত হতে পারে।</p>';
     }
     di.addEventListener("change", function () { wait(function () { return window.JTP; }, draw); });
     ci.addEventListener("change", function () { wait(function () { return window.JTP; }, draw); });

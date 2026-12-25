@@ -41,7 +41,8 @@
     var isT = key === today();
     $("#rfDate").textContent = date(); $("#rfToday").hidden = isT; $("#rfPick").value = key;
     $("#rfMoon").textContent = T("चंद्र " + R[day.moonSignIndex] + " राशि में, " + NAK[day.nakshatraIndex] + " नक्षत्र", "Moon in " + R[day.moonSignIndex] + ", " + NAK[day.nakshatraIndex] + " nakshatra", "চন্দ্র " + R[day.moonSignIndex] + " রাশিতে, " + NAK[day.nakshatraIndex] + " নক্ষত্র") + (chg ? T("। " + clock(chg) + " के बाद " + R[(day.moonSignIndex + 1) % 12] + " में", ". In " + R[(day.moonSignIndex + 1) % 12] + " after " + clock(chg), "। " + clock(chg) + "-এর পরে " + R[(day.moonSignIndex + 1) % 12] + " রাশিতে") : "");
-    $("#rfRahu").textContent = clock(day.w.rahu[0]) + T(" से ", " to ", " থেকে ") + clock(day.w.rahu[1]);
+    var ra = clock(day.w.rahu[0]), rb = clock(day.w.rahu[1]), xa = ra.split(" "), xb = rb.split(" ");
+    $("#rfRahu").textContent = EN ? (xa[1] === xb[1] ? xa[0] : ra) + " to " + rb : ra + T(" से ", "", " থেকে ") + (xa[0] === xb[0] ? xb[1] : rb);
     $("#rfFest").parentNode.hidden = !day.hasFestival; $("#rfFest").textContent = day.hasFestival ? day.festivals.join(", ") : "";
     document.querySelectorAll("#rfSigns button").forEach(function (b, k) { b.setAttribute("aria-pressed", String(k === mine)); });
     var me = $("#rfMe"); me.hidden = mine < 0;

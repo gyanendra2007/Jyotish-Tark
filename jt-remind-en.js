@@ -17,7 +17,7 @@
     var city = el.getAttribute('data-city') || '';
     var page = location.pathname.split('/').pop() || 'index.html';
     el.innerHTML = '<div class="jr-box" role="region" aria-label="WhatsApp reminder">' +
-      '<h3>🔔 Ekadashi, vrat and festival reminders on WhatsApp</h3>' +
+      '<h3>Ekadashi, vrat and festival reminders on WhatsApp</h3>' +
       '<p>One day before every Ekadashi, Pradosh, Purnima and big festival — the date, muhurat and parana time, free.</p>' +
       (CHANNEL ? '<p><a class="jr-btn" href="' + CHANNEL + '" target="_blank" rel="noopener">Join the WhatsApp channel</a></p><p class="jr-small">or give your number:</p>' : '') +
       '<form class="jr-form"><div class="jr-row">' +

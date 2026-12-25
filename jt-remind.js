@@ -16,7 +16,7 @@
     var city = el.getAttribute('data-city') || '';
     var page = location.pathname.split('/').pop() || 'index.html';
     el.innerHTML = '<div class="jr-box" role="region" aria-label="WhatsApp रिमाइंडर">' +
-      '<h3>🔔 एकादशी, व्रत और त्योहार का रिमाइंडर WhatsApp पर</h3>' +
+      '<h3>एकादशी, व्रत और त्योहार का रिमाइंडर WhatsApp पर</h3>' +
       '<p>हर एकादशी, प्रदोष, पूर्णिमा और बड़े त्योहार से एक दिन पहले तारीख, मुहूर्त और पारण का समय — मुफ़्त।</p>' +
       (CHANNEL ? '<p><a class="jr-btn" href="' + CHANNEL + '" target="_blank" rel="noopener">WhatsApp चैनल से जुड़ें</a></p><p class="jr-small">या अपना नंबर दें:</p>' : '') +
       '<form class="jr-form"><div class="jr-row">' +

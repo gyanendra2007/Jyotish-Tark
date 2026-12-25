@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Builds panchang.html (Lucknow) and aaj-ka-panchang-<city>.html for every city from panchang-template.html.
    Data (2027 Ekadashi/parana, Purnima, Amavasya, festivals per city) comes from data.json (made by data.js).
-   Run:  python3 tools/city-panchang/build.py   (from the repo root)"""
+   Run:  python3 tools/city-panchang/build.py   (from the repo root), then build_en.py, then restyle.py (new design)"""
 import json, os, html, re
 E = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
