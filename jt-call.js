@@ -440,10 +440,15 @@
     if (playing) { hush(); C.stat.cutin = (C.stat.cutin || 0) + 1; C.drop = !C.turnDone; C.ready.length && (C.ready = []); }
   }
   // an English caller on the Hindi page: the voice kept to Hindi, so it is told once, and once more if they change back
+  // three words in Roman letters are English, unless they are Hindi written in Roman letters ("lekin main bahut pareshan hun")
+  function isEng(u) {
+    u = String(u || ""); if ((u.match(/[a-z']{2,}/gi) || []).length < 3 || /[\u0900-\u09FF]/.test(u)) return false;
+    return (u.match(/\b(mera|meri|mere|mujhe|mujhse|hai|hain|hun|hoon|hu|ho|hoga|hogi|kya|kab|kaise|kaisa|kyun|kyu|kyon|kaun|nahi|nahin|nhi|aur|lekin|bahut|bohot|aap|aapka|aapki|tum|batao|bataiye|karun|karu|karna|karta|karti|raha|rahi|tha|thi|ko|ka|ki|ke|se|mein|bhi|toh|abhi|shaadi|shadi|naukri|haan|ji|koi|kisi|sab|kuch|yeh|woh|accha|achha|theek)\b/gi) || []).length < 2;
+  }
   function tongue() {
     if (EN || BN) return;
     var u = C.lines.filter(function (l) { return l[0] === "u"; }).slice(-1)[0]; if (!u) return;
-    var e = (u[1].match(/[a-z']{2,}/gi) || []).length > 2 && !/[\u0900-\u09FF]/.test(u[1]), h = /[\u0900-\u097F]/.test(u[1]) && u[1].split(/\s+/).length > 2;
+    var e = isEng(u[1]), h = /[\u0900-\u097F]/.test(u[1]) && u[1].split(/\s+/).length > 2;
     if (e && !C.engOn || h && C.engOn) {
       C.engOn = e;
       try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: e ? "[NOTE: the caller speaks English. From your next turn on speak only warm, plain English, the goodbye too, until they speak Hindi. Do not mention this note.]" : "[NOTE: the caller speaks Hindi now. Speak Hindi again.]" }] }], turnComplete: false } })); } catch (x) { /* */ }
@@ -638,6 +643,13 @@
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     var res = TRAIT.map(function (re) { return new RegExp(norm(re.source)); }), used = res.map(function (re) { return re.test(said); });
     var dates = (norm(short || "").match(/[^\s;]+ 20\d\d/g) || []), cut = 0, parts = t.match(/[^।?!\n]+[।?!]*\s*/g) || [t];
+    var put = function (x) { var m = norm(x).match(new RegExp(norm("(सूर्य|चंद्र|मंगल|बुध|गुरु|बृहस्पति|शुक्र|शनि)(?:देव| देव)?[^।,]{0,16}?(पहले|दूसरे|तीसरे|चौथे|पाँचवें|पांचवें|छठे|सातवें|आठवें|नौवें|दसवें|ग्यारहवें|बारहवें) (?:घर|भाव) में"))); return m ? m[1] + m[2] : ""; };
+    var told = {}; (said.match(/[^।?!,]+/g) || []).forEach(function (x) { var k = put(x); if (k) told[k] = 1; });
+    parts = parts.map(function (s) {
+      var k = put(s.split(",")[0]); if (!k || !told[k]) return s;
+      var r = s.replace(/^[^,।]*,\s*(?:(?:और )?(?:मतलब|यानी|इसलिए|जिससे|तो|जिसका मतलब है|जो (?:ये |यह )?(?:इशारा करते हैं|बताता है|दिखाता है))(?: ये| यह)?(?: है)?(?: कि)?\s*,?\s*)?/, ""); cut++;
+      return r !== s && r.length > 25 ? r : "";
+    }).filter(Boolean); if (!parts.length) parts = [t];
     // the short answer without dates (fields, job first or business first) is not opened with again either
     var bits = dates.length ? [] : norm(short || "").split(/[,;:]| या /).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
     var said2 = function (ns, i) { return i < 2 && bits.length > 1 && bits.filter(function (x) { return ns.indexOf(x) >= 0; }).length >= 2 && !/भाव|घर (में|के)/.test(ns); };
@@ -664,10 +676,11 @@
     C.asked = C.asked || {}; k = tidy(k || "").trim();
     var key = function (x) { return norm(x).replace(/[ँं़,।?:\s]/g, "").replace(/ये/g, "यह"); }, heard = key(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + C.ai);
     if (k && heard.indexOf(key(k)) >= 0) k = "";
+    if (k && ANYONE.test(k) && (single() || C.anyone)) k = ""; if (k && ANYONE.test(k)) C.anyone = 1;   // "is there someone?" is asked once in a call, never after a no
     if (EN || BN || C.eng) return k;
     if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी|घर|परिवार|लोग|कोई|वो|वह)/.test(k)) { C.asked[k] = 1; return k; }
-    if (hurtCall() || C.lines.some(function (x) { return x[0] === "u" && /^(share|pulled|sad|heart)$/.test(moodOf(x[1])); })) return "";   // they have a story: the question comes from that
-    var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x] && heard.indexOf(key(x)) < 0; }); if (!l.length) return "";
+    if (hurtCall() || C.lines.some(function (x) { return x[0] === "u" && /^(share|pulled|sad|heart|alone)$/.test(moodOf(x[1])); })) return "";   // they have a story: the question comes from that
+    var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x] && heard.indexOf(key(x)) < 0 && !(ANYONE.test(x) && (single() || C.anyone)); }); if (!l.length) return "";
     var own = (QS[QG[tp]] || []).filter(function (x) { return l.indexOf(x) >= 0; }), from = own.length ? own : l, one = from[Math.floor(Math.random() * from.length)]; C.asked[one] = 1; return one;
   }
   function takeNotes(txt, strong) {
@@ -693,12 +706,22 @@
   var SADW = /टूट (ग|चुक)|तोड़ (दी|दिया)|ब्रेकअप|break ?up|छोड़ (दिया|कर चल|गई|गया|गयी)|देहांत|गुज़र ग|गुजर ग|नहीं रहे|नहीं रहीं|मर ग|passed away|\bdied\b|नौकरी (चली|छूट)|lost my|फेल हो ग|अकेला|अकेली|lonely|दुखी|heartbroken|गर्भपात|miscarriage|धोखा (दि|मिल)|बीमार|अस्पताल|hospital/i;
   var HEARTW = /प्यार करत|पसंद करत|love(s)? me|like(s)? me|(उसके|उनके) (मन|दिल)|याद करत|छोड़ (देगा|देगी|देंगे)|वापस (आएग|आयेग)|बात (क्यों |क्यूँ )?नहीं कर|come back|ভালোবাসে/i;
   var PULLW = /(घर ?वाले|घर के लोग|परिवार|पापा|पिता|मम्मी|माँ|family|parents|father|mother).{0,50}(बोल|कह|चाह|दबाव|ज़ोर|मना|मान|want|say|told|force|pressure)/i;
+  // no partner, or turned down: not a question about one particular person's heart
+  var ALONEW = /(कोई|किसी) (भी )?(रिश्ता|रिलेशन|लड़की|लड़का|गर्लफ्रेंड|बॉयफ्रेंड|पार्टनर).{0,14}नह|(लव ?लाइफ़?|love ?life).{0,14}(नहीं|नही|nahi|nhi)|(^|\s)(न|ना|na) (तो |to )?(मेरी |meri )?(कोई |koi )?(लव ?लाइफ|love ?life)|पसंद नहीं (किया|करत|आय|आत)|pasand nahi (kiy|kart|aay)|सिंगल|\bsingle\b|रिजेक्ट|reject|(लड़की|लड़के|सब|उन्हों|उस)(ने)? मना कर|अकेलापन|(no|never had a|don't have a) (relationship|girlfriend|boyfriend|partner|love life)/i;
+  function alone(u) { return new RegExp(norm(ALONEW.source), "i").test(norm(tidy(u || ""))); }
+  var ANYONE = /कोई है|कोई ऐसा|ऐसा कोई|किसी को पसंद|ऐसे किसी|पहले से कोई|किसी .{0,24}(सोच|महसूस)|रिश्ता कैसा|आप दोनों|जब सब.{0,12}(ठीक|अच्छा) था/;
+  function single() {   // they said so, or answered "no" when asked whether there is someone
+    for (var i = 0; i < C.lines.length; i++) { var l = C.lines[i], p = C.lines[i - 1]; if (l[0] !== "u") continue; if (alone(l[1])) return true;
+      if (p && !p[0] && ANYONE.test(p[1].slice(-160)) && /^(जी )?(नहीं|नही|कोई नहीं|no\b)/i.test(l[1])) return true; }
+    return alone(C.me);
+  }
   function hurtCall() { return SADW.test(C.lines.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; }).join(" \n ") + " " + (C.me || "")); }
   function moodOf(u) {
     u = norm(tidy(u || "")).trim(); var w = u.split(/\s+/).length, N0 = function (r) { return new RegExp(norm(r.source), r.flags).test(u); };
     if (!u || w > 60) return "";
-    if (N0(HEARTW) && N0(ASKW)) return "heart";
+    if (N0(HEARTW) && N0(ASKW) && !alone(u)) return "heart";
     if (N0(ASKW)) return "";
+    if (alone(u)) return "alone";
     if (N0(SADW)) return "sad"; if (N0(PULLW)) return "pulled";
     if (w <= 14 && N0(/^(जी )?(नहीं|नही|ना |ग़लत|गलत|ऐसा (तो )?नहीं|no\b|not\b|না)/i)) return "disagree";
     if (w <= 8 && N0(/^(हाँ|हां|जी|सही|बिल्कुल|बिलकुल|सच|एकदम|अरे|वाह|yes|right|true|exactly|হ্যাঁ|ঠিক)/i)) return "agree";
@@ -708,6 +731,7 @@
   var VOICE = {
     sad: "They told you something painful and asked nothing. Lower your voice. Say what hurts, plainly, in your own words; let it be hard. No planet, no period, no reason why, nothing against the person they lost, no \"हिम्मत रखिए\". One gentle question, or let them choose: to talk about it, or to see the time ahead.",
     pulled: "Someone at home wants one thing and they may want another. Do not say who is right. One fair sentence on what each way would give THIS person, then ask what their own heart says. No planet needed, no advice yet.",
+    alone: "They have NO partner, or people they liked said no. Name in one plain line how that feels to them (liking someone and hearing no; seeing others in pairs). Then one honest, useful thing, not a compliment: a no is about one match, not about their worth. Never ask about a past relationship, about \"when it was good\", or whether there is somebody. Never explain it as \"you choose carefully\". No planet, no \"focus on work\", no \"चिंता मत कीजिए\". Then one question that moves them on: does it stop before the talk begins, or after a friendship has formed?",
     share: "They are telling you about their life, not asking the chart. Say back the exact thing, and what it is like to be there; then the ONE question about it that you need answered before you can guide them (which stage, since when, what they want themselves).",
     disagree: "It does not fit them: take their word at once and lightly (\"अच्छा! यहाँ मैं चूक गया/चूक गई\"), without defending or praising the opposite, and ask with real interest how it is then.",
     agree: "They agree. Be pleased for a second, add ONE small thing in daily life that follows from it, and ask about that.",
@@ -717,11 +741,12 @@
     if (!q) return reply({ ok: false, error: "empty_question" });
     var r0 = reply;
     var me0 = C.lines.filter(function (l) { return l[0] === "u"; }).slice(-1)[0], lastU = C.me || (me0 && me0[1]) || "", lastA = C.lines.filter(function (l) { return !l[0] && !l[2]; }).slice(-1)[0];
-    // speech in Hindi is written down in Devanagari, so three words in Roman letters are English: then the answer is English too
-    var eng = !EN && (lastU.match(/[a-z']{2,}/gi) || []).length > 2 && !/[\u0900-\u09FF]/.test(lastU);
+    var eng = !EN && isEng(lastU);
     if (eng) { C.eng = 1; reply = function (x) { r0(x && x.how_to_use ? Object.assign({}, x, { how_to_use: "THE CALLER SPEAKS ENGLISH: say all of this in warm, plain, spoken English, with no Hindi sentence. " + x.how_to_use.replace(/say exactly this one line: "[^"]*"/, "say in English, in one short line, that you are now looking at the reason behind it") }) : x); }; }
     else C.eng = 0;
     var md = lastA && /स्क्रीन|screen/i.test(lastA[1]) ? "" : moodOf(lastU);
+    // "no" to a question of ours is an answer, not a complaint about the reading
+    if (md === "disagree" && lastA && /[?？]\s*$/.test(lastA[1]) && !/(सही|ठीक|लगा|बैठ|है ना|right)[^?]*[?？]\s*$/.test(lastA[1])) md = ANYONE.test(lastA[1].slice(-160)) ? "alone" : "share";
     if (md === "agree" && !(lastA && /[?？।.!]\s*$/.test(lastA[1]))) md = "";
     if (md) {
       C.stat.chat = (C.stat.chat || 0) + 1;
@@ -731,7 +756,9 @@
       C.stat.chat = (C.stat.chat || 0) + 1;
       return reply({ ok: true, how_to_use: "The caller was only answering your own question (they said: " + lastU.slice(0, 200) + "). This is not a chart question. React like a person to exactly what they said, believe it, and take it one step further with them: a small remark or the next natural question about it." + NOCALL });
     }
-    var care = (hurtCall() ? "The caller is hurting (read what they told you). The first sentence is soft and carries that; nothing against the person they lost; no cheerful lines, no \"focus on work\". " : "") + (/क्या (करूँ|करूं|करना चाहिए)|चाहिए क्या|should i|what should i do|बंद कर (दूँ|दूं)|छोड़ (दूँ|दूं)/i.test(norm(lastU + " " + q)) ? "This is a DECISION: say plainly what you would do in their place, one clear way, with the month at which you would look again. It must agree with the verdict jobtype and take seriously what THEY want, not only what others want. " : "") + (/इतनी देर|इतने (साल|दिन)|देर क्यों|देर से क्यों|so late|why so long|that late/i.test(norm(lastU + " " + q)) ? "They ask why the EVENT is so late in their life. Say which antardashas run before it (NEXT ANTARDASHAS) and what each of those years is good for, by month and year; and honestly that the period told is the strongest one, not the only possible one. Do not frighten, call nothing a block. " : "");
+    var late = /इतनी देर|इतने (साल|दिन)|इतना (लेट|समय|वक्त)|देर क्यों|देर से क्यों|देर क्यूं|itni de[re]+|so late|why so long|that late/i.test(norm(lastU + " " + q)), noOne = /^(love|marriage|spouse|other)/.test(tp) && single();
+    if (late && !WHYK[tp] && C.lastTp) tp = C.lastTp;
+    var care = (noOne ? "The caller has NO partner now and may have been turned down. Speak to that: no question about a past relationship or whether there is somebody, no \"you are choosy\", no \"focus on work\". If they ask what to do: one real step for meeting people and beginning a talk, taken from the chart (which house the partner comes through). " : "") + (hurtCall() ? "The caller is hurting (read what they told you). The first sentence is soft and carries that; nothing against the person they lost; no cheerful lines, no \"focus on work\". " : "") + (/क्या (करूँ|करूं|करना चाहिए)|चाहिए क्या|should i|what should i do|बंद कर (दूँ|दूं)|छोड़ (दूँ|दूं)/i.test(norm(lastU + " " + q)) ? "This is a DECISION: say plainly what you would do in their place, one clear way, with the month at which you would look again. It must agree with the verdict jobtype and take seriously what THEY want, not only what others want. " : "") + (late ? "They ask why the EVENT is so late in their life. Say which antardashas run before it (NEXT ANTARDASHAS) and what each of those years is good for, by month and year; and honestly that the period told is the strongest one, not the only possible one. Do not frighten, call nothing a block. " : "");
     // the topic decides which short answer is given: plain wording wins over the model's guess
     if (/साढ़े ?साती|sade ?sati|সাড়ে ?সাতি/i.test(norm(q)) || norm(q).indexOf(norm("साढ़े")) >= 0) tp = "sadesati";
     else if (norm(q).indexOf(norm("मांगलिक")) >= 0 || /manglik/i.test(q)) tp = "manglik";
@@ -750,7 +777,8 @@
       return reply({ ok: true, chart_lines: hiLines(fl), how_to_use: "Answer their exact question from these lines and nothing else: 3 to 5 short, unhurried spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. Never speak bindus, scores, /8 or अष्टकवर्ग. Tie it to something concrete in their life, not a general meaning of the house. " + ASKH(closing("", tp)) });
     }
     var short = verdictOf(tp);
-    if (/why the EVENT is so late/.test(care) && short) { care += "Already told, do not say it again: " + short; short = ""; }
+    if (/why the EVENT is so late/.test(care) && short) { care += "Already told, do not say it again: " + short; short = lateLine(tp, short); }
+    if (WHYK[tp]) C.lastTp = tp;
     if (/^This is a DECISION|This is a DECISION/.test(care) && short) { care += "The verdict jobtype or period, to agree with but not to recite: " + short; short = ""; }   // a ready-made verdict is no answer to "should I close it?"
     C.told[tp] = 1; C.stat.slow++;
     var t0 = Date.now(), over = false, early = false, lastErr = "";
@@ -760,7 +788,7 @@
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier, part) {
       if (tier === "quick") sent++;
-      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, care: care || undefined, lang: C.eng ? "en" : undefined, short: short + (verdictOf(WHYK[tp] || "-") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words, with this planet named: " + verdictOf(WHYK[tp]) : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, care: care || undefined, lang: C.eng ? "en" : undefined, short: short + (!late && verdictOf(WHYK[tp] || "-") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words, with this planet named: " + verdictOf(WHYK[tp]) : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { if (tier === "strong") strongIn = 1; got(r); }, function () { if (tier === "strong") strongIn = 1; got(null); });
     }
     function got(r) {
@@ -791,12 +819,12 @@
     else hedge();
     // no silence: where the engine already has the verdict it is told at once; otherwise, after 3.5 s, one true thing.
     // Either way the expert says the full answer is on its way, and asks nothing until it has been given.
-    var LATER = " Then " + bridge() + " Stop there: no question, no reasons, no remedy, do not repeat their question back.";
+    var LATER = " Then " + bridge() + " Stop there: no question, no reasons, no remedy, do not repeat their question back. Never announce the answer in other words (पूरी बात जल्द ही आपके सामने होगी, विस्तार से चर्चा कर रहा हूँ, कारणों को स्पष्ट कर रहा हूँ): nobody talks like that.";
     var cover = setTimeout(function () {
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
-      reply(short ? { ok: true, partial: true, short_answer: sayYears(short).replace(/ \(अलग समय\)/g, "") + ageNote(short), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, and their age at that time too if it is there, without \"आपकी कुंडली के अनुसार\"."+ LATER }
+      reply(short ? { ok: true, partial: true, short_answer: sayYears(short).replace(/ \(अलग समय\)/g, "") + (late ? "" : ageNote(short)), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, and their age at that time too if it is there, without \"आपकी कुंडली के अनुसार\"."+ LATER }
         : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict and nothing discouraging." + LATER });
     }, short ? 50 : 5000);
   }
@@ -831,6 +859,11 @@
     var m = window.JTTruth && window.JTTruth.months(short).sort(function (x, y) { x = x.split("-"); y = y.split("-"); return x[0] * 12 + +x[1] - y[0] * 12 - y[1]; })[0], b = d && /^(\d{4})-(\d\d)/.exec(d.dob || ""); if (!m || !b) return "";
     var y = +m.split("-")[0], mo = +m.split("-")[1], now = new Date(); if ((y - now.getFullYear()) * 12 + mo - now.getMonth() < 18) return "";
     var a = y - b[1] - (mo < +b[2] ? 1 : 0); return a > 17 && a < 75 ? (EN || C.eng ? " You will be about " + a + " then." : BN ? " তখন আপনার বয়স প্রায় " + a + " হবে।" : "। तब आपकी उम्र क़रीब " + a + " साल होगी।") : "";
+  }
+  // "why so late?" is answered at once and straight: the age first, then which dasha it is, and that it is not the only time
+  function lateLine(tp, short) {
+    var why = verdictOf(WHYK[tp]).replace(/^तब /, ""), a = +((ageNote(short).match(/\d+/) || [])[0] || 0); if (!why || EN || BN || C.eng) return "";
+    return (a && a <= 30 && /^(marriage|love)/.test(tp) ? a + " साल की उम्र आजकल देर नहीं मानी जाती। " : "") + "इस बात के लिए सबसे मज़बूत दशा उसी समय आती है: " + why.replace(/[।;\s]+$/, "") + "। उससे पहले कुछ नहीं हो सकता, ऐसा नहीं है; बस सबसे मज़बूत समय वही है";
   }
   function verdictOf(tp) {
     var key = { marriage: "marriagetime", money: "income", career: "careertime", studies: "studytime" }[tp] || tp, l = String(C.full || "").match(/^- VERDICTS[^\n]*?\): ([^\n]*)/m);
