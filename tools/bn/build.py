@@ -37,7 +37,7 @@ def translate(m, page):
     m = re.sub(r'(</(?:a|b|i)>)\s+(-[\u0980-\u09FF])', r'\1\2', m)
     return m, miss
 SHELL = rd("bn/kundali-milan.html"); BH = SHELL[SHELL.index("<header"):SHELL.index("<main")]; BF = SHELL[SHELL.index('<footer class="jt-footer'):SHELL.rindex("</footer>") + 9]
-OUT = {"naam-akshar-calculator.html": "naam-akshar.html"}   # Bengali pages that keep their older file name
+OUT = {"naam-akshar-calculator.html": "naam-akshar.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html"}   # Bengali pages that keep their older file name
 def build(page):
     s = rd(page); file = OUT.get(page, page); main, miss = translate(seg.main_of(s), file)
     if miss: print(page, "MISSING", len(miss), miss[:5]); return False
