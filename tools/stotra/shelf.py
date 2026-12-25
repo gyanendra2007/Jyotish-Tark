@@ -1,9 +1,11 @@
+"""Shelf of the free PDF books on bhakti-sangrah.html. Run from the repository root after a new book."""
 import sys,re,os; from pypdf import PdfReader
 sys.path.insert(0,'tools/stotra'); import pages as pg
 B=[(f'{p}.html',a,b,c.replace(' PDF','')) for p,(a,b,c,*_) in pg.BK.items()]+[('narayan-kavach.html','Shri_Narayan_Kavach','narayan-kavach-book','श्री नारायण कवच'),('shiv-kavach.html','Amogh_Shiv_Kavach','shiv-kavach-book','अमोघ शिव कवच')]
 for a in ('Ekadashi','Pradosh','Sankashti_Chaturthi'):
     im=[x[:-5] for x in os.listdir('images') if x.endswith('.webp') and a.split('_')[0].lower() in x and 'book' in x]
     if im: B.append(({'E':'ekadashi-vrat-katha.html','P':'pradosh-vrat-katha.html','S':'sankashti-chaturthi-vrat-katha.html'}[a[0]],f'Sampoorna_{a}_Vrat_Katha',im[0],{'E':'एकादशी व्रत कथा','P':'प्रदोष व्रत कथा','S':'संकष्टी चतुर्थी व्रत कथा'}[a[0]]))
+B.append(('saat-var-vrat-katha.html','Saat_Var_Vrat_Katha','saat-var-book','सातों वार की व्रत कथा'))
 t=open('bhakti-sangrah.html',encoding='utf8').read()
 x='<!-- st-shelf --><section class="rs-sec no-print" id="pdf"><h2>मुफ़्त PDF पुस्तकें</h2><p>सरल हिंदी अर्थ के साथ। छूकर खोलें, पढ़ें या डाउनलोड करें।</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 14px">'
 for u,a,i,n in B:
