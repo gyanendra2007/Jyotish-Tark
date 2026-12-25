@@ -427,10 +427,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt25");
+  let t = cache.get("ai:prompt26");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt25", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt26", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -1277,7 +1277,7 @@ function qaSheet(test) {
   if (!had) try { [130, 90, 70, 120, 60, 150, 320, 560, 80, 60, 120, 120, 110].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); }); sh.getRange("A:M").setVerticalAlignment("top"); sh.getRange("G:H").setWrap(true); } catch (x) { /* looks only */ }
   return sh;
 }
-function qaMask(s) { return String(s || "").replace(/[^\s@]+@[^\s@]+\.[a-z]{2,}/gi, "(ईमेल)").replace(/(?:\+?\d[\s-]?){10,13}(?!\d)/g, function (m) { return m.replace(/\D/g, "").length >= 10 ? "(नंबर) " : m; }); }
+function qaMask(s) { return String(s || "").replace(/^\s*(?:मेरा नाम|My name is|আমার নাম)\s+[^।.\n]{1,60}[।.]\s*/i, "").replace(/(मेरा नाम|my name is|আমার নাম|mera na+m)\s+(?!है|hai|ke|के)[^\s,।.!?]+/gi, "$1 (नाम)").replace(/[^\s@]+@[^\s@]+\.[a-z]{2,}/gi, "(ईमेल)").replace(/(?:\+?\d[\s-]?){10,13}(?!\d)/g, function (m) { return m.replace(/\D/g, "").length >= 10 ? "(नंबर) " : m; }); }
 function qaConv(sid, day) { return sha256("qa|" + String(sid || "") + "|" + day).slice(0, 6).toUpperCase(); }   // same visitor, same day = same number; it leads back to nobody
 function qaDay() { return Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"); }
 function qaLang(q) { return /[\u0980-\u09FF]/.test(q) ? "বাংলা" : /[\u0900-\u097F]/.test(q) ? "हिंदी" : /^Hinglish/.test(langOf(q)) ? "Hinglish" : "English"; }
@@ -1290,7 +1290,8 @@ function qaFind(sh, conv, q) {
 function qaLog(b, q, text, lang, own) {
   if (b.mode && b.mode !== "tarot" && b.mode !== "kpq") { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, (b.test ? "TEST " : "") + clip(b.page, 120), clip(q, 500), clip(text, 3000)]); return; }
   const ask = b.mode === "kpq" ? (String(b.ctx || "").match(/Question in the visitor's words: ([^\n]*)/) || [])[1] || q : q, cq = clip(qaMask(ask), 900), sh = qaSheet(b.test), conv = qaConv(b.sid, qaDay());
-  const a = clip(text.replace(/\n[\s*_]*SUGGEST[\s\S]*$/i, "").replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "").replace(/\*\*/g, ""), 6000);
+  const named = /^\s*(?:मेरा नाम|My name is|আমার নাম)\s/i.test(ask);   // the name typed on the page is not kept, in the greeting neither
+  const a = clip((named ? text.replace(/^([*\s]*(?:नमस्ते|नमस्कार|নমস্কার|Hello|Hi|Namaste|Dear))[ ,]+[^।.!,\n]{1,60}(?=[।.!,\n])/i, "$1") : text).replace(/[ \t]*\[[^\]\n]{0,80}\](?!\()/g, "").replace(/\n[\s*_]*SUGGEST[\s\S]*$/i, "").replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "").replace(/\*\*/g, ""), 6000);
   if (b.redo) { const r = qaFind(sh, conv, cq); if (r) { sh.getRange(r, 8).setValue(a); sh.getRange(r, 12).setValue("AI ने जाँच के बाद दोबारा लिखा"); return; } }
   const mc = CacheService.getScriptCache(), mk = qaMissKey(conv, cq);   // the first try had no answer: its row is filled in, not a second one
   if (mc.get(mk)) { mc.remove(mk); const r = qaFind(sh, conv, cq); if (r) { sh.getRange(r, 8).setValue(a); sh.getRange(r, 12).setValue("दूसरी बार में जवाब मिला"); return; } }

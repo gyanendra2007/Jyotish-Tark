@@ -30,7 +30,7 @@
   // ---------- topic of a free-text question (used for the backup reading and the card headings) ----------
   var TOPIC_RX = [
     ["nazar", /nazar|नज़र|नजर|टोना|tona|jadu|जादू|black ?magic|बुरी|negativ|evil|নজর|জাদু|তুকতাক/i],
-    ["marriage", /shaadi|shadi|\bsh?aa?di\b|\brisht?e\b|\briste\b|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल|বিয়ে|বিবাহ|স্বামী|স্ত্রী|শ্বশুর|\bbiye\b|\bbie\b/i],
+    ["marriage", /(?:\bladk[aei]\b|लड़क[ाेी]|ছেলে|মেয়ে).{0,24}(?:ghar|\b[wb]al|घर|वाल|বাড়ি)|shaadi|shadi|\bsh?aa?di\b|\brisht?e\b|\briste\b|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल|বিয়ে|বিবাহ|স্বামী|স্ত্রী|শ্বশুর|\bbiye\b|\bbie\b/i],
     ["love", /love|pyaar|pyar|प्यार|प्रेम|prem|\bex\b|एक्स|crush|gf|bf|girlfriend|boyfriend|relationship|रिश्त|breakup|ब्रेकअप|वापस आ|wapas|feel|महसूस|dil|दिल|ভালোবাস|প্রেম|প্রাক্তন|সম্পর্ক|\bbhalobas/i],
     ["career", /job|naukri|now?kri|naukari|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection|চাকরি|কেরিয়ার|পদোন্নতি|অফিস|\bchakri\b/i],
     ["money", /paisa|पैसा|पैसे|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन|টাকা|ব্যবসা|ঋণ|\btaka\b|\bbyabsa\b/i],
@@ -47,7 +47,7 @@
   // one tap writes a ready question the visitor can change (typing is the hardest step on a phone)
   var TP = [["प्यार", "Love", "क्या वो मुझसे सच में प्यार करता है?", "Does this person really love me?"], ["एक्स", "Ex", "मेरा एक्स वापस आएगा या मुझे आगे बढ़ना चाहिए?", "Will my ex come back or should I move on?"],
     ["शादी", "Marriage", "मेरी शादी कब तक होगी?", "When will I get married?"], ["नौकरी", "Job", "मेरी नौकरी कब लगेगी?", "When will I get a job?"], ["पैसा", "Money", "मेरी पैसों की स्थिति कब सुधरेगी?", "When will my money situation improve?"]];
-  var box, ta, exTimer;
+  var box, ta, exTimer, redraw = "";
   function syncState() {
     var A = window.JT_ASK; if (!A || !ta) return;
     var q = ta.value.replace(/\s+/g, " ").trim();
@@ -98,8 +98,17 @@
     labels(); syncState();
     form.addEventListener("submit", function (e) {
       var cw = care(ta.value), old = $("#ttCare"); if (old) old.remove();
-      if (!cw) return;
+      var od = cw ? null : redraw === ta.value.trim() ? null : askedBefore(ta.value, ($("#ttName") || {}).value);
+      if (!cw && !od) { redraw = ""; return; }
       e.preventDefault(); e.stopImmediatePropagation();
+      if (od) {
+        var n = document.createElement("div"); n.id = "ttCare"; n.setAttribute("data-no-en", ""); n.className = "tt-panel tt-ai"; n.setAttribute("role", "status");
+        n.innerHTML = "<p><b>" + esc(W3("यह सवाल पहले पूछा जा चुका है।", "This question has already been asked.", "এই প্রশ্নটি আগেই করা হয়েছে।")) + "</b></p><p>" + esc(W3("एक ही सवाल पर बार-बार कार्ड निकालने से हर बार अलग बात दिखती है और उलझन बढ़ती है। पहली बार के कार्ड ही इसका जवाब हैं।", "Drawing again and again for one question shows something different each time and only adds confusion. The first cards are the answer.", "একই প্রশ্নে বারবার কার্ড তুললে প্রতিবার আলাদা কথা আসে, তাতে দ্বিধা বাড়ে। প্রথমবারের কার্ডই এর উত্তর।")) + '</p><p><button type="button" class="tt-btn" data-old="1">' + esc(W3("पहला जवाब देखें", "See the first answer", "প্রথম উত্তর দেখুন")) + '</button></p><p><button type="button" class="tt-lk" data-new="1" style="min-height:44px;background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:inherit">' + esc(W3("यह किसी और के लिए है, नए कार्ड निकालें", "This is for someone else, draw new cards", "এটি অন্য কারও জন্য, নতুন কার্ড তুলুন")) + "</button></p>";
+        box.insertAdjacentElement("afterend", n); n.scrollIntoView({ block: "center" });
+        n.querySelector("[data-old]").addEventListener("click", function () { n.remove(); reopen(od); });
+        n.querySelector("[data-new]").addEventListener("click", function () { n.remove(); redraw = ta.value.trim(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); });
+        return;
+      }
       var d = document.createElement("div"); d.id = "ttCare"; d.setAttribute("data-no-en", ""); d.className = "tt-panel tt-ai"; d.setAttribute("role", "alert"); d.innerHTML = md(cw); box.insertAdjacentElement("afterend", d); d.scrollIntoView({ block: "center" });
     }, true);
   }
@@ -217,7 +226,8 @@
     if (hq && info.picked.length === 3) info.pos = POSC[bn ? "bn" : hi ? "hi" : "en"];
     if (bn) info.pos = info.pos.map(BNW);
     var lines = ["READING LANGUAGE: " + (bn ? "Bengali in Bengali script — write the whole reply in Bengali, headings included" : hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
-      (info.same === 2 ? "NO NEW QUESTION — the visitor only acknowledged the last answer; these are the cards already read" :
+      (info.same === 3 ? "ASKED AGAIN, SAME CARDS — the visitor puts the same question once more; these are the cards of the first time and they stand. 80 to 130 words, no card headings, no new reading: say kindly that drawing again does not change it, give the same lean in one plain sentence, answer whatever is new in their words (when, a call, a message), and one thing to do while waiting" :
+        info.same === 2 ? "NO NEW QUESTION — the visitor only acknowledged the last answer; these are the cards already read" :
         info.same ? "SAME QUESTION, SAME CARDS — the visitor only asked for the last answer in this language. Give the same reading of these same cards again, complete, in the READING LANGUAGE; same verdict, no comment about the language" :
         info.follow ? "NEW QUESTION, NEW DRAW — fresh cards drawn just now for this question only (read these, not earlier cards)" : "TAROT CARDS (drawn by the visitor just now") + ", in spread order; " + info.picked.length + "-card spread):"];
     info.picked.forEach(function (p, i) {
@@ -229,9 +239,42 @@
     });
     var band = info.prob >= 72 ? "favourable" : info.prob >= 48 ? "mixed — possible with effort or conditions" : "unfavourable for now";
     if (!hq) lines.push("Favourability meter shown on the page: " + info.prob + "% (" + band + ") — your answer must agree with it.");
+    var qn = " " + String(info.q || "").toLowerCase() + " ";
+    if (!hq && info.same !== 1 && /( ya | ye | या )(na|nahi|nhi|नहीं|ना|न)[ ?]|^ (kya|क्या) |हाँ| (haa?n?|hm|hn) (aa|a+y|ho|kar|bol|k[ae] )|\b(will|does|should|is|can)\b/.test(qn)) lines.push("YES/NO QUESTION: the first sentence of the answer part (सार) says plainly which way it leans, as the meter does: " + (info.prob >= 60 ? "towards YES" : info.prob >= 45 ? "open, neither yes nor no yet" : "towards NO for now") + "; then the one reason. Quick phone typing: 'hm / hn / ha aayegi, hogi' means 'हाँ आएगी, होगी', the other side saying yes.");
+    if (/pya+r kar|love me|loves me|प्यार कर|पसंद कर|yaad kar|याद कर|wapa?s aa|वापस आ|come back|(uske|unke|उसके|उनके) (dil|man|दिल|मन)/.test(qn)) lines.push("ANOTHER PERSON'S HEART: cards cannot see it. Say this kindly in the first sentence, never write that they do or do not love the visitor (not 'प्यार तो है' either); read the cards for the visitor's side, the mood between the two, and one honest thing to say or ask.");
+    if (!/kab|कब|when|kitne|कितने|kobe|কবে/.test(qn)) lines.push("They did not ask WHEN: leave the timing part out.");
     lines.push("Topic (guessed from the words): " + info.topic + (info.name ? "; visitor's name: " + info.name : ""));
     lines.push(address(info.q || "")); if (hq) lines.push(rule(hq) + " In every part: no words like \"will improve\", \"in your favour\", \"good days are coming\"; no link to a report.");
     return lines.join("\n").slice(0, 6500);
+  }
+  // ---------- one question, one answer ----------
+  // Somebody asked eight times in an hour whether the boy's family would say yes, and got eight different answers (46%, 81%,
+  // "little hope" …). The first cards stand: a question is recognised by what it is about, in any spelling or script.
+  var CONCEPT = { boy: /\bladk[ea]\b|\bladko\b|\blarke\b|लड़के|लड़का|ছেলে|\bboys?\b/, girl: /\bladki\b|लड़की|মেয়ে|\bgirls?\b/, home: /\bghar\b|घर|\b[wb]al[eo]n?\b|वाल[ेो]|परिवार|\bfamily\b|বাড়ি|পরিবার/, wed: /\bsh?aa?di\b|\bvivah\b|\bmarr\w+|शादी|विवाह|বিয়ে|\bbiye\b/, bond: /\brisht\w+|\brist[ae]\b|रिश्त|সম্পর্ক/,
+    love: /pya+r|\blove\w*|प्यार|प्रेम|ভালোবাস/, ex: /\bex\b|एक्स|প্রাক্তন/, back: /wapa?s|\bback\b|वापस|ফিরে/, they: /\b(wo|woh|vo|voh|he|she|us|usk[aei]|usne)\b|वो |वह |उसक|उनक|উনি/, job: /nau?kri|\bjobs?\b|नौकरी|চাকরি/, gov: /sarkari|govt|government|सरकारी/, leave: /chh?od|badal|\bchange\b|switch|resign|छोड़|बदल|বদল/, promo: /promotion|प्रमोशन|पदोन्नति/, biz: /business|vyapa+r|dhand[ae]|dukan|बिज़नेस|बिजनेस|व्यापार|दुकान|ব্যবসা/,
+    money: /pais[ae]|\bmoney\b|पैस|টাকা/, exam: /exam|pariksha|result|परीक्षा|रिज़ल्ट|পরীক্ষা/, study: /padhai|admission|college|पढ़ाई|कॉलेज/, kin: /\bbehe?n\b|\bbhai\b|\bbet[ai]\b|\bsister\b|\bbrother\b|\bson\b|\bdaughter\b|बहन|भाई|बेट[ाी]|বোন|ভাই/, abroad: /videsh|abroad|visa|विदेश|वीज़ा/, start: /\bshuru kar|\bstart\b|शुरू कर/, meet: /mileg|\bmeet\b|\bfind\b|मिलेग/ };
+  function keyOf(q) { q = String(q || "").toLowerCase().normalize("NFC").replace(/[.,!?।"']/g, " ").replace(/\s+/g, " ").trim() + " "; return Object.keys(CONCEPT).filter(function (k) { return new RegExp(CONCEPT[k].source.normalize("NFC")).test(q); }).join("+"); }
+  function sameQ(a, b) {
+    var x = function (s) { return String(s || "").toLowerCase().replace(/[^a-z\u0900-\u09ff]+/g, ""); }; if (!x(a) || !x(b)) return false; if (x(a) === x(b)) return true;
+    return keyOf(a) && keyOf(a) === keyOf(b) && Math.max(a.split(/\s+/).length, b.split(/\s+/).length) < 17;
+  }
+  var OLD = "jt-tarot-old", DAYS = 3;
+  function olds() { var a = []; try { a = JSON.parse(ls(OLD) || "[]"); } catch (e) { a = []; } return a.filter(function (o) { return o && o.R && Date.now() - o.t < DAYS * 864e5; }); }
+  function keepOld() { if (!R || R.state !== "ok" || kind(R.q)) return; var a = olds().filter(function (o) { return o.R.sig !== R.sig; }), was = olds().filter(function (o) { return o.R.sig === R.sig; })[0]; a.push({ t: was ? was.t : Date.now(), R: Object.assign({}, R, { ctx: "" }) }); try { ls(OLD, JSON.stringify(a.slice(-6))); } catch (e) { /* full: fine */ } }
+  function askedBefore(q, name) {
+    if (kind(q)) return null; var nm = function (s) { return String(s || "").trim().toLowerCase(); };
+    return olds().reverse().filter(function (o) { return !(nm(name) && nm(o.R.name) && nm(name) !== nm(o.R.name)) && [o.R.q].concat(o.R.thread.filter(function (m, i) { return i && m.r === "u" && !m.same; }).map(function (m) { return m.t; })).some(function (x) { return sameQ(x, q); }); })[0] || null;
+  }
+  var W3 = function (h, e, b) { return BNP ? b : T(h, e); };
+  function showSaved(host) {
+    host.innerHTML = '<section class="tt-panel tt-verdict"><div><p class="tt-q">“' + esc(R.q) + '”</p><h2>' + esc(BNW(T("आपके कार्ड", "Your cards"))) + "</h2><p>" +
+      R.cards.map(function (c) { return esc(en() ? c[0] : BNW(c[1])) + (c[2] ? " <small>(" + esc(BNW(T("उल्टा", "reversed"))) + ")</small>" : ""); }).join(" · ") + "</p></div></section>";
+    host.hidden = false;
+  }
+  function reopen(o) {
+    var host = $("#ttReading"), tb = $("#ttTable"); if (!host) return; R = o.R; R.state = "ok"; R.pend = null; if (tb) tb.hidden = true;
+    showSaved(host); paint(host); host.scrollIntoView({ block: "start" });
+    try { if (window.gtag) window.gtag("event", "tarot_same_question"); } catch (e) { /* */ }
   }
   function save() { try { ss(KEEP, JSON.stringify(R)); } catch (e) { /* too big: fine */ } }
 
@@ -342,12 +385,12 @@
     }
     w.querySelectorAll("[data-of]").forEach(function (a) { a.addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "tarot_offer_click", { offer: a.getAttribute("data-of") }); } catch (e) { /* */ } }); });
     w.querySelectorAll("a[href]:not([data-of])").forEach(function (a) { a.addEventListener("click", function () { try { if (window.gtag) window.gtag("event", "ai_link_click", { link_url: a.getAttribute("href"), persona: "tara" }); } catch (e) { /* */ } }); });
-    w.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", function () { follow(b.getAttribute("data-q"), host); }); });
+    w.querySelectorAll("[data-q]").forEach(function (b) { b.addEventListener("click", function () { follow(b.getAttribute("data-q"), host, true); }); });
   }
 
   // a later question: {r:"u", t, d:[[cardId, reversed]...], p: meter %, l: language}; drawn once, kept through a payment
   var ACK = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?|ঠিক আছে|ধন্যবাদ|আচ্ছা|হুম)$/i;   // same list as Code.gs
-  function newTurn(q) {
+  function newTurn(q, chip) {
     if (ACK.test(q.replace(/[\s.!,।]+/g, " ").trim()) && R.d && R.d.length) {   // "ok", "thanks": nothing asked, so no new cards
       return { r: "u", t: q, d: R.d, p: R.p, l: R.lang, same: 2, q0: q, pos: R.d.length === 3 ? null : R.pos };
     }
@@ -358,11 +401,12 @@
       for (var i = R.thread.length - 1; i > 0; i--) { var u = R.thread[i]; if (u.r === "u" && u.d && u.same !== 2) return { r: "u", t: q, d: u.d, p: u.p, l: l, same: 1, q0: u.q0 || u.t }; }
       if (R.d && R.d.length) return { r: "u", t: q, d: R.d, p: R.p, l: l, same: 1, q0: R.q, pos: R.d.length === 3 ? null : R.pos };
     }
+    if (!chip) for (var j = R.thread.length - 1; j >= 0; j--) { var v = R.thread[j]; if (v.r === "u" && !v.same && sameQ(j ? v.t : R.q, q)) return { r: "u", t: q, d: v.d || R.d, p: v.d ? v.p : R.p, l: l, same: 3, q0: q, pos: v.d || R.d.length === 3 ? null : R.pos }; }
     var picked = draw3();
     return { r: "u", t: q, d: picked.map(function (p) { return [p.card.id, !!p.reversed]; }), p: score(picked), l: l };
   }
   function turnPicked(u) { return (u.d || []).map(function (x) { return { card: byId(x[0]), reversed: x[1] }; }).filter(function (p) { return p.card; }); }
-  function run(host, q, turn) {
+  function run(host, q, turn, chip) {
     var first = R.thread.length === 0;
     var hist = R.thread.slice(-8).map(function (m) {
       var t = m.t; if (m.r === "u" && m.d) t += " [" + turnPicked(m).map(function (p) { return p.card.nameEn + (p.reversed ? " reversed" : ""); }).join(", ") + "]";
@@ -371,17 +415,17 @@
     var shown = first ? (R.name ? (R.lang === "en" ? "My name is " : "मेरा नाम ") + R.name + (R.lang === "en" ? ". " : " है। ") : "") + q : q;
     var ctx = R.ctx, lang = R.lang;
     if (!first) {
-      turn = turn || newTurn(q);
+      turn = turn || newTurn(q, chip);
       var pk = turnPicked(turn);
       ctx = cardCtx({ picked: pk, pos: turn.pos || POS3[turn.l], prob: turn.p, topic: topicOf(turn.q0 || q), name: R.name, lang: turn.l, follow: true, same: turn.same, q: turn.q0 || q }); lang = turn.l;
       if (turn.same) shown = turn.q0;
       R.thread.push(turn);
     }
     R.state = "wait"; R.pend = first ? null : turn; paint(host);
-    ask(shown, hist, ctx, lang, !first && turn.same === 1).then(function (j) {
+    ask(shown, hist, ctx, lang, !first && (turn.same === 1 || turn.same === 3)).then(function (j) {
       var s = split(j.text, hardQ(q));
       if (first) R.thread.push({ r: "u", t: q });
-      R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); paint(host);
+      R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); keepOld(); paint(host);
       try { if (window.gtag) window.gtag("event", first ? "tarot_ai_reading" : "tarot_ai_followup", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (e) {
       var m = String(e && e.message || "");
@@ -392,11 +436,11 @@
         : T("अभी उत्तर नहीं आ सका — एक मिनट बाद फिर पूछें।", "Couldn't answer just now — please ask again in a minute."); paint(host);
     });
   }
-  function follow(q, host) {
+  function follow(q, host, chip) {
     if (!R || R.state === "wait") return;
     var cw = care(q);
     if (cw) { R.thread.push({ r: "u", t: q }, { r: "a", t: cw }); R.sug = []; R.state = "care"; save(); paint(host); return; }   // someone in despair: no cards
-    run(host, q);
+    run(host, q, null, chip);
   }       // every new question gets its own fresh cards
 
   // ---------- ₹11 per question after the free ones (same product and count as the site chat) ----------
@@ -471,9 +515,7 @@
     var saved = null; try { saved = JSON.parse(ss(KEEP) || "null"); } catch (e) { saved = null; }
     var host = $("#ttReading"); if (!saved || !host) return;
     R = saved; window.JT_TAROT_LANG = R.lang;
-    host.innerHTML = '<section class="tt-panel tt-verdict"><div><p class="tt-q">“' + esc(R.q) + '”</p><h2>' + esc(T("आपके कार्ड", "Your cards")) + '</h2><p>' +
-      R.cards.map(function (c) { return esc(en() ? c[0] : c[1]) + (c[2] ? " <small>(" + esc(T("उल्टा", "reversed")) + ")</small>" : ""); }).join(" · ") + "</p></div></section>";
-    host.hidden = false;
+    showSaved(host);
     setTimeout(function () { host.scrollIntoView({ block: "start" }); }, 300);
     if (R.pend && R.thread.length) run(host, R.pend.t, R.pend); else { R.thread = []; run(host, R.q); }
   }
