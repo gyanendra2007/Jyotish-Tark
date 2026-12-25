@@ -58,7 +58,9 @@
     ask(o).then(function (t) {
       if (o.fix) try { t = o.fix(t) || t; } catch (e) { /* as it came */ }
       if (document.documentElement.lang === "bn") t = t.replace(/^(#{1,5}[^\n(]*?)\s*\([A-Za-z][^)\n]*\)[ \t]*$/gm, "$1");   // "Heading (English heading)"
-      box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t) + (o.note ? '<p class="jtl-n">' + esc(o.note) + "</p>" : "");
+      var bn = document.documentElement.lang === "bn";   // Bengali page: the note is turned before it is cut into words, and a stray Latin "kundali" is written in Bengali
+      if (bn) t = t.replace(/([\u0980-\u09FF])?kundali(?![\w-]*\.html)/gi, function (x, c) { return (c ? c + " " : "") + "কুণ্ডলী"; });
+      box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t) + (o.note ? '<p class="jtl-n">' + esc(bn && window.JT_BNR ? window.JT_BNR(o.note) : o.note) + "</p>" : "");
       if (o.type) typeOut(box);
       if (o.onDone) try { o.onDone(t); } catch (e) { /* */ }
       try { if (window.gtag) window.gtag("event", "ai_block", { mode: o.mode }); } catch (e) { /* */ }
