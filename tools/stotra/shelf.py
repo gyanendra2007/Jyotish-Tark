@@ -7,7 +7,7 @@ for a in ('Ekadashi','Pradosh','Sankashti_Chaturthi'):
     if im: B.append(({'E':'ekadashi-vrat-katha.html','P':'pradosh-vrat-katha.html','S':'sankashti-chaturthi-vrat-katha.html'}[a[0]],f'Sampoorna_{a}_Vrat_Katha',im[0],{'E':'एकादशी व्रत कथा','P':'प्रदोष व्रत कथा','S':'संकष्टी चतुर्थी व्रत कथा'}[a[0]]))
 B.append(('saat-var-vrat-katha.html','Saat_Var_Vrat_Katha','saat-var-book','सातों वार की व्रत कथा'))
 B+=[('mahashivratri-2027.html','Mahashivratri_Vrat_Katha','mahashivratri-book','महाशिवरात्रि व्रत कथा'),('holi-2027.html','Holi_Katha','holi-book','होली की कथाएँ'),('chaitra-navratri-2027.html','Chaitra_Navratri_Vrat_Katha','chaitra-navratri-book','चैत्र नवरात्रि व्रत कथा')]
-B=[('hanuman-chalisa.html','Hanuman_Chalisa_Arth_Sahit','hanuman-chalisa-book','हनुमान चालीसा अर्थ सहित'),('satyanarayan-vrat-katha.html','Shri_Satyanarayan_Vrat_Katha','satyanarayan-book','सत्यनारायण व्रत कथा')]+B
+B=[('karva-chauth-vrat-katha.html','Karva_Chauth_Vrat_Katha','karva-chauth-book','करवा चौथ व्रत कथा'),('hanuman-chalisa.html','Hanuman_Chalisa_Arth_Sahit','hanuman-chalisa-book','हनुमान चालीसा अर्थ सहित'),('satyanarayan-vrat-katha.html','Shri_Satyanarayan_Vrat_Katha','satyanarayan-book','सत्यनारायण व्रत कथा')]+B
 import importlib.util as iu
 sp=iu.spec_from_file_location('ch','tools/chalisa/data.py'); ch=iu.module_from_spec(sp); sp.loader.exec_module(ch)
 CH=[(k+'-chalisa.html',c['pdf'],k+'-chalisa-book',c['t']) for k,c in ch.C.items()]
