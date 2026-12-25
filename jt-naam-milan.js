@@ -100,7 +100,7 @@
       (function go() { if (window.JT_ASK) { window.JT_AI_PERSONA = "meera"; window.JT_ASK(b.dataset.mq); } else if (n++ < 40) setTimeout(go, 150); })();
     };
     var t = host.querySelector("[data-t]");
-    if (window.JTAIL) window.JTAIL.block(t, { mode: "milan", persona: "meera", lang: o.lang, ctx: ctx, title: W.t, load: W.load, note: W.note, type: true, q: "Write the short summary of this match." });
+    if (window.JTAIL) window.JTAIL.block(t, { mode: "milan", persona: "meera", lang: o.lang, ctx: ctx, title: W.t, load: W.load, note: W.note, type: true, fix: function (x) { return x.split("\n").filter(function (l) { return !/[₹$]\s?[\d০-৯०-९]/.test(l); }).join("\n"); }, q: "Write the short summary of this match." });
   }
   window.JTMilan = { resolve: resolve, summary: summary };
 })();
