@@ -6,6 +6,7 @@ for a in ('Ekadashi','Pradosh','Sankashti_Chaturthi'):
     im=[x[:-5] for x in os.listdir('images') if x.endswith('.webp') and a.split('_')[0].lower() in x and 'book' in x]
     if im: B.append(({'E':'ekadashi-vrat-katha.html','P':'pradosh-vrat-katha.html','S':'sankashti-chaturthi-vrat-katha.html'}[a[0]],f'Sampoorna_{a}_Vrat_Katha',im[0],{'E':'एकादशी व्रत कथा','P':'प्रदोष व्रत कथा','S':'संकष्टी चतुर्थी व्रत कथा'}[a[0]]))
 B.append(('saat-var-vrat-katha.html','Saat_Var_Vrat_Katha','saat-var-book','सातों वार की व्रत कथा'))
+B+=[('mahashivratri-2027.html','Mahashivratri_Vrat_Katha','mahashivratri-book','महाशिवरात्रि व्रत कथा'),('holi-2027.html','Holi_Katha','holi-book','होली की कथाएँ'),('chaitra-navratri-2027.html','Chaitra_Navratri_Vrat_Katha','chaitra-navratri-book','चैत्र नवरात्रि व्रत कथा')]
 t=open('bhakti-sangrah.html',encoding='utf8').read()
 x='<!-- st-shelf --><section class="rs-sec no-print" id="pdf"><h2>मुफ़्त PDF पुस्तकें</h2><p>सरल हिंदी अर्थ के साथ। छूकर खोलें, पढ़ें या डाउनलोड करें।</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 14px">'
 for u,a,i,n in B:
