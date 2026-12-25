@@ -74,7 +74,7 @@ async def one(b, name):
     await pg.wait_for_timeout(5000)
     buf = ""; at = ""
     for t, k, v in await pg.evaluate("window.__log"):
-        if k == "AI": at = at or t; buf += v; continue
+        if k == "AI": at = at or t; buf += v or ""; continue
         if buf: print("%6s AI: %s" % (at, buf)); buf = ""; at = ""
         if k != "TURN-END": print("%6s %s: %s" % (t, k, v))
     if buf: print("%6s AI: %s" % (at, buf))
