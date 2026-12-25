@@ -80,7 +80,7 @@ def build(page):
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + file, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + file, len(out), "Hindi left:", left[:6]); return True
-RV = 11
+RV = 12
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob

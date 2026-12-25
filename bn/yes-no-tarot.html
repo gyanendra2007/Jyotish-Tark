@@ -30,65 +30,17 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
     <link rel="stylesheet" href="jt-theme.css?v=34">
-    <style>
-  .jc{--mr:#7A1F1F;--mrd:#5A1414;--sf:#C2410C;--gd:#B8892B;--ln:#E8DCC4;--iv:#FBF6EC;--ink:#2B1810;--bd:#4A3628;--mu:#6B5444;color:var(--ink);font-family:'Mukta',system-ui,sans-serif;font-size:17px;line-height:1.6}
-  .jc *{box-sizing:border-box}
-  .jc-wrap{max-width:980px;margin:0 auto;padding:0 16px}
-  .jc-hero{background:radial-gradient(900px 400px at 85% 10%,#F6DFB8 0,transparent 60%),linear-gradient(180deg,#FBF6EC,#F5EBD8);border-bottom:1px solid var(--ln);padding:26px 0 30px}
-  .jc-crumb{font-size:14px;color:var(--mu)}.jc-crumb a{color:var(--mr)}
-  .jc-hero h1{font-size:clamp(1.8rem,4.2vw,2.8rem);line-height:1.2;margin:.4rem 0 .6rem;color:var(--mrd)!important}
-  .jc-hero p{margin:0;color:var(--bd);max-width:720px;font-size:1.06rem}
-  .jc-card{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:20px;margin:22px 0;box-shadow:0 10px 30px rgba(90,20,20,.06)}
-  .jc-card h2{font-size:1.45rem;margin:0 0 .6rem;color:var(--mrd)}
-  .jc-f{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  .jc-f label{display:flex;flex-direction:column;font-weight:600;font-size:15px;color:var(--bd);position:relative}
-  .jc-f input,.jc-f select{font:inherit;font-weight:400;border:1.5px solid #D9C6A0;border-radius:10px;padding:.6rem .75rem;margin-top:.25rem;background:#fff;color:var(--ink);min-height:48px;width:100%}
-  .jc-f input:focus,.jc-f select:focus{border-color:var(--mr);outline:none;box-shadow:0 0 0 3px rgba(122,31,31,.12)}
-  .jc-full{grid-column:1/-1}
-  .jc-pl{position:absolute;top:100%;left:0;right:0;z-index:20;list-style:none;margin:2px 0 0;padding:4px;background:#fff;border:1px solid #D9C6A0;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.12);max-height:240px;overflow:auto}
-  .jc-pl li{padding:.5rem .6rem;border-radius:8px;cursor:pointer;font-weight:400}.jc-pl li[aria-selected=true],.jc-pl li:hover{background:#FBF0DC}
-  .jc-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:12px;background:var(--mr);color:#fff!important;font:inherit;font-weight:700;padding:.75rem 1.4rem;min-height:48px;cursor:pointer;text-decoration:none!important}
-  .jc-btn:hover{background:var(--mrd)}.jc-btn.g{background:#15803D}.jc-btn.l{background:#fff;color:var(--mr)!important;border:1.5px solid var(--mr)}
-  .jc-err{color:#B91C1C;font-weight:600;margin:.5rem 0 0}
-  .jc-note{font-size:14px;color:var(--mu);margin:.5rem 0 0}
-  .jc-res{margin-top:18px}
-  .jc-res h3{font-family:'Tiro Devanagari Hindi',serif;font-size:1.2rem;color:var(--mr);margin:1.1rem 0 .4rem;font-weight:400}
-  .jc ul{list-style:disc;padding-left:1.3rem;margin:.4rem 0}.jc ol{list-style:decimal;padding-left:1.3rem}.jc li{margin:.25rem 0}
-  .jc-res .jc-tbl{margin-top:4px}.jc a:not(.jc-btn){color:var(--mr);text-decoration:underline}.jc-up a,.jc-more a{text-decoration:none!important}.jc-up a{color:#F1D99A!important}
-  .jc-big{display:flex;flex-wrap:wrap;gap:16px;align-items:center;border-radius:16px;padding:18px;background:linear-gradient(135deg,#FFF7E6,#FDEBD0);border:2px solid var(--gd)}
-  .jc-big .v{font-size:2.2rem;font-weight:800;color:var(--mr);line-height:1.1}.jc-big .t{flex:1 1 260px}.jc-big .t b{font-size:1.25rem}
-  .jc-big.ok{background:linear-gradient(135deg,#F0FAF2,#E3F4E7);border-color:#4F9D63}.jc-big.ok .v{color:#15803D}
-  .jc-tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:15.5px}
-  .jc-tbl th{background:var(--mr);color:#fff!important;text-align:left;padding:.55rem .7rem;font-weight:600}
-  .jc-tbl td{border-bottom:1px solid var(--ln);padding:.55rem .7rem;vertical-align:top}.jc-tbl tr:nth-child(even) td{background:#FDFAF3}
-  .jc-tw{overflow-x:auto}
-  .jc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.jc-chip{background:#FBF0DC;border:1px solid #E6C98A;border-radius:999px;padding:.25rem .8rem;font-weight:700;color:var(--mrd)}
-  .jc-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-  .jc-up{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--mr);color:#FBF6EC}.jc-up b{color:#fff}.jc-up a{color:#F1D99A;font-weight:700}
-  .jc-sec h2{font-size:1.5rem;color:var(--mrd);margin:1.6rem 0 .5rem}.jc-sec h3{font-size:1.15rem;margin:1rem 0 .3rem;color:var(--mr)}
-  .jc-sec p,.jc-sec li{color:var(--bd)}
-  .jc-faq details{background:#fff;border:1px solid var(--ln);border-radius:12px;margin:0 0 8px;padding:0 14px}.jc-faq summary{cursor:pointer;font-weight:700;padding:12px 0}.jc-faq p{margin:0 0 12px}
-  .jc-more{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 30px}.jc-more a{display:block;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;text-decoration:none!important;color:var(--ink)!important}.jc-more a b{color:var(--mr);display:block}.jc-more a:hover{border-color:var(--gd)}
-  .jc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.jc-tab{border:1.5px solid #D9C6A0;background:#fff;border-radius:999px;padding:.45rem 1rem;font:inherit;font-weight:700;color:var(--bd);cursor:pointer}.jc-tab[aria-pressed=true]{background:var(--mr);border-color:var(--mr);color:#fff}
-  @media (max-width:700px){.jc-f{grid-template-columns:1fr}.jc-more{grid-template-columns:1fr}.jc-card{padding:16px}}
-.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.sx-grid a{display:block;background:#fff;border:1px solid #E8DCC4;border-radius:10px;padding:.55rem .7rem;color:#5A1414;font-weight:600;text-decoration:none;font-size:15px}.sx-grid a:hover{border-color:#7A1F1F}
-.sx-two{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:720px){.sx-two{grid-template-columns:1fr 1fr}}
-.sx-card{background:#fff;border:1px solid #E8DCC4;border-radius:14px;padding:14px 16px}.sx-card h3{margin-top:0}
-.sx-kv{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sx-kv span{background:#FBF0D6;border:1px solid #E6C98A;border-radius:999px;padding:.25rem .8rem;font-size:14px;color:#5A1414}
-.sx-score{font-size:2.4rem;font-weight:800;color:#7A1F1F;line-height:1}.sx-mat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media(min-width:720px){.sx-mat{grid-template-columns:repeat(6,1fr)}}
-.jc ul,.jc ol{margin:.4rem 0 .8rem 1.2rem}.jc li{margin:.25rem 0}</style>
+    <link rel="stylesheet" href="jt-report.css?v=1">
+    <link rel="stylesheet" href="jt-kundali.css?v=3">
+    <link rel="stylesheet" href="jt-milan.css?v=2">
+    <link rel="stylesheet" href="jt-panchang.css?v=1">
+    <link rel="stylesheet" href="jt-pages.css?v=1">
     <script src="jt-bn.js?v=8" defer></script>
-  <script src="jt-site.js?v=257" defer></script>
+  <script src="jt-site.js?v=258" defer></script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style id="tq-css">.tq-card{flex:0 0 auto;width:150px;aspect-ratio:92/158;padding:6px;border-radius:7px;background:#F3E8D2;box-shadow:0 1px 4px rgba(43,24,16,.45)}
-.tq-card img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}.tq-card.rev{transform:rotate(180deg)}
-.tq-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.tq-v{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:14px}.tq-v.v0{background:#E6F4EA;color:#1E6B3A}.tq-v.v1{background:#FFF4D6;color:#8A5A00}.tq-v.v2{background:#FDE8E6;color:#A32020}
-.tq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:18px 12px;margin:12px 0 18px}.tq-grid a{display:block;text-align:center;text-decoration:none;color:#2B1810;font-weight:600;font-size:15px;line-height:1.35}.tq-grid a img{display:block;width:100%;height:auto;margin-bottom:6px;padding:4%;background:#F3E8D2;border-radius:5px;box-shadow:0 1px 3px rgba(43,24,16,.4)}.tq-grid a small{display:block;font-weight:400;color:#6B5444;font-size:14px}.tq-grid a:hover{color:#7A1F1F}
-.tq-draw .jc-btn,.jc-card .jc-btn{margin:0 6px 8px 0}.tq-draw{background:#F3E9D6;border-radius:8px;padding:18px;margin:10px 0}.tq-draw button.jc-btn{border:0;cursor:pointer;font:inherit}.tq-out{margin-top:14px}.tq-out:empty{display:none}
-</style>
 <script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://jyotishtark.in/bn/yes-no-tarot.html", "url": "https://jyotishtark.in/bn/yes-no-tarot.html", "name": "হ্যাঁ বা না ট্যারো — একটি কার্ডে সঙ্গে সঙ্গে উত্তর | জ্যোতিষ তর্ক", "description": "মনে একটি স্পষ্ট প্রশ্ন ভাবুন আর একটি কার্ড তুলুন: হ্যাঁ, হয়তো বা এখন নয়, সঙ্গে সম্ভাব্য সময়। বাংলায়, বিনামূল্যে।", "inLanguage": "bn-IN", "publisher": {"@id": "https://jyotishtark.in/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "হোম", "item": "https://jyotishtark.in/bn/"}, {"@type": "ListItem", "position": 2, "name": "হ্যাঁ বা না ট্যারো", "item": "https://jyotishtark.in/bn/yes-no-tarot.html"}]}]}</script>
 <style>:root{--jt-sans:"Hind Siliguri",Mukta,system-ui,sans-serif;--jt-serif:"Tiro Bangla","Tiro Devanagari Hindi",Georgia,serif}
@@ -96,8 +48,8 @@ html[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=b
 html[lang=bn] #main :is(h1,h2){font-family:var(--jt-serif)!important}
 html[lang=bn] .rp-ol li::before{content:counter(n,bengali)}
 @media (min-width:900px) and (max-width:1240px){html[lang=bn] body .jt-header-row{gap:6px}html[lang=bn] body .jt-nav :is(a,button){padding:0 6px;font-size:15px}}</style>
-<script src="bn-words.js?v=11"></script>
-<script src="bn-runtime.js?v=11"></script>
+<script src="bn-words.js?v=12"></script>
+<script src="bn-runtime.js?v=12"></script>
 </head>
 <body class="min-h-screen">
 <header class="jt-header no-print">
@@ -129,16 +81,16 @@ html[lang=bn] .rp-ol li::before{content:counter(n,bengali)}
       <a class="jt-cta" href="https://wa.me/919236491389" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp-এ কথা বলুন</a>
     </nav>
   </header>
-<main id="main" class="jc">
-<section class="jc-hero"><div class="jc-wrap"><nav class="jc-crumb" aria-label="Breadcrumb"><a href="bn/">হোম</a> / <a href="bn/tarot.html">ট্যারো</a> / হ্যাঁ বা না ট্যারো</nav><h1>হ্যাঁ বা না ট্যারো: একটি কার্ডে সঙ্গে সঙ্গে উত্তর</h1><p>মনে একটি স্পষ্ট প্রশ্ন ভাবুন, যেমন “আমি কি এই চাকরি পাব?”, আর একটি কার্ড তুলুন। কার্ড সোজা না উল্টো, তা থেকে হ্যাঁ, হয়তো বা এখন নয়-এর ইঙ্গিত মেলে।</p></div></section>
-<div class="jc-wrap"><div class="tq-draw" id="tqDraw" data-ctx="yes" data-lang="hi" data-full="bn/tarot.html?q=gen_wish"><h2 style="margin:0 0 6px">একটি কার্ড তুলুন</h2><p style="margin:0 0 12px">চোখ বন্ধ করে প্রশ্ন ভাবুন, তারপর বোতাম চাপুন। (বিনামূল্যে · কোনো তথ্য নেওয়া হয় না)</p>
-<button type="button" class="jc-btn" id="tqBtn">কার্ড তুলুন</button> <a class="jc-btn l" href="bn/tarot.html?q=gen_wish">৩ কার্ডের পুরো রিডিং →</a><div class="tq-out" id="tqOut" aria-live="polite"></div></div>
-<div class="jc-sec"><h2>ঠিক প্রশ্ন কীভাবে করবেন</h2><ul><li>একবারে একটিই প্রশ্ন, স্পষ্ট ও ছোট।</li><li>“কী হবে?”-র চেয়ে ভালো “আমার কী করা উচিত?”, তাহলে পরামর্শ বেশি কাজে লাগে।</li><li>একই প্রশ্ন বারবার করবেন না; প্রথম কার্ডটিই ধরুন।</li></ul></div>
-<div class="jc-sec"><h2>“হ্যাঁ”-র দিকে ইশারা করা কার্ড</h2><div class="tq-grid"><a href="en/tarot-the-sun.html"><img src="/images/tarot/the-sun.webp" alt="" width="282" height="509" loading="lazy">দ্য সান<small>১–৪ সপ্তাহ</small></a><a href="en/tarot-the-world.html"><img src="/images/tarot/the-world.webp" alt="" width="282" height="509" loading="lazy">দ্য ওয়ার্ল্ড<small>৩–৬ সপ্তাহ</small></a><a href="en/tarot-the-star.html"><img src="/images/tarot/the-star.webp" alt="" width="282" height="509" loading="lazy">দ্য স্টার<small>২–৫ সপ্তাহ</small></a><a href="en/tarot-ten-of-cups.html"><img src="/images/tarot/ten-of-cups.webp" alt="" width="282" height="509" loading="lazy">টেন অফ কাপস<small>১–২ মাস</small></a><a href="en/tarot-ten-of-pentacles.html"><img src="/images/tarot/ten-of-pentacles.webp" alt="" width="282" height="509" loading="lazy">টেন অফ পেন্টাকলস<small>১–২ মাস</small></a><a href="en/tarot-the-magician.html"><img src="/images/tarot/the-magician.webp" alt="" width="282" height="509" loading="lazy">দ্য ম্যাজিশিয়ান<small>১–৩ সপ্তাহ</small></a><a href="en/tarot-wheel-of-fortune.html"><img src="/images/tarot/wheel-of-fortune.webp" alt="" width="282" height="509" loading="lazy">হুইল অফ ফরচুন<small>২–৪ সপ্তাহ</small></a><a href="en/tarot-the-empress.html"><img src="/images/tarot/the-empress.webp" alt="" width="282" height="509" loading="lazy">দ্য এম্প্রেস<small>৩–৬ সপ্তাহ</small></a><a href="en/tarot-nine-of-cups.html"><img src="/images/tarot/nine-of-cups.webp" alt="" width="282" height="509" loading="lazy">নাইন অফ কাপস<small>৩–৯ সপ্তাহ</small></a><a href="en/tarot-ace-of-pentacles.html"><img src="/images/tarot/ace-of-pentacles.webp" alt="" width="282" height="509" loading="lazy">এস অফ পেন্টাকলস<small>১–২ সপ্তাহ</small></a></div></div>
-<div class="jc-sec"><h2>“এখন নয়” বলা কার্ড</h2><div class="tq-grid"><a href="en/tarot-ten-of-swords.html"><img src="/images/tarot/ten-of-swords.webp" alt="" width="282" height="509" loading="lazy">টেন অফ সোর্ডস<small>১–২ মাস</small></a><a href="en/tarot-the-tower.html"><img src="/images/tarot/the-tower.webp" alt="" width="282" height="509" loading="lazy">দ্য টাওয়ার<small>কয়েক দিনের মধ্যে হঠাৎ</small></a><a href="en/tarot-three-of-swords.html"><img src="/images/tarot/three-of-swords.webp" alt="" width="282" height="509" loading="lazy">থ্রি অফ সোর্ডস<small>৩–৬ সপ্তাহ</small></a><a href="en/tarot-nine-of-swords.html"><img src="/images/tarot/nine-of-swords.webp" alt="" width="282" height="509" loading="lazy">নাইন অফ সোর্ডস<small>৩–৯ সপ্তাহ</small></a><a href="en/tarot-five-of-cups.html"><img src="/images/tarot/five-of-cups.webp" alt="" width="282" height="509" loading="lazy">ফাইভ অফ কাপস<small>৪–৬ সপ্তাহ</small></a><a href="en/tarot-five-of-swords.html"><img src="/images/tarot/five-of-swords.webp" alt="" width="282" height="509" loading="lazy">ফাইভ অফ সোর্ডস<small>৪–৬ সপ্তাহ</small></a><a href="en/tarot-eight-of-swords.html"><img src="/images/tarot/eight-of-swords.webp" alt="" width="282" height="509" loading="lazy">এইট অফ সোর্ডস<small>১–৪ সপ্তাহ</small></a><a href="en/tarot-five-of-pentacles.html"><img src="/images/tarot/five-of-pentacles.webp" alt="" width="282" height="509" loading="lazy">ফাইভ অফ পেন্টাকলস<small>৪–৬ সপ্তাহ</small></a></div><p><a href="en/tarot-card-meanings.html">সব ৭৮ কার্ডের অর্থ (হিন্দি) →</a></p></div>
-<div class="jc-sec"><h2>ট্যারো না কুণ্ডলী?</h2><p>ট্যারো কোনো একটি প্রশ্নে এখনকার দিশা জানায়। “কবে” ও “কেন”-র জন্য কুণ্ডলী, দশা ও গোচর বেশি ভরসাযোগ্য। <a href="bn/kundali.html">বিনামূল্যে কুণ্ডলী →</a> · <a href="bn/consultation.html">জ্যোতিষীর সঙ্গে কথা, ₹৩০১ থেকে</a></p><p>আরও পড়ুন: <a href="bn/love-tarot.html">লাভ ট্যারো</a> · <a href="bn/ex-back-tarot.html">প্রাক্তন ফিরে আসবে?</a> · <a href="bn/career-tarot.html">কেরিয়ার ট্যারো</a> · <a href="bn/7-card-tarot.html">৭ কার্ড ট্যারো</a> · <a href="bn/marriage-tarot.html">বিবাহ ট্যারো</a></p></div>
-<p class="jc-note" style="margin:18px 0 28px">ট্যারো পথনির্দেশ ও আত্মচিন্তার মাধ্যম, পাকা ভবিষ্যদ্বাণী নয়।</p></div>
-<script src="tarot-cards.js?v=2" defer></script><script src="jt-tarot-quick.js?v=3" defer></script>
+<main class="rp pg" id="main"><nav aria-label="Breadcrumb" class="rs-crumb"><a href="bn/">হোম</a> / <a href="bn/tarot.html">ট্যারো</a> / <span>হ্যাঁ বা না ট্যারো</span></nav>
+<section><h1>হ্যাঁ বা না ট্যারো: একটি কার্ডে সঙ্গে সঙ্গে উত্তর</h1><p class="rp-lead">মনে একটি স্পষ্ট প্রশ্ন ভাবুন, যেমন “আমি কি এই চাকরি পাব?”, আর একটি কার্ড তুলুন। কার্ড সোজা না উল্টো, তা থেকে হ্যাঁ, হয়তো বা এখন নয়-এর ইঙ্গিত মেলে।</p></section>
+<div class="tq-draw" data-ctx="yes" data-full="bn/tarot.html?q=gen_wish" data-lang="hi" id="tqDraw"><h2>একটি কার্ড তুলুন</h2><p>চোখ বন্ধ করে প্রশ্ন ভাবুন, তারপর বোতাম চাপুন। (বিনামূল্যে · কোনো তথ্য নেওয়া হয় না)</p>
+<div class="pg-go"><button class="kn-btn" id="tqBtn" type="button">কার্ড তুলুন</button><a class="kn-btn line" href="bn/tarot.html?q=gen_wish">৩ কার্ডের পুরো রিডিং</a></div> <div aria-live="polite" class="tq-out" id="tqOut"></div></div>
+<section class="rp-s"><h2>ঠিক প্রশ্ন কীভাবে করবেন</h2><ul><li>একবারে একটিই প্রশ্ন, স্পষ্ট ও ছোট।</li><li>“কী হবে?”-র চেয়ে ভালো “আমার কী করা উচিত?”, তাহলে পরামর্শ বেশি কাজে লাগে।</li><li>একই প্রশ্ন বারবার করবেন না; প্রথম কার্ডটিই ধরুন।</li></ul></section>
+<section class="rp-s"><h2>“হ্যাঁ”-র দিকে ইশারা করা কার্ড</h2><div class="tq-grid"><a href="en/tarot-the-sun.html"><img alt="" height="509" loading="lazy" src="/images/tarot/the-sun.webp" width="282"/>দ্য সান<small>১–৪ সপ্তাহ</small></a><a href="en/tarot-the-world.html"><img alt="" height="509" loading="lazy" src="/images/tarot/the-world.webp" width="282"/>দ্য ওয়ার্ল্ড<small>৩–৬ সপ্তাহ</small></a><a href="en/tarot-the-star.html"><img alt="" height="509" loading="lazy" src="/images/tarot/the-star.webp" width="282"/>দ্য স্টার<small>২–৫ সপ্তাহ</small></a><a href="en/tarot-ten-of-cups.html"><img alt="" height="509" loading="lazy" src="/images/tarot/ten-of-cups.webp" width="282"/>টেন অফ কাপস<small>১–২ মাস</small></a><a href="en/tarot-ten-of-pentacles.html"><img alt="" height="509" loading="lazy" src="/images/tarot/ten-of-pentacles.webp" width="282"/>টেন অফ পেন্টাকলস<small>১–২ মাস</small></a><a href="en/tarot-the-magician.html"><img alt="" height="509" loading="lazy" src="/images/tarot/the-magician.webp" width="282"/>দ্য ম্যাজিশিয়ান<small>১–৩ সপ্তাহ</small></a><a href="en/tarot-wheel-of-fortune.html"><img alt="" height="509" loading="lazy" src="/images/tarot/wheel-of-fortune.webp" width="282"/>হুইল অফ ফরচুন<small>২–৪ সপ্তাহ</small></a><a href="en/tarot-the-empress.html"><img alt="" height="509" loading="lazy" src="/images/tarot/the-empress.webp" width="282"/>দ্য এম্প্রেস<small>৩–৬ সপ্তাহ</small></a><a href="en/tarot-nine-of-cups.html"><img alt="" height="509" loading="lazy" src="/images/tarot/nine-of-cups.webp" width="282"/>নাইন অফ কাপস<small>৩–৯ সপ্তাহ</small></a><a href="en/tarot-ace-of-pentacles.html"><img alt="" height="509" loading="lazy" src="/images/tarot/ace-of-pentacles.webp" width="282"/>এস অফ পেন্টাকলস<small>১–২ সপ্তাহ</small></a></div></section>
+<section class="rp-s"><h2>“এখন নয়” বলা কার্ড</h2><div class="tq-grid"><a href="en/tarot-ten-of-swords.html"><img alt="" height="509" loading="lazy" src="/images/tarot/ten-of-swords.webp" width="282"/>টেন অফ সোর্ডস<small>১–২ মাস</small></a><a href="en/tarot-the-tower.html"><img alt="" height="509" loading="lazy" src="/images/tarot/the-tower.webp" width="282"/>দ্য টাওয়ার<small>কয়েক দিনের মধ্যে হঠাৎ</small></a><a href="en/tarot-three-of-swords.html"><img alt="" height="509" loading="lazy" src="/images/tarot/three-of-swords.webp" width="282"/>থ্রি অফ সোর্ডস<small>৩–৬ সপ্তাহ</small></a><a href="en/tarot-nine-of-swords.html"><img alt="" height="509" loading="lazy" src="/images/tarot/nine-of-swords.webp" width="282"/>নাইন অফ সোর্ডস<small>৩–৯ সপ্তাহ</small></a><a href="en/tarot-five-of-cups.html"><img alt="" height="509" loading="lazy" src="/images/tarot/five-of-cups.webp" width="282"/>ফাইভ অফ কাপস<small>৪–৬ সপ্তাহ</small></a><a href="en/tarot-five-of-swords.html"><img alt="" height="509" loading="lazy" src="/images/tarot/five-of-swords.webp" width="282"/>ফাইভ অফ সোর্ডস<small>৪–৬ সপ্তাহ</small></a><a href="en/tarot-eight-of-swords.html"><img alt="" height="509" loading="lazy" src="/images/tarot/eight-of-swords.webp" width="282"/>এইট অফ সোর্ডস<small>১–৪ সপ্তাহ</small></a><a href="en/tarot-five-of-pentacles.html"><img alt="" height="509" loading="lazy" src="/images/tarot/five-of-pentacles.webp" width="282"/>ফাইভ অফ পেন্টাকলস<small>৪–৬ সপ্তাহ</small></a></div><p><a href="en/tarot-card-meanings.html">সব ৭৮ কার্ডের অর্থ</a></p></section>
+<section class="rp-s"><h2>ট্যারো না কুণ্ডলী?</h2><p>ট্যারো কোনো একটি প্রশ্নে এখনকার দিশা জানায়। “কবে” ও “কেন”-র জন্য কুণ্ডলী, দশা ও গোচর বেশি ভরসাযোগ্য। <a href="bn/kundali.html">বিনামূল্যে কুণ্ডলী</a> · <a href="bn/consultation.html">জ্যোতিষীর সঙ্গে কথা, ₹৩০১ থেকে</a></p><p>আরও পড়ুন: <a href="bn/love-tarot.html">লাভ ট্যারো</a> · <a href="bn/ex-back-tarot.html">প্রাক্তন ফিরে আসবে?</a> · <a href="bn/career-tarot.html">কেরিয়ার ট্যারো</a> · <a href="bn/7-card-tarot.html">৭ কার্ড ট্যারো</a> · <a href="bn/marriage-tarot.html">বিবাহ ট্যারো</a></p></section>
+<p class="rp-sm rp-note">ট্যারো পথনির্দেশ ও আত্মচিন্তার মাধ্যম, পাকা ভবিষ্যদ্বাণী নয়।</p>
+<script defer="" src="tarot-cards.js?v=2"></script><script defer="" src="jt-tarot-quick.js?v=4"></script>
 </main>
 <footer class="jt-footer no-print">
     <div class="jt-footer-cta">
