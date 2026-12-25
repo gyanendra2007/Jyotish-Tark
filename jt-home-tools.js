@@ -108,7 +108,7 @@
     m: function (box) {
       var miss = [], b = readP("b", { time: 1, place: 1 }, miss), g = readP("g", { time: 1, place: 1 }, miss); if (miss.length) return fail(box, miss);
       if (BN) return go("bn/kundali-milan.html", [["b", b], ["g", g]].reduce(function (l, x) { return l.concat([["n", x[1].name], ["d", x[1].dob], ["t", x[1].time], ["p", x[1].place]].map(function (y) { return ['.bk-m [name="' + x[0] + y[0] + '"]', y[1]]; })); }, []), ".bk-m", "milan");
-      go("guna-milan-calculator.html", [["#gbName", b.name], ["#gbDob", b.dob], ["#gbTime", b.time], ["#gbPlace", b.place, b.lat, b.lng], ["#ggName", g.name], ["#ggDob", g.dob], ["#ggTime", g.time], ["#ggPlace", g.place, g.lat, g.lng]], "#gmForm", "milan");
+      go("guna-milan-calculator.html", [["#gb_Name", b.name], ["#gb_Dob", b.dob], ["#gb_Time", b.time], ["#gb_Place", b.place, b.lat, b.lng], ["#gg_Name", g.name], ["#gg_Dob", g.dob], ["#gg_Time", g.time], ["#gg_Place", g.place, g.lat, g.lng]], "#gmForm", "milan");
     },
     kp: function (box) {
       var miss = [], a = readP("kp", { time: 1, place: 1, nameReq: 1 }, miss); if (miss.length) return fail(box, miss);

@@ -1,5 +1,5 @@
 /* Jyotish Tark: guna milan (ashtakoot, 36 guna) on guna-milan-calculator (hi, en) and bn/kundali-milan.
-   The form is in the page (#gmForm: gb… = boy, gg… = girl); this file reads it, shows the result in #gmRes and
+   The form is in the page (#gmForm: gb_… = boy, gg_… = girl; the _ keeps jt-site.js from filling both with one saved person); this file reads it, shows the result in #gmRes and
    makes the "send a link to your partner" form (#invite, #inv=, #res=; the details travel only inside the link).
    Points: JTCalc.ashtakoot. By name / by date / full: JTMilan.resolve (jt-naam-milan.js). Bengali words: JTBnMilan (bn-astro.js). */
 (function () {
@@ -9,7 +9,7 @@
   const N = (x) => (BN ? B().num(x) : String(x)), pt = (n) => N(n % 1 ? n.toFixed(1) : n), W = (x) => (BN ? B().label(x) : x);
   const RS = (s) => (BN ? B().RS[s - 1] : C.RASHI[s - 1]), NK = (n) => (BN ? B().NK[n - 1] : C.NAK[n - 1]);
   const BOY = T("लड़का", "Boy", "পাত্র"), GIRL = T("लड़की", "Girl", "পাত্রী"), END = EN ? "." : "।";
-  const form = $("#gmForm"), res = $("#gmRes"), inv = $("#gmInv"), TPL = $("#gbBox").cloneNode(true);
+  const form = $("#gmForm"), res = $("#gmRes"), inv = $("#gmInv"), TPL = $("#gb_Box").cloneNode(true);
   const WAIT = `<p>${T("गणना हो रही है…", "Calculating…", "হিসাব হচ্ছে…")}</p>`;
   const FAIL = `<p class="kn-e">${T("पेज पूरा लोड नहीं हुआ। दोबारा कोशिश करें।", "The page did not load fully. Please try again.", "পেজ পুরো লোড হয়নি। আবার চেষ্টা করুন।")}</p>`;
   const MEAN = T("काम और अहं का तालमेल|आपसी आकर्षण|भाग्य और कुशलता|स्वभाव और निकटता|सोच का मेल|व्यवहार का मेल|प्रेम, परिवार और समृद्धि|परंपरा में संतान और कुल", "Work and ego in step|Mutual attraction|Fortune and well-being|Nature and closeness|Meeting of minds|Behaviour|Love, family and prosperity|Children and family line, by tradition", "কাজ ও অহংয়ের মিল|পারস্পরিক আকর্ষণ|ভাগ্য ও কুশল|স্বভাব ও ঘনিষ্ঠতা|চিন্তার মিল|আচরণের মিল|ভালোবাসা, পরিবার ও সমৃদ্ধি|প্রথায় সন্তান ও বংশ").split("|");
@@ -30,26 +30,26 @@
   const mode = () => (form.dataset.mode === "name" ? "name" : "birth");
   function setMode(m) { form.dataset.mode = m; const r = form.querySelector(`input[name=gmMode][value=${m}]`); if (r) r.checked = true; form.querySelectorAll(".kn-e").forEach((e) => { e.hidden = true; }); form.querySelectorAll("[aria-invalid]").forEach((e) => e.removeAttribute("aria-invalid")); }
   form.querySelectorAll("input[name=gmMode]").forEach((r) => r.addEventListener("change", () => { setMode(r.value); C.track("milan_mode", { mode: r.value }); }));
-  ["gb", "gg"].forEach((p) => { C.placeSearch($("#" + p + "Place"), $("#" + p + "PlaceList")); $("#" + p + "Name").addEventListener("input", (e) => bad(e.target, "")); });
+  ["gb_", "gg_"].forEach((p) => { C.placeSearch($("#" + p + "Place"), $("#" + p + "PlaceList")); $("#" + p + "Name").addEventListener("input", (e) => bad(e.target, "")); });
   window.JTDmy.init(form);
 
   let pick = {}, lastNames = "";
   form.addEventListener("submit", (e) => { e.preventDefault(); match(); });
   function match() {
-    const nm = mode() === "name", X = [["gb", BOY], ["gg", GIRL]]; let first = null;
+    const nm = mode() === "name", X = [["gb_", BOY], ["gg_", GIRL]]; let first = null;
     X.forEach(([p]) => { const f = nm ? bad($("#" + p + "Name"), $("#" + p + "Name").value.trim() ? "" : T("नाम लिखिए, हिंदी या अंग्रेज़ी में।", "Write the name, in English or Hindi.", "নাম লিখুন, বাংলা বা ইংরেজিতে।")) : (bad($("#" + p + "Name"), ""), dmy(p, true)); first = first || f; });
     if (first) return stop(first);
     const [a, b] = X.map(([p]) => { const o = read(p); return nm ? { name: o.name, dob: "", time: "", place: "", lat: NaN, lng: NaN } : o; });
     const key = a.name + "|" + b.name; if (key !== lastNames) { pick = {}; lastNames = key; }
     const go = () => {
       let r; try { r = window.JTMilan.resolve(a, b, pick); } catch (er) { res.innerHTML = FAIL; return; }
-      if (r.badName) { res.innerHTML = ""; return stop(bad($(r.badName === "b" ? "#ggName" : "#gbName"), T("यह नाम पढ़ा नहीं जा सका। हिंदी या अंग्रेज़ी में लिखिए।", "This name could not be read. Please write it in English or Hindi.", "এই নাম পড়া গেল না। বাংলা বা ইংরেজিতে লিখুন।"))); }
+      if (r.badName) { res.innerHTML = ""; return stop(bad($(r.badName === "b" ? "#gg_Name" : "#gb_Name"), T("यह नाम पढ़ा नहीं जा सका। हिंदी या अंग्रेज़ी में लिखिए।", "This name could not be read. Please write it in English or Hindi.", "এই নাম পড়া গেল না। বাংলা বা ইংরেজিতে লিখুন।"))); }
       show(a, b, r);
     };
     res.innerHTML = WAIT;
     if (nm) go(); else C.ready(go, () => { res.innerHTML = FAIL; });
   }
-  function edit(m) { document.body.classList.remove("gm-done", "gm-inv"); inv.innerHTML = ""; if (m) setMode(m); const f = m === "birth" ? ["#gbDob", "#ggDob"].map((s) => $(s)).filter((x) => !x.value).map((x) => $("[data-d]", x.closest("[data-dmy]")))[0] || ["#gbTime", "#gbPlace", "#ggTime", "#ggPlace"].map((s) => $(s)).filter((x) => !x.value)[0] : null; res.innerHTML = ""; if (f) stop(f); else window.scrollTo(0, 0); }
+  function edit(m) { document.body.classList.remove("gm-done", "gm-inv"); inv.innerHTML = ""; if (m) setMode(m); const f = m === "birth" ? ["#gb_Dob", "#gg_Dob"].map((s) => $(s)).filter((x) => !x.value).map((x) => $("[data-d]", x.closest("[data-dmy]")))[0] || ["#gb_Time", "#gb_Place", "#gg_Time", "#gg_Place"].map((s) => $(s)).filter((x) => !x.value)[0] : null; res.innerHTML = ""; if (f) stop(f); else window.scrollTo(0, 0); }
 
   // ---------- result ----------
   const verdict = (t) => (t >= 32 ? T("उत्तम मेल", "Excellent match", "উত্তম মিল") : t >= 25 ? T("अच्छा मेल", "Good match", "ভালো মিল") : t >= 18 ? T("सामान्य मेल", "Average match", "সাধারণ মিল") : T("18 से कम गुण", "Fewer than 18 points", "১৮-র কম গুণ"));
@@ -132,22 +132,22 @@
   const url = () => location.href.split("#")[0].split("?")[0];
   // one person's boxes, copied from the page's own form with other ids
   function person(p) {
-    const d = TPL.cloneNode(true); d.id = p + "Box"; $(".gm-h", d).remove(); d.classList.remove("gm-p"); if (p === "iv") $(".kn-l .gm-b", d).remove();
-    d.querySelectorAll("[id^=gb],[for^=gb],[aria-controls^=gb]").forEach((x) => ["id", "for", "aria-controls"].forEach((k) => { const v = x.getAttribute(k); if (v && v.startsWith("gb")) x.setAttribute(k, p + v.slice(2)); }));
+    const d = TPL.cloneNode(true); d.id = p + "Box"; $(".gm-h", d).remove(); d.classList.remove("gm-p"); if (p === "iv_") $(".kn-l .gm-b", d).remove();
+    d.querySelectorAll("[id^=gb_],[for^=gb_],[aria-controls^=gb_]").forEach((x) => ["id", "for", "aria-controls"].forEach((k) => { const v = x.getAttribute(k); if (v && v.startsWith("gb_")) x.setAttribute(k, p + v.slice(3)); }));
     return d.outerHTML;
   }
   function wire(p) { window.JTDmy.init(inv); C.placeSearch($("#" + p + "Place"), $("#" + p + "PlaceList")); }
   function invite() {
     document.body.classList.add("gm-inv"); res.innerHTML = "";
     inv.innerHTML = `<h2 tabindex="-1">${T("साथी को लिंक भेजकर मिलान", "Match by sending your partner a link", "সঙ্গীকে লিংক পাঠিয়ে মিলান")}</h2><p class="rp-lead">${T("अपना विवरण भरें और लिंक भेजें। साथी अपनी जन्म तिथि भरेंगे और दोनों का मिलान खुल जाएगा। आपका विवरण सिर्फ़ उस लिंक के अंदर रहता है।", "Fill in your details and send the link. Your partner adds their date of birth and the match opens. Your details stay only inside that link.", "নিজের তথ্য দিন আর লিংক পাঠান। সঙ্গী নিজের জন্মতারিখ দিলেই দুজনের মিলান খুলবে। আপনার তথ্য শুধু ওই লিংকের ভেতরে থাকে।")}</p>
-      <form id="ivForm" class="kn-f" novalidate autocomplete="off"><fieldset class="kn-r"><legend>${T("मैं हूँ", "I am", "আমি")}</legend><div class="kn-g two"><label><input type="radio" name="ivSelf" value="m" checked><span>${BOY}</span></label><label><input type="radio" name="ivSelf" value="f"><span>${GIRL}</span></label></div></fieldset>${person("iv")}
+      <form id="ivForm" class="kn-f" novalidate autocomplete="off"><fieldset class="kn-r"><legend>${T("मैं हूँ", "I am", "আমি")}</legend><div class="kn-g two"><label><input type="radio" name="ivSelf" value="m" checked><span>${BOY}</span></label><label><input type="radio" name="ivSelf" value="f"><span>${GIRL}</span></label></div></fieldset>${person("iv_")}
         <div class="gm-go"><button type="submit" class="kn-btn">${T("लिंक बनाएँ", "Make the link", "লিংক তৈরি করুন")}</button></div></form><div id="ivOut"></div><button type="button" class="kn-lk" data-back>${T("दोनों का विवरण खुद भरूँगा/भरूँगी", "I will fill in both myself", "দুজনের তথ্য নিজেই দেব")}</button>`;
-    wire("iv"); top(inv);
+    wire("iv_"); top(inv);
     $("[data-back]", inv).addEventListener("click", () => { if (location.hash) history.replaceState(null, "", location.pathname + location.search); edit(""); });
     $("#ivForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const n = $("#ivName"), f = bad(n, n.value.trim() ? "" : T("अपना नाम लिखिए।", "Write your name.", "নিজের নাম লিখুন।")), d = dmy("iv", true); if (f || d) return stop(f || d);
-      const o = read("iv"), link = url() + "#inv=" + enc(pack(o, inv.querySelector("[name=ivSelf]:checked").value));
+      const n = $("#iv_Name"), f = bad(n, n.value.trim() ? "" : T("अपना नाम लिखिए।", "Write your name.", "নিজের নাম লিখুন।")), d = dmy("iv_", true); if (f || d) return stop(f || d);
+      const o = read("iv_"), link = url() + "#inv=" + enc(pack(o, inv.querySelector("[name=ivSelf]:checked").value));
       const msg = T(`${o.name} ने ज्योतिष तर्क पर आपके साथ कुंडली मिलान शुरू किया है। अपनी जन्म तिथि भरिए और हमारा गुण मिलान देखिए: ${link}`, `${o.name} has started a kundali match with you on Jyotish Tark. Add your date of birth and see our match: ${link}`, `${o.name} জ্যোতিষ তর্কে আপনার সঙ্গে কোষ্ঠী মিলান শুরু করেছেন। নিজের জন্মতারিখ দিন আর আমাদের মিলান দেখুন: ${link}`);
       $("#ivOut").innerHTML = `<div class="kn-s"><h2>${T("आपका लिंक तैयार है", "Your link is ready", "আপনার লিংক তৈরি")}</h2><div class="gm-go"><a class="kn-btn pay" target="_blank" rel="noopener" href="${C.waShare(msg)}">${T("WhatsApp पर भेजें", "Send on WhatsApp", "WhatsApp-এ পাঠান")}</a></div><button class="kn-lk" type="button" id="ivCopy">${T("लिंक कॉपी करें", "Copy the link", "লিংক কপি করুন")}</button></div>`;
       const cp = $("#ivCopy"); cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); cp.textContent = T("कॉपी हो गया", "Copied", "কপি হয়েছে"); } catch (er) { prompt("", link); } });
@@ -174,9 +174,9 @@
     const other = A.g === "m" ? "f" : "m", n = esc(A.n || "");
     document.body.classList.add("gm-inv");
     inv.innerHTML = `<h2 tabindex="-1">${T(`${n || "किसी"} ने आपके साथ कुंडली मिलान शुरू किया है`, `${n || "Someone"} has started a kundali match with you`, `${n || "কেউ"} আপনার সঙ্গে কোষ্ঠী মিলান শুরু করেছেন`)}</h2><p class="rp-lead">${T("अपना विवरण भरें। आप दोनों का गुण मिलान तुरंत खुलेगा।", "Fill in your details. The match for both of you opens at once.", "নিজের তথ্য দিন। দুজনের মিলান সঙ্গে সঙ্গে খুলবে।")}</p>
-      <form id="rvForm" class="kn-f" novalidate autocomplete="off">${person("rv")}<div class="gm-go"><button type="submit" class="kn-btn">${T("हमारा मिलान देखें", "See our match", "আমাদের মিলান দেখুন")}</button></div></form>`;
-    wire("rv");
-    $("#rvForm").addEventListener("submit", (e) => { e.preventDefault(); const d = dmy("rv", true); if (d) return stop(d); runPair(A, pack(read("rv"), other)); });
+      <form id="rvForm" class="kn-f" novalidate autocomplete="off">${person("rv_")}<div class="gm-go"><button type="submit" class="kn-btn">${T("हमारा मिलान देखें", "See our match", "আমাদের মিলান দেখুন")}</button></div></form>`;
+    wire("rv_");
+    $("#rvForm").addEventListener("submit", (e) => { e.preventDefault(); const d = dmy("rv_", true); if (d) return stop(d); runPair(A, pack(read("rv_"), other)); });
     C.track("milan_invite_open", {});
   }
   const ib = $("#gmInviteGo"); if (ib) ib.addEventListener("click", invite);

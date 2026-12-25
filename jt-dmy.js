@@ -17,7 +17,13 @@
     }
     [D, M, Y].forEach(function (i) { i.addEventListener("input", to); i.addEventListener("change", to); });
     D.addEventListener("input", function () { if (/^(\d\d|[4-9])$/.test(D.value)) M.focus(); });
-    H.addEventListener("change", from);
+    H.addEventListener("change", function () { if (!H.value) D.value = M.value = Y.value = ""; from(); });
+    // data-keep: the same per-field memory jt-site.js uses for the visible boxes of a couple (jt_f:<id>, this browser only)
+    var KEY = "jt_f:" + H.id;
+    if (H.hasAttribute("data-keep")) {
+      try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (!H.value && o && /^\d{4}-\d\d-\d\d$/.test(o.v)) H.value = o.v; } catch (e) { /* */ }
+      [D, M, Y].forEach(function (i) { i.addEventListener("change", function () { if (H.value) try { localStorage.setItem(KEY, JSON.stringify({ v: H.value })); } catch (e) { /* */ } }); });
+    }
     box.jt = { from: from, err: function (m) { err(box, m); }, check: function (must) {
       if (!D.value && !Y.value) from(); else to();
       var bad = (must || D.value || M.value || Y.value) && !H.value;

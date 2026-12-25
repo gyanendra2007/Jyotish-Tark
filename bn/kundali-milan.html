@@ -31,8 +31,8 @@
 <script src="jt-ai-lite.js?v=4" defer></script>
 <script src="jt-naam-milan.js?v=3" defer></script>
   <script src="bn-astro.js?v=8" defer></script>
-<script src="jt-dmy.js?v=1" defer></script>
-<script src="calc-milan.js?v=8" defer></script>
+<script src="jt-dmy.js?v=2" defer></script>
+<script src="calc-milan.js?v=9" defer></script>
 <script src="jt-report.js?v=1" defer></script>
 
   <script src="jt-site.js?v=218" defer></script>
@@ -83,9 +83,9 @@ html[lang=bn] #main :is(h1,h2){font-family:var(--jt-serif)!important}</style>
         <fieldset class="kn-r"><legend>কীভাবে মেলাবেন</legend>
           <div class="kn-g two"><label><input type="radio" name="gmMode" value="birth" checked><span>জন্মতথ্য দিয়ে</span></label><label><input type="radio" name="gmMode" value="name"><span>শুধু নাম দিয়ে</span></label></div></fieldset>
         <div class="gm-two">
-        <div class="gm-p" id="gbBox" role="group" aria-labelledby="gbH">
-          <p class="gm-h" id="gbH">পাত্র</p>
-          <div class="kn-r"><label class="kn-l" for="gbName">নাম <span class="gm-b">(জরুরি নয়)</span></label><input id="gbName" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
+        <div class="gm-p" id="gb_Box" role="group" aria-labelledby="gb_H">
+          <p class="gm-h" id="gb_H">পাত্র</p>
+          <div class="kn-r"><label class="kn-l" for="gb_Name">নাম <span class="gm-b">(জরুরি নয়)</span></label><input id="gb_Name" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
           <fieldset class="kn-r gm-b" data-dmy>
             <legend>জন্মতারিখ</legend>
             <div class="kn-d">
@@ -94,14 +94,14 @@ html[lang=bn] #main :is(h1,h2){font-family:var(--jt-serif)!important}</style>
               <label><span>সাল</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i" autocomplete="off"></label>
             </div>
             <p class="kn-e" role="alert" hidden></p>
-            <input type="hidden" id="gbDob">
+            <input type="hidden" id="gb_Dob">
           </fieldset>
-          <div class="kn-r gm-b"><label class="kn-l" for="gbTime">জন্মসময়</label><input id="gbTime" type="time" class="kn-i" autocomplete="off"><p class="kn-n">জানা না থাকলে খালি রাখুন।</p><p class="kn-e" role="alert" hidden></p></div>
-          <div class="kn-r gm-b"><label class="kn-l" for="gbPlace">জন্মের শহর</label><div class="gm-pl"><input id="gbPlace" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="যেমন Kolkata" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gbPlaceList"><ul id="gbPlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gb_Time">জন্মসময়</label><input id="gb_Time" type="time" class="kn-i" autocomplete="off"><p class="kn-n">জানা না থাকলে খালি রাখুন।</p><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gb_Place">জন্মের শহর</label><div class="gm-pl"><input id="gb_Place" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="যেমন Kolkata" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gb_PlaceList"><ul id="gb_PlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
         </div>
-        <div class="gm-p" id="ggBox" role="group" aria-labelledby="ggH">
-          <p class="gm-h" id="ggH">পাত্রী</p>
-          <div class="kn-r"><label class="kn-l" for="ggName">নাম <span class="gm-b">(জরুরি নয়)</span></label><input id="ggName" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
+        <div class="gm-p" id="gg_Box" role="group" aria-labelledby="gg_H">
+          <p class="gm-h" id="gg_H">পাত্রী</p>
+          <div class="kn-r"><label class="kn-l" for="gg_Name">নাম <span class="gm-b">(জরুরি নয়)</span></label><input id="gg_Name" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
           <fieldset class="kn-r gm-b" data-dmy>
             <legend>জন্মতারিখ</legend>
             <div class="kn-d">
@@ -110,10 +110,10 @@ html[lang=bn] #main :is(h1,h2){font-family:var(--jt-serif)!important}</style>
               <label><span>সাল</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i" autocomplete="off"></label>
             </div>
             <p class="kn-e" role="alert" hidden></p>
-            <input type="hidden" id="ggDob">
+            <input type="hidden" id="gg_Dob">
           </fieldset>
-          <div class="kn-r gm-b"><label class="kn-l" for="ggTime">জন্মসময়</label><input id="ggTime" type="time" class="kn-i" autocomplete="off"><p class="kn-n">জানা না থাকলে খালি রাখুন।</p><p class="kn-e" role="alert" hidden></p></div>
-          <div class="kn-r gm-b"><label class="kn-l" for="ggPlace">জন্মের শহর</label><div class="gm-pl"><input id="ggPlace" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="যেমন Kolkata" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ggPlaceList"><ul id="ggPlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gg_Time">জন্মসময়</label><input id="gg_Time" type="time" class="kn-i" autocomplete="off"><p class="kn-n">জানা না থাকলে খালি রাখুন।</p><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gg_Place">জন্মের শহর</label><div class="gm-pl"><input id="gg_Place" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="যেমন Kolkata" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gg_PlaceList"><ul id="gg_PlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
         </div>
         </div>
         <div class="gm-go"><button type="submit" class="kn-btn">মিলান দেখুন</button></div>

@@ -43,8 +43,8 @@
     
 <script src="jt-ai-lite.js?v=4" defer></script>
 <script src="jt-naam-milan.js?v=3" defer></script>
-    <script src="jt-dmy.js?v=1" defer></script>
-<script src="calc-milan.js?v=8" defer></script>
+    <script src="jt-dmy.js?v=2" defer></script>
+<script src="calc-milan.js?v=9" defer></script>
 <script src="jt-report.js?v=1" defer></script>
   <script src="en-runtime.js?v=2" defer></script>
 <link rel="stylesheet" href="jt-report.css?v=1">
@@ -91,9 +91,9 @@
         <fieldset class="kn-r"><legend>How to match</legend>
           <div class="kn-g two"><label><input type="radio" name="gmMode" value="birth" checked><span>Birth details</span></label><label><input type="radio" name="gmMode" value="name"><span>Names only</span></label></div></fieldset>
         <div class="gm-two">
-        <div class="gm-p" id="gbBox" role="group" aria-labelledby="gbH">
-          <p class="gm-h" id="gbH">Boy (groom)</p>
-          <div class="kn-r"><label class="kn-l" for="gbName">Name <span class="gm-b">(optional)</span></label><input id="gbName" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
+        <div class="gm-p" id="gb_Box" role="group" aria-labelledby="gb_H">
+          <p class="gm-h" id="gb_H">Boy (groom)</p>
+          <div class="kn-r"><label class="kn-l" for="gb_Name">Name <span class="gm-b">(optional)</span></label><input id="gb_Name" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
           <fieldset class="kn-r gm-b" data-dmy>
             <legend>Date of birth</legend>
             <div class="kn-d">
@@ -102,14 +102,14 @@
               <label><span>Year</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i" autocomplete="off"></label>
             </div>
             <p class="kn-e" role="alert" hidden></p>
-            <input type="hidden" id="gbDob">
+            <input type="hidden" id="gb_Dob">
           </fieldset>
-          <div class="kn-r gm-b"><label class="kn-l" for="gbTime">Time of birth</label><input id="gbTime" type="time" class="kn-i" autocomplete="off"><p class="kn-n">Leave it empty if you do not know it.</p><p class="kn-e" role="alert" hidden></p></div>
-          <div class="kn-r gm-b"><label class="kn-l" for="gbPlace">City of birth</label><div class="gm-pl"><input id="gbPlace" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="e.g. Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gbPlaceList"><ul id="gbPlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gb_Time">Time of birth</label><input id="gb_Time" type="time" class="kn-i" autocomplete="off"><p class="kn-n">Leave it empty if you do not know it.</p><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gb_Place">City of birth</label><div class="gm-pl"><input id="gb_Place" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="e.g. Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gb_PlaceList"><ul id="gb_PlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
         </div>
-        <div class="gm-p" id="ggBox" role="group" aria-labelledby="ggH">
-          <p class="gm-h" id="ggH">Girl (bride)</p>
-          <div class="kn-r"><label class="kn-l" for="ggName">Name <span class="gm-b">(optional)</span></label><input id="ggName" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
+        <div class="gm-p" id="gg_Box" role="group" aria-labelledby="gg_H">
+          <p class="gm-h" id="gg_H">Girl (bride)</p>
+          <div class="kn-r"><label class="kn-l" for="gg_Name">Name <span class="gm-b">(optional)</span></label><input id="gg_Name" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
           <fieldset class="kn-r gm-b" data-dmy>
             <legend>Date of birth</legend>
             <div class="kn-d">
@@ -118,10 +118,10 @@
               <label><span>Year</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i" autocomplete="off"></label>
             </div>
             <p class="kn-e" role="alert" hidden></p>
-            <input type="hidden" id="ggDob">
+            <input type="hidden" id="gg_Dob">
           </fieldset>
-          <div class="kn-r gm-b"><label class="kn-l" for="ggTime">Time of birth</label><input id="ggTime" type="time" class="kn-i" autocomplete="off"><p class="kn-n">Leave it empty if you do not know it.</p><p class="kn-e" role="alert" hidden></p></div>
-          <div class="kn-r gm-b"><label class="kn-l" for="ggPlace">City of birth</label><div class="gm-pl"><input id="ggPlace" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="e.g. Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ggPlaceList"><ul id="ggPlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gg_Time">Time of birth</label><input id="gg_Time" type="time" class="kn-i" autocomplete="off"><p class="kn-n">Leave it empty if you do not know it.</p><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gg_Place">City of birth</label><div class="gm-pl"><input id="gg_Place" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="e.g. Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gg_PlaceList"><ul id="gg_PlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
         </div>
         </div>
         <div class="gm-go"><button type="submit" class="kn-btn">See the match</button></div>

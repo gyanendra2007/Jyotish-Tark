@@ -42,8 +42,8 @@
     
 <script src="jt-ai-lite.js?v=4" defer></script>
 <script src="jt-naam-milan.js?v=3" defer></script>
-    <script src="jt-dmy.js?v=1" defer></script>
-<script src="calc-milan.js?v=8" defer></script>
+    <script src="jt-dmy.js?v=2" defer></script>
+<script src="calc-milan.js?v=9" defer></script>
 <script src="jt-report.js?v=1" defer></script>
 <link rel="stylesheet" href="jt-report.css?v=1">
 <link rel="stylesheet" href="jt-kundali.css?v=3">
@@ -89,9 +89,9 @@
         <fieldset class="kn-r"><legend>मिलान कैसे करना है</legend>
           <div class="kn-g two"><label><input type="radio" name="gmMode" value="birth" checked><span>जन्म विवरण से</span></label><label><input type="radio" name="gmMode" value="name"><span>सिर्फ़ नाम से</span></label></div></fieldset>
         <div class="gm-two">
-        <div class="gm-p" id="gbBox" role="group" aria-labelledby="gbH">
-          <p class="gm-h" id="gbH">लड़का (वर)</p>
-          <div class="kn-r"><label class="kn-l" for="gbName">नाम <span class="gm-b">(ज़रूरी नहीं)</span></label><input id="gbName" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
+        <div class="gm-p" id="gb_Box" role="group" aria-labelledby="gb_H">
+          <p class="gm-h" id="gb_H">लड़का (वर)</p>
+          <div class="kn-r"><label class="kn-l" for="gb_Name">नाम <span class="gm-b">(ज़रूरी नहीं)</span></label><input id="gb_Name" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
           <fieldset class="kn-r gm-b" data-dmy>
             <legend>जन्म तिथि</legend>
             <div class="kn-d">
@@ -100,14 +100,14 @@
               <label><span>साल</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i" autocomplete="off"></label>
             </div>
             <p class="kn-e" role="alert" hidden></p>
-            <input type="hidden" id="gbDob">
+            <input type="hidden" id="gb_Dob">
           </fieldset>
-          <div class="kn-r gm-b"><label class="kn-l" for="gbTime">जन्म समय</label><input id="gbTime" type="time" class="kn-i" autocomplete="off"><p class="kn-n">पता न हो तो खाली छोड़ दें।</p><p class="kn-e" role="alert" hidden></p></div>
-          <div class="kn-r gm-b"><label class="kn-l" for="gbPlace">जन्म का शहर</label><div class="gm-pl"><input id="gbPlace" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="जैसे Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gbPlaceList"><ul id="gbPlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gb_Time">जन्म समय</label><input id="gb_Time" type="time" class="kn-i" autocomplete="off"><p class="kn-n">पता न हो तो खाली छोड़ दें।</p><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gb_Place">जन्म का शहर</label><div class="gm-pl"><input id="gb_Place" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="जैसे Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gb_PlaceList"><ul id="gb_PlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
         </div>
-        <div class="gm-p" id="ggBox" role="group" aria-labelledby="ggH">
-          <p class="gm-h" id="ggH">लड़की (वधू)</p>
-          <div class="kn-r"><label class="kn-l" for="ggName">नाम <span class="gm-b">(ज़रूरी नहीं)</span></label><input id="ggName" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
+        <div class="gm-p" id="gg_Box" role="group" aria-labelledby="gg_H">
+          <p class="gm-h" id="gg_H">लड़की (वधू)</p>
+          <div class="kn-r"><label class="kn-l" for="gg_Name">नाम <span class="gm-b">(ज़रूरी नहीं)</span></label><input id="gg_Name" type="text" class="kn-i" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="kn-e" role="alert" hidden></p></div>
           <fieldset class="kn-r gm-b" data-dmy>
             <legend>जन्म तिथि</legend>
             <div class="kn-d">
@@ -116,10 +116,10 @@
               <label><span>साल</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i" autocomplete="off"></label>
             </div>
             <p class="kn-e" role="alert" hidden></p>
-            <input type="hidden" id="ggDob">
+            <input type="hidden" id="gg_Dob">
           </fieldset>
-          <div class="kn-r gm-b"><label class="kn-l" for="ggTime">जन्म समय</label><input id="ggTime" type="time" class="kn-i" autocomplete="off"><p class="kn-n">पता न हो तो खाली छोड़ दें।</p><p class="kn-e" role="alert" hidden></p></div>
-          <div class="kn-r gm-b"><label class="kn-l" for="ggPlace">जन्म का शहर</label><div class="gm-pl"><input id="ggPlace" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="जैसे Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ggPlaceList"><ul id="ggPlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gg_Time">जन्म समय</label><input id="gg_Time" type="time" class="kn-i" autocomplete="off"><p class="kn-n">पता न हो तो खाली छोड़ दें।</p><p class="kn-e" role="alert" hidden></p></div>
+          <div class="kn-r gm-b"><label class="kn-l" for="gg_Place">जन्म का शहर</label><div class="gm-pl"><input id="gg_Place" type="text" class="kn-i" autocomplete="off" spellcheck="false" placeholder="जैसे Lucknow" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gg_PlaceList"><ul id="gg_PlaceList" role="listbox" hidden></ul></div><p class="kn-e" role="alert" hidden></p></div>
         </div>
         </div>
         <div class="gm-go"><button type="submit" class="kn-btn">मिलान देखें</button></div>
