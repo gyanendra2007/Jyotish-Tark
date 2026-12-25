@@ -421,7 +421,7 @@
       C.turnDone = !(C.partAt && Date.now() - C.partAt < 9000);
       if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
       if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
-      caption(); C.drop = false; if (!slip()) { rescue(); lateAsk(); }
+      caption(); C.drop = false; tongue(); if (!slip()) { rescue(); lateAsk(); }
     }
   }
   // Google makes the speech faster than it is heard, so a question asked over the playing voice used to wait behind the rest of
@@ -433,6 +433,16 @@
     var t = tidy(C.mid).trim(), said = norm(C.lines.slice(-3).filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     if (t.split(/\s+/).length < 3 || !ASKS.test(t) || said.indexOf(norm(t).replace(/[?।]/g, "").trim()) >= 0) return;
     if (playing) { hush(); C.stat.cutin = (C.stat.cutin || 0) + 1; C.drop = !C.turnDone; C.ready.length && (C.ready = []); }
+  }
+  // an English caller on the Hindi page: the voice kept to Hindi, so it is told once, and once more if they change back
+  function tongue() {
+    if (EN || BN) return;
+    var u = C.lines.filter(function (l) { return l[0] === "u"; }).slice(-1)[0]; if (!u) return;
+    var e = (u[1].match(/[a-z']{2,}/gi) || []).length > 2 && !/[\u0900-\u09FF]/.test(u[1]), h = /[\u0900-\u097F]/.test(u[1]) && u[1].split(/\s+/).length > 2;
+    if (e && !C.engOn || h && C.engOn) {
+      C.engOn = e;
+      try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: e ? "[NOTE: the caller speaks English. From your next turn on speak only warm, plain English, the goodbye too, until they speak Hindi. Do not mention this note.]" : "[NOTE: the caller speaks Hindi now. Speak Hindi again.]" }] }], turnComplete: false } })); } catch (x) { /* */ }
+    }
   }
   function lateAsk() {
     var q = tidy(C.mid || "").trim(), at = Date.now(); C.mid = "";
@@ -766,7 +776,7 @@
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
       reply(short ? { ok: true, partial: true, short_answer: short, how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"." + LATER }
-        : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict." + LATER });
+        : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict and nothing discouraging." + LATER });
     }, short ? 50 : 5000);
   }
   var FROM = "Explain this to the caller from these chart_lines only: 4 to 6 warm spoken sentences on why the chart says so and what it means in daily life. Hindi names for planets and signs. Never say that you cannot see it. ";
@@ -800,7 +810,7 @@
   var HS = { career: [10, 6], jobtype: [10, 7], field: [10, 5], govtjob: [10, 6], money: [2, 11], income: [11, 2], marriage: [7], marriagetime: [7], spouse: [7], lovetime: [5, 7], studies: [4, 5], health: [1, 6], family: [4, 2], foreign: [12, 9], manglik: [7, 1], nature: [1, 4] };
   function houseLines(tp) {
     var f = String(C.full || ""), out = [], h = f.match(/^- HOUSES[^\n]*/m), p = f.match(/^- PLANETS[^\n]*/m);
-    (HS[tp] || [1, 9]).forEach(function (n) { var m = h && h[0].match(new RegExp("H" + n + " [^|]*")); if (m) out.push(m[0].trim()); });
+    (HS[tp] || [1, 9]).forEach(function (n) { var m = h && h[0].match(new RegExp("H" + n + " [^|]*")); if (m) out.push(m[0].replace(/; SAV[^|]*/, "").trim()); });
     if (p) out.push(p[0].slice(2));
     return out;
   }
