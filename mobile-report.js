@@ -261,27 +261,27 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.6pt}ta
     const out = document.getElementById("nmMobOut");
     if (!out || !d || !d.digits || d.digits.length !== 10) return;
     if (!document.getElementById("mr-css")) { const s = document.createElement("style"); s.id = "mr-css"; s.textContent = OCSS; document.head.appendChild(s); }
-    const en = d.lang === "en", T = (h, e) => (en ? e : h);
+    const en = d.lang !== "hi", bn = d.lang === "bn", T = (h, e, b) => (bn && b ? b : en ? e : h);
     const box = document.createElement("div");
     box.className = "mr-offer"; box.id = "mrOffer";
-    box.innerHTML = `<div class="mr-cv" aria-hidden="true">॥ ${T("ज्योतिष तर्क", "JYOTISH TARK")} ॥<b>${T("मोबाइल नंबर रिपोर्ट", "Mobile Number Report")}</b><div class="n">${d.digits.split("").map((x) => `<span>${x}</span>`).join("")}</div>${T("8 अध्याय · PDF", "8 chapters · PDF")}</div>
-      <div><h4>${T(`पूरी रिपोर्ट, ₹${PRICE}`, `Full report, ₹${PRICE}`)}</h4>
-      <ul><li>${T("8 अध्याय की PDF, हिंदी या अंग्रेज़ी में", "An 8-chapter PDF, in Hindi or English")}</li><li>${T("मूलांक, भाग्यांक और नाम से पूरा मेल, स्कोर का पूरा हिसाब", "Full match with birth, life path and name numbers, score explained")}</li><li>${T("अंक-दर-अंक विश्लेषण, लो शू ग्रिड, काम-धन-रिश्तों पर असर", "Digit-by-digit analysis, Lo Shu grid, effect on work, money and relationships")}</li><li>${T("आसान उपाय, नंबर बदले बिना", "Simple remedies, without changing your number")}</li></ul>
-      <div class="mr-row"><label>${T("रिपोर्ट पर नाम", "Name on the report")}<input id="mrName" type="text" autocomplete="name" maxlength="60" value="${esc(d.name || "")}" placeholder="${T("जैसे Rahul Sharma", "e.g. Rahul Sharma")}"></label>
-      <label style="flex:0 1 150px">${T("रिपोर्ट की भाषा", "Report language")}<select id="mrLang"><option value="hi"${en ? "" : " selected"}>हिंदी</option><option value="en"${en ? " selected" : ""}>English</option></select></label></div>
-      ${d.dob ? "" : `<div class="mr-row" style="margin-top:8px"><label>${T("जन्म तिथि", "Date of birth")}<input id="mrDob" type="date"></label></div>`}
+    box.innerHTML = `<div class="mr-cv" aria-hidden="true">॥ ${T("ज्योतिष तर्क", "JYOTISH TARK", "জ্যোতিষ তর্ক")} ॥<b>${T("मोबाइल नंबर रिपोर्ट", "Mobile Number Report", "মোবাইল নম্বর রিপোর্ট")}</b><div class="n">${d.digits.split("").map((x) => `<span>${x}</span>`).join("")}</div>${T("8 अध्याय · PDF", "8 chapters · PDF", "৮ অধ্যায় · PDF")}</div>
+      <div><h4>${T(`पूरी रिपोर्ट, ₹${PRICE}`, `Full report, ₹${PRICE}`, "সম্পূর্ণ রিপোর্ট, ₹১৯৯")}</h4>
+      <ul><li>${T("8 अध्याय की PDF, हिंदी या अंग्रेज़ी में", "An 8-chapter PDF, in Hindi or English", "৮ অধ্যায়ের PDF, ইংরেজি বা হিন্দিতে")}</li><li>${T("मूलांक, भाग्यांक और नाम से पूरा मेल, स्कोर का पूरा हिसाब", "Full match with birth, life path and name numbers, score explained", "মূলাঙ্ক, ভাগ্যাঙ্ক ও নামের সঙ্গে পুরো মিল, স্কোরের পুরো হিসাব")}</li><li>${T("अंक-दर-अंक विश्लेषण, लो शू ग्रिड, काम-धन-रिश्तों पर असर", "Digit-by-digit analysis, Lo Shu grid, effect on work, money and relationships", "প্রতিটি অঙ্কের বিশ্লেষণ, লো শু গ্রিড, কাজ-অর্থ-সম্পর্কে প্রভাব")}</li><li>${T("आसान उपाय, नंबर बदले बिना", "Simple remedies, without changing your number", "সহজ উপায়, নম্বর না বদলে")}</li></ul>
+      <div class="mr-row"><label>${T("रिपोर्ट पर नाम", "Name on the report", "রিপোর্টে নাম")}<input id="mrName" type="text" autocomplete="name" maxlength="60" value="${esc(d.name || "")}" placeholder="${T("जैसे Rahul Sharma", "e.g. Rahul Sharma", "যেমন Rahul Sharma")}"></label>
+      <label style="flex:0 1 150px">${T("रिपोर्ट की भाषा", "Report language", "রিপোর্টের ভাষা")}<select id="mrLang"><option value="hi"${en ? "" : " selected"}>हिंदी</option><option value="en"${en ? " selected" : ""}>English</option></select></label></div>
+      ${d.dob ? "" : `<div class="mr-row" style="margin-top:8px"><label>${T("जन्म तिथि", "Date of birth", "জন্মতারিখ")}<input id="mrDob" type="date"></label></div>`}
       <p class="mr-err" id="mrErr" aria-live="polite"></p>
-      <div class="mr-row"><span class="mr-price">₹${PRICE}</span><button type="button" class="mr-buy" id="mrBuy">${T(`पूरी रिपोर्ट लें, ₹${PRICE}`, `Get the full report, ₹${PRICE}`)}</button></div>
+      <div class="mr-row"><span class="mr-price">₹${PRICE}</span><button type="button" class="mr-buy" id="mrBuy">${T(`पूरी रिपोर्ट लें, ₹${PRICE}`, `Get the full report, ₹${PRICE}`, "সম্পূর্ণ রিপোর্ট নিন, ₹১৯৯")}</button></div>
       <div data-promo></div>
-      <p class="mr-sm">${T("भुगतान UPI से। पुष्टि होते ही रिपोर्ट इसी पेज पर खुलती है। बाद में 'मेरी रिपोर्ट' पेज से दोबारा मिल जाती है।", "Pay by UPI. The report opens on this page as soon as payment is confirmed. You can get it again later from 'My report'.")}</p></div>`;
+      <p class="mr-sm">${T("भुगतान UPI से। पुष्टि होते ही रिपोर्ट इसी पेज पर खुलती है। बाद में 'मेरी रिपोर्ट' पेज से दोबारा मिल जाती है।", "Pay by UPI. The report opens on this page as soon as payment is confirmed. You can get it again later from 'My report'.", "UPI দিয়ে পেমেন্ট। নিশ্চিত হলেই রিপোর্ট এই পাতাতেই খোলে। পরে ‘আমার রিপোর্ট’ পাতা থেকে আবার পাওয়া যায়।")}</p></div>`;
     const old = document.getElementById("mrOffer"); if (old) old.remove();
     const anchor = out.querySelector(".nm-actions");
     if (anchor) anchor.parentNode.insertBefore(box, anchor); else out.appendChild(box);
     const read = () => {
       const name = box.querySelector("#mrName").value.trim(), lang = box.querySelector("#mrLang").value, dob = d.dob || (box.querySelector("#mrDob") || {}).value || "";
       const err = box.querySelector("#mrErr"); err.textContent = "";
-      if (name.length < 2) { err.textContent = T("कृपया रिपोर्ट के लिए नाम लिखें।", "Please enter a name for the report."); box.querySelector("#mrName").focus(); return null; }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) { err.textContent = T("कृपया जन्मतिथि भरें — रिपोर्ट के लिए ज़रूरी है।", "Please enter the date of birth — the report needs it."); return null; }
+      if (name.length < 2) { err.textContent = T("कृपया रिपोर्ट के लिए नाम लिखें।", "Please enter a name for the report.", "রিপোর্টের জন্য নাম লিখুন।"); box.querySelector("#mrName").focus(); return null; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) { err.textContent = T("कृपया जन्मतिथि भरें — रिपोर्ट के लिए ज़रूरी है।", "Please enter the date of birth — the report needs it.", "জন্মতারিখ লিখুন, রিপোর্টের জন্য এটি দরকার।"); return null; }
       ls.set(KEY, JSON.stringify({ mobile: d.digits, dob, name, purpose: d.purpose || "personal", lang, ts: Date.now() }));
       return { name, dob, lang, extra: { mobile: d.digits, purpose: d.purpose || "personal" } };
     };
