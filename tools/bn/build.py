@@ -49,12 +49,12 @@ def build(page):
     head = re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*', lambda m: m[1] + esc(TT.split(" | ")[0]), head)
     head = re.sub(r'\s*<meta name="keywords"[^>]*>', "", head)
     head = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + U + "bn/" + file, head).replace('content="hi_IN"', 'content="bn_IN"')
-    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head).replace("og-naam-en.png", "og-naam-bn.png").replace("og-prashna-en.png", "og-prashna-bn.png").replace("og-ask-en.png", "og-ask-bn.png").replace("og-2027-en.png", "og-2027-bn.png").replace("og-family-en.png", "og-family-bn.png").replace("og-mahina-en.png", "og-mahina-bn.png").replace("og-muhurat-en.png", "og-muhurat-bn.png").replace("og-gift-en.png", "og-gift-bn.png").replace("og-tools-en.png", "og-tools-bn.png").replace("og-akshar-en.png", "og-akshar-bn.png")
+    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head).replace("og-naam-en.png", "og-naam-bn.png").replace("og-prashna-en.png", "og-prashna-bn.png").replace("og-ask-en.png", "og-ask-bn.png").replace("og-2027-en.png", "og-2027-bn.png").replace("og-family-en.png", "og-family-bn.png").replace("og-mahina-en.png", "og-mahina-bn.png").replace("og-muhurat-en.png", "og-muhurat-bn.png").replace("og-gift-en.png", "og-gift-bn.png").replace("og-samay-en.png", "og-samay-bn.png").replace("og-tools-en.png", "og-tools-bn.png").replace("og-akshar-en.png", "og-akshar-bn.png")
     head = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', "", head)
     alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{file if h == "bn" else page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")))
     head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{file}">' + alt, head, count=1)
     head = head.replace("family=Tiro+Devanagari+Hindi&family=Mukta", "family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=Mukta")
-    head = re.sub(r'(<script src="jt-site\.js\?v=\d+" defer></script>)', r'<script src="jt-bn.js?v=7" defer></script>' + "\n  " + r"\1", head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js\?v=\d+" defer></script>)', r'<script src="jt-bn.js?v=8" defer></script>' + "\n  " + r"\1", head, count=1)
     # structured data: page, questions as shown, breadcrumb
     q = [(html.unescape(re.sub(r"<[^>]+>", "", a)).strip(), html.unescape(re.sub(r"<[^>]+>", " ", b)).strip()) for a, b in re.findall(r"<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", main, re.S)]
     q = [(a, re.sub(r"\s+", " ", b)) for a, b in q if a.endswith("?")]
