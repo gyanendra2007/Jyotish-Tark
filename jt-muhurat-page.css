@@ -1,0 +1,6 @@
+/* JYOTISH TARK: personal muhurat (hi, en, bn), on top of jt-report.css, jt-kundali.css and jt-milan.css */
+#main.rp.mu .kn-f { max-width: 480px; margin-top: 20px; } body.mu-done #form, #muRes:empty, .mu [hidden], body.mu-none #contents { display: none !important; } #muRes { padding-top: 8px; }
+.mu-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } #main.rp.mu .kn-f h2 { margin: 28px 0 0; font-size: 24px; }
+#main.rp #muS { margin-top: 20px; border: 0; border-top: 1px solid #E8DCC4; border-bottom: 1px solid #E8DCC4; background: none; } #muS summary { min-height: 52px; } #main.rp #muS[open] { padding-bottom: 20px; } #main.rp #muS > p { margin: 0; padding: 0; } #main.rp #muS .kn-e { margin: 6px 0 0; padding: 0; }
+#main.rp .mu-t { max-width: 480px; margin-top: 16px; } #main.rp .mu-t :is(th, td) { height: 44px; padding: 4px 8px 4px 0; font-size: 17px; } .mu-t tbody th { font-weight: 400; text-align: left; } #main.rp .mu-t tr > :nth-child(n+2) { width: 30%; text-align: right; } #main.rp .mu-t td { font-weight: 400; color: #6B5444; } #main.rp .mu-t td.g { font-weight: 700; color: #14532D; }
+#main.rp #muRes > p { margin-top: 12px; } #main.rp #muPayMsg { color: #B42318; font-weight: 600; } html.jtd #main.rp #muPayMsg { color: #FCA5A5 !important; } html.jtd #main.rp .mu-t td.g { color: #A7F3C0 !important; }

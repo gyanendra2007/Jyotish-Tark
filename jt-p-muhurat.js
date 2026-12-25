@@ -1,7 +1,7 @@
 /* Jyotish Tark — ₹251 personal muhurat report: the public muhurat dates filtered by the person's own Tara bala, Chandra bala and Lagna */
 (function () {
   "use strict";
-  const S = window.JTStore, { C, $, esc } = S, host = $("#ps"); if (!host) return;
+  const S = window.JTStore; if (!S) return; const { C, esc } = S;   // the form, the free count and the pay button are in jt-muhurat-page.js
   const TITLE = "व्यक्तिगत मुहूर्त रिपोर्ट", VAR = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
   const EV = {
     griha: { n: "गृह प्रवेश", two: 1, bans: "खरमास, चातुर्मास, पौष मास और गुरु-शुक्र अस्त", tips: ["प्रवेश के समय कलश, गणेश जी और पहले दाहिना पैर।", "पहले दिन घर में दूध उबालना और दीपक जलाना शुभ माना जाता है।", "प्रवेश के बाद पहली रात घर ख़ाली न छोड़ें।"] },
@@ -16,9 +16,6 @@
   const hm = (t) => { const d = new Date(t + 330 * 6e4 + 3e4), h = d.getUTCHours(); return `${h % 12 || 12}:${p2(d.getUTCMinutes())} ${h < 12 ? "सुबह" : h < 16 ? "दोपहर" : h < 20 ? "शाम" : "रात"}`; };
   const D = (t) => new Date(t + 330 * 6e4), dt = (t) => `${D(t).getUTCDate()} ${C.MON[D(t).getUTCMonth()]} ${D(t).getUTCFullYear()}`;
   const tn = (x) => (x === 29 ? "अमावस्या" : (x < 15 ? "शुक्ल " : "कृष्ण ") + TITHI[x % 15]);
-  const now = new Date(Date.now() + 330 * 6e4), y0 = now.getUTCFullYear(), m0 = now.getUTCMonth();
-  const months = [...Array(12)].map((_, i) => { const d = new Date(Date.UTC(y0, m0 + i, 1)); return { v: `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}`, t: `${C.MON[d.getUTCMonth()]} ${d.getUTCFullYear()}` }; });
-
   function calc(x) {
     const [y, m] = x.from.split("-").map(Number), start = Date.parse(`${x.from}-01T00:00:00+05:30`), from = Math.max(start, x.now || Date.now()), to = Date.UTC(y, m - 1 + x.n, 1) - 330 * 6e4;
     const loc = { lat: x.city.lat, lng: x.city.lng }, P = x.people.map((o) => Object.assign({ name: o.name }, S.people(C.chart(o))));
@@ -38,32 +35,9 @@
     return S.doc(`${E.n} मुहूर्त — ${R.P.map((p) => p.name).join(" और ")}`, P);
   }
 
-  host.className = "jc pst";
-  host.innerHTML = `<div class="jc-card"><h2>किस काम का मुहूर्त चाहिए?</h2><form id="muF" novalidate>
-    <div class="jc-f"><label>काम *<select id="muK">${Object.keys(EV).map((k) => `<option value="${k}">${EV[k].n}</option>`).join("")}</select></label><label>कब से *<select id="muM">${months.map((m) => `<option value="${m.v}">${m.t}</option>`).join("")}</select></label><label>कितने महीने देखें<select id="muN"><option value="3">3 महीने</option><option value="6" selected>6 महीने</option><option value="12">12 महीने</option></select></label>
-    <label>किस शहर में होगा *<input id="mu1Place" type="text" placeholder="जैसे Lucknow" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mu1PlaceList"><ul class="jc-pl" id="mu1PlaceList" role="listbox" hidden></ul></label></div>
-    <fieldset style="margin-top:14px"><legend id="muL1">मुख्य व्यक्ति का जन्म विवरण</legend><div class="jc-f">${C.fields("mu", { nameReq: true })}</div></fieldset>
-    <fieldset id="muS"><legend>पति/पत्नी या साझेदार (वैकल्पिक)</legend><div class="jc-f">${C.fields("mu2", { ac: false })}</div></fieldset>
-    <p class="jc-err" id="muErr" hidden></p><div class="pst-row"><button class="jc-btn l" type="submit">मुफ़्त में देखें — कितने मुहूर्त हैं</button><button class="jc-btn" type="button" id="muPay">₹251 — पूरी रिपोर्ट</button></div></form><div id="muRes" class="jc-res" aria-live="polite"></div>
-    <p class="jc-note">विवाह का मुहूर्त चाहिए? वर-वधू दोनों की कुंडली से चुने मुहूर्त <a href="vivah-milan-report.html">₹399 की विवाह मिलान रिपोर्ट</a> में मिलते हैं।</p></div>`;
-  ["mu", "mu1", "mu2"].forEach((p) => C.placeSearch($(`#${p}Place`), $(`#${p}PlaceList`)));
-  const sync = () => { const e = EV[$("#muK").value]; $("#muS").hidden = !e.two; $("#muL1").textContent = e.child ? "बच्चे का जन्म विवरण" : "मुख्य व्यक्ति का जन्म विवरण"; };
-  $("#muK").addEventListener("change", sync); sync();
-  const q0 = new URLSearchParams(location.search).get("kaam"); if (EV[q0]) { $("#muK").value = q0; sync(); }
-  function read() {
-    const a = C.read("mu", { name: true, time: true, place: true }), miss = a.miss.slice(), c = $("#mu1Place"), people = [a.o];
-    if (!c.value.trim() || isNaN(parseFloat(c.dataset.lat))) miss.unshift("शहर (सूची से चुनें)");
-    if (EV[$("#muK").value].two && ($("#mu2Name").value.trim() || $("#mu2Dob").value)) { const b = C.read("mu2", { name: true, time: true, place: true }); if (b.miss.length) miss.push("दूसरे व्यक्ति का " + b.miss.join(", ")); else people.push(b.o); }
-    if (S.err($("#muErr"), miss)) return null;
-    return { kind: $("#muK").value, from: $("#muM").value, n: +$("#muN").value, city: { n: c.value.trim(), lat: parseFloat(c.dataset.lat), lng: parseFloat(c.dataset.lng) }, people };
-  }
   const pk = (o) => [o.name.slice(0, 40), o.dob, o.time, o.place.slice(0, 60), +(+o.lat).toFixed(4), +(+o.lng).toFixed(4)], up = (a) => ({ name: a[0], dob: a[1], time: a[2], place: a[3], lat: +a[4], lng: +a[5] });
   const open = (x, oid) => S.make(() => { if (!x.kind || !x.people.length) throw new Error("data"); S.show(TITLE, [{ label: TITLE, html: build(x, oid) }], { oid }); }, oid);
-  const buy = () => { const x = read(); if (!x) return; S.busy("<b>मुहूर्त देखे जा रहे हैं…</b><br>कुछ सेकंड रुकें।"); C.ready(() => setTimeout(() => { let n = 0; try { n = calc(x).good.length; } catch (e) { n = -1; } S.busy(null); if (n === 0) { $("#muRes").innerHTML = `<p class="jc-err">इस अवधि में आपके लिए कोई मुहूर्त नहीं मिला, इसलिए भुगतान न करें। महीने बढ़ाकर दोबारा देखें।</p>`; $("#muRes").scrollIntoView({ block: "center" }); return; } pay(x); }, 60), () => { S.busy(null); pay(x); }); };
-  const pay = (x) => { S.buy("muhurat", x.people[0], { k: x.kind, f: x.from, n: x.n, c: x.city, p: x.people.slice(1).map(pk) }, { title: `${EV[x.kind].n} मुहूर्त रिपोर्ट`, waNote: `${EV[x.kind].n}, ${x.from} से ${x.n} महीने, शहर ${x.city.n}${x.people[1] ? "\nदूसरे: " + pk(x.people[1]).slice(0, 4).join(", ") : ""}`, free: () => open(x, "") }); };
-  $("#muPay").addEventListener("click", buy);
-  $("#muF").addEventListener("submit", (e) => { e.preventDefault(); const x = read(); if (!x) return; $("#muRes").innerHTML = "<p>मुहूर्त खोजे जा रहे हैं — कुछ सेकंड…</p>"; S.ga("muhurat_preview", { k: x.kind });
-    C.ready(() => setTimeout(() => { const R = calc(x), n = R.good.length; $("#muRes").innerHTML = `<div class="jc-big${n ? " ok" : ""}"><div class="v">${n}</div><div class="t"><b>${n ? `${n} दिन आपकी कुंडली के अनुसार भी शुभ हैं` : "इस अवधि में आपके लिए कोई दिन सभी नियमों पर खरा नहीं उतरा"}</b><br>${EV[x.kind].n} के ${R.all.length} सामान्य मुहूर्त-दिनों में से।${n ? "" : " महीने बढ़ाकर दोबारा देखें — अभी रिपोर्ट न लें।"}</div></div>${n ? `<p>महीने: ${[...new Set(R.good.map((d) => D(d.rise).getUTCFullYear() * 12 + D(d.rise).getUTCMonth()))].sort((a, b) => a - b).map((k) => C.MON[k % 12]).join(", ")}। पूरी रिपोर्ट में सटीक तारीख़ें, मिनट तक समय, लग्न और कारण मिलते हैं।</p><button class="jc-btn" type="button" id="muPay2">₹251 में तारीख़ें और समय देखें</button>` : ""}`; if (n) $("#muPay2").addEventListener("click", buy); }, 60), () => { $("#muRes").innerHTML = `<p class="jc-err">पेज पूरा लोड नहीं हुआ — दोबारा कोशिश करें।</p>`; }); });
   S.deliver(["muhurat"], (p, ex, oid) => { const od = S.orderDate(oid); open({ kind: ex.k, from: ex.f, n: +ex.n || 6, city: ex.c || {}, people: [p].concat((ex.p || []).map(up)), now: od ? Date.UTC(od.y, od.m - 1, od.d) : 0 }, oid); });
-  window.JTPMuhurat = { build, calc };
+  window.JTPMuhurat = { build, calc, open, pk, EV };
+  try { const m = JSON.parse(sessionStorage.getItem("jt-muh-free") || "null"); if (m) { sessionStorage.removeItem("jt-muh-free"); open(m, ""); } } catch (e) { /* no session storage */ }   // full promo code, report chosen in the other language
 })();

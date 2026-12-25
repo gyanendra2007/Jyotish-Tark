@@ -2,7 +2,7 @@
 /* Jyotish Tark — ₹251 personal muhurat report: the public muhurat dates filtered by the person's own Tara bala, Chandra bala and Lagna */
 (function () {
   "use strict";
-  const S = window.JTStore, { C, $, esc } = S, host = $("#ps"); if (!host) return;
+  const S = window.JTStore; if (!S) return; const { C, esc } = S;   // the form, the free count and the pay button are in jt-muhurat-page.js
   const TITLE = "Personal Muhurat Report", VAR = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const EV = {
     griha: { n: "Griha pravesh", two: 1, bans: "Kharmas, Chaturmas, the month of Paush, and Jupiter or Venus combust", tips: ["Enter with a kalash and Ganesha ji, right foot first.", "Boiling milk and lighting a lamp on the first day is considered auspicious.", "Do not leave the house empty on the first night."] },
@@ -17,9 +17,6 @@
   const hm = (t) => { const d = new Date(t + 330 * 6e4 + 3e4), h = d.getUTCHours(); return `${h % 12 || 12}:${p2(d.getUTCMinutes())} ${h < 12 ? "AM" : h < 16 ? "PM" : h < 20 ? "PM" : "PM"}`; };
   const D = (t) => new Date(t + 330 * 6e4), dt = (t) => `${D(t).getUTCDate()} ${C.MON[D(t).getUTCMonth()]} ${D(t).getUTCFullYear()}`;
   const tn = (x) => (x === 29 ? "Amavasya" : (x < 15 ? "Shukla " : "Krishna ") + TITHI[x % 15]);
-  const now = new Date(Date.now() + 330 * 6e4), y0 = now.getUTCFullYear(), m0 = now.getUTCMonth();
-  const months = [...Array(12)].map((_, i) => { const d = new Date(Date.UTC(y0, m0 + i, 1)); return { v: `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}`, t: `${C.MON[d.getUTCMonth()]} ${d.getUTCFullYear()}` }; });
-
   function calc(x) {
     const [y, m] = x.from.split("-").map(Number), start = Date.parse(`${x.from}-01T00:00:00+05:30`), from = Math.max(start, x.now || Date.now()), to = Date.UTC(y, m - 1 + x.n, 1) - 330 * 6e4;
     const loc = { lat: x.city.lat, lng: x.city.lng }, P = x.people.map((o) => Object.assign({ name: o.name }, S.people(C.chart(o))));
@@ -39,32 +36,9 @@
     return S.doc(`Muhurat for ${E.n} — ${R.P.map((p) => p.name).join(" and ")}`, P);
   }
 
-  host.className = "jc pst";
-  host.innerHTML = `<div class="jc-card"><h2>What do you need the muhurat for?</h2><form id="muF" novalidate>
-    <div class="jc-f"><label>Purpose *<select id="muK">${Object.keys(EV).map((k) => `<option value="${k}">${EV[k].n}</option>`).join("")}</select></label><label>From *<select id="muM">${months.map((m) => `<option value="${m.v}">${m.t}</option>`).join("")}</select></label><label>How many months to check<select id="muN"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></label>
-    <label>In which city? *<input id="mu1Place" type="text" placeholder="e.g. Lucknow" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mu1PlaceList"><ul class="jc-pl" id="mu1PlaceList" role="listbox" hidden></ul></label></div>
-    <fieldset style="margin-top:14px"><legend id="muL1">Birth details of the main person</legend><div class="jc-f">${C.fields("mu", { nameReq: true })}</div></fieldset>
-    <fieldset id="muS"><legend>Husband/wife or partner (optional)</legend><div class="jc-f">${C.fields("mu2", { ac: false })}</div></fieldset>
-    <p class="jc-err" id="muErr" hidden></p><div class="pst-row"><button class="jc-btn l" type="submit">See free — how many muhurats there are</button><button class="jc-btn" type="button" id="muPay">₹251 — full report</button></div></form><div id="muRes" class="jc-res" aria-live="polite"></div>
-    <p class="jc-note">Need a wedding muhurat? Dates chosen from the kundalis of both bride and groom are in the <a href="vivah-milan-report.html">₹399 Marriage Match Report</a> .</p></div>`;
-  ["mu", "mu1", "mu2"].forEach((p) => C.placeSearch($(`#${p}Place`), $(`#${p}PlaceList`)));
-  const sync = () => { const e = EV[$("#muK").value]; $("#muS").hidden = !e.two; $("#muL1").textContent = e.child ? "Birth details of the child" : "Birth details of the main person"; };
-  $("#muK").addEventListener("change", sync); sync();
-  const q0 = new URLSearchParams(location.search).get("kaam"); if (EV[q0]) { $("#muK").value = q0; sync(); }
-  function read() {
-    const a = C.read("mu", { name: true, time: true, place: true }), miss = a.miss.slice(), c = $("#mu1Place"), people = [a.o];
-    if (!c.value.trim() || isNaN(parseFloat(c.dataset.lat))) miss.unshift("City (choose from the list)");
-    if (EV[$("#muK").value].two && ($("#mu2Name").value.trim() || $("#mu2Dob").value)) { const b = C.read("mu2", { name: true, time: true, place: true }); if (b.miss.length) miss.push("Second person’s " + b.miss.join(", ")); else people.push(b.o); }
-    if (S.err($("#muErr"), miss)) return null;
-    return { kind: $("#muK").value, from: $("#muM").value, n: +$("#muN").value, city: { n: c.value.trim(), lat: parseFloat(c.dataset.lat), lng: parseFloat(c.dataset.lng) }, people };
-  }
   const pk = (o) => [o.name.slice(0, 40), o.dob, o.time, o.place.slice(0, 60), +(+o.lat).toFixed(4), +(+o.lng).toFixed(4)], up = (a) => ({ name: a[0], dob: a[1], time: a[2], place: a[3], lat: +a[4], lng: +a[5] });
   const open = (x, oid) => S.make(() => { if (!x.kind || !x.people.length) throw new Error("data"); S.show(TITLE, [{ label: TITLE, html: build(x, oid) }], { oid }); }, oid);
-  const buy = () => { const x = read(); if (!x) return; S.busy("<b>Checking muhurats…</b><br>Please wait a few seconds."); C.ready(() => setTimeout(() => { let n = 0; try { n = calc(x).good.length; } catch (e) { n = -1; } S.busy(null); if (n === 0) { $("#muRes").innerHTML = `<p class="jc-err">No muhurat was found for you in this period, so please do not pay. Add more months and check again.</p>`; $("#muRes").scrollIntoView({ block: "center" }); return; } pay(x); }, 60), () => { S.busy(null); pay(x); }); };
-  const pay = (x) => { S.buy("muhurat", x.people[0], { k: x.kind, f: x.from, n: x.n, c: x.city, p: x.people.slice(1).map(pk) }, { title: `Muhurat report: ${EV[x.kind].n}`, waNote: `${EV[x.kind].n}, ${x.n} months from ${x.from}, city ${x.city.n}${x.people[1] ? "\nSecond person: " + pk(x.people[1]).slice(0, 4).join(", ") : ""}`, free: () => open(x, "") }); };
-  $("#muPay").addEventListener("click", buy);
-  $("#muF").addEventListener("submit", (e) => { e.preventDefault(); const x = read(); if (!x) return; $("#muRes").innerHTML = "<p>Looking for muhurats — a few seconds…</p>"; S.ga("muhurat_preview", { k: x.kind });
-    C.ready(() => setTimeout(() => { const R = calc(x), n = R.good.length; $("#muRes").innerHTML = `<div class="jc-big${n ? " ok" : ""}"><div class="v">${n}</div><div class="t"><b>${n ? `${n} days are also good according to your kundali` : "No day in this period passes every rule for you"}</b><br>Out of ${R.all.length} general muhurat days for ${EV[x.kind].n}.${n ? "" : " Add more months and check again — do not take the report now."}</div></div>${n ? `<p>Months: ${[...new Set(R.good.map((d) => D(d.rise).getUTCFullYear() * 12 + D(d.rise).getUTCMonth()))].sort((a, b) => a - b).map((k) => C.MON[k % 12]).join(", ")}. The full report gives the exact dates, times to the minute, the lagna and the reasons.</p><button class="jc-btn" type="button" id="muPay2">See dates and times for ₹251</button>` : ""}`; if (n) $("#muPay2").addEventListener("click", buy); }, 60), () => { $("#muRes").innerHTML = `<p class="jc-err">The page did not load fully — please try again.</p>`; }); });
   S.deliver(["muhurat"], (p, ex, oid) => { const od = S.orderDate(oid); open({ kind: ex.k, from: ex.f, n: +ex.n || 6, city: ex.c || {}, people: [p].concat((ex.p || []).map(up)), now: od ? Date.UTC(od.y, od.m - 1, od.d) : 0 }, oid); });
-  window.JTPMuhurat = { build, calc };
+  window.JTPMuhurat = { build, calc, open, pk, EV };
+  try { const m = JSON.parse(sessionStorage.getItem("jt-muh-free") || "null"); if (m) { sessionStorage.removeItem("jt-muh-free"); open(m, ""); } } catch (e) { /* no session storage */ }   // full promo code, report chosen in the other language
 })();
