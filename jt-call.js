@@ -426,7 +426,7 @@
       C.turnDone = !(C.partAt && Date.now() - C.partAt < 9000);
       if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; }
       if (C.ai) { C.lines.push(["", tidy(C.ai)]); C.ai = ""; }
-      caption(); C.drop = false; tongue(); if (!slip()) { rescue(); lateAsk(); }
+      caption(); C.drop = false; tongue(); if (!slip()) { rescue(); lateAsk(); owed(); }
     }
   }
   // Google makes the speech faster than it is heard, so a question asked over the playing voice used to wait behind the rest of
@@ -731,20 +731,50 @@
   var VOICE = {
     sad: "They told you something painful and asked nothing. Lower your voice. Say what hurts, plainly, in your own words; let it be hard. No planet, no period, no reason why, nothing against the person they lost, no \"हिम्मत रखिए\". One gentle question, or let them choose: to talk about it, or to see the time ahead.",
     pulled: "Someone at home wants one thing and they may want another. Do not say who is right. One fair sentence on what each way would give THIS person, then ask what their own heart says. No planet needed, no advice yet.",
-    alone: "They have NO partner, or people they liked said no. Name in one plain line how that feels to them (liking someone and hearing no; seeing others in pairs). Then one honest, useful thing, not a compliment: a no is about one match, not about their worth. Never ask about a past relationship, about \"when it was good\", or whether there is somebody. Never explain it as \"you choose carefully\". No planet, no \"focus on work\", no \"चिंता मत कीजिए\". Then one question that moves them on: does it stop before the talk begins, or after a friendship has formed?",
+    alone: "They have NO partner, or people they liked said no. Name in one plain line how that feels to them (liking someone and hearing no; seeing others in pairs). Then one honest thing that answers THIS story, not a compliment and not a saying. Never ask about a past relationship, about \"when it was good\", or whether there is somebody. Never explain it as \"you choose carefully\". No planet, no \"focus on work\", no \"चिंता मत कीजिए\". Then one question that moves them on: does it stop before the talk begins, or after a friendship has formed?",
     share: "They are telling you about their life, not asking the chart. Say back the exact thing, and what it is like to be there; then the ONE question about it that you need answered before you can guide them (which stage, since when, what they want themselves).",
     disagree: "It does not fit them: take their word at once and lightly (\"अच्छा! यहाँ मैं चूक गया/चूक गई\"), without defending or praising the opposite, and ask with real interest how it is then.",
     agree: "They agree. Be pleased for a second, add ONE small thing in daily life that follows from it, and ask about that.",
     heart: "They ask about ANOTHER person's heart. Say first, kindly: nobody can see another person's heart in a chart, neither in the caller's nor in that person's. Give no love period and no reason for the other one's silence. Then one line on how the caller loves (from chart_lines, in everyday words), one simple, dignified thing they could say to that person, and one question about the two of them." };
+  // the subject of a question from its own words, Hindi in either script: the voice once filed "love life kab" under "a fact of the chart"
+  function topicOf(u) {
+    u = norm(tidy(u || "")); var t = function (r) { return new RegExp(norm(r.source), "i").test(u); }, when = t(/कब|कितने (साल|दिन)|\b(kab|when)\b/);
+    if (t(/ग्रह|दशा|लग्न|नक्षत्र|राशि|कौन.?सा योग|भाव में|घर में|\b(gra?h|graha|dasha|lagna?|nakshatra|rashi|planet|yog|yoga)\b/)) return "";
+    if (t(/शादी|विवाह|\b(sh?aa?di|vivah|marriage|married)\b/)) return when ? "marriagetime" : "marriage";
+    if (t(/लव|प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|रिलेशन|\b(love|pyaa?r|relationship|girlfriend|boyfriend|gf|bf)\b/)) return "lovetime";
+    if (t(/नौकरी|करियर|कैरियर|\b(naukri|job|career)\b/)) return "career";
+    if (t(/पैसा|पैसे|धन |कमाई|आमदनी|\b(paisa|paise|dhan|income|money|kamai)\b/)) return "income";
+    if (t(/पढ़ाई|परीक्षा|एग्ज़ाम|एग्जाम|\b(padhai|exam|study|studies)\b/)) return "studies";
+    return t(/विदेश|\b(videsh|foreign|abroad)\b/) ? "foreign" : "";
+  }
+  var DOW = /क्या (करूँ|करूं|करु|करना चाहिए|कर सकता|कर सकती|किया जाए)|\bkya (karu|karun|karoon|karna chahiye|kar sakt|kiya jaye)|what (should|can) i do/i;
+  function noise(u) { u = tidy(u || "").replace(/[\s.,!?।…-]/g, ""); return !!u && (u.length < 2 || /^[a-z]{1,2}$/i.test(u) && !/^(ok|ji|ha|na|no|hi|ya)$/i.test(u)); }
+  // A question the voice answered out of its own head, or a story heard twice with nothing given from the chart: the real
+  // answer is worked out all the same and told in the next pause.
+  function owed() {
+    if (!C || C.over || !C.full || C.ready.length || C.busyC || EN || BN || C.eng || left() < 35 || (C.owe || 0) >= 4) return;
+    var L = C.lines, us = [], i, u; for (i = L.length - 1; i >= 0; i--) if (L[i][0] === "u") us.push(i);
+    if (!us.length || C.asked1 === us[0] || (C.consU || 0) >= us[0] + 1) return;   // this line has had its answer
+    u = L[us[0]][1]; var before = L[us[0] - 1]; if (before && /स्क्रीन|शुभ नाम|जन्म (तिथि|का समय)/.test(before[1]) || noise(u) || moodOf(u) === "heart" || hurtCall()) return;
+    var ask = new RegExp(norm(ASKW.source), "i").test(norm(u)), tp = ask ? topicOf(u) || (DOW.test(norm(u)) ? (single() ? "lovetime" : C.lastTp || "") : "") : "", q = u;
+    if (!tp && !ask && single() && !C.loveOwed && us.length > 1 && (C.consU || 0) < us[1] + 1 && !noise(L[us[1]][1])) { C.loveOwed = 1; tp = "lovetime"; q = "मेरी बात ये है: " + L[us[1]][1] + " " + u + " मेरी कुंडली इस बारे में क्या कहती है, और मैं क्या करूँ?"; }
+    if (!tp) return;
+    C.asked1 = us[0]; C.owe = (C.owe || 0) + 1; C.stat.owed = C.owe;
+    consult({ args: { question: q, topic: tp, kind: "specific" }, owe: 1 }, function () { /* it is told from C.ready */ });
+  }
   function consult(fc, reply) {
     var a = fc.args || {}, q = String(a.question || "").trim().slice(0, 900), tp = String(a.topic || "other"), N = C.notes;
     if (!q) return reply({ ok: false, error: "empty_question" });
+    var owe = !!fc.owe;
     var r0 = reply;
     var me0 = C.lines.filter(function (l) { return l[0] === "u"; }).slice(-1)[0], lastU = C.me || (me0 && me0[1]) || "", lastA = C.lines.filter(function (l) { return !l[0] && !l[2]; }).slice(-1)[0];
     var eng = !EN && isEng(lastU);
     if (eng) { C.eng = 1; reply = function (x) { r0(x && x.how_to_use ? Object.assign({}, x, { how_to_use: "THE CALLER SPEAKS ENGLISH: say all of this in warm, plain, spoken English, with no Hindi sentence. " + x.how_to_use.replace(/say exactly this one line: "[^"]*"/, "say in English, in one short line, that you are now looking at the reason behind it") }) : x); }; }
     else C.eng = 0;
-    var md = lastA && /स्क्रीन|screen/i.test(lastA[1]) ? "" : moodOf(lastU);
+    if (!owe) C.consU = C.lines.length + (C.me ? 1 : 0);
+    if (!owe && noise(lastU)) return reply({ ok: true, how_to_use: "Their voice did not come through (only \"" + tidy(lastU) + "\" was heard). Say only this, warmly: \"आवाज़ थोड़ी कट गई, एक बार फिर कहिए?\" Nothing about the chart, nothing about their nature." });
+    var tq = topicOf(lastU) || (DOW.test(norm(lastU)) && single() ? "lovetime" : ""); if (tq && /^(chartfact|nature|strengths|other|now|future)$/.test(tp)) tp = tq;
+    var md = owe ? "" : lastA && /स्क्रीन|screen/i.test(lastA[1]) ? "" : moodOf(lastU);
     // "no" to a question of ours is an answer, not a complaint about the reading
     if (md === "disagree" && lastA && /[?？]\s*$/.test(lastA[1]) && !/(सही|ठीक|लगा|बैठ|है ना|right)[^?]*[?？]\s*$/.test(lastA[1])) md = ANYONE.test(lastA[1].slice(-160)) ? "alone" : "share";
     if (md === "agree" && !(lastA && /[?？।.!]\s*$/.test(lastA[1]))) md = "";
@@ -752,7 +782,7 @@
       C.stat.chat = (C.stat.chat || 0) + 1;
       return reply({ ok: true, they_said: lastU.slice(0, 300), chart_lines: md === "heart" ? hiLines(houseLines("lovetime").slice(0, 2)) : undefined, how_to_use: VOICE[md] + NOCALL });
     }
-    if (!EN && !BN && lastU && lastA && /[?？]\s*$/.test(lastA[1]) && !new RegExp(norm(ASKW.source), "i").test(norm(lastU)) && !/उपाय|चाहता|चाहती/.test(lastU)) {
+    if (!owe && !EN && !BN && lastU && lastA && /[?？]\s*$/.test(lastA[1]) && !new RegExp(norm(ASKW.source), "i").test(norm(lastU)) && !/उपाय|चाहता|चाहती/.test(lastU)) {
       C.stat.chat = (C.stat.chat || 0) + 1;
       return reply({ ok: true, how_to_use: "The caller was only answering your own question (they said: " + lastU.slice(0, 200) + "). This is not a chart question. React like a person to exactly what they said, believe it, and take it one step further with them: a small remark or the next natural question about it." + NOCALL });
     }
@@ -801,13 +831,13 @@
       over = true; clearTimeout(qt); clearTimeout(q2); clearTimeout(cap); clearTimeout(cover);
       C.stat.ms = Math.max(C.stat.ms, Date.now() - t0); if (r && r.by) C.stat.by[r.by] = (C.stat.by[r.by] || 0) + 1;
       if (r && r.ok) {
-        if (!early) { waitOff(); return reply({ ok: true, notes: points(fresh(r.answer)), how_to_use: HOW + ASKH(closing(r.ask, tp)) }); }
-        C.ready.push({ q: q, a: r.answer, n: r.ask || "", s: short, tp: tp });   // cleaned when it is spoken: more may have been said by then
+        if (!early && !owe) { waitOff(); return reply({ ok: true, notes: points(fresh(r.answer)), how_to_use: HOW + ASKH(closing(r.ask, tp)) }); }
+        C.ready.push({ q: q, a: r.answer, n: r.ask || "", s: short, tp: tp, owe: owe });   // cleaned when it is spoken: more may have been said by then
       } else {
         C.stat.fail++;
         var nt = own(tp), ls = hiLines(houseLines(tp)); C.stat.err = lastErr;
-        if (!early) { waitOff(); return reply(nt ? { ok: true, notes: points(fresh(nt)), how_to_use: HOW + ASKH(closing("", tp)) } : { ok: true, chart_lines: ls, how_to_use: FROM + ASKH(closing("", tp)) }); }
-        C.ready.push({ q: q, a: nt, n: "", s: short, tp: tp, lines: ls });
+        if (!early && !owe) { waitOff(); return reply(nt ? { ok: true, notes: points(fresh(nt)), how_to_use: HOW + ASKH(closing("", tp)) } : { ok: true, chart_lines: ls, how_to_use: FROM + ASKH(closing("", tp)) }); }
+        C.ready.push({ q: q, a: nt, n: "", s: short, tp: tp, lines: ls, owe: owe });
       }
     }
     var quick = 0, q2 = 0, sent = 0, back = 0, strong = 0, strongIn = 0, held = null;
@@ -821,7 +851,7 @@
     // Either way the expert says the full answer is on its way, and asks nothing until it has been given.
     var LATER = " Then " + bridge() + " Stop there: no question, no reasons, no remedy, do not repeat their question back. Never announce the answer in other words (पूरी बात जल्द ही आपके सामने होगी, विस्तार से चर्चा कर रहा हूँ, कारणों को स्पष्ट कर रहा हूँ): nobody talks like that.";
     var cover = setTimeout(function () {
-      if (over || !C || C.over) return;
+      if (over || !C || C.over || owe) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
       reply(short ? { ok: true, partial: true, short_answer: sayYears(short).replace(/ \(अलग समय\)/g, "") + (late ? "" : ageNote(short)), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, and their age at that time too if it is there, without \"आपकी कुंडली के अनुसार\"."+ LATER }
@@ -891,6 +921,7 @@
     C.waitT = setInterval(function () { if (!C || C.over) return; n = Math.min(n + 1, st.length - 1); sp.textContent = st[n]; }, 2600);
   }
   function waitOff() { if (!C) return; clearInterval(C.waitT); if (C.el && C.el.wait) C.el.wait.hidden = true; status(T("बोलिए…", "Speak…")); }
+  function toldDates(s) { var said = C.lines.map(function (l) { return l[0] ? "" : l[1]; }).join(" "), y = String(s).match(/20(\d\d)/); return !y || said.indexOf("20" + y[1]) >= 0 || said.indexOf(YSAY[+y[1]] || "~") >= 0; }
   function left() { return C.allowed - (Date.now() - C.t0) / 1000; }
   function tick() {
     if (!C || C.over) return;
@@ -909,7 +940,7 @@
     if (C.ready.length && C.live && (C.turnDone || Date.now() - Math.max(C.partAt || 0, C.spoke || 0) > 9000) && !talking && Date.now() - Math.max(C.heard || 0, C.spoke || 0) > 700) {
       var rd = C.ready.shift(), say;
       if (rd.a && !rd.done) { rd.a = fresh(rd.a, rd.s); rd.n = closing(rd.n, rd.tp); rd.done = 1; }
-      say = (C.eng ? "[THE CALLER SPEAKS ENGLISH: answer in plain spoken English]\n" : "") + (rd.a ? "[FULL ANSWER to the caller's question: " + rd.q + "]\n" + points(rd.a) + "\n[" + HOW + "You gave the short answer a moment ago: do not greet, do not restate the question or that short answer, go straight on to the reasons. " + ASKH(rd.n) + "]"
+      say = (C.eng ? "[THE CALLER SPEAKS ENGLISH: answer in plain spoken English]\n" : "") + (rd.a ? "[FULL ANSWER to the caller's question: " + rd.q + "]\n" + points(rd.a) + "\n[" + HOW + (rd.owe ? "They asked or told you this a moment ago and you have not given them anything from their chart yet. Come to it naturally in half a sentence (\"और आपकी उस बात पर कुंडली क्या कहती है, सुनिए…\")" + (rd.s && !toldDates(rd.s) ? ", say the time first: " + sayYears(rd.s) : "") + ", then the reasons and the one step. " : "You gave the short answer a moment ago: do not greet, do not restate the question or that short answer, go straight on to the reasons. ") + ASKH(rd.n) + "]"
         : "[FULL ANSWER to the caller's question: " + rd.q + "]\nCHART LINES: " + (rd.lines || []).join("; ") + "\n[" + FROM + "Do not greet and do not repeat the short answer. " + ASKH(closing("", rd.tp)) + "]");
       C.turnDone = false; waitOff();
       try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: say }] }], turnComplete: true } })); } catch (e) { C.turnDone = true; C.ready.unshift(rd); }
@@ -983,7 +1014,7 @@
     C.stat.last = +u.promptTokenCount || 0; C.un = 0;
   }
   // how the answers were made (counts and times only, never words): for the call log and the owner's saved file
-  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) + ", chat " + (x.chat || 0) + ", cut in " + (x.cutin || 0) + ", breaths " + (x.gaps || 0) + " in " + Math.round(x.said || 0) + " s of speech" : ""); }
+  function statText() { var x = C.stat, ln = Math.round((C.endT || Date.now()) - C.t0) / 6e4; return "length " + ln.toFixed(1) + " min, notes " + x.notes + "/3 in " + Math.round(x.nms / 1000) + "s" + (x.nerr ? " (" + x.nerr + ")" : "") + ", from notes " + x.fast + ", brought back " + (x.owed || 0) + ", worked out " + x.slow + " (slowest " + Math.round(x.ms / 1000) + "s" + Object.keys(x.by).map(function (k) { return ", " + k + " ×" + x.by[k]; }).join("") + "), spoke while waiting " + (x.cover || 0) + ", failed " + x.fail + (x.err ? " (" + String(x.err).slice(0, 40) + ")" : "") + (x.turns ? "; voice " + x.turns + " turns, largest context " + x.top + " (" + x.topd + "), last " + x.last + ", setup " + (C.su == null ? "?" : C.su) + ", cut " + (x.cut || 0) + ", about $" + x.usd.toFixed(3) + " at paid rates ($" + (x.usd / Math.max(0.5, ln)).toFixed(3) + " a minute), put right " + (x.resc || 0) + ", chat " + (x.chat || 0) + ", cut in " + (x.cutin || 0) + ", breaths " + (x.gaps || 0) + " in " + Math.round(x.said || 0) + " s of speech" : ""); }
   // ---------- screen 3: after the call ----------
   // the conversation as plain text: saved as a .txt file, copied or shared — it stays on the caller's own device
   var LAST = null;

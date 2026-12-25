@@ -843,10 +843,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt24");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt25");
   if (!t) {
     try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt24", t, 900); } catch (x) { /* */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt25", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
@@ -1048,7 +1048,7 @@ function callStart(b) {
       description: "Your own careful reading of the caller's chart. Call it for EVERY question about the caller's chart, nature, life, timing, a planet, house, yoga or remedy, and when the caller says an astrology fact you gave is wrong — then speak the answer it returns. Broad questions come back instantly; specific ones take a few seconds.",
       parameters: { type: "OBJECT", properties: {
         question: { type: "STRING", description: "The caller's question in full, in their own words, plus what they told you about their life that matters for it" },
-        topic: { type: "STRING", enum: ["nature", "strengths", "career", "money", "marriage", "studies", "health", "family", "now", "future", "yogas", "lagnas", "jobtype", "field", "govtjob", "income", "lovetime", "marriagetime", "spouse", "foreign", "manglik", "sadesati", "chartfact", "other"], description: "What the question is about. Choose the narrowest that fits: jobtype = job or business; field = which field; govtjob = government job; income = when or how income comes; lovetime = when love starts; marriagetime = when marriage; spouse = nature of the partner; foreign; manglik; sadesati; chartfact = a plain fact of the chart (strongest planet, who aspects whom, which planet sits where, lagna, nakshatra, running dasha, which yogas); else the wider area; other if none fits" },
+        topic: { type: "STRING", enum: ["nature", "strengths", "career", "money", "marriage", "studies", "health", "family", "now", "future", "yogas", "lagnas", "jobtype", "field", "govtjob", "income", "lovetime", "marriagetime", "spouse", "foreign", "manglik", "sadesati", "chartfact", "other"], description: "What the question is about. Choose the narrowest that fits: jobtype = job or business; field = which field; govtjob = government job; income = when or how income comes; lovetime = when love starts; marriagetime = when marriage; spouse = nature of the partner; foreign; manglik; sadesati; chartfact = ONLY when they ask about a planet, house, sign, dasha or yoga by name, never for love, marriage, work or money (strongest planet, who aspects whom, which planet sits where, lagna, nakshatra, running dasha, which yogas); else the wider area; other if none fits" },
         kind: { type: "STRING", enum: ["broad", "specific"], description: "broad = the question as anyone would ask it (comes back at once). specific = it needs their own details: their project or exam, a named person, one planet or house, a remedy, a follow-up, or an objection to an astrology fact" } },
         required: ["question", "topic", "kind"] } }] }];
   // the voice waits for the tool's answer instead of talking over it (the extended-thinking model accepts only its own way)
