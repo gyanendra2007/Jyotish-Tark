@@ -9,9 +9,10 @@
   var cur = function () { return (f.querySelector("[name=cnP]:checked") || {}).value || "a15"; }, rs = function (v) { return "₹" + nb(Number(v).toLocaleString("en-IN")); };
   var ga = function (n, d) { try { if (window.gtag) window.gtag("event", n, d || {}); } catch (e) { /* */ } };
   var name = $("#cn1Name"), dmy = f.querySelector("[data-dmy]"), dob = $("#cn1Dob"), tm = $("#cn1Time"), pl = $("#cn1Place"), tp = $("#cnTopic"), q = $("#cnQ");
+  var open = false;   // true once the server has shown free times; without opened hours the page must not promise a choice
   function draw() {
-    var k = cur(); $("#cnGo").textContent = k === "rem" ? T("उपाय मँगवाएँ, ", "Get the remedies, ", "উপায় আনান, ") + rs(199) : T("समय चुनकर बुक करें, ", "Choose a time and book, ", "সময় বেছে বুক করুন, ") + rs(PL[k][0]);
-    $("#cnNote").textContent = k === "rem" ? T("अगले बॉक्स में WhatsApp नंबर और भुगतान। लिखित उपाय WhatsApp पर आते हैं, इसमें कॉल नहीं होती।", "The next box asks for your WhatsApp number and payment. Written remedies come on WhatsApp; there is no call.", "পরের বক্সে WhatsApp নম্বর ও পেমেন্ট। লিখিত উপায় WhatsApp-এ আসে, এতে কল হয় না।") : T("अगले बॉक्स में ख़ाली समय, WhatsApp नंबर और भुगतान। भुगतान होते ही बुकिंग पक्की।", "The next box shows the free times and asks for your WhatsApp number and payment. The booking is confirmed as soon as you pay.", "পরের বক্সে খালি সময়, WhatsApp নম্বর ও পেমেন্ট। পেমেন্ট হলেই বুকিং নিশ্চিত।");
+    var k = cur(); $("#cnGo").textContent = k === "rem" ? T("उपाय मँगवाएँ, ", "Get the remedies, ", "উপায় আনান, ") + rs(199) : (open ? T("समय चुनकर बुक करें, ", "Choose a time and book, ", "সময় বেছে বুক করুন, ") : T("कॉल बुक करें, ", "Book the call, ", "কল বুক করুন, ")) + rs(PL[k][0]);
+    $("#cnNote").textContent = k === "rem" ? T("अगले बॉक्स में WhatsApp नंबर और भुगतान। लिखित उपाय WhatsApp पर आते हैं, इसमें कॉल नहीं होती।", "The next box asks for your WhatsApp number and payment. Written remedies come on WhatsApp; there is no call.", "পরের বক্সে WhatsApp নম্বর ও পেমেন্ট। লিখিত উপায় WhatsApp-এ আসে, এতে কল হয় না।") : open ? T("अगले बॉक्स में ख़ाली समय, WhatsApp नंबर और भुगतान। भुगतान होते ही बुकिंग पक्की।", "The next box shows the free times and asks for your WhatsApp number and payment. The booking is confirmed as soon as you pay.", "পরের বক্সে খালি সময়, WhatsApp নম্বর ও পেমেন্ট। পেমেন্ট হলেই বুকিং নিশ্চিত।") : T("अगले बॉक्स में WhatsApp नंबर और भुगतान। फिर ज्योतिषी जी आपकी सुविधा से समय तय करते हैं।", "The next box asks for your WhatsApp number and payment. Then the astrologer fixes a time that suits you.", "পরের বক্সে WhatsApp নম্বর ও পেমেন্ট। তারপর জ্যোতিষী আপনার সুবিধামতো সময় ঠিক করেন।");
   }
   function hash(first) {   // consultation.html#plan-k30: that call is chosen already (links on report pages)
     var m = /^#plan-([a-z]+\d*)$/.exec(location.hash), r = m && f.querySelector('[name=cnP][value="' + m[1] + '"]'); if (!r) return;
@@ -47,7 +48,7 @@
   var B = window.JT_BASE || "";
   setTimeout(function () {
     add(B + "jt-checkout.js?v=52", "JTCheckout").then(function () { return add(B + "jt-slots.js?v=2", "JTSlots"); }).then(function () { return window.JTSlots.load("calla"); }).then(function (t) {
-      if (!t || !t.length) return; var x = $("#cnNext"); x.textContent = T("अगला ख़ाली समय: ", "Next free time: ", "পরের খালি সময়: ") + when(Math.min.apply(null, t)) + T(" (भारतीय समय)", " (India time)", " (ভারতীয় সময়)"); x.hidden = false;
+      if (!t || !t.length) return; open = true; draw(); var x = $("#cnNext"); x.textContent = T("अगला ख़ाली समय: ", "Next free time: ", "পরের খালি সময়: ") + when(Math.min.apply(null, t)) + T(" (भारतीय समय)", " (India time)", " (ভারতীয় সময়)"); x.hidden = false;
     }).catch(function () { /* the line stays hidden */ });
   }, 600);
 })();
