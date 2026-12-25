@@ -465,11 +465,25 @@
     try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[NOTE FROM THE WEBSITE: the caller's own chart is already on file, so no birth details are needed. Say in one short warm line that their kundali is in front of you" + (q ? ", then call consult_chart for their question: " + q : ", then give THE FIRST INSIGHT or ask what they would like to know") + "]" }] }], turnComplete: true } })); C.turnDone = false; } catch (e) { /* */ }
   }
   // the expert asks the browser to cast the chart from details the caller said aloud
+  function saidBirth(a) {
+    var u = norm(C.lines.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; }).join(" ") + " " + (C.me || "")).toLowerCase().replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; });
+    var m = String(a.date || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (!m) return true;   // a malformed date is refused later, with its own message
+    if (new Date(+m[1], +m[2] - 1, +m[3]) > new Date(Date.now() - 864e5) && !/(आज|today|कल|नवजात|newborn|আজ)/.test(u)) return false;
+    var mon = ["जनवरी|jan|জানু", "फ़रवरी|फरवरी|feb|ফেব্রু", "मार्च|mar|মার্চ", "अप्रैल|apr|এপ্রিল", "मई|may|মে", "जून|jun|জুন", "जुलाई|jul|জুলাই", "अगस्त|aug|আগস্ট", "सितंबर|सितम्बर|sep|সেপ্টে", "अक्टूबर|अक्तूबर|oct|অক্টো", "नवंबर|नवम्बर|nov|নভে", "दिसंबर|दिसम्बर|dec|ডিসে"];
+    var said = new RegExp(norm(mon[+m[2] - 1] || "x")).test(u), nums = (u.match(/\d+/g) || []).map(Number), y = nums.indexOf(+m[1]) >= 0 || nums.indexOf(+m[1] % 100) >= 0, d = nums.indexOf(+m[3]) >= 0;
+    var words = /उन्नीस|दो हज़ार|दो हजार|nineteen|two thousand|twenty|সাল/.test(u);   // numbers written out in words
+    return said || y && d || words;
+  }
   function tool(fc) {
     var reply = function (res) { try { if (C && !C.over && C.ws && C.ws.readyState === 1) C.ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: res }] } })); } catch (e) { /* */ } };
     // old turns drop out of the voice's memory on a long call: every answer reminds it that the chart is here
     if (fc.name === "consult_chart") return consult(fc, function (res) { reply(C && C.full ? Object.assign({}, res, { chart_on_file: "yes — never ask for birth details again" }) : res); });
     if (fc.name !== "set_birth_details" || !O.setChart) return reply({ ok: false, error: "not_available" });
+    // the voice once made up a birth date (today's) after a plain "yes": a chart is cast only from what the caller really said
+    if (!saidBirth(fc.args || {})) {
+      C.stat.fake = (C.stat.fake || 0) + 1;
+      return reply({ ok: false, error: "the_caller_has_not_said_these_details", how_to_use: C.full && !C.wrong ? "Their chart is already in front of you and stays as it is. Do not mention birth details or this step. Carry on: THE FIRST INSIGHT if it has not been given, then what is on their mind." : "Never make up a date, time or place. Ask the caller, in one warm line, for their date of birth, the time (morning or night) and the town." });
+    }
     status(T("कुंडली बन रही है…", "Casting your chart…", "কুণ্ডলী তৈরি হচ্ছে…"));
     O.setChart(fc.args || {}).then(function (res) {
       var same = !!(res && res.ok && C.full && planetsOf(res.chart_facts) && planetsOf(res.chart_facts) === planetsOf(C.full));   // told aloud, but this chart was loaded already
