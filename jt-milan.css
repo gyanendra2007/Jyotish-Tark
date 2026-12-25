@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JYOTISH TARK: MATCHING (guna-milan-calculator, vivah-milan-report; hi + en, bn/kundali-milan)
+   JYOTISH TARK: MATCHING AND LOVE (guna-milan-calculator, vivah-milan-report, prem-report; hi + en, bn/kundali-milan)
    Form of the kundali page (jt-kundali.css) on the report page layout (jt-report.css).
    ========================================================================== */
 #main.rp .kn-f { max-width: 720px; margin: 20px 0 0; }
@@ -47,6 +47,11 @@ body.gm-done .gm-top, body.gm-inv .gm-top { display: none; } #gmRes:empty, #gmIn
 #rpPromoForm { display: flex; gap: 8px; padding-bottom: 14px; } #rpPromoForm .kn-i { flex: 1 1 0; text-transform: uppercase; } #main #rpPromoForm button { width: auto; min-height: 52px; padding: 0 20px; } #main.rp #rpPromoMsg { padding: 0 0 14px; font-size: 16px; color: #2B1810; } #main.rp #rpPromoMsg:empty { display: none; }
 @media (min-width: 720px) { .gm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } .gm-two .kn-d { grid-template-columns: 60px minmax(0, 1fr) 84px; } }
 @media (max-width: 379px) { .gm-sc strong { font-size: 56px; } #main .kn-g.two span { font-size: 17px; } }
+/* love report: free check on the page */
+body.rp-done .pr-top { display: none; } #rpFree:empty { display: none; } #rpFree { padding-top: 8px; scroll-margin-top: 72px; } .gm-k .n { color: #6B5444; font-weight: 400 !important; }
+.pr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 480px; } .pr-top .kn-f { max-width: 480px !important; } .pr-lang { min-width: 0; margin: 0; padding: 0; border: 0; } .pr-lang legend { margin-bottom: 6px; padding: 0; font-size: 18px; font-weight: 600; } .gm-go > .pr-lang + .kn-btn { margin-top: 16px !important; }
+#rpFree .gm-k small { display: block; } #main.rp #rpFree .gm-k + p { margin-top: 12px; }
+#main.rp .pr-how p { margin-top: 10px; } #main.rp .kn-ai + .kn-s, #main.rp #rpFree .kn-q { margin-top: 28px; }
 /* visitors' reviews: rows like the rest of the page */
 #main.rp #jt-reviews { margin-top: 40px; } #main.rp #jt-reviews :is(.jtr-outer, .jtr-wrap) { max-width: none; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; } #main.rp .jtr-grid { display: block; margin-top: 12px; border-top: 1px solid #E8DCC4; } #main.rp .jtr-grid > * { margin: 0; padding: 16px 0; border: 0; border-bottom: 1px solid #E8DCC4; border-radius: 0; background: none; box-shadow: none; }
 #main.rp .jtr-text { font-size: 17px; } #main.rp :is(.jtr-src, .jtr-meta, .jtr-meta *, .jtr-sub, .jtr-ver) { font-size: 15px; } #main.rp .jtr-src a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -20,7 +20,8 @@
     H.addEventListener("change", function () { if (!H.value) D.value = M.value = Y.value = ""; from(); });
     // data-keep: the same per-field memory jt-site.js uses for the visible boxes of a couple (jt_f:<id>, this browser only)
     var KEY = "jt_f:" + H.id;
-    if (H.hasAttribute("data-keep")) {
+    if (H.getAttribute("data-keep") === "me") { try { var me = JSON.parse(localStorage.getItem("jt_me") || "{}"); if (!H.value && /^\d{4}-\d\d-\d\d$/.test(me.dob)) H.value = me.dob; } catch (e) { /* */ } }   // the visitor's own details, filled by jt-site.js in the other boxes
+    else if (H.hasAttribute("data-keep")) {
       try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (!H.value && o && /^\d{4}-\d\d-\d\d$/.test(o.v)) H.value = o.v; } catch (e) { /* */ }
       [D, M, Y].forEach(function (i) { i.addEventListener("change", function () { if (H.value) try { localStorage.setItem(KEY, JSON.stringify({ v: H.value })); } catch (e) { /* */ } }); });
     }

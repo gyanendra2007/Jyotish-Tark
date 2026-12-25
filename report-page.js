@@ -87,7 +87,7 @@
   }
   function readForm(quiet) {
     const f = FORM(); if (!f) return null;
-    const lang = (f.querySelector("input[name=rpLang]:checked") || {}).value || (PEN ? "en" : "hi"), miss = [];
+    const lang = (document.querySelector("input[name=rpLang]:checked") || {}).value || (PEN ? "en" : "hi"), miss = [];
     let o;
     if (PAIR()) {
       const boy = person("b", T("वर", "Groom"), miss), girl = person("g", T("वधू", "Bride"), miss);
@@ -107,7 +107,8 @@
         let at = el; if (r.jt) at = r.jt.check(true) || r.querySelector("[data-d]"); else { e.textContent = el.id.endsWith("Place") ? T("शहर लिखकर सूची से चुनिए।", "Type the city and pick it from the list.") : el.id.endsWith("Time") ? T("जन्म समय भरिए।", "Fill in the time of birth.") : T("नाम लिखिए।", "Write the name."); e.hidden = false; el.setAttribute("aria-invalid", "true"); }
         first = first || at;
       });
-      if (first) { first.focus({ preventScroll: true }); (first.closest(".kn-r") || first).scrollIntoView({ block: "center" }); return null; }
+      if (!first && !PAIR() && o.dob > adultLine()) { const r = $("pDob").closest("[data-dmy]"); r.jt.err(T("यह रिपोर्ट 18 साल या उससे बड़े लोगों के लिए है।", "This report is for people aged 18 or older.")); first = r.querySelector("[data-y]"); }
+      if (first) { document.body.classList.remove("rp-done"); first.focus({ preventScroll: true }); (first.closest(".kn-r") || first).scrollIntoView({ block: "center" }); return null; }
       return o;
     }
     if (miss.length) {
@@ -116,6 +117,47 @@
     }
     err.hidden = true;
     return o;
+  }
+
+  const adultLine = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 18); return d.toISOString().slice(0, 10); };
+  // the visitor's own details, kept together (jt-site.js fills them in the site's other forms, this browser only)
+  function keepMe(o) { try { localStorage.setItem("jt_me", JSON.stringify({ name: o.name, dob: o.dob, time: o.time, place: o.place, lat: String(o.lat), lng: String(o.lng), gender: o.gender, status: o.status })); } catch (e) { /* private mode */ } }
+
+  // ---------- free check on the love page (#rpFree): the first two parts of the love chapter, as rows on the page ----------
+  // Nothing is calculated here: the text comes from the same preview the report builder makes.
+  function freeLove(o) {
+    const box = $("rpFree"), lang = PEN ? "en" : "hi";
+    document.body.classList.add("rp-done");
+    box.innerHTML = `<p>${T("गणना हो रही है…", "Calculating…")}</p>`;
+    const bad = () => { box.innerHTML = `<p class="kn-e">${T("पेज पूरा लोड नहीं हुआ। इंटरनेट जाँचकर दोबारा खोलें।", "The page did not load fully. Check your connection and open it again.")}</p>`; };
+    ready(() => setTimeout(() => {
+      let d; try { d = new DOMParser().parseFromString(make(Object.assign({}, o, { lang }), false), "text/html"); } catch (e) { return bad(); }
+      const ch = [...d.querySelectorAll(".ch")].pop(), dash = (h) => h.replace(" — ", ": ").replace(/ — /g, ", ");
+      const ps = [...ch.children].filter((x) => x.tagName === "P" && !x.className).map((x) => `<p>${dash(x.innerHTML)}</p>`).join("");
+      const rows = [...ch.querySelectorAll("table tbody tr")].map((r) => [...r.children].map((c) => c.textContent.trim())), yes = rows.filter((r) => r[1].startsWith("✓")).length;
+      // plain words for the five checks (same order as the table in the report); the astrological basis stays under each
+      const SAY = [T("प्रेम का भाव विवाह के भाव से जुड़ा है", "The house of love is linked to marriage"), T("विवाह का भाव प्रेम के भाव से जुड़ा है", "The house of marriage is linked to love"), T("दोनों भावों के स्वामियों का आपस में संबंध", "The lords of the two houses are connected"), T("शुक्र का प्रेम और विवाह, दोनों से संबंध", "Venus is tied to both love and marriage"), T("राहु पाँचवें या सातवें घर में", "Rahu is in the 5th or 7th house")];
+      const sum = ch.querySelector(".sum"); if (!sum || !rows.length) return bad();
+      sum.querySelector("b").remove();
+      const line = dash(sum.innerHTML.replace(/\s*\([^()]*\)\s*$/, "")).trim();
+      box.innerHTML = `<div class="kn"><div class="kn-top"><h2 tabindex="-1">${esc(o.name)}${T(" जी, लव मैरिज के योग", ", your love marriage check")}</h2><button type="button" class="kn-lk" data-edit>${T("विवरण बदलें", "Change details")}</button></div>
+        <div class="gm-sc"><div><strong>${yes}<small> / ${rows.length}</small></strong><b>${T("योग मिले", "indications found")}</b></div><p class="gm-one">${line}</p></div>
+        <ul class="gm-k">${rows.map((r, i) => `<li><span>${rows.length === SAY.length ? SAY[i] : r[0]}<small>${[T("5वें कस्प का उप-स्वामी ", "5th cusp sub-lord "), T("7वें कस्प का उप-स्वामी ", "7th cusp sub-lord ")][i] || ""}${r[2].replace(" →", T(" के भाव", ": houses"))}</small></span><span class="${r[1].startsWith("✓") ? "f" : "n"}">${r[1].startsWith("✓") ? T("है", "Yes") : T("नहीं", "No")}</span></li>`).join("")}</ul>
+        <p class="rp-sm">${T("यह रुझान है, फ़ैसला नहीं। कम योग का मतलब यह नहीं कि लव मैरिज नहीं हो सकती।", "This is a leaning, not a verdict. Fewer indications do not mean a love marriage cannot happen.")}</p>
+        <div class="kn-s pr-how"><h2>${T("आप प्रेम कैसे करते हैं", "How you love")}</h2>${ps}</div>
+        <div class="kn-s"><h2>${T("इसके आगे क्या जानना है", "What comes next")}</h2><p>${T("पूरी रिपोर्ट में अगले 6 साल के अनुकूल समय, किस राशि से मेल, जीवनसाथी का स्वरूप, विवाह का समय और मंगल दोष है।", "The full report adds the favourable periods of the next 6 years, which Moon signs match you, the nature of your partner, the timing of marriage and Mangal dosha.")}</p>
+          <div class="gm-go"><button type="button" class="kn-btn" data-buy>${T("पूरी रिपोर्ट लें, ₹299", "Get the full report, ₹299")}</button><p class="gm-lks"><a class="rp-lk" href="#rp-paid">${T("पहले असली पेज देखें", "See real pages first")}</a></p></div></div>
+        <div class="kn-q"><button type="button" data-ask>${T("मेरे प्रेम जीवन में किस बात का ध्यान रखूँ?", "What should I take care of in my love life?")}</button><button type="button" data-ask>${T("घरवालों से रिश्ते की बात कैसे करूँ?", "How do I talk to my family about my relationship?")}</button></div></div>`;
+      window.JT_PAGE_CTX = `LOVE CHECK THE VISITOR JUST MADE ON THIS PAGE\nLove marriage indications: ${yes} of ${rows.length}. ${rows.map((r) => r.join(" | ")).join("; ")}\nConclusion: ${sum.textContent.trim()}\nHow they love: ${[...ch.children].filter((x) => x.tagName === "P" && !x.className).map((x) => x.textContent.trim()).join(" ")}`;
+      box.onclick = (e) => {
+        const b = e.target.closest("[data-edit],[data-buy],[data-ask]"); if (!b) return;
+        if (b.hasAttribute("data-edit")) { document.body.classList.remove("rp-done"); box.innerHTML = ""; window.scrollTo(0, 0); }
+        else if (b.hasAttribute("data-buy")) { ga("prem_offer_click", { yes }); $("rpPay").click(); }
+        else { ga("prem_ask"); window.JT_AI_PERSONA = "meera"; if (window.JT_ASK) window.JT_ASK(b.textContent); }
+      };
+      const h = box.querySelector("h2"); window.scrollTo(0, Math.max(0, box.getBoundingClientRect().top + window.scrollY - 84)); h.focus({ preventScroll: true });
+      ga("prem_free_result", { yes });
+    }, 30), bad);
   }
 
   function placeSearch(p) {
@@ -190,7 +232,7 @@
   function init() {
     const f = FORM(); if (!f) return;
     ["b", "g", "p"].forEach(placeSearch);
-    f.addEventListener("submit", (e) => { e.preventDefault(); if (PAIR()) f.dataset.product = "vivah"; const o = readForm(); if (o) { ga(PROD() + "_preview"); buildAndShow(o, false); } });
+    f.addEventListener("submit", (e) => { e.preventDefault(); if (PAIR()) f.dataset.product = "vivah"; const o = readForm(); if (!o) return; ga(PROD() + "_preview"); if (!PAIR() && $("rpFree")) { keepMe(o); freeLove(o); } else buildAndShow(o, false); });
     const pf = $("rpPromoForm");
     if (pf) pf.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -216,7 +258,7 @@
       else startPay();
     });
     const pay = $("rpPay");
-    if (pay) pay.addEventListener("click", (e) => { e.preventDefault(); if (FORM()) FORM().dataset.product = "vivah"; ga(PROD() + "_pay_click"); startPay(); });
+    if (pay) pay.addEventListener("click", (e) => { e.preventDefault(); if (PAIR()) FORM().dataset.product = "vivah"; ga(PROD() + "_pay_click"); startPay(); });
     // the short ₹49 milan patra (guna milan, Mangal dosha, remedies) from the same form
     const pay49 = $("rpPay49");
     if (pay49) pay49.addEventListener("click", (e) => { e.preventDefault(); if (FORM()) FORM().dataset.product = "milan"; ga("milan_pay_click"); startPay(); });

@@ -750,6 +750,7 @@
     // ================= focus "vivah": the marriage chapters of one person, for the couple report =================
     if (o.focus === "vivah") {
       const KEEP = [["जीवनसाथी का स्वरूप", "The life partner"], ["विवाह: वादा, समय और गृहस्थी", "Marriage: promise, timing and home life"], ["मंगल दोष और प्रेम", "Mangal dosha and love"]].map(([h, e]) => L(h, e));
+      if (hi) CH.forEach((x) => { x[1] = gram(x[1]); });
       return { chapters: CH.filter((x) => KEEP.includes(x[0])), d1, nav9, c, X, jm, marAll, best, AGE, manglik: X.manglik, lag: lagS, dobTxt, tobTxt, place, venus: X.strength("Venus"), moon: { sign: PV.Moon.sign, nak: PV.Moon.nak, deg: ((PV.Moon.lon % 30) + 30) % 30, pada: Math.floor((((PV.Moon.lon % (40 / 3)) + 40 / 3) % (40 / 3)) / (10 / 3)) + 1 } };
     }
 
@@ -784,9 +785,12 @@ ${body}
 <section class="close">${stampSvg(96)}<div><p><b>${L("ज्योतिषी ज्ञानेंद्र सिंह तोमर · ज्योतिष तर्क, लखनऊ", "Astrologer Gyanendra Singh Tomar · Jyotish Tark, Lucknow")}</b><br>jyotishtark.in · WhatsApp +91 92364 91389 · ${L("तैयार", "Prepared")}: ${dfull(now)}</p>
 <p class="sm">${L("यह रिपोर्ट ज्योतिषीय गणना पर आधारित सामान्य मार्गदर्शन है। यह किसी परिणाम की गारंटी नहीं है और चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।", "This report is general guidance based on astrological calculation. It does not guarantee any result and is not a substitute for medical, legal or financial advice.")}</p></div></section>
 </body></html>`;
-      return hi ? out : out.replace(/।/g, ".");
+      return hi ? gram(out) : out.replace(/।/g, ".");
     }
   }
+
+  // "6ठा खाने में" → "6ठे खाने में": the ordinal follows the case of the noun
+  function gram(t) { return t.replace(/(\d)(ला|रा|था|ठा|वाँ) खाने/g, (m, n, e) => n + { "ला": "ले", "रा": "रे", "था": "थे", "ठा": "ठे", "वाँ": "वें" }[e] + " खाने"); }
 
   const CSS = `@page{size:A4;margin:16mm 14mm 17mm}@page:first{margin:0}
 *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#2B1810;font-family:'Noto Sans Devanagari',Mukta,sans-serif;font-size:10.6pt;line-height:1.72;-webkit-print-color-adjust:exact;print-color-adjust:exact}
