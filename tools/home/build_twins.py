@@ -57,7 +57,7 @@ def link(h, k):
     if not m: return h
     f, rest = m[1], m[2]; en = os.path.exists(os.path.join(ROOT, 'en', f))
     if k == 0: return h if en else '../' + h
-    return BN_PAGE.get(f, ('en/' if en else '') + f) + rest
+    return BN_PAGE.get(f, 'bn/' + f if os.path.exists('bn/' + f) else ('en/' if en else '') + f) + rest
 
 def region(page):
     a = re.search(r'<main[^>]*>', page).end(); return a, page.index('</main>', a)

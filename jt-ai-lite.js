@@ -27,7 +27,7 @@
   }
   function ask(o) {
     return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "ai", mode: o.mode, q: o.q, ctx: o.ctx, lang: /^(en|bn)$/.test(o.lang) ? o.lang : "hi", hist: [],
+      body: JSON.stringify({ action: "ai", mode: o.mode, q: o.q, ctx: o.ctx, lang: document.documentElement.lang === "bn" ? "bn" : /^(en|bn)$/.test(o.lang) ? o.lang : "hi", hist: [],
         page: location.pathname.split("/").slice(-2).join("/"), sid: SID, token: token(), aiq: orders(), owner: ls("jt-owner") || undefined, persona: o.persona, abroad: ABROAD || undefined, dost: ls("jt-dost") || undefined })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }

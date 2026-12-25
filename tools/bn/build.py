@@ -1,0 +1,97 @@
+"""Bengali pages from the Hindi pages: python3 tools/bn/build.py [page.html ...]
+   <main> of the Hindi page with every text run replaced from dict.json (stops if a run is missing; seg.py lists them),
+   header and footer of the other Bengali pages, title and description from pages.py. Reports are sold in Hindi or English only,
+   so sample pages are the English ones. After a change to a Hindi page run it again for that page."""
+import re, sys, json, os, html
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import seg; from pages import PAGES
+R, U = seg.R, "https://jyotishtark.in/"; D = seg.dic()
+rd = lambda f: open(R + f, encoding="utf-8").read()
+SPECIAL = {"kundali-form.html": "kundali.html", "guna-milan-calculator.html": "kundali-milan.html", "kundali-milan.html": "kundali-milan.html", "panchang.html": "panjika.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html", "naam-akshar-calculator.html": "naam-akshar.html", "weekly-rashifal.html": "rashifal.html", "masik-rashifal.html": "rashifal.html", "index.html": ""}
+STYLE = '<style>:root{--jt-sans:"Hind Siliguri",Mukta,system-ui,sans-serif;--jt-serif:"Tiro Bangla","Tiro Devanagari Hindi",Georgia,serif}\nhtml[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=bn] .jt-ai,html[lang=bn] .jx,html[lang=bn] .jtc{font-family:"Hind Siliguri",Mukta,system-ui,sans-serif}\nhtml[lang=bn] #main :is(h1,h2){font-family:var(--jt-serif)!important}\nhtml[lang=bn] .rp-ol li::before{content:counter(n,bengali)}</style>'
+BD = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+def link(u, page):
+    if re.match(r"(https?:|mailto:|tel:|/|data:)", u): return "bn/" if u in (U, "/") else u
+    if u.startswith("#") or not u: return ("bn/" + page + u) if u else u
+    f, rest = re.match(r"([^?#]*)(.*)", u, re.S).groups()
+    if f == "kundali-form.html" and rest: return "en/" + u                      # paid previews are made by the full form (Hindi / English)
+    b = SPECIAL.get(f, f)
+    if f in SPECIAL or f in PAGES or os.path.exists(R + "bn/" + f): return "bn/" + b + rest
+    if f.startswith("images/sample/hi-"): e = f.replace("/hi-", "/en-"); return e if os.path.exists(R + e) else f
+    if f == "sample-kundali-full-hi.pdf" and os.path.exists(R + "sample-kundali-full-en.pdf"): return "sample-kundali-full-en.pdf"
+    return "en/" + u if f.endswith(".html") and os.path.exists(R + "en/" + f) else u
+def tr(t, miss):
+    if t in D: return D[t]
+    for h, b in (("बड़ा करके देखें: ", "বড় করে দেখুন: "), ("नमूना रिपोर्ट: ", "নমুনা রিপোর্ট: "), ("नमूना प्रेम जीवन रिपोर्ट: ", "নমুনা লাভ লাইফ রিপোর্ট: "), ("नमूना विवाह मिलान रिपोर्ट: ", "নমুনা বিবাহ মিলান রিপোর্ট: "), ("नमूना KP रिपोर्ट: ", "নমুনা KP রিপোর্ট: ")):
+        if t.startswith(h) and t[len(h):] in D: return b + D[t[len(h):]]
+    if t.endswith(" टैरो कार्ड") and t[:-11] in D: return D[t[:-11]] + " ট্যারো কার্ড"
+    miss.append(t); return t
+def translate(m, page):
+    miss = []
+    for k, a, b, t in sorted(seg.runs(m), key=lambda x: -x[1]):
+        raw = m[a:b]; lead = raw[:len(raw) - len(raw.lstrip())]; tail = raw[len(raw.rstrip()):]
+        m = m[:a] + lead + tr(t, miss) + tail + m[b:]
+    m = re.sub(r'>(\s*₹[\d,]+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
+    m = re.sub(r'\b(href|src)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
+    m = re.sub(r'(data-p=")hi-', r"\1en-", m)
+    return m, miss
+SHELL = rd("bn/kundali-milan.html"); BH = SHELL[SHELL.index("<header"):SHELL.index("<main")]; BF = SHELL[SHELL.index('<footer class="jt-footer'):SHELL.rindex("</footer>") + 9]
+def build(page):
+    s = rd(page); main, miss = translate(seg.main_of(s), page)
+    if miss: print(page, "MISSING", len(miss), miss[:5]); return False
+    head = s[:s.index("</head>")]; TT, DD = PAGES[page]; esc = lambda x: html.escape(x, quote=True)
+    head, n = re.subn(r'<html[^>]*>', '<html lang="bn">', head, count=1); assert n == 1
+    head, n = re.subn(r"<head>", '<head>\n  <base href="../">', head, count=1); assert n == 1
+    head = re.sub(r"<title>.*?</title>", lambda m: f"<title>{esc(TT)}</title>", head, flags=re.S)
+    head = re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*', lambda m: m[1] + esc(DD), head)
+    head = re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*', lambda m: m[1] + esc(TT.split(" | ")[0]), head)
+    head = re.sub(r'\s*<meta name="keywords"[^>]*>', "", head)
+    head = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + U + "bn/" + page, head).replace('content="hi_IN"', 'content="bn_IN"')
+    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head)
+    head = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', "", head)
+    alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")))
+    head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{page}">' + alt, head, count=1)
+    head = head.replace("family=Tiro+Devanagari+Hindi&family=Mukta", "family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=Mukta")
+    head = re.sub(r'(<script src="jt-site\.js\?v=\d+" defer></script>)', r'<script src="jt-bn.js?v=7" defer></script>' + "\n  " + r"\1", head, count=1)
+    # structured data: page, questions as shown, breadcrumb
+    q = [(html.unescape(re.sub(r"<[^>]+>", "", a)).strip(), html.unescape(re.sub(r"<[^>]+>", " ", b)).strip()) for a, b in re.findall(r"<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", main, re.S)]
+    q = [(a, re.sub(r"\s+", " ", b)) for a, b in q if a.endswith("?")]
+    G = [{"@type": "WebPage", "@id": U + "bn/" + page, "url": U + "bn/" + page, "name": TT, "description": DD, "inLanguage": "bn-IN", "publisher": {"@id": U + "#organization"}}]
+    old = [x for j in re.findall(r'<script type="application/ld\+json">(.*?)</script>', head, re.S) for J in [json.loads(j)] for x in (J.get("@graph", [J]) if isinstance(J, dict) else J)]
+    for x in old:
+        if x.get("@type") in ("Service", "Product") and x.get("offers"): G.append({"@type": x["@type"], "name": TT.split(" | ")[0], "description": DD, "url": U + "bn/" + page, "provider": x.get("provider") or {"@id": U + "#organization"}, "offers": x["offers"]} if x["@type"] == "Service" else {"@type": "Product", "name": TT.split(" | ")[0], "description": DD, "image": x.get("image"), "brand": x.get("brand"), "offers": x["offers"]})
+    if q: G.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in q]})
+    G.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "হোম", "item": U + "bn/"}, {"@type": "ListItem", "position": 2, "name": TT.split(" — ")[0].split(" | ")[0], "item": U + "bn/" + page}]})
+    head = re.sub(r'\s*<script type="application/ld\+json">.*?</script>', "", head, flags=re.S)
+    J = json.dumps({"@context": "https://schema.org", "@graph": G}, ensure_ascii=False)
+    # scripts that write Hindi into the page: bn-runtime.js turns their words into Bengali
+    tail = s[s.rindex("</footer>") + 9:]; tail = re.sub(r'<script src="(?:reviews-data|jt-reviews)[^>]*></script>', "", tail)
+    head += f'<script type="application/ld+json">{J}</script>\n{STYLE}\n'
+    head += f'<script src="bn-words.js?v={RV}"></script>\n<script src="bn-runtime.js?v={RV}"></script>\n'
+    body = re.search(r"<body[^>]*>", s)[0]
+    out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
+    out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
+    open(R + "bn/" + page, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + page, len(out), "Hindi left:", left[:6]); return True
+RV = 1   # raise after every change of bn-words.js or bn-runtime.js
+def after():
+    """everything that points at a page which now exists in Bengali"""
+    import glob
+    have = sorted(p for p in PAGES if os.path.exists(R + "bn/" + p))
+    for f in glob.glob(R + "bn/*.html"):
+        x = open(f, encoding="utf-8").read(); y = x
+        for p in have: y = re.sub(r'href="(?:en/)?' + re.escape(p) + r'(["#?])', rf'href="bn/{p}\1', y)
+        if y != x: open(f, "w", encoding="utf-8").write(y)
+    for p in have:
+        for f in (p, "en/" + p):
+            if not os.path.exists(R + f): continue
+            x = rd(f)
+            if 'hreflang="bn"' not in x:
+                y = re.sub(r'(<link rel="alternate" hreflang="en"[^>]*>)', lambda m: m[1] + f'\n  <link rel="alternate" hreflang="bn" href="{U}bn/{p}">', x, count=1)
+                if y != x: open(R + f, "w", encoding="utf-8").write(y)
+    x = rd("sitemap.xml"); import datetime; d = datetime.date.today().isoformat(); add = "".join(f"  <url><loc>{U}bn/{p}</loc><lastmod>{d}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n" for p in have if f"<loc>{U}bn/{p}</loc>" not in x)
+    if add: open(R + "sitemap.xml", "w", encoding="utf-8").write(x.replace("</urlset>", add + "</urlset>"))
+    s = rd("jt-site.js"); L = json.dumps(have); y = re.sub(r"(var BN_SAME = )\[[^\]]*\]", lambda m: m[1] + L, s); assert "var BN_SAME" in s
+    if y != s: open(R + "jt-site.js", "w", encoding="utf-8").write(y); print("jt-site.js changed: raise its version")
+if __name__ == "__main__":
+    ok = [build(p) for p in (sys.argv[1:] or PAGES)]
+    after() if all(ok) else sys.exit("not finished")
