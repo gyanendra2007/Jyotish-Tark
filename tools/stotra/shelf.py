@@ -1,0 +1,24 @@
+import sys,re,os; from pypdf import PdfReader
+sys.path.insert(0,'tools/stotra'); import pages as pg
+B=[(f'{p}.html',a,b,c.replace(' PDF','')) for p,(a,b,c,*_) in pg.BK.items()]+[('narayan-kavach.html','Shri_Narayan_Kavach','narayan-kavach-book','श्री नारायण कवच'),('shiv-kavach.html','Amogh_Shiv_Kavach','shiv-kavach-book','अमोघ शिव कवच')]
+for a in ('Ekadashi','Pradosh','Sankashti_Chaturthi'):
+    im=[x[:-5] for x in os.listdir('images') if x.endswith('.webp') and a.split('_')[0].lower() in x and 'book' in x]
+    if im: B.append(({'E':'ekadashi-vrat-katha.html','P':'pradosh-vrat-katha.html','S':'sankashti-chaturthi-vrat-katha.html'}[a[0]],f'Sampoorna_{a}_Vrat_Katha',im[0],{'E':'एकादशी व्रत कथा','P':'प्रदोष व्रत कथा','S':'संकष्टी चतुर्थी व्रत कथा'}[a[0]]))
+t=open('bhakti-sangrah.html',encoding='utf8').read()
+x='<!-- st-shelf --><section class="rs-sec no-print" id="pdf"><h2>मुफ़्त PDF पुस्तकें</h2><p>सरल हिंदी अर्थ के साथ। छूकर खोलें, पढ़ें या डाउनलोड करें।</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 14px">'
+for u,a,i,n in B:
+    assert os.path.exists(a+'.pdf') and os.path.exists(f'images/{i}.webp'),(a,i)
+    x+=f'<a href="{a}.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;text-align:center;font-size:.92rem;line-height:1.35"><img src="images/{i}.webp" width="140" height="199" alt="{n} PDF" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;margin-bottom:7px"><b>{n}</b><br><small>{len(PdfReader(a+".pdf").pages)} पेज</small></a>'
+x+='</div></section><!-- /st-shelf -->'
+if '<!-- st-shelf -->' in t: t=re.sub(r'<!-- st-shelf -->.*?<!-- /st-shelf -->',lambda m:x,t,flags=re.S)
+else:
+    i=[m.start() for m in re.finditer('<section',t)][1]; t=t[:i]+x+'\n    '+t[i:]
+open('bhakti-sangrah.html','w',encoding='utf8').write(t); print(len(B))
+p=open('ai-prompt.txt',encoding='utf8').read()
+if 'Shri_Ram_Raksha' not in p:
+    p=p.rstrip('\n')+'\nFREE STOTRA BOOKS (PDF, Sanskrit with simple Hindi meaning; page first, all at bhakti-sangrah.html#pdf): '+' · '.join(f'{n} {u} ({a}.pdf)' for u,a,i,n in B[:11])+'\n'; open('ai-prompt.txt','w',encoding='utf8').write(p)
+s=open('sitemap.xml',encoding='utf8').read()
+import subprocess
+for f in subprocess.run('git diff --name-only',shell=True,capture_output=True,text=True).stdout.split():
+    if f.endswith('.html'): s=re.sub(r'(<loc>https://jyotishtark\.in/'+re.escape(f)+r'</loc>.{0,900}?<lastmod>)[^<]*',lambda m:m[1]+'2026-12-25',s,count=1,flags=re.S)
+open('sitemap.xml','w',encoding='utf8').write(s)

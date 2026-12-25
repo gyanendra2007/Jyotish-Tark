@@ -87,7 +87,7 @@ h2{{padding-top:1.5mm;margin-top:3.1mm}} .ch p,.st li{{padding-top:.7mm}} .t1 h2
         JS="const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file:///tmp/kbook.html');await p.evaluate(()=>document.fonts.ready);await p.pdf({path:'/tmp/kbook.pdf',preferCSSPageSize:true,printBackground:true,outline:true,tagged:true});await b.close()})()"
         pg,lev,base,done={},{},{},set()
         for _ in range(8):   # a section that spills a little is set tighter, and put back if that does not save the page; page numbers are filled in
-            x=re.sub(r'class="ch @([a-z0-9-]+)@"',lambda m:f'class="ch{" t%d"%lev[m[1]] if lev.get(m[1]) else ""}"',doc)
+            x=re.sub(r'class="ch @([a-z0-9-]+)@"',lambda m:f'class="ch{" t%d"%min(lev[m[1]],2)+(" t%d"%lev[m[1]] if lev[m[1]]>2 else "") if lev.get(m[1]) else ""}{"".join(" "+c for c,r in getattr(s,"wide",[]) if re.fullmatch(r,m[1]))}"',doc)
             x=re.sub(r'<a href="#([a-z0-9-]+)">',lambda m:f'<a href="#{m[1]}" data-p="{dev(pg.get(m[1],""))}">',x)
             open('/tmp/kbook.html','w',encoding='utf8').write(x); subprocess.run(['node','-e',JS],check=True)
             r=PdfReader('/tmp/kbook.pdf'); new={k.lstrip('/'):r.get_destination_page_number(v)+1 for k,v in r.named_destinations.items()}; O=sorted(new.values())+[len(r.pages)]; again=False
@@ -97,7 +97,7 @@ h2{{padding-top:1.5mm;margin-top:3.1mm}} .ch p,.st li{{padding-top:.7mm}} .t1 h2
                     if i in done: continue
                     if n<base[i] or (w and n<=w): done.add(i); continue
                     low=max((z['bottom'] for z in pdf.pages[new[i]+n-2].extract_words() if 50<z['top']<545),default=0)
-                    if n>1 and (w or low<230) and lev.get(i,0)<2: lev[i]=lev.get(i,0)+1; again=True
+                    if n>1 and (w or low<getattr(s,'thin',230)) and lev.get(i,0)<getattr(s,'maxlev',2): lev[i]=lev.get(i,0)+1; again=True
                     elif lev.get(i): lev[i]=0; done.add(i); again=True
                     else: done.add(i)
             if new==pg and not again: break
