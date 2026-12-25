@@ -2,7 +2,7 @@
 """Twelve chalisa books in one series look (a temple arch with its own sign). Text from the pages of the site and data.py. Look: tools/katha_book.py.
 usage: NODE_PATH=... python3 tools/chalisa/pdf.py <fonts folder> [shiv ganesh ...]; then run pages.py"""
 import re,os,sys,math,html
-H=os.path.dirname(os.path.abspath(__file__)); R=os.path.normpath(H+'/../..'); sys.path[:0]=[R+'/tools/stotra',R+'/tools',H]
+H=os.path.dirname(os.path.abspath(__file__)); R=os.path.normpath(H+'/../..'); sys.path[:0]=[R+'/tools/stotra',R+'/tools',H]; import pages as _pg   # the helpers of tools/stotra
 from data import *
 exec(open(R+'/tools/stotra/build.py',encoding='utf8').read().split('\nBOOKS={')[0].replace("H=os.path.dirname(os.path.abspath(__file__))","H=R+'/tools/stotra'"))   # its signs and drawings
 s_=open(R+'/tools/sankashti/pdf.py',encoding='utf8').read(); i=s_.index('def gan('); exec(s_[i:s_.index('\nmod=',i)])

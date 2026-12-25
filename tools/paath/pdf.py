@@ -2,6 +2,7 @@
 """Eight prayer books in the look of the chalisa series. usage: NODE_PATH=... python3 tools/paath/pdf.py <fonts folder> [sundarkand ...]; then pages.py"""
 import re,os,sys,importlib.util as iu
 H=os.path.dirname(os.path.abspath(__file__)); R=os.path.normpath(H+'/../..')
+sys.path=[R+'/tools/stotra']+[x for x in sys.path if os.path.abspath(x or '.')!=H]; import pages as _pg   # the helpers of tools/stotra, not our own pages.py
 exec(open(R+'/tools/chalisa/pdf.py',encoding='utf8').read().split("\nif __name__=='__main__':")[0].replace("H=os.path.dirname(os.path.abspath(__file__))","H=R+'/tools/chalisa'"))
 sp=iu.spec_from_file_location('paath_data',R+'/tools/paath/data.py'); pd=iu.module_from_spec(sp); sp.loader.exec_module(pd); import data as cd
 s_=open(R+'/tools/satya-hanuman/pdf.py',encoding='utf8').read()
