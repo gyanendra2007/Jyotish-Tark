@@ -14,8 +14,7 @@
 <script src="jt-analytics.js?v=6" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>मेरा खाता — Jyotish Tark</title>
-    <meta name="description" content="Google से एक टैप में लॉगिन करें: खरीदी रिपोर्ट दोबारा खोलें, परिवार की कुंडलियाँ सहेजें और ज्योतिष एक्सपर्ट से पूछें।">
-    <meta name="keywords" content="jyotish tark report download, my kundali report">
+    <meta name="description" content="खरीदी रिपोर्ट, परिवार की कुंडलियाँ और आपकी राशि, एक जगह, हर फ़ोन पर। Google से एक टैप में साइन इन। खाता ज़रूरी नहीं, सब मुफ़्त टूल बिना लॉगिन भी चलते हैं।">
     <meta name="author" content="Gyanendra Singh Tomar - Jyotish Tark">
     <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://jyotishtark.in/account.html">
@@ -24,13 +23,18 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
     <link rel="stylesheet" href="jt-theme.css?v=34">
-    <script src="jt-site.js?v=258" defer></script>
+  <link rel="stylesheet" href="jt-report.css?v=1">
+  <link rel="stylesheet" href="jt-kundali.css?v=3">
+  <link rel="stylesheet" href="jt-milan.css?v=2">
+  <link rel="stylesheet" href="jt-account.css?v=1">
+    <script src="jt-site.js?v=259" defer></script>
+<script src="jt-account.js?v=11" defer></script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <script src="jt-account.js?v=10" defer></script>
 <script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://jyotishtark.in/account.html", "url": "https://jyotishtark.in/account.html", "name": "मेरा खाता — Jyotish Tark", "description": "खरीदी रिपोर्ट, परिवार की कुंडलियाँ और आपकी राशि, एक जगह, हर फ़ोन पर। Google से एक टैप में साइन इन। खाता ज़रूरी नहीं, सब मुफ़्त टूल बिना लॉगिन भी चलते हैं।", "inLanguage": "hi"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "होम", "item": "https://jyotishtark.in/"}, {"@type": "ListItem", "position": 2, "name": "मेरा खाता", "item": "https://jyotishtark.in/account.html"}]}]}</script>
 </head>
 <body class="min-h-screen" data-no-share>
 <header class="jt-header no-print">
@@ -62,11 +66,11 @@
       <a class="jt-cta" href="https://wa.me/919236491389" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp पर बात करें</a>
     </nav>
   </header>
-<main id="main" class="jc"><style>.ja-top{max-width:880px;margin:0 auto;padding:22px 16px 6px;font-family:Mukta,system-ui,sans-serif}.ja-top nav{font-size:14px;color:#7A6656;margin-bottom:6px}.ja-top nav a{color:#7A1F1F}.ja-top h1{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:clamp(30px,5vw,42px);color:#5A1430;margin:0 0 6px}.ja-top p{margin:0;color:#5B4636;font-size:16.5px;line-height:1.6}.ja-foot{max-width:880px;margin:0 auto 28px;padding:0 16px;color:#7A6656;font-size:14px}</style>
-  <section class="ja-top"><nav aria-label="Breadcrumb"><a href="index.html">होम</a> / मेरा खाता</nav><h1>मेरा खाता</h1><p>रिपोर्ट, कुंडलियाँ और आपकी राशि — एक जगह, हर फ़ोन पर। खाता ज़रूरी नहीं: सब मुफ़्त टूल बिना लॉगिन भी चलते हैं।</p></section>
-  <div id="jtAccount" style="margin-top:18px"><p style="text-align:center;padding:30px">…</p></div>
-  <p class="ja-foot">ज्योतिष मार्गदर्शन है, गारंटी नहीं। आपका डेटा कभी बेचा नहीं जाता।</p>
-</main>
+<main id="main" class="rp ac">
+    <nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/">होम</a> / <span>मेरा खाता</span></nav>
+    <section><h1>मेरा खाता</h1><p class="rp-lead">रिपोर्ट, कुंडलियाँ और आपकी राशि, एक जगह, हर फ़ोन पर। खाता ज़रूरी नहीं, सब मुफ़्त टूल बिना लॉगिन भी चलते हैं।</p><div id="jtAccount"><p>…</p></div></section>
+    <section class="rp-s" id="aur"><h2>बिना खाते के</h2><ul class="rp-ls"><li><a href="my-report.html"><span><b>मेरी रिपोर्ट</b><small>ऑर्डर नंबर और मोबाइल नंबर से</small></span><span>देखें</span></a></li><li><a href="kundali-form.html"><span><b>जन्म कुंडली</b><small>मुफ़्त</small></span><span>देखें</span></a></li></ul><p class="rp-sm rp-note">आपका डेटा कभी बेचा नहीं जाता।</p></section>
+    </main>
 <footer class="jt-footer no-print">
     <div class="jt-footer-cta">
       <div class="jt-wrap">

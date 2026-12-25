@@ -42,23 +42,12 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=34">
-  <link rel="stylesheet" href="rashi.css?v=5">
-  <script src="jt-site.js?v=258" defer></script>
-  <style>
-  .r7-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
-  .r7-grid a{display:block;padding:14px;border:1px solid var(--jt-line,#e8dcc4);border-radius:14px;background:#fffdf7;text-decoration:none;color:inherit}
-  .r7-grid a b{display:block;font-size:1.15rem;color:var(--jt-maroon,#7a1f1f)} .r7-grid a small{display:block;color:#5b4b37;margin-top:4px;line-height:1.45}
-  .r7-st{color:#b7791f;letter-spacing:1px;font-size:1.05rem} .r7-v{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}
-  .r7-v.good{background:#e7f4ea;color:#15603a} .r7-v.care{background:#fdeee4;color:#9a3412} .r7-v.mixed{background:#fbf3d9;color:#7a5a00}
-  .r7-mo{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
-  .r7-mo div{padding:12px 14px;border:1px solid #e8dcc4;border-left:5px solid #c9a227;border-radius:12px;background:#fffdf7}
-  .r7-mo div.good{border-left-color:#15803d} .r7-mo div.care{border-left-color:#c2410c}
-  .r7-mo h3{margin:0 0 4px;font-size:1.05rem} .r7-mo p{margin:4px 0;font-size:.95rem;line-height:1.55} .r7-mo .ev{color:#7a1f1f;font-size:.88rem}
-  .r7-area{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-  .r7-area section{padding:14px 16px;border:1px solid #e8dcc4;border-radius:14px;background:#fff}
-  .r7-area h3{margin:0 0 6px;color:var(--jt-maroon,#7a1f1f)} .r7-area ul{margin:0;padding-left:18px} .r7-area li{margin:4px 0;line-height:1.55}
-  :root[data-theme="dark"] .r7-grid a,:root[data-theme="dark"] .r7-mo div,:root[data-theme="dark"] .r7-area section{background:transparent}
-  </style>
+    <link rel="stylesheet" href="jt-report.css?v=1">
+    <link rel="stylesheet" href="jt-kundali.css?v=3">
+    <link rel="stylesheet" href="jt-milan.css?v=2">
+    <link rel="stylesheet" href="jt-panchang.css?v=1">
+    <link rel="stylesheet" href="jt-pages.css?v=2">
+  <script src="jt-site.js?v=259" defer></script>
   <script src="en-runtime.js?v=2" defer></script>
 <script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
 </head>
@@ -93,63 +82,53 @@
     </nav>
   </header>
 
-  <main id="main" class="rs-page">
-    <nav class="rs-crumb" aria-label="Breadcrumb"><a href="en/">Home</a> / <a href="en/rashifal.html">Horoscope</a> / <span>Horoscope 2027</span></nav>
-    <section class="rs-hero">
-      <div>
-        <p class="rs-kicker">॥ Yearly forecast · Aries to Pisces ॥</p>
-        <h1>Horoscope 2027 <span>— all 12 signs</span></h1>
-        <p class="rs-lead">The 2027 horoscope is based on the real transits of Jupiter, Saturn, Rahu-Ketu and Mars — all dates are calculated with the Lahiri ayanamsa and given in Indian time. Choose your Moon sign and read about career, money, marriage, health and every month.</p>
-      </div>
-    </section>
-    <aside style="margin:14px 0;padding:14px 16px;border-radius:14px;background:#7A1F1F;color:#FBF6EC;font-size:16px;line-height:1.5"><b style="color:#F1D99A">✨ Everyone shares a sign, but your 2027 is your own.</b> Enter your date of birth to see your best 3 months, months to be careful and your Personal Year number — with a card to share. <a href="en/mera-2027.html" style="color:#F1D99A;font-weight:700;text-decoration:underline">See “Your 2027” free →</a></aside>
-
-    <nav class="rs-toc" aria-label="On this page"><strong>On this page:</strong><a href="en/rashifal-2027.html#rashi">12 signs</a><a href="en/rashifal-2027.html#bade">Big transits</a><a href="en/rashifal-2027.html#sade">Sade Sati-Dhaiya</a><a href="en/rashifal-2027.html#cal">2027 calendar</a><a href="en/rashifal-2027.html#faq">FAQ</a></nav>
-
-    <section class="rs-sec" id="rashi">
-      <h2>Choose your sign’s 2027 horoscope</h2>
-      <p>If you don’t know your sign, <a href="en/kundali-form.html">Free Kundali</a> make one and see your Moon sign.</p>
-      <div class="r7-grid"><a href="en/mesh-rashifal-2027.html"><b>Aries Horoscope 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">Success after struggle</span><small>Jupiter: 4th → 5th house · Sade Sati · good months: January, July</small></a><a href="en/vrishabh-rashifal-2027.html"><b>Taurus Horoscope 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">Mixed</span><small>Jupiter: 3rd → 4th house · Sade Sati · good months: March, April</small></a><a href="en/mithun-rashifal-2027.html"><b>Gemini Horoscope 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">Mixed</span><small>Jupiter: 2nd → 3rd house · good months: March, June</small></a><a href="en/kark-rashifal-2027.html"><b>Cancer Horoscope 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">Mixed</span><small>Jupiter: 1st → 2nd house · good months: July, August</small></a><a href="en/singh-rashifal-2027.html"><b>Leo Horoscope 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">Success after struggle</span><small>Jupiter: 12th → 1st house · Dhaiya · good months: September, January</small></a><a href="en/kanya-rashifal-2027.html"><b>Virgo Horoscope 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">Mixed</span><small>Jupiter: 11th → 12th house · Dhaiya · good months: February, June</small></a><a href="en/tula-rashifal-2027.html"><b>Libra Horoscope 2027</b><span class="r7-st">★★★★☆</span> <span class="r7-v good">Auspicious</span><small>Jupiter: 10th → 11th house · good months: December, January</small></a><a href="en/vrishchik-rashifal-2027.html"><b>Scorpio Horoscope 2027</b><span class="r7-st">★★★★☆</span> <span class="r7-v good">Auspicious</span><small>Jupiter: 9th → 10th house · good months: April, August</small></a><a href="en/dhanu-rashifal-2027.html"><b>Sagittarius Horoscope 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">Success after struggle</span><small>Jupiter: 8th → 9th house · Dhaiya · good months: September, October</small></a><a href="en/makar-rashifal-2027.html"><b>Capricorn Horoscope 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">Mixed</span><small>Jupiter: 7th → 8th house · Dhaiya · good months: March, October</small></a><a href="en/kumbh-rashifal-2027.html"><b>Aquarius Horoscope 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">Mixed</span><small>Jupiter: 6th → 7th house · Sade Sati · good months: November, July</small></a><a href="en/meen-rashifal-2027.html"><b>Pisces Horoscope 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">Success after struggle</span><small>Jupiter: 5th → 6th house · Sade Sati · good months: May, December</small></a></div>
-    </section>
-
-    <section class="rs-sec" id="bade">
-      <h2>Big planetary transits of 2027</h2>
-      <ul>
-        <li><b>Jupiter:</b> Starts the year in Leo (retrograde) — in Cancer (exalted) from 25 January to 26 June, in Leo from 26 June to 26 November, then Virgo. Jupiter being exalted makes the first half of the year good for many signs.</li>
-        <li><b>Saturn:</b> In Pisces until 3 June, in Aries (debilitated) from 3 June to 20 October, then back to Pisces. This is Saturn’s first, brief entry into Aries; its lasting entry will come in February 2028.</li>
-        <li><b>Rahu-Ketu:</b> Throughout 2027, Rahu will be in Capricorn and Ketu in Cancer.</li>
-        <li><b>Mars:</b> Retrograde from 10 January to 1 April; in Cancer (debilitated) from 10 March to 26 April.</li>
-        <li><b>Mercury retrograde:</b> 10 February – 3 March, 11 June – 5 July, 7 – 28 October.</li>
-      </ul>
-    </section>
-
-    <section class="rs-sec" id="sade">
-      <h2>Saturn’s Sade Sati and Dhaiya in 2027</h2>
-      <div class="vm-table-wrap"><table class="vm-table" style="min-width:0"><caption>Sade Sati and Dhaiya 2027</caption><thead><tr><th scope="col">Sign</th><th scope="col">Period and phase</th></tr></thead><tbody><tr><td>Aries</td><td>1 January – 3 June: Sade Sati (first phase); 3 June – 20 October: Sade Sati (second, middle phase); 20 October – 31 December: Sade Sati (first phase)</td></tr><tr><td>Taurus</td><td>3 June – 20 October: Sade Sati (first phase)</td></tr><tr><td>Leo</td><td>1 January – 3 June: Dhaiya (Ashtam Dhaiya); 20 October – 31 December: Dhaiya (Ashtam Dhaiya)</td></tr><tr><td>Virgo</td><td>3 June – 20 October: Dhaiya (Ashtam Dhaiya)</td></tr><tr><td>Sagittarius</td><td>1 January – 3 June: Dhaiya (Kantak, 4th-house Dhaiya); 20 October – 31 December: Dhaiya (Kantak, 4th-house Dhaiya)</td></tr><tr><td>Capricorn</td><td>3 June – 20 October: Dhaiya (Kantak, 4th-house Dhaiya)</td></tr><tr><td>Aquarius</td><td>1 January – 3 June: Sade Sati (last phase); 20 October – 31 December: Sade Sati (last phase)</td></tr><tr><td>Pisces</td><td>1 January – 3 June: Sade Sati (second, middle phase); 3 June – 20 October: Sade Sati (last phase); 20 October – 31 December: Sade Sati (second, middle phase)</td></tr></tbody></table></div>
-      <p>In 2027, Gemini, Cancer, Libra and Scorpio have neither Sade Sati nor Dhaiya.</p>
-    </section>
-
-    <section class="rs-sec" id="cal">
-      <h2>2027 transit and eclipse calendar</h2>
-      <div class="vm-table-wrap"><table class="vm-table" style="min-width:0"><caption>Main sky events of 2027</caption><thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead><tbody><tr><td>10 January</td><td>Mars retrograde in Leo (until 1 April)</td></tr><tr><td>14 January</td><td>Sun enters Capricorn — Makar Sankranti</td></tr><tr><td>25 January</td><td>Jupiter (retrograde) back in Cancer — its sign of exaltation</td></tr><tr><td>6 February</td><td>Annular solar eclipse — not visible in India</td></tr><tr><td>10 February</td><td>Mercury retrograde (until 3 March)</td></tr><tr><td>21 February</td><td>Penumbral lunar eclipse (in Leo) — sutak does not apply</td></tr><tr><td>10 March</td><td>Mars in Cancer (debilitated) — until 26 April</td></tr><tr><td>1 April</td><td>Mars turns direct</td></tr><tr><td>13 April</td><td>Jupiter turns direct in Cancer</td></tr><tr><td>3 June</td><td>Saturn enters Aries (debilitated)</td></tr><tr><td>11 June</td><td>Mercury retrograde (until 5 July)</td></tr><tr><td>26 June</td><td>Jupiter enters Leo</td></tr><tr><td>18 July</td><td>Penumbral lunar eclipse (in Capricorn) — sutak does not apply</td></tr><tr><td>2 August</td><td>Total solar eclipse (in Cancer) — partly visible in India</td></tr><tr><td>9 August</td><td>Saturn retrograde in Aries (until 24 December)</td></tr><tr><td>7 October</td><td>Mercury retrograde (until 28 October)</td></tr><tr><td>20 October</td><td>Saturn (retrograde) back in Pisces</td></tr><tr><td>26 November</td><td>Jupiter enters Virgo</td></tr><tr><td>24 December</td><td>Saturn turns direct in Pisces</td></tr></tbody></table></div>
-      <p class="rs-note">Dates are in Indian Standard Time (IST). Different panchangs may differ by a day.</p>
-    </section>
-
-    <section class="rs-band" aria-label="Your kundali">
-      <div><h2>How will 2027 be for you — find out exactly</h2><p>A horoscope gives general results; your own 2027 results, with your dasha, are in the Full Kundali Report.</p></div>
-      <div class="rs-row"><a class="rs-btn ivory" href="en/sampurna-kundali.html">Full Kundali Report ₹299</a><a class="rs-btn ghost" href="en/consultation.html">Talk to the astrologer · from ₹301</a></div>
-    </section>
-
-    <section class="rs-sec" id="faq">
-      <h2>Horoscope 2027 — frequently asked questions</h2>
-      <div class="rs-faq"><details><summary>Which sign will Jupiter be in during 2027?</summary><p>Jupiter is retrograde in Leo on 1 January, goes back to Cancer (exalted) on 25 January, turns direct on 13 April, enters Leo on 26 June and Virgo on 26 November.</p></details>
+  <main class="rp pg" id="main">
+<nav aria-label="Breadcrumb" class="rs-crumb"><a href="en/">Home</a> / <a href="en/rashifal.html">Horoscope</a> / <span>Horoscope 2027</span></nav>
+<section>
+<h1>Horoscope 2027 <span>— all 12 signs</span></h1>
+<p class="rp-lead">The 2027 horoscope is based on the real transits of Jupiter, Saturn, Rahu-Ketu and Mars — all dates are calculated with the Lahiri ayanamsa and given in Indian time. Choose your Moon sign and read about career, money, marriage, health and every month.</p>
+</section>
+<div class="pg-n"><b>Everyone shares a sign, but your 2027 is your own.</b> Enter your date of birth to see your best 3 months, months to be careful and your Personal Year number — with a card to share. <a href="en/mera-2027.html">See “Your 2027” free</a></div>
+<nav aria-label="On this page" class="pg-c"><a href="en/rashifal-2027.html#rashi">12 signs</a><a href="en/rashifal-2027.html#bade">Big transits</a><a href="en/rashifal-2027.html#sade">Sade Sati-Dhaiya</a><a href="en/rashifal-2027.html#cal">2027 calendar</a><a href="en/rashifal-2027.html#faq">FAQ</a></nav>
+<section class="rp-s" id="rashi">
+<h2>Choose your sign’s 2027 horoscope</h2>
+<p>If you don’t know your sign, <a href="en/kundali-form.html">Free Kundali</a> make one and see your Moon sign.</p>
+<ul class="rp-ls pc-l"><li><a href="en/mesh-rashifal-2027.html"><span><b>Aries Horoscope 2027</b><small>Jupiter: 4th 5th house · Sade Sati · good months: January, July</small></span><em class="pc-b">Success after struggle</em></a></li><li><a href="en/vrishabh-rashifal-2027.html"><span><b>Taurus Horoscope 2027</b><small>Jupiter: 3rd 4th house · Sade Sati · good months: March, April</small></span><em class="pc-m">Mixed</em></a></li><li><a href="en/mithun-rashifal-2027.html"><span><b>Gemini Horoscope 2027</b><small>Jupiter: 2nd 3rd house · good months: March, June</small></span><em class="pc-m">Mixed</em></a></li><li><a href="en/kark-rashifal-2027.html"><span><b>Cancer Horoscope 2027</b><small>Jupiter: 1st 2nd house · good months: July, August</small></span><em class="pc-m">Mixed</em></a></li><li><a href="en/singh-rashifal-2027.html"><span><b>Leo Horoscope 2027</b><small>Jupiter: 12th 1st house · Dhaiya · good months: September, January</small></span><em class="pc-b">Success after struggle</em></a></li><li><a href="en/kanya-rashifal-2027.html"><span><b>Virgo Horoscope 2027</b><small>Jupiter: 11th 12th house · Dhaiya · good months: February, June</small></span><em class="pc-m">Mixed</em></a></li><li><a href="en/tula-rashifal-2027.html"><span><b>Libra Horoscope 2027</b><small>Jupiter: 10th 11th house · good months: December, January</small></span><em class="pc-g">Auspicious</em></a></li><li><a href="en/vrishchik-rashifal-2027.html"><span><b>Scorpio Horoscope 2027</b><small>Jupiter: 9th 10th house · good months: April, August</small></span><em class="pc-g">Auspicious</em></a></li><li><a href="en/dhanu-rashifal-2027.html"><span><b>Sagittarius Horoscope 2027</b><small>Jupiter: 8th 9th house · Dhaiya · good months: September, October</small></span><em class="pc-b">Success after struggle</em></a></li><li><a href="en/makar-rashifal-2027.html"><span><b>Capricorn Horoscope 2027</b><small>Jupiter: 7th 8th house · Dhaiya · good months: March, October</small></span><em class="pc-m">Mixed</em></a></li><li><a href="en/kumbh-rashifal-2027.html"><span><b>Aquarius Horoscope 2027</b><small>Jupiter: 6th 7th house · Sade Sati · good months: November, July</small></span><em class="pc-m">Mixed</em></a></li><li><a href="en/meen-rashifal-2027.html"><span><b>Pisces Horoscope 2027</b><small>Jupiter: 5th 6th house · Sade Sati · good months: May, December</small></span><em class="pc-b">Success after struggle</em></a></li></ul>
+</section>
+<section class="rp-s" id="bade">
+<h2>Big planetary transits of 2027</h2>
+<ul>
+<li><b>Jupiter:</b> Starts the year in Leo (retrograde) — in Cancer (exalted) from 25 January to 26 June, in Leo from 26 June to 26 November, then Virgo. Jupiter being exalted makes the first half of the year good for many signs.</li>
+<li><b>Saturn:</b> In Pisces until 3 June, in Aries (debilitated) from 3 June to 20 October, then back to Pisces. This is Saturn’s first, brief entry into Aries; its lasting entry will come in February 2028.</li>
+<li><b>Rahu-Ketu:</b> Throughout 2027, Rahu will be in Capricorn and Ketu in Cancer.</li>
+<li><b>Mars:</b> Retrograde from 10 January to 1 April; in Cancer (debilitated) from 10 March to 26 April.</li>
+<li><b>Mercury retrograde:</b> 10 February – 3 March, 11 June – 5 July, 7 – 28 October.</li>
+</ul>
+</section>
+<section class="rp-s" id="sade">
+<h2>Saturn’s Sade Sati and Dhaiya in 2027</h2>
+<div class="pg-t"><table><thead><tr><th scope="col">Sign</th><th scope="col">Period and phase</th></tr></thead><tbody><tr><td>Aries</td><td>1 January – 3 June: Sade Sati (first phase); 3 June – 20 October: Sade Sati (second, middle phase); 20 October – 31 December: Sade Sati (first phase)</td></tr><tr><td>Taurus</td><td>3 June – 20 October: Sade Sati (first phase)</td></tr><tr><td>Leo</td><td>1 January – 3 June: Dhaiya (Ashtam Dhaiya); 20 October – 31 December: Dhaiya (Ashtam Dhaiya)</td></tr><tr><td>Virgo</td><td>3 June – 20 October: Dhaiya (Ashtam Dhaiya)</td></tr><tr><td>Sagittarius</td><td>1 January – 3 June: Dhaiya (Kantak, 4th-house Dhaiya); 20 October – 31 December: Dhaiya (Kantak, 4th-house Dhaiya)</td></tr><tr><td>Capricorn</td><td>3 June – 20 October: Dhaiya (Kantak, 4th-house Dhaiya)</td></tr><tr><td>Aquarius</td><td>1 January – 3 June: Sade Sati (last phase); 20 October – 31 December: Sade Sati (last phase)</td></tr><tr><td>Pisces</td><td>1 January – 3 June: Sade Sati (second, middle phase); 3 June – 20 October: Sade Sati (last phase); 20 October – 31 December: Sade Sati (second, middle phase)</td></tr></tbody></table></div>
+<p>In 2027, Gemini, Cancer, Libra and Scorpio have neither Sade Sati nor Dhaiya.</p>
+</section>
+<section class="rp-s" id="cal">
+<h2>2027 transit and eclipse calendar</h2>
+<div class="pg-t"><table><thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead><tbody><tr><td>10 January</td><td>Mars retrograde in Leo (until 1 April)</td></tr><tr><td>14 January</td><td>Sun enters Capricorn — Makar Sankranti</td></tr><tr><td>25 January</td><td>Jupiter (retrograde) back in Cancer — its sign of exaltation</td></tr><tr><td>6 February</td><td>Annular solar eclipse — not visible in India</td></tr><tr><td>10 February</td><td>Mercury retrograde (until 3 March)</td></tr><tr><td>21 February</td><td>Penumbral lunar eclipse (in Leo) — sutak does not apply</td></tr><tr><td>10 March</td><td>Mars in Cancer (debilitated) — until 26 April</td></tr><tr><td>1 April</td><td>Mars turns direct</td></tr><tr><td>13 April</td><td>Jupiter turns direct in Cancer</td></tr><tr><td>3 June</td><td>Saturn enters Aries (debilitated)</td></tr><tr><td>11 June</td><td>Mercury retrograde (until 5 July)</td></tr><tr><td>26 June</td><td>Jupiter enters Leo</td></tr><tr><td>18 July</td><td>Penumbral lunar eclipse (in Capricorn) — sutak does not apply</td></tr><tr><td>2 August</td><td>Total solar eclipse (in Cancer) — partly visible in India</td></tr><tr><td>9 August</td><td>Saturn retrograde in Aries (until 24 December)</td></tr><tr><td>7 October</td><td>Mercury retrograde (until 28 October)</td></tr><tr><td>20 October</td><td>Saturn (retrograde) back in Pisces</td></tr><tr><td>26 November</td><td>Jupiter enters Virgo</td></tr><tr><td>24 December</td><td>Saturn turns direct in Pisces</td></tr></tbody></table></div>
+<p class="pg-n">Dates are in Indian Standard Time (IST). Different panchangs may differ by a day.</p>
+</section>
+<section class="rp-s">
+<h2>How will 2027 be for you — find out exactly</h2><p>A horoscope gives general results; your own 2027 results, with your dasha, are in the Full Kundali Report.</p>
+<div class="pg-go"><a class="kn-btn" href="en/sampurna-kundali.html">Full Kundali Report ₹299</a><a class="kn-btn line" href="en/consultation.html">Talk to the astrologer · from ₹301</a></div>
+</section>
+<section class="rp-s" id="faq">
+<h2>Horoscope 2027 — frequently asked questions</h2>
+<details><summary>Which sign will Jupiter be in during 2027?</summary><p>Jupiter is retrograde in Leo on 1 January, goes back to Cancer (exalted) on 25 January, turns direct on 13 April, enters Leo on 26 June and Virgo on 26 November.</p></details>
 <details><summary>When does Saturn change sign in 2027?</summary><p>Saturn will move from Pisces into Aries on 3 June 2027, turn retrograde on 9 August, go back to Pisces on 20 October and turn direct on 24 December. In February 2028 it will move into Aries again.</p></details>
 <details><summary>Which signs have Sade Sati in 2027?</summary><p>Sade Sati will be on Aquarius (until 3 June and from 20 October), on Pisces and Aries all year, and on Taurus from 3 June to 20 October.</p></details>
 <details><summary>Which signs have Saturn’s Dhaiya in 2027?</summary><p>On Leo and Sagittarius until 3 June and from 20 October; on Virgo and Capricorn from 3 June to 20 October.</p></details>
-<details><summary>Which eclipse will be visible in India in 2027?</summary><p>The total solar eclipse of 2 August 2027 will be partly visible in India (in Lucknow roughly from 4:01 to 5:05 in the evening, a very small part). The annular solar eclipse of 6 February will not be visible in India. The lunar eclipses of 21 February, 18 July and 17 August are penumbral, for which sutak is not observed.</p></details></div>
-      <p class="rs-updated">Updated: 5 November 2026 · Author: <a href="en/about.html">Astrologer Gyanendra Singh Tomar</a>, Jyotish Tark, Lucknow · Previous year: <a href="rashifal-2026.html">Horoscope 2026</a></p>
-    </section>
-  </main>
+<details><summary>Which eclipse will be visible in India in 2027?</summary><p>The total solar eclipse of 2 August 2027 will be partly visible in India (in Lucknow roughly from 4:01 to 5:05 in the evening, a very small part). The annular solar eclipse of 6 February will not be visible in India. The lunar eclipses of 21 February, 18 July and 17 August are penumbral, for which sutak is not observed.</p></details>
+<p class="rp-sm rp-note">Updated: 5 November 2026 · Author: <a href="en/about.html">Astrologer Gyanendra Singh Tomar</a>, Jyotish Tark, Lucknow · Previous year: <a href="rashifal-2026.html">Horoscope 2026</a></p>
+</section>
+</main>
 
   <a class="whatsapp-float" href="https://wa.me/919236491389?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%202027%20%E0%A4%B0%E0%A4%BE%E0%A4%B6%E0%A4%BF%E0%A4%AB%E0%A4%B2%20%E0%A4%95%E0%A5%87%20%E0%A4%AC%E0%A4%BE%E0%A4%B0%E0%A5%87%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A4%B0%E0%A5%8D%E0%A4%B6%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg></a>
 

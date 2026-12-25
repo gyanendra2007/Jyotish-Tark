@@ -17,6 +17,7 @@ def link(u, page):
     if f == "kundali-form.html" and rest: return "en/" + u                      # paid previews are made by the full form (Hindi / English)
     b = SPECIAL.get(f, f)
     if f in SPECIAL or f in PAGES or os.path.exists(R + "bn/" + f): return "bn/" + b + rest
+    if f == "images/sample/birth-sky-hi.jpg": return "images/sample/birth-sky-bn.jpg"
     if f.startswith("images/sample/hi-"): e = f.replace("/hi-", "/en-"); return e if os.path.exists(R + e) else f
     if f == "sample-kundali-full-hi.pdf" and os.path.exists(R + "sample-kundali-full-en.pdf"): return "sample-kundali-full-en.pdf"
     return "en/" + u if f.endswith(".html") and os.path.exists(R + "en/" + f) else u
@@ -80,7 +81,7 @@ def build(page):
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + file, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + file, len(out), "Hindi left:", left[:6]); return True
-RV = 12
+RV = 13
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob

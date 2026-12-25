@@ -139,7 +139,7 @@
     });
   }
   function chart(o) { return window.JTCalc.chart({ dob: o.dob, time: o.time || "12:00", lat: o.lat, lng: o.lng, place: o.place }); }
-  var askBtn = function (q, label) { return '<div class="bk-cta"><button type="button" data-ask="' + esc(q) + '">💬 ' + (label || "এ নিয়ে জ্যোতিষ এক্সপার্টকে প্রশ্ন করুন") + "</button></div>"; };
+  var askBtn = function (q, label) { return '<div class="bk-cta"><button type="button" data-ask="' + esc(q) + '">' + (label || "এ নিয়ে জ্যোতিষ এক্সপার্টকে প্রশ্ন করুন") + "</button></div>"; };
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ask]"); if (b) { track("bn_ask", {}); ask(b.dataset.ask); } });
 
   // ---------- rashi page: today, this week, this month ----------

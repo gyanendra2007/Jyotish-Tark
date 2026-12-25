@@ -6,7 +6,7 @@
   if (window.JTACC) return;
   var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
   var CLIENT_ID = "815352371264-hiiv378orre3n4btgl2pa5unap470c6k.apps.googleusercontent.com";
-  var KEY = "jt-acct", EN = /\/en\//.test(location.pathname), ROOT = location.pathname.replace(/(\/en)?\/[^\/]*$/, "/");
+  var KEY = "jt-acct", EN = /\/en\//.test(location.pathname), ROOT = location.pathname.replace(/(\/(?:en|bn))?\/[^\/]*$/, "/");
   var T = function (h, e) { return EN ? e : h; };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
@@ -115,12 +115,12 @@
   }
   function signin(host, msg) {
     host.innerHTML = '<div class="ja-card ja-hero"><h2>' + T("अपना खाता", "Your account") + "</h2><p>" + T("एक टैप में Google से जुड़िए — कोई पासवर्ड नहीं।", "Join with Google in one tap — no password.") + '</p><div class="ja-ben">' +
-      "<div><b>📜 " + T("मेरी रिपोर्ट", "My reports") + "</b>" + T("खरीदी रिपोर्ट किसी भी फ़ोन पर, कभी भी दोबारा खोलें", "Open the reports you bought again, on any phone") + "</div>" +
-      "<div><b>👨‍👩‍👧 " + T("परिवार की कुंडलियाँ", "Family charts") + "</b>" + T("12 तक जन्म विवरण सहेजें — बार-बार फ़ॉर्म नहीं", "Save up to 12 birth details — no retyping") + "</div>" +
-      "<div><b>✨ " + T("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b>" + T("सहेजी कुंडली से एक टैप में सवाल पूछें", "Ask about a saved chart in one tap") + "</div>" +
-      "<div><b>♈ " + T("मेरी राशि", "My sign") + "</b>" + T("आपकी राशि हर फ़ोन पर याद रहे", "Your sign remembered on every device") + "</div></div>" +
+      "<div><b>" + T("मेरी रिपोर्ट", "My reports") + "</b>" + T("खरीदी रिपोर्ट किसी भी फ़ोन पर, कभी भी दोबारा खोलें", "Open the reports you bought again, on any phone") + "</div>" +
+      "<div><b>" + T("परिवार की कुंडलियाँ", "Family charts") + "</b>" + T("12 तक जन्म विवरण सहेजें — बार-बार फ़ॉर्म नहीं", "Save up to 12 birth details — no retyping") + "</div>" +
+      "<div><b>" + T("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b>" + T("सहेजी कुंडली से एक टैप में सवाल पूछें", "Ask about a saved chart in one tap") + "</div>" +
+      "<div><b>" + T("मेरी राशि", "My sign") + "</b>" + T("आपकी राशि हर फ़ोन पर याद रहे", "Your sign remembered on every device") + "</div></div>" +
       '<div class="ja-g" id="jaG"><span class="ja-small">' + T("Google बटन लोड हो रहा है…", "Loading the Google button…") + "</span></div>" +
-      '<p class="ja-err" id="jaE" role="alert" style="color:#FFB4A8">' + esc(msg || "") + "</p>" +
+      '<p class="ja-err" id="jaE" role="alert">' + esc(msg || "") + "</p>" +
       '<p class="ja-small">' + T("हम Google से केवल आपका नाम, ईमेल और फ़ोटो लेते हैं। बिना खाते के भी सब मुफ़्त टूल, AI और राशिफल वैसे ही चलते हैं। ", "We get only your name, email and photo from Google. All free tools, the AI and horoscopes work without an account too. ") +
       '<a href="' + ROOT + (EN ? "en/" : "") + 'privacy-policy.html">' + T("गोपनीयता नीति", "Privacy policy") + "</a></p></div>";
     var box = host.querySelector("#jaG"), err = host.querySelector("#jaE");
@@ -131,22 +131,22 @@
           .catch(function () { signin(host, T("इंटरनेट की समस्या — दोबारा कोशिश करें।", "Connection problem — please try again.")); });
       } });
       box.innerHTML = "";
-      google.accounts.id.renderButton(box, { theme: "filled_blue", size: "large", text: "continue_with", shape: "pill", locale: EN ? "en" : "hi", width: 280 });
+      google.accounts.id.renderButton(box, { theme: "filled_blue", size: "large", text: "continue_with", shape: "rectangular", locale: EN ? "en" : document.documentElement.lang === "bn" ? "bn" : "hi", width: 280 });
     }).catch(function () { box.innerHTML = '<span class="ja-small">' + T("Google बटन नहीं खुल सका — इंटरनेट जाँचें या ब्राउज़र का ट्रैकिंग ब्लॉक हटाकर फिर कोशिश करें।", "The Google button couldn't load — check the connection or tracker blocking and try again.") + "</span>"; });
   }
   function dash(host) {
     var a = get(); if (!a) return signin(host);
     var u = a.user || {}, first = (u.name || u.email || "?").trim();
     host.innerHTML = '<div class="ja-card"><div class="ja-me">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="" referrerpolicy="no-referrer">' : '<span class="av">' + esc(first.charAt(0)) + "</span>") +
-      "<div><b>" + T("नमस्ते, ", "Namaste, ") + esc(first.split(" ")[0]) + " 🙏</b><small>" + esc(u.email || "") + '</small></div><span class="sp"></span><button type="button" class="ja-btn" data-a="out">' + T("लॉग आउट", "Log out") + "</button></div></div>" +
-      '<div class="ja-card"><h2>📜 ' + T("मेरी रिपोर्ट", "My reports") + '</h2><p class="mu">' + T("इस ईमेल से खरीदी गई रिपोर्ट, और जो ऑर्डर आपने जोड़े।", "Reports bought with this email, plus orders you added.") + '</p><div class="ja-list" id="jaO"><div class="ja-sk"></div></div>' +
-      "<details><summary>" + T("+ पुराना ऑर्डर जोड़ें (दूसरे ईमेल या बिना ईमेल वाला)", "+ Add an older order (other email or none)") + '</summary><form class="ja-f" id="jaAt" novalidate><label>' + T("ऑर्डर नंबर", "Order number") + '<input name="o" placeholder="JT…" autocomplete="off"></label><label>' + T("भुगतान वाला मोबाइल नंबर", "Mobile number used to pay") + '<input name="p" type="tel" placeholder="98XXXXXXXX"></label><div class="full"><button class="ja-btn p" type="submit">' + T("जोड़ें", "Add") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
-      '<div class="ja-card"><h2>👨‍👩‍👧 ' + T("मेरी कुंडलियाँ", "My charts") + '</h2><p class="mu">' + T("जन्म विवरण सहेजिए — फिर ज्योतिष एक्सपर्ट से एक टैप में पूछिए।", "Save birth details — then ask Jyotish Expert in one tap.") + '</p><div class="ja-list" id="jaC"></div>' +
-      "<details id=\"jaAddD\"><summary>" + T("+ नई कुंडली जोड़ें", "+ Add a chart") + '</summary><form class="ja-f" id="jaAdd" novalidate><label>' + T("नाम", "Name") + '<input name="n" maxlength="60" autocomplete="off"></label><label>' + T("रिश्ता", "Relation") + '<select name="r">' + REL.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></label>" +
+      "<div><b>" + (document.documentElement.lang === "bn" ? "নমস্কার, " : T("नमस्ते, ", "Namaste, ")) + esc(first.split(" ")[0]) + " </b><small>" + esc(u.email || "") + '</small></div><span class="sp"></span><button type="button" class="ja-btn" data-a="out">' + T("लॉग आउट", "Log out") + "</button></div></div>" +
+      '<div class="ja-card"><h2>' + T("मेरी रिपोर्ट", "My reports") + '</h2><p class="mu">' + T("इस ईमेल से खरीदी गई रिपोर्ट, और जो ऑर्डर आपने जोड़े।", "Reports bought with this email, plus orders you added.") + '</p><div class="ja-list" id="jaO"><div class="ja-sk"></div></div>' +
+      "<details><summary>" + T("पुराना ऑर्डर जोड़ें (दूसरे ईमेल या बिना ईमेल वाला)", "Add an older order (other email or none)") + '</summary><form class="ja-f" id="jaAt" novalidate><label>' + T("ऑर्डर नंबर", "Order number") + '<input name="o" placeholder="JT…" autocomplete="off"></label><label>' + T("भुगतान वाला मोबाइल नंबर", "Mobile number used to pay") + '<input name="p" type="tel" placeholder="98XXXXXXXX"></label><div class="full"><button class="ja-btn p" type="submit">' + T("जोड़ें", "Add") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
+      '<div class="ja-card"><h2>' + T("मेरी कुंडलियाँ", "My charts") + '</h2><p class="mu">' + T("जन्म विवरण सहेजिए — फिर ज्योतिष एक्सपर्ट से एक टैप में पूछिए।", "Save birth details — then ask Jyotish Expert in one tap.") + '</p><div class="ja-list" id="jaC"></div>' +
+      "<details id=\"jaAddD\"><summary>" + T("नई कुंडली जोड़ें", "Add a chart") + '</summary><form class="ja-f" id="jaAdd" novalidate><label>' + T("नाम", "Name") + '<input name="n" maxlength="60" autocomplete="off"></label><label>' + T("रिश्ता", "Relation") + '<select name="r">' + REL.map(function (x) { return "<option>" + x + "</option>"; }).join("") + "</select></label>" +
       "<label>" + T("जन्म तिथि *", "Date of birth *") + '<input name="d" type="date" min="1900-01-01" max="2100-12-31"></label><label>' + T("जन्म समय", "Time of birth") + '<input name="t" type="time"></label>' +
       '<label class="full ja-pl">' + T("जन्म स्थान *", "Place of birth *") + '<input name="p" autocomplete="off" placeholder="' + T("शहर के 2–3 अक्षर, जैसे Luc", "2–3 letters, e.g. Luc") + '" role="combobox" aria-expanded="false"><ul hidden role="listbox"></ul></label>' +
       '<div class="full"><button class="ja-btn p" type="submit">' + T("सहेजें", "Save") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
-      '<div class="ja-card"><h2>♈ ' + T("मेरी राशि", "My sign") + '</h2><p class="mu">' + T("होम पेज पर “आपका आज” इसी राशि से दिखेगा — हर फ़ोन पर।", "“Your day today” on the home page uses this sign — on every device.") + '</p><div class="ja-rp" id="jaR"></div></div>' +
+      '<div class="ja-card"><h2>' + T("मेरी राशि", "My sign") + '</h2><p class="mu">' + T("होम पेज पर “आपका आज” इसी राशि से दिखेगा — हर फ़ोन पर।", "“Your day today” on the home page uses this sign — on every device.") + '</p><div class="ja-rp" id="jaR"></div></div>' +
       '<p class="ja-del">' + T("खाता बंद करना है? ", "Want to close your account? ") + '<button type="button" data-a="del">' + T("खाता और सहेजा डेटा हटाएँ", "Delete my account and saved data") + '</button><span id="jaDel"></span></p>';
     charts_(); rashi_(); orders_(); attach_(); add_();
     host.onclick = function (e) {
@@ -162,9 +162,9 @@
     function charts_() {
       var list = charts(), box = host.querySelector("#jaC");
       box.innerHTML = list.length ? list.map(function (c) {
-        return '<div class="ja-it"><span class="ic">👤</span><div class="tx"><b>' + esc(c.name || T("बिना नाम", "No name")) + (c.rel ? " · " + esc(c.rel) : "") + "</b><small>" + esc(fmtDate(c.dob)) + (c.time ? ", " + esc(c.time) : "") + " · " + esc(c.place) + "</small></div>" +
-          '<div class="ac"><button type="button" class="ja-btn p" data-a="ai" data-id="' + esc(c.id) + '">✨ ' + T("AI से पूछें", "Ask AI") + '</button><button type="button" class="ja-btn" data-a="rm" data-id="' + esc(c.id) + '" aria-label="' + T("हटाएँ", "Remove") + '">🗑</button></div></div>';
-      }).join("") : '<p class="ja-empty">' + T("अभी कोई कुंडली सहेजी नहीं है। नीचे “नई कुंडली जोड़ें” दबाइए।", "No charts saved yet. Tap “Add a chart” below.") + "</p>";
+        return '<div class="ja-it"><span class="ic"></span><div class="tx"><b>' + esc(c.name || T("बिना नाम", "No name")) + (c.rel ? " · " + esc(c.rel) : "") + "</b><small>" + esc(fmtDate(c.dob)) + (c.time ? ", " + esc(c.time) : "") + " · " + esc(c.place) + "</small></div>" +
+          '<div class="ac"><button type="button" class="ja-btn p" data-a="ai" data-id="' + esc(c.id) + '">' + T("ज्योतिष एक्सपर्ट से पूछें", "Ask the Jyotish Expert") + '</button><button type="button" class="ja-btn" data-a="rm" data-id="' + esc(c.id) + '" >' + T("हटाएँ", "Remove") + '</button></div></div>';
+      }).join("") : '<p class="ja-empty">' + T("अभी कोई कुंडली सहेजी नहीं है। नीचे जन्म विवरण भरिए।", "No charts saved yet. Fill in the birth details below.") + "</p>";
       if (!list.length) host.querySelector("#jaAddD").open = true;
     }
     function rashi_() {
@@ -176,7 +176,7 @@
       var draw = function (l) {
         box.innerHTML = l.length ? l.map(function (o) {
           var href = o.page ? ROOT + (EN && o.lang === "en" ? "en/" : "") + o.page + "?jtpaid=" + encodeURIComponent(o.product) + "&order_id=" + encodeURIComponent(o.id) : "";
-          return '<div class="ja-it"><span class="ic">' + (ICON[o.product] || "📄") + '</span><div class="tx"><b>' + esc(o.title) + "</b><small>" + esc(o.name) + " · " + esc(fmtDate(o.date)) + " · " + esc(o.id) + "</small></div>" +
+          return '<div class="ja-it"><span class="ic">' + "" + '</span><div class="tx"><b>' + esc(o.title) + "</b><small>" + esc(o.name) + " · " + esc(fmtDate(o.date)) + " · " + esc(o.id) + "</small></div>" +
             (href ? '<div class="ac"><a class="ja-btn p" href="' + esc(href) + '">' + T("खोलें", "Open") + "</a></div>" : "") + "</div>";
         }).join("") : '<p class="ja-empty">' + T("इस ईमेल से कोई रिपोर्ट नहीं मिली। किसी और ईमेल या मोबाइल से ख़रीदी थी तो नीचे “पुराना ऑर्डर जोड़ें” से जोड़िए।", "No reports found for this email. Bought with another email or only a phone? Add it below with “Add an older order”.") + "</p>";
       };

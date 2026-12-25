@@ -41,23 +41,12 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="tailwind.css?v=1">
   <link rel="stylesheet" href="jt-theme.css?v=34">
-  <link rel="stylesheet" href="rashi.css?v=5">
-  <script src="jt-site.js?v=258" defer></script>
-  <style>
-  .r7-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
-  .r7-grid a{display:block;padding:14px;border:1px solid var(--jt-line,#e8dcc4);border-radius:14px;background:#fffdf7;text-decoration:none;color:inherit}
-  .r7-grid a b{display:block;font-size:1.15rem;color:var(--jt-maroon,#7a1f1f)} .r7-grid a small{display:block;color:#5b4b37;margin-top:4px;line-height:1.45}
-  .r7-st{color:#b7791f;letter-spacing:1px;font-size:1.05rem} .r7-v{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}
-  .r7-v.good{background:#e7f4ea;color:#15603a} .r7-v.care{background:#fdeee4;color:#9a3412} .r7-v.mixed{background:#fbf3d9;color:#7a5a00}
-  .r7-mo{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
-  .r7-mo div{padding:12px 14px;border:1px solid #e8dcc4;border-left:5px solid #c9a227;border-radius:12px;background:#fffdf7}
-  .r7-mo div.good{border-left-color:#15803d} .r7-mo div.care{border-left-color:#c2410c}
-  .r7-mo h3{margin:0 0 4px;font-size:1.05rem} .r7-mo p{margin:4px 0;font-size:.95rem;line-height:1.55} .r7-mo .ev{color:#7a1f1f;font-size:.88rem}
-  .r7-area{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-  .r7-area section{padding:14px 16px;border:1px solid #e8dcc4;border-radius:14px;background:#fff}
-  .r7-area h3{margin:0 0 6px;color:var(--jt-maroon,#7a1f1f)} .r7-area ul{margin:0;padding-left:18px} .r7-area li{margin:4px 0;line-height:1.55}
-  :root[data-theme="dark"] .r7-grid a,:root[data-theme="dark"] .r7-mo div,:root[data-theme="dark"] .r7-area section{background:transparent}
-  </style>
+    <link rel="stylesheet" href="jt-report.css?v=1">
+    <link rel="stylesheet" href="jt-kundali.css?v=3">
+    <link rel="stylesheet" href="jt-milan.css?v=2">
+    <link rel="stylesheet" href="jt-panchang.css?v=1">
+    <link rel="stylesheet" href="jt-pages.css?v=2">
+  <script src="jt-site.js?v=259" defer></script>
 <script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
 </head>
 <body>
@@ -91,63 +80,53 @@
     </nav>
   </header>
 
-  <main id="main" class="rs-page">
-    <nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/">होम</a> / <a href="rashifal.html">राशिफल</a> / <span>राशिफल 2027</span></nav>
-    <section class="rs-hero">
-      <div>
-        <p class="rs-kicker">॥ वार्षिक भविष्यफल · मेष से मीन ॥</p>
-        <h1>राशिफल 2027 <span>— सभी 12 राशियाँ</span></h1>
-        <p class="rs-lead">2027 का राशिफल गुरु, शनि, राहु-केतु और मंगल के असली गोचर पर आधारित है — सभी तारीख़ें लाहिड़ी अयनांश से गणना करके भारतीय समय में दी गई हैं। अपनी चंद्र राशि चुनें और करियर, धन, विवाह, सेहत व हर महीने का फल पढ़ें।</p>
-      </div>
-    </section>
-    <aside style="margin:14px 0;padding:14px 16px;border-radius:14px;background:#7A1F1F;color:#FBF6EC;font-size:16px;line-height:1.5"><b style="color:#F1D99A">✨ राशि सबकी एक जैसी, आपका 2027 आपका अपना।</b> अपनी जन्मतिथि डालकर देखें — आपके सबसे अच्छे 3 महीने, सावधानी वाले महीने और पर्सनल ईयर नंबर, शेयर करने वाले कार्ड के साथ। <a href="mera-2027.html" style="color:#F1D99A;font-weight:700;text-decoration:underline">मुफ़्त “आपका 2027” देखें →</a></aside>
-
-    <nav class="rs-toc" aria-label="इस पेज पर"><strong>इस पेज पर:</strong><a href="#rashi">12 राशियाँ</a><a href="#bade">बड़े गोचर</a><a href="#sade">साढ़ेसाती-ढैया</a><a href="#cal">2027 कैलेंडर</a><a href="#faq">प्रश्न</a></nav>
-
-    <section class="rs-sec" id="rashi">
-      <h2>अपनी राशि का 2027 राशिफल चुनें</h2>
-      <p>अपनी राशि न पता हो तो <a href="kundali-form.html">मुफ़्त कुंडली</a> बनाकर चंद्र राशि देखें।</p>
-      <div class="r7-grid"><a href="mesh-rashifal-2027.html"><b>मेष राशिफल 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">संघर्ष के बाद सफलता</span><small>गुरु: चौथे → पाँचवें भाव · साढ़ेसाती · शुभ महीने: जनवरी, जुलाई</small></a><a href="vrishabh-rashifal-2027.html"><b>वृषभ राशिफल 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">मिश्रित</span><small>गुरु: तीसरे → चौथे भाव · साढ़ेसाती · शुभ महीने: मार्च, अप्रैल</small></a><a href="mithun-rashifal-2027.html"><b>मिथुन राशिफल 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">मिश्रित</span><small>गुरु: दूसरे → तीसरे भाव · शुभ महीने: मार्च, जून</small></a><a href="kark-rashifal-2027.html"><b>कर्क राशिफल 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">मिश्रित</span><small>गुरु: पहले → दूसरे भाव · शुभ महीने: जुलाई, अगस्त</small></a><a href="singh-rashifal-2027.html"><b>सिंह राशिफल 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">संघर्ष के बाद सफलता</span><small>गुरु: बारहवें → पहले भाव · ढैया · शुभ महीने: सितंबर, जनवरी</small></a><a href="kanya-rashifal-2027.html"><b>कन्या राशिफल 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">मिश्रित</span><small>गुरु: ग्यारहवें → बारहवें भाव · ढैया · शुभ महीने: फ़रवरी, जून</small></a><a href="tula-rashifal-2027.html"><b>तुला राशिफल 2027</b><span class="r7-st">★★★★☆</span> <span class="r7-v good">शुभ</span><small>गुरु: दसवें → ग्यारहवें भाव · शुभ महीने: दिसंबर, जनवरी</small></a><a href="vrishchik-rashifal-2027.html"><b>वृश्चिक राशिफल 2027</b><span class="r7-st">★★★★☆</span> <span class="r7-v good">शुभ</span><small>गुरु: नौवें → दसवें भाव · शुभ महीने: अप्रैल, अगस्त</small></a><a href="dhanu-rashifal-2027.html"><b>धनु राशिफल 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">संघर्ष के बाद सफलता</span><small>गुरु: आठवें → नौवें भाव · ढैया · शुभ महीने: सितंबर, अक्टूबर</small></a><a href="makar-rashifal-2027.html"><b>मकर राशिफल 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">मिश्रित</span><small>गुरु: सातवें → आठवें भाव · ढैया · शुभ महीने: मार्च, अक्टूबर</small></a><a href="kumbh-rashifal-2027.html"><b>कुंभ राशिफल 2027</b><span class="r7-st">★★★☆☆</span> <span class="r7-v mixed">मिश्रित</span><small>गुरु: छठे → सातवें भाव · साढ़ेसाती · शुभ महीने: नवंबर, जुलाई</small></a><a href="meen-rashifal-2027.html"><b>मीन राशिफल 2027</b><span class="r7-st">★★☆☆☆</span> <span class="r7-v care">संघर्ष के बाद सफलता</span><small>गुरु: पाँचवें → छठे भाव · साढ़ेसाती · शुभ महीने: मई, दिसंबर</small></a></div>
-    </section>
-
-    <section class="rs-sec" id="bade">
-      <h2>2027 के बड़े ग्रह गोचर</h2>
-      <ul>
-        <li><b>गुरु:</b> साल की शुरुआत सिंह में (वक्री) — 25 जनवरी से 26 जून तक कर्क (उच्च राशि), 26 जून से 26 नवंबर तक सिंह, फिर कन्या। गुरु का उच्च राशि में होना पहली छमाही को कई राशियों के लिए शुभ बनाता है।</li>
-        <li><b>शनि:</b> 3 जून तक मीन, 3 जून से 20 अक्टूबर तक मेष (नीच राशि), फिर वापस मीन। मेष में शनि का यह पहला संक्षिप्त प्रवेश है; स्थायी प्रवेश फ़रवरी 2028 में होगा।</li>
-        <li><b>राहु-केतु:</b> पूरे 2027 में राहु मकर और केतु कर्क राशि में रहेंगे।</li>
-        <li><b>मंगल:</b> 10 जनवरी से 1 अप्रैल तक वक्री; 10 मार्च से 26 अप्रैल तक कर्क (नीच राशि) में।</li>
-        <li><b>बुध वक्री:</b> 10 फ़रवरी – 3 मार्च, 11 जून – 5 जुलाई, 7 – 28 अक्टूबर।</li>
-      </ul>
-    </section>
-
-    <section class="rs-sec" id="sade">
-      <h2>2027 में शनि की साढ़ेसाती और ढैया</h2>
-      <div class="vm-table-wrap"><table class="vm-table" style="min-width:0"><caption>साढ़ेसाती और ढैया 2027</caption><thead><tr><th scope="col">राशि</th><th scope="col">अवधि व चरण</th></tr></thead><tbody><tr><td>मेष</td><td>1 जनवरी – 3 जून: साढ़ेसाती (पहला चरण); 3 जून – 20 अक्टूबर: साढ़ेसाती (दूसरा (मध्य) चरण); 20 अक्टूबर – 31 दिसंबर: साढ़ेसाती (पहला चरण)</td></tr><tr><td>वृषभ</td><td>3 जून – 20 अक्टूबर: साढ़ेसाती (पहला चरण)</td></tr><tr><td>सिंह</td><td>1 जनवरी – 3 जून: ढैया (अष्टम ढैया); 20 अक्टूबर – 31 दिसंबर: ढैया (अष्टम ढैया)</td></tr><tr><td>कन्या</td><td>3 जून – 20 अक्टूबर: ढैया (अष्टम ढैया)</td></tr><tr><td>धनु</td><td>1 जनवरी – 3 जून: ढैया (कंटक (चतुर्थ) ढैया); 20 अक्टूबर – 31 दिसंबर: ढैया (कंटक (चतुर्थ) ढैया)</td></tr><tr><td>मकर</td><td>3 जून – 20 अक्टूबर: ढैया (कंटक (चतुर्थ) ढैया)</td></tr><tr><td>कुंभ</td><td>1 जनवरी – 3 जून: साढ़ेसाती (अंतिम चरण); 20 अक्टूबर – 31 दिसंबर: साढ़ेसाती (अंतिम चरण)</td></tr><tr><td>मीन</td><td>1 जनवरी – 3 जून: साढ़ेसाती (दूसरा (मध्य) चरण); 3 जून – 20 अक्टूबर: साढ़ेसाती (अंतिम चरण); 20 अक्टूबर – 31 दिसंबर: साढ़ेसाती (दूसरा (मध्य) चरण)</td></tr></tbody></table></div>
-      <p>मिथुन, कर्क, तुला और वृश्चिक राशि पर 2027 में न साढ़ेसाती है, न ढैया।</p>
-    </section>
-
-    <section class="rs-sec" id="cal">
-      <h2>2027 ग्रह-गोचर और ग्रहण कैलेंडर</h2>
-      <div class="vm-table-wrap"><table class="vm-table" style="min-width:0"><caption>2027 की मुख्य खगोलीय घटनाएँ</caption><thead><tr><th scope="col">तारीख़</th><th scope="col">घटना</th></tr></thead><tbody><tr><td>10 जनवरी</td><td>मंगल सिंह राशि में वक्री (1 अप्रैल तक)</td></tr><tr><td>14 जनवरी</td><td>सूर्य का मकर राशि में प्रवेश — मकर संक्रांति</td></tr><tr><td>25 जनवरी</td><td>गुरु (वक्री) वापस कर्क राशि में — अपनी उच्च राशि</td></tr><tr><td>6 फ़रवरी</td><td>वलयाकार सूर्य ग्रहण — भारत में दिखाई नहीं देगा</td></tr><tr><td>10 फ़रवरी</td><td>बुध वक्री (3 मार्च तक)</td></tr><tr><td>21 फ़रवरी</td><td>उपच्छाया चंद्र ग्रहण (सिंह राशि) — सूतक मान्य नहीं</td></tr><tr><td>10 मार्च</td><td>मंगल कर्क राशि में (नीच) — 26 अप्रैल तक</td></tr><tr><td>1 अप्रैल</td><td>मंगल मार्गी</td></tr><tr><td>13 अप्रैल</td><td>गुरु कर्क राशि में मार्गी</td></tr><tr><td>3 जून</td><td>शनि का मेष राशि में प्रवेश (नीच राशि)</td></tr><tr><td>11 जून</td><td>बुध वक्री (5 जुलाई तक)</td></tr><tr><td>26 जून</td><td>गुरु का सिंह राशि में प्रवेश</td></tr><tr><td>18 जुलाई</td><td>उपच्छाया चंद्र ग्रहण (मकर राशि) — सूतक मान्य नहीं</td></tr><tr><td>2 अगस्त</td><td>पूर्ण सूर्य ग्रहण (कर्क राशि) — भारत में आंशिक रूप से दिखेगा</td></tr><tr><td>9 अगस्त</td><td>शनि मेष राशि में वक्री (24 दिसंबर तक)</td></tr><tr><td>7 अक्टूबर</td><td>बुध वक्री (28 अक्टूबर तक)</td></tr><tr><td>20 अक्टूबर</td><td>शनि (वक्री) वापस मीन राशि में</td></tr><tr><td>26 नवंबर</td><td>गुरु का कन्या राशि में प्रवेश</td></tr><tr><td>24 दिसंबर</td><td>शनि मीन राशि में मार्गी</td></tr></tbody></table></div>
-      <p class="rs-note">तारीख़ें भारतीय मानक समय (IST) में हैं। अलग-अलग पंचांगों में एक दिन का अंतर संभव है।</p>
-    </section>
-
-    <section class="rs-band" aria-label="अपनी कुंडली">
-      <div><h2>2027 आपके लिए कैसा रहेगा — सटीक जानें</h2><p>राशिफल सामान्य फल है; आपकी अपनी दशा के साथ 2027 का फल सम्पूर्ण कुंडली में मिलता है।</p></div>
-      <div class="rs-row"><a class="rs-btn ivory" href="sampurna-kundali.html">सम्पूर्ण कुंडली ₹299</a><a class="rs-btn ghost" href="consultation.html">ज्योतिषी से बात · ₹301 से</a></div>
-    </section>
-
-    <section class="rs-sec" id="faq">
-      <h2>राशिफल 2027 — अक्सर पूछे जाने वाले प्रश्न</h2>
-      <div class="rs-faq"><details><summary>2027 में गुरु किस राशि में रहेगा?</summary><p>गुरु 1 जनवरी को सिंह राशि में वक्री है, 25 जनवरी को वापस कर्क (उच्च) राशि में जाएगा, 13 अप्रैल को मार्गी होगा, 26 जून को सिंह और 26 नवंबर को कन्या राशि में प्रवेश करेगा।</p></details>
+  <main class="rp pg" id="main">
+<nav aria-label="Breadcrumb" class="rs-crumb"><a href="https://jyotishtark.in/">होम</a> / <a href="rashifal.html">राशिफल</a> / <span>राशिफल 2027</span></nav>
+<section>
+<h1>राशिफल 2027 <span>— सभी 12 राशियाँ</span></h1>
+<p class="rp-lead">2027 का राशिफल गुरु, शनि, राहु-केतु और मंगल के असली गोचर पर आधारित है — सभी तारीख़ें लाहिड़ी अयनांश से गणना करके भारतीय समय में दी गई हैं। अपनी चंद्र राशि चुनें और करियर, धन, विवाह, सेहत व हर महीने का फल पढ़ें।</p>
+</section>
+<div class="pg-n"><b>राशि सबकी एक जैसी, आपका 2027 आपका अपना।</b> अपनी जन्मतिथि डालकर देखें — आपके सबसे अच्छे 3 महीने, सावधानी वाले महीने और पर्सनल ईयर नंबर, शेयर करने वाले कार्ड के साथ। <a href="mera-2027.html">मुफ़्त “आपका 2027” देखें</a></div>
+<nav aria-label="इस पेज पर" class="pg-c"><a href="#rashi">12 राशियाँ</a><a href="#bade">बड़े गोचर</a><a href="#sade">साढ़ेसाती-ढैया</a><a href="#cal">2027 कैलेंडर</a><a href="#faq">प्रश्न</a></nav>
+<section class="rp-s" id="rashi">
+<h2>अपनी राशि का 2027 राशिफल चुनें</h2>
+<p>अपनी राशि न पता हो तो <a href="kundali-form.html">मुफ़्त कुंडली</a> बनाकर चंद्र राशि देखें।</p>
+<ul class="rp-ls pc-l"><li><a href="mesh-rashifal-2027.html"><span><b>मेष राशिफल 2027</b><small>गुरु: चौथे पाँचवें भाव · साढ़ेसाती · शुभ महीने: जनवरी, जुलाई</small></span><em class="pc-b">संघर्ष के बाद सफलता</em></a></li><li><a href="vrishabh-rashifal-2027.html"><span><b>वृषभ राशिफल 2027</b><small>गुरु: तीसरे चौथे भाव · साढ़ेसाती · शुभ महीने: मार्च, अप्रैल</small></span><em class="pc-m">मिश्रित</em></a></li><li><a href="mithun-rashifal-2027.html"><span><b>मिथुन राशिफल 2027</b><small>गुरु: दूसरे तीसरे भाव · शुभ महीने: मार्च, जून</small></span><em class="pc-m">मिश्रित</em></a></li><li><a href="kark-rashifal-2027.html"><span><b>कर्क राशिफल 2027</b><small>गुरु: पहले दूसरे भाव · शुभ महीने: जुलाई, अगस्त</small></span><em class="pc-m">मिश्रित</em></a></li><li><a href="singh-rashifal-2027.html"><span><b>सिंह राशिफल 2027</b><small>गुरु: बारहवें पहले भाव · ढैया · शुभ महीने: सितंबर, जनवरी</small></span><em class="pc-b">संघर्ष के बाद सफलता</em></a></li><li><a href="kanya-rashifal-2027.html"><span><b>कन्या राशिफल 2027</b><small>गुरु: ग्यारहवें बारहवें भाव · ढैया · शुभ महीने: फ़रवरी, जून</small></span><em class="pc-m">मिश्रित</em></a></li><li><a href="tula-rashifal-2027.html"><span><b>तुला राशिफल 2027</b><small>गुरु: दसवें ग्यारहवें भाव · शुभ महीने: दिसंबर, जनवरी</small></span><em class="pc-g">शुभ</em></a></li><li><a href="vrishchik-rashifal-2027.html"><span><b>वृश्चिक राशिफल 2027</b><small>गुरु: नौवें दसवें भाव · शुभ महीने: अप्रैल, अगस्त</small></span><em class="pc-g">शुभ</em></a></li><li><a href="dhanu-rashifal-2027.html"><span><b>धनु राशिफल 2027</b><small>गुरु: आठवें नौवें भाव · ढैया · शुभ महीने: सितंबर, अक्टूबर</small></span><em class="pc-b">संघर्ष के बाद सफलता</em></a></li><li><a href="makar-rashifal-2027.html"><span><b>मकर राशिफल 2027</b><small>गुरु: सातवें आठवें भाव · ढैया · शुभ महीने: मार्च, अक्टूबर</small></span><em class="pc-m">मिश्रित</em></a></li><li><a href="kumbh-rashifal-2027.html"><span><b>कुंभ राशिफल 2027</b><small>गुरु: छठे सातवें भाव · साढ़ेसाती · शुभ महीने: नवंबर, जुलाई</small></span><em class="pc-m">मिश्रित</em></a></li><li><a href="meen-rashifal-2027.html"><span><b>मीन राशिफल 2027</b><small>गुरु: पाँचवें छठे भाव · साढ़ेसाती · शुभ महीने: मई, दिसंबर</small></span><em class="pc-b">संघर्ष के बाद सफलता</em></a></li></ul>
+</section>
+<section class="rp-s" id="bade">
+<h2>2027 के बड़े ग्रह गोचर</h2>
+<ul>
+<li><b>गुरु:</b> साल की शुरुआत सिंह में (वक्री) — 25 जनवरी से 26 जून तक कर्क (उच्च राशि), 26 जून से 26 नवंबर तक सिंह, फिर कन्या। गुरु का उच्च राशि में होना पहली छमाही को कई राशियों के लिए शुभ बनाता है।</li>
+<li><b>शनि:</b> 3 जून तक मीन, 3 जून से 20 अक्टूबर तक मेष (नीच राशि), फिर वापस मीन। मेष में शनि का यह पहला संक्षिप्त प्रवेश है; स्थायी प्रवेश फ़रवरी 2028 में होगा।</li>
+<li><b>राहु-केतु:</b> पूरे 2027 में राहु मकर और केतु कर्क राशि में रहेंगे।</li>
+<li><b>मंगल:</b> 10 जनवरी से 1 अप्रैल तक वक्री; 10 मार्च से 26 अप्रैल तक कर्क (नीच राशि) में।</li>
+<li><b>बुध वक्री:</b> 10 फ़रवरी – 3 मार्च, 11 जून – 5 जुलाई, 7 – 28 अक्टूबर।</li>
+</ul>
+</section>
+<section class="rp-s" id="sade">
+<h2>2027 में शनि की साढ़ेसाती और ढैया</h2>
+<div class="pg-t"><table><thead><tr><th scope="col">राशि</th><th scope="col">अवधि व चरण</th></tr></thead><tbody><tr><td>मेष</td><td>1 जनवरी – 3 जून: साढ़ेसाती (पहला चरण); 3 जून – 20 अक्टूबर: साढ़ेसाती (दूसरा (मध्य) चरण); 20 अक्टूबर – 31 दिसंबर: साढ़ेसाती (पहला चरण)</td></tr><tr><td>वृषभ</td><td>3 जून – 20 अक्टूबर: साढ़ेसाती (पहला चरण)</td></tr><tr><td>सिंह</td><td>1 जनवरी – 3 जून: ढैया (अष्टम ढैया); 20 अक्टूबर – 31 दिसंबर: ढैया (अष्टम ढैया)</td></tr><tr><td>कन्या</td><td>3 जून – 20 अक्टूबर: ढैया (अष्टम ढैया)</td></tr><tr><td>धनु</td><td>1 जनवरी – 3 जून: ढैया (कंटक (चतुर्थ) ढैया); 20 अक्टूबर – 31 दिसंबर: ढैया (कंटक (चतुर्थ) ढैया)</td></tr><tr><td>मकर</td><td>3 जून – 20 अक्टूबर: ढैया (कंटक (चतुर्थ) ढैया)</td></tr><tr><td>कुंभ</td><td>1 जनवरी – 3 जून: साढ़ेसाती (अंतिम चरण); 20 अक्टूबर – 31 दिसंबर: साढ़ेसाती (अंतिम चरण)</td></tr><tr><td>मीन</td><td>1 जनवरी – 3 जून: साढ़ेसाती (दूसरा (मध्य) चरण); 3 जून – 20 अक्टूबर: साढ़ेसाती (अंतिम चरण); 20 अक्टूबर – 31 दिसंबर: साढ़ेसाती (दूसरा (मध्य) चरण)</td></tr></tbody></table></div>
+<p>मिथुन, कर्क, तुला और वृश्चिक राशि पर 2027 में न साढ़ेसाती है, न ढैया।</p>
+</section>
+<section class="rp-s" id="cal">
+<h2>2027 ग्रह-गोचर और ग्रहण कैलेंडर</h2>
+<div class="pg-t"><table><thead><tr><th scope="col">तारीख़</th><th scope="col">घटना</th></tr></thead><tbody><tr><td>10 जनवरी</td><td>मंगल सिंह राशि में वक्री (1 अप्रैल तक)</td></tr><tr><td>14 जनवरी</td><td>सूर्य का मकर राशि में प्रवेश — मकर संक्रांति</td></tr><tr><td>25 जनवरी</td><td>गुरु (वक्री) वापस कर्क राशि में — अपनी उच्च राशि</td></tr><tr><td>6 फ़रवरी</td><td>वलयाकार सूर्य ग्रहण — भारत में दिखाई नहीं देगा</td></tr><tr><td>10 फ़रवरी</td><td>बुध वक्री (3 मार्च तक)</td></tr><tr><td>21 फ़रवरी</td><td>उपच्छाया चंद्र ग्रहण (सिंह राशि) — सूतक मान्य नहीं</td></tr><tr><td>10 मार्च</td><td>मंगल कर्क राशि में (नीच) — 26 अप्रैल तक</td></tr><tr><td>1 अप्रैल</td><td>मंगल मार्गी</td></tr><tr><td>13 अप्रैल</td><td>गुरु कर्क राशि में मार्गी</td></tr><tr><td>3 जून</td><td>शनि का मेष राशि में प्रवेश (नीच राशि)</td></tr><tr><td>11 जून</td><td>बुध वक्री (5 जुलाई तक)</td></tr><tr><td>26 जून</td><td>गुरु का सिंह राशि में प्रवेश</td></tr><tr><td>18 जुलाई</td><td>उपच्छाया चंद्र ग्रहण (मकर राशि) — सूतक मान्य नहीं</td></tr><tr><td>2 अगस्त</td><td>पूर्ण सूर्य ग्रहण (कर्क राशि) — भारत में आंशिक रूप से दिखेगा</td></tr><tr><td>9 अगस्त</td><td>शनि मेष राशि में वक्री (24 दिसंबर तक)</td></tr><tr><td>7 अक्टूबर</td><td>बुध वक्री (28 अक्टूबर तक)</td></tr><tr><td>20 अक्टूबर</td><td>शनि (वक्री) वापस मीन राशि में</td></tr><tr><td>26 नवंबर</td><td>गुरु का कन्या राशि में प्रवेश</td></tr><tr><td>24 दिसंबर</td><td>शनि मीन राशि में मार्गी</td></tr></tbody></table></div>
+<p class="pg-n">तारीख़ें भारतीय मानक समय (IST) में हैं। अलग-अलग पंचांगों में एक दिन का अंतर संभव है।</p>
+</section>
+<section class="rp-s">
+<h2>2027 आपके लिए कैसा रहेगा — सटीक जानें</h2><p>राशिफल सामान्य फल है; आपकी अपनी दशा के साथ 2027 का फल सम्पूर्ण कुंडली में मिलता है।</p>
+<div class="pg-go"><a class="kn-btn" href="sampurna-kundali.html">सम्पूर्ण कुंडली ₹299</a><a class="kn-btn line" href="consultation.html">ज्योतिषी से बात · ₹301 से</a></div>
+</section>
+<section class="rp-s" id="faq">
+<h2>राशिफल 2027 — अक्सर पूछे जाने वाले प्रश्न</h2>
+<details><summary>2027 में गुरु किस राशि में रहेगा?</summary><p>गुरु 1 जनवरी को सिंह राशि में वक्री है, 25 जनवरी को वापस कर्क (उच्च) राशि में जाएगा, 13 अप्रैल को मार्गी होगा, 26 जून को सिंह और 26 नवंबर को कन्या राशि में प्रवेश करेगा।</p></details>
 <details><summary>2027 में शनि का गोचर कब है?</summary><p>शनि 3 जून 2027 को मीन से मेष राशि में प्रवेश करेगा, 9 अगस्त को वक्री होगा, 20 अक्टूबर को वापस मीन में जाएगा और 24 दिसंबर को मार्गी होगा। फ़रवरी 2028 में यह फिर मेष में जाएगा।</p></details>
 <details><summary>2027 में किन राशियों पर साढ़ेसाती है?</summary><p>कुंभ (3 जून तक व 20 अक्टूबर से), मीन और मेष पर पूरे साल, तथा वृषभ पर 3 जून से 20 अक्टूबर तक साढ़ेसाती रहेगी।</p></details>
 <details><summary>2027 में किन राशियों पर शनि की ढैया है?</summary><p>सिंह और धनु पर 3 जून तक व 20 अक्टूबर से; कन्या और मकर पर 3 जून से 20 अक्टूबर तक।</p></details>
-<details><summary>2027 में कौन सा ग्रहण भारत में दिखेगा?</summary><p>2 अगस्त 2027 का पूर्ण सूर्य ग्रहण भारत में आंशिक रूप से दिखाई देगा (लखनऊ में लगभग शाम 4:01 से 5:05 बजे तक, बहुत छोटा भाग)। 6 फ़रवरी का वलयाकार सूर्य ग्रहण भारत में नहीं दिखेगा। 21 फ़रवरी, 18 जुलाई और 17 अगस्त के चंद्र ग्रहण उपच्छाया ग्रहण हैं, जिनमें सूतक नहीं माना जाता।</p></details></div>
-      <p class="rs-updated">अपडेट: 5 नवंबर 2026 · लेखक: <a href="about.html">ज्योतिषी ज्ञानेंद्र सिंह तोमर</a>, Jyotish Tark, लखनऊ · पिछला वर्ष: <a href="rashifal-2026.html">राशिफल 2026</a></p>
-    </section>
-  </main>
+<details><summary>2027 में कौन सा ग्रहण भारत में दिखेगा?</summary><p>2 अगस्त 2027 का पूर्ण सूर्य ग्रहण भारत में आंशिक रूप से दिखाई देगा (लखनऊ में लगभग शाम 4:01 से 5:05 बजे तक, बहुत छोटा भाग)। 6 फ़रवरी का वलयाकार सूर्य ग्रहण भारत में नहीं दिखेगा। 21 फ़रवरी, 18 जुलाई और 17 अगस्त के चंद्र ग्रहण उपच्छाया ग्रहण हैं, जिनमें सूतक नहीं माना जाता।</p></details>
+<p class="rp-sm rp-note">अपडेट: 5 नवंबर 2026 · लेखक: <a href="about.html">ज्योतिषी ज्ञानेंद्र सिंह तोमर</a>, Jyotish Tark, लखनऊ · पिछला वर्ष: <a href="rashifal-2026.html">राशिफल 2026</a></p>
+</section>
+</main>
 
   <a class="whatsapp-float" href="https://wa.me/919236491389?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%202027%20%E0%A4%B0%E0%A4%BE%E0%A4%B6%E0%A4%BF%E0%A4%AB%E0%A4%B2%20%E0%A4%95%E0%A5%87%20%E0%A4%AC%E0%A4%BE%E0%A4%B0%E0%A5%87%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A4%B0%E0%A5%8D%E0%A4%B6%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F%E0%A5%A4" target="_blank" rel="noopener" aria-label="WhatsApp पर बात करें"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg></a>
 
