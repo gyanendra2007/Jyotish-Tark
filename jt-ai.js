@@ -444,8 +444,8 @@
   var lastKp = "";   // the KP facts the last question was sent with; the answer is checked against them
   function kpCtx() {
     if (window.JT_KP_CTX) return Promise.resolve(window.JT_KP_CTX);
-    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=14"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
-    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=14"]]); }).then(function () {
+    var d = kpChart(); if (!d) return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=15"]]).catch(function () { /* only the answer check needs it */ }).then(function () { return S.chart ? "" : ses("jt-kp-ctx"); });
+    return chartReady().then(function () { return need([[function () { return window.JTKPAI; }, "jt-kp-ai.js?v=15"]]); }).then(function () {
       var o = { name: "", dob: d.dob, time: d.time, lat: +d.lat, lng: +d.lng, place: d.place, gender: d.gender || "", lang: EN || BN ? "en" : "hi" };   // the name stays on the phone, as the form promises
       return window.JTKPAI.facts(o, window.JTKPAI.read(o));
     });

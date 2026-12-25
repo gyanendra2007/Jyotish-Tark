@@ -7,6 +7,9 @@
   var HP = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
   var MH = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"], ME = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var YR = 365.25 * 864e5;
+  var BN = document.documentElement.lang === "bn";   // Bengali page: facts go to the model in English, the answer is asked in Bengali
+  var BP = { Sun: "সূর্য", Moon: "চন্দ্র", Mars: "মঙ্গল", Mercury: "বুধ", Jupiter: "বৃহস্পতি", Venus: "শুক্র", Saturn: "শনি", Rahu: "রাহু", Ketu: "কেতু" };
+  var RL = function (en) { return "READING LANGUAGE: " + (BN ? "Bengali in Bengali script, simple everyday words, headings included" : en ? "English" : "Hindi in Devanagari, simple everyday words") + "\n"; };
   var inter = function (a, b) { return a.filter(function (x) { return b.indexOf(x) >= 0; }); };
   // cusp, helping houses, opposing houses (as in kp-report.js)
   var AREA = {
@@ -92,7 +95,7 @@
     Object.keys(AREA).forEach(function (k) {
       if (minor && /^(marriage|love|children)$/.test(k)) return;
       var A = AREA[k], r = R.a[k];
-      var help = inter(r.via, A[1]).length, en = o.lang === "en";
+      var help = inter(r.via, A[1]).length, en = o.lang === "en" || BN;
       L.push("VERDICT " + A[4] + ": " + WORD[r.lv][1] + (yes(r.lv) && help === 1 ? " (only ONE of its helping houses: say 'a sign', never 'strong')" : "") + ". REASON (copy it, these are the only house numbers you may give for this matter): " + reason(c, k, A, r, en) +
         ". FIRMNESS: " + firmText(r, en) + ". Good antardashas ahead: " + (r.per.length ? r.per.map(function (x) { return x.m + "–" + x.a + " " + my(x.s) + " to " + my(x.e) + (R.general.indexOf(x.m + "–" + x.a) >= 0 ? " (a good period for many matters, not special to this one)" : ""); }).join("; ") : "none stands out") +
         (r.fine.length ? ". OWN TIME OF THIS MATTER inside them (give this one): " + r.fine.map(function (x) { return x.p + " pratyantar " + my(x.s) + " to " + my(x.e); }).join("; ") : ""));
@@ -122,7 +125,7 @@
       cards: keys.map(function (k) { var A = AREA[k], r = R.a[k]; return { i: A[5], t: en ? A[4] : A[3], v: WORD[r.lv][en ? 1 : 0], k: r.lv, s: firmText(r, en), f: r.firm }; }),
       now: R.now ? T("अभी <b>" + pn(R.now.md.lord) + "</b> की महादशा में <b>" + pn(R.now.ad.lord) + "</b> की अंतर्दशा चल रही है, " + my(R.now.ad.end) + " तक।", "You are in the <b>" + R.now.md.lord + "</b> mahadasha and <b>" + R.now.ad.lord + "</b> antardasha, until " + my(R.now.ad.end) + ".") + (R.loose ? "<br>🕐 " + T("KP में मिनट मायने रखते हैं: जन्म समय 4 मिनट बदले तो " + R.count + " में से " + R.loose + " फ़ैसले बदलते हैं। समय पक्का न हो तो नीचे वाली प्रश्न कुंडली बेहतर है।", "In KP minutes matter: if the birth time is 4 minutes off, " + R.loose + " of " + R.count + " verdicts change. If you are unsure of the time, use the question chart on this page.") : "") : "",
       askT: T("आचार्य वेदांत से पूछिए", "Ask Acharya Vedant"), qs: Q, btn: paid ? T("पूरी रिपोर्ट खोलें", "Open the full report") : T("मेरी KP कुंडली खोलें", "Open my KP chart"),
-      ai: { fix: function (t) { return clean(t, F, true); }, mode: "kpsum", persona: "kp", ctx: "READING LANGUAGE: " + (en ? "English" : "Hindi in Devanagari, simple everyday words") + "\n" + F.replace(/^Ruling planets[^\n]*\n?/m, ""),
+      ai: { fix: function (t) { return clean(t, F, true); }, mode: "kpsum", persona: "kp", ctx: RL(en) + F.replace(/^Ruling planets[^\n]*\n?/m, ""),
         title: T("🎯 आचार्य वेदांत का सार", "🎯 Acharya Vedant’s summary"), load: T("आपकी कुंडली पढ़ी जा रही है…", "Reading your chart…"),
         note: T("यह सार AI ने KP के पारंपरिक नियमों से लिखा है। समय केवल संकेत है, पक्की भविष्यवाणी नहीं।", "AI wrote this summary from traditional KP rules. The periods are indications, not certain predictions."),
         q: "Write the short summary of this KP chart. Areas shown above: " + keys.map(function (k) { return AREA[k][4]; }).join(", ") + "." }
@@ -173,11 +176,11 @@
     var L = ["KP CHART OF A QUESTION (prashna / horary; worked out by the website: number " + o.n + " of 249 gives the ascendant, planets at " + new Date(+when + 330 * 6e4).toISOString().slice(0, 16).replace("T", " ") + " IST, Placidus cusps, judged at Lucknow). It answers ONLY this one question; it is not a birth chart and says nothing about the person's nature or other matters.",
       "MATTER: " + A[4] + ". Question in the visitor's words: " + (String(o.q || "").replace(/\s+/g, " ").slice(0, 200) || "(not written)"),
       "Planets (house; star lord; sub lord; houses signified through star | by itself): " + K.PL.map(function (p) { var x = c.planets[p]; return p + " (" + x.house + "; " + x.star + "; " + x.sub + "; " + c.sig[p].viaStar.join(",") + " | " + c.sig[p].self.join(",") + ")"; }).join("; "),
-      "VERDICT: " + PW[show][1] + (show === "soft" ? " (the matter's own cusp says yes, but the 11th cusp, which shows the wish fulfilled, is not clear: say both)" : "") + ". REASON (copy it, these are the only house numbers you may give): " + reason(c, o.topic, A, r, en),
+      "VERDICT: " + PW[show][1] + (show === "soft" ? " (the matter's own cusp says yes, but the 11th cusp, which shows the wish fulfilled, is not clear: say both)" : "") + ". REASON (copy it, these are the only house numbers you may give): " + reason(c, o.topic, A, r, en || BN),
       late ? "DELAY: the star lord " + st + " is retrograde, which in a question chart means it comes late, not at once." : "",
       "FULFILMENT (11th cusp): " + PW[r11.lv][1],
       yes(r.lv) || r.lv === "mid" ? "TIME by the periods of the question chart: " + (say.length ? per.map(function (x, i) { return say[i] + " (" + x.p + " pratyantar" + (x.rp ? ", also a ruling planet now: the likelier one" : "") + ")"; }).join("; ") : "none stands out in the " + (far < 1 ? "next four months" : far === 1 ? "next year" : "next three years")) : "TIME: none is given, because the matter is not promised now.",
-      ask ? "ASKED TIME: the question names " + ask.txt + ". " + (inside ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the FIRST sentence must say so (" + (en ? "not by then, later" : ask.txt + " नहीं, उसके बाद") + "), before any talk of yes.") : "",
+      ask ? "ASKED TIME: the question names " + ask.txt + ". " + (inside ? "A supportive time does fall inside it." : "NO supportive time falls inside it: the FIRST sentence must say so (" + (en || BN ? "not by then, later" : ask.txt + " नहीं, उसके बाद") + "), before any talk of yes.") : "",
       sincere ? "" : "The Moon does not show this matter: in KP that can mean the question was asked casually; say kindly that a number given with full attention, on another day, would be clearer."];
     return { c: c, show: show, ask: ask, inside: inside, r: r, r11: r11, A: A, per: per, say: say, far: far, late: late, sincere: sincere, facts: L.filter(String).join("\n") };
   }
@@ -192,7 +195,7 @@
       now: o.again ? T("यही प्रश्न आप आज पूछ चुके हैं, इसलिए उत्तर वही है। KP में एक बात एक ही बार पूछी जाती है।", "You asked this today, so the answer is the same. In KP a matter is asked only once.") : "",
       askT: T("आचार्य वेदांत से पूछिए", "Ask Acharya Vedant"), btn: T("ठीक है, बंद करें", "Done, close"),
       qs: [T("ये उत्तर कैसे निकला?", "How was this answer found?"), T("मुझे अभी क्या करना चाहिए?", "What should I do now?")].concat(X.r.lv === "good" ? [] : [T("रुकावट किस बात की है?", "What is the obstacle?")]),
-      ai: { mode: "kpq", persona: "kp", ctx: "READING LANGUAGE: " + (en ? "English" : "Hindi in Devanagari, simple everyday words") + "\n" + X.facts, title: T("🎯 आचार्य वेदांत कहते हैं", "🎯 Acharya Vedant says"), load: T("प्रश्न कुंडली पढ़ी जा रही है…", "Reading the question chart…"),
+      ai: { mode: "kpq", persona: "kp", ctx: RL(en) + X.facts, title: T("🎯 आचार्य वेदांत कहते हैं", "🎯 Acharya Vedant says"), load: T("प्रश्न कुंडली पढ़ी जा रही है…", "Reading the question chart…"),
         note: T("यह उत्तर AI ने KP के पारंपरिक नियमों से लिखा है। यह संकेत है, पक्की भविष्यवाणी नहीं।", "AI wrote this from traditional KP rules. It is an indication, not a certain prediction."), q: "Answer the visitor's question from this question chart.", fix: function (t) { return clean(t, X.facts, true).replace(/^\s*(नमस्ते|नमस्कार|Namaste|Hello)[^।.!\n]*[।.!]\s*/i, "").replace(/[^।\n]*(खुद-ब-खुद|ख़ुद-ब-ख़ुद|अपने आप आगे|सही समय का इंतज़ार)[^।\n]*।?/g, "").trim(); } }
     });
   }
@@ -203,22 +206,24 @@
     // the same page is linked once, and the question chart by its own place on it; planets by their Hindi names
     t = String(t).replace(/\[([^\]]+)\]\(kp-astrology\.html[^)]*\)/g, function (all, x) { var h = /प्रश्न|prashna|question/i.test(x); if (linked && !h) return x; if (!h) linked = true; return "[" + x + "](" + (h ? "prashna-kundali.html" : "kp-astrology.html") + ")"; });
     [["वीनस", "शुक्र"], ["मर्करी", "बुध"], ["सैटर्न", "शनि"], ["जुपिटर", "गुरु"], ["मार्स", "मंगल"], ["मून", "चंद्र"]].forEach(function (x) { t = t.replace(new RegExp("(^|[\\s*(–-])" + x[0] + "(?=[\\s*)–।,-]|$)", "g"), "$1" + x[1]); });
-    if (/[\u0900-\u097F]/.test(t)) t = t.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)\b(?![^\[]*\]\()/g, function (p) { return HP[p]; });
+    var bnT = /[\u0985-\u09B9]/.test(t);
+    if (bnT) t = t.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)\b(?![^\[]*\]\()/g, function (p) { return BP[p]; }).replace(/নিশ্চিতভাবে |অবশ্যই /g, "").replace(/পাকা (ইঙ্গিত|যোগ|প্রতিশ্রুতি)/g, "$1");
+    else if (/[\u0900-\u097F]/.test(t)) t = t.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)\b(?![^\[]*\]\()/g, function (p) { return HP[p]; });
     t = t.replace(/(का |एक )?सटीक (उत्तर|जवाब|संकेत)/g, function (a, x, y) { return (x || "") + y; }).replace(/स्थिति पक्की है/g, "स्थिति रहती है").replace(/साफ़ इशारा/g, "इशारा");
     t = t.replace(/[ \t]*\[[^\]\n]*(star lord|sub lord|houses?|VERDICT|REASON|FIRMNESS|FACTS)[^\]\n]*\](?!\()/gi, "").replace(/पक्का (संकेत|वादा|योग)/g, "$1").replace(/(बहुत )?(मज़बूत|मजबूत|प्रबल|स्पष्ट) (वादा|संकेत)/g, "$3").replace(/निश्चित रूप से |अवश्य ही /g, "").replace(/\b(very )?(strong|clear|definite) (promise|sign)/gi, "$3");
     t = t.replace(/योग पक्के हैं/g, "योग बनते हैं").replace(/पक्के हैं/g, "बनते हैं").replace(/पक्की है/g, "बनती दिखती है").replace(/ (और|व) पक्का है/g, " है").replace(/पक्का है/g, "बनता दिखता है").replace(/मरकरी( यानी बुध)?/g, "बुध").replace(/मुलाज़िमियत/g, "नौकरी");
     t = t.replace(/निश्चित (है|हैं)(?=[\s,।])/g, "संभव $1").replace(/[^।\n]*(?:यह|ये) फ़ैसला जन्म समय पर टिका है[^।\n]*8 मिनट[^।\n]*।[ \t]*/g, "");
     if (!Object.keys(map).length) return t;
-    var names = {}; Object.keys(HP).forEach(function (p) { names[HP[p]] = p; names[p] = p; }); names["चंद्रमा"] = "Moon"; names["बृहस्पति"] = "Jupiter";
+    var names = {}; Object.keys(HP).forEach(function (p) { names[HP[p]] = p; names[p] = p; }); names["चंद्रमा"] = "Moon"; names["बृहस्पति"] = "Jupiter"; Object.keys(BP).forEach(function (p) { names[BP[p]] = p; });
     var nre = new RegExp(Object.keys(names).sort(function (a, b) { return b.length - a.length; }).join("|"), "g"), cut = 0;
     var out = t.split("\n").map(function (line) {
       if (/^\s*SUGGEST/i.test(line)) return line;
       return (line.match(/[^।?!.]+(?:[।?!]|\.(?!\d)|$)+\s*|\./g) || [line]).filter(function (s) {
         var ps = (s.match(nre) || []).map(function (x) { return names[x]; }), u = ps.filter(function (p, i) { return ps.indexOf(p) === i; });
-        if (!u.length || !/(दर्शा|संकेत|जुड़|फल दे|कारक|ज़रिए|जरिए|माध्यम|signif|connect|link|through|houses?)/i.test(s)) return true;
-        var body = s.replace(/\d+\s*(वें|वे|रे|थे|ठे|ले|st|nd|rd|th)?\s*(भाव|घर|cusp|house)?\s*(के|का|की)?\s*(उप-?\s?स्वामी|sub[- ]?lord)/gi, "").replace(/(cusp|कस्प)\s*\d+/gi, "").replace(/(19|20)\d\d/g, "").replace(/\d+\s*(साल|वर्ष|महीन|मिनट|year|month|minute)/gi, "");
+        if (!u.length || !/(दर्शा|संकेत|जुड़|फल दे|कारक|ज़रिए|जरिए|माध्यम|যুক্ত|ইঙ্গিত|নির্দেশ|কারক|মাধ্যমে|ফল দে|signif|connect|link|through|houses?)/i.test(s)) return true;
+        var body = s.replace(/[০-৯]/g, function (d) { return "০১২৩৪৫৬৭৮৯".indexOf(d); }).replace(/\d+\s*(ম|য়|য়|র্থ|ষ্ঠ|তম)?\s*(ভাব|ঘর)?(ের)?\s*(উপ-?\s?স্বামী|উপ-?\s?অধিপতি|সাব[- ]?লর্ড)/g, "").replace(/\d+\s*(বছর|মাস|মিনিট)/g, "").replace(/\d+\s*(वें|वे|रे|थे|ठे|ले|st|nd|rd|th)?\s*(भाव|घर|cusp|house)?\s*(के|का|की)?\s*(उप-?\s?स्वामी|sub[- ]?lord)/gi, "").replace(/(cusp|कस्प)\s*\d+/gi, "").replace(/(19|20)\d\d/g, "").replace(/\d+\s*(साल|वर्ष|महीन|मिनट|year|month|minute)/gi, "");
         var nums = (body.match(/\d+/g) || []).map(Number).filter(function (n) { return n >= 1 && n <= 12; }); if (!nums.length) return true;
-        var f = map[u[0]], ok = /नक्षत्र|star/i.test(s) && u.length > 1 && f && f.star === u[1] ? f.via : u.reduce(function (a, p) { return a.concat(map[p] ? map[p].all : []); }, []);
+        var f = map[u[0]], ok = /नक्षत्र|নক্ষত্র|star/i.test(s) && u.length > 1 && f && f.star === u[1] ? f.via : u.reduce(function (a, p) { return a.concat(map[p] ? map[p].all : []); }, []);
         var good = nums.every(function (n) { return ok.indexOf(n) >= 0; }); if (!good) cut++; return good;
       }).join("");
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
