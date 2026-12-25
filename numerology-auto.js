@@ -17,15 +17,16 @@
 
   const CSS = `
   .jtx-ov{position:fixed;inset:0;z-index:300;background:rgba(20,10,5,.78);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Mukta',system-ui,sans-serif}
-  .jtx-card{width:100%;max-width:460px;background:#FBF6EC;border:3px double #B8892B;border-radius:16px;padding:22px;color:#2B1810;text-align:center}
-  .jtx-card h2{margin:0 0 8px;font-size:23px;color:#7A1F1F;line-height:1.3}.jtx-card p{margin:0 0 12px;font-size:16px;color:#4A3628;line-height:1.6}
-  .jtx-spin{width:42px;height:42px;margin:6px auto 14px;border:4px solid #E9D9B4;border-top-color:#7A1F1F;border-radius:50%;animation:jtxs 1s linear infinite}
+  .jtx-card{width:100%;max-width:440px;background:#FBF6EC;border-radius:8px;padding:24px 20px;color:#2B1810;text-align:center}
+  .jtx-card h2{margin:0 0 8px;font:400 24px/1.35 'Tiro Devanagari Hindi',serif;color:#2B1810}.jtx-card p{margin:0 0 16px;font-size:17px;color:#4A3628;line-height:1.6}
+  .jtx-spin{width:36px;height:36px;margin:4px auto 14px;border:3px solid #E8DCC4;border-top-color:#7A1F1F;border-radius:50%;animation:jtxs 1s linear infinite}
   @keyframes jtxs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.jtx-spin{animation:none}}
-  .jtx-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:0;border-radius:10px;background:#7A1F1F;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}
-  .jtx-btn.g{background:#15803D}.jtx-btn.l{background:#FFFFFF;color:#7A1F1F;border:1.5px solid #7A1F1F}.jtx-btn:focus-visible{outline:3px solid #B8892B;outline-offset:2px}
-  .jtx-view{position:fixed;inset:0;z-index:310;background:#3B2A20;display:flex;flex-direction:column}
-  .jtx-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#7A1F1F;color:#FFFFFF;font-family:'Mukta',system-ui,sans-serif}
-  .jtx-top b{flex:1 1 220px;font-size:16px;line-height:1.35}.jtx-top small{display:block;font-weight:400;font-size:13px;color:#F3E9D6}
+  .jtx-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:1.5px solid transparent;border-radius:8px;background:#7A1F1F;color:#FFFFFF;font:600 17px/1.3 'Mukta',system-ui,sans-serif;cursor:pointer;text-decoration:none}
+  .jtx-btn.g{background:#166534}.jtx-btn.l{background:#FFFFFF;color:#7A1F1F;border-color:#7A1F1F}.jtx-btn:focus-visible{outline:3px solid #B8892B;outline-offset:2px}
+  .jtx-view{position:fixed;inset:0;z-index:310;background:#FBF6EC;display:flex;flex-direction:column}
+  .jtx-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#FBF6EC;color:#2B1810;border-bottom:1px solid #E8DCC4;font-family:'Mukta',system-ui,sans-serif}
+  .jtx-top b{flex:1 1 260px;font-size:18px;font-weight:600;line-height:1.4}.jtx-top small{display:block;font-weight:400;font-size:15px;color:#6B5444}
+  .jtx-top .jtx-btn{flex:1 1 auto}.jtx-top .t{border:0;background:none;color:#7A1F1F;text-decoration:underline;text-underline-offset:5px;padding:8px 10px}@media (min-width:760px){.jtx-top .jtx-btn{flex:none}}
   .jtx-view iframe{flex:1;width:100%;border:0;background:#EDE6D9}
   html.jtx-on .jt-bot,html.jtx-on .jt-ad{display:none!important}`;
 
@@ -51,9 +52,9 @@
     const ov = document.getElementById("jtxOv"); if (ov) ov.remove();
     const v = document.createElement("div");
     v.className = "jtx-view";
-    v.innerHTML = `<div class="jtx-top"><b>${T("आपकी विस्तृत अंक ज्योतिष रिपोर्ट तैयार है 🙏", "Your detailed numerology report is ready 🙏")}<small>${T("\"PDF डाउनलोड करें\" दबाएँ, फिर प्रिंट विंडो में \"Save as PDF\" चुनें।", "Press \"Download PDF\", then choose \"Save as PDF\" in the print window.")}</small></b>
-      <button type="button" class="jtx-btn g" id="jtxPdf">${T("PDF डाउनलोड करें", "Download PDF")}</button>
-      <a class="jtx-btn l" href="${wa(T(`नमस्ते, मेरी अंक ज्योतिष रिपोर्ट बन गई है (नाम ${order.name})। मुझे एक प्रश्न पूछना है।`, `Hello, my numerology report is ready (name ${order.name}). I have a question.`))}" target="_blank" rel="noopener">${T("WhatsApp सहायता", "WhatsApp help")}</a>
+    v.innerHTML = `<div class="jtx-top"><b>${T("आपकी विस्तृत अंक ज्योतिष रिपोर्ट तैयार है", "Your detailed numerology report is ready")}<small>${T("\"PDF डाउनलोड करें\" दबाएँ, फिर प्रिंट विंडो में \"Save as PDF\" चुनें।", "Press \"Download PDF\", then choose \"Save as PDF\" in the print window.")}</small></b>
+      <button type="button" class="jtx-btn" id="jtxPdf">${T("PDF डाउनलोड करें", "Download PDF")}</button>
+      <a class="jtx-btn t" href="${wa(T(`नमस्ते, मेरी अंक ज्योतिष रिपोर्ट बन गई है (नाम ${order.name})। मुझे एक प्रश्न पूछना है।`, `Hello, my numerology report is ready (name ${order.name}). I have a question.`))}" target="_blank" rel="noopener">${T("WhatsApp सहायता", "WhatsApp help")}</a>
       <button type="button" class="jtx-btn l" id="jtxClose">${T("बंद करें", "Close")}</button></div><iframe title="${T("अंक ज्योतिष रिपोर्ट", "Numerology report")}"></iframe>`;
     document.body.appendChild(v);
     const fr = v.querySelector("iframe");
@@ -65,7 +66,7 @@
     try {
       if (!order.delivered) {
         order.delivered = Date.now(); localStorage.setItem(KEY, JSON.stringify(order));
-        if (window.gtag) window.gtag("event", "purchase", { value: order.promo === 100 ? 0 : order.promo === 50 ? 149 : order.ref ? 269 : 299, currency: "INR", items: [{ item_name: "Numerology report" }] });
+        if (window.gtag) window.gtag("event", "purchase", { value: order.amount != null ? order.amount : order.promo === 100 ? 0 : order.ref ? 89 : 199, currency: "INR", items: [{ item_name: "Numerology report" }] });
       }
     } catch (e) { /* ignore */ }
   }
@@ -73,7 +74,7 @@
   function start() {
     if (window.JTCheckout && window.JTCheckout.enabled() && !window.__nmVerified) {
       window.JTCheckout.confirm("nm", (so, oid) => {
-        order = { dob: so.dob, name: so.name, lang: so.lang || "hi", ts: Date.now(), oid, promo: Number(so.amount) === 0 ? 100 : 0 };
+        order = { dob: so.dob, name: so.name, lang: so.lang || "hi", ts: Date.now(), oid, promo: Number(so.amount) === 0 ? 100 : 0, amount: so.amount != null && !isNaN(Number(so.amount)) ? Number(so.amount) : undefined };
         try { localStorage.setItem(KEY, JSON.stringify(order)); } catch (e) { /* ignore */ }
         window.__nmVerified = true; start();
       }, order && order.lang);
@@ -82,7 +83,7 @@
     const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
     document.documentElement.classList.add("jtx-on");
     if (!order || !order.dob || !order.name) {
-      help(T("भुगतान के लिए धन्यवाद 🙏", "Thank you for your payment 🙏"), T("इस फ़ोन/ब्राउज़र में आपका नाम और जन्मतिथि नहीं मिली (शायद भुगतान किसी दूसरे फ़ोन से हुआ)। WhatsApp पर अपना नाम भेजें — रिपोर्ट वहीं भेज दी जाएगी।", "We could not find your name and date of birth in this browser (perhaps you paid from another phone). Send your name on WhatsApp and we will send the report there."));
+      help(T("भुगतान के लिए धन्यवाद", "Thank you for your payment"), T("इस फ़ोन/ब्राउज़र में आपका नाम और जन्मतिथि नहीं मिली (शायद भुगतान किसी दूसरे फ़ोन से हुआ)। WhatsApp पर अपना नाम भेजें — रिपोर्ट वहीं भेज दी जाएगी।", "We could not find your name and date of birth in this browser (perhaps you paid from another phone). Send your name on WhatsApp and we will send the report there."));
       return;
     }
     overlay(`<div class="jtx-spin" aria-hidden="true"></div><h2>${T("आपकी रिपोर्ट बन रही है…", "Your report is being prepared…")}</h2><p>${T(`भुगतान के लिए धन्यवाद, ${esc(order.name)} जी।`, `Thank you for your payment, ${esc(order.name)}.`)}</p>`);

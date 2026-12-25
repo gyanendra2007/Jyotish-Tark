@@ -8,6 +8,7 @@
   let LANG = "hi";
   try { const v = localStorage.getItem("nmLang"); if (v === "en" || v === "hi") LANG = v; } catch (e) { /* private mode */ }
   if (/\/en\//.test(location.pathname)) LANG = "en"; // English pages are always in English
+  else if (document.getElementById("nmPay")) LANG = "hi"; // the numerology page follows its own language (the site menu switches it)
   const hi = () => LANG === "hi";
   // mantras: in English also give how to say them
   const MEN = { "ॐ घृणि सूर्याय नमः": "Om Ghrini Suryaya Namah", "ॐ सों सोमाय नमः": "Om Som Somaya Namah", "ॐ बृं बृहस्पतये नमः": "Om Brim Brihaspataye Namah", "ॐ रां राहवे नमः": "Om Ram Rahave Namah", "ॐ बुं बुधाय नमः": "Om Bum Budhaya Namah", "ॐ शुं शुक्राय नमः": "Om Shum Shukraya Namah", "ॐ कें केतवे नमः": "Om Kem Ketave Namah", "ॐ शं शनैश्चराय नमः": "Om Sham Shanaishcharaya Namah", "ॐ अं अंगारकाय नमः": "Om Am Angarakaya Namah" };
@@ -250,56 +251,52 @@
     if (!M) { out.innerHTML = `<p class="nm-err" role="alert">${L("कृपया सही जन्मतिथि चुनें।", "Please enter a valid date of birth.")}</p>`; f.dob.focus(); return; }
     lastMain = { dob: f.dob.value, name: M.name }; lastModel = M;
     const { p, nn, Y, py } = M, C2 = CT(), D = C2.DEEP[p.mulank][LANG];
-    const tile = (lbl, num, sub, note) => `<div class="nm-tile"><small>${lbl}</small><b>${num}</b><span>${sub}</span><em>${note}</em></div>`;
     const S = sections(M);
     const one = (D.nat.split(/[।.]/)[0] + (hi() ? "।" : ".")) + " " + (C2.LIFE2 ? H2(C2.LIFE2[p.lp] || C2.LIFE2[p.bhagyank]).split(/[।.]/)[0] + (hi() ? "।" : ".") : "");
     const waText = L(`मेरी अंक ज्योतिष रिपोर्ट: मूलांक ${p.mulank} (${pl(p.mulank)}), भाग्यांक ${p.lp}${nn ? `, नामांक ${nn.root}` : ""}। आप भी देखें: https://jyotishtark.in/numerology.html`, `My numerology: birth number ${p.mulank} (${pl(p.mulank)}), life path ${p.lp}${nn ? `, name number ${nn.root}` : ""}. Try yours: https://jyotishtark.in/numerology.html`);
     const paidMsg = `नमस्ते, मुझे ₹199 वाली विस्तृत अंक ज्योतिष रिपोर्ट और नाम सुधार चाहिए।\nनाम: ${M.name || "-"}\nजन्मतिथि: ${p.d}-${p.mo}-${p.y}\nमूलांक ${p.mulank}, भाग्यांक ${p.lp}${nn ? `, नामांक ${nn.root}` : ""}`;
-    out.innerHTML = `<div class="nm-res nm-main">
-      <div class="nm-mhead"><small>${L("अंक ज्योतिष रिपोर्ट", "Numerology report")}</small><h3>${M.name ? esc(M.name) : L("आपकी रिपोर्ट", "Your report")}</h3><span>${L("जन्मतिथि", "Date of birth")}: ${p.d}-${p.mo}-${p.y}</span></div>
-      <div class="nm-tiles">
-        ${tile(L("मूलांक", "Birth number"), p.mulank, pl(p.mulank), L("आपका स्वभाव", "Your nature"))}
-        ${tile(L("भाग्यांक", "Life path"), p.lp, pl(p.bhagyank), L("जीवन की दिशा", "Your direction"))}
-        ${tile(L("नामांक", "Name number"), nn ? nn.root : "—", nn ? pl(nn.root) : L("नाम लिखें", "Add name"), L("नाम का असर", "Name effect"))}
-        ${tile(L(`व्यक्तिगत वर्ष ${Y}`, `Personal year ${Y}`), py, PM[py][hi() ? 0 : 1], L("इस साल का विषय", "This year's theme"))}
-      </div>
-      <p class="nm-oneline"><b>${L("एक लाइन में", "In one line")}:</b> ${one}</p>
-      <div class="nm-upsell"><span><b>${L("17 पेज की विस्तृत रिपोर्ट — ₹199", "17-page detailed report — ₹199")}</b> · ${L("स्वभाव, करियर, विवाह, 12 महीने का फल, नाम सुधार", "nature, career, marriage, 12-month forecast, name correction")}</span><a href="#nm-paid-card">${L("नमूना देखें व बनवाएँ ↓", "See sample & order ↓")}</a></div>
-      <div class="nm-today"><span>${L("आज का आपका अंक", "Your number today")}</span><b>${M.pdToday}</b><p>${C2.PD ? H2(C2.PD[M.pdToday]) : ""}</p></div>
-      ${S.map(([t, h]) => `<div class="nm-card"><h4>${t}</h4>${h}</div>`).join("")}
-      <div class="nm-paid" id="nm-paid-card">
-        <div><span class="nm-paid-tag">${L("विस्तृत रिपोर्ट · ₹199", "Detailed report · ₹199")}</span>
-        <h4>${L("17 पेज की विस्तृत अंक ज्योतिष रिपोर्ट + नाम सुधार", "17-page detailed numerology report + name correction")}</h4>
-        <ul><li>${L("19 अध्याय — जीवनसाथी, आत्मांक, बाह्यांक, कर्म अंक, जीवन के चार चरण, 9 वर्ष का चक्र", "19 chapters — life partner, soul urge, personality, karmic numbers, life stages, 9-year cycle")}</li><li>${L("नाम सुधार के विकल्प, मोबाइल नंबर, शुभ तारीख़ें और उपाय", "Name spelling options, mobile number, lucky dates and remedies")}</li><li>${L("भुगतान के तुरंत बाद इसी पेज पर PDF — इंतज़ार नहीं", "PDF on this page right after payment — no waiting")}</li></ul>
-        <div class="nm-smp-mini" aria-label="${L("नमूना पेज", "Sample pages")}">${[1, 2, 3, 4, 5, 6, 7].map((k) => `<a href="#nm-sample"><img src="images/nm-sample-${hi() ? "hi" : "en"}-${k}.webp" width="74" height="105" alt="" loading="lazy"></a>`).join("")}</div>
-        <div class="nm-plang" role="radiogroup" aria-label="${L("रिपोर्ट की भाषा", "Report language")}"><span>${L("रिपोर्ट की भाषा", "Report language")}:</span>
-          <label><input type="radio" name="nmProLang" value="hi"${hi() ? " checked" : ""}> हिंदी</label><label><input type="radio" name="nmProLang" value="en"${hi() ? "" : " checked"}> English</label></div></div>
-        <div><a class="nm-btn nm-wa" href="${(window.JTRef && window.JTRef.link("nm")) || "#jtpay-jyotishtarknumerology"}" data-paid>${window.JTCheckout && window.JTCheckout.enabled() && window.JTCheckout.currency("nm") === "USD" ? `Pay ${window.JTCheckout.price("nm").txt}` : window.JTRef && window.JTRef.offer("nm") ? L("₹89 का भुगतान करें (मित्र छूट)", "Pay ₹89 (friend offer)") : L("₹199 का भुगतान करें", "Pay ₹199")}</a>${window.JTRef ? window.JTRef.note("nm", LANG) : ""}
-        <p class="nm-small" style="margin:.4rem 0 0">${M.name ? L("रिपोर्ट इसी नाम और जन्मतिथि से बनेगी। भुगतान उसी फ़ोन/ब्राउज़र से करें।", "The report uses this name and date of birth. Pay from this same phone/browser.") : L("विस्तृत रिपोर्ट के लिए ऊपर अपना पूरा नाम भी लिखें।", "For the detailed report, also enter your full name above.")} <a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(paidMsg)}" target="_blank" rel="noopener">${L("सहायता", "Help")}</a></p><div data-promo></div></div>
-      </div>
-      <div class="nm-actions">
-        <button type="button" class="nm-btn" data-pdf>${L("PDF रिपोर्ट डाउनलोड करें", "Download PDF report")}</button>
-        <a class="nm-btn nm-wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${L("WhatsApp पर शेयर करें", "Share on WhatsApp")}</a>
-        <a class="nm-btn nm-ghost" href="kundali-form.html">${L("मुफ़्त कुंडली देखें", "See free Kundali")}</a>
-      </div>
-      <p class="nm-small">${L("अंक ज्योतिष सामान्य मार्गदर्शन है, गारंटी नहीं। व्यक्तिगत सलाह के लिए", "Numerology is general guidance, not a guarantee. For personal advice,")} <a href="consultation.html">${L("ज्योतिषी से बात करें — ₹301 से", "talk to the astrologer — from ₹301")}</a>.</p></div>`;
+    // in December the coming year is the useful one (same rule as jt-num-ai.js)
+    const Y1 = new Date().getMonth() === 11 ? Y + 1 : Y, n1 = root(p.d + p.mo + root(Y1)) || 9;
+    const row = (t, v, sm) => `<div><dt>${t}</dt><dd>${v}${sm ? `<small>${sm}</small>` : ""}</dd></div>`;
+    const big = (lbl, n, sub, note) => `<div><small>${lbl}</small><b>${n}</b><span>${sub}</span><small>${note}</small></div>`;
+    const have = LOSHU.map((n) => `<div class="nm-ls${M.cnt[n] ? "" : " nm-ls0"}"><b>${M.cnt[n] ? String(n).repeat(M.cnt[n]) : n}</b><small>${pl(n)}</small></div>`).join("");
+    const lack = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => !M.cnt[n]);
+    const lucky = L("आपके लिए शुभ", "Lucky for you");
+    out.innerHTML = `<div class="kn nm-main">
+      <div class="kn-top"><h2 tabindex="-1">${M.name ? L(`${esc(M.name)} जी, आपके अंक`, `${esc(M.name)}, your numbers`) : L("आपके अंक", "Your numbers")}</h2>
+        <div class="kn-who"><p>${p.d} ${MON[LANG][p.mo - 1]} ${p.y}</p><button type="button" class="kn-lk" data-edit>${L("विवरण बदलें", "Change details")}</button></div></div>
+      <div class="nm-big3${nn ? "" : " two"}">${big(L("मूलांक", "Birth number"), p.mulank, pl(p.mulank), L("स्वभाव", "Nature"))}${big(L("भाग्यांक", "Life path"), p.lp, pl(p.bhagyank), L("जीवन की दिशा", "Direction"))}${nn ? big(L("नामांक", "Name number"), nn.root, pl(nn.root), L("नाम का असर", "Name")) : ""}</div>
+      <p class="nm-one">${one}</p>
+      <dl>${row(L(`साल ${Y1}`, `Year ${Y1}`), PM[n1][hi() ? 0 : 1], (hi() ? PY[n1][0] : PY[n1][1]).split(" — ").pop().replace(/^[a-z]/, (c) => c.toUpperCase()))}${row(L("शुभ अंक", "Lucky numbers"), LUCKY[p.mulank].join(", "))}${row(L("शुभ रंग", "Lucky colours"), H2(COLORS[p.mulank]))}${row(L("शुभ दिन", "Lucky days"), H2(DAYS[p.mulank]))}${row(L("आज का अंक", "Today"), M.pdToday, C2.PD ? H2(C2.PD[M.pdToday]) : "")}${C2.LS ? row(L("मंत्र", "Mantra"), MT(C2.LS[p.mulank].mantra)) : ""}</dl>
+      <div class="rp-go"><button type="button" class="kn-btn" data-pdf>${L("मुफ़्त रिपोर्ट की PDF खोलें", "Open the free report as PDF")}</button>
+        <p class="rp-sm"><a href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${L("अपने अंक WhatsApp पर भेजें", "Send your numbers on WhatsApp")}</a></p></div>
+      <div class="kn-ai" data-numai></div>
+      <div class="kn-s"><h2>${L("आपका लो शू ग्रिड", "Your Lo Shu grid")}</h2><div class="nm-lsg">${have}</div>
+        <p class="rp-sm">${lack.length ? L(`बिंदीदार ख़ानों वाले अंक (${lack.join(", ")}) आपकी जन्म तिथि में नहीं हैं। उनके सरल उपाय नीचे "लो शू ग्रिड" में हैं।`, `The numbers in dotted boxes (${lack.join(", ")}) are not in your date of birth. Simple remedies are below, under "Lo Shu grid".`) : L("आपकी जन्म तिथि में सभी अंक मौजूद हैं।", "All the numbers are present in your date of birth.")}</p></div>
+      <div class="kn-s nm-chap"><h2>${L("पूरी रिपोर्ट पढ़ें", "Read the full report")}</h2>${S.filter(([t]) => t !== lucky).map(([t, h], i) => `<details data-k="${i}"${i ? "" : " open"}><summary>${t.replace(/ — /, ": ")}</summary><div class="in">${h}</div></details>`).join("")}</div>
+      ${document.getElementById("nmPay") ? `<div class="kn-s"><h2>${L("और गहराई से जानना हो", "If you want to go deeper")}</h2><p>${L("विस्तृत रिपोर्ट में जीवनसाथी, जीवन के चार चरण, 9 साल का चक्र और नाम सुधार के विकल्प भी होते हैं।", "The detailed report adds the life partner, the four stages of life, the 9-year cycle and name spelling options.")}</p><button type="button" class="kn-lk" data-toreport>${L("विस्तृत रिपोर्ट देखें", "See the detailed report")}</button></div>` : ""}</div>`;
+    // the one place to pay is the report section of the page (#nmPay)
+    const box = document.getElementById("nmPay") || out.appendChild(document.createElement("div"));
+    box.innerHTML = `<fieldset class="nm-plang"><legend>${L("रिपोर्ट की भाषा", "Report language")}</legend><div class="kn-g two"><label><input type="radio" name="nmProLang" value="hi"${hi() ? " checked" : ""}><span>हिंदी</span></label><label><input type="radio" name="nmProLang" value="en"${hi() ? "" : " checked"}><span>English</span></label></div></fieldset>
+      ${window.JTRef ? window.JTRef.note("nm", LANG) : ""}<a class="rp-btn" href="${(window.JTRef && window.JTRef.link("nm")) || "#jtpay-jyotishtarknumerology"}" data-paid>${window.JTCheckout && window.JTCheckout.enabled() && window.JTCheckout.currency("nm") === "USD" ? `Pay ${window.JTCheckout.price("nm").txt}` : window.JTRef && window.JTRef.offer("nm") ? L("₹89 में रिपोर्ट लें (मित्र छूट)", "Get the report for ₹89 (friend offer)") : L("₹199 में विस्तृत रिपोर्ट लें", "Get the detailed report for ₹199")}</a>
+      <p class="rp-sm">${M.name ? L(`रिपोर्ट ${esc(M.name)}, ${p.d} ${MON.hi[p.mo - 1]} ${p.y} के लिए बनेगी। भुगतान इसी फ़ोन से करें।`, `The report will be made for ${esc(M.name)}, ${p.d} ${MON.en[p.mo - 1]} ${p.y}. Pay from this same phone.`) : L("इस रिपोर्ट के लिए पूरा नाम भी चाहिए।", "This report also needs the full name.")} <a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(paidMsg)}" target="_blank" rel="noopener">${L("WhatsApp सहायता", "WhatsApp help")}</a></p>
+      <details class="nm-promo"><summary>${L("प्रोमो कोड है?", "Have a promo code?")}</summary><div data-promo></div></details>`;
     out.querySelector("[data-pdf]").addEventListener("click", () => { pdf(M); track("numerology_pdf", { lang: LANG }); });
-    out.querySelector("[data-paid]").addEventListener("click", (ev) => {
-      if (!M.name) { ev.preventDefault(); const nf = f.nm; nf.focus(); nf.scrollIntoView({ block: "center" }); return; }
-      const pl2 = (out.querySelector('input[name="nmProLang"]:checked') || {}).value || LANG;
+    box.querySelector("[data-paid]").addEventListener("click", (ev) => {
+      if (!M.name) { ev.preventDefault(); if (window.JTNumPage) window.JTNumPage.edit("nm"); else f.nm.focus(); return; }
+      const pl2 = (box.querySelector('input[name="nmProLang"]:checked') || {}).value || LANG;
       try { localStorage.setItem("jt-nm-order", JSON.stringify({ dob: f.dob.value, name: M.name, lang: pl2, ts: Date.now(), ref: window.JTRef && window.JTRef.offer("nm") ? window.JTRef.code() : "" })); } catch (e2) { /* ignore */ }
-      track("numerology_paid_click", { price: 299, lang: pl2 });
+      track("numerology_paid_click", { price: 199, lang: pl2 });
       if (window.JTCheckout && window.JTCheckout.enabled()) { ev.preventDefault(); window.JTCheckout.pay("nm", { name: M.name, dob: f.dob.value, lang: pl2 }, { title: L("विस्तृत अंक ज्योतिष रिपोर्ट", "Detailed numerology report"), lang: pl2 }); }
     });
-    if (window.JTPromo) window.JTPromo.ui(out.querySelector("[data-promo]"), "nm", (off, h, msg, code) => {
+    if (window.JTPromo) window.JTPromo.ui(box.querySelector("[data-promo]"), "nm", (off, h, msg, code) => {
       if (!M.name) { msg.textContent = L("कोड सही है — पहले ऊपर अपना पूरा नाम लिखें।", "Code accepted — first enter your full name above."); return false; }
-      const pl2 = (out.querySelector('input[name="nmProLang"]:checked') || {}).value || LANG;
+      const pl2 = (box.querySelector('input[name="nmProLang"]:checked') || {}).value || LANG;
       try { localStorage.setItem("jt-nm-order", JSON.stringify({ dob: f.dob.value, name: M.name, lang: pl2, ts: Date.now(), promo: off })); } catch (e2) { /* ignore */ }
       track("numerology_promo", { off, lang: pl2 });
       if (window.JTCheckout && window.JTCheckout.enabled()) { window.JTCheckout.pay("nm", { name: M.name, dob: f.dob.value, lang: pl2 }, { promo: code, title: L("प्रोमो कोड से रिपोर्ट", "Report with promo code"), lang: pl2 }); return false; }
       if (off === 100) { msg.textContent = L("कोड लागू — रिपोर्ट बन रही है…", "Code applied — making your report…"); setTimeout(() => { location.href = "numerology.html?jtpaid=nm"; }, 500); return false; }
     }, LANG);
-    if (e) out.scrollIntoView({ behavior: "smooth", block: "start" });
     track("numerology_report", { mulank: p.mulank, lang: LANG });
     // the short summary page (jt-num-ai.js) opens over a report the visitor asked for, not on a language switch
     if (e) { try { document.dispatchEvent(new CustomEvent("jt:num-ready", { detail: { M, lang: LANG, next: () => out.scrollIntoView({ block: "start" }) } })); } catch (x) { /* old browsers */ } }
@@ -489,7 +486,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
     const f = document.getElementById("nmMilForm"), out = document.getElementById("nmMilOut");
     if (!f || !out) return;
     const a = fromDob(f.d1.value), b = fromDob(f.d2.value);
-    if (!a || !b) { out.innerHTML = `<p class="nm-err" role="alert">${L("कृपया दोनों जन्मतिथियाँ भरें।", "Please enter both dates of birth.")}</p>`; return; }
+    if (!a || !b) { out.innerHTML = `<p class="nm-err" role="alert">${L("कृपया दोनों जन्म तिथियाँ भरें।", "Please enter both dates of birth.")}</p>`; return; }
     const m1 = match(a.mulank, b.mulank), m2 = match(a.bhagyank, b.bhagyank);
     const s = { good: 2, ok: 1, mid: 0 }[m1.k] + { good: 2, ok: 1, mid: 0 }[m2.k];
     const v = s >= 3 ? L("अंकों के हिसाब से बहुत अच्छा मेल।", "A very good match by numbers.") : (s === 2 ? L("अंकों के हिसाब से अच्छा मेल।", "A good match by numbers.") : (s === 1 ? L("सामान्य मेल — समझदारी से रिश्ता अच्छा निभ सकता है।", "An average match — it can work well with understanding.") : L("स्वभाव अलग हैं — एक-दूसरे को समझने पर ज़्यादा ध्यान दें।", "Different natures — put extra effort into understanding each other.")));
@@ -522,7 +519,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
     document.querySelectorAll("[data-nmgo]").forEach((a) => a.addEventListener("click", (e) => {
       const pc = document.getElementById("nm-paid-card");
       if (pc) { e.preventDefault(); pc.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      setTimeout(() => { const d = document.querySelector('#nmMainForm input[name="dob"]'); if (d) d.focus({ preventScroll: true }); }, 500);
+      setTimeout(() => { const d = document.querySelector('#nmMainForm [data-d]') || document.querySelector('#nmMainForm input[name="dob"]'); if (d) d.focus({ preventScroll: true }); }, 500);
     }));
     const mf = document.getElementById("nmMainForm"), nf = document.getElementById("nmMobForm"), lf = document.getElementById("nmMilForm");
     if (mf) mf.addEventListener("submit", mainReport);

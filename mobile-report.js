@@ -271,7 +271,7 @@ table.t{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:10.6pt}ta
       <label style="flex:0 1 150px">${T("रिपोर्ट की भाषा", "Report language")}<select id="mrLang"><option value="hi"${en ? "" : " selected"}>हिंदी</option><option value="en"${en ? " selected" : ""}>English</option></select></label></div>
       ${d.dob ? "" : `<div class="mr-row" style="margin-top:8px"><label>${T("जन्मतिथि (ज़रूरी)", "Date of birth (required)")}<input id="mrDob" type="date"></label></div>`}
       <p class="mr-err" id="mrErr" aria-live="polite"></p>
-      <div class="mr-row"><span class="mr-price">₹${PRICE}<s>₹499</s></span><button type="button" class="mr-buy" id="mrBuy">${T(`₹${PRICE} में रिपोर्ट पाएँ →`, `Get the report for ₹${PRICE} →`)}</button></div>
+      <div class="mr-row"><span class="mr-price">₹${PRICE}</span><button type="button" class="mr-buy" id="mrBuy">${T(`₹${PRICE} में रिपोर्ट पाएँ →`, `Get the report for ₹${PRICE} →`)}</button></div>
       <div data-promo></div>
       <p class="mr-sm">${T("UPI से भुगतान · भुगतान के तुरंत बाद इसी पेज पर रिपोर्ट खुलेगी · बाद में 'मेरी रिपोर्ट' पेज से दोबारा डाउनलोड करें", "Pay by UPI · the report opens on this page right after paying · download again later from 'My report'")}</p></div>`;
     const old = document.getElementById("mrOffer"); if (old) old.remove();
