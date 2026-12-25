@@ -8,7 +8,7 @@
   let LANG = "hi";
   try { const v = localStorage.getItem("nmLang"); if (v === "en" || v === "hi") LANG = v; } catch (e) { /* private mode */ }
   if (/\/en\//.test(location.pathname)) LANG = "en"; // English pages are always in English
-  else if (document.getElementById("nmPay")) LANG = "hi"; // the numerology page follows its own language (the site menu switches it)
+  else if (document.getElementById("nmPay") || document.getElementById("nmCmp")) LANG = "hi"; // the numerology and mobile number pages follow their own language (the site menu switches it)
   const hi = () => LANG === "hi";
   // mantras: in English also give how to say them
   const MEN = { "ॐ घृणि सूर्याय नमः": "Om Ghrini Suryaya Namah", "ॐ सों सोमाय नमः": "Om Som Somaya Namah", "ॐ बृं बृहस्पतये नमः": "Om Brim Brihaspataye Namah", "ॐ रां राहवे नमः": "Om Ram Rahave Namah", "ॐ बुं बुधाय नमः": "Om Bum Budhaya Namah", "ॐ शुं शुक्राय नमः": "Om Shum Shukraya Namah", "ॐ कें केतवे नमः": "Om Kem Ketave Namah", "ॐ शं शनैश्चराय नमः": "Om Sham Shanaishcharaya Namah", "ॐ अं अंगारकाय नमः": "Om Am Angarakaya Namah" };
@@ -442,7 +442,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
     const M = MOBILE[r][hi() ? 0 : 1];
     const lbl = { mobile: L("मोबाइल नंबर", "Mobile number"), vehicle: L("गाड़ी नंबर", "Vehicle number"), house: L("मकान नंबर", "House number") }[kind];
     const shown = kind === "mobile" ? `${digits.slice(0, 5)} ${digits.slice(5)}` : raw.replace(/[^A-Z0-9 -]/g, "").trim();
-    const verdict = score == null ? L("जन्मतिथि भी डालें — तब यह भी दिखेगा कि यह नंबर आपसे कितना मेल खाता है।", "Add your date of birth to see how well this number suits you.")
+    const verdict = score == null ? L("जन्म तिथि भी लिखिए, तब यह भी दिखेगा कि यह नंबर आपसे कितना मेल खाता है।", "Add your date of birth to see how well this number suits you.")
       : (score >= 62 ? L("यह नंबर आपके लिए अनुकूल है। बदलने की ज़रूरत नहीं।", "This number suits you. No need to change it.")
         : (score >= 45 ? L("यह नंबर ठीक है। चालू नंबर बदलना ज़रूरी नहीं।", "This number is fine. No need to change it.")
           : L("यह नंबर आपसे कम मेल खाता है। अगला नंबर लेते समय नीचे दिए योग चुनें।", "This number is a weaker match. Choose one of the totals below next time.")));
@@ -450,7 +450,7 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
     const missing = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !counts[d]);
     const enemies = pairs.filter((x) => x.k === "e").map((x) => `${x.a}${x.b}`);
     const last4 = kind === "vehicle" && digits.length > 4 ? digits.slice(-4) : null;
-    const waText = L(`मेरे ${lbl} का अंक: ${total} → ${r} (${pl(r)})${score != null ? `, मेल ${score}/100` : ""}। आप भी देखें: https://jyotishtark.in/numerology.html#mobile-number-numerology`, `My ${lbl.toLowerCase()} adds up to ${total} → ${r} (${pl(r)})${score != null ? `, match ${score}/100` : ""}. Check yours: https://jyotishtark.in/numerology.html#mobile-number-numerology`);
+    const waText = L(`मेरे ${lbl} का अंक: ${total} → ${r} (${pl(r)})${score != null ? `, मेल ${score}/100` : ""}। आप भी देखें: https://jyotishtark.in/${kind === "mobile" ? "mobile-number-numerology.html" : "numerology.html#mobile-number-numerology"}`, `My ${lbl.toLowerCase()} adds up to ${total} → ${r} (${pl(r)})${score != null ? `, match ${score}/100` : ""}. Check yours: https://jyotishtark.in/en/${kind === "mobile" ? "mobile-number-numerology.html" : "numerology.html#mobile-number-numerology"}`);
     out.innerHTML = `<div class="nm-res nm-mobrep">
       <div class="nm-hero"><div class="nm-ring" style="--p:${score || 0}"><div><b>${r}</b><small>${pl(r)}</small></div></div>
         <div class="nm-hero-t"><small>${lbl} ${esc(shown)}</small><h3>${M[0]}${score != null ? ` <span class="nm-chip nm-${band[1]}">${score}/100 · ${band[0]}</span>` : ""}</h3>
@@ -461,11 +461,11 @@ p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:6mm}li{margin:.8mm 0}
         <span><small>${L("आख़िरी अंक", "Last digit")}</small><b>${last}</b></span></div>
       <div class="nm-card"><h4>${L("इस नंबर का स्वभाव", "What this number is like")}</h4><p>${M[1]}</p>
         <div class="nm-two"><div><small>${L("किस काम के लिए अच्छा", "Good for")}</small><b>${M[2]}</b></div><div><small>${L("ध्यान दें", "Watch out")}</small><b>${M[3]}</b></div></div></div>
-      ${cp ? `<div class="nm-card nm-c-${cp[2]}"><h4>${L(`संयुक्त अंक ${total}`, `Compound number ${total}`)} — "${cName(cp)}"</h4><p>${cText(cp)}</p></div>` : ""}
+      ${cp ? `<div class="nm-card nm-c-${cp[2]}"><h4>${L(`संयुक्त अंक ${total}`, `Compound number ${total}`)}: ${cName(cp)}</h4><p>${cText(cp)}</p></div>` : ""}
       ${last4 ? `<div class="nm-card"><h4>${L("आख़िरी 4 अंक", "Last 4 digits")} (${last4})</h4><p>${L("कुछ लोग केवल आख़िरी 4 अंक देखते हैं:", "Some people use only the last 4 digits:")} ${last4.split("").join(" + ")} = ${sumDigits(last4)} → <b>${root(sumDigits(last4)) || 9} (${pl(root(sumDigits(last4)) || 9)})</b>${p ? ` · ${match(p.mulank, root(sumDigits(last4)) || 9).t}` : ""}</p></div>` : ""}
       <div class="nm-card"><h4>${L("अंकों की आपसी दोस्ती", "How the digits get along")}</h4><div class="nm-strip">${strip}</div>
         <p class="nm-small"><span class="nm-key nm-pf"></span>${L("मित्र", "friendly")} <span class="nm-key nm-pn"></span>${L("सम", "neutral")} <span class="nm-key nm-pm"></span>${L("मिश्रित", "mixed")} <span class="nm-key nm-pe"></span>${L("शत्रु", "enemy")}</p>
-        <p>${enemies.length ? L(`इसमें ${enemies.length} शत्रु-जोड़े (${enemies.join(", ")}) हैं — बाक़ी नंबर अच्छा हो तो यह छोटी बात है।`, `It has ${enemies.length} enemy pair(s) (${enemies.join(", ")}) — a minor point if the rest is good.`) : L("इसमें कोई शत्रु-जोड़ा नहीं है — अच्छी बात है।", "No enemy pairs — that's good.")} ${missing.length ? L(`इस नंबर में ${missing.join(", ")} नहीं ${missing.length > 1 ? "हैं" : "है"}।`, `Missing digits: ${missing.join(", ")}.`) : ""} ${counts[0] >= 3 ? L(`शून्य ${counts[0]} बार है — ज़्यादा शून्य असर कम करते माने जाते हैं।`, `${counts[0]} zeros — many zeros are thought to weaken a number.`) : ""}</p></div>
+        <p>${enemies.length ? L(`इसमें ${enemies.length} शत्रु-जोड़${enemies.length > 1 ? "े" : "ा"} (${enemies.join(", ")}) ${enemies.length > 1 ? "हैं" : "है"}। बाक़ी नंबर अच्छा हो तो यह छोटी बात है।`, `It has ${enemies.length} enemy pair${enemies.length > 1 ? "s" : ""} (${enemies.join(", ")}). A minor point if the rest is good.`) : L("इसमें कोई शत्रु-जोड़ा नहीं है, यह अच्छी बात है।", "No enemy pairs, which is good.")} ${missing.length ? L(`इस नंबर में ${missing.join(", ")} नहीं ${missing.length > 1 ? "हैं" : "है"}।`, `Missing digits: ${missing.join(", ")}.`) : ""} ${counts[0] >= 3 ? L(`शून्य ${counts[0]} बार है। ज़्यादा शून्य असर कम करते माने जाते हैं।`, `${counts[0]} zeros. Many zeros are thought to weaken a number.`) : ""}</p></div>
       ${p ? `<div class="nm-card"><h4>${L("आपके लिए सबसे अच्छे योग", "Best totals for you")}</h4><div class="nm-sugg">${sugg.map((x) => `<span${x === r ? ' class="on"' : ""}><b>${x}</b><small>${pl(x)}</small></span>`).join("")}</div>
         <p class="nm-small">${L("नया नंबर लें तो इनमें से किसी योग वाला, 0 पर ख़त्म न होने वाला नंबर चुनें।", "When choosing a new number, pick one with these totals that doesn't end in 0.")}</p></div>` : ""}
       ${score != null ? `<details class="nm-how"><summary>${L(`स्कोर ${score} कैसे बना`, `How the score of ${score} was worked out`)}</summary><table class="nm-tbl">${sc.map(([l, v]) => `<tr><td>${l}</td><td style="text-align:right"><b>${v > 0 ? "+" : ""}${v}</b></td></tr>`).join("")}<tr><td><b>${L("कुल", "Total")}</b></td><td style="text-align:right"><b>${score}</b></td></tr></table></details>` : ""}

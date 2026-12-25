@@ -76,3 +76,12 @@
 #main.rp #jt-reviews { margin-top: 40px; } #main.rp :is(.jtr-outer, .jtr-wrap) { max-width: none; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; } #main.rp .jtr-grid { display: block; margin-top: 12px; border-top: 1px solid #E8DCC4; } #main.rp .jtr-grid > * { margin: 0; padding: 16px 0; border: 0; border-bottom: 1px solid #E8DCC4; border-radius: 0; background: none; box-shadow: none; }
 #main.rp .jtr-text { font-size: 17px; } #main.rp :is(.jtr-src, .jtr-meta, .jtr-meta *, .jtr-sub, .jtr-ver) { font-size: 15px; } #main.rp .jtr-src a { display: inline-flex; align-items: center; min-height: 44px; }
 #main.rp #jt-reviews :is(.jtr-outer, .jtr-wrap) { background: none !important; box-shadow: none !important; border: 0 !important; }
+
+/* ---------- the mobile number page (jt-mob.js) ---------- */
+body.mob-done .mob-top { display: none; } #main .mob-top .kn-f, #main #nmCmp { max-width: 480px; }
+body.mob-done #nmMobOut .nm-res { margin-top: 0; padding-top: 12px; border-top: 0; } #nmMobOut .nm-res h3:focus { outline: none !important; }
+html body #main textarea.kn-i { height: auto; min-height: 132px; padding: 12px 14px; line-height: 1.6; resize: vertical; }
+.mob-l { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid #E8DCC4; } #main.rp .mob-l li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E8DCC4; color: #2B1810; } .mob-l b { font-size: 20px; font-variant-numeric: tabular-nums; } .mob-l li > span:first-child small { display: block; font-size: 15px; color: #6B5444; } .mob-l li > span:last-child { flex: none; font-size: 22px; font-weight: 600; color: #7A1F1F; } .mob-l li > span:last-child small { font-size: 15px; font-weight: 400; color: #6B5444; }
+#nmCmpOut h3:focus { outline: none !important; } #main.rp #nmCmpOut .rp-sm { margin-top: 12px; }
+html body #main #nmCmp .kn-btn.line { background: #FFFFFF !important; color: #7A1F1F !important; border: 1.5px solid #7A1F1F !important; } #nm-compare { scroll-margin-top: 72px; }
+#main.rp .mob-top .nm-mlk { margin-top: 8px; } #main.rp .nm-res .nm-card + .nm-how { margin-top: 20px !important; } #main.rp .mr-offer ul + .mr-row { margin-top: 16px; }
