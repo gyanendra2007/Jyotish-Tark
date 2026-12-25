@@ -48,7 +48,7 @@ def build(page):
     head = re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*', lambda m: m[1] + esc(TT.split(" | ")[0]), head)
     head = re.sub(r'\s*<meta name="keywords"[^>]*>', "", head)
     head = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + U + "bn/" + page, head).replace('content="hi_IN"', 'content="bn_IN"')
-    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head)
+    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head).replace("og-naam-en.png", "og-naam-bn.png")
     head = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', "", head)
     alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")))
     head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{page}">' + alt, head, count=1)
@@ -70,6 +70,7 @@ def build(page):
     head += f'<script type="application/ld+json">{J}</script>\n{STYLE}\n'
     head += f'<script src="bn-words.js?v={RV}"></script>\n<script src="bn-runtime.js?v={RV}"></script>\n'
     if page == "numerology.html": head += '<script src="jt-num-bn.js?v=1" defer></script>\n'
+    if page == "shishu-naam-report.html": head += '<script src="baby-bn.js?v=1" defer></script>\n'
     if page == "tarot.html":   # card meanings for the waiting list, and one language per page
         head += '<script src="tarot-cards.js?v=2" defer></script>\n<style>.tt-lang{display:none!important}</style>\n'
     body = re.search(r"<body[^>]*>", s)[0]

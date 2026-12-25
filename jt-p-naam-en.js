@@ -2,7 +2,7 @@
 /* Jyotish Tark — ₹199 baby name report: nakshatra-pada letter, names with meanings, name number, namkaran muhurat */
 (function () {
   "use strict";
-  const S = window.JTStore, { C, $, esc } = S, host = $("#ps"); if (!host) return;
+  const S = window.JTStore, { C, $, esc } = S, host = $("#ps"), LIB = !!$("#shForm"); if (!host && !LIB) return;   // LIB: the page has its own form (jt-naam.js); here only the report
   const TITLE = "Baby Name Report", ORD = ["1st", "2nd", "3rd", "4th"], VAR = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const CH = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
   const red = (n) => { while (n > 9) n = String(n).split("").reduce((a, b) => a + +b, 0); return n; };
@@ -62,6 +62,7 @@
     return S.doc("Baby Name Report — " + (o.name || who), P);
   }
 
+  if (LIB) { window.JTPNaam = { build, calc, rel, num, ak, open, GM, PADA: PH }; S.deliver(["naam"], open); return; }
   host.className = "jc pst";
   host.innerHTML = `<div class="jc-card"><h2>Birth details of the baby</h2><form id="nmF" class="jc-f" novalidate>
     <label>Name of mother or father *<input id="nmPar" type="text" autocomplete="name" placeholder="e.g. Rahul Sharma"></label>
