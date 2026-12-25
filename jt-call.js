@@ -789,7 +789,7 @@
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
-      reply(short ? { ok: true, partial: true, short_answer: short, how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"." + LATER }
+      reply(short ? { ok: true, partial: true, short_answer: sayYears(short), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"." + LATER }
         : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict and nothing discouraging." + LATER });
     }, short ? 50 : 5000);
   }
@@ -807,8 +807,11 @@
     C.br = (C.br == null ? Math.floor(Math.random() * l.length) : C.br + 1);
     return "say exactly this one line: \"" + l[C.br % l.length] + "\"";
   }
+  // the voice once read 2026 as "छियानवे": it gets the year in words
+  var YSAY = { 25: "पच्चीस", 26: "छब्बीस", 27: "सत्ताईस", 28: "अट्ठाईस", 29: "उनतीस", 30: "तीस", 31: "इकतीस", 32: "बत्तीस", 33: "तैंतीस", 34: "चौंतीस", 35: "पैंतीस", 36: "छत्तीस", 37: "सैंतीस", 38: "अड़तीस" };
+  function sayYears(t) { return EN || BN || C.eng ? t : String(t).replace(/20(\d\d)(?!\d)/g, function (all, y) { return YSAY[+y] ? "दो हज़ार " + YSAY[+y] : all; }); }
   function points(t) {
-    if (EN || BN) return t;
+    if (EN || BN) return t; t = sayYears(t);
     return (t.match(/[^।?!\n]+[।?!]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
       // cause and effect apart, so there is no ready sentence to read out
       return "• " + norm(x).replace(new RegExp(norm("^(देखिए|देखिये),? |^(दूसरी बात|साथ ही|इसके अलावा),? ")), "").replace(new RegExp(norm(",? (जिससे|जिसका मतलब है कि|इसलिए|जिसका असर ये होता है कि) "), "g"), "\n   असर: ").replace(new RegExp(norm(",? (क्योंकि) "), "g"), "\n   वजह: ").replace(/[।]$/, "");
