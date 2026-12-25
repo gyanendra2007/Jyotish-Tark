@@ -4,7 +4,7 @@
    the first month is counted from the order date that is part of the order number. */
 (function () {
   "use strict";
-  const S = window.JTStore, { C, $, esc } = S, host = $("#ps"); if (!host) return;
+  const S = window.JTStore; if (!S) return; const { C, $, esc } = S;   // the form, the free week and the pay button are in jt-mahina.js
   const K = () => window.JTKP, V = () => window.JTVarshphal.T, IST = 330 * 6e4, WD = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
   const hF = (from, sign) => ((sign - from + 12) % 12) + 1, p2 = (n) => String(n).padStart(2, "0");
   // transit results counted from the Moon sign (houses 1–12)
@@ -68,28 +68,15 @@
     return S.doc(`मेरा महीना ${MN} — ${o.name}`, P);
   }
 
-  // ---------- form ----------
-  host.className = "jc pst";
-  host.innerHTML = `<div class="jc-card"><h2>अपना जन्म विवरण भरें</h2><form id="mhF" class="jc-f" novalidate>${C.fields("mh", { nameReq: true })}<div class="jc-full"><p class="jc-err" id="mhErr" hidden></p><div class="pst-row"><button class="jc-btn" type="submit">₹499 — पूरे 12 महीने</button><button class="jc-btn l" type="button" id="mhOne">₹49 — सिर्फ़ 1 महीना</button><button class="jc-btn l" type="button" id="mhFree">मुफ़्त झलक</button></div><p class="jc-note">ये दोनों एक बार के भुगतान हैं। अपने-आप पैसा नहीं कटता।</p><div id="mhAuto" hidden style="margin-top:14px;padding:14px;border:1px solid #E8DCC4;border-radius:12px;background:#FBF6EC"><p style="margin:0 0 4px"><b>या हर महीने ₹49 — ऑटो-पे से</b></p><p class="jc-note" style="margin:0 0 10px">पहले ₹49 अभी, फिर हर महीने ₹49 अपने-आप कटते हैं। ज़्यादा से ज़्यादा 12 महीने (कुल ₹588), उसके बाद अपने-आप बंद। जब चाहें इसी पेज से या अपने UPI ऐप से बंद करें। पूरा साल एक साथ लेना सस्ता है: ₹499।</p><button class="jc-btn l" type="button" id="mhSub">₹49 हर महीने — ऑटो-पे शुरू करें</button></div></div></form><div id="mhRes" class="jc-res" aria-live="polite"></div></div>`;
-  C.placeSearch($("#mhPlace"), $("#mhPlaceList"));
-  const read = () => { const { o, miss } = C.read("mh", { name: true, time: true, place: true }); return S.err($("#mhErr"), miss) ? null : o; };
   const nowI = () => { const d = new Date(Date.now() + IST); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; };
   // from the 16th on, the first counted month is the next one and the rest of the running month comes free
   const begin = (d) => (d.d >= 16 ? (d.m === 12 ? { y: d.y + 1, m: 1 } : { y: d.y, m: d.m + 1 }) : { y: d.y, m: d.m });
-  const go = (p, name) => { const o = read(); if (!o) return; S.buy(p, o, {}, { title: name, free: () => open(o, "", p) }); };
-  $("#mhF").addEventListener("submit", (e) => { e.preventDefault(); go("mahina", "मेरा महीना — 12 महीने"); });
-  $("#mhOne").addEventListener("click", () => go("mahinaek", "मेरा महीना — 1 महीना"));
-  $("#mhSub").addEventListener("click", () => { const o = read(); if (!o) return; S.buy("mahinaauto", o, {}, { title: "मेरा महीना — ₹49 हर महीने", note: "आज ₹49, फिर हर महीने ₹49 अपने-आप कटेंगे (ज़्यादा से ज़्यादा 12 बार)। जब चाहें बंद कर सकते हैं।" }); });
   const co = window.JTCheckout;
-  if (co && co.enabled() && !/[?&]jtpaid=/.test(location.search)) co.post("subinfo", {}).then((r) => { if (r && r.ok && r.on) { $("#mhAuto").hidden = false; const b = $("#band"); if (b) b.hidden = false; } }).catch(() => { /* the two one-time buttons stay */ });
   // stop the auto-pay: order number + the same mobile number
   const stop = (oid, phone) => co.post("subcancel", { order_id: oid, phone }).then((r) => (r && r.ok ? "" : r && r.error === "phone" ? "मोबाइल नंबर इस ऑर्डर से मेल नहीं खाता।" : r && r.error === "not found" ? "इस ऑर्डर नंबर का ऑटो-पे नहीं मिला।" : "अभी बंद नहीं हो सका। दोबारा कोशिश करें, या WhatsApp करें: 92364 91389")).catch(() => "इंटरनेट की समस्या। दोबारा कोशिश करें।");
   const DONE = "✓ ऑटो-पे बंद हो गया। अब आगे पैसे नहीं कटेंगे। जिन महीनों के पैसे दे चुके हैं, उनकी रिपोर्ट इसी लिंक पर खुलती रहेगी।";
   const bf = $("#bandF");
   if (bf) bf.addEventListener("submit", (e) => { e.preventDefault(); const m = bf.querySelector("[role=status]"), b = bf.querySelector("button"); if (!bf.o.value.trim() || !bf.p.value.trim()) { m.textContent = "ऑर्डर नंबर और मोबाइल नंबर, दोनों लिखें।"; return; } b.disabled = true; m.textContent = "बंद कर रहे हैं…"; stop(bf.o.value.trim(), bf.p.value.trim()).then((x) => { b.disabled = false; m.textContent = x || DONE; if (!x) S.ga("mahina_auto_stop"); }); });
-  $("#mhFree").addEventListener("click", () => { const o = read(); if (!o) return; $("#mhRes").innerHTML = "<p>गणना हो रही है…</p>"; S.ga("mahina_preview");
-    C.ready(() => setTimeout(() => { const b = begin(nowI()), R = calc(o, b.y, b.m), g = R.days.filter((d) => d.r === 2); $("#mhRes").innerHTML = `<div class="jc-big ok"><div class="v">${g.length}</div><div class="t"><b>${C.MON[b.m - 1]} ${b.y} में ${g.length} दिन आपके लिए ख़ास अच्छे हैं</b><br>पहले दो: ${list(g.slice(0, 2))}</div></div><p>पूरी रिपोर्ट में हर दिन का रंग-कैलेंडर, सावधानी के दिन, आपकी चल रही दशा, ग्रहों का असर, काम-धन-रिश्तों के संकेत और महीने का उपाय मिलता है।</p>`; }, 50), () => { $("#mhRes").innerHTML = `<p class="jc-err">पेज पूरा लोड नहीं हुआ — दोबारा कोशिश करें।</p>`; }); });
-
   // ---------- subscriber's own page ----------
   // auto-pay: every paid month opens; while the auto-pay is running the next month opens on time even if its charge comes a few days later
   function open(o, oid, prod, so) {
@@ -113,5 +100,6 @@
     }, oid);
   }
   S.deliver(["mahina", "mahinaek", "mahinaauto"], (p, ex, oid, prod, so) => open(p, oid, prod, so));
-  window.JTPMahina = { build, calc };
+  window.JTPMahina = { build, calc, begin, nowI, open };
+  try { const m = JSON.parse(sessionStorage.getItem("jt-mah-free") || "null"); if (m) { sessionStorage.removeItem("jt-mah-free"); open(m.o, "", m.p); } } catch (e) { /* no session storage */ }   // full promo code, report chosen in the other language
 })();
