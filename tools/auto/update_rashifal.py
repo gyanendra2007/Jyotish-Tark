@@ -16,6 +16,7 @@ def run(*a): subprocess.run(a, check=True, env=ENV)
 title = lambda p: (re.search(r'<title>([^<]*)', rd(p)) or ['', ''])[1]
 changed = []
 
+sys.path.insert(0, 'tools/pages'); import rashi_look
 def check(p, want, en):
     s = rd(p); main = s[s.index('<main'):s.index('</main>')]; text = re.sub(r'<(script|style).*?</\1>|<[^>]+>', ' ', main, flags=re.S)
     bad = [w for w in ('undefined', 'NaN', '[object') if w in text]
@@ -41,13 +42,15 @@ def main():
     if hi not in title('weekly-rashifal.html') or en not in title('en/weekly-rashifal.html'):
         run('node', 'tools/weekly-rashifal.js', a.isoformat()); check('weekly-rashifal.html', hi, False)
         english('weekly-rashifal.html'); check('en/weekly-rashifal.html', en, True)
-        for p in ('weekly-rashifal.html', 'en/weekly-rashifal.html'): sitemap(p, today); changed.append(p)
+        for p in ('weekly-rashifal.html', 'en/weekly-rashifal.html'): rashi_look.apply(p); sitemap(p, today); changed.append(p)
     # ---- month ----
     nx = (t.replace(day=1) + D.timedelta(days=32)).replace(day=1)
     for m in [t] + ([nx] if t.day >= 20 else []):
         p = f'masik-rashifal-{M_EN[m.month - 1]}-{m.year}.html'; h, e = f'{MON[m.month - 1]} {m.year}', f'{M_EN[m.month - 1].capitalize()} {m.year}'
         if not rd(p): run('node', 'tools/monthly-rashifal.js', f'{m.year}-{m.month:02d}'); check(p, h, False); sitemap(p, today, 'monthly'); changed.append(p)
         if not rd('en/' + p): english(p); check('en/' + p, e, True); sitemap('en/' + p, today, 'monthly'); changed.append('en/' + p)
+    for m in [t] + ([nx] if t.day >= 20 else []):         # after the English copy is made: the new look (tools/pages/rashi_look.py)
+        for pre in ('', 'en/'): rashi_look.apply(f'{pre}masik-rashifal-{M_EN[m.month - 1]}-{m.year}.html')
     # ---- the lasting address: same page, its canonical stays the dated one ----
     p = f'masik-rashifal-{M_EN[t.month - 1]}-{t.year}.html'
     for pre in ('', 'en/'):

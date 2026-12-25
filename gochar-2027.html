@@ -28,36 +28,16 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="tailwind.css?v=1">
     <link rel="stylesheet" href="jt-theme.css?v=34">
+    <link rel="stylesheet" href="jt-report.css?v=1">
+    <link rel="stylesheet" href="jt-kundali.css?v=3">
+    <link rel="stylesheet" href="jt-milan.css?v=2">
+    <link rel="stylesheet" href="jt-panchang.css?v=1">
+    <link rel="stylesheet" href="jt-pages.css?v=2">
     <script src="jt-site.js?v=258" defer></script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <style>
-.gc{--mr:#7A1F1F;--mrd:#5A1414;--ln:#E8DCC4;--ink:#2B1810;--bd:#4A3628;--mu:#6B5444;color:var(--ink);font-family:'Mukta',system-ui,sans-serif;font-size:17px;line-height:1.65}
-.gc-wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-.gc-hero{background:radial-gradient(900px 400px at 85% 10%,#F6DFB8 0,transparent 60%),linear-gradient(180deg,#FBF6EC,#F5EBD8);border-bottom:1px solid var(--ln);padding:24px 0 28px}
-.gc-hero h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.2;margin:.4rem 0 .5rem;color:var(--mrd)!important}
-.gc-hero p{margin:0;color:var(--bd);max-width:780px}
-.gc-crumb{font-size:14px;color:var(--mu)}.gc-crumb a{color:var(--mr)}
-.gc-box{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin:20px 0}
-.gc-box h2{font-size:1.35rem;color:var(--mrd);margin:0 0 .6rem}
-.gc ul{list-style:disc;padding-left:1.3rem}.gc li{margin:.2rem 0}
-.gc-tbl{width:100%;border-collapse:collapse;font-size:15.5px}.gc-tbl th{background:var(--mr);color:#fff!important;text-align:left;padding:.5rem .7rem;font-weight:600}.gc-tbl td{border-bottom:1px solid var(--ln);padding:.5rem .7rem;vertical-align:top}
-.gc-jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.gc-jump a{background:#fff;border:1px solid #E6C98A;border-radius:999px;padding:.3rem .8rem;font-weight:700;color:var(--mrd)!important;text-decoration:none!important}
-.gc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:10px 0 24px}
-.gc-card{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:16px 18px;scroll-margin-top:90px}
-.gc-card header{display:flex;gap:12px;align-items:center;margin-bottom:.3rem}
-.gc-sym{width:48px;height:48px;border-radius:50%;background:var(--mr);color:#F5C46B;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex:0 0 48px}
-.gc-card h3{font-size:1.3rem;margin:0;color:var(--mrd)}
-.gc-tag{display:inline-block;font-size:13.5px;font-weight:700;border-radius:999px;padding:1px 10px;margin:2px 4px 2px 0}
-.gc-tag.g{background:#E8F6EC;color:#14532D;border:1px solid #9AD3AB}.gc-tag.b{background:#FDECEA;color:#7F1D1D;border:1px solid #F3B4AB}.gc-tag.n{background:#FBF6EC;color:#6B5444;border:1px solid #E6D7B8}
-.gc-per{margin:.5rem 0 0;padding:.5rem 0 0;border-top:1px dashed var(--ln)}.gc-per b{color:var(--mrd)}
-.gc-faq details{background:#fff;border:1px solid var(--ln);border-radius:12px;margin:0 0 8px;padding:0 14px}.gc-faq summary{cursor:pointer;font-weight:700;padding:12px 0}.gc-faq p{margin:0 0 12px}
-.gc-cta{background:var(--mr);color:#FBF6EC;border-radius:16px;padding:16px 18px;margin:0 0 24px}.gc-cta a{color:#F1D99A;font-weight:700}
-.gc-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.gc-hub a{display:block;background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px;text-decoration:none!important;color:var(--ink)!important}.gc-hub a b{display:block;font-size:1.25rem;color:var(--mrd)}
-@media (max-width:760px){.gc-grid,.gc-hub{grid-template-columns:minmax(0,1fr)}}
-</style>
 <script>/*jt-theme*/(function(){try{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){h.classList.add("jtd");document.write('<script src="/jt-dark.js?v=5"></scr'+'ipt>')}}catch(e){}})()</script>
 </head>
 <body class="min-h-screen">
@@ -90,20 +70,12 @@
       <a class="jt-cta" href="https://wa.me/919236491389" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp पर बात करें</a>
     </nav>
   </header>
-<main id="main" class="gc">
-  <section class="gc-hero"><div class="gc-wrap">
-    <nav class="gc-crumb" aria-label="Breadcrumb"><a href="index.html">होम</a> / गोचर 2027</nav>
-    <h1>ग्रह गोचर 2027</h1>
-    <p>2027 में शनि, गुरु, राहु-केतु और मंगल कब राशि बदलेंगे, कब वक्री-मार्गी होंगे और इसका आपकी राशि पर क्या असर होगा — ज्योतिष तर्क के अपने खगोलीय गणना इंजन से निकाली गई सटीक तारीख़ें।</p>
-  </div></section>
-  <div class="gc-wrap">
-    <div class="gc-hub"><a href="shani-gochar-2027.html"><b>शनि गोचर 2027</b>1 जनवरी 2027 को शनि मीन राशि में हैं।<br><span style="color:#7A1F1F;font-weight:700">पढ़ें →</span></a><a href="guru-gochar-2027.html"><b>गुरु गोचर 2027 (बृहस्पति)</b>1 जनवरी 2027 को गुरु (बृहस्पति) सिंह राशि में (वक्री) हैं।<br><span style="color:#7A1F1F;font-weight:700">पढ़ें →</span></a><a href="rahu-ketu-gochar-2027.html"><b>राहु-केतु गोचर 2027</b>1 जनवरी 2027 को राहु मकर राशि में हैं और केतु कर्क राशि में।<br><span style="color:#7A1F1F;font-weight:700">पढ़ें →</span></a><a href="mangal-gochar-2027.html"><b>मंगल गोचर 2027</b>1 जनवरी 2027 को मंगल सिंह राशि में हैं।<br><span style="color:#7A1F1F;font-weight:700">पढ़ें →</span></a></div>
-<div class="gc-box"><h2>2027 के सभी बड़े गोचर — एक नज़र में</h2><div style="overflow-x:auto"><table class="gc-tbl"><thead><tr><th>तारीख़</th><th>घटना</th></tr></thead><tbody><tr><td>10 जनवरी 2027 (शाम)</td><td>मंगल वक्री होंगे (सिंह राशि में)</td></tr><tr><td>25 जनवरी 2027 (तड़के)</td><td>गुरु (बृहस्पति) कर्क राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>10 मार्च 2027 (तड़के)</td><td>मंगल कर्क राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>1 अप्रैल 2027 (शाम)</td><td>मंगल मार्गी होंगे (कर्क राशि में)</td></tr><tr><td>13 अप्रैल 2027 (सुबह)</td><td>गुरु (बृहस्पति) मार्गी होंगे (कर्क राशि में)</td></tr><tr><td>26 अप्रैल 2027 (सुबह)</td><td>मंगल सिंह राशि में प्रवेश करेंगे (कर्क से)</td></tr><tr><td>3 जून 2027 (सुबह)</td><td>शनि मेष राशि में प्रवेश करेंगे (मीन से)</td></tr><tr><td>26 जून 2027 (तड़के)</td><td>गुरु (बृहस्पति) सिंह राशि में प्रवेश करेंगे (कर्क से)</td></tr><tr><td>5 जुलाई 2027 (तड़के)</td><td>मंगल कन्या राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>10 अगस्त 2027 (तड़के)</td><td>शनि वक्री होंगे (मेष राशि में)</td></tr><tr><td>24 अगस्त 2027 (सुबह)</td><td>मंगल तुला राशि में प्रवेश करेंगे (कन्या से)</td></tr><tr><td>8 अक्टूबर 2027 (तड़के)</td><td>मंगल वृश्चिक राशि में प्रवेश करेंगे (तुला से)</td></tr><tr><td>20 अक्टूबर 2027 (सुबह)</td><td>शनि मीन राशि में प्रवेश करेंगे (मेष से)</td></tr><tr><td>18 नवंबर 2027 (सुबह)</td><td>मंगल धनु राशि में प्रवेश करेंगे (वृश्चिक से)</td></tr><tr><td>26 नवंबर 2027 (शाम)</td><td>गुरु (बृहस्पति) कन्या राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>24 दिसंबर 2027 (सुबह)</td><td>शनि मार्गी होंगे (मीन राशि में)</td></tr><tr><td>27 दिसंबर 2027 (दोपहर)</td><td>मंगल मकर राशि में प्रवेश करेंगे (धनु से)</td></tr></tbody></table></div></div>
-    <div class="gc-cta"><b>आपकी अपनी कुंडली पर असर?</b> गोचर का फल आपकी चंद्र राशि के साथ-साथ लग्न, दशा और जन्म के ग्रहों पर भी निर्भर करता है। <a href="kundali-form.html">मुफ़्त कुंडली बनाएँ</a> · <a href="sade-sati-calculator.html">साढ़ेसाती कैलकुलेटर</a> · <a href="mera-2027.html">वर्षफल 2027 रिपोर्ट</a></div>
-    <div class="gc-faq"><h2 style="font-size:1.4rem;color:#5A1414">अक्सर पूछे जाने वाले प्रश्न</h2><details><summary>गोचर 2027 क्या है?</summary><p>गोचर का अर्थ है ग्रहों का वर्तमान आकाश में चलना। किसी ग्रह का आपकी चंद्र राशि से किस भाव में होना उस समय के शुभ-अशुभ फल की दिशा बताता है।</p></details><details><summary>2027 के सबसे बड़े गोचर कौन-से हैं?</summary><p>3 जून 2027: शनि मेष राशि में प्रवेश करेंगे (मीन से); 20 अक्टूबर 2027: शनि मीन राशि में प्रवेश करेंगे (मेष से); 25 जनवरी 2027: गुरु (बृहस्पति) कर्क राशि में प्रवेश करेंगे (सिंह से); 26 जून 2027: गुरु (बृहस्पति) सिंह राशि में प्रवेश करेंगे (कर्क से); 26 नवंबर 2027: गुरु (बृहस्पति) कन्या राशि में प्रवेश करेंगे (सिंह से)</p></details></div>
-    <p style="font-size:14px;color:#6B5444;margin:16px 0 28px">तारीख़ें लाहिड़ी अयनांश (निरयण) से भारतीय समय (IST) में, ज्योतिष तर्क के अपने खगोलीय गणना इंजन से निकाली गई हैं; अलग पंचांगों में समय में कुछ मिनट का अंतर हो सकता है। फल चंद्र राशि से शास्त्रीय गोचर नियमों पर आधारित सामान्य मार्गदर्शन है, गारंटी नहीं।</p>
-  </div>
-</main>
+<main id="main" class="rp pg sg">
+<nav class="rs-crumb" aria-label="Breadcrumb"><a href="index.html">होम</a> / <span>गोचर 2027</span></nav>
+<section><h1>ग्रह गोचर 2027</h1><p class="rp-lead">2027 में शनि, गुरु, राहु-केतु और मंगल कब राशि बदलेंगे, कब वक्री-मार्गी होंगे और इसका आपकी राशि पर क्या असर होगा — ज्योतिष तर्क के अपने खगोलीय गणना इंजन से निकाली गई सटीक तारीख़ें।</p><ul class="rp-ls"><li><a href="shani-gochar-2027.html"><span><b>शनि गोचर 2027</b><small>1 जनवरी 2027 को शनि मीन राशि में हैं।</small></span><span>देखें</span></a></li><li><a href="guru-gochar-2027.html"><span><b>गुरु गोचर 2027 (बृहस्पति)</b><small>1 जनवरी 2027 को गुरु (बृहस्पति) सिंह राशि में (वक्री) हैं।</small></span><span>देखें</span></a></li><li><a href="rahu-ketu-gochar-2027.html"><span><b>राहु-केतु गोचर 2027</b><small>1 जनवरी 2027 को राहु मकर राशि में हैं और केतु कर्क राशि में।</small></span><span>देखें</span></a></li><li><a href="mangal-gochar-2027.html"><span><b>मंगल गोचर 2027</b><small>1 जनवरी 2027 को मंगल सिंह राशि में हैं।</small></span><span>देखें</span></a></li></ul></section>
+<section class="rp-s"><h2>2027 के सभी बड़े गोचर — एक नज़र में</h2><div class="pg-t"><table><thead><tr><th>तारीख़</th><th>घटना</th></tr></thead><tbody><tr><td>10 जनवरी 2027 (शाम)</td><td>मंगल वक्री होंगे (सिंह राशि में)</td></tr><tr><td>25 जनवरी 2027 (तड़के)</td><td>गुरु (बृहस्पति) कर्क राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>10 मार्च 2027 (तड़के)</td><td>मंगल कर्क राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>1 अप्रैल 2027 (शाम)</td><td>मंगल मार्गी होंगे (कर्क राशि में)</td></tr><tr><td>13 अप्रैल 2027 (सुबह)</td><td>गुरु (बृहस्पति) मार्गी होंगे (कर्क राशि में)</td></tr><tr><td>26 अप्रैल 2027 (सुबह)</td><td>मंगल सिंह राशि में प्रवेश करेंगे (कर्क से)</td></tr><tr><td>3 जून 2027 (सुबह)</td><td>शनि मेष राशि में प्रवेश करेंगे (मीन से)</td></tr><tr><td>26 जून 2027 (तड़के)</td><td>गुरु (बृहस्पति) सिंह राशि में प्रवेश करेंगे (कर्क से)</td></tr><tr><td>5 जुलाई 2027 (तड़के)</td><td>मंगल कन्या राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>10 अगस्त 2027 (तड़के)</td><td>शनि वक्री होंगे (मेष राशि में)</td></tr><tr><td>24 अगस्त 2027 (सुबह)</td><td>मंगल तुला राशि में प्रवेश करेंगे (कन्या से)</td></tr><tr><td>8 अक्टूबर 2027 (तड़के)</td><td>मंगल वृश्चिक राशि में प्रवेश करेंगे (तुला से)</td></tr><tr><td>20 अक्टूबर 2027 (सुबह)</td><td>शनि मीन राशि में प्रवेश करेंगे (मेष से)</td></tr><tr><td>18 नवंबर 2027 (सुबह)</td><td>मंगल धनु राशि में प्रवेश करेंगे (वृश्चिक से)</td></tr><tr><td>26 नवंबर 2027 (शाम)</td><td>गुरु (बृहस्पति) कन्या राशि में प्रवेश करेंगे (सिंह से)</td></tr><tr><td>24 दिसंबर 2027 (सुबह)</td><td>शनि मार्गी होंगे (मीन राशि में)</td></tr><tr><td>27 दिसंबर 2027 (दोपहर)</td><td>मंगल मकर राशि में प्रवेश करेंगे (धनु से)</td></tr></tbody></table></div></section><section class="rp-s"><h2>और देखें</h2><p>आपकी अपनी कुंडली पर असर? गोचर का फल आपकी चंद्र राशि के साथ-साथ लग्न, दशा और जन्म के ग्रहों पर भी निर्भर करता है।</p><ul class="rp-ls"><li><a href="kundali-form.html"><span><b>मुफ़्त कुंडली बनाएँ</b></span><span>देखें</span></a></li><li><a href="sade-sati-calculator.html"><span><b>साढ़ेसाती कैलकुलेटर</b></span><span>देखें</span></a></li><li><a href="mera-2027.html"><span><b>वर्षफल 2027 रिपोर्ट</b></span><span>देखें</span></a></li></ul></section><section class="rp-s" id="faq"><h2>अक्सर पूछे जाने वाले प्रश्न</h2><details><summary>गोचर 2027 क्या है?</summary><p>गोचर का अर्थ है ग्रहों का वर्तमान आकाश में चलना। किसी ग्रह का आपकी चंद्र राशि से किस भाव में होना उस समय के शुभ-अशुभ फल की दिशा बताता है।</p></details><details><summary>2027 के सबसे बड़े गोचर कौन-से हैं?</summary><p>3 जून 2027: शनि मेष राशि में प्रवेश करेंगे (मीन से); 20 अक्टूबर 2027: शनि मीन राशि में प्रवेश करेंगे (मेष से); 25 जनवरी 2027: गुरु (बृहस्पति) कर्क राशि में प्रवेश करेंगे (सिंह से); 26 जून 2027: गुरु (बृहस्पति) सिंह राशि में प्रवेश करेंगे (कर्क से); 26 नवंबर 2027: गुरु (बृहस्पति) कन्या राशि में प्रवेश करेंगे (सिंह से)</p></details>
+    <p class="rp-sm rp-note">तारीख़ें लाहिड़ी अयनांश (निरयण) से भारतीय समय (IST) में, ज्योतिष तर्क के अपने खगोलीय गणना इंजन से निकाली गई हैं; अलग पंचांगों में समय में कुछ मिनट का अंतर हो सकता है। फल चंद्र राशि से शास्त्रीय गोचर नियमों पर आधारित सामान्य मार्गदर्शन है, गारंटी नहीं।</p>
+  </section></main>
 <footer class="jt-footer no-print">
     <div class="jt-footer-cta">
       <div class="jt-wrap">
