@@ -637,8 +637,15 @@
     try { C.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "[NOTE, not from the caller: one thing you just said does not agree with their chart: \"" + hit.slice(0, 300) + "\" The chart says: " + why.slice(0, 700) + " Put just this right in ONE short, natural sentence, as a careful person corrects a slip (" + (EN ? "\"Let me correct one thing…\"" : BN ? "\"একটা কথা ঠিক করে দিই…\"" : "\"एक बात ठीक कर दूँ…\"") + "), then stop and let them speak. Never mention this note.]" }] }], turnComplete: true } })); C.turnDone = false; } catch (e) { return false; }
     return true;
   }
+  // a chart gives signs, not certainties: the strongest words of the writer are brought down to that
+  function soft(t) {
+    t = String(t || ""); var r = function (a, b) { t = t.replace(new RegExp(a, "g"), b); };
+    r("(?:यह |ये |इस बात को )?सुनिश्चित (?:करते हैं|कर रहे हैं)", "इस ओर इशारा करते हैं"); r("(?:यह |ये |इस बात को )?सुनिश्चित (?:करती है|कर रही है)", "इस ओर इशारा करती है"); r("(?:यह |ये |इस बात को )?सुनिश्चित (?:करता है|कर रहा है)", "इस ओर इशारा करता है");
+    r("(शादी|विवाह|रिश्ते|नौकरी) के पक्के होने का", "$1 का"); r("पक्का योग", "अच्छा योग"); r("बहुत (?:ही )?सुरक्षित(?: और शुभ)?", "अच्छा"); r("(?:बेहद|बहुत ही) शानदार", "अच्छा"); r("(?:निश्चित रूप से|निश्चित तौर पर|अवश्य ही?|यक़ीनन|यकीनन) ", "");
+    return t.replace(/[^।?!\n]+[।?!]*/g, function (s) { return /दशा|यदि|अगर|जब /.test(s) ? s : s.replace(/(बन|मिल)ेंगे(?=[\s।,]|$)/g, "$1 सकते हैं").replace(/(बन|मिल)ेगा(?=[\s।,]|$)/g, "$1 सकता है").replace(/(बन|मिल)ेगी(?=[\s।,]|$)/g, "$1 सकती है"); });
+  }
   function fresh(t, short) {
-    t = String(t || "").replace(/(बात|रिश्ता|शादी|काम|नौकरी|सब) पक्क(?:ी|ा|े) (?:हो जाएगी|हो जाएगा|होगी|होगा|हो जायेगी)/g, "$1 बनने के अच्छे योग हैं");
+    t = soft(t); t = String(t || "").replace(/(बात|रिश्ता|शादी|काम|नौकरी|सब) पक्क(?:ी|ा|े) (?:हो जाएगी|हो जाएगा|होगी|होगा|हो जायेगी)/g, "$1 बनने के अच्छे योग हैं");
     t = t.replace(/(^|[,;:।]\s*)[^,;:।]*(?:सुधार|ठीक कर)[^,;:।]{0,14}के बजाय\s*/g, "$1");   // "do not repair it, do something new" is no advice for someone who wants it back
     t = tidy(t); if (EN || BN || !/[\u0900-\u097F]/.test(t)) return truthful(t); if (window.JTTruth && C.full) try { t = window.JTTruth.fix(t, C.full); } catch (e) { /* */ } t = vary(years(lords(noBook(t)))); short = years(short || "");
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
@@ -754,6 +761,18 @@
     return t(/विदेश|\b(videsh|foreign|abroad)\b/) ? "foreign" : "";
   }
   var DOW = /क्या (करूँ|करूं|करु|करना चाहिए|कर सकता|कर सकती|किया जाए)|\bkya (karu|karun|karoon|karna chahiye|kar sakt|kiya jaye)|what (should|can) i do/i;
+  // "how can you be so sure?": the honest answer needs no writer and no waiting
+  var DOUBT = /(इतना|इतनी|इतने) (पक्का|पक्के|यक़ीन|यकीन|श्योर|sure|confiden)|पक्का कैसे|(कैसे|क्यों) (मान|यक़ीन|यकीन|भरोसा|विश्वास)|गारंटी|सबूत|साबित कर|(सच में|वाकई|वाक़ई) (ऐसा )?(होगा|सही)|झूठ|\b(itna|itni) (pakka|sure|yakeen|confiden\w*)|pakka kaise|kaise (maan|yakeen|bharosa)|guarantee|proof|how (can|are) you (be )?so sure/i;
+  function doubt(u) { return new RegExp(norm(DOUBT.source), "i").test(norm(tidy(u || ""))); }
+  // a short follow-up about one planet ("बुधदेव का क्या रिलेशन है?") stays inside the matter being talked about
+  var PLN = { "बुध": /बुध(?!वार)|बुद्ध ?देव|\bbudh/i, "शुक्र": /शुक्र(?!वार)|\bshukr/i, "मंगल": /मंगल(?!वार)|\bmangal/i, "गुरु": /गुरु ?देव|बृहस्पति|गुरु (का|की|के|ग्रह)|\bguru (ka|ki|ke|grah)/i, "शनि": /शनि(?!वार)|\bshani/i, "सूर्य": /सूर्य|\bsurya/i, "चंद्र": /चंद्र|चन्द्र|\bchandra/i, "राहु": /राहु|\brahu/i, "केतु": /केतु|\bketu/i };
+  function planetAsk(u) {
+    var us = C.lines.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; }).filter(function (x) { return x !== tidy(u); }), prev = us[us.length - 1] || "", w = tidy(u).split(/\s+/).length;
+    if (!C.lastTp || w > 12 || !new RegExp(norm("क्या|कैस|रिलेशन|संबंध|सम्बन्ध|रिश्ता|असर|मतलब|रोल") + "|\\b(kya|kaise|relation|asar|matlab|role)\\b", "i").test(norm(u))) return "";
+    var find = function (t) { return Object.keys(PLN).filter(function (k) { return new RegExp(norm(PLN[k].source), "i").test(norm(t)); })[0] || ""; };
+    return find(u) || (w < 7 && prev.split(/\s+/).length < 5 && !topicOf(u.replace(/रिलेशन|रिश्ता|relation/gi, "")) ? find(prev) : "");
+  }
+  var TPN = { lovetime: "प्रेम", marriagetime: "विवाह", marriage: "विवाह", spouse: "जीवनसाथी", income: "कमाई", money: "कमाई", career: "काम", careertime: "काम", field: "काम के क्षेत्र", studies: "पढ़ाई", foreign: "विदेश" };
   // What a caller wants without asking it as a question: they name a subject ("आज का सवाल पैसों से है"), hand the turn over
   // ("पहले आप कुछ बताओ"), or tell their own situation. Each of these gets a reading, never one more question back.
   var TELLME = /(तुम|आप|पहले|कुछ|ही).{0,24}(बताओ|बताइए|बताइये|बता दो|बोलो|बताएँ)|\b(tum|aap|pehle|kuch|hi)\b.{0,24}\b(batao|btao|bataiye|bata do|bolo)\b|you tell me|tell me something/i,
@@ -797,9 +816,15 @@
     if (eng) { C.eng = 1; reply = function (x) { r0(x && x.how_to_use ? Object.assign({}, x, { how_to_use: "THE CALLER SPEAKS ENGLISH: say all of this in warm, plain, spoken English, with no Hindi sentence. " + x.how_to_use.replace(/say exactly this one line: "[^"]*"/, "say in English, in one short line, that you are now looking at the reason behind it") }) : x); }; }
     else C.eng = 0;
     if (!owe && noise(lastU)) return reply({ ok: true, how_to_use: "Their voice did not come through (only \"" + tidy(lastU) + "\" was heard). Say only this, warmly: \"आवाज़ थोड़ी कट गई, एक बार फिर कहिए?\" Nothing about the chart, nothing about their nature." });
-    var tq = topicOf(lastU) || (DOW.test(norm(lastU)) && single() ? "lovetime" : ""); if (tq && /^(chartfact|nature|strengths|other|now|future)$/.test(tp)) tp = tq;
-    var wa = owe ? null : lastA && /स्क्रीन|शुभ नाम/.test(lastA[1]) ? null : wants(lastU); if (wa) { tp = wa.tp; q = wa.q; if (wa.k === "story") C.storyN = (C.storyN || 0) + 1; }
-    var md = owe || wa ? "" : lastA && /स्क्रीन|screen/i.test(lastA[1]) ? "" : moodOf(lastU);
+    if (!owe && doubt(lastU) && C.lines.length > 4) {
+      C.doubt = (C.doubt || 0) + 1; C.stat.chat = (C.stat.chat || 0) + 1; var lw = verdictOf(WHYK[C.lastTp] || "-").replace(/^तब /, "");
+      return reply({ ok: true, they_said: lastU.slice(0, 200), how_to_use: C.doubt > 1 && lw ? "They still doubt it, and that is fair. In 2 or 3 short sentences: say again that it is not certain; then only the one sign it rests on: " + lw + ". Say they may take it as a hint and judge by their own life. No dates again, no selling, no question whether they want to know more."
+        : "They ask how you can be so sure. Be honest and light, no defending, 4 short sentences, in this order, in your own spoken words: (1) \"सही पूछा, पक्का तो मैं भी नहीं कह " + (herself() ? "सकती" : "सकता") + "\"; (2) where the planets stand and when a dasha begins and ends is arithmetic, anyone can check it; (3) what that time will bring is a sign from tradition, not proven science; (4) so take the time told as the strongest hint, not as a fixed date; their own choice counts more. Do NOT repeat any month or year, no planets, never सुनिश्चित, पक्का योग or सुरक्षित. End with one light question: which part made them doubt." });
+    }
+    var pl = owe ? "" : planetAsk(lastU); if (pl) { tp = C.lastTp; q = (TPN[tp] || "इस बात") + " के मामले में " + pl + " का क्या संबंध है? (" + lastU + ")"; }
+    var tq = pl ? "" : topicOf(lastU) || (DOW.test(norm(lastU)) && single() ? "lovetime" : ""); if (tq && /^(chartfact|nature|strengths|other|now|future)$/.test(tp)) tp = tq;
+    var wa = owe || pl ? null : lastA && /स्क्रीन|शुभ नाम/.test(lastA[1]) ? null : wants(lastU); if (wa) { tp = wa.tp; q = wa.q; if (wa.k === "story") C.storyN = (C.storyN || 0) + 1; }
+    var md = owe || wa || pl ? "" : lastA && /स्क्रीन|screen/i.test(lastA[1]) ? "" : moodOf(lastU);
     // "no" to a question of ours is an answer, not a complaint about the reading
     if (md === "disagree" && lastA && /[?？]\s*$/.test(lastA[1]) && !/(सही|ठीक|लगा|बैठ|है ना|right)[^?]*[?？]\s*$/.test(lastA[1])) md = ANYONE.test(lastA[1].slice(-160)) ? "alone" : "share";
     if (md === "agree" && !(lastA && /[?？।.!]\s*$/.test(lastA[1]))) md = "";
@@ -807,7 +832,7 @@
       C.stat.chat = (C.stat.chat || 0) + 1;
       return reply({ ok: true, they_said: lastU.slice(0, 300), chart_lines: md === "heart" ? hiLines(houseLines("lovetime").slice(0, 2)) : undefined, how_to_use: VOICE[md] + NOCALL });
     }
-    if (!owe && !wa && !EN && !BN && lastU && lastA && /[?？]\s*$/.test(lastA[1]) && !new RegExp(norm(ASKW.source), "i").test(norm(lastU)) && !/उपाय|चाहता|चाहती/.test(lastU)) {
+    if (!owe && !wa && !pl && !EN && !BN && lastU && lastA && /[?？]\s*$/.test(lastA[1]) && !new RegExp(norm(ASKW.source), "i").test(norm(lastU)) && !/उपाय|चाहता|चाहती/.test(lastU)) {
       C.stat.chat = (C.stat.chat || 0) + 1;
       return reply({ ok: true, how_to_use: "The caller was only answering your own question (they said: " + lastU.slice(0, 200) + "). This is not a chart question. React like a person to exactly what they said, believe it, and take it one step further with them: a small remark or the next natural question about it." + NOCALL });
     }
@@ -816,7 +841,7 @@
     if (late && !WHYK[tp] && C.lastTp) tp = C.lastTp;
     var todo = DOW.test(norm(lastU + " " + q)) && /^(love|marriage|spouse)/.test(tp);
     var story = !!(wa && wa.k === "story"), sts = stories();
-    var care = (sts ? "THEIR OWN SITUATION, in their words: «" + sts + "». The answer is about exactly this: take up the things they named one by one, briefly, each with what the time ahead means for it (which one carries the income, which is groundwork for now), and one step for one of them. Never list their situation back to them. What a company, a platform, an examiner or an office will decide is not in a chart: a date they gave is their own hope, not a period of the chart: never say that things turn, open or pay from that month on. The step must help what they are trying to do; never tell them to leave aside, instead of repairing it, the thing they want back (a channel, an exam, a shop). " : "") + (todo ? "They ask WHAT TO DO. This order stands above the shape: sentences 1 and 2 are the step itself, a thing they can do this week (with whom, where, what to say), fitted to what they told you; if friendships stop there, the step is about saying their interest early, lightly and clearly, and taking a no with grace. Sentences 3 to 5: the one or two placements that show this way (the house a partner comes through and its master). Last: from which month it gets easier, only if not told yet. " : "") + (noOne ? "The caller has NO partner now and may have been turned down. Speak to that: no question about a past relationship or whether there is somebody, no \"you are choosy\", no \"focus on work\". Do not explain away the other people. " : "") + (hurtCall() ? "The caller is hurting (read what they told you). The first sentence is soft and carries that; nothing against the person they lost; no cheerful lines, no \"focus on work\". " : "") + (/क्या (करूँ|करूं|करना चाहिए)|चाहिए क्या|should i|what should i do|बंद कर (दूँ|दूं)|छोड़ (दूँ|दूं)/i.test(norm(lastU + " " + q)) ? "This is a DECISION: say plainly what you would do in their place, one clear way, with the month at which you would look again. It must agree with the verdict jobtype and take seriously what THEY want, not only what others want. " : "") + (late ? "They ask why the EVENT is so late in their life. Say which antardashas run before it (NEXT ANTARDASHAS) and what each of those years is good for, by month and year; and honestly that the period told is the strongest one, not the only possible one. Do not frighten, call nothing a block. " : "");
+    var care = (pl ? "They ask ONLY how " + pl + " is tied to " + (TPN[tp] || "this matter") + ". Three or four short sentences: first where it sits and which houses it rules, then in plain words what that does in THIS matter, from the lagna and from the Moon only where it touches this matter. Nothing about other areas of life, no period, no advice. If it has little to do with the matter, say so honestly. " : "") + (sts ? "THEIR OWN SITUATION, in their words: «" + sts + "». The answer is about exactly this: take up the things they named one by one, briefly, each with what the time ahead means for it (which one carries the income, which is groundwork for now), and one step for one of them. Never list their situation back to them. What a company, a platform, an examiner or an office will decide is not in a chart: a date they gave is their own hope, not a period of the chart: never say that things turn, open or pay from that month on. The step must help what they are trying to do; never tell them to leave aside, instead of repairing it, the thing they want back (a channel, an exam, a shop). " : "") + (todo ? "They ask WHAT TO DO. This order stands above the shape: sentences 1 and 2 are the step itself, a thing they can do this week (with whom, where, what to say), fitted to what they told you; if friendships stop there, the step is about saying their interest early, lightly and clearly, and taking a no with grace. Sentences 3 to 5: the one or two placements that show this way (the house a partner comes through and its master). Last: from which month it gets easier, only if not told yet. " : "") + (noOne ? "The caller has NO partner now and may have been turned down. Speak to that: no question about a past relationship or whether there is somebody, no \"you are choosy\", no \"focus on work\". Do not explain away the other people. " : "") + (hurtCall() ? "The caller is hurting (read what they told you). The first sentence is soft and carries that; nothing against the person they lost; no cheerful lines, no \"focus on work\". " : "") + (/क्या (करूँ|करूं|करना चाहिए)|चाहिए क्या|should i|what should i do|बंद कर (दूँ|दूं)|छोड़ (दूँ|दूं)/i.test(norm(lastU + " " + q)) ? "This is a DECISION: say plainly what you would do in their place, one clear way, with the month at which you would look again. It must agree with the verdict jobtype and take seriously what THEY want, not only what others want. " : "") + (late ? "They ask why the EVENT is so late in their life. Say which antardashas run before it (NEXT ANTARDASHAS) and what each of those years is good for, by month and year; and honestly that the period told is the strongest one, not the only possible one. Do not frighten, call nothing a block. " : "");
     // the topic decides which short answer is given: plain wording wins over the model's guess
     if (/साढ़े ?साती|sade ?sati|সাড়ে ?সাতি/i.test(norm(q)) || norm(q).indexOf(norm("साढ़े")) >= 0) tp = "sadesati";
     else if (norm(q).indexOf(norm("मांगलिक")) >= 0 || /manglik/i.test(q)) tp = "manglik";
@@ -835,7 +860,7 @@
       return reply({ ok: true, chart_lines: hiLines(fl), how_to_use: "Answer their exact question from these lines and nothing else: 3 to 5 short, unhurried spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. Never speak bindus, scores, /8 or अष्टकवर्ग. Tie it to something concrete in their life, not a general meaning of the house. " + ASKH(closing("", tp)) });
     }
     var lead = verdictOf(tp); if (lead && toldDates(lead)) lead = "";
-    var short = todo || story ? "" : verdictOf(tp);
+    var short = todo || story || pl ? "" : verdictOf(tp);
     if (/why the EVENT is so late/.test(care) && short) { care += "Already told, do not say it again: " + short; short = lateLine(tp, short); }
     if (WHYK[tp]) C.lastTp = tp;
     if (/^This is a DECISION|This is a DECISION/.test(care) && short) { care += "The verdict jobtype or period, to agree with but not to recite: " + short; short = ""; }   // a ready-made verdict is no answer to "should I close it?"
@@ -847,7 +872,7 @@
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier, part) {
       if (tier === "quick") sent++;
-      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, care: care || undefined, lang: C.eng ? "en" : undefined, short: short + (!late && !todo && verdictOf(WHYK[tp] || "-") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words, with this planet named: " + verdictOf(WHYK[tp]) : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, care: care || undefined, lang: C.eng ? "en" : undefined, short: short + (!late && !todo && !pl && verdictOf(WHYK[tp] || "-") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words, with this planet named: " + verdictOf(WHYK[tp]) : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { if (tier === "strong") strongIn = 1; got(r); }, function () { if (tier === "strong") strongIn = 1; got(null); });
     }
     function got(r) {
@@ -878,12 +903,13 @@
     else hedge();
     // no silence: where the engine already has the verdict it is told at once; otherwise, after 3.5 s, one true thing.
     // Either way the expert says the full answer is on its way, and asks nothing until it has been given.
-    var LATER = " Then " + bridge() + " Stop there: no question, no reasons, no remedy, do not repeat their question back. Never announce the answer in other words (पूरी बात जल्द ही आपके सामने होगी, विस्तार से चर्चा कर रहा हूँ, कारणों को स्पष्ट कर रहा हूँ): nobody talks like that.";
+    var brg = EN || BN ? "" : (bridge().match(/"([^"]+)"/) || [])[1] || "";
+    var LATER = (brg && short && !C.eng ? " Its last sentence \"" + brg + "\" is said word for word and is the end of your turn; nothing in its place, nothing after it." : " Then " + (brg ? "say exactly this one line: \"" + brg + "\"" : bridge())) + " Stop there: no question, no reasons, no remedy, do not repeat their question back. Never announce the answer in other words (कारणों को समझ रहा हूँ, पूरी बात जल्द ही आपके सामने होगी, विस्तार से चर्चा कर रहा हूँ, कारणों को स्पष्ट कर रहा हूँ): nobody talks like that.";
     var cover = setTimeout(function () {
       if (over || !C || C.over || owe) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
-      reply(short ? { ok: true, partial: true, short_answer: sayYears(short).replace(/ \(अलग समय\)/g, "") + (late ? "" : ageNote(short)), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, and their age at that time too if it is there, without \"आपकी कुंडली के अनुसार\"."+ LATER }
+      reply(short ? { ok: true, partial: true, short_answer: sayYears(short).replace(/ \(अलग समय\)/g, "") + (late ? "" : ageNote(short)) + (EN || BN || C.eng ? "" : String(sayYears(short) + (late ? "" : ageNote(short))).match(/[।?!]\s*$/) ? " " + brg : "। " + brg), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, and their age at that time too if it is there, without \"आपकी कुंडली के अनुसार\"."+ LATER }
         : (todo || story) && !C.eng && !EN && !BN ? { ok: true, partial: true, how_to_use: "Say exactly this one line and stop: \"" + (story && !todo ? (O.persona === "meera" || O.persona === "tara" ? "अच्छा… तो इसी हिसाब से देखती हूँ, एक पल।" : "अच्छा… तो इसी हिसाब से देखता हूँ, एक पल।") : O.persona === "meera" || O.persona === "tara" ? "अच्छा… एक पल, देखती हूँ कि आपकी कुंडली इसके लिए रास्ता कहाँ से दिखाती है।" : "अच्छा… एक पल, देखता हूँ कि आपकी कुंडली इसके लिए रास्ता कहाँ से दिखाती है।") + "\"" }
         : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict and nothing discouraging." + LATER });
     }, short ? 50 : (todo || story) && !C.eng && !EN && !BN ? 900 : 5000);
@@ -982,6 +1008,7 @@
   // English names in the chart lines came out as "मरकरी", "सैटर्न": on a Hindi call the lines go in Hindi
   var HW = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु", Aries: "मेष", Taurus: "वृषभ", Gemini: "मिथुन", Cancer: "कर्क", Leo: "सिंह", Virgo: "कन्या", Libra: "तुला", Scorpio: "वृश्चिक", Sagittarius: "धनु", Capricorn: "मकर", Aquarius: "कुंभ", Pisces: "मीन" };
   function hiLines(l) { return EN || BN ? l : l.map(function (x) { return x.replace(/\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu|Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\b/g, function (w) { return HW[w]; }); }); }
+  function herself() { return O.persona === "meera" || O.persona === "tara"; }   // the expert speaks as a woman
   function callerSex() {
     var g = String(((O.chartInfo && O.chartInfo()) || {}).gender || "").toLowerCase(); if (/^(f|w|महिला|स्त्री)/.test(g)) return "f"; if (/^m/.test(g)) return "m";
     var u = norm(C.lines.filter(function (l) { return l[0] === "u"; }).map(function (l) { return l[1]; }).join(" ") + " " + (C.me || ""));
