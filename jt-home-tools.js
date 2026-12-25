@@ -112,11 +112,11 @@
     },
     kp: function (box) {
       var miss = [], a = readP("kp", { time: 1, place: 1, nameReq: 1 }, miss); if (miss.length) return fail(box, miss);
-      go((BN ? "en/" : "") + "kp-astrology.html", [["#kpName", a.name], ["#kpDob", a.dob], ["#kpTime", a.time], ["#kpPlace", a.place, a.lat, a.lng]], "#kpForm", "kp");
+      go((BN ? "bn/" : "") + "kp-astrology.html", [["#kpName", a.name], ["#kpDob", a.dob], ["#kpTime", a.time], ["#kpPlace", a.place, a.lat, a.lng]], "#kpForm", "kp");
     },
     n: function (box) {
       var d = val("nmd"); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return fail(box, [document.getElementById("nmd")]);
-      go((BN ? "en/" : "") + "numerology.html", [['#nmMainForm [name="dob"]', d], ['#nmMainForm [name="nm"]', val("nmn")]], "#nmMainForm", "numerology");
+      go((BN ? "bn/" : "") + "numerology.html", [['#nmMainForm [name="dob"]', d], ['#nmMainForm [name="nm"]', val("nmn")]], "#nmMainForm", "numerology");
     }
   };
 

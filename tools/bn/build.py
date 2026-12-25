@@ -76,7 +76,7 @@ def build(page):
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + page, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + page, len(out), "Hindi left:", left[:6]); return True
-RV = 5   # raise after every change of bn-words.js or bn-runtime.js
+RV = 6   # raise after every change of bn-words.js or bn-runtime.js
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob

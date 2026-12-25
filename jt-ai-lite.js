@@ -57,6 +57,7 @@
     var box = host.firstElementChild;
     ask(o).then(function (t) {
       if (o.fix) try { t = o.fix(t) || t; } catch (e) { /* as it came */ }
+      if (document.documentElement.lang === "bn") t = t.replace(/^(#{1,5}[^\n(]*?)\s*\([A-Za-z][^)\n]*\)[ \t]*$/gm, "$1");   // "Heading (English heading)"
       box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t) + (o.note ? '<p class="jtl-n">' + esc(o.note) + "</p>" : "");
       if (o.type) typeOut(box);
       if (o.onDone) try { o.onDone(t); } catch (e) { /* */ }

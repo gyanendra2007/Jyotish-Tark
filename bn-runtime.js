@@ -25,7 +25,7 @@
   function part(s) {   // a value inside a sentence: a name, number or list
     if (!DEV.test(s)) return bd(s); var t = whole(s); if (t != null) return t;
     s = s.replace(/(\d+)(?:ठा|ठे|ठी|रा|रे|री|था|थे|थी|ला|ले|ली|वाँ|वें|वीं)(?![\u0900-\u097F])/g, function (x, d) { return d + (+d === 1 || +d === 5 || (+d > 6 && +d < 11) ? "ম" : +d === 2 || +d === 3 ? "য়" : +d === 4 ? "র্থ" : +d === 6 ? "ষ্ঠ" : "শ"); });
-    return bd(s.replace(/[\u0900-\u0963\u0966-\u097F]+/g, function (w) { return TERM[w] || EX[w] || w; }).replace(/\s+-(?=[\u0980-\u09FF])/g, "-"));
+    return bd(s.replace(/\(व\)/g, "(ব)").replace(/[\u0900-\u0963\u0966-\u097F]+/g, function (w) { return TERM[w] || EX[w] || w; }).replace(/\s+-(?=[\u0980-\u09FF])/g, "-"));
   }
   function whole(s) {
     var f = flat(s); if (Object.prototype.hasOwnProperty.call(EX, f)) return EX[f]; if (TERM[f]) return TERM[f];
