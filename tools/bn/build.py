@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seg; from pages import PAGES
 R, U = seg.R, "https://jyotishtark.in/"; D = seg.dic()
 rd = lambda f: open(R + f, encoding="utf-8").read()
-SPECIAL = {"kundali-form.html": "kundali.html", "guna-milan-calculator.html": "kundali-milan.html", "kundali-milan.html": "kundali-milan.html", "panchang.html": "panjika.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html", "naam-akshar-calculator.html": "naam-akshar.html", "weekly-rashifal.html": "rashifal.html", "masik-rashifal.html": "rashifal.html", "index.html": ""}
+SPECIAL = {"kundali-form.html": "kundali.html", "guna-milan-calculator.html": "kundali-milan.html", "kundali-milan.html": "kundali-milan.html", "panchang.html": "panjika.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html", "naam-akshar-calculator.html": "naam-akshar.html", "index.html": ""}
 STYLE = '<style>:root{--jt-sans:"Hind Siliguri",Mukta,system-ui,sans-serif;--jt-serif:"Tiro Bangla","Tiro Devanagari Hindi",Georgia,serif}\nhtml[lang=bn] body,html[lang=bn] .jt-header,html[lang=bn] .jt-footer,html[lang=bn] .jt-ai,html[lang=bn] .jx,html[lang=bn] .jtc{font-family:"Hind Siliguri",Mukta,system-ui,sans-serif}\nhtml[lang=bn] #main :is(h1,h2){font-family:var(--jt-serif)!important}\nhtml[lang=bn] .rp-ol li::before{content:counter(n,bengali)}\n@media (min-width:900px) and (max-width:1240px){html[lang=bn] body .jt-header-row{gap:6px}html[lang=bn] body .jt-nav :is(a,button){padding:0 6px;font-size:15px}}</style>'
 BD = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 def link(u, page):
