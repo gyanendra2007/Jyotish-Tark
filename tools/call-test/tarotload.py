@@ -6,9 +6,9 @@ async def run(b, me, site):
         pg.on("pageerror", lambda e: print("  ERR", str(e)[:200])); pg.on("requestfailed", lambda r: print("  FAILED REQ", r.url[:110], r.failure))
         await pg.add_init_script("localStorage.setItem('jt-test','1')"); t0 = time.time(); T = lambda: "%.1f" % (time.time() - t0)
         await pg.goto(site + page, wait_until="domcontentloaded"); print("\n########", page, "dom", T()); await pg.wait_for_selector(".tt-tp", timeout=30000); print("question box", T())
-        for n in (3, 4):
+        for n in (3, 4, 2):
             await pg.locator(".tt-tp").nth(n).click(); await pg.evaluate("document.querySelector('#ttForm').requestSubmit()"); print("submitted", T())
-            for i in range(60):
+            for i in range(30):
                 await pg.wait_for_timeout(1000)
                 st = await pg.evaluate("({s:(JT_TAROT_AI.state()||{}).state,c:document.querySelectorAll('#ttTable button').length,b:[...document.querySelectorAll('#ttTable button')].filter(x=>x.offsetParent).map(x=>x.innerText.trim()||x.getAttribute('aria-label')||x.className).slice(0,4)})")
                 if i in (0, 3): print("  table", T(), st)
