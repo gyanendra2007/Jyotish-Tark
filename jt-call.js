@@ -639,6 +639,7 @@
   }
   function fresh(t, short) {
     t = String(t || "").replace(/(बात|रिश्ता|शादी|काम|नौकरी|सब) पक्क(?:ी|ा|े) (?:हो जाएगी|हो जाएगा|होगी|होगा|हो जायेगी)/g, "$1 बनने के अच्छे योग हैं");
+    t = t.replace(/(^|[,;:।]\s*)[^,;:।]*(?:सुधार|ठीक कर)[^,;:।]{0,14}के बजाय\s*/g, "$1");   // "do not repair it, do something new" is no advice for someone who wants it back
     t = tidy(t); if (EN || BN || !/[\u0900-\u097F]/.test(t)) return truthful(t); if (window.JTTruth && C.full) try { t = window.JTTruth.fix(t, C.full); } catch (e) { /* */ } t = vary(years(lords(noBook(t)))); short = years(short || "");
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     var res = TRAIT.map(function (re) { return new RegExp(norm(re.source)); }), used = res.map(function (re) { return re.test(said); });
