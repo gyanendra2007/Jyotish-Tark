@@ -32,8 +32,9 @@
   function sid() { var x = lsGet("jt-ai-sid", ""); if (!x) { x = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); lsSet("jt-ai-sid", x); } return x; }
   function acct() { try { var a = JSON.parse(lsGet("jt-acct", "null")); return (a && a.token) || ""; } catch (e) { return ""; } }
   function who() { return { dost: lsGet("jt-dost", "") || undefined, sid: sid(), owner: lsGet("jt-owner", "") || undefined, token: acct() || undefined, calls: calls(), lang: BN ? "bn" : EN ? "en" : "hi" }; }
+  var TESTRUN; try { TESTRUN = localStorage.getItem("jt-test") || undefined; } catch (e) { /* */ }
   function post(action, extra) {
-    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action }, who(), extra || {})) })
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action, test: TESTRUN }, who(), extra || {})) })
       .then(function (r) { return r.json(); });
   }
   function beacon(action, extra) {
@@ -158,6 +159,7 @@
        can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁").replace(" 🎁", "") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
         '<button type="button" class="jtc-go" data-c="start">' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" +
         '<label class="jtc-keep"><input type="checkbox" data-keep' + (lsGet("jt-call-keep", "") === "1" ? " checked" : "") + "><span>" + T("मेरी बातचीत के शब्द AI सुधारने के लिए रख सकते हैं। नाम और जन्म की जानकारी हटाकर; आवाज़ कभी नहीं रखी जाती।", "You may keep the words of my call to improve the AI, with my name and birth details removed. The sound is never kept.", "AI আরও ভালো করতে আমার কথাগুলো রাখতে পারেন। নাম ও জন্মের তথ্য বাদ দিয়ে; আওয়াজ কখনও রাখা হয় না।") + "</span></label>" + '<p class="jtc-note">' + T("ईयरफ़ोन लगाकर, शांत जगह से बात करें — आवाज़ साफ़ रहेगी।", "Use earphones in a quiet spot for the clearest sound.", "ইয়ারফোন লাগিয়ে শান্ত জায়গা থেকে কথা বলুন — আওয়াজ পরিষ্কার থাকবে।") + "</p>" : busy ? wait : "") +
+      (info && info.freeOver && !can ? '<p class="jtc-bal">' + T("आज की मुफ़्त कॉलें पूरी हो गई हैं। आपके 2 मुफ़्त मिनट बचे हुए हैं, कल फिर देखें। अभी चैट में मुफ़्त पूछ सकते हैं।", "Today's free calls are all used. Your 2 free minutes are still yours, please look again tomorrow. You can ask free in the chat now.", "আজকের ফ্রি কলগুলো শেষ। আপনার ২ ফ্রি মিনিট রয়ে গেছে, কাল আবার দেখুন। এখন চ্যাটে ফ্রি জিজ্ঞেস করতে পারেন।") + '</p><button type="button" class="jtc-go" data-c="done">' + T("चैट में मुफ़्त पूछें", "Ask free in the chat", "চ্যাটে ফ্রি জিজ্ঞেস করুন") + "</button>" : "") +
       '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
       '<div class="jtc-card"><h3>' + (can ? T("और मिनट लें", "Get more minutes") : T("कॉल के लिए मिनट चुनें", "Choose minutes for the call")) + "</h3>" +
       '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>₹99</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
@@ -241,7 +243,7 @@
     }).then(function (r) {
       if (!r || !r.ok) {
         stopMedia();
-        var m = r && r.error === "pay" ? T("मिनट खत्म हो गए हैं — नीचे से मिनट लें।", "No minutes left — please get minutes below.") : r && r.error === "busy" ? T(p.s[0] + " अभी दूसरी कॉल पर हैं — 5–10 मिनट में फिर कोशिश करें। कोई पैसा नहीं कटा।", p.s[1] + " is on another call — please try in 5–10 minutes. Nothing was charged.") :
+        var m = r && r.error === "freeover" ? "" : r && r.error === "pay" ? T("मिनट खत्म हो गए हैं — नीचे से मिनट लें।", "No minutes left — please get minutes below.") : r && r.error === "busy" ? T(p.s[0] + " अभी दूसरी कॉल पर हैं — 5–10 मिनट में फिर कोशिश करें। कोई पैसा नहीं कटा।", p.s[1] + " is on another call — please try in 5–10 minutes. Nothing was charged.") :
           r && r.error === "busyfree" ? T("मुफ़्त लाइन अभी भरी है — थोड़ी देर में फिर देखें, या तुरंत बात के लिए नीचे से मिनट लें।", "The free line is full — check again soon, or get minutes below to talk right away.") :
           T("कॉल अभी नहीं जुड़ पाई — थोड़ी देर बाद फिर कोशिश करें।", "The call couldn't connect — please try again a little later.") + (r && r.detail ? " (" + r.detail + ")" : "");
         C.over = true; post("callinfo").then(function (i) { plans(i, m); }).catch(function () { plans({ ok: true, seconds: 0 }, m); }); return;
@@ -985,8 +987,7 @@
   function keepTalk(btn) {
     if (!LAST || !LAST.length || !LASTID) return;
     var say = function (m) { var n = box && box.querySelector(".jtc-kept"); if (n) n.textContent = m; if (btn) btn.remove(); };
-    var test; try { test = localStorage.getItem("jt-test") || undefined; } catch (e) { /* */ }
-    return post("calltalk", { call_id: LASTID, agree: true, lines: cleanTalk(LAST), test: test }).then(function (r) { if (r && r.ok) say(T("धन्यवाद। बातचीत नाम और जन्म की जानकारी हटाकर भेज दी गई।", "Thank you. The conversation was sent, without your name and birth details.", "ধন্যবাদ। নাম ও জন্মের তথ্য বাদ দিয়ে কথোপকথন পাঠানো হয়েছে।")); }).catch(function () { /* stays on the phone */ });
+    return post("calltalk", { call_id: LASTID, agree: true, lines: cleanTalk(LAST) }).then(function (r) { if (r && r.ok) say(T("धन्यवाद। बातचीत नाम और जन्म की जानकारी हटाकर भेज दी गई।", "Thank you. The conversation was sent, without your name and birth details.", "ধন্যবাদ। নাম ও জন্মের তথ্য বাদ দিয়ে কথোপকথন পাঠানো হয়েছে।")); }).catch(function () { /* stays on the phone */ });
   }
   function saveTalk(kind, btn) {
     if (!LAST || !LAST.length) return;

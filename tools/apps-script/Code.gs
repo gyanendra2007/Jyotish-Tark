@@ -908,13 +908,25 @@ function cgAdd(t, min) {
   try { sheet("Call Gifts", ["Time", "To", "Minutes"]).appendRow([new Date(), t, min]); } catch (x) { /* */ }
   return { ok: true, left: left };
 }
+// A cap on free first calls per day, so cleared browsers cannot run up the bill. The start screen asks the same question as the call
+// itself, so it never offers a free call that would then be refused. Our own test calls have a small count of their own and do
+// not use up the visitors' free calls. One visitor counts once a day, however often the line has to be tried.
+function callFreeCap(b, s, take) {
+  if (!s.list.length || !s.list[0].free || aqRow(s.list[0].key).used > 0) return false;
+  const c = CacheService.getScriptCache(), day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), k = "call:first:" + (b.test ? "t:" : "") + day, me = "call:fk:" + sha256(s.list[0].key).slice(0, 24) + day;
+  if (c.get(me)) return false;
+  const n = Number(c.get(k) || 0), max = b.test ? 15 : Number(PropertiesService.getScriptProperties().getProperty("CALL_FREE_DAILY") || 40);
+  if (n >= max) { s.total -= s.list[0].left; s.list.shift(); return true; }
+  if (take) { c.put(k, String(n + 1), 21600); c.put(me, "1", 21600); }
+  return false;
+}
 function callInfo(b) {
   if (PropertiesService.getScriptProperties().getProperty("CALL_OFF") === "1") return { ok: false, error: "off" };
   callSettleOpen(b);
-  const s = callSources(b), owner = callOwner(b);
+  const s = callSources(b), owner = callOwner(b), fo = !owner && callFreeCap(b, s, false);
   const live = callLive().n, cap = callCaps();
   return { ok: true, seconds: owner ? CALL_MAX_SEC : s.total, free: s.list.length && s.list[0].free ? s.list[0].left : 0, owner: owner, max: CALL_MAX_SEC, paid: s.list.some(function (x) { return !x.free && !x.gift; }),
-    busy: live >= cap.max, freeBusy: live >= cap.free };
+    busy: live >= cap.max, freeBusy: live >= cap.free, freeOver: fo };
 }
 function aqAdd(key, n) {
   if (!(n > 0)) return;
@@ -994,11 +1006,8 @@ function callStart(b) {
   const owner = callOwner(b), s = callSources(b);
   const day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), c = CacheService.getScriptCache();
   if (!owner && Number(c.get("call:sec:" + day) || 0) >= 60 * Number(pr.getProperty("CALL_DAILY_MIN") || 600)) return { ok: false, error: "busy" };
-  if (!owner && s.list.length && s.list[0].free) {   // a cap on free trials per day, so cleared browsers cannot run up the bill
-    const fd = Number(c.get("call:free:" + day) || 0);
-    if (fd >= Number(pr.getProperty("CALL_FREE_DAILY") || 40)) { s.total -= s.list[0].left; s.list.shift(); }
-    else if (aqRow(s.list[0].key).used === 0) c.put("call:free:" + day, String(fd + 1), 21600);
-  }
+  const fo = !owner && callFreeCap(b, s, true);
+  if (fo && s.total < 20) return { ok: false, error: "freeover" };
   if (!owner && s.total < 20) return { ok: false, error: "pay", seconds: Math.max(0, s.total) };
   const cap = callCaps(), liveNow = callLive().n, paidSec = s.list.filter(function (x) { return !x.free && !x.gift; }).reduce(function (t, x) { return t + x.left; }, 0);
   if (liveNow >= cap.max) return { ok: false, error: "busy" };
