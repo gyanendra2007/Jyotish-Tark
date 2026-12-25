@@ -52,7 +52,7 @@
         askT: T("आचार्या अनन्या से पूछिए", "Ask Acharya Ananya"), btn: T("पूरी रिपोर्ट देखें", "See my full report"),
         qs: minor ? [T("पढ़ाई में मेरी ताकत क्या है?", "What is my strength in studies?"), T("मुझे कौन-सी आदत बनानी चाहिए?", "Which habit should I build?")]
           : [T("मेरे लिए कौन-सा काम सबसे अच्छा है?", "Which work suits me best?"), M.nn ? T("क्या मुझे नाम की स्पेलिंग बदलनी चाहिए?", "Should I change my name's spelling?") : T("मेरी सबसे बड़ी कमज़ोरी क्या है?", "What is my biggest weakness?"), T("साल " + year(M).y + " मेरे लिए किस काम का है?", "What is " + year(M).y + " good for?")],
-        ai: { mode: "numsum", persona: "num", ctx: "READING LANGUAGE: " + (en ? "English" : "Hindi in Devanagari, simple everyday words") + "\n" + F,
+        ai: { mode: "numsum", persona: "num", ctx: "READING LANGUAGE: " + (en ? "English" : document.documentElement.lang === "bn" ? "Bengali in Bengali script, simple everyday words" : "Hindi in Devanagari, simple everyday words") + "\n" + F,
           title: T("🔢 आचार्या अनन्या का सार", "🔢 Acharya Ananya’s summary"), load: T("आपके अंक पढ़े जा रहे हैं…", "Reading your numbers…"),
           note: T("यह सार AI ने आपकी अंक गणना से लिखा है। यह सोचने में मदद के लिए है, भविष्यवाणी नहीं।", "AI wrote this summary from your numbers. It is meant for reflection, not prediction."), q: "Write the short summary of this numerology report." }
       };

@@ -54,6 +54,7 @@
     A.state.q = "custom"; A.state.custom = q; A.state.topic = topicOf(q); A.state.person = null;
     ss("jt-tarot-q", q);
   }
+  function eg(x) { return BNP ? "যেমন: " + BNW(x) : T("जैसे: ", "e.g. ") + x; }
   function labels() {
     if (!box) return;
     $(".tt-ai-lg", box).textContent = T("आपके मन में क्या सवाल है?", "What is on your mind?");
@@ -62,8 +63,8 @@
       "Write it the way you would say it to a friend.");
     var ex = EX[en() ? "en" : "hi"], i = 0;
     clearInterval(exTimer);
-    ta.placeholder = T("जैसे: ", "e.g. ") + ex[0];
-    exTimer = setInterval(function () { if (document.activeElement !== ta && !ta.value) ta.placeholder = T("जैसे: ", "e.g. ") + ex[(++i) % ex.length]; }, 3500);
+    ta.placeholder = eg(ex[0]);
+    exTimer = setInterval(function () { if (document.activeElement !== ta && !ta.value) ta.placeholder = eg(ex[(++i) % ex.length]); }, 3500);
   }
   function mountAsk() {
     var A = window.JT_ASK, form = $("#ttForm"), tp = $("#ttTopics"), qs = $("#ttQs");

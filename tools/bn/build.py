@@ -22,7 +22,7 @@ def link(u, page):
     return "en/" + u if f.endswith(".html") and os.path.exists(R + "en/" + f) else u
 def tr(t, miss):
     if t in D: return D[t]
-    for h, b in (("बड़ा करके देखें: ", "বড় করে দেখুন: "), ("नमूना रिपोर्ट: ", "নমুনা রিপোর্ট: "), ("नमूना प्रेम जीवन रिपोर्ट: ", "নমুনা লাভ লাইফ রিপোর্ট: "), ("नमूना विवाह मिलान रिपोर्ट: ", "নমুনা বিবাহ মিলান রিপোর্ট: "), ("नमूना KP रिपोर्ट: ", "নমুনা KP রিপোর্ট: ")):
+    for h, b in (("बड़ा करके देखें: ", "বড় করে দেখুন: "), ("नमूना रिपोर्ट: ", "নমুনা রিপোর্ট: "), ("नमूना प्रेम जीवन रिपोर्ट: ", "নমুনা লাভ লাইফ রিপোর্ট: "), ("नमूना विवाह मिलान रिपोर्ट: ", "নমুনা বিবাহ মিলান রিপোর্ট: "), ("नमूना KP रिपोर्ट: ", "নমুনা KP রিপোর্ট: "), ("नमूना अंक ज्योतिष रिपोर्ट: ", "নমুনা সংখ্যাতত্ত্ব রিপোর্ট: ")):
         if t.startswith(h) and t[len(h):] in D: return b + D[t[len(h):]]
     if t.endswith(" टैरो कार्ड") and t[:-11] in D: return D[t[:-11]] + " ট্যারো কার্ড"
     miss.append(t); return t
@@ -69,13 +69,14 @@ def build(page):
     tail = s[s.rindex("</footer>") + 9:]; tail = re.sub(r'<script src="(?:reviews-data|jt-reviews)[^>]*></script>', "", tail)
     head += f'<script type="application/ld+json">{J}</script>\n{STYLE}\n'
     head += f'<script src="bn-words.js?v={RV}"></script>\n<script src="bn-runtime.js?v={RV}"></script>\n'
+    if page == "numerology.html": head += '<script src="jt-num-bn.js?v=1" defer></script>\n'
     if page == "tarot.html":   # card meanings for the waiting list, and one language per page
         head += '<script src="tarot-cards.js?v=2" defer></script>\n<style>.tt-lang{display:none!important}</style>\n'
     body = re.search(r"<body[^>]*>", s)[0]
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + page, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + page, len(out), "Hindi left:", left[:6]); return True
-RV = 2   # raise after every change of bn-words.js or bn-runtime.js
+RV = 3   # raise after every change of bn-words.js or bn-runtime.js
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob
