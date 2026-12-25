@@ -684,7 +684,7 @@
   }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241569").then(function () {
+    script("jt-call.js?v=202612241570").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1073,8 +1073,7 @@
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
     var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=8"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
-      // people read this on a phone: short, unless they ask for more (the same words as askShape in Code.gs)
-      if (pid !== "tara" && !(/विस्तार|डिटेल|लंबा|लम्बा|गहराई|पूरा बता|पूरी जानकारी|और (ज़्यादा|ज्यादा|बता)|\blamba|\bpura bata|(aur|zyada|jyada) bata|in depth|long answer|tell me more|detail|vistar|explain fully|বিস্তারিত|আরও বল/i.test(q) || (q.match(/[?？]/g) || []).length > 1)) ctx = "REPLY LENGTH (the site owner's rule; it replaces the 150 to 250 words of LAST CHECK, SHAPE): 80 to 130 words in all, in two or three short paragraphs. Stop there.\n" + ctx;
+      // length: 150 to 250 words, longer when asked (decided by the site owner on 25 Dec 2026; askShape in Code.gs and LENGTH in ai-prompt.txt say it). Do not shorten.
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
       var go = function () { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
