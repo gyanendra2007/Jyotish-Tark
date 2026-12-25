@@ -843,10 +843,10 @@ function expertRules(pid) {
   return t;
 }
 function callPrompt() {
-  const c = CacheService.getScriptCache(); let t = c.get("call:prompt23");
+  const c = CacheService.getScriptCache(); let t = c.get("call:prompt24");
   if (!t) {
     try { const r = UrlFetchApp.fetch(SITE + "ai-call-prompt.txt?t=" + Math.floor(Date.now() / 900000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && /\{\{NAME\}\}/.test(r.getContentText())) t = r.getContentText().slice(0, 40000); } catch (x) { /* fallback */ }
-    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt23", t, 900); } catch (x) { /* */ }
+    t = t || CALL_PROMPT_FALLBACK; try { c.put("call:prompt24", t, 900); } catch (x) { /* */ }
   }
   return t;
 }
