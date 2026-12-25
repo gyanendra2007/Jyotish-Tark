@@ -36,8 +36,11 @@
     if (memo[s] != null) return memo[s];
     var t = whole(s);
     if (t == null && DEV.test(s)) {
-      t = s.split(/(\s*[·|;]\s*|\s+[—–]\s+|,\s+)/).map(function (p, i) { if (i % 2 || !DEV.test(p)) return p; var x = whole(p); return x != null ? x : part(p); }).join("");
+      var ss = s.match(/[^।.?!]+[।.?!]*\s*/g) || [];
+      if (ss.length > 1) { var ok = 0, js = ss.map(function (x) { var y = x.trim(), z = DEV.test(y) ? whole(y) : y; if (z == null && /[।.]$/.test(y)) { z = whole(y.slice(0, -1)); if (z != null) z += "।"; } if (z == null) { z = y; } else ok++; return z; }); if (ok === ss.length) return (memo[s] = js.join(" ")); }
+      t = s.split(/(\s*[·|;]\s*|:\s+|\s+[—–]\s+|,\s+)/).map(function (p, i) { if (i % 2 || !DEV.test(p)) return p; var x = whole(p); return x != null ? x : part(p); }).join("");
     }
+    if (t != null && DEV.test(t) && s.split(" ").length > 7) t = null;   // a long Hindi sentence is never shown half changed (an answer the visitor asked for in Hindi)
     return (memo[s] = t == null ? s : t);
   }
   window.JT_BNR = tr;

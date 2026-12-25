@@ -11,6 +11,8 @@
   var KEEP = "jt-tarot-ai";                 // sessionStorage: the open reading, so it survives a payment redirect
   var en = function () { return window.JT_TAROT_LANG === "en"; };
   var T = function (h, e) { return en() ? e : h; };
+  // Bengali page (/bn/): the page's own words are turned by bn-runtime.js; here only the language of the answer and of what goes into the question box
+  var BNP = document.documentElement.lang === "bn", BNW = function (s) { return BNP && window.JT_BNR ? window.JT_BNR(s) : s; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -27,13 +29,13 @@
 
   // ---------- topic of a free-text question (used for the backup reading and the card headings) ----------
   var TOPIC_RX = [
-    ["nazar", /nazar|नज़र|नजर|टोना|tona|jadu|जादू|black ?magic|बुरी|negativ|evil/i],
-    ["marriage", /shaadi|shadi|\bsh?aa?di\b|\brisht?e\b|\briste\b|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल/i],
-    ["love", /love|pyaar|pyar|प्यार|प्रेम|prem|\bex\b|एक्स|crush|gf|bf|girlfriend|boyfriend|relationship|रिश्त|breakup|ब्रेकअप|वापस आ|wapas|feel|महसूस|dil|दिल/i],
-    ["career", /job|naukri|now?kri|naukari|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection/i],
-    ["money", /paisa|पैसा|पैसे|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन/i],
-    ["study", /exam|परीक्षा|pariksha|padhai|पढ़ाई|पढाई|result|रिज़ल्ट|college|कॉलेज|neet|jee|upsc|admission|study/i],
-    ["family", /family|परिवार|parivar|mummy|papa|माँ|पिता|bhai|भाई|behen|बहन|ghar me|घर में|saas/i]
+    ["nazar", /nazar|नज़र|नजर|टोना|tona|jadu|जादू|black ?magic|बुरी|negativ|evil|নজর|জাদু|তুকতাক/i],
+    ["marriage", /shaadi|shadi|\bsh?aa?di\b|\brisht?e\b|\briste\b|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल|বিয়ে|বিবাহ|স্বামী|স্ত্রী|শ্বশুর|\bbiye\b|\bbie\b/i],
+    ["love", /love|pyaar|pyar|प्यार|प्रेम|prem|\bex\b|एक्स|crush|gf|bf|girlfriend|boyfriend|relationship|रिश्त|breakup|ब्रेकअप|वापस आ|wapas|feel|महसूस|dil|दिल|ভালোবাস|প্রেম|প্রাক্তন|সম্পর্ক|\bbhalobas/i],
+    ["career", /job|naukri|now?kri|naukari|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection|চাকরি|কেরিয়ার|পদোন্নতি|অফিস|\bchakri\b/i],
+    ["money", /paisa|पैसा|पैसे|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन|টাকা|ব্যবসা|ঋণ|\btaka\b|\bbyabsa\b/i],
+    ["study", /exam|परीक्षा|pariksha|padhai|पढ़ाई|पढाई|result|रिज़ल्ट|college|कॉलेज|neet|jee|upsc|admission|study|পরীক্ষা|পড়াশোনা|কলেজ|ভর্তি/i],
+    ["family", /family|परिवार|parivar|mummy|papa|माँ|पिता|bhai|भाई|behen|बहन|ghar me|घर में|saas|পরিবার|বাবা|মা |ভাই|বোন|বাড়ি/i]
   ];
   function topicOf(q) { for (var i = 0; i < TOPIC_RX.length; i++) if (TOPIC_RX[i][1].test(q)) return TOPIC_RX[i][0]; return "life"; }
 
@@ -75,7 +77,7 @@
       '<p class="tt-ai-hint"></p>';
     tp.closest("fieldset").insertAdjacentElement("beforebegin", box);
     ta = $("#ttAiQ");
-    if (window.JTVoice) window.JTVoice.attach(ta, { lang: en() ? "en" : "hi", label: T("बोलकर लिखें", "Speak instead") });
+    if (window.JTVoice) window.JTVoice.attach(ta, { lang: en() ? "en" : BNP ? "bn" : "hi", label: BNW(T("बोलकर लिखें", "Speak instead")) });
     // a link from a tarot topic page (tarot.html?q=love_return) opens with that question written in
     var fromLink = A.state.q !== "custom" && /[?&]q=/.test(location.search) ? A.questionText() : "";
     ta.value = fromLink || ss("jt-tarot-q") || "";
@@ -84,7 +86,7 @@
     ta.addEventListener("input", mark); mark();
     chips.forEach(function (b, i) { b.addEventListener("click", function () {
       var ready = !ta.value.trim() || TP.some(function (t) { return ta.value === t[2] || ta.value === t[3]; });   // never over the visitor's own words
-      if (ready) { ta.value = T(TP[i][2], TP[i][3]); syncState(); mark(); } else ta.focus();
+      if (ready) { ta.value = BNW(T(TP[i][2], TP[i][3])); syncState(); mark(); } else ta.focus();
       try { if (window.gtag) window.gtag("event", "tarot_topic_tap", { topic: TP[i][1] }); } catch (e) { /* */ }
     }); });
     ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); } });
@@ -155,13 +157,16 @@
   var HIW = /^(k[yi]+a+|kaya|kyu+n?|kyon|kab|kaha+n?|kais[aei]|kaun|kon|kitn[aei]|kis(ko|ka|ki|se|ne|liye)?|kuch|kuchh|koi|mer[aei]|mei?n?|mai|main|mujh?[eai]*|muj(he|se|ko)|ham|hum|ham[ae]r[aei]|ap|aap|ap[kn][aeiou]|aap[kn][aeio]|apn[aei]|tum|tumhar[aei]|tu|wo|woh|vo|voh|ye|yeh|yah|us(ka|ki|ke|ko|se|ne)?|un(ka|ki|ke|ko|se)|is(ka|ki|ke|ko|se|ne)|in(ka|ki|ke|ko|se)|h|hai+|hain|hei|hu|hun|hoon|ho|hog[aei]|hoga|hong[ei]|hua|hui|hue|hot[aei]|hona|honi|tha|thi|raha|rah[aei]|rhi|rha|rhe|kar|karu|karun|karo|karna|karni|karta|karti|karte|karega|karegi|karke|kiya|kar(e|en|enge)|jayeg[aei]|jaeg[aei]|jana|jata|jati|jate|gaya|gay[aei]|gyi|gya|aayeg[aei]|aaeg[aei]|ayeg[aei]|aat[aei]|aat|aana|ana|aaya|aayi|mileg[aei]|milna|mil|milta|chahiye|chaiye|chahie|chaht[aei]|sakt[aei]|sakhta|lag(eg[aei]|ta|ti|na)?|nahi+n?|nai|nhi|nah[ie]|mat|na|aur|or|ya|lekin|magar|par|pe|pas+|paas|pads|se|ko|ka|ki|ke|bhi|bhee|to|toh|hi|liye|liya|sath|saath|bahu?t|bohu?t|bhot|bahot|jyada|zyada|jaldi|abhi|ab|phir|fir|kabhi|sab|sabhi|acch?[aei]|ach+[aei]|sahi|galat|shadi|shaadi|sadi|saadi|vivah|byah|rist[aei]|risht[aei]|rishton?|naukri|nokri|pyar|pyaar|pati|patni|ladk[aei]|ladka|beta|beti|bacch?[aei]|paisa|paise|ghar|dil|zindagi|jindagi|jeevan|jivan|saal|sal|mahin[aei]|din|log|baat|bat|bata(o|iye|ye|do|na)?|likho|likhiye|bolo|boliye|pasand|wapas|vapas|dost|kaam|kam|samay|upay|dusr[aei]|doosr[aei]|pehl[aei]|pahl[aei]|namaste|ji)$/;
   var ENW = /^(the|a|an|i|im|my|mine|myself|am|are|was|were|will|would|should|shall|can|could|does|did|do|have|has|had|been|be|being|what|when|where|which|who|why|how|if|this|that|these|those|there|he|she|they|we|you|your|his|her|him|them|our|us|it|its|and|but|not|of|for|with|from|about|in|on|at|by|after|before|get|getting|got|go|going|come|coming|back|find|give|tell|know|think|feel|want|need|make|take|start|leave|ever|any|some|more|most|good|right|time|soon|really|still|again|next|now|please)$/;
   function langOf(q, fallback) {
+    if (/[\u0980-\u09FF]/.test(q)) return "bn";
     if (/[\u0900-\u097F]/.test(q)) return "hi";
     var h = 0, e = 0;
     String(q).toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).forEach(function (w) { if (!w) return; if (HIW.test(w)) h++; if (ENW.test(w)) e++; });
+    if (BNP) return e > h && !/\b(ami|amar|amake|tumi|tomar|apni|apnar|ache|achhe|hobe|kobe|keno|kemon|bhalo|biye|korbo|korbe|jabe|pabo|ki)\b/i.test(q) ? "en" : "bn";   // Bengali typed in English letters: answered in Bengali
     return h > e ? "hi" : e > h ? "en" : (fallback || "hi");
   }
   // "Hindi me likho", "in English please": the language asked for by name, and whether the message says nothing else
   function langAsked(q) {
+    if (/^\s*(?:(?:in|please|pls|answer|reply|write)\s+)*(?:bengali|bangla|বাংলায়|বাংলা|बांग्ला|बंगाली)(?:\s+(?:me|mein|mai|please|te|likho|likhun|bolo|bolun|में|लिखो|লিখুন|বলুন|লেখো|বলো))*[\s.!।]*$/i.test(q)) return { l: "bn", only: true };
     var s = " " + String(q).toLowerCase().replace(/[^a-z\u0900-\u097F\s]/g, " ").replace(/\s+/g, " ") + " ";
     var hi = /( hind[ie]e? | hindhi |हिंदी|हिन्दी)/.test(s), eng = /( english | inglish | angre[zj]i |अंग्रेज़?ी|अंग्रेजी|इंग्लिश)/.test(s);
     if (hi === eng) return null;
@@ -171,7 +176,7 @@
     var says = / (me|mei|mein|mai|main|m|in|to|ko|please|pls|plz) |में|मे /.test(s) || !rest.length;
     return says && rest.length <= 4 && (rest.length === 0 || /likh|bol|bata|jawab|answer|reply|write|speak|लिख|बोल|बता|जवाब|उत्तर/.test(s)) ? { l: hi ? "hi" : "en", only: rest.length === 0 } : null;
   }
-  var POS3 = { hi: ["अभी की स्थिति", "रुकावट", "परिणाम"], en: ["Where things stand", "The obstacle", "The outcome"] };
+  var POS3 = { hi: ["अभी की स्थिति", "रुकावट", "परिणाम"], en: ["Where things stand", "The obstacle", "The outcome"], bn: ["এখনকার অবস্থা", "বাধা", "পরিণাম"] };
   function deck() { return (window.JT_TAROT && window.JT_TAROT.deck) || []; }
   function byId(id) { var d = deck(); for (var i = 0; i < d.length; i++) if (d[i].id === id) return d[i]; return null; }
   function rnd(n) { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } }
@@ -185,18 +190,21 @@
     picked.forEach(function (p, i) { var s = p.card.yesNoWeight || 50; if (p.reversed) s = s > 55 ? Math.max(25, s - 28) : Math.min(62, s + 14); t += s * w[i]; });
     return Math.min(98, Math.max(18, Math.round(t)));
   }
-  function cname(c, lang) { return lang === "en" ? c.nameEn : String(c.nameHi || c.nameEn).replace(/\s*\(.*$/, ""); }
+  function cname(c, lang) { var h = String(c.nameHi || c.nameEn).replace(/\s*\(.*$/, ""); return lang === "en" ? c.nameEn : lang === "bn" ? BNW(h) : h; }
+  // short Bengali meaning of a card: the same card texts as the one-card pages (tarot-cards.js), turned by bn-runtime.js
+  function bnCard(p) { var L = window.JT_TCARDS || [], n = p.card.nameEn; for (var i = 0; i < L.length; i++) if (L[i].e === n) return { m: BNW(p.reversed ? L[i].rh : L[i].uh), a: BNW(L[i].ah) }; return { m: "", a: "" }; }
 
   // ---------- the reading ----------
   // R = the open reading: {sig, q, name, lang, ctx, cards:[[name, rev]], thread:[{r,t}], sug, state:"wait|ok|fb|pay", pend}
   var R = null;
   function rule(q) { return window.JTGuard ? window.JTGuard.rule(q) : ""; }
   // health, court, debt, luck: the third card is not an "outcome"; nothing here may sound like a forecast
-  var POSC = { hi: ["अभी मन की स्थिति", "क्या भारी लग रहा है", "ताक़त कहाँ से मिलेगी"], en: ["How you feel now", "What weighs on you", "Where strength can come from"] };
+  var POSC = { hi: ["अभी मन की स्थिति", "क्या भारी लग रहा है", "ताक़त कहाँ से मिलेगी"], en: ["How you feel now", "What weighs on you", "Where strength can come from"], bn: ["এখন মনের অবস্থা", "কী ভারী লাগছে", "শক্তি কোথা থেকে আসবে"] };
   // a short follow-up without a subject of its own ("mann ki shanti ke liye kya karu") stays under the rule of the question before it
   function hardQ(q) { if (kind(q)) return q; if (!R || topicOf(q) !== "life") return ""; for (var i = R.thread.length - 1; i >= 0; i--) if (R.thread[i].r === "u" && !R.thread[i].same && R.thread[i].t !== q) return kind(R.thread[i].t) ? R.thread[i].t : ""; return ""; }
   function address(q) {
     var all = (R && R.q ? R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" ") + " " : "") + q;
+    if (BNP && !/[\u0900-\u097F]/.test(q)) return "VISITOR: address as আপনি; Bengali verbs have no gender.";
     if (/\b(mere|mera|merey) (pati|husband|boyfriend|bf)\b|\bmy (husband|boyfriend|bf)\b|\b(chahti|karti|rahi|sakti) (hu|hun|hoon)\b|मेरे पति|(चाहती|करती|रही|सकती) (हूँ|हूं)/i.test(all)) return "VISITOR: a woman (her own words show it).";
     if (/\bmeri (patni|wife|biwi|girlfriend|gf)\b|\bmy (wife|girlfriend|gf)\b|\b(chahta|karta|raha|sakta) (hu|hun|hoon)\b|मेरी पत्नी|(चाहता|करता|रहा|सकता) (हूँ|हूं)/i.test(all)) return "VISITOR: a man (his own words show it).";
     return "VISITOR: man or woman is not known, so write आप चाहते हैं / कर रहे हैं / चाहेंगे, never चाहती हैं / रही हैं / चाहेंगी.";
@@ -204,16 +212,17 @@
   function kind(q) { return window.JTGuard ? window.JTGuard.kind(q) : ""; }
   function care(q) { return window.JTGuard ? window.JTGuard.careWord(q) : ""; }
   function cardCtx(info) {
-    var hi = info.lang !== "en", hq = hardQ(info.q || "");
-    if (hq && info.picked.length === 3) info.pos = POSC[hi ? "hi" : "en"];
-    var lines = ["READING LANGUAGE: " + (hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
+    var bn = info.lang === "bn", hi = info.lang !== "en" && !bn, hq = hardQ(info.q || "");
+    if (hq && info.picked.length === 3) info.pos = POSC[bn ? "bn" : hi ? "hi" : "en"];
+    if (bn) info.pos = info.pos.map(BNW);
+    var lines = ["READING LANGUAGE: " + (bn ? "Bengali in Bengali script — write the whole reply in Bengali, headings included" : hi ? "Hindi in Devanagari — write the whole reply in Hindi, headings included" : "English") + ".",
       (info.same === 2 ? "NO NEW QUESTION — the visitor only acknowledged the last answer; these are the cards already read" :
         info.same ? "SAME QUESTION, SAME CARDS — the visitor only asked for the last answer in this language. Give the same reading of these same cards again, complete, in the READING LANGUAGE; same verdict, no comment about the language" :
         info.follow ? "NEW QUESTION, NEW DRAW — fresh cards drawn just now for this question only (read these, not earlier cards)" : "TAROT CARDS (drawn by the visitor just now") + ", in spread order; " + info.picked.length + "-card spread):"];
     info.picked.forEach(function (p, i) {
       var c = p.card, rev = !!p.reversed, clip = function (s) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
       var mean = rev ? (hi ? c.reversedHi : c.reversedEn) || c.reversedEn : (hi ? c.uprightHi : c.uprightEn) || c.uprightEn;
-      lines.push((i + 1) + ". Heading to use: " + info.pos[i] + " — " + cname(c, info.lang) + (rev ? (hi ? " (उल्टा)" : " (reversed)") : "") + " [card: " + c.nameEn + (rev ? ", reversed" : ", upright") + "]" +
+      lines.push((i + 1) + ". Heading to use: " + info.pos[i] + " — " + cname(c, info.lang) + (rev ? (bn ? " (উল্টো)" : hi ? " (उल्टा)" : " (reversed)") : "") + " [card: " + c.nameEn + (rev ? ", reversed" : ", upright") + "]" +
         (c.element ? "; element " + c.element : "") + (c.grahaEn ? "; graha " + c.grahaEn : "") + "; meaning: " + clip(mean) +
         (c.feelingsEn && /love|marriage/.test(info.topic) ? "; feelings: " + clip(c.feelingsEn) : "") + (c.careerEn && /career|money/.test(info.topic) ? "; work: " + clip(c.careerEn) : ""));
     });
@@ -244,13 +253,13 @@
     // nothing for sale under a question about illness, court, debt or fear; no "when will I marry" report for someone who speaks of a husband or wife
     var all = R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" "), hard = kind(all) || (window.JTGuard && window.JTGuard.kind(R.q));
     if (tp === "marriage" && /\bpati\b|patni|husband|\bwife\b|\bbiwi\b|sasural|पति|पत्नी|बीवी|ससुराल/i.test(all)) tp = "life";
-    var o = tp === "nazar" || hard ? null : OFFER[tp] || OFFER.y27, e = R.lang === "en", base = document.documentElement.lang === "en" ? "/en/" : "/";
-    var talk = '<a class="tt-lk" data-of="talk" href="' + base + 'consultation.html">' + esc(e ? "Talk to the astrologer, from ₹301" : "ज्योतिषी से बात, ₹301 से") + "</a>";
+    var o = tp === "nazar" || hard ? null : OFFER[tp] || OFFER.y27, e = R.lang === "en", base = document.documentElement.lang === "en" ? "/en/" : BNP ? "/bn/" : "/", E2 = BNP ? "/en/" : base;
+    var talk = '<a class="tt-lk" data-of="talk" href="' + E2 + 'consultation.html">' + esc(e ? "Talk to the astrologer, from ₹301" : "ज्योतिषी से बात, ₹301 से") + "</a>";
     if (hard) return "";
-    var kd = '<a class="' + (o ? "tt-lk" : "tt-btn") + '" data-of="free" href="' + base + 'kundali-form.html">' + esc(e ? "Free kundali" : "मुफ़्त कुंडली बनाएँ") + "</a>";
+    var kd = '<a class="' + (o ? "tt-lk" : "tt-btn") + '" data-of="free" href="' + base + (BNP ? "kundali" : "kundali-form") + '.html">' + esc(e ? "Free kundali" : "मुफ़्त कुंडली बनाएँ") + "</a>";
     return '<div class="tt-ai-of"><b>' + esc(o && tp === "love" ? (e ? "Look at this bond from your birth chart" : "यह रिश्ता अपनी जन्म कुंडली से देखें") : o ? (e ? "Look at the timing from your birth chart" : "अनुकूल समय जन्म कुंडली से देखें") : (e ? "Look at this from your birth chart too" : "यही बात जन्म कुंडली से भी देखें")) + "</b><p>" +
       (o ? esc(o[e ? 5 : 4]) + (e ? ". PDF report" : "। PDF रिपोर्ट") + (o[1] && !ABROAD ? ", ₹" + o[1] : "") + (e ? "." : "।") : esc(e ? "From your birth date, time and place." : "जन्म तिथि, समय और जगह से।")) + "</p>" +
-      (o ? '<a class="tt-btn" data-of="' + o[0].replace(".html", "") + '" href="' + base + o[0] + '">' + esc(o[e ? 3 : 2]) + "</a>" : kd) +
+      (o ? '<a class="tt-btn" data-of="' + o[0].replace(".html", "") + '" href="' + (o[0] === "mera-2027.html" ? E2 : base) + o[0] + '">' + esc(o[e ? 3 : 2]) + "</a>" : kd) +
       '<div class="tt-ai-lks">' + (o ? kd : "") + talk + "</div></div>";
   }
   // the written answer, put in the order a worried person needs it: the short answer, when, what to do; the card-by-card part opens on a tap.
@@ -264,9 +273,9 @@
     var is = function (rx) { for (var i = 0; i < secs.length; i++) if (rx.test(secs[i].h)) return secs.splice(i, 1)[0]; return null; };
     var cards = [], rest = [];
     if (hard || !picked.length) return md(m);
-    var sum = is(/^(सार|सारांश|संक्षेप|निष्कर्ष|summary|in short|the short|overall|bottom line)/i), when = sum && is(/^(कब|समय|when|timing)/i);
+    var sum = is(/^(सार|सारांश|संक्षेप|निष्कर्ष|সার|সংক্ষেপ|সোজা কথা|মূল কথা|summary|in short|the short|overall|bottom line)/i), when = sum && is(/^(कब|समय|কবে|কখন|সময়|when|timing)/i);
     if (!sum || !sum.b.join("").trim()) return md(m);
-    secs.forEach(function (x) { var p = picked.filter(function (c) { return x.h.indexOf(cname(c.card, "hi")) >= 0 || x.h.toLowerCase().indexOf(cname(c.card, "en").toLowerCase()) >= 0; })[0]; if (p) cards.push([x, p]); else rest.push(x); });
+    secs.forEach(function (x) { var p = picked.filter(function (c) { return x.h.indexOf(cname(c.card, "hi")) >= 0 || (BNP && x.h.indexOf(cname(c.card, "bn")) >= 0) || x.h.toLowerCase().indexOf(cname(c.card, "en").toLowerCase()) >= 0; })[0]; if (p) cards.push([x, p]); else rest.push(x); });
     if (!cards.length) return md(m);
     return '<div class="tt-sum">' + md(sum.b.join("\n")) + (when ? md(when.b.join("\n")) : "") + "</div>" +
       rest.map(function (x) { return "<h4>" + esc(x.h) + "</h4>" + md(x.b.join("\n")); }).join("") +
@@ -277,6 +286,7 @@
   function waitCards() {
     if (R.thread.length > 1 || hardQ(R.q)) return "";
     return '<ul class="tt-wait">' + turnPicked({ d: R.d }).map(function (p) { var c = p.card, e = R.lang === "en";
+      if (BNP && !e) return "<li><b>" + esc(cname(c, "bn")) + (p.reversed ? " (উল্টো)" : "") + "</b> " + esc(bnCard(p).m) + "</li>";
       return "<li><b>" + esc(cname(c, R.lang)) + (p.reversed ? (e ? " (reversed)" : " (उल्टा)") : "") + "</b> " + esc(p.reversed ? (e ? c.reversedEn : c.reversedHi) : (e ? c.uprightEn : c.uprightHi)) + "</li>"; }).join("") + "</ul>";
   }
   function paint(host) {
@@ -335,7 +345,7 @@
   }
 
   // a later question: {r:"u", t, d:[[cardId, reversed]...], p: meter %, l: language}; drawn once, kept through a payment
-  var ACK = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?)$/i;   // same list as Code.gs
+  var ACK = /^(?:ok+|okay|okk?ay|k|h+m+|(?:thik|theek|thk) ?(?:hai|he|h)?(?: ji)?|thanks?|thank ?(?:you|u)|thx|ty|dhanya?w?v?aa?d|shukriya|ac+h+a+(?: ji)?|nice|good|great|ठीक(?: है)?(?: जी)?|धन्यवाद|शुक्रिया|अच्छा(?: जी)?|ঠিক আছে|ধন্যবাদ|আচ্ছা|হুম)$/i;   // same list as Code.gs
   function newTurn(q) {
     if (ACK.test(q.replace(/[\s.!,।]+/g, " ").trim()) && R.d && R.d.length) {   // "ok", "thanks": nothing asked, so no new cards
       return { r: "u", t: q, d: R.d, p: R.p, l: R.lang, same: 2, q0: q, pos: R.d.length === 3 ? null : R.pos };
@@ -442,7 +452,8 @@
     if (kind(info.q) && v) { var mt = v.querySelector(".tt-meter"), vh = v.querySelector("h2"); if (mt) mt.remove(); if (vh) vh.textContent = T("आपके कार्ड", "Your cards");
       fb.innerHTML = '<p class="tt-panel">' + esc(T("ऐसी बात का फ़ैसला कार्ड से नहीं होता: सेहत के लिए डॉक्टर और क़ानूनी या पैसे के मामले में उसके जानकार से ज़रूर मिलें।", "Cards cannot decide a matter like this: please see a doctor about health, and a qualified adviser about law or money.")) + "</p>"; }
     var asked = langAsked(info.q);
-    info.lang = asked ? asked.l : langOf(info.q, info.lang === "en" ? "en" : "hi");
+    info.lang = asked ? asked.l : langOf(info.q, info.lang === "en" ? "en" : BNP ? "bn" : "hi");
+    if (BNP) fb.innerHTML = info.picked.map(function (p) { var b = bnCard(p); return '<p class="tt-panel"><b>' + esc(cname(p.card, "bn")) + (p.reversed ? " (উল্টো)" : "") + "</b><br>" + esc(b.m) + " " + esc(b.a) + "</p>"; }).join("");   // backup when no answer comes
     if (info.picked.length === 3) info.pos = POS3[info.lang];
     R = { sig: sig, q: info.q, name: info.name || "", lang: info.lang, force: asked ? asked.l : "", d: info.picked.map(function (p) { return [p.card.id, !!p.reversed]; }), p: info.prob, pos: info.pos, ctx: cardCtx(info), thread: [], sug: [], state: "wait", pend: null,
       cards: info.picked.map(function (p) { return [p.card.nameEn, String(p.card.nameHi || "").replace(/\s*\(.*$/, ""), !!p.reversed]; }) };

@@ -32,8 +32,9 @@ def translate(m, page):
         raw = m[a:b]; lead = raw[:len(raw) - len(raw.lstrip())]; tail = raw[len(raw.rstrip()):]
         m = m[:a] + lead + tr(t, miss) + tail + m[b:]
     m = re.sub(r'>(\s*₹[\d,]+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
-    m = re.sub(r'\b(href|src)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
+    m = re.sub(r'\b(href|src|data-full)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
     m = re.sub(r'(data-p=")hi-', r"\1en-", m)
+    m = re.sub(r'(</(?:a|b|i)>)\s+(-[\u0980-\u09FF])', r'\1\2', m)
     return m, miss
 SHELL = rd("bn/kundali-milan.html"); BH = SHELL[SHELL.index("<header"):SHELL.index("<main")]; BF = SHELL[SHELL.index('<footer class="jt-footer'):SHELL.rindex("</footer>") + 9]
 def build(page):
@@ -68,11 +69,13 @@ def build(page):
     tail = s[s.rindex("</footer>") + 9:]; tail = re.sub(r'<script src="(?:reviews-data|jt-reviews)[^>]*></script>', "", tail)
     head += f'<script type="application/ld+json">{J}</script>\n{STYLE}\n'
     head += f'<script src="bn-words.js?v={RV}"></script>\n<script src="bn-runtime.js?v={RV}"></script>\n'
+    if page == "tarot.html":   # card meanings for the waiting list, and one language per page
+        head += '<script src="tarot-cards.js?v=2" defer></script>\n<style>.tt-lang{display:none!important}</style>\n'
     body = re.search(r"<body[^>]*>", s)[0]
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + page, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + page, len(out), "Hindi left:", left[:6]); return True
-RV = 1   # raise after every change of bn-words.js or bn-runtime.js
+RV = 2   # raise after every change of bn-words.js or bn-runtime.js
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob
