@@ -720,7 +720,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241574").then(function () {
+    script("jt-call.js?v=202612241575").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1173,7 +1173,7 @@
       }
       if (sugg.length) nx.insertAdjacentHTML("beforeend", qRows(sugg, "next"));
       if (typeof j.left === "number" && (j.left <= 1 || j.left === 3)) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 3 ? T("3 प्रश्न बाक़ी हैं, सबसे ज़रूरी सवाल पहले पूछिए।", "3 questions left: ask what matters most first.") : j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
-      if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=2"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
+      if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=3"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
       var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
       if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }

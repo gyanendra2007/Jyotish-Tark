@@ -319,7 +319,7 @@
         if (at) at.insertAdjacentElement("beforebegin", fh); else w.appendChild(fh);
         fh.addEventListener("click", function () { R.fbn = key; });
         var put = function () { window.JTFB.api = API; window.JTFB.add(fh, { q: uu && uu.t, a: au.t, p: "tara", lang: R.lang, sid: SID, test: ls("jt-test") || undefined }); };
-        if (window.JTFB) put(); else { var sc = document.createElement("script"); sc.src = (/\/(en|bn)\//.test(location.pathname) ? "../" : "") + "jt-fb.js?v=2"; sc.onload = put; document.head.appendChild(sc); }
+        if (window.JTFB) put(); else { var sc = document.createElement("script"); sc.src = (/\/(en|bn)\//.test(location.pathname) ? "../" : "") + "jt-fb.js?v=3"; sc.onload = put; document.head.appendChild(sc); }
       }
     }
     var f = w.querySelector(".tt-ai-f");

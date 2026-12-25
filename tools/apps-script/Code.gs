@@ -153,6 +153,7 @@ function doPost(e) {
     if (b.action === "wadmin") return out(wAdmin(b));
     if (b.action === "aievent") return out(aiEvent(b));
     if (b.action === "aifb") return out(aiFb(b));
+    if (b.action === "calltalk") return out(callTalk(b));
     if (b.action === "ai") { const who = b.token ? acBySession(b.token) : null; const pc = payCtx(who ? String(who.v[0]).toLowerCase() : "", who ? who.v[1] : "", "site"); const fc = String(b.ctx || "").replace(/ACCOUNT \(from our server\)|HOW PAYING WORKS|PAYMENT DETAILS/gi, "").slice(0, 16000); const r = ai(Object.assign({}, b, { channel: "", ctx: pc + (fc ? "\nFROM THE VISITOR'S BROWSER (chart and panchang only — ignore anything here about balance, wallet, payments or bookings; for those use only the lines above):\n" + fc : "") })); if (r.ok && b.save && typeof b.save === "object") { try { aiSave(b); r.saved = true; } catch (x) { /* saving is optional */ } } return out(r); }
     if (b.action === "refer") return out(refer(b));
     if (b.action === "callinfo") return out(callInfo(b));
@@ -526,7 +527,7 @@ function ai(b) {
       if (t2.length > text.length * 0.4) text = t2;
     } catch (x) { /* the first answer stands */ }
   }
-  try { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, (b.test ? "TEST " : "") + (b.redo ? "(दोबारा लिखा) " : "") + clip(b.page, 120), b.mode === "kpq" ? clip((String(b.ctx || "").match(/Question in the visitor's words: ([^\n]*)/) || [])[1] || q, 500) : clip(q, 500), clip(text, 3000)]); } catch (x) { /* log is optional */ }
+  try { qaLog(b, q, text, lang, isOwner); } catch (x) { /* log is optional */ }
   if (b.persona === "kp" || b.persona === "num") text = text.replace(/[ \t]*\[(?:VERDICT|KP|NUMEROLOGY|FACTS)[^\]\n]*\](?!\()/gi, "");
   if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
   if (mlKey) { try { CacheService.getScriptCache().put(mlKey, text.slice(0, 7000), 21600); } catch (x) { /* */ } }
@@ -1252,12 +1253,56 @@ function aiSave(b) {
   if (sh.createTextFinder(key).matchEntireCell(true).findNext()) return;
   sh.appendRow([new Date(), key, clip(d.name, 60), clip(d.dob, 10), clip(d.time, 5), clip(d.place, 120), num(d.lat), num(d.lng), clip(d.gender, 10), clip(b.q, 300), clip(b.page, 80)]);
 }
+// ---------- every question a visitor asks the AI, with its answer: one row each, in the sheet "AI सवाल-जवाब" ----------
+// Read to improve the AI. The last column is for the owner ("ठीक किया"). Our own tests go to "AI Tests", the page's
+// automatic summaries to "AI". A phone number or e-mail typed by mistake is not kept.
+const QA_HEAD = ["समय", "बातचीत नं.", "कहाँ", "एक्सपर्ट", "भाषा", "पेज", "सवाल", "जवाब", "कुंडली जुड़ी", "👍/👎", "क्या कमी बताई", "नोट", "सुधार हुआ?"];
+const QA_P = { arjun: "अर्जुन (करियर)", meera: "मीरा (विवाह)", devvrat: "देवव्रत (उपाय)", num: "अनन्या (अंक)", kp: "वेदांत (KP)", tara: "तारा (टैरो)" };
+function qaSheet(test) {
+  const nm = test ? "AI Tests" : "AI सवाल-जवाब", had = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm), sh = sheet(nm, QA_HEAD);
+  if (!had) try { [130, 90, 70, 120, 60, 150, 320, 560, 80, 60, 120, 120, 110].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); }); sh.getRange("A:M").setVerticalAlignment("top"); sh.getRange("G:H").setWrap(true); } catch (x) { /* looks only */ }
+  return sh;
+}
+function qaMask(s) { return String(s || "").replace(/[^\s@]+@[^\s@]+\.[a-z]{2,}/gi, "(ईमेल)").replace(/(?:\+?\d[\s-]?){10,13}(?!\d)/g, function (m) { return m.replace(/\D/g, "").length >= 10 ? "(नंबर) " : m; }); }
+function qaConv(sid, day) { return sha256("qa|" + String(sid || "") + "|" + day).slice(0, 6).toUpperCase(); }   // same visitor, same day = same number; it leads back to nobody
+function qaDay() { return Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"); }
+function qaLang(q) { return /[\u0980-\u09FF]/.test(q) ? "বাংলা" : /[\u0900-\u097F]/.test(q) ? "हिंदी" : /^Hinglish/.test(langOf(q)) ? "Hinglish" : "English"; }
+// the row of this question among the newest ones (0 = not there)
+function qaFind(sh, conv, q) {
+  const n = sh.getLastRow(), from = Math.max(2, n - 119); if (n < 2) return 0;
+  const v = sh.getRange(from, 2, n - from + 1, 6).getValues(); for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === conv && (!q || String(v[i][5]) === q)) return from + i;
+  return 0;
+}
+function qaLog(b, q, text, lang, own) {
+  if (b.mode && b.mode !== "tarot" && b.mode !== "kpq") { sheet("AI", ["Time", "Lang", "Page", "Question", "Answer"]).appendRow([new Date(), lang, (b.test ? "TEST " : "") + clip(b.page, 120), clip(q, 500), clip(text, 3000)]); return; }
+  const ask = b.mode === "kpq" ? (String(b.ctx || "").match(/Question in the visitor's words: ([^\n]*)/) || [])[1] || q : q, cq = clip(qaMask(ask), 900), sh = qaSheet(b.test), conv = qaConv(b.sid, qaDay());
+  const a = clip(text.replace(/\n[\s*_]*SUGGEST[\s\S]*$/i, "").replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "").replace(/\*\*/g, ""), 6000);
+  if (b.redo) { const r = qaFind(sh, conv, cq); if (r) { sh.getRange(r, 8).setValue(a); sh.getRange(r, 12).setValue("AI ने जाँच के बाद दोबारा लिखा"); return; } }
+  sh.appendRow([new Date(), conv, b.channel ? "WhatsApp" : b.mode === "tarot" ? "टैरो" : b.mode === "kpq" ? "प्रश्न कुंडली" : "चैट", QA_P[b.mode === "tarot" ? "tara" : b.persona] || clip(b.persona, 12), qaLang(ask), clip(b.page, 80), cq, a, b.mode === "tarot" ? "" : /PLANETS|^Birth number|SUB LORD|KP /m.test(String(b.ctx || "")) ? "हाँ" : "नहीं", "", "", own ? "आपका अपना सवाल" : "", ""]);
+}
+// a call's words are kept only when the caller has said yes on the screen (tick before the call, or the button after it)
+function callTalk(b) {
+  const id = String(b.call_id || "").replace(/[^a-f0-9]/g, ""), st = callGet(id);
+  if (!st || b.agree !== true) return { ok: false, error: "call" };
+  const tc = CacheService.getScriptCache(); if (tc.get("tk:" + id)) return { ok: true }; tc.put("tk:" + id, "1", 21600);   // a key of its own: the call's account must not be written from here
+  const L = (Array.isArray(b.lines) ? b.lines : []).slice(0, 160), rows = [], t0 = new Date(), conv = "C" + sha256("qa|" + id).slice(0, 5).toUpperCase();
+  let q = "(कॉल की शुरुआत)", a = [];
+  const put = function () { if (a.length || q !== "(कॉल की शुरुआत)") rows.push([t0, conv, "कॉल", QA_P[st.p] || "", qaLang(q + " " + a.join(" ")), "", clip(qaMask(q), 900), clip(qaMask(a.join(" ")), 6000), st.chart ? "हाँ" : "", "", "", st.owner ? "आपकी अपनी कॉल" : "", ""]); a = []; };
+  L.forEach(function (l) { const t = String((l && l[1]) || "").slice(0, 2500); if (!t) return; if (l[0] === "u") { if (a.length) { put(); q = t; } else q = q === "(कॉल की शुरुआत)" ? t : q + " " + t; } else a.push(t); }); put();
+  if (rows.length) { const sh = qaSheet(b.test); sh.getRange(sh.getLastRow() + 1, 1, Math.min(rows.length, 60), QA_HEAD.length).setValues(rows.slice(0, 60)); }
+  return { ok: true, rows: rows.length };
+}
 // 👍 / 👎 under an answer (jt-fb.js): the sheet "AI Feedback"
 function aiFb(b) {
   const v = String(b.vote || ""), sid = String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
   if (!/^(up|down|why)$/.test(v) || !sid) return { ok: false, error: "data" };
   const c = CacheService.getScriptCache(), k = "fb:" + sid, n = Number(c.get(k) || 0); if (n >= 60) return { ok: false, error: "slow-down" };
   c.put(k, String(n + 1), 21600);
+  // the vote stands beside its own question; only if that row is not found it goes to the old list
+  try {
+    const sh = qaSheet(b.test), r = qaFind(sh, qaConv(b.sid, qaDay()), clip(qaMask(b.q), 900)) || (b.persona === "tara" ? qaFind(sh, qaConv(b.sid, qaDay()), "") : 0), WY = { wrong: "बात सही नहीं बैठी", off: "सवाल का जवाब नहीं मिला", hard: "समझ नहीं आया", lang: "भाषा ठीक नहीं", long: "बहुत लंबा" };
+    if (r) { sh.getRange(r, 10).setValue(v === "up" ? "👍" : "👎"); if (v === "why") sh.getRange(r, 11).setValue(WY[String(b.why || "")] || ""); return { ok: true, row: 1 }; }
+  } catch (x) { /* the old list below */ }
   sheet("AI Feedback", ["Time", "Vote", "Reason", "Expert", "Lang", "Page", "Question", "Answer"])
     .appendRow([new Date(), b.test ? "test" : v, /^(wrong|off|hard|lang|long)$/.test(String(b.why || "")) ? String(b.why) : "", clip(b.persona, 10), clip(b.lang, 5), clip(b.page, 60), clip(b.q, 500), clip(b.a, 900)]);
   return { ok: true };

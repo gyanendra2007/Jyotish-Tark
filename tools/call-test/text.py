@@ -15,5 +15,5 @@ async def run(b, me, site):
                 if same >= 6 and not await pg.locator(".jt-ai-dots").count() and len(now) > len(before) + len(q) + 60: break
             i0 = last.rfind(q); print("\nQ:", q, "(%d s)" % (i - 5), "\nA:", last[i0 + len(q):] if i0 >= 0 else last[-1500:], flush=True)
         # the vote under an answer reaches the sheet (written as "test")
-        print("vote:", await pg.evaluate("Promise.race([fetch(window.JTFB.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'aifb',vote:'up',q:'test',a:'test',persona:'arjun',sid:'calltest1',test:'1'})}).then(r=>r.text()),new Promise(r=>setTimeout(()=>r('no reply in 20 s'),20000))])"))
+        print("vote:", await pg.evaluate("Promise.race([fetch(window.JTFB.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'aifb',vote:'up',q:[...document.querySelectorAll('.jt-ai-u')].pop().innerText.trim(),a:'test',persona:'arjun',sid:localStorage.getItem('jt-ai-sid'),test:'1'})}).then(r=>r.text()),new Promise(r=>setTimeout(()=>r('no reply in 20 s'),20000))])"))
         print("page errors:", errs); await ctx.close()

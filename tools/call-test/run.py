@@ -35,6 +35,7 @@ async def one(b, name):
     s = SC[name]; print("\n########", name, flush=True)
     ctx = await b.new_context(viewport={"width": 390, "height": 844}, permissions=["microphone"], locale="hi-IN", timezone_id="Asia/Kolkata")
     pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200])); await pg.add_init_script(HOOK)
+    await pg.add_init_script("try{localStorage.setItem('jt-test','1')}catch(e){}")
     if s["me"]: await pg.add_init_script("if(!localStorage.getItem('jt_me'))localStorage.setItem('jt_me',%s)" % json.dumps(json.dumps(s["me"])))
     t0 = time.time(); started = {}
     pg.on("request", lambda r: started.__setitem__(r, time.time()))
@@ -79,6 +80,10 @@ async def one(b, name):
         if buf: print("%6s AI: %s" % (at, buf)); buf = ""; at = ""
         if k != "TURN-END": print("%6s %s: %s" % (t, k, v))
     if buf: print("%6s AI: %s" % (at, buf))
+    try:   # the caller agrees after the call: the words go to the sheet (our own runs to "AI Tests")
+        if await pg.locator('[data-c="end"]').count(): await pg.locator('[data-c="end"]').click(timeout=4000)
+        await pg.locator('[data-c="tkeep"]').click(timeout=8000); await pg.wait_for_timeout(6000); print("kept:", await pg.locator(".jtc-kept").inner_text())
+    except Exception as e: print("kept: not checked", str(e)[:120])
     print("asked", n, "of", len(s["say"]), "| page errors:", errs); await ctx.close()
 async def main():
     with wave.open("/tmp/quiet.wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\0\0" * 160000)

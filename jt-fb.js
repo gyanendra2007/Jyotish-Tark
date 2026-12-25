@@ -8,7 +8,7 @@
   var R = [["wrong", "बात मुझ पर सही नहीं बैठी", "It didn't fit me", "আমার সঙ্গে মেলেনি"], ["off", "सवाल का जवाब नहीं मिला", "My question wasn't answered", "প্রশ্নের উত্তর পাইনি"], ["hard", "समझ नहीं आया", "Hard to understand", "বুঝতে পারিনি"], ["lang", "भाषा ठीक नहीं थी", "Wrong language", "ভাষা ঠিক ছিল না"], ["long", "बहुत लंबा था", "Too long", "খুব লম্বা"]];
   var btn = "min-height:44px;min-width:44px;padding:6px 14px;border:1.5px solid #B9A88E;border-radius:12px;background:#FFFFFF;color:#2B1810;font:600 15px/1.3 inherit;font-family:inherit;cursor:pointer";
   function send(o, v, why) {
-    try { fetch(window.JTFB.api || API, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "aifb", vote: v, why: why || "", q: String(o.q || "").slice(0, 500), a: String(o.a || "").slice(0, 900), persona: o.p || "", lang: o.lang || "", page: o.page || location.pathname.split("/").slice(-2).join("/"), sid: o.sid || "", test: o.test || undefined }) }).catch(function () { /* */ }); } catch (e) { /* */ }
+    try { fetch(window.JTFB.api || API, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "aifb", vote: v, why: why || "", q: String(o.q || "").slice(0, 900), a: String(o.a || "").slice(0, 900), persona: o.p || "", lang: o.lang || "", page: o.page || location.pathname.split("/").slice(-2).join("/"), sid: o.sid || "", test: o.test || undefined }) }).catch(function () { /* */ }); } catch (e) { /* */ }
     try { if (window.gtag) window.gtag("event", "ai_vote", { vote: v, why: why || "", persona: o.p || "" }); } catch (e) { /* */ }
   }
   function add(host, o) {

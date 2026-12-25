@@ -92,6 +92,7 @@
     ".jtc details{margin:14px 0 0;text-align:left;background:rgba(0,0,0,.2);border-radius:8px;padding:10px 12px}.jtc summary{cursor:pointer;font-weight:700;color:#F5D98B}.jtc details p{font-size:16px;line-height:1.5;margin:8px 0 0}" +
     ".jtc-live{display:block;width:max-content;max-width:100%;margin:10px auto 0;padding:0;font-size:16px;font-weight:600}.jtc-live.ok{color:#86EFAC}.jtc-live.no{color:#FCA5A5}.jtc-live.mid{color:#FDE68A}" +
     ".jtc-btn2.full{display:block;width:100%;margin:10px 0 0}" +
+    ".jtc-keep{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin:14px 0 0;font-size:15px;line-height:1.5;color:#EBD9C0;text-align:left;cursor:pointer}.jtc-keep,.jtc-keep span{color:#EBD9C0!important}.jtc-keep input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#E9C46A}" +
     ".jtc-note{margin:12px 0 0;text-align:center;font-size:15px;color:#EBD9C0}" +
     "html.jtd body .jtc .jtc-av,html.jtd body .jtc .jtc-go{background:#F3E2C0!important;color:#4D1A1D!important}" +
     "@media (prefers-reduced-motion:reduce){.jtc-av.talk::after{animation:none;opacity:.8}}";
@@ -155,7 +156,8 @@
       (can && busy ? '<p class="jtc-bal">' + T("सभी लाइनें अभी व्यस्त हैं — आमतौर पर 5–10 मिनट में खाली हो जाती हैं।", "All lines are busy — they usually free up in 5–10 minutes.") + "</p>" + wait :
        can && fbusy ? '<p class="jtc-bal">' + T("मुफ़्त मिनट तब मिलते हैं जब लाइन खाली हो। अभी तुरंत बात करनी हो तो नीचे से मिनट लें।", "Free minutes are given when a line is free. To talk right now, get minutes below.") + "</p>" + wait :
        can ? '<p class="jtc-bal">' + (info.owner ? T("मालिक मोड — बिना सीमा", "Owner mode — no limit") : info.free && info.free >= sec ? T("पहली कॉल के " + minsText(sec) + " मुफ़्त 🎁", "Your first call: " + minsText(sec) + " free 🎁").replace(" 🎁", "") : T("आपके पास " + minsText(sec) + " बाकी", "You have " + minsText(sec) + " left")) + "</p>" +
-        '<button type="button" class="jtc-go" data-c="start">' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" + '<p class="jtc-note">' + T("ईयरफ़ोन लगाकर, शांत जगह से बात करें — आवाज़ साफ़ रहेगी।", "Use earphones in a quiet spot for the clearest sound.", "ইয়ারফোন লাগিয়ে শান্ত জায়গা থেকে কথা বলুন — আওয়াজ পরিষ্কার থাকবে।") + "</p>" : busy ? wait : "") +
+        '<button type="button" class="jtc-go" data-c="start">' + T(p.s[0] + " से बात शुरू करें", "Start the call with " + p.s[1]) + "</button>" +
+        '<label class="jtc-keep"><input type="checkbox" data-keep' + (lsGet("jt-call-keep", "") === "1" ? " checked" : "") + "><span>" + T("मेरी बातचीत के शब्द AI सुधारने के लिए रख सकते हैं। नाम और जन्म की जानकारी हटाकर; आवाज़ कभी नहीं रखी जाती।", "You may keep the words of my call to improve the AI, with my name and birth details removed. The sound is never kept.", "AI আরও ভালো করতে আমার কথাগুলো রাখতে পারেন। নাম ও জন্মের তথ্য বাদ দিয়ে; আওয়াজ কখনও রাখা হয় না।") + "</span></label>" + '<p class="jtc-note">' + T("ईयरफ़ोन लगाकर, शांत जगह से बात करें — आवाज़ साफ़ रहेगी।", "Use earphones in a quiet spot for the clearest sound.", "ইয়ারফোন লাগিয়ে শান্ত জায়গা থেকে কথা বলুন — আওয়াজ পরিষ্কার থাকবে।") + "</p>" : busy ? wait : "") +
       '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
       '<div class="jtc-card"><h3>' + (can ? T("और मिनट लें", "Get more minutes") : T("कॉल के लिए मिनट चुनें", "Choose minutes for the call")) + "</h3>" +
       '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>₹99</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
@@ -189,7 +191,8 @@
     if (c === "x") { if (C && !C.over) return end("user"); return close(); }
     if (c === "notmine") { if (C && !C.over) return; O.dropChart(); O.hasChart = false; plans(lastInfo, ""); return; }
     if (c === "chart") { if (C && !C.over) return; close(); if (O.addChart) O.addChart(); return; }
-    if (c === "start") return start(t);
+    if (c === "start") { var kp = box && box.querySelector("[data-keep]"); if (kp) lsSet("jt-call-keep", kp.checked ? "1" : ""); return start(t); }
+    if (c === "tkeep") return keepTalk(t);
     if (c === "end") return end("user");
     if (c === "mute") { if (!C) return; C.muted = !C.muted; t.setAttribute("aria-pressed", String(C.muted)); var sm = t.parentNode.querySelector("small.m"); if (sm) sm.textContent = C.muted ? T("माइक बंद", "Muted") : T("माइक", "Mic"); return; }
     if (c === "refer") { script("jt-refer.js?v=2").then(function () { window.JTRefer.open({ onSpent: function (k) { if (k === "call" && ov && !(C && !C.over)) open(O); } }); }).catch(function () { /* */ }); return; }
@@ -932,6 +935,7 @@
     var spent = Math.round((Date.now() - C.t0) / 1000), lines = C.lines.slice();
     track("call_end", { persona: O.persona, why: why, seconds: spent });
     summary(why, spent, lines, null);
+    if (lsGet("jt-call-keep", "") === "1" && lines.some(function (l) { return l[0] === "u"; })) keepTalk(null);
     if (C.id && !C.beaconed) post("callend", { call_id: C.id, fail: why === "fail" && !C.ever, stat: statText() }).then(function (r) { if (r && r.dost) { try { localStorage.removeItem("jt-dost"); if (r.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ } } if (ov && r && r.ok) summary(why, r.used, lines, r.seconds); }).catch(function () { /* */ });
   }
   // what the voice line would cost on Google's paid plan (dollars per million tokens, December 2026: input text 0.75,
@@ -953,6 +957,36 @@
     var when = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
     return T("ज्योतिष तर्क — " + p.s[0] + " से बातचीत", "Jyotish Tark — conversation with " + p.s[1], "জ্যোতিষ তর্ক — " + p.s[0] + "-এর সঙ্গে কথা") + "\n" + when + "\n\n" +
       lines.map(function (l) { return (l[0] ? T("आप", "You", "আপনি") : T(p.s[0], p.s[1])) + ": " + l[1]; }).join("\n\n") + "\n\n— jyotishtark.in\n" + (lsGet("jt-owner", "") && C ? "[owner check: " + statText() + "]\n" : "");
+  }
+  // The words of a call go to the site's sheet only with the caller's yes. Name, birth details, phone numbers are taken out here, in the browser.
+  var LASTID = "", MONX = /जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|अक्तूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर|january|february|march|april|\bmay\b|june|july|august|september|october|november|december|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর/i;
+  function cleanTalk(lines) {
+    var L = lines.filter(function (l) { return !l[2]; }).map(function (l) { return [l[0] === "u" ? "u" : "a", String(l[1] || "")]; }), names = {}, asked = 0;
+    var NOT = /^(गुरु|पंडित|आचार्य|आचार्या|माता|पिता|माँ|हाँ|हां|जी|भाई|बहन|दीदी|हनुमान|शिव|राम|गणेश|लक्ष्मी|विष्णु|कृष्ण|दुर्गा|सरस्वती|शनि|सूर्य|नमस्ते|अच्छा|ज्ञानेंद्र जी से)$/;
+    var add = function (w) { w = w.replace(/[^\u0900-\u097F\u0980-\u09FFA-Za-z]/g, ""); if (w.length > 1 && !NOT.test(w) && !/^(मेरा|नाम|है|मैं|हूँ|my|name|is|am|this|it|hi|hello|yes|जी|मेरी|बोल|रहा|रही|the)$/i.test(w)) names[w] = 1; };
+    L.forEach(function (l) {
+      if (l[0] === "a") { if (/शुभ नाम|आपका नाम|your (good )?name|নাম/i.test(l[1])) asked = 1; (l[1].match(/([^\s,।!?]+) जी(?=[\s,।!?]|$)/g) || []).forEach(function (x) { add(x.replace(/ जी$/, "")); }); }
+      else if (asked === 1) { asked = 2; if (l[1].split(/\s+/).length < 9 && !/[?]|कैसे|कब|क्या/.test(l[1])) l[1].split(/\s+/).forEach(add); }
+      var m = l[1].match(/(?:मेरा नाम|my name is|i am|আমার নাম)\s+([^\s,।.!?]+)(?:\s+([^\s,।.!?]+))?/i); if (m && l[0] === "u" && asked < 3 && !/preparing|working|not|a$/i.test(m[1])) { add(m[1]); if (m[2] && !/^(है|हूँ|and|है।)$/.test(m[2])) add(m[2]); }
+    });
+    [((lastBuyer() || {}).n || ""), (function () { try { return ((O.chartInfo && O.chartInfo()) || {}).name || ""; } catch (e) { return ""; } })()].forEach(function (n) { String(n).split(/\s+/).forEach(add); });
+    var ks = Object.keys(names).sort(function (a, b) { return b.length - a.length; }), re = ks.length ? new RegExp("(^|[^\\u0900-\\u097F\\u0980-\\u09FFA-Za-z])(?:" + ks.join("|") + ")(?![\\u0900-\\u097F\\u0980-\\u09FFA-Za-z])", "gi") : null;
+    return L.map(function (l) {
+      var t = l[1].replace(/[^।?!\n]+[।?!]*/g, function (s) {   // a sentence that holds a birth date, time or place
+        var y = /(19\d\d|200\d|201\d)|उन्नीस सौ|nineteen/i.test(s);
+        return y && (MONX.test(s) || /\d{1,2}\s*[\/.-]\s*\d{1,2}/.test(s) || /जन्म|born|birth/i.test(s)) || l[0] === "u" && /बजकर|\d+\s*(बजे|am\b|pm\b)/i.test(s) && /\d/.test(s) ? " (जन्म की जानकारी) " : s;
+      }).replace(/(?:\+?\d[\s-]?){10,13}/g, "(नंबर) ");
+      if (l[0] === "u" && t.indexOf("(जन्म की जानकारी)") >= 0) t = "(जन्म की जानकारी) " + (t.match(/[^।?!]*[?]/g) || []).join(" ").replace(/\(जन्म की जानकारी\)/g, "");   // the town is often said in the next breath
+      if (re) t = t.replace(re, "$1(नाम)").replace(re, "$1(नाम)").replace(/\(नाम\)( \(नाम\))+/g, "(नाम)");
+      return [l[0], t.replace(/\s+/g, " ").trim()];
+    }).filter(function (l) { return l[1]; });
+  }
+  function lastBuyer() { try { return JSON.parse(lsGet("jt-call-buyer", "{}")); } catch (e) { return {}; } }
+  function keepTalk(btn) {
+    if (!LAST || !LAST.length || !LASTID) return;
+    var say = function (m) { var n = box && box.querySelector(".jtc-kept"); if (n) n.textContent = m; if (btn) btn.remove(); };
+    var test; try { test = localStorage.getItem("jt-test") || undefined; } catch (e) { /* */ }
+    return post("calltalk", { call_id: LASTID, agree: true, lines: cleanTalk(LAST), test: test }).then(function (r) { if (r && r.ok) say(T("धन्यवाद। बातचीत नाम और जन्म की जानकारी हटाकर भेज दी गई।", "Thank you. The conversation was sent, without your name and birth details.", "ধন্যবাদ। নাম ও জন্মের তথ্য বাদ দিয়ে কথোপকথন পাঠানো হয়েছে।")); }).catch(function () { /* stays on the phone */ });
   }
   function saveTalk(kind, btn) {
     if (!LAST || !LAST.length) return;
@@ -978,7 +1012,7 @@
     }
   }
   function summary(why, used, lines, leftSec) {
-    var p = P[O.persona], b = shell(); LAST = lines;
+    var p = P[O.persona], b = shell(); LAST = lines; LASTID = (C && C.id) || ""; var yes = lsGet("jt-call-keep", "") === "1", told = lines.some(function (l) { return l[0] === "u"; });
     var title = why === "fail" ? T("लाइन अभी व्यस्त है 🙏", "The line is busy right now 🙏") : why === "time" ? T("आपके मिनट पूरे हुए 🙏", "Your minutes are used up 🙏") : why === "drop" ? T("कॉल कट गई", "The call dropped") : T("कॉल समाप्त 🙏", "Call ended 🙏");
     b.innerHTML = head(p) + '<div class="jtc-sum"><p class="big">' + title + "</p>" +
       (why === "fail" ? '<p class="jtc-st">' + T(P[O.persona].s[0] + " अभी दूसरी कॉल पर हैं। कोई पैसा नहीं कटा — 5–10 मिनट में फिर कोशिश करें।", P[O.persona].s[1] + " is on another call. Nothing was charged — please try again in 5–10 minutes.") + "</p>" : '<p class="jtc-st">' + T("बातचीत: ", "Talked: ") + esc(minsText(Math.max(0, Math.round(used || 0))) || "0") + "</p>") +
@@ -986,7 +1020,8 @@
       (lines.length ? "<details><summary>" + T("बातचीत पढ़ें", "Read the conversation") + "</summary>" + lines.map(function (l) { return "<p" + (l[0] ? ' style="color:#C9A98A"' : "") + "><b>" + (l[0] ? T("आप", "You") : esc(T(p.s[0], p.s[1]))) + ":</b> " + esc(l[1]) + "</p>"; }).join("") + "</details>" +
         '<div class="jtc-save"><button type="button" data-c="tsave">' + T("बातचीत सेव करें", "Save the conversation", "কথোপকথন সেভ করুন") + '</button>' +
         '<button type="button" data-c="' + (navigator.share ? "tshare" : "tcopy") + '">' + (navigator.share ? "📤 " + T("भेजें / नोट्स में रखें", "Send / keep in notes", "পাঠান / নোটে রাখুন") : "📋 " + T("कॉपी करें", "Copy", "কপি করুন")) + "</button></div>" +
-        '<p class="jtc-note">' + T("बातचीत सिर्फ़ आपके फ़ोन में सेव होती है — हमारे पास नहीं।", "The conversation is saved only on your device — not with us.", "কথোপকথন শুধু আপনার ফোনে সেভ হয় — আমাদের কাছে নয়।") + "</p>" : "") +
+        '<p class="jtc-note">' + (yes && told ? "" : T("बातचीत सिर्फ़ आपके फ़ोन में सेव होती है, हमारे पास नहीं।", "The conversation is saved only on your device, not with us.", "কথোপকথন শুধু আপনার ফোনে সেভ হয়, আমাদের কাছে নয়।")) + "</p>" +
+        (told && LASTID && !yes ? '<button type="button" class="jtc-btn2 full" data-c="tkeep">' + T("AI सुधारने के लिए यह बातचीत भेजें", "Send this conversation to improve the AI", "AI আরও ভালো করতে এই কথোপকথন পাঠান") + '</button><p class="jtc-note">' + T("नाम और जन्म की जानकारी हटाकर जाएगी, आवाज़ नहीं।", "It goes without your name and birth details, and without the sound.", "নাম ও জন্মের তথ্য বাদ দিয়ে যাবে, আওয়াজ নয়।") + "</p>" : "") + '<p class="jtc-note jtc-kept" role="status"></p>' : "") +
       '<div class="jtc-btns"><button type="button" class="jtc-go" data-c="again">' + T("फिर से बात करें", "Talk again") + '</button><button type="button" class="jtc-btn2" data-c="refer">' + (lsGet("jt-gift", "") === "1" ? T("आपका इनाम आया है — चुनें", "You have a gift — choose it") : T("दोस्त को भेजें, दोनों को इनाम", "Invite a friend, both get a gift")) + '</button><button type="button" class="jtc-btn2" data-c="done">' + T("चैट पर लौटें", "Back to the chat") + "</button></div></div>";
   }
 
