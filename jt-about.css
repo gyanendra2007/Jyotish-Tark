@@ -1,0 +1,6 @@
+/* JYOTISH TARK: about page (hi, en, bn), on top of jt-report.css and jt-kundali.css */
+.ab-w { display: grid; gap: 20px; } #main .ab-w img { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; border: 2px solid #B8892B; }
+#main .ab-n { display: grid; grid-template-columns: 1fr 1fr; margin: 28px 0 0; border-top: 1px solid #E8DCC4; } #main .ab-n div { padding: 14px 8px 14px 0; border-bottom: 1px solid #E8DCC4; } #main .ab-n dt { font-size: 16px; line-height: 1.45; color: #6B5444; } #main .ab-n dd { margin: 0; font: 400 24px/1.35 var(--jt-serif); color: #7A1F1F; } html.jtd #main .ab-n dd { color: #F2B880 !important; }
+.ab-go { display: grid; gap: 12px; margin-top: 28px; max-width: 480px; } #main .ab-go .kn-btn { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; margin: 0; }
+@media (min-width: 760px) { .ab-w { grid-template-columns: minmax(0, 1fr) 220px; gap: 40px; align-items: start; } #main .ab-w img { width: 220px; height: 220px; order: 2; } #main .ab-n { grid-template-columns: repeat(4, 1fr); } }
+#main .ab-p li { display: block; } #main .ab-p li::before { content: none; } #main .ab .rp-ol li > span, #main.ab .rp-ol li > span { font-weight: 600; } #main.ab .rp-ol small { font-weight: 400; margin-top: 2px; }
