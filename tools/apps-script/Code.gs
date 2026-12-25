@@ -1184,7 +1184,7 @@ function callThink(b) {
     (P.g === "f" ? "GRAMMAR: you are a woman — feminine Hindi forms for yourself (देख रही हूँ, बताऊँगी).\n" : "GRAMMAR: you are a man — masculine Hindi forms for yourself (देख रहा हूँ, बताऊँगा).\n") +
     callerLine(b) + "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\n\n";
   const user = note + (facts ? "FACTS (worked out by the website from the caller's kundali just now):\n" + facts + "\n\n" : "FACTS: none — the caller has not given birth details yet.\n\n") +
-    (talk ? "THE CALL SO FAR (everything on the \"You\" lines is already said — do not say it again, bring new reasons):\n" + talk + "\n\n" : "") + callSaid(b.hist) + (b.short ? "SHORT ANSWER the caller has just been told (it is final; do not say it again, give the reasons behind it): " + String(b.short).slice(0, 400) + "\n\n" : "") + (b.care ? "CARE: " + clip(b.care, 900) + "\n\n" : "") + "Caller's question (spoken): " + q;
+    (talk ? "THE CALL SO FAR (everything on the \"You\" lines is already said — do not say it again, bring new reasons):\n" + talk + "\n\n" : "") + callSaid(b.hist) + (b.short ? "SHORT ANSWER the caller has just been told (it is final; do not say it again, give the reasons behind it): " + String(b.short).slice(0, 400) + "\n\n" : "") + (b.care ? "CARE: " + clip(b.care, 2200) + "\n\n" : "") + "Caller's question (spoken): " + q;
   const models = callModels(b, pr);
   const g = callGen(models, key, callRules(lang, "CALL ANSWER") + (expertRules(pid) ? "\n\n" + expertRules(pid) : ""), user, 3000, 0.6, "low");   // the short answer is being spoken meanwhile (some 15 s), so there is time to think
   let text = g.text, err = g.err;
