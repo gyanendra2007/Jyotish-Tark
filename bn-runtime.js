@@ -34,7 +34,8 @@
   }
   function tr(s) {
     if (memo[s] != null) return memo[s];
-    var t = whole(s);
+    var t = whole(s), h = t == null && s.match(/^([,;·]\s+|[^\u0900-\u097F,।?!]{1,40},\s+)([\u0900-\u097F][\s\S]*)$/);   // "Priya, <sentence>" or ", <sentence>" after a name
+    if (h) { t = whole(h[2]); if (t != null) return (memo[s] = h[1] + t); }
     if (t == null && DEV.test(s)) {
       var ss = s.match(/[^।.?!]+[।.?!]*\s*/g) || [];
       if (ss.length > 1) { var ok = 0, js = ss.map(function (x) { var y = x.trim(), z = DEV.test(y) ? whole(y) : y; if (z == null && /[।.]$/.test(y)) { z = whole(y.slice(0, -1)); if (z != null) z += "।"; } if (z == null) { z = y; } else ok++; return z; }); if (ok === ss.length) return (memo[s] = js.join(" ")); }

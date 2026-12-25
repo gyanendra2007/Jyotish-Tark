@@ -76,7 +76,7 @@ def build(page):
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + page, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + page, len(out), "Hindi left:", left[:6]); return True
-RV = 3   # raise after every change of bn-words.js or bn-runtime.js
+RV = 4   # raise after every change of bn-words.js or bn-runtime.js
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob
@@ -84,6 +84,7 @@ def after():
     for f in glob.glob(R + "bn/*.html"):
         x = open(f, encoding="utf-8").read(); y = x
         for p in have: y = re.sub(r'href="(?:en/)?' + re.escape(p) + r'(["#?])', rf'href="bn/{p}\1', y)
+        y = re.sub(r'href="bn/([^"]+)" hreflang="en" lang="en"', r'href="en/\1" hreflang="en" lang="en"', y)   # "In English" links stay English
         if y != x: open(f, "w", encoding="utf-8").write(y)
     for p in have:
         for f in (p, "en/" + p):

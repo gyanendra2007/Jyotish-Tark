@@ -364,7 +364,8 @@
 
   function share(names, prob) {
     const hi = S.lang === "hi";
-    const msg = hi
+    const bn = document.documentElement.lang === "bn" && window.JT_BNR;
+    const msg = bn ? `Jyotish Tark-এ বিনামূল্যে ট্যারো রিডিং করলাম।\nআমার কার্ড: ${names.split(" · ").map(window.JT_BNR).join(" · ")}\n\nআপনিও নিজের প্রশ্ন জিজ্ঞেস করুন:\nhttps://jyotishtark.in/bn/tarot.html` : hi
       ? `मैंने Jyotish Tark पर मुफ़्त टैरो रीडिंग की (${window.JT_ASK ? window.JT_ASK.topicName() : ""})।\nमेरे ${S.picked.length} कार्ड: ${names}\nअनुकूलता संकेत: ${prob}%\n\nआप भी अपना प्रश्न पूछें:\nhttps://jyotishtark.in/tarot.html`
       : `I did a free tarot reading on Jyotish Tark (${window.JT_ASK ? window.JT_ASK.topicName() : ""}).\nMy ${S.picked.length} cards: ${names}\nFavourability: ${prob}%\n\nAsk your own question:\nhttps://jyotishtark.in/tarot.html`;
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");

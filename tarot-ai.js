@@ -81,9 +81,9 @@
     if (window.JTVoice) window.JTVoice.attach(ta, { lang: en() ? "en" : BNP ? "bn" : "hi", label: BNW(T("बोलकर लिखें", "Speak instead")) });
     // a link from a tarot topic page (tarot.html?q=love_return) opens with that question written in
     var fromLink = A.state.q !== "custom" && /[?&]q=/.test(location.search) ? A.questionText() : "";
-    ta.value = fromLink || ss("jt-tarot-q") || "";
-    ta.addEventListener("input", syncState); ta.setAttribute("aria-label", T("अपना सवाल लिखें", "Write your question"));
-    var chips = $$(".tt-tp", box), mark = function () { chips.forEach(function (b, i) { b.setAttribute("aria-pressed", String(ta.value === TP[i][2] || ta.value === TP[i][3])); }); };
+    ta.value = BNW(fromLink) || ss("jt-tarot-q") || "";
+    ta.addEventListener("input", syncState); ta.setAttribute("aria-label", BNW(T("अपना सवाल लिखें", "Write your question")));
+    var chips = $$(".tt-tp", box), mark = function () { chips.forEach(function (b, i) { b.setAttribute("aria-pressed", String(ta.value === BNW(TP[i][2]) || ta.value === TP[i][3])); }); };
     ta.addEventListener("input", mark); mark();
     chips.forEach(function (b, i) { b.addEventListener("click", function () {
       var ready = !ta.value.trim() || TP.some(function (t) { return ta.value === t[2] || ta.value === t[3]; });   // never over the visitor's own words
@@ -312,7 +312,7 @@
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>";
       if (R.state === "ok") h += offerHTML();
       h += '<div class="tt-ai-more"><h3>' + esc(T("कुछ और पूछना है?", "Anything else on your mind?")) + "</h3><p>" + esc(T("हर नए सवाल के लिए नए कार्ड निकलते हैं।", "New cards are drawn for every new question.")) + "</p>" + chipsHTML(R.sug || []) + '<form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
-        esc(T("अपना सवाल लिखें", "Write your question")) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
+        esc(BNW(T("अपना सवाल लिखें", "Write your question"))) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
     }
     w.innerHTML = h;
     w.querySelectorAll("[data-ci]").forEach(function (x) { var c = byId(x.getAttribute("data-ci")); if (c && window.JT_TAROT_FACE) x.appendChild(window.JT_TAROT_FACE(c, !!x.getAttribute("data-rv"), R.lang)); });
