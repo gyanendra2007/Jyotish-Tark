@@ -32,7 +32,7 @@
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.dost) try { localStorage.removeItem("jt-dost"); if (j.dost === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }
       if (!j || !j.ok || !j.text) throw new Error((j && j.error) || "no answer");
-      return String(j.text).replace(/\n?[ \t]*\**SUGGEST\**:[\s\S]*$/i, "").replace(/\[F\d+\]/g, "").trim();
+      return String(j.text).replace(/\n?[ \t]*\**SUGGEST\**:[\s\S]*$/i, "").replace(/\s*\[F\d+\]/g, "").replace(/[ \t]+([।,.])(?=\s|$)/g, "$1").trim();
     });
   }
   var CSS = ".jtl{margin:16px 0;padding:16px 18px;border:2px solid #E8C77A;border-radius:16px;background:linear-gradient(180deg,#FFFBF2,#FFF6E3)}" +
