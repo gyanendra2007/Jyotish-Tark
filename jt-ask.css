@@ -1,0 +1,7 @@
+/* JYOTISH TARK: ask your kundali (hi, en, bn), on top of jt-report.css, jt-kundali.css and jt-milan.css */
+#main.rp.qk .kn-f { max-width: 480px; margin-top: 20px; } .qk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .qk-two > .kn-e { grid-column: 1 / -1; }
+body.ak-done #calc, #akOut:empty { display: none; } #akOut { padding-top: 8px; } #main.rp.qk #akPre q { font-weight: 600; } #main.rp .gm-pay-ok h2 { font-size: 24px; }
+#akOut .ak-a { margin-top: 16px; } #akOut details { scroll-margin-top: 76px; } #akOut details > div { padding-bottom: 20px; } #akOut details p { padding: 0; } #main.rp #akOut details :is(p, ul) + :is(p, ul) { margin-top: 10px; }
+#main.rp #akOut ul { margin: 0; padding: 0; list-style: none; } #akOut li { padding: 8px 0; border-bottom: 1px solid #E8DCC4; font-size: 18px; line-height: 1.45; color: #2B1810; } #akOut li small { display: block; font-size: 15px; color: #6B5444; }
+#main.rp #akOut .ak-vd { font-size: 18px; color: #2B1810; } .ak-v { font-weight: 600; } .ak-v.g { color: #166534; } .ak-v.m { color: #8A4B08; } .ak-v.w { color: #9A3412; } #main.rp #akOut .ak-why { font-size: 15px; line-height: 1.55; color: #6B5444; }
+#akMiss .gm-go { display: grid; gap: 12px; }

@@ -49,7 +49,7 @@ def build(page):
     head = re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*', lambda m: m[1] + esc(TT.split(" | ")[0]), head)
     head = re.sub(r'\s*<meta name="keywords"[^>]*>', "", head)
     head = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + U + "bn/" + file, head).replace('content="hi_IN"', 'content="bn_IN"')
-    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head).replace("og-naam-en.png", "og-naam-bn.png").replace("og-prashna-en.png", "og-prashna-bn.png").replace("og-tools-en.png", "og-tools-bn.png").replace("og-akshar-en.png", "og-akshar-bn.png")
+    head = re.sub(r'(images/og-[a-z0-9-]+-)hi\.png', r"\1en.png", head).replace("og-naam-en.png", "og-naam-bn.png").replace("og-prashna-en.png", "og-prashna-bn.png").replace("og-ask-en.png", "og-ask-bn.png").replace("og-tools-en.png", "og-tools-bn.png").replace("og-akshar-en.png", "og-akshar-bn.png")
     head = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', "", head)
     alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{file if h == "bn" else page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")))
     head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{file}">' + alt, head, count=1)
@@ -70,6 +70,7 @@ def build(page):
     tail = s[s.rindex("</footer>") + 9:]; tail = re.sub(r'<script src="(?:reviews-data|jt-reviews)[^>]*></script>', "", tail)
     head += f'<script type="application/ld+json">{J}</script>\n{STYLE}\n'
     head += f'<script src="bn-words.js?v={RV}"></script>\n<script src="bn-runtime.js?v={RV}"></script>\n'
+    if page == "kundali-se-poochho.html": head = re.sub(r"calc-ask\.js\?v=(\d+)", r"calc-ask-bn.js?v=\1", head)
     if page == "numerology.html": head += '<script src="jt-num-bn.js?v=1" defer></script>\n'
     if page == "shishu-naam-report.html": head += '<script src="baby-bn.js?v=1" defer></script>\n'
     if page == "tarot.html":   # card meanings for the waiting list, and one language per page
@@ -78,7 +79,7 @@ def build(page):
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + file, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + file, len(out), "Hindi left:", left[:6]); return True
-RV = 7   # raise after every change of bn-words.js or bn-runtime.js
+RV = 8   # raise after every change of bn-words.js or bn-runtime.js
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob
