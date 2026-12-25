@@ -11,7 +11,7 @@ site('shaadi', 'शुभ विवाह', 'शुभ विवाह — क�
 ''', '''
 var s="",i;for(i=0;i<41;i++){var x=i*30,y=16+Math.abs(Math.sin(i*Math.PI/8))*20;s+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+(i%2?"#f7a800":"#ff7a1a")+'"/><circle cx="'+x+'" cy="'+y+'" r="7" fill="'+(i%2?"#ffd15c":"#ffa65c")+'"/>';if(i%4===2)s+='<path d="M'+x+' '+(y+12)+'q-13 16 0 34q13-18 0-34z" fill="#7bc47f"/>'}DM.$("#to").innerHTML=s;
 var v=function(a){return DM.$("#"+a).value};function go(e){if(e)e.preventDefault();var r=JTCalc.ashtakoot(DM.moon(v("b1"),v("b2")),DM.moon(v("g1"),v("g2")));DM.$("#out").innerHTML='<b class="n">'+r.total+'</b> <span style="font-size:24px">/ 36 गुण</span><table>'+r.K.map(function(k){return "<tr><td>"+k.k+"</td><td>"+k.b+", "+k.g+"</td><td>"+k.s+" / "+k.max+"</td></tr>"}).join("")+"</table><p>अंक कम या ज़्यादा होना अकेले फ़ैसला नहीं है। पूरी राय के लिए दोनों की कुंडली दिखाएँ।</p>"}DM.$("#f").addEventListener("submit",go);if(/shot/.test(location.search))go();
-''', name='पं. आपका नाम', extra=['jt-calc.js?v=7'], theme='#0e5a43')
+''', name='पं. आपका नाम', extra=['jt-calc.js?v=8'], theme='#0e5a43')
 
 # ---------------------------------------------------------------- 7. South Indian jothidam: temple colours, square chart
 site('jothidam', 'Jothidam', 'Jothidam — South Indian astrologer website demo', 'family=Marcellus&family=Mulish:wght@400;700', '''

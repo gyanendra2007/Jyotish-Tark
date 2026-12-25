@@ -211,13 +211,13 @@ window.JTCalc = (function () {
     const x = cv.getContext("2d");
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#7A1F1F"); g.addColorStop(1, "#3B0F0F"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = "#E6C98A"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72); x.lineWidth = 2; x.strokeRect(54, 54, W - 108, H - 108);
-    x.textAlign = "center"; x.fillStyle = "#F1D99A"; x.font = "700 40px Mukta, sans-serif"; x.fillText("JYOTISH TARK · LUCKNOW", W / 2, 140);
-    x.fillStyle = "#FBF6EC"; x.font = "600 46px Mukta, sans-serif"; x.fillText(d.title || "", W / 2, 240);
-    if (d.sub) { x.font = "400 36px Mukta, sans-serif"; x.fillStyle = "#F6DDB8"; x.fillText(d.sub, W / 2, 300); }
+    x.textAlign = "center"; x.fillStyle = "#F1D99A"; x.font = "700 40px Mukta, 'Hind Siliguri', sans-serif"; x.fillText("JYOTISH TARK · LUCKNOW", W / 2, 140);
+    x.fillStyle = "#FBF6EC"; x.font = "600 46px Mukta, 'Hind Siliguri', sans-serif"; x.fillText(d.title || "", W / 2, 240);
+    if (d.sub) { x.font = "400 36px Mukta, 'Hind Siliguri', sans-serif"; x.fillStyle = "#F6DDB8"; x.fillText(d.sub, W / 2, 300); }
     x.beginPath(); x.arc(W / 2, 560, 200, 0, Math.PI * 2); x.fillStyle = "rgba(255,255,255,.08)"; x.fill(); x.strokeStyle = "#E6C98A"; x.lineWidth = 4; x.stroke();
-    x.fillStyle = "#FFFFFF"; x.font = `800 ${d.bigSize || 120}px Mukta, sans-serif`; x.fillText(d.big || "", W / 2, 560 + (d.bigSize || 120) / 3);
-    if (d.bigSub) { x.font = "600 38px Mukta, sans-serif"; x.fillStyle = "#F1D99A"; x.fillText(d.bigSub, W / 2, 700); }
-    x.font = "400 38px Mukta, sans-serif"; x.fillStyle = "#FBF6EC";
+    x.fillStyle = "#FFFFFF"; x.font = `800 ${d.bigSize || 120}px Mukta, 'Hind Siliguri', sans-serif`; x.fillText(d.big || "", W / 2, 560 + (d.bigSize || 120) / 3);
+    if (d.bigSub) { x.font = "600 38px Mukta, 'Hind Siliguri', sans-serif"; x.fillStyle = "#F1D99A"; x.fillText(d.bigSub, W / 2, 700); }
+    x.font = "400 38px Mukta, 'Hind Siliguri', sans-serif"; x.fillStyle = "#FBF6EC";
     let y = 860;
     (d.lines || []).slice(0, 6).forEach((t) => {
       // wrap
@@ -225,8 +225,8 @@ window.JTCalc = (function () {
       words.forEach((w) => { const tt = line ? line + " " + w : w; if (x.measureText(tt).width > W - 200) { x.fillText(line, W / 2, y); y += 54; line = w; } else line = tt; });
       if (line) { x.fillText(line, W / 2, y); y += 66; }
     });
-    x.fillStyle = "#F1D99A"; x.font = "700 42px Mukta, sans-serif"; x.fillText("jyotishtark.in", W / 2, H - 110);
-    x.font = "400 28px Mukta, sans-serif"; x.fillStyle = "#F6DDB8"; x.fillText(d.foot || "Free astrology calculator", W / 2, H - 70);
+    x.fillStyle = "#F1D99A"; x.font = "700 42px Mukta, 'Hind Siliguri', sans-serif"; x.fillText("jyotishtark.in", W / 2, H - 110);
+    x.font = "400 28px Mukta, 'Hind Siliguri', sans-serif"; x.fillStyle = "#F6DDB8"; x.fillText(d.foot || "Free astrology calculator", W / 2, H - 70);
     return cv;
   }
   async function share(d, file) {

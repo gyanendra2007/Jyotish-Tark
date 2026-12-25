@@ -29,7 +29,7 @@
   var PLACES = [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"];
   function chartReady() {
     return need([[function () { return window.Astronomy; }, "astronomy.min.js?v=1"], PLACES,
-      [function () { return window.JTKP; }, "kp-engine.js?v=4"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, EN ? "jt-calc-en.js?v=7" : "jt-calc.js?v=7"]]);
+      [function () { return window.JTKP; }, "kp-engine.js?v=4"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, EN ? "jt-calc-en.js?v=8" : "jt-calc.js?v=8"]]);
   }
 
   // ---------- fields ----------

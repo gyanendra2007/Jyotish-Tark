@@ -2,21 +2,13 @@
 (function () {
   "use strict";
   const C = window.JTCalc, { $, esc } = C;
-  C.css();
-  const host = $("#calcHost");
-  host.innerHTML = `<div class="jc-tabs" role="group" aria-label="कैसे देखें"><button class="jc-tab" type="button" data-m="birth" aria-pressed="true">जन्म विवरण से</button><button class="jc-tab" type="button" data-m="rashi" aria-pressed="false">मुझे अपनी राशि पता है</button></div>
-    <form id="yrForm" class="jc-f" novalidate>
-      <div class="jc-full jc-f" id="yrBirth">${C.fields("yr", { timeReq: false })}</div>
-      <label class="jc-full" id="yrRashiL" hidden>आपकी चंद्र राशि *<select id="yrRashi"><option value="">— राशि चुनें —</option>${C.RASHI.map((r, i) => `<option value="${i + 1}">${r} (${C.RASHI_EN[i]})</option>`).join("")}</select></label>
-      <div class="jc-full"><button class="jc-btn" type="submit">✨ मेरा 2027 देखें</button><p class="jc-err" id="yrErr" hidden></p></div>
-    </form><div id="yrRes" class="jc-res" aria-live="polite"></div>`;
+  const G = document.documentElement.lang, BN = G === "bn", LG = G === "hi" ? "hi" : "en", f = $("#yrForm"), out = $("#yrRes"); if (!f || !out) return;
+  const wd = (x) => (BN && window.JT_BNR ? window.JT_BNR(x) : x), nb = (x) => (BN ? String(x).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]) : String(x));
   C.placeSearch($("#yrPlace"), $("#yrPlaceList"));
-  let mode = "birth";
-  host.querySelectorAll(".jc-tab").forEach((b) => b.addEventListener("click", () => {
-    mode = b.dataset.m; host.querySelectorAll(".jc-tab").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    $("#yrBirth").hidden = mode !== "birth"; $("#yrRashiL").hidden = mode !== "rashi";
-  }));
-  const MON = C.MON;
+  let mode = "birth", LAST = null;
+  function setMode(m) { mode = m; $("#yrBirth").hidden = m !== "birth"; $("#yrRashiL").hidden = m !== "rashi"; const r = f.querySelector("[name=yrM][value=" + m + "]"); if (r) r.checked = true; }
+  f.querySelectorAll("[name=yrM]").forEach((r) => r.addEventListener("change", () => setMode(r.value)));
+  const MON = C.MON.map(wd), RS = C.RASHI.map(wd), dmy = (d) => nb(d.getUTCDate()) + " " + MON[d.getUTCMonth()] + " " + nb(d.getUTCFullYear());
   const SLUG = ["mesh", "vrishabh", "mithun", "kark", "singh", "kanya", "tula", "vrishchik", "dhanu", "makar", "kumbh", "meen"];
   const hFrom = (a, b) => ((b - a + 12) % 12) + 1;
   const FAV = { Sun: [3, 6, 10, 11], Mars: [3, 6, 11], Mercury: [2, 4, 6, 8, 10, 11], Jupiter: [2, 5, 7, 9, 11], Venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], Saturn: [3, 6, 11], Rahu: [3, 6, 11] };
@@ -28,22 +20,30 @@
   const PY = { 1: ["नई शुरुआत", "नई योजनाएँ, नया काम, आत्मनिर्भरता — जो बोएँगे वह 9 साल चलेगा।", "लाल / सुनहरा"], 2: ["साझेदारी", "धैर्य, रिश्ते और सहयोग का साल; जल्दबाज़ी नहीं, तालमेल।", "सफ़ेद / क्रीम"], 3: ["अभिव्यक्ति", "रचनात्मकता, सामाजिक मेल-जोल और अपनी बात कहने का साल।", "पीला"], 4: ["नींव", "मेहनत, अनुशासन और मज़बूत नींव बनाने का साल।", "नीला-ग्रे"], 5: ["बदलाव", "यात्रा, बदलाव और नए अनुभवों का साल; लचीले रहें।", "हरा"], 6: ["परिवार", "घर, प्रेम, ज़िम्मेदारी और सेवा का साल।", "गुलाबी"], 7: ["आत्मचिंतन", "सीखने, शोध और भीतर झाँकने का साल; अकेले समय की ज़रूरत।", "आसमानी / बैंगनी"], 8: ["उपलब्धि", "धन, पद और बड़े लक्ष्यों का साल; मेहनत का हिसाब मिलेगा।", "गहरा नीला"], 9: ["समापन", "पुराना छोड़ने, पूरा करने और देने का साल; अगले चक्र की तैयारी।", "लाल / मैरून"] };
   const red = (n) => { while (n > 9) n = String(n).split("").reduce((a, b) => a + +b, 0); return n; };
 
-  $("#yrForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const err = $("#yrErr"); let o = { name: "" }, R = 0;
-    if (mode === "rashi") { R = +$("#yrRashi").value; if (!R) { err.textContent = "कृपया अपनी राशि चुनें।"; err.hidden = false; return; } }
-    else { const r = C.read("yr", {}); o = r.o; if (r.miss.length) { err.textContent = "कृपया भरें: " + r.miss.join(", ") + "।"; err.hidden = false; return; } }
-    err.hidden = true; $("#yrRes").innerHTML = `<p>2027 के ग्रह-गोचर की गणना हो रही है…</p>`;
+  function bad(el, m) { const e = el.closest(".kn-r").querySelector(".kn-e"); e.textContent = m; e.hidden = !m; if (m) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); return m ? el : null; }
+  // full = true: the paid report needs the name, the time and the city too
+  function read(full) {
+    const n = $("#yrName"), t = $("#yrTime"), p = $("#yrPlace");
+    const b = [full ? bad(n, n.value.trim() ? "" : "नाम लिखिए।") : bad(n, ""), f.querySelector("[data-dmy]").jt.check(true), bad(t, full && !t.value ? "जन्म समय लिखिए।" : ""), bad(p, (full || p.value.trim()) && !p.dataset.lat ? "शहर सूची में से चुनिए।" : "")].filter(Boolean)[0];
+    if (b) { b.focus(); return null; }
+    return { name: n.value.trim(), dob: $("#yrDob").value, time: t.value, place: p.value.trim(), lat: parseFloat(p.dataset.lat), lng: parseFloat(p.dataset.lng) };
+  }
+  f.addEventListener("submit", (e) => {
+    e.preventDefault(); let o = { name: "" }, R = 0; const er = $("#yrErr"); er.hidden = true;
+    if (mode === "rashi") { const s = $("#yrRashi"); R = +s.value; if (bad(s, R ? "" : "राशि चुनिए।")) return s.focus(); }
+    else { o = read(false); if (!o) return; }
+    const b = f.querySelector("[type=submit]"), t = b.textContent; b.disabled = true; b.textContent = "2027 के ग्रह देखे जा रहे हैं…";
+    const end = (m) => { b.disabled = false; b.textContent = t; if (m) { er.textContent = m; er.hidden = false; } };
     C.ready(() => setTimeout(() => {
       try {
-        let note = "";
+        let two = null;
         if (mode === "birth") {
           if (o.time && !isNaN(o.lat)) R = C.chart(o).P.Moon.sign;
-          else { const d = C.dayMoon(o.dob); R = d.mid.sign; if (d.signChanges) note = "उस दिन चंद्रमा ने राशि बदली थी — सटीक राशि के लिए जन्म समय भरें।"; }
+          else { const d = C.dayMoon(o.dob); R = d.mid.sign; if (d.signChanges) two = [d.start.sign, d.end.sign]; }
         }
-        show(R, o, note);
-      } catch (er) { $("#yrRes").innerHTML = `<p class="jc-err">गणना नहीं हो सकी: ${esc(er.message)}</p>`; }
-    }, 30));
+        show(R, o, two); end();
+      } catch (x) { console.error(x); end("गणना नहीं हो सकी। एक बार फिर कोशिश कीजिए।"); }
+    }, 30), () => end("पेज पूरा नहीं खुला। इंटरनेट देखकर दोबारा कोशिश कीजिए।"));
   });
 
   const pos = (d) => window.JTKP.compute({ dob: d, time: "12:00", lat: 26.8467, lng: 80.9462, ayanamsa: "lahiri" }).planets;
@@ -60,7 +60,7 @@
     CACHE = { months, ev, start: pos("2027-01-01") };
     return CACHE;
   }
-  function show(R, o, note) {
+  function show(R, o, two) {
     const Y = year();
     const ms = Y.months.map((P, i) => { let s = 0; Object.keys(W).forEach((p) => { s += (FAV[p].includes(hFrom(R, P[p].sign)) ? 1 : -1) * W[p]; }); return { i, s, P }; });
     const sorted = ms.slice().sort((a, b) => b.s - a.s);
@@ -71,46 +71,74 @@
     const theme = avg >= 3 ? "उन्नति का वर्ष" : FAV.Jupiter.includes(jH) ? "अवसरों का वर्ष" : ss ? "धैर्य और मज़बूती का वर्ष" : avg >= -1 ? "संतुलन का वर्ष" : "मेहनत और तैयारी का वर्ष";
     const py = o.dob ? red(+o.dob.slice(8, 10) + +o.dob.slice(5, 7) + 2 + 0 + 2 + 7) : 0;
     const P0 = PY[py];
-    const evRows = Y.ev.map((e) => { const h = hFrom(R, e.sign), T = e.p === "Jupiter" ? JUP : e.p === "Saturn" ? SAT : RAH; return `<li><b>${C.dmy(e.d)} के आसपास — ${C.PN[e.p]} ${C.RASHI[e.sign - 1]} राशि में</b> (आपकी राशि से ${ORD[h - 1]} भाव): ${T[h - 1]}।</li>`; });
-    const nm = o.name || "आप";
-    const R0 = C.RASHI[R - 1];
-    $("#yrRes").innerHTML = `${note ? `<p class="jc-note">⚠️ ${esc(note)}</p>` : ""}
-      <div class="jc-big${avg >= 0 ? " ok" : ""}"><div class="v" style="font-size:1.9rem">${theme}</div><div class="t"><b>${esc(nm)} का 2027 (${R0} राशि)</b><br>साल की शुरुआत में गुरु आपकी राशि से ${ORD[jH - 1]} भाव (${JUP[jH - 1]}) और शनि ${ORD[sH - 1]} भाव (${SAT[sH - 1]}) में।</div></div>
-      <div id="yrAI"></div>
-      <div id="yrNext" style="margin:16px 0;padding:16px;border:2px solid #166534;border-radius:16px;background-color:#F0FDF4"><b style="display:block;font-size:18px;color:#14532D">इस साल आपके लिए सबसे ज़रूरी क्या है?</b><p style="margin:4px 0 12px;color:#2B1810">एक चुनिए। ज्योतिष एक्सपर्ट आगे बताएँगे, पहले 11 प्रश्न मुफ़्त।</p><div class="jc-act" style="margin:0"><button class="jc-btn l" type="button" data-yx="arjun" data-yq="मेरी चंद्र राशि ${R0} है। 2027 में मेरी नौकरी और काम कैसा रहेगा, और किस समय क्या करूँ?">💼 नौकरी व काम</button><button class="jc-btn l" type="button" data-yx="meera" data-yq="मेरी चंद्र राशि ${R0} है। 2027 मेरी शादी और रिश्ते के लिए कैसा रहेगा?">💍 शादी व रिश्ता</button><button class="jc-btn l" type="button" data-yx="arjun" data-yq="मेरी चंद्र राशि ${R0} है। 2027 में पैसे के मामले में कब आगे बढ़ूँ और कब सावधान रहूँ?">💰 पैसा</button><button class="jc-btn l" type="button" data-yx="arjun" data-yq="मेरी चंद्र राशि ${R0} है। 2027 में पढ़ाई और परीक्षा के लिए कौन सा समय अच्छा है?">📚 पढ़ाई</button><button class="jc-btn" type="button" data-yx="arjun" data-yc="1" style="background-color:#166534;border-color:#166534;color:#FFFFFF">📞 कॉल पर पूछें · पहले 2 मिनट मुफ़्त</button></div></div>
-      <h3>2027 के बड़े ग्रह-परिवर्तन और आप पर असर</h3>${evRows.length ? `<ul>${evRows.join("")}</ul>` : "<p>2027 में गुरु, शनि या राहु राशि नहीं बदलते — पूरा साल ऊपर वाली स्थिति रहेगी।</p>"}
-      <h3>सबसे अच्छे महीने</h3><div class="jc-chips">${best.map((x) => `<span class="jc-chip" style="background:#E3F4E7;border-color:#4F9D63;color:#14532D">✨ ${MON[x.i]}</span>`).join("")}</div>
-      <p class="jc-note">इन महीनों में ग्रह आपकी राशि के लिए सबसे अनुकूल भावों में हैं — नई शुरुआत, इंटरव्यू, ख़रीदारी या शुभ कार्य के लिए उपयोग करें।</p>
-      <h3>सावधानी वाले महीने</h3><div class="jc-chips">${hard.map((x) => `<span class="jc-chip">⚠️ ${MON[x.i]}</span>`).join("")}</div>
-      <p class="jc-note">इन महीनों में बड़े जोखिम, विवाद और जल्दबाज़ी के फ़ैसले टालें; सेहत और खर्च पर ध्यान दें।</p>
-      <h3>महीनेवार ग्राफ़</h3><p class="jc-note">ऊँचा = आपके लिए अधिक अनुकूल। हरा = सबसे अच्छे, नारंगी = सावधानी वाले महीने।</p><div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:120px;margin:6px 0 4px">${ms.map((x) => { const v = Math.round(15 + 85 * (x.s - lo) / (hi - lo || 1)); const c = best.includes(x) ? "#4F9D63" : hard.includes(x) ? "#C2410C" : "#D9B56A"; return `<div title="${MON[x.i]}" style="height:${v}%;border-radius:6px 6px 0 0;background:${c}"></div>`; }).join("")}</div><div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:12px;text-align:center">${MON.map((m) => m.slice(0, 3)).join("</div><div>").replace(/^/, "<div>")}</div></div>
-      ${P0 ? `<h3>अंक ज्योतिष: आपका पर्सनल ईयर ${py} — “${P0[0]}”</h3><p>${P0[1]} <b>2027 का शुभ रंग:</b> ${P0[2]}।</p>` : ""}
-      <div class="jc-act"><button class="jc-btn" type="button" id="yrShare">📲 मेरा 2027 कार्ड शेयर करें</button><a class="jc-btn l" href="${SLUG[R - 1]}-rashifal-2027.html">${R0} राशिफल 2027 विस्तार से</a></div>
-      <div id="vpHost"></div>
-      <div class="jc-up"><b>राशि सबकी एक जैसी होती है, कुण्डली नहीं।</b> 2027 में आपकी अपनी दशा कैसी है? — <a href="kp-astrology.html">KP विस्तृत रिपोर्ट ₹99 →</a> · <a href="numerology.html#nm-sample">अंक ज्योतिष रिपोर्ट →</a></div>
-      <p class="jc-note">यह गणना 2027 के वास्तविक ग्रह-गोचर (लाहिड़ी अयनांश) को आपकी चंद्र राशि से देखकर की गई है। यह सामान्य मार्गदर्शन है, गारंटी नहीं।</p>`;
-    $("#yrNext").addEventListener("click", (e) => {   // the AI expert carries on from the card (chat, or the call screen)
-      const b = e.target.closest("[data-yx]"); if (!b || !window.JT_ASK) return;
-      window.JT_AI_PERSONA = b.dataset.yx; if (b.dataset.yc) window.JT_AI_CALLNOW = 1;
-      C.track("calc_2027_next", { how: b.dataset.yc ? "call" : "chat" }); window.JT_ASK(b.dataset.yq || "");
-    });
-    $("#yrShare").addEventListener("click", () => C.share({ title: "मेरा 2027 ✨", sub: `${o.name ? o.name + " · " : ""}${R0} राशि`, big: theme.replace(" का वर्ष", ""), bigSize: theme.length > 14 ? 70 : 84, bigSub: "का वर्ष", lines: [`अच्छे महीने: ${best.map((x) => MON[x.i]).join(", ")}`, `सावधानी: ${hard.map((x) => MON[x.i]).join(", ")}`].concat(P0 ? [`पर्सनल ईयर ${py} — ${P0[0]} · रंग: ${P0[2]}`] : []), foot: "आप भी देखें — मुफ़्त “आपका 2027”" }, "mera-2027"));
-    if (window.JTVarshphal) window.JTVarshphal.offer($("#vpHost"), () => { const r = C.read("yr", { name: true, time: true, place: true }); return mode === "birth" ? r : { o: {}, miss: ["\"जन्म विवरण\" टैब में नाम", "जन्म समय", "जन्म स्थान"] }; });
+    const TX = (e) => (e.p === "Jupiter" ? JUP : e.p === "Saturn" ? SAT : RAH)[hFrom(R, e.sign) - 1], pn = (p) => wd(C.PN[p]), R0 = RS[R - 1], M = (a) => a.map((x) => MON[x.i]).join(", ");
+    const row = (a, b, c) => `<div><dt>${a}</dt><dd>${b}${c ? `<small>${c}</small>` : ""}</dd></div>`;
+    const bar = (x) => { const v = Math.round(12 + 88 * (x.s - lo) / (hi - lo || 1)), k = best.includes(x) ? "g" : hard.includes(x) ? "w" : ""; return `<li class="${k}"><span>${MON[x.i]}</span><i><u style="width:${v}%"></u></i><b>${k === "g" ? "अच्छा" : k === "w" ? "सावधानी" : ""}</b></li>`; };
+    const ask = (x, q, t) => `<button type="button" data-yx="${x}" data-yq="${q}">${t}</button>`;
+    LAST = { R, o };
+    out.innerHTML = `<div class="kn-top"><h2 tabindex="-1">${o.name ? `${esc(o.name)} का 2027` : "आपका 2027"}</h2><div class="kn-who"><p>${R0} राशि</p><button type="button" class="kn-lk" data-edit>विवरण बदलें</button></div></div>
+      ${two ? `<div class="yr-two"><p>उस दिन चंद्रमा ने राशि बदली थी। जन्म समय भरिए, या दोनों राशियाँ देखिए:</p><div class="gm-snd">${two.map((x) => `<button type="button" data-r="${x}" aria-pressed="${x === R}">${RS[x - 1]}</button>`).join("")}</div></div>` : ""}
+      <p class="yr-th">${theme}</p>
+      <dl class="yr-dl">${row("गुरु", JUP[jH - 1], `साल की शुरुआत में आपकी राशि से ${ORD[jH - 1]} भाव में`)}${row("शनि", SAT[sH - 1], `साल की शुरुआत में आपकी राशि से ${ORD[sH - 1]} भाव में`)}${P0 ? row("अंक ज्योतिष", `पर्सनल ईयर ${nb(py)}: ${P0[0]}`, `${P0[1]} शुभ रंग: ${P0[2]}`) : ""}</dl>
+      <section class="kn-s"><h2>महीने, एक नज़र में</h2><p>लंबी पट्टी वाला महीना ज़्यादा अनुकूल है। अच्छे महीनों में नई शुरुआत, इंटरव्यू या शुभ कार्य रखिए। सावधानी वाले महीनों में बड़ा जोखिम और जल्दबाज़ी टालिए।</p><ul class="yr-m">${ms.map(bar).join("")}</ul>
+        <div class="gm-go"><button type="button" class="kn-btn line" data-share>मेरा 2027 कार्ड शेयर करें</button></div></section>
+      <div id="yrAI" class="kn-s"></div>
+      <section class="kn-s"><h2>2027 के बड़े ग्रह-परिवर्तन</h2>${Y.ev.length ? `<ul class="yr-ev">${Y.ev.map((e) => `<li><small>${dmy(e.d)} के आसपास</small><b>${pn(e.p)} ${RS[e.sign - 1]} में</b><p>${TX(e)}</p></li>`).join("")}</ul>` : "<p>2027 में गुरु, शनि या राहु राशि नहीं बदलते। पूरा साल ऊपर वाली स्थिति रहेगी।</p>"}
+        <p><a class="kn-lk" href="${LG === "hi" ? "" : "en/"}${SLUG[R - 1]}-rashifal-2027.html">${R0} राशिफल 2027 विस्तार से पढ़ें</a></p></section>
+      <section class="kn-s"><h2>इस साल सबसे ज़रूरी क्या है?</h2><p>एक चुनिए, ज्योतिष एक्सपर्ट आगे बताएँगे।</p><div class="yr-q">${ask("arjun", `मेरी चंद्र राशि ${R0} है। 2027 में मेरी नौकरी और काम कैसा रहेगा, और किस समय क्या करूँ?`, "नौकरी और काम")}${ask("meera", `मेरी चंद्र राशि ${R0} है। 2027 मेरी शादी और रिश्ते के लिए कैसा रहेगा?`, "शादी और रिश्ता")}${ask("arjun", `मेरी चंद्र राशि ${R0} है। 2027 में पैसे के मामले में कब आगे बढ़ूँ और कब सावधान रहूँ?`, "पैसा")}${ask("arjun", `मेरी चंद्र राशि ${R0} है। 2027 में पढ़ाई और परीक्षा के लिए कौन सा समय अच्छा है?`, "पढ़ाई और परीक्षा")}<button type="button" data-yx="arjun" data-yc="1">AI एक्सपर्ट से कॉल पर पूछें <small>पहले 2 मिनट मुफ़्त</small></button></div></section>`;
+    CARD = () => C.share({ title: theme, sub: `${o.name ? o.name + " · " : ""}${R0} राशि`, big: nb(2027), bigSize: 150, bigSub: "मेरा साल", lines: ["अच्छे महीने: " + M(best), "सावधानी: " + M(hard)].concat(P0 ? [`पर्सनल ईयर ${nb(py)}: ${P0[0]} · रंग: ${P0[2]}`] : []), brand: BN ? "জ্যোতিষ তর্ক · JYOTISH TARK" : "", foot: "आप भी देखें, मुफ़्त" }, "mera-2027");
+    document.body.classList.add("yr-done"); window.scrollTo(0, Math.max(0, out.getBoundingClientRect().top + window.scrollY - 84)); out.querySelector("h2").focus({ preventScroll: true });
     if (window.JTAIL) {
-      const strip = (h) => String(h).replace(/<[^>]+>/g, "");
       const ctx = [
-        "READING LANGUAGE: Hindi in Devanagari.",
-        "Name: " + (o.name || "(not given)") + "; Moon sign: " + R0 + (note ? " (" + note + ")" : ""),
+        "READING LANGUAGE: " + (BN ? "Bengali in Bengali script" : LG === "en" ? "English" : "Hindi in Devanagari") + ".",
+        "Name: " + (o.name || "(not given)") + "; Moon sign: " + R0 + (two ? " (the Moon changed sign that day, so this may be " + two.map((x) => RS[x - 1]).join(" or ") + ")" : ""),
         "Year theme from the card: " + theme,
         "At the start of 2027: Jupiter in house " + jH + " from their sign (" + JUP[jH - 1] + "); Saturn in house " + sH + " (" + SAT[sH - 1] + ")" + (ss ? "; Sade Sati applies during 2027" : ""),
-        "Big transits in 2027: " + (evRows.length ? evRows.map(strip).join(" | ") : "none — the year stays as above"),
-        "Best months: " + best.map((x) => MON[x.i]).join(", ") + "; caution months: " + hard.map((x) => MON[x.i]).join(", "),
+        "Big transits in 2027: " + (Y.ev.length ? Y.ev.map((e) => dmy(e.d) + ": " + pn(e.p) + " → " + RS[e.sign - 1] + " (house " + hFrom(R, e.sign) + "): " + TX(e)).join(" | ") : "none — the year stays as above"),
+        "Best months: " + M(best) + "; caution months: " + M(hard),
         P0 ? "Personal year (numerology) " + py + ": " + P0[0] + " — " + P0[1] + " Lucky colour: " + P0[2] : "Personal year: not known (no birth date)"
       ].join("\n");
-      window.JTAIL.block($("#yrAI"), { mode: "year", lang: "hi", ctx, title: "✨ आपके लिए 2027 का व्यक्तिगत संदेश",
-        q: "मेरे 2027 के बारे में मेरे लिए व्यक्तिगत संदेश लिखिए।" });
+      window.JTAIL.block($("#yrAI"), { mode: "year", lang: LG, ctx, title: "आपके लिए 2027 का संदेश", load: "आपका संदेश लिखा जा रहा है…", note: "यह संदेश AI ने ऊपर की गणना से लिखा है।", q: "मेरे 2027 के बारे में मेरे लिए व्यक्तिगत संदेश लिखिए।" });
     }
-    $("#yrRes").scrollIntoView({ behavior: "smooth", block: "start" });
     C.track("calc_2027", { rashi: R });
   }
+  let CARD = null;
+  out.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if ("edit" in b.dataset) { document.body.classList.remove("yr-done"); window.scrollTo(0, 0); const i = f.querySelector(mode === "birth" ? "#yrName" : "#yrRashi"); i.focus({ preventScroll: true }); }
+    else if (b.dataset.r) show(+b.dataset.r, LAST.o, [...out.querySelectorAll("[data-r]")].map((x) => +x.dataset.r));
+    else if ("share" in b.dataset) CARD();
+    else if (b.dataset.yx && window.JT_ASK) {   // the AI expert carries on from the card (chat, or the call screen)
+      window.JT_AI_PERSONA = b.dataset.yx; if (b.dataset.yc) window.JT_AI_CALLNOW = 1;
+      C.track("calc_2027_next", { how: b.dataset.yc ? "call" : "chat" }); window.JT_ASK(b.dataset.yq || "");
+    }
+  });
+
+  // ---------- the personal Varshphal report (varshphal-report.js builds and delivers it) ----------
+  const V = window.JTVarshphal, pay = $("#yrPay"), PM = $("#yrPayMsg");
+  function start() {
+    const say = (m) => { PM.textContent = m; PM.hidden = !m; };
+    if (!V || !pay) return;
+    const late = V.PRICE !== 99; document.querySelectorAll("[data-vp-price]").forEach((x) => { x.textContent = "₹" + nb(V.PRICE); }); const nt = $("#yrNew"); if (nt) nt.hidden = late;
+    function details() {
+      setMode("birth"); const hid = document.body.classList.contains("yr-done"); document.body.classList.remove("yr-done");
+      const o = read(true); if (o) { if (hid) document.body.classList.add("yr-done"); say(""); return o; }
+      say("रिपोर्ट के लिए ऊपर फ़ॉर्म में नाम, जन्म समय और शहर भी भरिए।"); return null;
+    }
+    const lang = () => (document.querySelector("[name=yrLang]:checked") || {}).value || LG;
+    function go(o, x) {
+      try { localStorage.setItem("jt-vp-order", JSON.stringify(Object.assign({}, o, { ts: Date.now() }))); } catch (e) { /* works without it */ }
+      const L = lang(), data = { name: o.name, dob: o.dob, lang: L, extra: { time: o.time, place: o.place, lat: o.lat, lng: o.lng } };
+      const title = L === "en" ? "Varshphal 2027 report, ₹" + V.PRICE : "वर्षफल 2027 रिपोर्ट, ₹" + V.PRICE;
+      if (window.JTCheckout && window.JTCheckout.enabled()) window.JTCheckout.pay("vp", data, Object.assign({ title, lang: L }, x || {}));
+      else location.href = "https://wa.me/919236491389?text=" + encodeURIComponent(title + "\n" + o.name + ", " + o.dob + " " + o.time + ", " + o.place);
+    }
+    pay.addEventListener("click", (e) => { e.preventDefault(); const o = details(); if (!o) return; C.track("vp_report_click", {}); go(o); });
+    if (window.JTPromo && window.JTCheckout && window.JTCheckout.enabled()) window.JTPromo.ui($("#yrPromo"), "vp", (off, h, msg, code) => {
+      const o = details(); if (!o) { msg.textContent = "कोड सही है। पहले ऊपर नाम, जन्म समय और शहर भरिए।"; return false; }
+      go(o, { promo: code }); return false;
+    }, LG); else { const d = $("#yrPromo"); if (d) d.closest("details").hidden = true; }
+  }
+  start();
+  if (location.hash === "#rashi") setMode("rashi");
 })();
