@@ -4,3 +4,4 @@
 #main textarea#ctMsg { height: auto; min-height: 120px; padding: 12px 16px; line-height: 1.5; resize: vertical; } #main #ctHint a { color: #7A1F1F; font-weight: 600; text-decoration: underline; } html.jtd #main #ctHint a { color: #F2B880 !important; }
 #main.rp #ctDone { margin: 12px 0 0; font-weight: 600; color: #14532D; } html.jtd #main.rp #ctDone { color: #A7F3C0 !important; }
 #main.rp .ct-ad { font-style: normal; font-size: 18px; line-height: 1.6; color: #2B1810; }
+#main .kn-e a { text-decoration: underline; }
