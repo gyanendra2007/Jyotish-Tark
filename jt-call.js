@@ -726,7 +726,7 @@
       C.stat.chat = (C.stat.chat || 0) + 1;
       return reply({ ok: true, how_to_use: "The caller was only answering your own question (they said: " + lastU.slice(0, 200) + "). This is not a chart question. React like a person to exactly what they said, believe it, and take it one step further with them: a small remark or the next natural question about it." + NOCALL });
     }
-    var care = (hurtCall() ? "The caller is hurting (read what they told you). The first sentence is soft and carries that; nothing against the person they lost; no cheerful lines, no \"focus on work\". " : "") + (/क्या (करूँ|करूं|करना चाहिए)|चाहिए क्या|should i|what should i do|बंद कर (दूँ|दूं)|छोड़ (दूँ|दूं)/i.test(norm(lastU + " " + q)) ? "This is a DECISION: say plainly what you would do in their place, one clear way, with the month at which you would look again. It must agree with the verdict jobtype and take seriously what THEY want, not only what others want. " : "");
+    var care = (hurtCall() ? "The caller is hurting (read what they told you). The first sentence is soft and carries that; nothing against the person they lost; no cheerful lines, no \"focus on work\". " : "") + (/क्या (करूँ|करूं|करना चाहिए)|चाहिए क्या|should i|what should i do|बंद कर (दूँ|दूं)|छोड़ (दूँ|दूं)/i.test(norm(lastU + " " + q)) ? "This is a DECISION: say plainly what you would do in their place, one clear way, with the month at which you would look again. It must agree with the verdict jobtype and take seriously what THEY want, not only what others want. " : "") + (/इतनी देर|इतने (साल|दिन)|देर क्यों|देर से क्यों|so late|why so long|that late/i.test(norm(lastU + " " + q)) ? "They ask why the EVENT is so late in their life. Say which antardashas run before it (NEXT ANTARDASHAS) and what each of those years is good for, by month and year; and honestly that the period told is the strongest one, not the only possible one. Do not frighten, call nothing a block. " : "");
     // the topic decides which short answer is given: plain wording wins over the model's guess
     if (/साढ़े ?साती|sade ?sati|সাড়ে ?সাতি/i.test(norm(q)) || norm(q).indexOf(norm("साढ़े")) >= 0) tp = "sadesati";
     else if (norm(q).indexOf(norm("मांगलिक")) >= 0 || /manglik/i.test(q)) tp = "manglik";
@@ -790,7 +790,7 @@
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
-      reply(short ? { ok: true, partial: true, short_answer: sayYears(short), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"." + ageNote(short) + LATER }
+      reply(short ? { ok: true, partial: true, short_answer: sayYears(short) + ageNote(short), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"."+ LATER }
         : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict and nothing discouraging." + LATER });
     }, short ? 50 : 5000);
   }
@@ -824,7 +824,7 @@
     var d = null; try { d = C.other ? null : O.chartInfo && O.chartInfo(); } catch (e) { d = null; }
     var m = window.JTTruth && window.JTTruth.months(short)[0], b = d && /^(\d{4})-(\d\d)/.exec(d.dob || ""); if (!m || !b) return "";
     var y = +m.split("-")[0], mo = +m.split("-")[1], now = new Date(); if ((y - now.getFullYear()) * 12 + mo - now.getMonth() < 18) return "";
-    var a = y - b[1] - (mo < +b[2] ? 1 : 0); return a > 17 && a < 75 ? " It is some years away, so say it kindly and naturally: they will be about " + a + " then." : "";
+    var a = y - b[1] - (mo < +b[2] ? 1 : 0); return a > 17 && a < 75 ? (EN || C.eng ? " You will be about " + a + " then." : BN ? " তখন আপনার বয়স প্রায় " + a + " হবে।" : "। तब आपकी उम्र क़रीब " + a + " साल होगी।") : "";
   }
   function verdictOf(tp) {
     var key = { marriage: "marriagetime", money: "income", career: "careertime", studies: "studytime" }[tp] || tp, l = String(C.full || "").match(/^- VERDICTS[^\n]*?\): ([^\n]*)/m);
