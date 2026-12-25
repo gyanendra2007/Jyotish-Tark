@@ -487,7 +487,7 @@
     status(T("कुंडली बन रही है…", "Casting your chart…", "কুণ্ডলী তৈরি হচ্ছে…"));
     O.setChart(fc.args || {}).then(function (res) {
       var same = !!(res && res.ok && C.full && planetsOf(res.chart_facts) && planetsOf(res.chart_facts) === planetsOf(C.full));   // told aloud, but this chart was loaded already
-      if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; book(res.chart_facts); O.hasChart = true; C.wrong = 0; C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place]); caption(); }
+      if (res && res.ok) { C.other = res.saved_in_browser === false ? res.chart_facts : ""; book(res.chart_facts); O.hasChart = true; C.wrong = 0; if (C.me) { C.lines.push(["u", tidy(C.me)]); C.me = ""; } C.lines.push(["", "✅ " + T("कुंडली जुड़ गई", "Chart added", "কুণ্ডলী যোগ হয়েছে") + " — " + res.date + ", " + (res.time.indexOf(":") > 0 ? res.time + ", " : "") + res.place, 1]); caption(); }
       reply(res && res.ok ? Object.assign({}, res, { chart_facts: planetsOf(C.facts0) && planetsOf(C.facts0) === planetsOf(res.chart_facts) ? "The same chart you already have: use the CHART FACTS from your instructions." : hiLines(voiceFacts(res.chart_facts).split("\n")).join("\n"), note: planetsOf(C.facts0) === planetsOf(res.chart_facts) ? undefined : "This chart replaces any chart in your instructions: use only this one from now on." }) : res || { ok: false });
     }, function () { reply({ ok: false, error: "could_not_calculate" }); });
   }
@@ -495,7 +495,7 @@
   // hand it used to read raw lines aloud (D24, "mishrit") instead of a worked-out answer.
   function voiceFacts(f) {
     f = String(f || ""); if (f.length < 200 || !/CHART SHEET/.test(f)) return f;
-    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
+    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
   }
   // consult_chart: a broad question on a topic is answered at once from the reading written while the call started; a
   // specific question, a challenge or a second question on the same topic goes to the backend with everything already said.
@@ -628,6 +628,7 @@
     return true;
   }
   function fresh(t, short) {
+    t = String(t || "").replace(/(बात|रिश्ता|शादी|काम|नौकरी|सब) पक्क(?:ी|ा|े) (?:हो जाएगी|हो जाएगा|होगी|होगा|हो जायेगी)/g, "$1 बनने के अच्छे योग हैं");
     t = tidy(t); if (EN || BN || !/[\u0900-\u097F]/.test(t)) return truthful(t); if (window.JTTruth && C.full) try { t = window.JTTruth.fix(t, C.full); } catch (e) { /* */ } t = vary(years(lords(noBook(t)))); short = years(short || "");
     var said = norm(C.lines.filter(function (l) { return !l[0]; }).map(function (l) { return l[1]; }).join(" ") + " " + C.ai);
     var res = TRAIT.map(function (re) { return new RegExp(norm(re.source)); }), used = res.map(function (re) { return re.test(said); });
@@ -648,11 +649,11 @@
   }
   // closing questions that make people talk: used when the writer gives a yes/no question or none
   var QS = {
-    love: ["किसी के साथ अपनापन महसूस हो, तो सबसे पहले उसकी कौन सी बात आपको छूती है?", "दिल की बात आप बोलकर बताते हैं, या कुछ करके दिखाते हैं?"],
-    marriage: ["जीवनसाथी में वो कौन सी एक बात है जिस पर आप बिल्कुल समझौता नहीं करेंगे?", "जब मन की बात न मानी जाए, तब आप चुप हो जाते हैं या खुलकर बोलते हैं?"],
-    work: ["कौन सा काम करते-करते आपको समय का पता ही नहीं चलता?", "लोग आपसे सबसे ज़्यादा किस बात में मदद माँगने आते हैं?", "अगर कमाई की चिंता न रहे, तो सुबह उठकर आप सबसे पहले क्या करना चाहेंगे?"],
-    money: ["पैसा हाथ में आते ही आपका पहला ख़याल क्या होता है: बचाना, लगाना, या अपनों पर ख़र्च करना?", "अब तक किस काम से आपको लगा कि हाँ, इसमें बरकत है?"],
-    any: ["पिछले एक साल का कौन सा फ़ैसला आपको सबसे सही लगता है?", "मुश्किल वक़्त में सबसे पहले किसकी याद आती है?", "आजकल आपके मन में सबसे ज़्यादा कौन सी बात चल रही है?"] };
+    love: ["अभी कोई है मन में, या दिल फ़िलहाल ख़ाली है?", "पहल आप करते हैं, या सामने वाले का इंतज़ार करते हैं?"],
+    marriage: ["घर में रिश्ते की बात चल रही है, या मन में पहले से कोई है?", "आप अपनी पसंद से शादी करना चाहेंगे, या घर वालों की पसंद भी चलेगी?", "शादी को लेकर जल्दी घर वालों को है या आपको?"],
+    work: ["अभी आप पढ़ाई कर रहे हैं, नौकरी, या अपना कुछ काम?", "आजकल काम में सबसे ज़्यादा क्या खटकता है?", "नौकरी में आपके लिए बड़ी बात क्या है: पैसा, ठहराव, या मन का काम?"],
+    money: ["पैसा आता कम है, या आकर टिकता नहीं?", "अभी सबसे बड़ा ख़र्च किस बात का है?"],
+    any: ["ये बात कब से मन में चल रही है?", "इस बारे में घर वाले क्या कहते हैं?"] };
   var QG = { lovetime: "love", marriage: "marriage", marriagetime: "marriage", spouse: "marriage", manglik: "marriage", career: "work", jobtype: "work", field: "work", govtjob: "work", studies: "work", money: "money", income: "money" };
   function closing(k, tp) {
     C.asked = C.asked || {}; k = tidy(k || "").trim();
@@ -662,7 +663,7 @@
     if (k && !C.asked[k] && !/^([^\s,]+ जी,?\s*)?क्या\s|(^|[\s,])क्या\s+(आप|कभी|यह|ये|इस|अभी|घर|परिवार|लोग|कोई|वो|वह)/.test(k)) { C.asked[k] = 1; return k; }
     if (hurtCall() || C.lines.some(function (x) { return x[0] === "u" && /^(share|pulled|sad|heart)$/.test(moodOf(x[1])); })) return "";   // they have a story: the question comes from that
     var l = (QS[QG[tp]] || []).concat(QS.any).filter(function (x) { return !C.asked[x] && heard.indexOf(key(x)) < 0; }); if (!l.length) return "";
-    var one = l[Math.floor(Math.random() * Math.min(l.length, 3))]; C.asked[one] = 1; return one;
+    var own = (QS[QG[tp]] || []).filter(function (x) { return l.indexOf(x) >= 0; }), from = own.length ? own : l, one = from[Math.floor(Math.random() * from.length)]; C.asked[one] = 1; return one;
   }
   function takeNotes(txt, strong) {
     var cur = "", N = C.notes, seen = {};
@@ -753,7 +754,7 @@
     // two writers: the stronger model at once, the quicker one 2.5 s later; the first good answer is used
     function ask(tier, part) {
       if (tier === "quick") sent++;
-      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, care: care || undefined, lang: C.eng ? "en" : undefined, short: short + (tp === "field" && verdictOf("fieldwhy") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words: " + verdictOf("fieldwhy") : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
+      return ctx.then(function (facts) { if (!C.other) known(facts); return post("callthink", { call_id: C.id, q: q, cg: callerSex(), tier: tier, part: part || 1, care: care || undefined, lang: C.eng ? "en" : undefined, short: short + (verdictOf(WHYK[tp] || "-") ? " | THE REASON TO GIVE FIRST (not told yet), in plain words, with this planet named: " + verdictOf(WHYK[tp]) : ""), ctx: String(facts || "").replace(/\[F\d+\]\s*/g, "- "), hist: hist }); })
         .then(function (r) { if (tier === "strong") strongIn = 1; got(r); }, function () { if (tier === "strong") strongIn = 1; got(null); });
     }
     function got(r) {
@@ -789,7 +790,7 @@
       if (over || !C || C.over) return;
       early = true; C.stat.cover = (C.stat.cover || 0) + 1;
       C.turnDone = false; C.partAt = Date.now();   // the voice is about to say this: the full answer must not cut in before it has
-      reply(short ? { ok: true, partial: true, short_answer: sayYears(short), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"." + LATER }
+      reply(short ? { ok: true, partial: true, short_answer: sayYears(short), how_to_use: (hurtCall() ? "The caller is hurting: begin with one soft sentence that shows you remember what they told you, then the time. " : "") + "Give this short answer now, unhurried, in one or two warm sentences, dates exactly as written, without \"आपकी कुंडली के अनुसार\"." + ageNote(short) + LATER }
         : { ok: true, partial: true, chart_lines: hiLines(houseLines(tp)), how_to_use: "Tell one plain thing these chart_lines show about their question, in one sentence, only what is written there, no verdict and nothing discouraging." + LATER });
     }, short ? 50 : 5000);
   }
@@ -816,6 +817,14 @@
       // cause and effect apart, so there is no ready sentence to read out
       return "• " + norm(x).replace(new RegExp(norm("^(देखिए|देखिये),? |^(दूसरी बात|साथ ही|इसके अलावा),? ")), "").replace(new RegExp(norm(",? (जिससे|जिसका मतलब है कि|इसलिए|जिसका असर ये होता है कि) "), "g"), "\n   असर: ").replace(new RegExp(norm(",? (क्योंकि) "), "g"), "\n   वजह: ").replace(/[।]$/, "");
     }).join("\n");
+  }
+  var WHYK = { field: "fieldwhy", marriage: "marriagewhy", marriagetime: "marriagewhy", lovetime: "lovewhy", money: "incomewhy", income: "incomewhy", career: "careerwhy", studies: "studywhy", foreign: "foreignwhy" };
+  // "you will be about 28 then": worked out here, said only for a period more than a year and a half away
+  function ageNote(short) {
+    var d = null; try { d = C.other ? null : O.chartInfo && O.chartInfo(); } catch (e) { d = null; }
+    var m = window.JTTruth && window.JTTruth.months(short)[0], b = d && /^(\d{4})-(\d\d)/.exec(d.dob || ""); if (!m || !b) return "";
+    var y = +m.split("-")[0], mo = +m.split("-")[1], now = new Date(); if ((y - now.getFullYear()) * 12 + mo - now.getMonth() < 18) return "";
+    var a = y - b[1] - (mo < +b[2] ? 1 : 0); return a > 17 && a < 75 ? " It is some years away, so say it kindly and naturally: they will be about " + a + " then." : "";
   }
   function verdictOf(tp) {
     var key = { marriage: "marriagetime", money: "income", career: "careertime", studies: "studytime" }[tp] || tp, l = String(C.full || "").match(/^- VERDICTS[^\n]*?\): ([^\n]*)/m);

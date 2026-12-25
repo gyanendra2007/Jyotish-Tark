@@ -128,11 +128,34 @@
     var now = new Date(), to = new Date(+now + 12 * 365.25 * 864e5), out = [], MH = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
     var ist = function (d) { return new Date(+d + 330 * 6e4); }, my = function (d) { d = ist(d); return MH[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
     var per = function (w) { var a = my(w.start), b = my(w.end); return a === b ? a : a + " से " + b; };
+    // why that period: which antardasha it is and how its lord is tied to the house of the matter. Told with the date, so that no reason is made up
+    var HN = ["पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"], GN = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
+    var WH = { lovetime: ["lovewhy", [5, 7], "Venus"], marriagetime: ["marriagewhy", [7], "Venus"], income: ["incomewhy", [11, 2], "Jupiter"], careertime: ["careerwhy", [10, 6], "Saturn"], studytime: ["studywhy", [5, 4, 9], "Mercury"], foreign: ["foreignwhy", [12, 9], "Rahu"] };
+    var whyOf = function (k, d) {
+      var p = String(d || "").match(/Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu/g) || [], w = WH[k]; if (p.length < 2) return "";
+      var tie = function (g) {
+        for (var f = fromMoon ? 1 : 0; f < 2; f++) {
+          var b0 = f ? sg.Moon : asc, hh = function (x) { return (sg[x] - b0 + 12) % 12 + 1; }, pre = f ? "चंद्र राशि से " : "", o = [];
+          w[1].forEach(function (h) {
+            var l = E.SIGN_LORD[((b0 + h - 2) % 12) + 1], n = pre + HN[h - 1] + " घर";
+            if (o.length > 1) return;
+            if (l === g) o.push(n + " के मालिक हैं"); if (hh(g) === h) o.push(n + " में बैठे हैं");
+            else if ((DR[g] || [7]).some(function (a) { return (hh(g) + a - 2) % 12 + 1 === h; })) o.push(n + " को देखते हैं");
+            if (!o.length && l !== g && sg[l] === sg[g]) o.push(n + " के मालिक " + GN[l] + " के साथ बैठे हैं");
+          });
+          if (o.length) return GN[g] + " " + o.slice(0, 2).join(" और ");
+        }
+        return g === w[2] ? GN[g] + " इस बात के कारक ग्रह हैं" : "";
+      };
+      var t = [tie(p[1]), p[2] ? tie(p[2]) : "", tie(p[0])].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 2);
+      return w[0] + ": तब " + GN[p[0]] + " की महादशा में " + GN[p[1]] + " की अंतर्दशा रहेगी" + (t.length ? "; " + t.join("; ") : "");
+    };
     [["lovetime", "prem"], ["marriagetime", "vivah"], ["income", "dhan"], ["careertime", "career"], ["studytime", "shiksha"], ["foreign", "videsh"]].forEach(function (x) {
       try {
         var w = E.clearWindows(ch, x[1], now, to, { max: 2 }); if (!w.length) return;
         var b = w.filter(function (v) { return v.best; })[0] || w[0], o = w.filter(function (v) { return v !== b && v.start > b.start; })[0];
         out.push(x[0] + ": सबसे अनुकूल समय " + per(b) + (o ? "; उसके बाद " + per(o) + " (अलग समय)" : ""));
+        var y = whyOf(x[0], b.dasha); if (y) out.push(y);
       } catch (e) { /* one area less */ }
     });
     if (AV && !fromMoon) try {
@@ -483,7 +506,8 @@
   function focusTime(q, ctx) {
     var k = topicKeys(q); if (!k) return ctx;
     if (!k.length) ctx += "\n[CHILD] The engine worked out no separate months for children. Do not borrow the months of marriage or work: name only the running antardasha and its years as the time, and say so plainly.";
-    return ctx.replace(/ ?\b(lovetime|marriagetime|income|careertime|studytime|foreign): सबसे[^|\n]*(\||(?=\n)|$)/g, function (all, n) { return k.indexOf(n) >= 0 ? all : ""; });
+    return ctx.replace(/ ?\b(lovetime|marriagetime|income|careertime|studytime|foreign): सबसे[^|\n]*(\||(?=\n)|$)/g, function (all, n) { return k.indexOf(n) >= 0 ? all : ""; })
+      .replace(/ ?\b(love|marriage|income|career|study|foreign)why: तब[^|\n]*(\||(?=\n)|$)/g, function (all, n) { return k.indexOf({ love: "lovetime", marriage: "marriagetime", career: "careertime", study: "studytime" }[n] || n) >= 0 ? all : ""; });
   }
   // every month and year in an answer must stand in the facts it was given
   var MNS = ["जनवरी|january|jan|জানুয়ারি", "फ़रवरी|फरवरी|february|feb|ফেব্রুয়ারি", "मार्च|march|mar|মার্চ", "अप्रैल|april|apr|এপ্রিল", "मई|may|মে", "जून|june|jun|জুন", "जुलाई|july|jul|জুলাই", "अगस्त|august|aug|আগস্ট", "सितंबर|सितम्बर|september|sept|sep|সেপ্টেম্বর", "अक्टूबर|अक्तूबर|october|oct|অক্টোবর", "नवंबर|नवम्बर|november|nov|নভেম্বর", "दिसंबर|दिसम्बर|december|dec|ডিসেম্বর"];
@@ -526,13 +550,13 @@
   }
   function guardFacts(q, ctx) {
     ctx = focusTime(q, ctx);
-    var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED/.test(t)) ctx = ctx.replace(/ ?(lovetime|marriagetime): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
+    var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED/.test(t)) ctx = ctx.replace(/ ?(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
     if (RX_ILL.test(q)) return ctx.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n") + "\nILLNESS RULE (above every other rule): this is about a serious illness, an operation or a pregnancy. Give NO astrology: no planet, house, dasha, card, no good or bad period, no word on whether or when someone gets well. 80–140 words: feel with them, say plainly that the doctor's treatment comes first and that a chart cannot tell the outcome, then two or three real helps (go along to the doctor, write questions down, share the care, a second opinion, look after your own sleep). If they pray, one line on prayer for strength of mind, never as a cure. End with a gentle question about how they are holding up. SUGGEST: three caring everyday questions, none on dates.";
     var noChart = function (c) { return c.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n"); };
     if (RX_DOUBT.test(q)) return noChart(ctx) + "\nDOUBT RULE (above every other rule): the visitor doubts you or this site. No chart, no planet, no remark on their mind or their stars, no report, no pep talk. 70–120 words, calm: doubt is sensible. What can be checked: planet positions and dasha dates are arithmetic, and any other kundali software gives the same. What they mean is tradition; it is not scientifically proven. The free kundali and the first questions cost nothing, prices are shown before paying. If money was paid and something went wrong, ask what happened and point to the WhatsApp payment help below the chat.";
     if (RX_BOT.test(q)) return noChart(ctx) + "\nWHO ARE YOU: say in one or two plain sentences that you are Jyotish Tark's AI astrologer, not a human; the chart is worked out by calculation and you explain it; for a human, astrologer Gyanendra Singh Tomar answers himself (written answer or a call). Then ask what they would like to know. No chart, no dates.";
     if (S.pfix === "tara" && /^TAROT/m.test(ctx)) return noChart(ctx.replace(/^TAROT/m, "CARDS")).replace(/^CARDS/m, "TAROT") + "\nCARDS ONLY: no kundali, planet, dasha, question chart or 'stars' in this answer.";
-    if (RX_EX.test(q)) ctx = ctx.replace(/ ?(lovetime|marriagetime): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "") + "\nSOMEONE WHO LEFT: never say that the bond is not over, that they will return or when; nobody's heart can be read from the visitor's chart, say this early and kindly. Then, from the chart, only what helps the visitor now, and one step: one honest message at most, respect a no, lean on friends. No report.";
+    if (RX_EX.test(q)) ctx = ctx.replace(/ ?(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "") + "\nSOMEONE WHO LEFT: never say that the bond is not over, that they will return or when; nobody's heart can be read from the visitor's chart, say this early and kindly. Then, from the chart, only what helps the visitor now, and one step: one honest message at most, respect a no, lean on friends. No report.";
     if (RX_BET.test(q)) return ctx.split("\n").filter(function (l) { return !/का समय/.test(l) || /VERDICTS/.test(l); }).join("\n").replace(/ ?(income|careertime): [^|\n]*\|?/g, " ") + "\nMONEY-RISK RULE (above every other rule): never give a period, month or year for shares, crypto, trading, lottery or betting, never say yes or no to buying, never name a share, fund or sector. Say that a chart cannot tell the market. You may say in one line from the chart how they tend to handle risk. Then plain sense: only money they can afford to lose, no loan for it, emergency money first, ask a SEBI-registered adviser. For betting and lottery say kindly to stay away. 90–150 words.";
     return ctx;
   }
@@ -696,7 +720,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241571").then(function () {
+    script("jt-call.js?v=202612241572").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1023,6 +1047,7 @@
     if (!/[\u0A00-\u0DFF]/.test(q)) t = t.replace(/[\u0A00-\u0DFF]+/g, "").replace(/chadh(?![a-z])/g, "chadhav");   // a few letters of another script slip in
     t = t.replace(/,\s*([.।])/g, "$1"); if (new Date().getMonth() > 9) t = t.replace(/later this year/gi, "in the coming year");
     if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/(^|[।!\n]\s*)मैं (पंडित|आचार्या?|गुरु) [^\s।]+ हूँ।\s*/g, "$1");
+    t = t.replace(/(बात|रिश्ता|शादी|काम|नौकरी|सब) पक्क(?:ी|ा|े) (?:हो जाएगी|हो जाएगा|होगी|होगा|हो जायेगी)/g, "$1 बनने के अच्छे योग हैं");
     t = t.replace(/पक्का फल/g, "फल").replace(/ग्रहों के पक्के नियम/g, "ग्रहों के पारंपरिक नियम");
     if (hist.some(function (h) { return h.r === "a"; })) t = t.replace(/^\s*(नमस्ते|नमस्कार|प्रणाम|कल्याण हो|Namaste|Namaskar|Hello|Hi|নমস্কার)( जी| बेटा| ji)?\s*[!,।.🙏]*\s*/i, "");
     t = t.replace(/सटीक और सही|सही और सटीक/g, "सही").replace(/सटीक/g, "सही");
