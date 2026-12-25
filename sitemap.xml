@@ -1103,7 +1103,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url><loc>https://jyotishtark.in/jyotish-calculators.html</loc><lastmod>2026-11-09</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://jyotishtark.in/jyotish-calculators.html</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://jyotishtark.in/guna-milan-calculator.html</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://jyotishtark.in/manglik-dosh-calculator.html</loc><lastmod>2026-11-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://jyotishtark.in/sade-sati-calculator.html</loc><lastmod>2026-11-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
@@ -2293,7 +2293,7 @@
     <priority>0.7</priority>
   </url>
   <url><loc>https://jyotishtark.in/en/kundali-milan.html</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://jyotishtark.in/en/jyotish-calculators.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://jyotishtark.in/en/jyotish-calculators.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://jyotishtark.in/en/manglik-dosh-calculator.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://jyotishtark.in/en/sade-sati-calculator.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://jyotishtark.in/en/kaal-sarp-dosh-calculator.html</loc><lastmod>2026-12-06</lastmod></url>
@@ -3094,4 +3094,5 @@
   <url><loc>https://jyotishtark.in/bn/tarot.html</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://jyotishtark.in/bn/yes-no-tarot.html</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://jyotishtark.in/bn/shishu-naam-report.html</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://jyotishtark.in/bn/jyotish-calculators.html</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

@@ -1,0 +1,10 @@
+/* JYOTISH TARK: the list of all calculators (hi, en, bn), on top of jt-report.css */
+.ck-f { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; } .ck-f[hidden] { display: none; } .ck-f legend { padding: 0; font-size: 18px; font-weight: 600; color: #2B1810; }
+.ck-f > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .ck-f label { position: relative; display: block; margin: 0; } .ck-f input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ck-f span { box-sizing: border-box; display: flex; align-items: center; min-height: 44px; padding: 4px 14px; border: 1.5px solid #A08A6C; border-radius: 8px; background: #FFFFFF; color: #2B1810; font-size: 17px; font-weight: 500; line-height: 1.35; }
+.ck-f input:checked + span { border-color: #7A1F1F; box-shadow: inset 0 0 0 1px #7A1F1F; color: #7A1F1F; } .ck-f input:focus-visible + span { outline: 3px solid #B8892B; outline-offset: 2px; }
+.ck-g { margin-top: 32px; } .ck-g[hidden], .ck-g li[hidden] { display: none; } #main.rp .ck-g h3 { margin: 0; font: 600 18px/1.45 var(--jt-sans) !important; color: #7A1F1F; } #main.rp .ck-g .rp-ls { margin-top: 8px; }
+.ck .rp-ls a > span:nth-child(2) { font-size: 15px; font-weight: 400; color: #6B5444; text-align: right; max-width: 40%; } .ck .rp-ls a > span:only-child { color: #2B1810; }
+html[lang=bn] .ck .rp-ls a[href^="en/"] small::after { content: " · ইংরেজিতে"; } html[lang=bn] .ck .rp-ls a:not([href^="en/"]):not([href^="bn/"]) small::after { content: " · হিন্দিতে"; } html[lang=en] .ck .rp-ls a:not([href^="en/"]) small::after { content: " · in Hindi"; }
+#main.rp .ck-w { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid #E8DCC4; } .ck-w li { padding: 14px 0; border-bottom: 1px solid #E8DCC4; } .ck-w b { font-size: 18px; color: #2B1810; }
+@media (min-width: 760px) { .ck-gs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; } }
