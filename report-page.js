@@ -18,11 +18,11 @@
 
   const CSS = `
   .jtx-ov{position:fixed;inset:0;z-index:300;background:rgba(20,10,5,.78);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Mukta',system-ui,sans-serif}
-  .jtx-card{width:100%;max-width:460px;background:#FBF6EC;border:3px double #B8892B;border-radius:16px;padding:22px;color:#2B1810;text-align:center}
+  .jtx-card{width:100%;max-width:460px;background:#FBF6EC;border:1px solid #E8DCC4;border-radius:8px;padding:22px;color:#2B1810;text-align:center}
   .jtx-card h2{margin:0 0 8px;font-size:23px;color:#7A1F1F;line-height:1.3}.jtx-card p{margin:0 0 12px;font-size:16px;color:#4A3628;line-height:1.6}
   .jtx-spin{width:42px;height:42px;margin:6px auto 14px;border:4px solid #E9D9B4;border-top-color:#7A1F1F;border-radius:50%;animation:jtxs 1s linear infinite}
   @keyframes jtxs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.jtx-spin{animation:none}}
-  .jtx-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:0;border-radius:10px;background:#7A1F1F;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}
+  .jtx-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:0;border-radius:8px;background:#7A1F1F;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}
   .jtx-btn.g{background:#15803D}.jtx-btn.y{background:#B8892B;color:#2B1810}.jtx-btn.l{background:#FFFFFF;color:#7A1F1F;border:1.5px solid #7A1F1F}.jtx-btn:focus-visible{outline:3px solid #B8892B;outline-offset:2px}
   .jtx-view{position:fixed;inset:0;z-index:310;background:#3B2A20;display:flex;flex-direction:column}
   .jtx-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#7A1F1F;color:#FFFFFF;font-family:'Mukta',system-ui,sans-serif}
@@ -51,7 +51,7 @@
     const en = o.lang === "en", L = (h, e) => (en ? e : h), nm = NAME[PROD()][en ? 1 : 0], who = PAIR() ? `${o.boy.name} & ${o.girl.name}` : o.name;
     const v = document.createElement("div");
     v.className = "jtx-view";
-    v.innerHTML = `<div class="jtx-top"><b>${paid ? L(`आपकी ${nm} तैयार है 🙏`, `Your ${nm} is ready 🙏`) : L(`${nm} — नमूना`, `${nm} — preview`)}<small>${esc(who)}${paid ? L(" · PDF डाउनलोड करके रख लें", " · download the PDF and keep it") : ""}</small></b>
+    v.innerHTML = `<div class="jtx-top"><b>${paid ? L(`${PROD() === "milan" ? "आपका" : "आपकी"} ${nm} तैयार है`, `Your ${nm} is ready`) : L(`${nm} — नमूना`, `${nm} — preview`)}<small>${esc(who)}${paid ? L(" · PDF डाउनलोड करके रख लें", " · download the PDF and keep it") : ""}</small></b>
       ${paid ? `<button type="button" class="jtx-btn g" id="jtxPdf">${L("PDF डाउनलोड करें", "Download PDF")}</button>` : `<button type="button" class="jtx-btn y" id="jtxBuy">${L(`पूरी रिपोर्ट ₹${PRICE[PROD()]}`, `Full report ₹${PRICE[PROD()]}`)}</button>`}
       <a class="jtx-btn l" href="${wa(L(`नमस्ते, ${nm} के बारे में प्रश्न है (नाम ${who}).`, `Hello, I have a question about the ${nm} (name ${who}).`))}" target="_blank" rel="noopener">WhatsApp</a>
       <button type="button" class="jtx-btn l" id="jtxClose">${L("बंद करें", "Close")}</button></div><iframe title="${esc(nm)}"></iframe>`;
@@ -96,6 +96,20 @@
       o = Object.assign(person("p", "", miss), { gender: ($("pGender") || {}).value || "", status: ($("pStatus") || {}).value || "single", lang });
     }
     const err = $("rpErr");
+    // pages with the new form (.kn-r rows): each mistake is shown under its own box
+    const row = (el) => el && el.closest("[data-dmy],.kn-r");
+    if (f.querySelector(".kn-r")) {
+      if (quiet) return miss.length ? null : o;
+      f.querySelectorAll(".kn-e").forEach((e) => { e.hidden = true; }); f.querySelectorAll("[aria-invalid]").forEach((e) => e.removeAttribute("aria-invalid"));
+      let first = null;
+      miss.forEach(([t, el]) => {
+        const r = row(el), e = r && r.querySelector(".kn-e"); if (!e) return;
+        let at = el; if (r.jt) at = r.jt.check(true) || r.querySelector("[data-d]"); else { e.textContent = el.id.endsWith("Place") ? T("शहर लिखकर सूची से चुनिए।", "Type the city and pick it from the list.") : el.id.endsWith("Time") ? T("जन्म समय भरिए।", "Fill in the time of birth.") : T("नाम लिखिए।", "Write the name."); e.hidden = false; el.setAttribute("aria-invalid", "true"); }
+        first = first || at;
+      });
+      if (first) { first.focus({ preventScroll: true }); (first.closest(".kn-r") || first).scrollIntoView({ block: "center" }); return null; }
+      return o;
+    }
     if (miss.length) {
       if (!quiet) { err.textContent = T("कृपया भरें: ", "Please fill in: ") + miss.map((x) => x[0]).join(", ") + T("।", "."); err.hidden = false; miss[0][1].focus(); }
       return null;
@@ -164,7 +178,7 @@
     : { name: o.name, dob: o.dob, time: o.time, place: o.place, lat: o.lat, lng: o.lng, gender: o.gender, marital: o.status, lang: o.lang };
 
   function startPay() {
-    const o = readForm(); if (!o) { FORM().scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const o = readForm(); if (!o) { if (!FORM().querySelector(".kn-r")) FORM().scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     saveOrder(o);
     const p = PROD(), en = o.lang === "en";
     if (CO()) { CO().pay(p, det(o), { title: NAME[p][en ? 1 : 0], lang: PEN ? "en" : "hi" }); return; }
@@ -176,7 +190,7 @@
   function init() {
     const f = FORM(); if (!f) return;
     ["b", "g", "p"].forEach(placeSearch);
-    f.addEventListener("submit", (e) => { e.preventDefault(); const o = readForm(); if (o) { ga(PROD() + "_preview"); buildAndShow(o, false); } });
+    f.addEventListener("submit", (e) => { e.preventDefault(); if (PAIR()) f.dataset.product = "vivah"; const o = readForm(); if (o) { ga(PROD() + "_preview"); buildAndShow(o, false); } });
     const pf = $("rpPromoForm");
     if (pf) pf.addEventListener("submit", async (e) => {
       e.preventDefault();

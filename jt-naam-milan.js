@@ -77,11 +77,11 @@
 
   // ---------- Acharya Meera's summary ----------
   function summary(host, o) {
-    var W = { hi: { t: "💞 आचार्या मीरा: आपके मिलान का सार", load: "मीरा जी आपका मिलान पढ़ रही हैं…", more: "💬 मीरा जी से और पूछें", note: "यह सार AI ने ऊपर के मिलान से लिखा है। यह मार्गदर्शन है, गारंटी नहीं।",
+    var W = { hi: { t: "आचार्या मीरा: आपके मिलान का सार", load: "मीरा जी आपका मिलान पढ़ रही हैं…", more: "मीरा जी से और पूछें", note: "यह सार AI ने ऊपर के मिलान से लिखा है। यह मार्गदर्शन है, गारंटी नहीं।",
         q: ["हमारे रिश्ते में किस बात का सबसे ज़्यादा ध्यान रखें?", "कम गुण वाले कूट का उपाय क्या है?", "शादी से पहले और क्या देखना चाहिए?"] },
-      en: { t: "💞 Acharya Meera: your match in short", load: "Meera ji is reading your match…", more: "💬 Ask Meera ji more", note: "AI wrote this summary from the match above. It is guidance, not a guarantee.",
+      en: { t: "Acharya Meera: your match in short", load: "Meera ji is reading your match…", more: "Ask Meera ji more", note: "AI wrote this summary from the match above. It is guidance, not a guarantee.",
         q: ["What should we take most care of in our relationship?", "What is the remedy for the low-scoring kootas?", "What else should be checked before marriage?"] },
-      bn: { t: "💞 আচার্যা মীরা: আপনাদের মিলানের সারকথা", load: "মীরাজি আপনাদের মিলান পড়ছেন…", more: "💬 মীরাজিকে আরও জিজ্ঞেস করুন", note: "উপরের মিলান থেকে এই সারকথা AI লিখেছে। এটি পথনির্দেশ, নিশ্চয়তা নয়।",
+      bn: { t: "আচার্যা মীরা: আপনাদের মিলানের সারকথা", load: "মীরাজি আপনাদের মিলান পড়ছেন…", more: "মীরাজিকে আরও জিজ্ঞেস করুন", note: "উপরের মিলান থেকে এই সারকথা AI লিখেছে। এটি পথনির্দেশ, নিশ্চয়তা নয়।",
         q: ["আমাদের সম্পর্কে কোন বিষয়ে সবচেয়ে বেশি খেয়াল রাখব?", "কম গুণের কূটের প্রতিকার কী?", "বিয়ের আগে আর কী দেখা দরকার?"] } }[o.lang];
     var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     var HOW = { full: "birth date, time and place of both (exact Moon nakshatra)", date: "birth dates; time or place missing for at least one person, so the Moon nakshatra is an estimate", name: "ONLY the first sound of both names (naam rashi) — birth details were not given" };
@@ -93,7 +93,7 @@
     window.JT_PAGE_CTX = ctx;                                    // the site chat reads this, so Meera ji knows the match being asked about
     host.innerHTML = '<div data-t></div><div class="jt-ml"><div class="jt-ml-q">' + W.q.map(function (q) { return '<button type="button" data-mq="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") +
       '</div><button type="button" class="jt-ml-m" data-mq="">' + W.more + "</button></div>";
-    if (!document.getElementById("jtMlCss")) { var st = document.createElement("style"); st.id = "jtMlCss"; st.textContent = ".jt-ml{margin:0 0 18px}.jt-ml-q{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.jt-ml-q button{min-height:44px;padding:8px 14px;border:1.5px solid #D9C6A0;border-radius:14px;background:#fff;color:#7A1F1F;font:600 16px/1.35 Mukta,system-ui,sans-serif;text-align:left;cursor:pointer}.jt-ml-m{width:100%;max-width:420px;min-height:52px;border:0;border-radius:12px;background:#BE185D;color:#fff;font:700 18px/1.3 Mukta,system-ui,sans-serif;cursor:pointer}.jt-ml button:focus-visible{outline:3px solid #B8892B;outline-offset:2px}.jt-lv{margin:0 0 14px;padding:12px 14px;border:1.5px solid #E8C77A;border-radius:14px;background:#FFFBF2;color:#2B1810;line-height:1.55}.jt-lv b{color:#7A1F1F}.jt-lv p{margin:0 0 8px}.jt-lv p:last-child{margin:0}.jt-lv button{min-height:44px;margin:0 8px 6px 0;padding:6px 16px;border:1.5px solid #D9C6A0;border-radius:12px;background:#fff;color:#7A1F1F;font:700 17px Mukta,system-ui,sans-serif;cursor:pointer}.jt-lv button[aria-pressed=true]{background:#7A1F1F;border-color:#7A1F1F;color:#fff}.jtl-n{font-size:14px;color:#6B5444}"; document.head.appendChild(st); }
+    if (!document.getElementById("jtMlCss")) { var st = document.createElement("style"); st.id = "jtMlCss"; st.textContent = ".jt-ml{margin:12px 0 0;border-top:1px solid #E8DCC4}.jt-ml button{box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:52px;padding:10px 0;border:0;border-bottom:1px solid #E8DCC4;background:none;color:#7A1F1F;font:600 18px/1.4 Mukta,'Hind Siliguri',system-ui,sans-serif;text-align:left;cursor:pointer}.jt-ml button:focus-visible{outline:3px solid #B8892B;outline-offset:2px}"; document.head.appendChild(st); }
     host.onclick = function (e) {
       var b = e.target.closest("[data-mq]"); if (!b) return; var n = 0;
       try { if (window.gtag) window.gtag("event", "milan_meera", { how: b.dataset.mq ? "question" : "open", level: o.level }); } catch (x) { /* */ }

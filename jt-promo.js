@@ -42,7 +42,7 @@ window.JTPromo = (function () {
     if (!host) return;
     if (!document.getElementById("jtpr-css")) { const s = document.createElement("style"); s.id = "jtpr-css"; s.textContent = CSS; document.head.appendChild(s); }
     const en = lang === "en", T = (h, e) => (en ? e : h);
-    host.innerHTML = `<div class="jtpr"><label class="jtpr-l">${T("🎟️ प्रोमो कोड", "🎟️ Promo code")}</label>
+    host.innerHTML = `<div class="jtpr"><label class="jtpr-l">${T("प्रोमो कोड", "Promo code")}</label>
       <form novalidate><input name="c" type="text" autocomplete="off" aria-label="${T("प्रोमो कोड", "Promo code")}" placeholder="${T("प्रोमो कोड लिखें", "Enter promo code")}"><button type="submit">${T("लागू करें", "Apply")}</button></form>
       <p aria-live="polite"></p></div>`;
     const f = host.querySelector("form"), msg = host.querySelector("p");
@@ -52,7 +52,7 @@ window.JTPromo = (function () {
       if (!f.c.value.trim()) { msg.textContent = T("कृपया कोड लिखें।", "Please enter a code."); return; }
       if (!off) { msg.textContent = T("यह कोड मान्य नहीं है।", "This code is not valid."); return; }
       const h = HALF[product];
-      msg.textContent = off === 100 ? T("कोड सही है — 100% छूट।", "Code accepted — 100% off.") : T(`कोड सही है — 50% छूट, अब केवल ₹${h.price}।`, `Code accepted — 50% off, now only ₹${h.price}.`);
+      msg.textContent = off === 100 ? T("कोड सही है — 100% छूट।", "Code accepted — 100% off.") : T("कोड सही है। 50% छूट मिली, सही रकम भुगतान की स्क्रीन पर दिखेगी।", "Code accepted: 50% off. The payment screen shows the exact amount.");
       try { if (window.gtag) window.gtag("event", "promo_apply", { product, off }); } catch (er) { /* ignore */ }
       const r = onApply(off, h, msg, f.c.value.trim().toUpperCase().replace(/\s+/g, ""));
       if (r === false) return;
