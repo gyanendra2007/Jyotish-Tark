@@ -435,6 +435,11 @@ function aiPrompt(lang) {
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
 function ai(b) {
+  const r = aiRun(b);
+  if (r && !r.ok) { try { qaMiss(b, r.error); } catch (x) { console.error("qaMiss " + x); } }
+  return r;
+}
+function aiRun(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
   if (!key) return { ok: false, error: "ai-off" };
   const q = String(b.q || "").trim().slice(0, 700);
@@ -527,7 +532,7 @@ function ai(b) {
       if (t2.length > text.length * 0.4) text = t2;
     } catch (x) { /* the first answer stands */ }
   }
-  try { qaLog(b, q, text, lang, isOwner); } catch (x) { /* log is optional */ }
+  try { qaLog(b, q, text, lang, isOwner); } catch (x) { console.error("qaLog " + x); /* the answer matters more */ }
   if (b.persona === "kp" || b.persona === "num") text = text.replace(/[ \t]*\[(?:VERDICT|KP|NUMEROLOGY|FACTS)[^\]\n]*\](?!\()/gi, "");
   if (b.channel || b.mode === "report" || b.mode === "year" || b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq" || b.mode === "teaser") text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim();   // buttons exist only in the site chat
   if (mlKey) { try { CacheService.getScriptCache().put(mlKey, text.slice(0, 7000), 21600); } catch (x) { /* */ } }
@@ -1287,7 +1292,20 @@ function qaLog(b, q, text, lang, own) {
   const ask = b.mode === "kpq" ? (String(b.ctx || "").match(/Question in the visitor's words: ([^\n]*)/) || [])[1] || q : q, cq = clip(qaMask(ask), 900), sh = qaSheet(b.test), conv = qaConv(b.sid, qaDay());
   const a = clip(text.replace(/\n[\s*_]*SUGGEST[\s\S]*$/i, "").replace(/\s*\[(?:F\d+[\s,;–-]*)+\]/g, "").replace(/\*\*/g, ""), 6000);
   if (b.redo) { const r = qaFind(sh, conv, cq); if (r) { sh.getRange(r, 8).setValue(a); sh.getRange(r, 12).setValue("AI ने जाँच के बाद दोबारा लिखा"); return; } }
+  const mc = CacheService.getScriptCache(), mk = qaMissKey(conv, cq);   // the first try had no answer: its row is filled in, not a second one
+  if (mc.get(mk)) { mc.remove(mk); const r = qaFind(sh, conv, cq); if (r) { sh.getRange(r, 8).setValue(a); sh.getRange(r, 12).setValue("दूसरी बार में जवाब मिला"); return; } }
   sh.appendRow([new Date(), conv, b.channel ? "WhatsApp" : b.mode === "tarot" ? "टैरो" : b.mode === "kpq" ? "प्रश्न कुंडली" : "चैट", QA_P[b.mode === "tarot" ? "tara" : b.persona] || clip(b.persona, 12), qaLang(ask), clip(b.page, 80), cq, a, b.mode === "tarot" ? "" : /PLANETS|^Birth number|SUB LORD|KP /m.test(String(b.ctx || "")) ? "हाँ" : "नहीं", "", "", own ? "आपका अपना सवाल" : "", ""]);
+}
+// a question that got no answer (free ones used up, service busy …) is in the list too, with the reason
+const QA_MISS = { pay: "मुफ़्त सवाल ख़त्म थे, भुगतान का पेज दिखा", "slow-down": "एक घंटे में बहुत सवाल पूछे", busy: "AI व्यस्त था" };
+function qaMissKey(conv, cq) { return "qm:" + sha256(conv + "|" + cq).slice(0, 30); }
+function qaMiss(b, err) {
+  err = String(err || ""); if (b.redo || b.again || b.mode && b.mode !== "tarot" || /^(empty|redo|ai-off)$/.test(err)) return;
+  const q = String(b.q || "").trim().slice(0, 700); if (!q) return;
+  const cq = clip(qaMask(q), 900), conv = qaConv(b.sid, qaDay()), mc = CacheService.getScriptCache(), mk = qaMissKey(conv, cq);
+  if (mc.get(mk)) return; mc.put(mk, "1", 21600);
+  const nk = "qn:" + conv, n = Number(mc.get(nk)) || 0; if (n >= 20) return; mc.put(nk, String(n + 1), 21600);   // one visitor cannot fill the sheet
+  qaSheet(b.test).appendRow([new Date(), conv, b.channel ? "WhatsApp" : b.mode === "tarot" ? "टैरो" : "चैट", QA_P[b.mode === "tarot" ? "tara" : b.persona] || clip(b.persona, 12), qaLang(q), clip(b.page, 80), cq, "(जवाब नहीं मिला)", "", "", "", QA_MISS[err] || "AI से जवाब नहीं आया: " + clip(err, 60), ""]);
 }
 // a call's words are kept only when the caller has said yes on the screen (tick before the call, or the button after it)
 function callTalk(b) {
