@@ -60,6 +60,8 @@
       if (document.documentElement.lang === "bn") t = t.replace(/^(#{1,5}[^\n(]*?)\s*\([A-Za-z][^)\n]*\)[ \t]*$/gm, "$1");   // "Heading (English heading)"
       var bn = document.documentElement.lang === "bn";   // Bengali page: the note is turned before it is cut into words, and a stray Latin "kundali" is written in Bengali
       if (bn) t = t.replace(/([\u0980-\u09FF])?kundali(?![\w-]*\.html)/gi, function (x, c) { return (c ? c + " " : "") + "কুণ্ডলী"; });
+      // Hindi headings and mantras that the AI leaves in a Bengali answer: known words first, then letter by letter
+      if (bn) t = t.replace(/सावधानी/g, "সাবধানতা").replace(/एक उपाय/g, "একটি উপায়").replace(/ॐ|ओम्/g, "ওঁ").replace(/व/g, "ব").replace(/य/g, function (c, i, x) { return x.charAt(i - 1) === "्" ? "য" : "য়"; }).replace(/(^|[^\u0900-\u097F\u0980-\u09FF])য়/g, "$1য").replace(/ळ/g, "ল").replace(/ऽ/g, "ঽ").replace(/[\u0901-\u0903\u0905-\u0939\u093C\u093E-\u094D\u0966-\u096F]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x80); });
       box.innerHTML = "<b>" + esc(o.title || "") + "</b>" + md(t) + (o.note ? '<p class="jtl-n">' + esc(bn && window.JT_BNR ? window.JT_BNR(o.note) : o.note) + "</p>" : "");
       if (o.type) typeOut(box);
       if (o.onDone) try { o.onDone(t); } catch (e) { /* */ }
