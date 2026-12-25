@@ -600,7 +600,7 @@
     ".jt-ai .jt-ai-qs{margin:16px 0 0;border-bottom:1px solid #E8DCC4}.jt-ai .jt-ai-qs button,.jt-ai .jt-ai-qs a{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0;padding:8px 4px;border:0;border-top:1px solid #E8DCC4;border-radius:0;background:none;color:#2B1810;font:500 17px/1.4 Mukta,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer}",
     ".jt-ai .jt-ai-qs button::after,.jt-ai .jt-ai-qs a::after{content:'';flex:none;width:8px;height:8px;margin-right:4px;border-top:2px solid #7A1F1F;border-right:2px solid #7A1F1F;transform:rotate(45deg)}.jt-ai .jt-ai-qs button:hover,.jt-ai .jt-ai-qs a:hover{color:#7A1F1F}",
     ".jt-ai .jt-ai-qs small{display:block;font-size:15px;font-weight:400;line-height:1.45;color:#6B5444}.jt-ai .jt-ai-qs [aria-pressed=true]::after{width:7px;height:13px;border:0;border-right:2.5px solid #166534;border-bottom:2.5px solid #166534}",
-    ".jt-ai .jt-ai-addc{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:16px 0 0;padding:9px 14px;border:1.5px solid #7A1F1F;border-radius:8px;background:none;color:#7A1F1F;font:600 17px/1.4 Mukta,system-ui,sans-serif;text-align:left;cursor:pointer}.jt-ai .jt-ai-addc svg{flex:none}.jt-ai .jt-ai-addc small{display:block;font-size:15px;font-weight:400;line-height:1.45;color:#4A3628}.jt-ai .jt-ai-addc:hover{background:#F3E9D6}",
+    ".jt-ai .jt-ai-addc{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:16px 0 0;padding:9px 14px;border:1.5px solid #7A1F1F;border-radius:8px;background:none;color:#7A1F1F;font:600 17px/1.4 Mukta,system-ui,sans-serif;text-align:left;cursor:pointer}.jt-ai .jt-ai-addc svg{flex:none}.jt-ai .jt-ai-addc small{display:block;font-size:15px;font-weight:400;line-height:1.45;color:#4A3628}.jt-ai .jt-ai-addc:hover{background:#F3E9D6}.jt-ai .jt-ai-pick{margin:18px 0 6px}.jt-ai .jt-ai-pick h3{margin:0 0 6px;font-size:21px;line-height:1.4;color:#2B1810;outline:none}.jt-ai .jt-ai-pick p{margin:0;font-size:16px;line-height:1.55;color:#4A3628}.jt-ai .jt-ai-pick .jt-ai-addc{margin-top:10px}@media(max-width:359px){.jtx-hb[data-jtx-call]{padding:0}.jtx-hb[data-jtx-call] em{display:none}.jtx-ttl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}",
     ".jt-ai .jt-ai-mine{margin:16px 0 0;font-size:16px;color:#4A3628}.jt-ai .jt-ai-lk{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 2px;border:0;background:none;color:#7A1F1F;font:600 16px/1.4 Mukta,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}",
     // conversation
     ".jt-ai-m{font-size:17px;line-height:1.65;overflow-wrap:break-word}.jt-ai .jt-ai-m p{margin:0 0 10px;font-size:17px;line-height:1.65;color:#2B1810}.jt-ai .jt-ai-m p:last-child{margin-bottom:0}.jt-ai-m ul{margin:4px 0 10px;padding-left:22px;list-style:disc}.jt-ai-m li{margin:4px 0}.jt-ai .jt-ai-m p a{color:#7A1F1F;font-weight:600;text-decoration:underline;text-underline-offset:3px}",
@@ -678,13 +678,25 @@
   }
   function openCall() {
     var id = S.pfix && CALLP[S.pfix] ? S.pfix : "";
-    if (!id) return;
+    if (!id) return callPick();
     if (!S.chart) return meChart().then(function () { openCall2(id); });
     openCall2(id);
   }
+  // no expert chosen yet: first ask whom to call. The one who answered last comes first; the chat itself stays as it is
+  function callPick() {
+    ga("call_pick_open");
+    var old = log.querySelector(".jt-ai-pick"); if (old) old.remove();
+    var ids = Object.keys(CALLP); if (CALLP[S.plast]) ids = [S.plast].concat(ids.filter(function (x) { return x !== S.plast; }));
+    var d = document.createElement("div"); d.className = "jt-ai-pick jt-ai-in"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("किससे कॉल पर बात करनी है?", "Whom would you like to call?", "কার সঙ্গে কলে কথা বলবেন?"));
+    d.innerHTML = '<h3 tabindex="-1">' + T("किससे कॉल पर बात करनी है?", "Whom would you like to call?", "কার সঙ্গে কলে কথা বলবেন?") + "</h3><p>" + CALLNOTE() + "</p>" + ids.map(function (id) {
+      var P = PERS[id]; return '<button type="button" class="jt-ai-addc" data-callp="' + id + '">' + ICO.call + "<span>" + esc(T(P.n[0], P.n[1], BNX[P.n[1]])) + "<small>" + esc(T(P.r[0], P.r[1])) + "</small></span></button>";
+    }).join("");
+    log.appendChild(d); log.scrollTop = d.offsetTop - 12; var h = d.querySelector("h3"); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+  }
+  function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612241570").then(function () {
+    script("jt-call.js?v=202612241571").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -739,11 +751,11 @@
     if (!hd.dataset.t0) { hd.dataset.t0 = b.textContent; hd.dataset.s0 = sm.innerHTML; hd.dataset.o0 = orb.innerHTML; }
     var P = S.pfix && PERS[S.pfix];
     var cb = hd.querySelector("[data-jtx-call]");
-    if (P && CALLP[S.pfix]) {
+    if (!P || CALLP[S.pfix]) {   // the general chat can call too: it asks whom
       if (!cb) { cb = document.createElement("button"); cb.type = "button"; cb.className = "jtx-hb"; cb.setAttribute("data-jtx-call", ""); cb.innerHTML = ICO.call.replace(/22/g, "18") + "<em>" + T("कॉल", "Call", "কল") + "</em>";
         var nb = hd.querySelector('[data-jtx="menu"]'); if (nb && nb.parentNode) nb.parentNode.insertBefore(cb, nb); else hd.appendChild(cb);
-        cb.addEventListener("click", function () { openCall(); }); }
-      cb.setAttribute("aria-label", T(P.n[0] + " से कॉल करें", "Call " + P.n[1], "কল"));
+        cb.addEventListener("click", function () { closeMenu(); openCall(); }); }
+      cb.setAttribute("aria-label", P ? T(P.n[0] + " से कॉल करें", "Call " + P.n[1], "কল") : T("AI ज्योतिषी से कॉल पर बात करें", "Talk to an AI astrologer on a call", "AI জ্যোতিষীর সঙ্গে কলে কথা বলুন"));
     } else if (cb) cb.remove();
     if (P) { b.textContent = T(P.n[0], P.n[1]); sm.textContent = aiTag(); orb.textContent = T(P.n[0], P.n[1]).split(" ").slice(/^(tara)$/.test(S.pfix) ? 0 : 1)[0].match(/^.[\u093E-\u094C\u09BE-\u09CC]?/)[0]; }
     else { b.textContent = hd.dataset.t0; sm.innerHTML = hd.dataset.s0; orb.innerHTML = hd.dataset.o0; }
@@ -779,7 +791,7 @@
     d.innerHTML = '<h3 tabindex="-1">' + (P ? T("मैं " + P.n[0] + " हूँ, पूछिए", "I'm " + P.n[1] + ", ask me", "আমি " + (BNX[P.n[1]] || P.n[1]) + ", জিজ্ঞেস করুন") : T("आप क्या जानना चाहते हैं?", "What would you like to know?", "আপনি কী জানতে চান?")) + "</h3><p>" +
       (P ? esc(T(P.r[0], P.r[1])) + "<br>" : "") + T("यहाँ AI ज्योतिषी उत्तर देता है। पहले " + n + " प्रश्न मुफ़्त हैं, लॉगिन नहीं चाहिए।", "An AI astrologer answers here. Your first " + n + " questions are free, no login.", "এখানে AI জ্যোতিষী উত্তর দেয়। প্রথম " + n + "টি প্রশ্ন বিনামূল্যে, লগইন লাগে না।") + "</p>" +
       qRows(qs, "welcome") + '<div class="jt-ai-crow">' + chartRow() + "</div>" +
-      (P && CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="margin-top:10px">' + ICO.call + "<span>" + T("कॉल पर बात करें", "Talk on a call", "কলে কথা বলুন") + "<small>" + T("पहली कॉल के 2 मिनट मुफ़्त। फिर ₹11 प्रति मिनट, या ₹99 में 10 मिनट।", "First call: 2 minutes free. Then ₹11 a minute, or ₹99 for 10 minutes.", "প্রথম কলে ২ মিনিট বিনামূল্যে। তারপর প্রতি মিনিট ₹11, বা ₹99-এ ১০ মিনিট।") + "</small></span></button>" : "");
+      (!P || CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="margin-top:10px">' + ICO.call + "<span>" + T("कॉल पर बात करें", "Talk on a call", "কলে কথা বলুন") + "<small>" + T("पहली कॉल के 2 मिनट मुफ़्त। फिर ₹11 प्रति मिनट, या ₹99 में 10 मिनट।", "First call: 2 minutes free. Then ₹11 a minute, or ₹99 for 10 minutes.", "প্রথম কলে ২ মিনিট বিনামূল্যে। তারপর প্রতি মিনিট ₹11, বা ₹99-এ ১০ মিনিট।") + "</small></span></button>" : "");
     log.appendChild(d);
   }
   // ---------- the menu: everything that is not a question ----------
@@ -790,7 +802,7 @@
     if (!root || !root.isConnected) return;
     if (closeMenu(true)) return;
     var m = document.createElement("div"), row = function (k, t, sm) { return '<button type="button" data-k="' + k + '"><span>' + t + (sm ? "<small>" + sm + "</small>" : "") + "</span></button>"; }; m.className = "jt-ai-menu"; m.setAttribute("role", "group"); m.setAttribute("aria-label", T("मेनू", "Menu", "মেনু"));
-    m.innerHTML = '<div class="jt-ai-qs">' + row("new", T("नई बातचीत", "New chat")) +
+    m.innerHTML = '<div class="jt-ai-qs">' + row("new", T("नई बातचीत", "New chat")) + (!S.pfix || CALLP[S.pfix] ? row("call", T("कॉल पर बात करें", "Talk on a call", "কলে কথা বলুন"), T("AI ज्योतिषी से, पहले 2 मिनट मुफ़्त", "With an AI astrologer, first 2 minutes free", "AI জ্যোতিষীর সঙ্গে, প্রথম ২ মিনিট বিনামূল্যে")) : "") +
       (ownKind() ? "" : S.chart ? row("chart", T("दूसरी कुंडली जोड़ें", "Use another chart", "অন্য কুণ্ডলী যোগ করুন")) + row("drop", T("कुंडली हटाएँ", "Remove my chart")) : row("chart", T("अपनी कुंडली जोड़ें", "Add your chart", "আপনার কুণ্ডলী যোগ করুন"))) + "</div>" +
       "<h4>" + T("किससे पूछें?", "Ask whom?") + '</h4><div class="jt-ai-qs">' + '<button type="button" data-pers="auto" aria-pressed="' + !S.pfix + '"><span>' + T("अपने आप चुनें", "Choose for me", "নিজে থেকে বেছে নিন") + "<small>" + T("सवाल के हिसाब से", "By the question you ask", "প্রশ্ন অনুযায়ী") + "</small></span></button>" +
       ["arjun", "meera", "devvrat", "num", "kp", "tara"].map(function (id) { var p = PERS[id]; return '<button type="button" data-pers="' + id + '" aria-pressed="' + (S.pfix === id) + '"><span>' + esc(T(p.n[0], p.n[1])) + "<small>" + esc(T(p.r[0], p.r[1])) + "</small></span></button>"; }).join("") + "</div>" +
@@ -853,6 +865,7 @@
       try { if (window.gtag) window.gtag("event", "ai_persona_pick", { persona: id }); } catch (x) { /* */ }
       return;
     }
+    var cp = e.target.closest("[data-callp]"); if (cp) { var ci = cp.dataset.callp; return S.chart ? openCall2(ci) : meChart().then(function () { openCall2(ci); }); }
     var b = e.target.closest("[data-q],[data-k],[data-ai]"); if (!b) return;
     if (b.dataset.ai === "back") { e.currentTarget.removeEventListener("click", onClick); hostEl = null; if (opts.back) opts.back(); return; }
     closeMenu();
