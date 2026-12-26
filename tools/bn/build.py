@@ -78,7 +78,7 @@ def build(page):
     head = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + U + "bn/" + file, head).replace('content="hi_IN"', 'content="bn_IN"')
     head = re.sub(r'(images/og-[a-z0-9-]+-)(?:hi|en)\.png', lambda m: m[1] + ("bn.png" if os.path.exists(R + m[1] + "bn.png") else "en.png"), head)
     head = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', "", head)
-    alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{file if h == "bn" else page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")) if h != "en" or __import__("os").path.exists("en/" + page))
+    alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{file if h == "bn" else page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")) if h != "en" or os.path.exists(R + "en/" + page))
     head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{file}">' + alt, head, count=1)
     head = head.replace("family=Tiro+Devanagari+Hindi&family=Mukta", "family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=Mukta")
     head = re.sub(r'(<script src="jt-site\.js\?v=\d+" defer></script>)', r'<script src="jt-bn.js?v=9" defer></script>' + "\n  " + r"\1", head, count=1)
