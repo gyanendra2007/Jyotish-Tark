@@ -3,6 +3,13 @@
   "name": "jyotish-tark",
   "main": "tools/cloudflare/worker.js",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // The site is served here as soon as the DNS records of these two names are "Proxied" (orange cloud);
+  // with "DNS only" (grey cloud) visitors go to GitHub Pages again.
+  "routes": [
+    { "pattern": "jyotishtark.in/*", "zone_name": "jyotishtark.in" },
+    { "pattern": "www.jyotishtark.in/*", "zone_name": "jyotishtark.in" }
+  ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
