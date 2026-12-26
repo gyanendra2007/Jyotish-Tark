@@ -11,6 +11,19 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const url = new URL(request.url), p = url.pathname;
     if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url.href, 301); }
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') || '');
+    if (p.startsWith('/audio/')) {   // iPhones play sound only when the server can send a part of the file
+      const a = await env.ASSETS.fetch(new Request(url));
+      if (a.status === 200) {
+        const h = new Headers(a.headers); h.set('Accept-Ranges', 'bytes');
+        if (!range || (!range[1] && !range[2])) return new Response(a.body, { headers: h });
+        const b = await a.arrayBuffer(), n = b.byteLength;
+        const from = range[1] ? +range[1] : Math.max(0, n - +range[2]), to = range[1] && range[2] ? Math.min(+range[2], n - 1) : n - 1;
+        if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${n}` } });
+        h.set('Content-Range', `bytes ${from}-${to}/${n}`); h.delete('Content-Length');
+        return new Response(request.method === 'HEAD' ? null : b.slice(from, to + 1), { status: 206, headers: h });
+      }
+    }
     let r;
     if (p.endsWith('/')) r = await page(env, url, p + 'index.html');
     else if (!/\.[a-z0-9]+$/i.test(p)) {
