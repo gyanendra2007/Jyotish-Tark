@@ -41,6 +41,7 @@ def translate(m, page):
     m = polish.fix(m)
     m = re.sub(r'(data-p=")hi-', r"\1en-", m)
     m = m.replace("images/ui/gyanendra-milan-hi-", "images/ui/gyanendra-milan-bn-")
+    m = m.replace("images/ui/gyanendra-reports-hi-", "images/ui/gyanendra-reports-bn-")
     m = m.replace('aria-label="Breadcrumb"', 'aria-label="পাতার পথ"')
     m = re.sub(r'(</(?:a|b|i)>)\s+([;।]|-[\u0980-\u09FF])', r'\1\2', m)
     m = re.sub(r'>(\s*\d*\s*/\s*\d+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
