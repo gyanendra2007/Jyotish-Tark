@@ -523,7 +523,8 @@
   function voiceFacts(f) {
     f = String(f || ""); if (f.length < 200 || !/CHART SHEET/.test(f)) return f;
     // of the small dashas the voice holds only the running one, so that it never guesses
-    var run = ["PRATYANTARS", "SOOKSHMA"].map(function (k) { var m = f.match(new RegExp("^- " + k + "[^:]*: now ([^;\\n]*)", "m")); return m ? "- RUNNING NOW, " + (k === "SOOKSHMA" ? "sookshma" : "mahadasha–antardasha–pratyantar") + ": " + m[1] : ""; }).filter(Boolean);
+    var HG = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
+    var pm = f.match(/^- PRATYANTARS[^:]*: now (\w+)–(\w+)–(\w+) .*? – (\d+ \w+ \d+)/m), sm = f.match(/^- SOOKSHMA[^:]*: now (\w+) in \w+ pratyantar .*? – (\d+ \w+ \d+)/m), run = pm ? ["- RUNNING NOW (these four are different things; never swap them): महादशा " + HG[pm[1]] + "; अंतर्दशा " + HG[pm[2]] + "; प्रत्यंतर " + HG[pm[3]] + ", till " + pm[4] + (sm ? "; सूक्ष्म दशा " + HG[sm[1]] + ", till " + sm[2] : "")] : [];
     return run.concat(f.split("\n")).filter(function (l) { return /^- RUNNING NOW|^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (AGE OF THIS|SHANI CALENDAR|SHANI RETURNS|SADE SATI PHASES|PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
   }
   // consult_chart: a broad question on a topic is answered at once from the reading written while the call started; a
@@ -884,6 +885,7 @@
       return reply({ ok: true, answer: fresh(N[tp]), how_to_use: HOW + ASKH(closing(C.asks[tp], tp)) });
     }
     if (fine(lastU) && !pl) { tp = "now"; a = Object.assign({}, a, { kind: "specific" }); }
+    if (fine(lastU) && !pl && AI.smallRule) care = AI.smallRule + " " + care;
     // a plain fact of the chart needs no writer: the lines themselves are the answer
     if (tp === "chartfact" && C.full) {
       C.stat.fast++;
