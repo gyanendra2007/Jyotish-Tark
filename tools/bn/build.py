@@ -45,7 +45,7 @@ def translate(m, page):
 SHELL = rd("bn/kundali-milan.html"); BH = SHELL[SHELL.index("<header"):SHELL.index("<main")]; BF = SHELL[SHELL.index('<footer class="jt-footer'):SHELL.rindex("</footer>") + 9]
 OUT = {"naam-akshar-calculator.html": "naam-akshar.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html"}   # Bengali pages that keep their older file name
 # families of pages: jt-site.js knows them by the same pattern (BN_RX), not one by one; title and description come from their Hindi ones (slots_bn.json)
-FAM = re.compile(r"^(masik-rashifal-[a-z]+-20\d\d|([a-z]+-)?lagna|[a-z-]+-nakshatra|nakshatra-list|tarot-[a-z-]+|([a-z]+-[a-z]+-)?rashi-jodi|([a-z]+-)?rashifal-2027|rashi)\.html$")
+FAM = re.compile(r"^(masik-rashifal-[a-z]+-20\d\d|([a-z]+-)?lagna|[a-z-]+-nakshatra|nakshatra-list|tarot-[a-z-]+|([a-z]+-[a-z]+-)?rashi-jodi|([a-z]+-)?rashifal-2027|rashi|[a-z0-9-]+-bhav|grah-bhav-phal)\.html$")
 def meta(t): return re.sub(r"\s*\([A-Za-z][A-Za-z &,'’-]*\)", "", t.split(" | ")[0]).strip()
 def words(page):
     """title and description of a page that is made again every week or month"""
