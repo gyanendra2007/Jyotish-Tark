@@ -522,7 +522,9 @@
   // hand it used to read raw lines aloud (D24, "mishrit") instead of a worked-out answer.
   function voiceFacts(f) {
     f = String(f || ""); if (f.length < 200 || !/CHART SHEET/.test(f)) return f;
-    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (AGE OF THIS|SHANI CALENDAR|SHANI RETURNS|SADE SATI PHASES|PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
+    // of the small dashas the voice holds only the running one, so that it never guesses
+    var run = ["PRATYANTARS", "SOOKSHMA"].map(function (k) { var m = f.match(new RegExp("^- " + k + "[^:]*: now ([^;\\n]*)", "m")); return m ? "- RUNNING NOW, " + (k === "SOOKSHMA" ? "sookshma" : "mahadasha–antardasha–pratyantar") + ": " + m[1] : ""; }).filter(Boolean);
+    return run.concat(f.split("\n")).filter(function (l) { return /^- RUNNING NOW|^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (AGE OF THIS|SHANI CALENDAR|SHANI RETURNS|SADE SATI PHASES|PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
   }
   // consult_chart: a broad question on a topic is answered at once from the reading written while the call started; a
   // specific question, a challenge or a second question on the same topic goes to the backend with everything already said.
@@ -811,13 +813,16 @@
   function noise(u) { u = tidy(u || "").replace(/[\s.,!?।…-]/g, ""); return !!u && (u.length < 2 || /^[a-z]{1,2}$/i.test(u) && !/^(ok|ji|ha|na|no|hi|ya)$/i.test(u)); }
   // A question the voice answered out of its own head, or a story heard twice with nothing given from the chart: the real
   // answer is worked out all the same and told in the next pause.
+  // pratyantar, sookshma, a good week or day: only the writer has those dates
+  var FINE = /प्रत्यंतर|प्रत्यन्तर|सूक्ष्म|(कौन|अच्छ|शुभ|बेहतर|सही).{0,14}(हफ़्त|हफ्त|सप्ताह|दिन|तारीख)|(हफ़्त|हफ्त|सप्ताह|दिन|तारीख).{0,14}(अच्छ|शुभ|बेहतर)|\b(pratyantar|sookshma|sukshma|sukshm)|\b(kaun ?sa|accha|achha|shubh)\b.{0,14}\b(haft\w*|week|din|day)\b/i;
+  function fine(u) { return new RegExp(norm(FINE.source), "i").test(norm(tidy(u || ""))); }
   function owed() {
     if (!C || C.over || !C.full || C.ready.length || C.busyC || EN || BN || C.eng || left() < 35 || (C.owe || 0) >= 4) return;
     var L = C.lines, us = [], i, u; for (i = L.length - 1; i >= 0; i--) if (L[i][0] === "u") us.push(i);
     if (!us.length || C.asked1 === us[0] || (C.consU || 0) >= us[0] + 1) return;   // this line has had its answer
     u = L[us[0]][1]; var before = L[us[0] - 1]; if (before && /स्क्रीन|शुभ नाम|जन्म (तिथि|का समय)/.test(before[1]) || noise(u) || moodOf(u) === "heart" || hurtCall()) return;
     if (!C.other && window.JTAI && window.JTAI.loveKind && window.JTAI.loveKind(u) === "other") return;   // a sister's marriage: never from the caller's own chart
-    var ask = new RegExp(norm(ASKW.source), "i").test(norm(u)), tp = ask ? topicOf(u) || (DOW.test(norm(u)) ? (single() ? "lovetime" : C.lastTp || "") : "") : "", q = u;
+    var ask = new RegExp(norm(ASKW.source), "i").test(norm(u)), tp = ask ? topicOf(u) || (DOW.test(norm(u)) ? (single() ? "lovetime" : C.lastTp || "") : fine(u) ? "now" : "") : "", q = u;
     var wa = tp ? null : wants(u); if (wa) { tp = wa.tp; q = wa.q; if (wa.k === "story") C.storyN = (C.storyN || 0) + 1; }
     if (!tp && !ask && single() && !C.loveOwed && us.length > 1 && u.split(/\s+/).length > 4 && !noise(L[us[1]][1])) { C.loveOwed = 1; tp = "lovetime"; q = "मेरी बात ये है: " + L[us[1]][1] + " " + u + " मेरी कुंडली इस बारे में क्या कहती है, और मैं क्या करूँ?"; }
     if (!tp) return;
@@ -878,6 +883,7 @@
       C.told[tp] = 1; C.used = C.used || {}; C.used[tp] = 1; C.stat.fast++;
       return reply({ ok: true, answer: fresh(N[tp]), how_to_use: HOW + ASKH(closing(C.asks[tp], tp)) });
     }
+    if (fine(lastU) && !pl) { tp = "now"; a = Object.assign({}, a, { kind: "specific" }); }
     // a plain fact of the chart needs no writer: the lines themselves are the answer
     if (tp === "chartfact" && C.full) {
       C.stat.fast++;
