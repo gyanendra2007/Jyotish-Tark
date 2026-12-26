@@ -684,7 +684,7 @@
     var lone = single();   // "you are choosy" is no comfort to someone who was turned down
     var keep = parts.filter(function (s, i) {
       var ns = norm(s), again = res.map(function (re) { return re.test(ns); });
-      var drop = echo(ns) || lone && /सोच.{0,3}समझ ?कर|हर किसी (से|को|पर)|जल्दी किसी (से|को|पर)|चुनिंदा|(प्रेम|रिश्त).{0,24}(बहुत )?गंभीर/.test(ns) || badAspect(s) || badPlace(s) || badPair(s) || !!untrue(s) || !!(window.JTTruth && window.JTTruth.vague(s)) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
+      var drop = C.noDate && parts.length > 2 && window.JTTruth && window.JTTruth.months(s).length > 0 || echo(ns) || lone && /सोच.{0,3}समझ ?कर|हर किसी (से|को|पर)|जल्दी किसी (से|को|पर)|चुनिंदा|(प्रेम|रिश्त).{0,24}(बहुत )?गंभीर/.test(ns) || badAspect(s) || badPlace(s) || badPair(s) || !!untrue(s) || !!(window.JTTruth && window.JTTruth.vague(s)) || empty(s) || said2(ns, i) || again.some(function (x, j) { return x && used[j]; }) || (dates.length && function (y) { return y && (i < 2 || y.length > 1 && !new RegExp(norm(Object.keys(GH).join("|") + "|दशा")).test(ns)) && y.every(function (d) { return dates.indexOf(d) >= 0; }); }(ns.match(/[^\s;]+ 20\d\d/g)));
       if (!drop && i > 1 && i === parts.length - 1 && /[?]\s*$/.test(s)) drop = true;   // the closing question comes separately
       if (drop) cut++; else again.forEach(function (x, j) { if (x) used[j] = true; });
       return !drop;
@@ -886,6 +886,7 @@
       var fl = C.full.split("\n").filter(function (l) { return /^- (PLANETS|CONJUNCTIONS|ASPECTS|YOGAS PRESENT|NAKSHATRAS|PLANET STRENGTH|VERDICTS|DASHA NOW|NEXT ANTARDASHAS|SPECIAL LAGNAS|JAIMINI|NAVAMSA|DASHAMSA|लग्न|शनि चरण)/.test(l); });
       return reply({ ok: true, chart_lines: hiLines(fl), how_to_use: "Answer their exact question from these lines and nothing else: 3 to 5 short, unhurried spoken sentences, the fact first, then what it means for them in daily life. Say a planet is in its own sign or strongest only if VERDICTS says so. Never speak bindus, scores, /8 or अष्टकवर्ग. Tie it to something concrete in their life, not a general meaning of the house. " + ASKH(closing("", tp)) });
     }
+    C.noDate = !!lrule && !/कब|\bkab\b|when/i.test(lastU);   // divorce, name, nature of the partner, own choice: no period unless they ask when
     var lead = lrule ? "" : verdictOf(tp); if (lead && toldDates(lead)) lead = "";
     var short = todo || story || pl || lrule ? "" : verdictOf(tp);
     // "will I marry in 2030?": that year is answered first, then the stronger period

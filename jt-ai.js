@@ -820,7 +820,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261735").then(function () {
+    script("jt-call.js?v=202612261736").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1282,6 +1282,9 @@
       // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
       var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
       var was = j.text; j.text = tidy(j.text, q, S.hist);
+      if (LRULE[loveKind(q)] && !/कब|\bkab\b|when|কবে/i.test(q) && pid !== "num" && pid !== "tara") {   // divorce, name, nature of the partner, another's heart: no month unless they ask when
+        var nd = j.text.replace(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*[ ]*/g, function (x) { return monthsIn(x).length ? "" : x; }).replace(/\n{3,}/g, "\n\n").trim(); if (nd.length > 120) j.text = (nd.match(/\*\*/g) || []).length % 2 ? nd.replace(/\*\*/g, "") : nd;
+      }
       if (ageAt() != null && ageAt() < 18 && pid !== "tara" && pid !== "num") {   // nothing about marriage or love is said over a child's chart, whatever the writer put in
         var kt = j.text.replace(/[^।?!.\n]+[।?!.]*/g, function (x) { return /शादी|विवाह|वैवाहिक|जीवनसाथी|प्रेम जीवन|दांपत्य|\bsh?aa?di\b|vivah|marriage|\bmarry|spouse|love life|romance|বিয়ে|বিবাহ/i.test(x) ? "" : x; }).replace(/\n{3,}/g, "\n\n").trim(); if (kt.length > 80) j.text = kt;
       }
