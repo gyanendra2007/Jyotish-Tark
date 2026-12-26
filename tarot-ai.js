@@ -475,7 +475,7 @@
       window.JTMember.card(box, { q: R.q, why: R.why, lead: T("टैरो के 3 मुफ़्त प्रश्न पूरे हुए। आपके कार्ड और सवाल सँभालकर रखे हैं, शुरू होते ही पूरा उत्तर यहीं मिलेगा।", "Your 3 free tarot questions are used. Your cards and question are kept; the full answer comes right here as soon as you start."), done: retry });
     };
     if (window.JTMember) return show();
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=1"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=2"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
   }
   function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); if (R.pend) run(host, R.pend.t, R.pend); else run(host, R.q); }
   function loadScript(src) {

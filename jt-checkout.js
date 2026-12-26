@@ -122,6 +122,13 @@ window.JTCheckout = (function () {
      details: {name, dob, time, place, lat, lng, gender, marital, lang, extra}
      opts: {promo, title, question(true = ask for a question), lang} */
   // every paid report is paid straight to our UPI ID (QR / UPI app); the order unlocks once the payment is confirmed
+  // the wallet is loaded only for a signed-in visitor
+  function wallet() {
+    let a = null; try { a = JSON.parse(ls.get("jt-acct") || "null"); } catch (e) { a = null; }
+    if (!a || !a.token) return Promise.resolve(null);
+    if (window.JTWallet) return Promise.resolve(window.JTWallet);
+    return new Promise((y) => { const s = document.createElement("script"); s.src = SITE_ROOT() + "jt-wallet.js?v=1"; s.onload = () => y(window.JTWallet || null); s.onerror = () => y(null); document.head.appendChild(s); });
+  }
   function pay(product, d, opts) { return payDirect(product, d, opts); }
   function payDirect(product, d, opts) {
     opts = opts || {}; css();
@@ -141,7 +148,7 @@ window.JTCheckout = (function () {
       ${opts.question ? `<label for="jcoQ">${T("आपका प्रश्न", "Your question")}</label><textarea id="jcoQ" rows="3" maxlength="600" placeholder="${T("जैसे: मेरी सरकारी नौकरी कब लगेगी?", "e.g. When will I get a government job?")}">${esc(opts.qtext || "")}</textarea>` : ""}
       <label for="jcoPh">${T("मोबाइल नंबर (WhatsApp)", "Mobile number (WhatsApp)")}</label><input id="jcoPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX" value="${esc(saved.p || "")}">
       <label for="jcoEm">${T("ईमेल (रसीद के लिए, वैकल्पिक)", "Email (for the receipt, optional)")}</label><input id="jcoEm" type="email" autocomplete="email" value="${esc(saved.e || "")}">
-      <p class="jco-e" aria-live="polite"></p>
+      <div data-w></div><p class="jco-e" aria-live="polite"></p>
       <div class="jco-b"><button type="button" class="l" data-x>${T("रद्द करें", "Cancel")}</button><button type="button" data-go>${T("भुगतान पर जाएँ", "Continue to pay")}</button></div>
       <p style="font-size:13px;margin-top:10px">${T("सुरक्षित ऑनलाइन भुगतान। भुगतान की पुष्टि के बाद रिपोर्ट इसी वेबसाइट पर खुलेगी।", "Secure online payment. Your report opens on this website once the payment is confirmed.")}</p></div>`;
     document.body.appendChild(ov); ga("buy_open", { product });
@@ -151,7 +158,10 @@ window.JTCheckout = (function () {
       const o = curOff(), p2 = price(product, o);
       const why = st.promo ? (st.promoOff ? T(`प्रोमो कोड — ${o}% छूट`, `Promo code — ${o}% off`) : T("प्रोमो कोड लागू होगा।", "Your promo code will be applied.")) : st.pt ? T(`पार्टनर कोड ${esc(st.pt.c)} — ${o}% छूट`, `Partner code ${esc(st.pt.c)} — ${o}% off`) : ref ? T(`मित्र का कोड ${esc(ref)} — 10% छूट`, `Friend's code ${esc(ref)} — 10% off`) : "";
       priceBox.innerHTML = (opts.promo && !st.promoOff ? "" : `<div class="jco-p">${o >= 100 ? T("मुफ़्त", "Free") : (p2.offer ? "🎁 " : "") + p2.txt}${o || p2.offer ? `<s>${p2.base}</s>` : ""}</div>`) + (why ? `<p>${why}</p>` : "");
+      if (W) W.set(p2.v);
     };
+    let W = null; const GO = () => (W && W.on() ? T("वॉलेट से दें", "Pay from wallet") : T("भुगतान पर जाएँ", "Continue to pay"));
+    if (product !== SUB) wallet().then((w) => { if (w && ov.isConnected) W = w.offer(ov.querySelector("[data-w]"), price(product, curOff()).v, { en, change: () => { if (!go.disabled) go.textContent = GO(); } }); });
     showPrice();
     // checks a typed code: our promo codes first (checked locally by hash), then partner codes (server)
     async function applyCode() {
@@ -184,9 +194,14 @@ window.JTCheckout = (function () {
       ls.set("jt_contact", JSON.stringify({ p: phone, e: email }));
       go.disabled = true; go.textContent = T("कृपया रुकें…", "Please wait…"); err.textContent = "";
       const extra = Object.assign({}, d.extra || {}, q ? { question: q } : {});
-      let r;
-      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { product, intl: product === "kp", currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
+      let r; const useW = !!(W && W.on());
+      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { wallet: useW, token: useW ? window.JTWallet.token() : undefined, expect: useW ? price(product, curOff()).v : undefined, product, intl: product === "kp", currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
       catch (e) { r = { ok: false, error: "network" }; }
+      if (useW && (!r || !r.ok) && !(r && /^(phone|name|promo)$/.test(String(r.error || "")))) {   // the wallet could not be used: say so, nothing else opens by itself
+        go.disabled = false; go.textContent = GO(); ga("wallet_error", { product, e: r && r.error });
+        err.textContent = r && r.error === "network" ? T("इंटरनेट रुक गया। दोबारा दबाने से पहले “मेरा खाता” में देख लें कि ऑर्डर हो गया है या नहीं।", "The connection dropped. Before pressing again, look in My account whether the order went through.") : r && r.error === "balance" ? T("वॉलेट में पैसे कम हैं।", "There is not enough money in the wallet.") : r && r.error === "session" ? T("वॉलेट के लिए फिर से लॉगिन करें।", "Please sign in again to use the wallet.") : T("वॉलेट से भुगतान नहीं हुआ, कोई पैसा नहीं कटा। ऊपर का टिक हटाकर ऑनलाइन दे सकते हैं।", "The wallet payment did not go through and nothing was taken. Untick the wallet to pay online.");
+        return;
+      }
       if (!r || !r.ok) {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
         err.textContent = r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
@@ -205,7 +220,7 @@ window.JTCheckout = (function () {
         return;
       }
       ga("begin_checkout", { value: r.amount || 0, currency: r.currency || pr.c, items: [{ item_name: product }] });
-      if (r.free) { location.href = `${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(r.order_id)}`; return; }
+      if (r.free || r.wallet) { location.href = `${pageFor(product, en)}?jtpaid=${product}&order_id=${encodeURIComponent(r.order_id)}`; return; }
       if (r.upi) { upiScreen(ov, r, product, en, price(product, curOff()).v); return; }
       if (r.razorpay) {
         const ok = await openRazorpay(r, product, en, () => { go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay"); });
@@ -333,8 +348,9 @@ window.JTCheckout = (function () {
      Razorpay window opened; "slot" when somebody else has just taken that time;
      false → the caller shows the plain UPI box. The server decides the price. */
   async function service(o) {
-    let r; try { r = await post("create", { product: o.product, name: o.name, phone: o.phone, email: o.email || "", lang: o.lang === "en" ? "en" : "hi", slot: o.slot || 0, extra: { msg: String(o.msg || "").slice(0, 1400) } }); } catch (e) { return false; }
+    let r; try { r = await post("create", { product: o.product, name: o.name, phone: o.phone, email: o.email || "", lang: o.lang === "en" ? "en" : "hi", slot: o.slot || 0, wallet: !!o.wallet, token: o.wallet && window.JTWallet ? window.JTWallet.token() : undefined, expect: o.amount, extra: { msg: String(o.msg || "").slice(0, 1400) } }); } catch (e) { return o.wallet ? "wallet" : false; }
     if (r && r.error === "slot") return "slot";
+    if (o.wallet) { if (!r || !r.ok || !r.wallet) return "wallet"; location.href = `${SITE_ROOT()}${pageFor(o.product, o.lang === "en")}?jtpaid=${o.product}&order_id=${encodeURIComponent(r.order_id)}`; return true; }
     if (!r || !r.ok || !r.razorpay || Math.round(r.amount) !== Math.round(o.amount)) return false;
     ga("begin_checkout", { value: r.amount, currency: "INR", items: [{ item_name: o.product }] });
     return openRazorpay(r, o.product, o.lang === "en", o.onClose);
@@ -420,12 +436,12 @@ window.JTCheckout = (function () {
   async function start(product, b) {
     let r;
     if (offerOn(product) && !(await offerReady())) return { ok: false, error: "offer_wait" }; try { r = await post("create", Object.assign({ product, intl: product === "kp", currency: "INR" }, b)); } catch (e) { r = { ok: false, error: "network" }; }
-    if (!r || !r.ok || r.cod || r.free) return r;
+    if (!r || !r.ok || r.cod || r.free || r.wallet) return r;
     if (b && b.expect != null && Math.round(Number(r.amount)) !== Math.round(Number(b.expect))) return { ok: false, error: "price", amount: r.amount, order_id: r.order_id };
     ga("begin_checkout", { value: r.amount || 0, currency: "INR", items: [{ item_name: product }] });
     if (r.razorpay) { const ok = await openRazorpay(r, product, b && b.lang === "en", () => { /* closed */ }); return ok ? Object.assign({ redirect: true }, r) : { ok: false, error: "sdk" }; }
     if (r.upi) { css(); const ov = document.createElement("div"); ov.className = "jco"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); document.body.appendChild(ov); upiScreen(ov, r, product, b && b.lang === "en"); return Object.assign({ redirect: true }, r); }
     return { ok: false, error: "sdk" };
   }
-  return { OFFER, offerOn, offerAmt, API, enabled, pay, start, service, SERVICES, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, pageFor, PRICES };
+  return { wallet, OFFER, offerOn, offerAmt, API, enabled, pay, start, service, SERVICES, confirm, verify, lookup, lead, post, price, currency, nri, setCurrency, partner, checkPartner, orderParam, pageFor, PRICES };
 })();

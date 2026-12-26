@@ -715,7 +715,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261340").then(function () {
+    script("jt-call.js?v=202612261730").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -926,7 +926,7 @@
   var RX_GEN = /क्या (है|होता|होती|होते|हैं)|किसे कहते|मतलब|अर्थ|परिभाषा|कैसे (बनता|बनती|निकाल|देख|करते|पढ़)|विधि|कथा|कहानी|आरती|चालीसा|पंचांग|तिथि|राहु ?काल|चौघड़िया|एकादशी|त्योहार|मुहूर्त|वेबसाइट|साइट|भुगतान|कीमत|रिपोर्ट|লগইন|পঞ্জিকা|মানে|\b(what (is|are|does)|meaning|means|kya (hai|hota|hoti|hote|hain)|matlab|kaise (banta|nikal|karte)|vidhi|katha|aarti|chalisa|panchang|tithi|rahu ?kaal|ekadashi|festival|muhurat|website|payment|price|refund|membership|login|report|difference|how (is|are|does|do) )\b/i;
   function personal(q) { return RX_ILL.test(q) || RX_DOUBT.test(q) || typedBirth(q) ? false : RX_ME.test(q) && (RX_LIFE.test(q) || RX_WHEN.test(q) || /कुंडली|दशा|राशि|लग्न|योग|दोष|उपाय|kundali|kundli|chart|dasha|rashi|upay|remed/i.test(q)) || RX_LIFE.test(q) && RX_WHEN.test(q) && !RX_GEN.test(q); }
   function general(q) { return !RX_ME.test(q) && RX_GEN.test(q) || /^\s*(hi+|hello|hey|namaste|namaskar|pranam|नमस्ते|नमस्कार|प्रणाम|নমস্কার|ok|okay|thanks?|thank you|धन्यवाद|शुक्रिया|dhanyavaad|ধন্যবাদ)[\s!.।🙏]*$/i.test(q); }
-  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=1"]]).then(function () { return window.JTMember; }); }
+  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=2"]]).then(function () { return window.JTMember; }); }
   var meTried = 0, gating = 0;
   function gate(q) {   // true = the question waits for the birth details (or for the membership)
     var own = S.pfix === "kp" || S.pfix === "num", pid = pickPersona(q);

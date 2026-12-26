@@ -71,7 +71,7 @@ window.JTMember = window.JTMember || (function () {
     var opened = function () { last = null; ga("member_open"); if (o.done) o.done(); else account(host); };
     if (!signed) {
       var g = c.querySelector("[data-g]");
-      load(ROOT + "jt-account.js?v=12", function () { return !!window.JTACC; }).then(function () {
+      load(ROOT + "jt-account.js?v=13", function () { return !!window.JTACC; }).then(function () {
         return window.JTACC.gsiButton(g, function (bad) {
           if (bad) { er.textContent = T("लॉगिन नहीं हो सका, फिर कोशिश करें।", "Couldn't sign in, please try again.", "লগইন হয়নি, আবার চেষ্টা করুন।"); card(host, o); return; }
           ga("member_signin"); g.innerHTML = '<p class="s">' + T("आपका खाता देख रहे हैं…", "Looking at your account…", "আপনার অ্যাকাউন্ট দেখছি…") + "</p>";
@@ -80,6 +80,7 @@ window.JTMember = window.JTMember || (function () {
       }).catch(function () { er.textContent = T("Google का बटन नहीं खुला। यह पेज Chrome या Safari में खोलकर देखें।", "The Google button did not open. Please open this page in Chrome or Safari.", "Google বোতাম খোলেনি। পেজটি Chrome বা Safari-তে খুলে দেখুন।"); });
       return;
     }
+    walletWay(c, opened);
     f.addEventListener("submit", function (e) {
       e.preventDefault(); er.textContent = "";
       var p = f.p.value.replace(/[०-९]/g, function (x) { return x.charCodeAt(0) - 0x966; }).replace(/\D/g, "").slice(-10), b = f.querySelector(".b");
@@ -109,6 +110,29 @@ window.JTMember = window.JTMember || (function () {
       }).catch(function () { stop(no); });
     });
   }
+  // without auto-pay: ₹99 from the wallet for 30 days, and then it simply ends
+  function walletWay(c, opened) {
+    var d = document.createElement("div"); d.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid #E8DCC4";
+    d.innerHTML = "<p>" + T("<b>ऑटो-पे नहीं चाहिए?</b> वॉलेट से ₹99 में 30 दिन की चैट लें। अपने आप कुछ नहीं कटेगा।", "<b>Don't want auto-pay?</b> Take 30 days of chat for ₹99 from your wallet. Nothing is charged by itself.", "<b>অটো-পে চান না?</b> ওয়ালেট থেকে ₹99-এ 30 দিনের চ্যাট নিন। নিজে থেকে কিছু কাটবে না।") + '</p><p class="e" role="alert"></p><button type="button" class="b o" style="margin-top:0">' + T("वॉलेट से 30 दिन, ₹99", "30 days from wallet, ₹99", "ওয়ালেট থেকে 30 দিন, ₹99") + "</button><div data-add></div>";
+    c.appendChild(d); var b = d.querySelector("button"), e = d.querySelector(".e"), box = d.querySelector("[data-add]"), sure = false;
+    var take = function () {
+      b.disabled = true; e.style.color = "#6B5444"; e.textContent = T("वॉलेट से दे रहे हैं…", "Paying from your wallet…", "ওয়ালেট থেকে দেওয়া হচ্ছে…");
+      mem("wallet", { lang: EN || BN ? "en" : "hi" }).then(function (r) {
+        if (r && r.ok || r && r.error === "active") { ga("member_wallet"); return opened(); }
+        b.disabled = false; sure = false; e.style.color = ""; e.textContent = r && r.error === "balance" ? T("वॉलेट में पैसे कम हैं।", "There is not enough money in the wallet.", "ওয়ালেটে টাকা কম আছে।") : T("अभी नहीं हो सका, कोई पैसा नहीं कटा।", "That did not work and nothing was taken.", "এখন হলো না, কোনো টাকা কাটেনি।");
+      }).catch(function () { b.disabled = false; sure = false; e.style.color = ""; e.textContent = T("इंटरनेट रुक गया। पेज दोबारा खोलकर देखें।", "The connection dropped. Reopen the page and look again.", "ইন্টারনেট থেমে গেছে। পেজ আবার খুলে দেখুন।"); });
+    };
+    b.addEventListener("click", function () {
+      if (sure) return take();
+      b.disabled = true; e.textContent = "";
+      load(ROOT + "jt-wallet.js?v=1", function () { return !!window.JTWallet; }).then(function () { return window.JTWallet.bal(true); }).then(function (x) {
+        b.disabled = false;
+        if (x === null) { e.textContent = T("वॉलेट अभी नहीं खुला, फिर कोशिश करें।", "The wallet did not open, please try again.", "ওয়ালেট খোলেনি, আবার চেষ্টা করুন।"); return; }
+        if (x >= 99) { sure = true; e.style.color = "#6B5444"; e.textContent = T("वॉलेट में ₹" + x + " हैं, ₹99 कटेंगे। पक्का हो तो फिर दबाएँ।", "Your wallet has ₹" + x + "; ₹99 will be taken. Press again to confirm.", "ওয়ালেটে ₹" + x + " আছে, ₹99 কাটবে। নিশ্চিত হলে আবার চাপুন।"); return; }
+        b.style.display = "none"; window.JTWallet.add(box, { need: 99 - x, lead: T("वॉलेट में ₹" + x + " हैं। पैसे जुड़ते ही ₹99 से 30 दिन की चैट शुरू हो जाएगी।", "Your wallet has ₹" + x + ". As soon as money is added, ₹99 starts 30 days of chat.", "ওয়ালেটে ₹" + x + " আছে। টাকা যোগ হলেই ₹99 দিয়ে 30 দিনের চ্যাট শুরু হবে।"), done: function (nb) { box.innerHTML = ""; b.style.display = ""; if (nb >= 99) take(); } });
+      }).catch(function () { b.disabled = false; e.textContent = T("वॉलेट अभी नहीं खुला, फिर कोशिश करें।", "The wallet did not open, please try again.", "ওয়ালেট খোলেনি, আবার চেষ্টা করুন।"); });
+    });
+  }
   // the account page: what runs, until when, and how to stop it
   function account(host) {
     css(); if (!token()) { host.innerHTML = ""; return; }
@@ -119,6 +143,7 @@ window.JTMember = window.JTMember || (function () {
       if (!m.active && !m.live) { card(host, { why: { signed: true, trial: m.trial_ok }, lead: m.refund ? T("आपकी सदस्यता बंद है और ₹1 की वापसी दर्ज है।", "Your membership is closed and the ₹1 refund is on record.", "আপনার সদস্যপদ বন্ধ, ₹1 ফেরতও নথিভুক্ত।") : "" }); return; }
       host.innerHTML = '<div class="jtm"><h4>' + T("मेरी चैट सदस्यता", "My chat membership", "আমার চ্যাট সদস্যপদ") + "</h4><p>" +
         (m.live ? m.trial ? T("₹1 वाला दिन चल रहा है। ₹99 महीना " + when(m.trial_ends) + " से शुरू होगा।", "Your ₹1 day is running. ₹99 a month starts on " + when(m.trial_ends) + ".", "₹1-এর দিনটি চলছে। মাসে ₹99 শুরু হবে " + when(m.trial_ends) + " থেকে।") : m.status === "pending" ? T("इस महीने का ₹99 अभी नहीं मिला, बैंक फिर कोशिश करेगा।", "This month's ₹99 has not come through; the bank will try again.", "এই মাসের ₹99 এখনও আসেনি, ব্যাংক আবার চেষ্টা করবে।") : T("सदस्यता चल रही है, ₹99 महीना।", "Your membership is running, ₹99 a month.", "সদস্যপদ চলছে, মাসে ₹99।") + (m.next ? " " + T("अगला भुगतान " + when(m.next) + " को।", "Next payment on " + when(m.next) + ".", "পরের পেমেন্ট " + when(m.next) + ".") : "")
+          : m.status === "wallet" ? T("वॉलेट से ली हुई चैट " + when(m.until) + " तक चलेगी। अपने आप कुछ नहीं कटेगा।", "Chat taken from your wallet is open until " + when(m.until) + ". Nothing is charged by itself.", "ওয়ালেট থেকে নেওয়া চ্যাট " + when(m.until) + " পর্যন্ত চলবে। নিজে থেকে কিছু কাটবে না।")
           : T("ऑटो-पे बंद है, आगे पैसे नहीं कटेंगे। चैट " + when(m.until) + " तक चलेगी।", "Auto-pay is stopped and nothing more will be charged. The chat stays open until " + when(m.until) + ".", "অটো-পে বন্ধ, আর টাকা কাটবে না। চ্যাট " + when(m.until) + " পর্যন্ত চলবে।")) +
         "</p><p>" + T("आज के प्रश्न: " + m.used + " / " + m.limit, "Questions today: " + m.used + " of " + m.limit, "আজকের প্রশ্ন: " + m.used + " / " + m.limit) + "</p>" + '<p class="e" role="status"></p>' +
         (m.trial ? '<button type="button" class="b o" data-back>' + T("पसंद नहीं आया: बंद करें और ₹1 वापस लें", "Didn't like it: stop and get the ₹1 back", "পছন্দ হয়নি: বন্ধ করুন ও ₹1 ফেরত নিন") + "</button>" : "") +

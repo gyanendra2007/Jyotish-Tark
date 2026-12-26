@@ -47,7 +47,7 @@
   }
   var B = window.JT_BASE || "";
   setTimeout(function () {
-    add(B + "jt-checkout.js?v=52", "JTCheckout").then(function () { return add(B + "jt-slots.js?v=2", "JTSlots"); }).then(function () { return window.JTSlots.load("calla"); }).then(function (t) {
+    add(B + "jt-checkout.js?v=53", "JTCheckout").then(function () { return add(B + "jt-slots.js?v=2", "JTSlots"); }).then(function () { return window.JTSlots.load("calla"); }).then(function (t) {
       if (!t || !t.length) return; open = true; draw(); var x = $("#cnNext"); x.textContent = T("अगला ख़ाली समय: ", "Next free time: ", "পরের খালি সময়: ") + when(Math.min.apply(null, t)) + T(" (भारतीय समय)", " (India time)", " (ভারতীয় সময়)"); x.hidden = false;
     }).catch(function () { /* the line stays hidden */ });
   }, 600);

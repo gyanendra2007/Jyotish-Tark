@@ -167,8 +167,18 @@
       '<p style="margin:4px 0 6px;font-weight:700;color:#7A1F1F">' + T("या ₹11 प्रति मिनट:", "Or ₹11 a minute:") + "</p>" +
       '<div class="jtc-packs">' + PACKS.map(function (m) { return '<button type="button" data-buy="aimin" data-q="' + m + '">' + m + " " + T("मिनट", "min") + "<br>₹" + m * 11 + "</button>"; }).join("") + "</div>" +
       '<div class="jtc-row"><label>' + T("नाम", "Name") + '<input name="cn" autocomplete="name" value="' + esc(buyer.n || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="cp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(buyer.p || "") + '"></label></div>' +
-      '<p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:15px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
+      '<div data-w></div><p class="jtc-err jtc-berr" role="alert"></p><p style="margin:0;font-size:15px">' + T("मिनट सेकंड के हिसाब से कटते हैं; बचे हुए मिनट अगली कॉल में काम आते हैं।", "Minutes are counted by the second; unused minutes stay for your next call.") + "</p></div>" +
       '<button type="button" class="jtc-btn2 full" data-c="refer">' + T("दोस्त को भेजें, 2 मिनट मुफ़्त पाएँ", "Invite a friend, get 2 free minutes") + "</button>" + "";
+    walletLine();
+  }
+  // the wallet line under the minutes: shown to a signed-in visitor with money in the wallet
+  var WB = 0;
+  function walletLine() {
+    WB = 0; var h = box && box.querySelector("[data-w]"); if (!h || !lsGet("jt-acct", "")) return;
+    script("jt-wallet.js?v=1").then(function () { return window.JTWallet.bal(true); }).then(function (x) {
+      if (!(x > 0) || !h.isConnected) return; WB = x;
+      h.innerHTML = '<label class="jtc-keep"><input type="checkbox" data-wal checked><span>' + T("वॉलेट से दें (₹" + x + " हैं)", "Pay from your wallet (₹" + x + " in it)", "ওয়ালেট থেকে দিন (₹" + x + " আছে)") + "</span></label>";
+    }).catch(function () { /* */ });
   }
   function buy(btn) {
     var b = box, er = b.querySelector(".jtc-berr"), name = b.querySelector("[name=cn]").value.trim(), phone = b.querySelector("[name=cp]").value.replace(/\D/g, "").slice(-10);
@@ -177,12 +187,18 @@
     lsSet("jt-call-buyer", JSON.stringify({ n: name, p: phone }));
     var product = btn.dataset.buy, qty = +btn.dataset.q, amt = product === "aicall" ? 99 : qty * 11;
     try { sessionStorage.setItem("jt-call-from", JSON.stringify({ path: location.pathname, p: O.persona })); } catch (e) { /* */ }
-    er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
+    var tick = b.querySelector("[data-wal]"), wal = !!(tick && tick.checked);
+    if (wal && WB < amt) { er.textContent = T("वॉलेट में ₹" + WB + " हैं। कम मिनट चुनें, या टिक हटाकर ऑनलाइन दें।", "Your wallet has ₹" + WB + ". Choose fewer minutes, or untick it to pay online.", "ওয়ালেটে ₹" + WB + " আছে। কম মিনিট বাছুন, বা টিক তুলে অনলাইনে দিন।"); return; }
+    if (wal && btn.dataset.sure !== "1") { [].forEach.call(b.querySelectorAll("[data-sure]"), function (x) { x.removeAttribute("data-sure"); }); btn.dataset.sure = "1"; er.textContent = T("वॉलेट से ₹" + amt + " कटेंगे। पक्का हो तो वही बटन फिर दबाएँ।", "₹" + amt + " will be taken from your wallet. Press the same button again to confirm.", "ওয়ালেট থেকে ₹" + amt + " কাটবে। নিশ্চিত হলে একই বোতাম আবার চাপুন।"); return; }
+    if (wal && buy.busy) return; buy.busy = wal;
+    er.textContent = wal ? T("वॉलेट से दे रहे हैं…", "Paying from your wallet…", "ওয়ালেট থেকে দেওয়া হচ্ছে…") : T("भुगतान खुल रहा है…", "Opening payment…");
     track("call_buy_click", { product: product, minutes: product === "aicall" ? 10 : qty });
-    script("jt-checkout.js?v=52").then(function () {
-      return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, lang: EN || BN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
+    script("jt-checkout.js?v=53").then(function () {
+      return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, wallet: wal, token: wal ? window.JTWallet.token() : undefined, lang: EN || BN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
     }).then(function (r) {
-      if (r && r.order_id) addCall(r.order_id);
+      buy.busy = false; if (r && r.order_id) addCall(r.order_id);
+      if (r && r.wallet) return open(O);
+      if (wal) { btn.removeAttribute("data-sure"); er.textContent = r && r.error === "network" ? T("इंटरनेट रुक गया। दोबारा दबाने से पहले यह खिड़की बंद करके खोलें और मिनट देख लें।", "The connection dropped. Close and reopen this window to see your minutes before pressing again.") : T("वॉलेट से भुगतान नहीं हुआ, कोई पैसा नहीं कटा।", "The wallet payment did not go through; nothing was taken.", "ওয়ালেট থেকে পেমেন্ট হয়নি, কোনো টাকা কাটেনি।"); return; }
       if (r && (r.redirect || r.ok)) { er.textContent = T("भुगतान पूरा होते ही आप यहीं लौटेंगे और कॉल शुरू कर सकेंगे।", "After paying you come back here and can start the call."); return; }
       er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again.");
     }).catch(function () { er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again."); });

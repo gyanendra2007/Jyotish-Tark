@@ -237,7 +237,7 @@ window.JT_UPI_OFF = false;
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
-  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=12"; s.defer = true; document.head.appendChild(s); } }
+  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=13"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
   // ---------- simple UPI box (consultation, any old payment-form link) ----------
@@ -253,7 +253,7 @@ window.JT_UPI_OFF = false;
     a15: "calla", a30: "callb", a60: "callc", v30: "videoa", v60: "videob", k30: "kpack", rem: "remedy", p1: "meet", p2: "visit" };
   function loadCheckout() {
     if (window.JTCheckout) return Promise.resolve(window.JTCheckout);
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=52"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=53"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
   }
   function loadSlots() {
     if (window.JTSlots) return Promise.resolve(window.JTSlots);
@@ -284,7 +284,7 @@ window.JT_UPI_OFF = false;
       "<label style='font-weight:600;font-size:15px'>" + L("आपका नाम", "Your name") + "<input name='n' autocomplete='name' maxlength='80' style='" + inp + "'></label>" +
       "<label style='font-weight:600;font-size:15px'>" + L("मोबाइल नंबर (WhatsApp)", "Mobile number (WhatsApp)") + "<input name='m' type='tel' inputmode='tel' autocomplete='tel' placeholder='98XXXXXXXX' style='" + inp + "'></label>" +
       (o.birth ? "<label style='font-weight:600;font-size:15px'>Date of birth<input name='d' type='date' style='" + inp + "'></label><label style='font-weight:600;font-size:15px'>Time of birth (if known)<input name='bt' type='time' style='" + inp + "'></label><label style='font-weight:600;font-size:15px'>Place of birth<input name='bp' placeholder='e.g. Lucknow, Uttar Pradesh' style='" + inp + "'></label><label style='font-weight:600;font-size:15px'>Your question (optional)<textarea name='q' rows='2' maxlength='500' style='" + inp + "'>" + esc(o.topic || "") + "</textarea></label>" : "") +
-      "<p data-e role='alert' style='margin:0;min-height:1.3em;color:#B42318;font-weight:600;font-size:15px'></p>" +
+      "<div data-w></div><p data-e role='alert' style='margin:0;min-height:1.3em;color:#B42318;font-weight:600;font-size:15px'></p>" +
       "<button type='submit' style='width:100%;min-height:52px;border:0;border-radius:10px;background:#7A1F1F;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer'>" + L("भुगतान पर जाएँ", "Continue to pay") + "</button>" +
       "<button type='button' data-x style='margin-top:8px;min-height:46px;width:100%;border:1.5px solid #7A1F1F;border-radius:10px;background:#fff;color:#7A1F1F;font:inherit;font-weight:700;cursor:pointer'>" + L("रद्द करें", "Cancel") + "</button>" +
       "<p data-ft style='margin:10px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>" + (CALLS[svc] ? L("सुरक्षित ऑनलाइन भुगतान।", "Secure online payment.") : L("सुरक्षित ऑनलाइन भुगतान। भुगतान के बाद WhatsApp पर समय और आगे की बात तय होगी।", "Secure online payment. After payment the next steps are settled on WhatsApp.")) + "</p>" + (EN && CALLS[svc] ? "<p style='margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>Outside India? Payments here are for Indian cards and UPI. To pay by PayPal or Wise, email <a href='mailto:jyotishtark@gmail.com?subject=" + encodeURIComponent("Call booking from outside India: " + (o.title || "")) + "' style='color:#7A1F1F;font-weight:700'>jyotishtark@gmail.com</a>.</p>" : EN ? "<p style='margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#6B5444'>Outside India? Payments here are for Indian cards and UPI. <a href='https://wa.me/" + WA + "?text=" + encodeURIComponent("Hello, I am outside India and would like to book: " + (o.title || "")) + "' target='_blank' rel='noopener' style='color:#7A1F1F;font-weight:700'>Message us on WhatsApp</a> to pay by PayPal or Wise.</p>" : "") + "</form>";
@@ -310,6 +310,7 @@ window.JT_UPI_OFF = false;
       });
     }
     var ready = sl ? times() : Promise.resolve();
+    var WL = null; loadCheckout().then(function (J) { return J.wallet ? J.wallet() : null; }).then(function (w) { if (w && ov.isConnected) WL = w.offer(ov.querySelector("[data-w]"), amt, { en: EN, change: function (on) { if (!b.disabled) b.textContent = on ? L("वॉलेट से दें", "Pay from wallet") : L("भुगतान पर जाएँ", "Continue to pay"); } }); }).catch(function () { /* */ });
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       var n = f.n.value.trim(), m = f.m.value.trim(), d = m.replace(/\D/g, "");
@@ -327,7 +328,8 @@ window.JT_UPI_OFF = false;
       if (msg.indexOf(n) < 0) msg += (EN ? "\nName: " : "\nनाम: ") + n;
       msg += bd;
       var plain = function () { ov.remove(); if (EN) o.msg = msg; upiPlain(o); };
-      loadCheckout().then(function (J) { return J.service({ product: svc, name: n, phone: m, msg: msg, amount: amt, slot: at, lang: EN ? "en" : "hi" }); }).then(function (ok) {
+      loadCheckout().then(function (J) { return J.service({ product: svc, name: n, phone: m, msg: msg, amount: amt, slot: at, lang: EN ? "en" : "hi", wallet: !!(WL && WL.on()) }); }).then(function (ok) {
+        if (ok === "wallet") { b.disabled = false; b.textContent = L("फिर कोशिश करें", "Try again"); er.textContent = L("वॉलेट से भुगतान पक्का नहीं हुआ। पहले “मेरा खाता” में देख लें, या वॉलेट का टिक हटाकर ऑनलाइन दें।", "The wallet payment was not confirmed. Look in My account first, or untick the wallet to pay online."); return; }
         if (ok === "slot") { b.disabled = false; b.textContent = L("भुगतान पर जाएँ", "Continue to pay"); ready = times(L("यह समय अभी-अभी किसी और ने ले लिया। कृपया दूसरा समय चुनें।", "Somebody has just taken this time. Please choose another.")); sl.scrollIntoView({ block: "center" }); return; }
         if (ok) ov.remove(); else plain();
       }).catch(plain);
@@ -771,7 +773,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=150"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=151"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -971,7 +973,7 @@ window.JT_UPI_OFF = false;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=52";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=53";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=16";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 

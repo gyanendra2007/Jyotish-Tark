@@ -71,6 +71,7 @@ const PRODUCTS = {
   shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 99,  usd: null },
   mahinaauto: { name: "Mera Mahina - monthly auto-pay", page: "mera-mahina.html", inr: 49, usd: null, sub: true },  // Razorpay subscription, see setupAutopay()
   member:   { name: "Jyotish Expert membership", page: "account.html", inr: 99, usd: null, sub: true },  // ₹1 for one day, then ₹99 a month by auto-pay; see memStart()
+  wallet:   { name: "Wallet top-up", page: "account.html", inr: 1, usd: null, svc: true },  // qty = rupees (W_MIN to W_MAX); see wTopup()
   aicall:   { name: "AI voice call 10 min", page: "index.html",         inr: 99,   usd: null, svc: true },  // ₹99 = 10 minutes (unused minutes stay for the next call)
   aimin:    { name: "AI voice call minutes", page: "index.html",        inr: 11,   usd: null, svc: true },  // ₹11 a minute; qty = minutes (3–60)
   aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // sold until 26 Dec 2026; questions already bought still work
@@ -141,6 +142,7 @@ function doPost(e) {
     if (b.action === "slots") return out({ ok: true, slots: CALLS[b.product] ? bkSlots(CALLS[b.product], 700) : [] });
     if (b.action === "bookpick") return out(bkPick(String(b.order_id || ""), Number(b.start)));
     if (b.action === "subinfo") return out({ ok: true, on: !!subPlan(), months: SUB_MONTHS, member: !!memPlan(), member_on: MEMBER_ON });
+    if (b.action === "wallet") return out(wAct(b));
     if (b.action === "mem") return out(memAct(b));
     if (b.action === "subcancel") return out(subCancel(String(b.order_id || "").trim().toUpperCase(), String(b.phone || "")));
     if (b.action === "offer") { const o = offerCfg(), now = Date.now(); return out({ ok: true, id: o.id, live: now >= new Date(o.start).getTime() && now < new Date(o.end).getTime(), start: o.start, end: o.end, inr: o.inr, intl_inr: o.intl_inr, products: o.products }); }
@@ -183,6 +185,12 @@ function create(b) {
   if (b.product === "aimin") { const m = Math.max(3, Math.min(60, Math.floor(Number(b.qty) || 5))); list = P.inr * m; b.extra = { min: m }; }
   if (b.product === "aicall") b.extra = { min: 10 };
   if (b.product === "aiq") { const q = Math.max(1, Math.min(20, Math.floor(Number(b.qty) || 1))); list = P.inr * q; b.extra = { qty: q }; }
+  if (b.product === "wallet") {   // money goes only into a signed-in account
+    const who = b.token ? acBySession(b.token) : null; if (!who) return { ok: false, error: "session" };
+    const q = Math.floor(Number(b.qty) || 0); if (q < W_MIN || q > W_MAX) return { ok: false, error: "amount", min: W_MIN, max: W_MAX };
+    if (wBal(who.v[0]).INR + q > W_TOP) return { ok: false, error: "full", max: W_TOP };
+    list = q; b.email = String(who.v[0]).toLowerCase(); b.name = b.name || who.v[1] || "Customer"; b.extra = {}; b.wallet = false;
+  }
   const phone = cleanPhone(b.phone);
   if (!phone) return { ok: false, error: "phone" };
   const name = clip(b.name, 100);
@@ -214,6 +222,11 @@ function create(b) {
   if (b.product === "member") return memStart(b);
   if (P.sub) return subStart(b, P, row, oid, amount, name, phone);
 
+  if (b.wallet === true) {   // the page showed this price; a different one is never taken
+    const who = b.token ? acBySession(b.token) : null; if (!who) return { ok: false, error: "session" };
+    if (Math.round(amount) !== Math.round(Number(b.expect))) return { ok: false, error: "price", amount: amount };
+    const bal = wBal(who.v[0]).INR; if (off < 100 && bal < amount) return { ok: false, error: "balance", need: amount, balance: bal };
+  }
   // a call with a chosen time: the time is held for HOLD_MIN minutes while the customer pays
   let slot = 0;
   if (P.svc && CALLS[b.product] && Number(b.slot)) {
@@ -223,7 +236,10 @@ function create(b) {
 
   if (off >= 100) { row[3] = "FREE"; row[24] = new Date(); sheet(SHEET_ORDERS, HEAD).appendRow(row); return { ok: true, free: true, order_id: oid }; }
 
+  if (b.wallet === true) return walletBuy(b, row, cur, amount, oid);
+
   let PM = payMode();
+  if (b.product === "wallet" && (PM !== "razorpay" || !/^rzp_live_/.test(String(PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID") || "")))) return { ok: false, error: "later" };
   const keyId = PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID") || "";
   // while testing with rzp_test_ keys, only the owner's own number gets the (fake-money) test checkout;
   // every real customer keeps paying by UPI, so nobody can unlock a report with a test payment
@@ -233,7 +249,7 @@ function create(b) {
       notes: { product: b.product, name: clip(name, 60), phone: clip(phone, 20), code: code ? ctype + " " + code : "" } });
     if (r.code >= 300 || !r.json.id) {
       // Razorpay refused (wrong key, account on hold, network): the customer still pays by UPI, and you get one email an hour about it
-      rzpAlert((r.json && r.json.error && r.json.error.description) || "HTTP " + r.code); PM = "upi";
+      rzpAlert((r.json && r.json.error && r.json.error.description) || "HTTP " + r.code); if (b.product === "wallet") return { ok: false, error: "later" }; PM = "upi";
     } else {
     row[3] = "CREATED"; row[25] = "RZP " + r.json.id; sheet(SHEET_ORDERS, HEAD).appendRow(row);
     return { ok: true, razorpay: true, order_id: oid, rzp_order_id: r.json.id, key_id: keyId, amount: amount, currency: cur, list: list,
@@ -278,6 +294,7 @@ function rzpCheck(sh, rowNo, v) {
   if (v[3] === "PAID" || v[3] === "FREE" || !rz) return v[3];
   const r = rzp("get", "/orders/" + rz[1]), st = r.json && r.json.status;   // created | attempted | paid
   if (st !== "paid") { const n = st === "attempted" ? "ATTEMPTED" : "CREATED"; if (st && n !== v[3]) sh.getRange(rowNo, 4).setValue(n); return st ? n : v[3]; }
+  if (v[2] === "wallet") wTopup(v);   // before the order is marked: if this fails, the next check does it
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   let first = false;
   try { if (sh.getRange(rowNo, 4).getValue() !== "PAID") { first = true; sh.getRange(rowNo, 4).setValue("PAID"); sh.getRange(rowNo, 25).setValue(new Date()); SpreadsheetApp.flush(); } } finally { lock.releaseLock(); }
@@ -287,7 +304,7 @@ function rzpCheck(sh, rowNo, v) {
     let bk = null; if (CALLS[v[2]]) { try { v[3] = "PAID"; bk = bkSettle(v); } catch (e3) { bk = null; } }
     const booked = bk && bk.status === "BOOKED" ? bk : null;
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (booked ? "📅 " + booked.label_en + " — ₹" : "✅ Razorpay ₹") + v[4] + " — " + P.name + " — " + v[12],
-      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (booked ? "\n\n📅 CALL TIME: " + booked.label_en + " (India time). It is in your Google Calendar. Move or cancel: " + SITE + "wallet-admin.html" : P.svc ? "\n\nNo time is fixed yet: " + (CALLS[v[2]] ? "the customer can pick one on their page. If they do not, contact them to fix it." : "fix it with the customer on WhatsApp.") : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : "") +
+      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (booked ? "\n\n📅 CALL TIME: " + booked.label_en + " (India time). It is in your Google Calendar. Move or cancel: " + SITE + "wallet-admin.html" : v[2] === "wallet" ? "\nThe money is in the customer's wallet on the website. Nothing for you to do." : P.svc ? "\n\nNo time is fixed yet: " + (CALLS[v[2]] ? "the customer can pick one on their page. If they do not, contact them to fix it." : "fix it with the customer on WhatsApp.") : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : "") +
       "\n\nWhatsApp: https://wa.me/" + wa + "\nCustomer's link: " + SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + v[1]);
   } catch (x) { /* the sheet row is the record */ }
   return "PAID";
@@ -702,7 +719,7 @@ function memStart(b) {
   const email = String(who.v[0]).toLowerCase(), phone = cleanPhone(b.phone), p10 = String(phone || "").replace(/\D/g, "").slice(-10), name = clip(b.name || who.v[1] || "Member", 100);
   if (p10.length !== 10) return { ok: false, error: "phone" };
   if (b.agree !== true) return { ok: false, error: "agree" };
-  const cur = memSync(email, true); if (cur.active && cur.live) return { ok: true, active: true, mem: cur };
+  const cur = memSync(email, true); if (cur.active && (cur.live || cur.status === "wallet")) return { ok: true, active: true, mem: cur };
   const plan = memPlan(); if (!plan) return { ok: false, error: "sub off" };
   // the same phone cannot take the ₹1 day again with another account
   const sh = sheet(SHEET_MEM, MHEAD), n = sh.getLastRow() - 1, taken = n > 0 && sh.getRange(2, 1, n, 7).getValues().some(function (x) { return x[6] && (String(x[0]) === email || String(x[2]).replace(/\D/g, "").slice(-10) === p10); });
@@ -744,10 +761,29 @@ function memStop(email, back) {
   try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Membership stopped — " + r0.v[1], r0.v[1] + " (" + email + ") stopped the chat membership" + (back ? "; ₹1 refund: " + ref : "") + ".\nNothing for you to do" + (ref === "ask owner" ? " except the ₹1 refund (see the other email)." : ".")); } catch (x) { /* */ }
   return { ok: true, refund: ref ? (ref === "ask owner" ? "later" : "done") : "", mem: memOut(memRow(email).v) };
 }
+// ₹99 from the wallet = 30 days of chat; no auto-pay, it simply ends
+function memWallet(b, who, email) {
+  if (!MEMBER_ON) return { ok: false, error: "sub off" };
+  const cur = memSync(email, true), price = PRODUCTS.member.inr; if (cur.active && cur.live) return { ok: false, error: "active", mem: cur };
+  let res = null;
+  rfLock(function () {
+    const bal = wBal(email).INR; if (bal < price) { res = { ok: false, error: "balance", need: price, balance: bal }; return; }
+    const x = memRow(email), v = x.v || [email, clip(who.v[1] || "Member", 100), "", "", "", "", "", 0, 0, 0, "", 0, 0, 0, "", 0, ""], now = Date.now();
+    if (x.v && String(v[5]) === "wallet" && num0(v[8]) - now > 7 * 864e5) { res = { ok: false, error: "active", mem: memOut(v) }; return; }   // renewing is possible in the last week
+    const oid = "JTMEMBER" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyMMddHHmmss") + rand(4), left = wAdd(email, "INR", -price, "purchase", oid + " · Chat, 30 days");
+    v[3] = oid; v[4] = ""; v[5] = "wallet"; v[7] = 0; v[8] = Math.max(now, num0(v[8])) + 30 * 864e5; v[9] = 0; v[13] = num0(v[13]) + 1; v[14] = ""; v[15] = now; v[16] = new Date();
+    if (x.row) { x.v = v; memPut(x); } else x.sh.appendRow(v);
+    const row = HEAD.map(function () { return ""; }); row[0] = new Date(); row[1] = oid; row[2] = "member"; row[3] = "PAID"; row[4] = price; row[5] = "INR"; row[6] = price; row[12] = v[1]; row[13] = v[2]; row[14] = email; row[22] = b.lang === "en" ? "en" : "hi"; row[23] = "{}"; row[24] = new Date(); row[25] = "WALLET";
+    sheet(SHEET_ORDERS, HEAD).appendRow(row); SpreadsheetApp.flush();
+    res = { ok: true, balance: left, mem: memOut(v) };
+  });
+  return res;
+}
 function memAct(b) {
   const op = String(b.op || "info"), who = b.token ? acBySession(b.token) : null, email = who ? String(who.v[0]).toLowerCase() : "";
   if (op === "start") return memStart(b);
   if (op === "check") return memCheck();
+  if (op === "wallet") return who ? memWallet(b, who, email) : { ok: false, error: "session" };
   if (op === "stop") return who ? memStop(email, b.back === true) : { ok: false, error: "session" };
   if (op === "info") {
     const m = who ? memSync(email, b.fresh === true) : memOut(null), o = { ok: true, on: MEMBER_ON, signed: !!who, mem: m, price: PRODUCTS.member.inr, months: SUB_MONTHS };
@@ -1750,11 +1786,11 @@ function panchangFacts() {
   } catch (x) { return ""; }
 }
 
-// What both AIs (website + WhatsApp) know about paying. Straight UPI, no wallet.
+// What both AIs (website + WhatsApp) know about paying.
 function payCtx(email, name, channel) {
   const wa = channel === "wa", site = "https://jyotishtark.in/";
   const R = payMode() === "razorpay";
-  return "HOW PAYING WORKS: there is no wallet, balance or top-up — every report and consultation is paid separately. " +
+  return "HOW PAYING WORKS: every report and consultation is paid separately, online or from the website wallet. WALLET (optional): sign in at " + site + "account.html → add ₹20 to ₹5,000 → then reports, AI call minutes, the astrologer's calls and 30 days of chat (₹99, no auto-pay) can be paid from it; wallet money is only for this website, it cannot be taken out as cash and does not expire. " +
     (R ? "Payment is online through Razorpay's secure checkout (UPI apps, cards, net banking); it is confirmed by itself, no screenshot is needed. Reports: on the report page fill the birth details, tap buy, enter the mobile number, pay in the window that opens → the report opens on that page. "
        : "Payment goes straight to our UPI ID " + upiId() + " (" + upiName() + "). Reports: on the report page fill the birth details, tap buy, enter the mobile number; a QR code with the amount appears → pay from any UPI app → tap “I have paid — open my report”; the report opens there once the payment is confirmed (usually minutes); after 10 minutes a WhatsApp button appears to send the screenshot. ") +
     "A bought report can be opened again at " + site + "my-report.html with the order number and phone. " +
@@ -1815,7 +1851,7 @@ function weeklyText() {
     const cl = of(a, "closed").length, fl = of(a, "failed").length; if (cl || fl) L.push("   (payment kholkar band kiya: " + cl + ", payment fail: " + fl + ")");
     const p = cnt(of(a, "report"), 2); if (Object.keys(p).length) L.push("   Sabse zyada dekhi: " + top(p, 6).map(function (k) { return k + " " + p[k]; }).join(", "));
   }
-  const od = weekRows(SHEET_ORDERS, HEAD.length, 14), paid = function (r) { return r[3] === "PAID"; }, sum = function (rows) { return rows.filter(function (r) { return String(r[5] || "INR") === "INR"; }).reduce(function (x, r) { return x + (Number(r[4]) || 0); }, 0); };
+  const od = weekRows(SHEET_ORDERS, HEAD.length, 14), paid = function (r) { return r[3] === "PAID" && String(r[25]) !== "WALLET"; }, sum = function (rows) { return rows.filter(function (r) { return String(r[5] || "INR") === "INR"; }).reduce(function (x, r) { return x + (Number(r[4]) || 0); }, 0); };
   const pa = od.filter(now).filter(paid), pb = od.filter(old).filter(paid), un = od.filter(now).filter(function (r) { return !/^(PAID|FREE)$/.test(String(r[3])); });
   L.push("", "3. PAISA (aapke apne test bhi isme gine jaate hain)", "   Poore payment: " + pa.length + ", kul ₹" + sum(pa) + "  |  pichhle hafte: " + pb.length + ", ₹" + sum(pb), "   Adhoore: " + un.length + (un.length ? " (naam aur number Orders sheet mein hain)" : ""));
   un.slice(-6).forEach(function (r) { L.push("     - " + r[2] + " ₹" + r[4] + ", " + Utilities.formatDate(new Date(r[0]), "Asia/Kolkata", "d MMM, h:mm a")); });
@@ -1884,7 +1920,7 @@ function acOrders(r, data) {
     const st = v[i][3]; if (st !== "PAID" && st !== "FREE") continue;
     const id = String(v[i][1]);
     if (String(v[i][14]).toLowerCase() !== email && !extra[id]) continue;
-    if (v[i][2] === "member") continue;   // the membership has its own card on the account page
+    if (v[i][2] === "member" || v[i][2] === "wallet") continue;   // the membership has its own card on the account page
     const p = PROD(v[i][2]) || {};
     list.push({ id: id, product: v[i][2], title: p.name || v[i][2], page: p.page || "", name: String(v[i][12] || ""), date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "yyyy-MM-dd"), lang: String(v[i][22] || "") });
     if (list.length >= 50) break;
@@ -1929,6 +1965,7 @@ function acct(b) {
   if (op === "bookings") return { ok: true, bookings: bkMine(String(r.v[0]).toLowerCase(), "") };
   if (op === "bcancel") return bkCancel(b.id, "customer", String(r.v[0]).toLowerCase(), "");
   if (op === "logout") { r.sh.getRange(r.row, 6).setValue(JSON.stringify(acSess(r.v[5]).filter(function (x) { return x[0] !== r.h; }))); return { ok: true }; }
+  if (op === "delete" && wBal(r.v[0]).INR > 0) return { ok: false, error: "balance", balance: wBal(r.v[0]).INR };
   if (op === "delete") { const me = memStop(String(r.v[0]).toLowerCase(), false); if (!me.ok && me.error !== "none") return { ok: false, error: "autopay" }; r.sh.deleteRow(r.row); return { ok: true }; }
   return { ok: false, error: "op" };
 }
@@ -2205,16 +2242,38 @@ function wAdd(email, cur, amt, type, note, status) {
 }
 function walletBuy(b, row, cur, amount, oid) {
   const r = acBySession(b.token); if (!r) return { ok: false, error: "session" };
-  const email = String(r.v[0]).toLowerCase();
+  const email = String(r.v[0]).toLowerCase(); let out1 = null;
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const bal = wBal(email)[cur];
     if (bal < amount) return { ok: false, error: "balance", need: amount, balance: bal, currency: cur, wallet_id: walletId(email) };
     const left = wAdd(email, cur, -amount, "purchase", oid + " · " + (PROD(row[2]) || {}).name);
     row[3] = "PAID"; row[14] = email; row[24] = new Date(); row[25] = "WALLET";
-    sheet(SHEET_ORDERS, HEAD).appendRow(row);
-    return { ok: true, paid: true, wallet: true, order_id: oid, amount: amount, currency: cur, balance: left };
+    sheet(SHEET_ORDERS, HEAD).appendRow(row); SpreadsheetApp.flush();
+    out1 = { ok: true, paid: true, wallet: true, order_id: oid, amount: amount, currency: cur, balance: left };
   } finally { lock.releaseLock(); }
+  try {
+    const P = PROD(row[2]) || { name: row[2] }, bk = CALLS[row[2]] ? bkSettle(row) : null, on = bk && bk.status === "BOOKED" ? bk : null; let x = {}; try { x = JSON.parse(row[23] || "{}"); } catch (e) { x = {}; }
+    if (!/^(aicall|aimin)$/.test(row[2])) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (on ? "📅 " + on.label_en + " — ₹" : "✅ Wallet ₹") + amount + " — " + P.name + " — " + row[12], row[12] + " (" + row[13] + ") paid ₹" + amount + " from the website wallet for " + P.name + ".\nOrder: " + oid + (on ? "\n\n📅 CALL TIME: " + on.label_en + " (India time)." : P.svc ? "\n\nNo time is fixed yet: please contact the customer." : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : ""));
+  } catch (x) { /* the sheets are the record */ }
+  return out1;
+}
+const W_MIN = 20, W_MAX = 5000, W_TOP = 10000;
+// a paid top-up goes into the wallet once, however often it is checked
+function wTopup(v) {
+  const email = String(v[14] || "").toLowerCase(), amt = Number(v[4]) || 0; if (!email || !(amt > 0)) return;
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const all = wRows(); for (let i = 1; i < all.length; i++) if (all[i][5] === "topup" && String(all[i][6]).indexOf(String(v[1])) === 0) return;
+    wAdd(email, "INR", amt, "topup", v[1] + " · Razorpay"); SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+}
+// what the account page and the payment boxes show
+function wAct(b) {
+  const r = b.token ? acBySession(b.token) : null; if (!r) return { ok: false, error: "session" };
+  const email = String(r.v[0]).toLowerCase(), v = wRows(), o = { ok: true, balance: wBal(email, v).INR, min: W_MIN, max: W_MAX };
+  if (b.full) o.history = wHistory(email, v).filter(function (x) { return x.cur === "INR" && x.type !== "request"; }).slice(0, 15).map(function (x) { return { date: x.date, amt: x.amt, type: x.type, what: x.type === "purchase" ? String(x.note).split(" · ")[1] || "" : "" }; });
+  return o;
 }
 function wHistory(email, v) {
   email = String(email).toLowerCase(); const list = [];
@@ -2439,7 +2498,7 @@ function markPaid(b) {
   const oid = String(b.order_id || "").trim().toUpperCase();
   const f = findOrder(oid);
   if (!f) return { ok: false, error: "not found" };
-  const v = f.values;
+  const v = f.values; if (v[2] === "wallet") wTopup(v);
   if (v[3] !== "PAID" && v[3] !== "FREE") {
     f.sh.getRange(f.row, 4).setValue("PAID");
     f.sh.getRange(f.row, 25).setValue(new Date());
