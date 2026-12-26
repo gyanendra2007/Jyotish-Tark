@@ -522,7 +522,7 @@
   // hand it used to read raw lines aloud (D24, "mishrit") instead of a worked-out answer.
   function voiceFacts(f) {
     f = String(f || ""); if (f.length < 200 || !/CHART SHEET/.test(f)) return f;
-    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
+    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (AGE OF THIS|PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
   }
   // consult_chart: a broad question on a topic is answered at once from the reading written while the call started; a
   // specific question, a challenge or a second question on the same topic goes to the backend with everything already said.
@@ -837,6 +837,11 @@
       C.doubt = (C.doubt || 0) + 1; C.stat.chat = (C.stat.chat || 0) + 1; var lw = verdictOf(WHYK[C.lastTp] || "-").replace(/^तब /, "");
       return reply({ ok: true, they_said: lastU.slice(0, 200), how_to_use: C.doubt > 1 && lw ? "They still doubt it, and that is fair. In 2 or 3 short sentences: say again that it is not certain; then only the one sign it rests on: " + lw + ". Say they may take it as a hint and judge by their own life. No dates again, no selling, no question whether they want to know more."
         : "They ask how you can be so sure. Be honest and light, no defending, 4 short sentences, in this order, in your own spoken words: (1) \"सही पूछा, पक्का तो मैं भी नहीं कह " + (herself() ? "सकती" : "सकता") + "\"; (2) where the planets stand and when a dasha begins and ends is arithmetic, anyone can check it; (3) what that time will bring is a sign from tradition, not proven science; (4) so take the time told as the strongest hint, not as a fixed date; their own choice counts more. Do NOT repeat any month or year, no planets, never सुनिश्चित, पक्का योग or सुरक्षित. End with one light question: which part made them doubt." });
+    }
+    var kid = null; try { var ci = C.other ? null : O.chartInfo && O.chartInfo(); if (ci && ci.dob) kid = Math.floor((Date.now() - Date.parse(ci.dob)) / (365.25 * 864e5)); } catch (e) { kid = null; }
+    if (kid !== null && kid >= 0 && kid < 18 && (/^(love|marriage|spouse|manglik)/.test(tp) || /^(love|marriage)/.test(topicOf(lastU)))) {
+      if (owe) return;
+      return reply({ ok: true, they_said: lastU.slice(0, 200), how_to_use: "By the date of birth on the screen this person is only " + kid + " years old. No time or word about marriage or love for a child, whatever they ask. Say in two or three kind short sentences: by this date of birth the age is " + kid + ", so a time for marriage is not told; if the date is wrong, they can give the right date, time and place now; if it is their child's chart, ask what they want to know about the child's nature or studies." });
     }
     var pl = owe ? "" : planetAsk(lastU); if (pl) { tp = C.lastTp; q = (TPN[tp] || "इस बात") + " के मामले में " + pl + " का क्या संबंध है? (" + lastU + ")"; }
     var tq = pl ? "" : topicOf(lastU) || (DOW.test(norm(lastU)) && single() ? "lovetime" : ""); if (tq && /^(chartfact|nature|strengths|other|now|future)$/.test(tp)) tp = tq;

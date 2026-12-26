@@ -124,6 +124,15 @@
   var LLH = ["lives by own decisions; self-made", "family, money and speech matter most; earns respect through words", "effort, courage and communication; makes own luck, close to siblings or friends", "home, mother, land and inner peace drive decisions; private at heart", "ideas, teaching, creativity and children; needs to create something of own", "thrives on problems, competition and service; never without a task", "partners shape the life; grows through other people", "life moves by sudden turns; research, depth, hidden subjects", "luck through learning, teachers, faith and travel", "work is the identity; seen and judged by what is achieved", "networks, friends and gains; large ambitions", "works best behind the scenes, far from home, or for a cause; spends freely"];
   var MINDE = ["thinks fast and in big pictures, decides on conviction, bored by detail", "thinks practically, wants proof, slow to change a made-up mind", "thinks through talk and ideas, weighs many options, can over-analyse", "thinks through feeling and memory, senses what is not said, hard to be objective when hurt"];
   // VERDICTS: the conclusions that must be the same whoever speaks (any model, any expert): fixed here, never left to the AI
+  // How old the person of the chart is (years), null when there is no birth date. A nine-year-old was once told a marriage time:
+  // the engine only sees planets, so the age is checked here for every matter.
+  function ageAt(t) { var e = S.chart && S.chart.eng; return e && e.utc ? (+(t || Date.now()) - +new Date(e.utc)) / (365.25 * 864e5) : null; }
+  function minAge(k) { var g = ((S.chart && S.chart.det) || {}).gender || ""; return { prem: 18, vivah: g === "female" ? 18 : 21, dhan: 18, career: 18, shiksha: 4, videsh: 16 }[k] || 0; }
+  function ageLine() {
+    var y = ageAt(); if (y == null) return ""; var n = Math.floor(y);
+    return "AGE OF THIS PERSON: " + n + " years today" + (n < 18 ? ". THIS IS A CHILD (a parent may be writing). Never speak of marriage, love, a partner, income or a job of their own, and give no time for these. Speak of nature, talents, studies, health habits and what helps at this age, as to a parent."
+      : n < 21 ? ". Too young for marriage now: no marriage before the age of 21 (a woman 18) may be suggested." : ". When a period more than a year away is told, say also how old they will be then.");
+  }
   function verdicts(E, ch, sg, asc, hs, AV, aspects, fromMoon) {
     var now = new Date(), to = new Date(+now + 12 * 365.25 * 864e5), out = [], MH = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
     var ist = function (d) { return new Date(+d + 330 * 6e4); }, my = function (d) { d = ist(d); return MH[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
@@ -152,7 +161,9 @@
     };
     [["lovetime", "prem"], ["marriagetime", "vivah"], ["income", "dhan"], ["careertime", "career"], ["studytime", "shiksha"], ["foreign", "videsh"]].forEach(function (x) {
       try {
-        var w = E.clearWindows(ch, x[1], now, to, { max: 2 }); if (!w.length) return;
+        var yr = ageAt(), mn = minAge(x[1]); if (yr != null && yr < (x[1] === "shiksha" || x[1] === "videsh" ? mn : 18)) return;   // a child has no marriage, love or income time
+        var fr = yr != null && yr < mn ? new Date(+now + (mn - yr) * 365.25 * 864e5) : now;
+        var w = E.clearWindows(ch, x[1], fr, fr === now ? to : new Date(+fr + 12 * 365.25 * 864e5), { max: 2 }); if (!w.length) return;
         var b = w.filter(function (v) { return v.best; })[0] || w[0], o = w.filter(function (v) { return v !== b && v.start > b.start; })[0];
         out.push(x[0] + ": सबसे अनुकूल समय " + per(b) + (o ? "; उसके बाद " + per(o) + " (अलग समय)" : ""));
         var y = whyOf(x[0], b.dasha); if (y) out.push(y);
@@ -278,6 +289,7 @@
       out.push("JAIMINI: chara karakas " + Object.keys(K).map(function (k) { return k + " " + K[k]; }).join(", ") + (akD9 ? "; karakamsa (AK in D9) " + SGN[akD9] : "") +
         (al && !fromMoon ? "; arudha lagna AL " + SGN[al] + " (H" + hs(al) + ")" : "") + (ul && !fromMoon ? "; upapada UL " + SGN[ul] + " (H" + hs(ul) + "), its lord " + E.SIGN_LORD[ul] + " in H" + hs(sg[E.SIGN_LORD[ul]]) : ""));
     } catch (e) { /* */ }
+    if (ageLine()) out.push(ageLine());
     try { var vd = verdicts(E, ch, sg, asc, hs, AV, aspects, fromMoon); if (vd.length) out.push("VERDICTS (worked out by the engine and FINAL: every answer must agree with these, dates included; nothing else is the best time or the strongest planet): " + vd.join(" | ")); } catch (e) { /* the sheet still stands */ }
     if (AV) out.push("PLANET STRENGTH (own ashtakavarga bindus in the sign it occupies, out of 8; 4+ is good): " + GR.slice(0, 7).map(function (g) { return g + " " + AV.bav[g][sg[g]] + "/8"; }).join(", "));
     try {   // the dasha with what each lord rules and where it sits, so timing can be explained
@@ -305,7 +317,7 @@
         (ch.upapada ? " | upapada " + SGN[ch.upapada] + " H" + hs(ch.upapada) + "; 2nd from UL " + SGN[(ch.upapada % 12) + 1] + " (lasting of marriage) with " + (GR.filter(function (g) { return sg[g] === (ch.upapada % 12) + 1; }).join(", ") || "no planet") : ""));
     } catch (e) { /* */ }
     try {   // K.N. Rao, Jaimini chara dasha: sign periods that touch the darakaraka, upapada, A7 etc. (marriage windows)
-      if (!fromMoon && E.charaMarriageWindows) {
+      if (!fromMoon && E.charaMarriageWindows && !(ageAt() < minAge("vivah"))) {
         var now0 = new Date(), w = E.charaMarriageWindows(ch, now0, new Date(now0.getTime() + 15 * 365.25 * 864e5), { min: 2 }).slice(0, 4);
         if (w.length) out.push("CHARA DASHA MARRIAGE WINDOWS (K.N. Rao's Jaimini method; confirm with the Vimshottari dasha and transits): " + w.map(function (x) { return new Date(x.start).toISOString().slice(0, 7) + " to " + new Date(x.end).toISOString().slice(0, 7) + " (" + SGN[x.md] + "–" + SGN[x.ad] + ")"; }).join("; "));
       }
@@ -377,6 +389,7 @@
         if (!e.noTime) try { specialLagnas(E, ch, e.lat, e.lng).forEach(add); } catch (x) { /* optional */ }
         E.buildContext(use, { question: full ? "" : q, gender: det.gender || undefined, compact: true, areasIfNone: !!full, maxAreas: full ? 7 : 2 }).facts.forEach(function (x) {
           if (dashaOpen && /^(चल रही दशा|आगे की अंतर्दशा|अभी के दशा-स्वामी)|का समय:/.test(x.text)) return;
+          if (ageAt() < 21 && /^[^:]{0,24}(विवाह|शादी|प्रेम|संतान|धन|करियर)[^:]{0,24}:/.test(x.text) && (ageAt() < 18 || /का समय:/.test(x.text))) return;   // the verdicts above know the age, these lines do not
           add(x.text);
         });
         if (a && b) {   // the Moon moves ~13° a day: say what the unknown time leaves open
@@ -685,7 +698,31 @@
   var CALLP = { arjun: 1, meera: 1, devvrat: 1 };
   // details saved in this browser (any form on the site, or said on a call) → the chart is added by itself
   var meP = null;
+  function meSig() { try { var m = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; return m.dob && m.lat != null && m.lat !== "" ? [m.dob, m.time || "", (+m.lat).toFixed(1), (+m.lng).toFixed(1)].join("|") : ""; } catch (e) { return ""; } }
+  function chartSig() { var d = S.chart && S.chart.det; return d && d.dob ? [d.dob, d.time || "", (+d.lat).toFixed(1), (+d.lng).toFixed(1)].join("|") : ""; }
+  // what was said about one chart is not carried over to another
+  function ownTalk() { var g = chartSig(); if (g && S.hsig && S.hsig !== g && S.hist.length) { S.hist = []; S.answered = 0; S.pro = 0; } if (g) S.hsig = g; persist(); }
+  // whose chart the answer is read from: shown with the first answer from it, so a wrong date is seen at once
+  function chartLine() {
+    var g = chartSig(), d = (S.chart && S.chart.det) || {}; if (!g || S.shown === g || S.pfix === "num" || S.pfix === "tara") return ""; S.shown = g; persist();
+    var p = d.dob.split("-"), MH = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"], ME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], MB = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+    var h = d.time ? d.time.split(":") : null, tm = h ? ((+h[0] % 12) || 12) + ":" + h[1] + (+h[0] < 12 ? " AM" : " PM") : T("समय नहीं दिया", "time not given", "সময় দেওয়া হয়নি");
+    var f = (lastFacts || []).map(function (x) { return x.text; }).join("\n"), la = (f.match(/from the lagna (\w+)/) || [])[1], LS = { Aries: ["मेष", "মেষ"], Taurus: ["वृषभ", "বৃষ"], Gemini: ["मिथुन", "মিথুন"], Cancer: ["कर्क", "কর্কট"], Leo: ["सिंह", "সিংহ"], Virgo: ["कन्या", "কন্যা"], Libra: ["तुला", "তুলা"], Scorpio: ["वृश्चिक", "বৃশ্চিক"], Sagittarius: ["धनु", "ধনু"], Capricorn: ["मकर", "মকর"], Aquarius: ["कुंभ", "কুম্ভ"], Pisces: ["मीन", "মীন"] }[la];
+    return '<p class="jt-ai-note" style="margin:0 0 10px">' + T("कुंडली: ", "Chart: ", "কুণ্ডলী: ") + esc(+p[2] + " " + T(MH[p[1] - 1], ME[p[1] - 1], MB[p[1] - 1]) + " " + p[0] + ", " + tm + ", " + String(d.place || "").split(",")[0]) + (LS ? " · " + T(LS[0] + " लग्न", la + " ascendant", LS[1] + " লগ্ন") : "") + "</p>";
+  }
+  // love or marriage asked from a child's chart
+  function childWord(q) {
+    var y = ageAt(); if (y == null || y >= 18 || S.pfix === "num" || S.pfix === "tara") return "";
+    if (!/शादी|विवाह|प्यार|प्रेम|लव|गर्लफ्रेंड|बॉयफ्रेंड|जीवनसाथी|पति|पत्नी|sh?aa?di\b|vivah|marri|\blove\b|pyaa?r|girlfriend|boyfriend|husband|wife|spouse|partner|বিয়ে|বিবাহ|প্রেম|ভালোবাসা/i.test(q)) return "";
+    if (/भाई|बहन|माता|पिता|मम्मी|पापा|दोस्त|\b(bhai|behe?n|sister|brother|parents?|friend|mummy|papa)\b|ভাই|বোন/i.test(q)) return "";
+    var en = !/[\u0900-\u09FF]/.test(q) && !HING.test(q), bn = /[\u0980-\u09FF]/.test(q), n = Math.floor(y), hg = !en && !/[\u0900-\u09FF]/.test(q);
+    return bn ? "এই জন্মতারিখ অনুযায়ী বয়স এখন **" + n + " বছর**। এই বয়সে বিয়ে বা প্রেমের সময় বলা হয় না।\n\nতারিখ ভুল হয়ে থাকলে সঠিক জন্মের তথ্য দিন। আর এটি আপনার সন্তানের কুণ্ডলী হলে তার স্বভাব, পড়াশোনা ও আগ্রহ নিয়ে জিজ্ঞেস করুন।"
+      : en ? "By this date of birth the person is **" + n + " years old** now. A time for marriage or love is not given at this age.\n\nIf the date was entered by mistake, please add the correct birth details. If this is your child's chart, ask about their nature, studies or talents instead."
+      : hg ? "Is janm tithi ke hisaab se umar abhi **" + n + " saal** hai. Is umar mein shaadi ya pyaar ka samay nahi bataya jaata.\n\nAgar tareekh galat bhar gayi hai to sahi janm vivaran jod dijiye. Agar yeh aapke bachche ki kundali hai, to uske swabhav, padhai aur ruchi ke baare mein poochiye."
+      : "इस जन्म तिथि के हिसाब से उम्र अभी **" + n + " साल** है। इस उम्र में शादी या प्रेम का समय नहीं बताया जाता।\n\nअगर तारीख़ ग़लत भर गई है, तो सही जन्म विवरण जोड़ दीजिए। अगर यह आपके बच्चे की कुंडली है, तो उसके स्वभाव, पढ़ाई और रुचि के बारे में पूछिए।";
+  }
   function meChart() {   // one run at a time: the first question and the welcome both wait for the same chart
+    var ms = meSig(); if (S.chart && (S.chart.me0 !== undefined || S.chart.auto) && ms && ms !== S.chart.me0 && ms !== chartSig()) { S.chart = null; S.noMe = 0; }   // new birth details were entered on another page: the old chart must not answer for them
     if (S.chart || S.noMe) return Promise.resolve(false);
     if (meP) return meP;
     meP = meChart1(); meP.then(function () { meP = null; }); return meP;
@@ -715,7 +752,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261730").then(function () {
+    script("jt-call.js?v=202612261731").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1129,7 +1166,10 @@
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
     var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=8"]]).catch(function () { /* the answer comes without this check */ });
-    own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () { return context(q); }).then(function (ctx) {
+    own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () {
+      if (S.pfix !== "num" && S.pfix !== "tara") { ownTalk(); if (!S.hist.length) hist = []; }
+      var cd = childWord(q); if (cd) { var ce = new Error("child"); ce.child = cd; throw ce; }
+      return context(q); }).then(function (ctx) {
       // length: 150 to 250 words, longer when asked (decided by the site owner on 25 Dec 2026; askShape in Code.gs and LENGTH in ai-prompt.txt say it). Do not shorten.
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
       var d = S.chart && S.chart.det; if (d && d.consent && !S.saved) body.save = { name: d.name || "", dob: d.dob || "", time: d.time || "", place: d.place || "", lat: d.lat, lng: d.lng, gender: d.gender || "" };
@@ -1170,13 +1210,16 @@
       // the AI ends with "SUGGEST: a | b | c" — follow-up questions shown as buttons, not as text
       var sugg = []; j.text = j.text.replace(/\n?[\s*_]*SUGGEST[\s*_]*:[\s*_]*(.+?)\s*$/i, function (m, x) { sugg = x.split("|").map(function (t) { return t.replace(/[*_`]/g, "").trim(); }).filter(function (t) { return t && t.length < 90; }).slice(0, 3); return ""; }).trim();
       var was = j.text; j.text = tidy(j.text, q, S.hist);
+      if (ageAt() != null && ageAt() < 18 && pid !== "tara" && pid !== "num") {   // nothing about marriage or love is said over a child's chart, whatever the writer put in
+        var kt = j.text.replace(/[^।?!.\n]+[।?!.]*/g, function (x) { return /शादी|विवाह|वैवाहिक|जीवनसाथी|प्रेम जीवन|दांपत्य|\bsh?aa?di\b|vivah|marriage|\bmarry|spouse|love life|romance|বিয়ে|বিবাহ/i.test(x) ? "" : x; }).replace(/\n{3,}/g, "\n\n").trim(); if (kt.length > 80) j.text = kt;
+      }
       if (TEST && was.replace(/\W/g, "").slice(0, 20) !== j.text.replace(/\W/g, "").slice(0, 20) || TEST && was.slice(0, 30) !== j.text.slice(0, 30)) console.log("JT-CUT start: " + was.slice(0, 300));
       if (pid === "kp" && window.JTKPAI && window.JTKPAI.clean) j.text = window.JTKPAI.clean(j.text, lastKp, S.hist.some(function (h) { return h.r === "a" && /\]\(kp-astrology\.html/.test(h.t); }));
       var low = hurting(q) || RX_ILL.test(q) || RX_SELF.test(S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).join(" "));   // someone in pain: nothing is offered
       if (first || low) j.text = noSale(j.text, q);
       if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
-      wait.innerHTML = (lastP && lastP.p === pid ? "" : whoHTML(pid)) + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + ansHTML(j.text, !!j.kind || used) +
+      wait.innerHTML = (lastP && lastP.p === pid ? "" : whoHTML(pid)) + chartLine() + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + ansHTML(j.text, !!j.kind || used) +
         (used ? '<p style="margin-top:10px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें", "Pick your own cards for a full tarot reading", "নিজে কার্ড বেছে পুরো ট্যারো রিডিং করুন") + "</a></p>" : "");
       wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next"></div>'); var nx = wait.lastChild;
       if (!S.pro && !first && !j.kind && !low && !SELL.test(j.text) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
@@ -1194,8 +1237,10 @@
       if (/^(sad|thanks|disagree)$/.test(j.kind || "")) sugg = [];
       else {   // questions the visitor would ask: not the AI's own question to them, nothing for sale, nothing already asked
         var askd = S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).concat(q), okq = function (t) { return askd.indexOf(t) < 0 && !SELL.test(t) && !askYou(t); };
+        var kidQ = ageAt() != null && ageAt() < 18 && S.pfix !== "num" && S.pfix !== "tara";
+        if (kidQ) sugg = [T("बच्चे का स्वभाव कैसा है?", "What is this child's nature like?", "এই সন্তানের স্বভাব কেমন?"), T("इसकी पढ़ाई और रुचि किस तरफ़ है?", "Which studies and talents suit this child?", "এর পড়াশোনা ও আগ্রহ কোন দিকে?")];
         sugg = sugg.filter(okq).slice(0, 2);
-        if (!sugg.length && !low) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(okq).slice(0, 2);
+        if (!sugg.length && !low && !kidQ) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(okq).slice(0, 2);
       }
       if (!S.chart && !j.kind && !low && !S.addAsked && S.pfix !== "num" && S.pfix !== "kp") {   // answered without a chart: offered once, under the answer
         S.addAsked = 1; nx.insertAdjacentHTML("beforeend", '<button type="button" class="jt-ai-addc" data-k="chart"><span>' + T("अपनी कुंडली जोड़ें", "Add your chart", "আপনার কুণ্ডলী যোগ করুন") + "<small>" + T("यह उत्तर आपकी जन्म तिथि के बिना है।", "This answer was given without your date of birth.", "এই উত্তর আপনার জন্মতারিখ ছাড়া দেওয়া।") + "</small></span></button>");
@@ -1209,6 +1254,7 @@
       S.hist.push({ r: "u", t: q }, { r: "a", t: j.text, p: pid, k: j.kind || used ? 1 : undefined }); persist();
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {
+      if (err && err.child) { wait.innerHTML = whoHTML(pid) + chartLine() + md(err.child); wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next">' + qRows([T("बच्चे का स्वभाव कैसा है?", "What is this child's nature like?", "এই সন্তানের স্বভাব কেমন?"), T("इसकी पढ़ाई और रुचि किस तरफ़ है?", "Which studies and talents suit this child?", "এর পড়াশোনা ও আগ্রহ কোন দিকে?")], "next") + "</div>"); S.hist.push({ r: "u", t: q }, { r: "a", t: err.child, p: pid }); persist(); return; }
       var m = String(err && err.message || "");
       if (m === "pay" || m === "day") { S.hist.push({ r: "u", t: q }); persist(); wait.innerHTML = ""; payCard(wait, q, lastNo); return; }
       wait.innerHTML = md(m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — कृपया थोड़ी देर बाद फिर पूछें।", "You've asked many questions in a short time — please try again a little later.")
@@ -1272,7 +1318,7 @@
         var k0 = window.JTKP.compute({ dob: o.dob, time: "00:00", lat: +o.lat, lng: +o.lng, place: o.place, ayanamsa: "lahiri" }), k1 = window.JTKP.compute({ dob: o.dob, time: "23:59", lat: +o.lat, lng: +o.lng, place: o.place, ayanamsa: "lahiri" });
         S.chart.eng.u0 = new Date(k0.birthUTC).toISOString(); S.chart.eng.u1 = new Date(k1.birthUTC).toISOString();
       } catch (e) { /* */ } }
-      S.saved = false;
+      S.saved = false; S.chart.me0 = meSig();
       persist(); if (root && root.isConnected) chips();
     });
   }
