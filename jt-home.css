@@ -138,3 +138,6 @@ html[lang="bn"] .hm h1, html[lang="bn"] .hm h2 { font-family: "Tiro Bangla", "Ti
   .hm-ix { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
   .hm-all .hm-ls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.hm-vb{position:relative;max-width:860px;margin-top:14px}.hm-vb button{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:50px;padding:8px 22px 8px 16px;border:0;border-radius:8px;background:#7A1F1F;color:#fff;font:600 18px/1.3 Mukta,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.hm-vb button[hidden]{display:none}
+.hm-vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;background:#3B0F16}

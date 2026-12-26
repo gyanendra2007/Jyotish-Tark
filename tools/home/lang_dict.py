@@ -162,6 +162,8 @@ D.update({
     'मेरी शादी कब तक होगी?': ('By when will I get married?', 'আমার বিয়ে কবে নাগাদ হবে?'),
     'मैं ज्ञानेंद्र सिंह तोमर, लखनऊ का वैदिक ज्योतिषी। हर बात का कारण समझाना ज़रूरी मानता हूँ, इसीलिए नाम “ज्योतिष तर्क” रखा।': ('I am Gyanendra Singh Tomar, a Vedic astrologer from Lucknow. I believe every reading should come with its reason, which is why I named this “Jyotish Tark” (astrology with reason).', 'আমি জ্ঞানেন্দ্র সিং তোমর, লখনউয়ের বৈদিক জ্যোতিষী। প্রতিটি কথার কারণ বোঝানো জরুরি মনে করি, তাই নাম রেখেছি “জ্যোতিষ তর্ক”।'),
     'मोबाइल नंबर ज्योतिष': ('Mobile number numerology', 'মোবাইল নম্বর সংখ্যাতত্ত্ব'),
+    'वीडियो चलाएँ': ('Play the video', 'ভিডিও চালান'),
+    '1 मिनट में देखिए, यहाँ क्या मिलता है': ('See what you get here, in 1 minute (video in Hindi)', '১ মিনিটে দেখুন, এখানে কী পাবেন (ভিডিও হিন্দিতে)'),
     'यहाँ से शुरू करें': ('Start here', 'এখান থেকে শুরু করুন'),
     'राशि जोड़ी, ग्रह-भाव और नक्षत्र': ('Sign pairs, planets in houses, nakshatras', 'রাশি জুটি, গ্রহ-ভাব ও নক্ষত্র'),
     'राशिफल और 12 राशियाँ': ('Horoscopes and the 12 signs', 'রাশিফল ও ১২ রাশি'),

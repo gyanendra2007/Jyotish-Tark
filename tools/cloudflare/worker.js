@@ -12,7 +12,7 @@ export default {
     const url = new URL(request.url), p = url.pathname;
     if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url.href, 301); }
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') || '');
-    if (p.startsWith('/audio/')) {   // iPhones play sound only when the server can send a part of the file
+    if (/^\/(audio|video)\//.test(p)) {   // iPhones play sound and video only when the server can send a part of the file
       const a = await env.ASSETS.fetch(new Request(url));
       if (a.status === 200) {
         const h = new Headers(a.headers); h.set('Accept-Ranges', 'bytes');
