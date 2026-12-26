@@ -115,7 +115,7 @@ RV = 14
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob
-    have = sorted(p for p in set(PAGES) | {f for f in os.listdir(R) if FAM.match(f)} if os.path.exists(R + "bn/" + p))
+    have = sorted(p for p in set(PAGES) | {"jyotish-expert.html"} | {f for f in os.listdir(R) if FAM.match(f)} if os.path.exists(R + "bn/" + p))
     for f in glob.glob(R + "bn/*.html"):
         x = open(f, encoding="utf-8").read(); y = x
         for p in have: y = re.sub(r'href="(?:en/)?' + re.escape(p) + r'(["#?])', rf'href="bn/{p}\1', y)

@@ -162,6 +162,7 @@ D.update({
     'मेरी शादी कब तक होगी?': ('By when will I get married?', 'আমার বিয়ে কবে নাগাদ হবে?'),
     'मैं ज्ञानेंद्र सिंह तोमर, लखनऊ का वैदिक ज्योतिषी। हर बात का कारण समझाना ज़रूरी मानता हूँ, इसीलिए नाम “ज्योतिष तर्क” रखा।': ('I am Gyanendra Singh Tomar, a Vedic astrologer from Lucknow. I believe every reading should come with its reason, which is why I named this “Jyotish Tark” (astrology with reason).', 'আমি জ্ঞানেন্দ্র সিং তোমর, লখনউয়ের বৈদিক জ্যোতিষী। প্রতিটি কথার কারণ বোঝানো জরুরি মনে করি, তাই নাম রেখেছি “জ্যোতিষ তর্ক”।'),
     'मोबाइल नंबर ज्योतिष': ('Mobile number numerology', 'মোবাইল নম্বর সংখ্যাতত্ত্ব'),
+    'मैसेज और कॉल कैसे चलते हैं, कीमत क्या है': ('How messages and calls work, and what they cost', 'মেসেজ ও কল কীভাবে চলে, দাম কত'),
     'वीडियो चलाएँ': ('Play the video', 'ভিডিও চালান'),
     '1 मिनट में देखिए, यहाँ क्या मिलता है': ('See what you get here, in 1 minute (video in Hindi)', '১ মিনিটে দেখুন, এখানে কী পাবেন (ভিডিও হিন্দিতে)'),
     'यहाँ से शुरू करें': ('Start here', 'এখান থেকে শুরু করুন'),
