@@ -62,7 +62,7 @@
         var vg = function (k) { var x = any1(k), l = x.match(/lagna (\w+)/); return l && G[l[1]] ? frame(signs(x), l[1]) : null; }, natal = {}; Object.keys(F.p).forEach(function (g) { natal[g] = F.p[g].s; });
         var lag = SG[(SG.indexOf(F.p.Sun.s) - F.p.Sun.h + 13) % 12], tr = {}; (any1("GOCHAR TODAY").match(/\w+ \d+\w\w \(\w+\)/g) || []).forEach(function (x) { var q = x.match(/(\w+) \d+\w\w \((\w+)\)/); if (P[q[1]] && G[q[2]]) tr[q[1]] = q[2]; });
         F.fr = { moon: frame(natal, F.p.Moon.s), sun: frame(natal, F.p.Sun.s), venus: frame(natal, F.p.Venus.s), d9: vg("NAVAMSA D9"), d10: vg("DASHAMSA D10"), d7: vg("SAPTAMSA D7"), tr: frame(tr, lag), trm: frame(tr, F.p.Moon.s) };
-        var vd = row("VERDICTS"), vx = function (k) { var x = vd.match(new RegExp("\\b" + k + ": ([^|]*)")); return x ? x[1] : ""; }; F.top = (vx("strongest").match(/^(\w+)/) || [])[1] || ""; F.second = (vx("strongest").match(/then (\w+)/) || [])[1] || ""; F.weak = (vx("strongest").match(/weakest (\w+)/) || [])[1] || ""; F.manglik = vx("manglik"); F.sade = vx("sadesati");
+        var vd = row("VERDICTS"), vx = function (k) { var x = vd.match(new RegExp("\\b" + k + ": ([^|]*)")); return x ? x[1] : ""; }; F.top = (vx("strongest").match(/^(\w+)/) || [])[1] || ""; F.second = (vx("strongest").match(/then (\w+)/) || [])[1] || ""; F.weak = (vx("strongest").match(/weakest (\w+)/) || [])[1] || ""; F.manglik = vx("manglik"); F.sade = vx("sadesati"); F.back = row("SHANI RETURNS").trim(); F.peak = (row("SADE SATI PHASES").match(/PEAK RETURNS: (.*)/) || [])[1] || "";
       }
     }
     memo = [f, F]; return F;
@@ -87,6 +87,12 @@
     if (/चल रह|chal rah|वर्तमान|अभी|इस समय|is samay|abhi|vartaman|running|current|চলছে|বর্তমান/.test(raw) && !/बाद|अगली|अगले|आगे|शुरू|पिछल|baad|agli|next|after|shuru|begin|start|will|previous|পরে|শুরু/.test(raw)) {
       var mh = c.match(/@(\w+)(?: ka)? MAHA/g) || [], an = c.match(/@(\w+)(?: ka)? ANTAR/g) || [];
       if (mh.length === 1 && F.maha && mh[0].match(/@(\w+)/)[1] !== F.maha || an.length === 1 && F.antar && an[0].match(/@(\w+)/)[1] !== F.antar) return "the running period is " + F.maha + " mahadasha, " + F.antar + " antardasha";
+    }
+    // Saturn does come back by retrograde motion: "it will not return", "the peak is over in June 2027"
+    if (F.back && /शनि|saturn|shani|sade ?sati|साढ़ेसाती|साढ़े साती|peak|\bit\b|शिखर|শনি/.test(raw)) {
+      var by = F.back.match(/20\d\d/g) || [], sgb = F.back.split(" ")[0], hsg = { Pisces: "मीन|meen", Aries: "मेष|mesh", Taurus: "वृषभ|vrish", Aquarius: "कुंभ|kumbh" }[sgb] || sgb;
+      if (/(won.?t|\bnot\b|\bnever\b|\bno longer\b)[^.]{0,70}(return|come back|cycle back|\bagain\b)|(वापस|दोबारा|फिर से|लौट|wapas|dobara|laut)[^।.]{0,26}(नहीं|nahi)/.test(raw) && new RegExp(sgb + "|" + hsg + "|moon sign|चंद्र राशि|chandra rashi|specific heavy|this (phase|pressure)", "i").test(raw) && !/(के बाद|after) (feb|फ़रवरी|फरवरी|march|मार्च)/.test(raw)) return "Saturn does return by retrograde: " + F.back + "; say so with these dates";
+      if (F.peak && /(june|jun|जून) (of )?2027|mid.?2027/.test(raw) && /clear|eas(e|es|ing)|\bend|lift|wrap|finish|over\b|conclud|leave|ख़त्म|खत्म|समाप्त|हल्क|राहत|कम हो|khatm|khatam|halk|rahat/.test(raw) && !/(oct|अक्टूबर|अक्तूबर)|retrograd|वक्री|vakri|return|दोबारा|temporar|थोड़ी राहत|first|पहली बार/.test(raw)) return "the peak of Sade Sati does not end in June 2027; Saturn returns: " + F.back + "; " + F.peak;
     }
     // strongest planet, manglik, sade sati: the engine has decided these
     if (!iff && F.top && (m = c.match(new RegExp(nf("(?:सबसे|sabse|most|strongest) ?(?:ज़्यादा |अधिक )?(?:मज़बूत|मजबूत|बलवान|शक्तिशाली|बली|majboot|balwan|powerful|strong)? ?(?:ग्रह|graha?|planet)") + "[^@]{0,14}@(\\w+)"))) && m[1] !== F.top) return "the strongest planet is " + F.top;
