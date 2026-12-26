@@ -127,10 +127,10 @@
   // How old the person of the chart is (years), null when there is no birth date. A nine-year-old was once told a marriage time:
   // the engine only sees planets, so the age is checked here for every matter.
   function ageAt(t) { var e = S.chart && S.chart.eng; return e && e.utc ? (+(t || Date.now()) - +new Date(e.utc)) / (365.25 * 864e5) : null; }
-  function minAge(k) { var g = ((S.chart && S.chart.det) || {}).gender || ""; return { prem: 18, vivah: g === "female" ? 18 : 21, dhan: 18, career: 18, shiksha: 4, videsh: 16 }[k] || 0; }
+  function minAge(k) { var g = ((S.chart && S.chart.det) || {}).gender || ""; return { prem: 18, vivah: g === "female" && !(ageAt() < 18) ? 18 : 21, dhan: 18, career: 18, shiksha: 4, videsh: 16 }[k] || 0; }
   function ageLine() {
     var y = ageAt(); if (y == null) return ""; var n = Math.floor(y);
-    return "AGE OF THIS PERSON: " + n + " years today" + (n < 18 ? ". THIS IS A CHILD (a parent may be writing). Never speak of marriage, love, a partner, income or a job of their own, and give no time for these. Speak of nature, talents, studies, health habits and what helps at this age, as to a parent."
+    return "AGE OF THIS PERSON: " + n + " years today" + (n < 18 ? ". UNDER 18 (a teenager, or a parent writing about a child). If they ask about marriage, answer it as something for grown-up life: the first sentence gives the period from the verdict and how old they will be then (it is always after 21); then one or two reasons; then what these years are for: studies, health, skills, friendships. Never suggest marrying, engagement or looking for a partner before 21, never speak of love, romance or a partner in their life now, and give no time for love. Work and income only as the later direction. Simple, warm words for this age, no report and nothing for sale."
       : n < 21 ? ". Too young for marriage now: no marriage before the age of 21 (a woman 18) may be suggested." : ". When a period more than a year away is told, say also how old they will be then.");
   }
   function verdicts(E, ch, sg, asc, hs, AV, aspects, fromMoon) {
@@ -163,7 +163,7 @@
     try { var y0 = ageAt(), m0 = minAge("vivah"); if (y0 == null || y0 >= 18) { var f0 = y0 != null && y0 < m0 ? new Date(+now + (m0 - y0) * 365.25 * 864e5) : now; wed = (E.clearWindows(ch, "vivah", f0, new Date(+f0 + 12 * 365.25 * 864e5), { max: 1 }) || [])[0] || null; } } catch (e) { wed = null; }
     [["lovetime", "prem"], ["marriagetime", "vivah"], ["income", "dhan"], ["careertime", "career"], ["studytime", "shiksha"], ["foreign", "videsh"]].forEach(function (x) {
       try {
-        var yr = ageAt(), mn = minAge(x[1]); if (yr != null && yr < (x[1] === "shiksha" || x[1] === "videsh" ? mn : 18)) return;   // a child has no marriage, love or income time
+        var yr = ageAt(), mn = minAge(x[1]); if (yr != null && yr < 18 && x[1] === "prem") return;   // no time for love under 18; marriage and work are told from the grown-up years on
         var fr = yr != null && yr < mn ? new Date(+now + (mn - yr) * 365.25 * 864e5) : now;
         var w = E.clearWindows(ch, x[1], fr, fr === now ? to : new Date(+fr + 12 * 365.25 * 864e5), { max: 2 });
         if (x[1] === "prem" && wed && E.loveWindows) {
@@ -552,8 +552,9 @@
       var inY = W.some(function (m) { return m[0] <= y * 12 + 12 && m[m.length - 1] >= y * 12 + 1; });
       ctx += "\nTHEY ASK ABOUT ONE YEAR, " + y + ": the first sentence answers for that year. " + (inY ? "A favourable period for " + what + " falls in it: say the signs support it, with its months, as a good chance and not a promise." : "No strong period for " + what + " falls in it: say honestly that " + y + " is not the strongest year, then name the period from the verdict. Do not say it is impossible.");
     }
-    if (W[0] && W[0][0] - (Y * 12 + now.getMonth() + 1) > 48) ctx += "\nTHE PERIOD IS FAR AWAY: say it gently, and say once that it is the strongest period, not the only one; things can move earlier through their own effort and the family's.";
-    if (/देरी|देर |लेट|\bder[ie]?\b|deri|delay|\blate\b/i.test(q)) ctx += "\nWHY THE DELAY: the first sentence says the reason from the chart (Saturn, the 7th lord or the running dasha, only as written in FACTS), then when it eases. If they are under 30, say that this is not late.";
+    if (ageAt() != null && ageAt() < 21) ctx += "\nTHEY ARE UNDER 21: the period told is for grown-up life. Say their age at that time in the first or second sentence, say that there is nothing to hurry about, never that it may come earlier.";
+    else if (W[0] && W[0][0] - (Y * 12 + now.getMonth() + 1) > 48) ctx += "\nTHE PERIOD IS FAR AWAY: say it gently, and say once that it is the strongest period, not the only one; things can move earlier through their own effort and the family's.";
+    if (!(ageAt() < 21) && /देरी|देर |लेट|\bder[ie]?\b|deri|delay|\blate\b/i.test(q)) ctx += "\nWHY THE DELAY: the first sentence says the reason from the chart (Saturn, the 7th lord or the running dasha, only as written in FACTS), then when it eases. If they are under 30, say that this is not late.";
     return ctx;
   }
   function told(q) {
@@ -779,15 +780,16 @@
     return '<p class="jt-ai-note" style="margin:0 0 10px">' + T("कुंडली: ", "Chart: ", "কুণ্ডলী: ") + esc(+p[2] + " " + T(MH[p[1] - 1], ME[p[1] - 1], MB[p[1] - 1]) + " " + p[0] + ", " + tm + ", " + String(d.place || "").split(",")[0]) + (LS ? " · " + T(LS[0] + " लग्न", la + " ascendant", LS[1] + " লগ্ন") : "") + "</p>";
   }
   // love or marriage asked from a child's chart
+  var WEDQ = /शादी|विवाह|ब्याह|मैरिज|जीवन ?साथी|पति(?=[\s?।,]|$)|पत्नी|\bs[h]?h?aa?di\b|\bbyaa?h\b|vivah|marri|marrage|\b(husband|wife|spouse|pati|patni|life ?partner)\b|বিয়ে|বিবাহ/i;
   function childWord(q) {
     var y = ageAt(); if (y == null || y >= 18 || S.pfix === "num" || S.pfix === "tara") return "";
-    if (!/शादी|विवाह|प्यार|प्रेम|लव|गर्लफ्रेंड|बॉयफ्रेंड|जीवनसाथी|पति|पत्नी|sh?aa?di\b|vivah|marri|\blove\b|pyaa?r|girlfriend|boyfriend|husband|wife|spouse|partner|বিয়ে|বিবাহ|প্রেম|ভালোবাসা/i.test(q)) return "";
+    if (WEDQ.test(q) || !/प्यार|प्रेम|लव|गर्लफ्रेंड|बॉयफ्रेंड|क्रश|\blove\b|pyaa?r|girl ?friend|boy ?friend|\b[gb]f\b|\bcrush\b|patch ?up|break ?up|প্রেম|ভালোবাসা/i.test(q)) return "";
     if (/भाई|बहन|माता|पिता|मम्मी|पापा|दोस्त|\b(bhai|behe?n|sister|brother|parents?|friend|mummy|papa)\b|ভাই|বোন/i.test(q)) return "";
     var en = !/[\u0900-\u09FF]/.test(q) && !HING.test(q), bn = /[\u0980-\u09FF]/.test(q), n = Math.floor(y), hg = !en && !/[\u0900-\u09FF]/.test(q);
-    return bn ? "এই জন্মতারিখ অনুযায়ী বয়স এখন **" + n + " বছর**। এই বয়সে বিয়ে বা প্রেমের সময় বলা হয় না।\n\nতারিখ ভুল হয়ে থাকলে সঠিক জন্মের তথ্য দিন। আর এটি আপনার সন্তানের কুণ্ডলী হলে তার স্বভাব, পড়াশোনা ও আগ্রহ নিয়ে জিজ্ঞেস করুন।"
-      : en ? "By this date of birth the person is **" + n + " years old** now. A time for marriage or love is not given at this age.\n\nIf the date was entered by mistake, please add the correct birth details. If this is your child's chart, ask about their nature, studies or talents instead."
-      : hg ? "Is janm tithi ke hisaab se umar abhi **" + n + " saal** hai. Is umar mein shaadi ya pyaar ka samay nahi bataya jaata.\n\nAgar tareekh galat bhar gayi hai to sahi janm vivaran jod dijiye. Agar yeh aapke bachche ki kundali hai, to uske swabhav, padhai aur ruchi ke baare mein poochiye."
-      : "इस जन्म तिथि के हिसाब से उम्र अभी **" + n + " साल** है। इस उम्र में शादी या प्रेम का समय नहीं बताया जाता।\n\nअगर तारीख़ ग़लत भर गई है, तो सही जन्म विवरण जोड़ दीजिए। अगर यह आपके बच्चे की कुंडली है, तो उसके स्वभाव, पढ़ाई और रुचि के बारे में पूछिए।";
+    return bn ? "এই জন্মতারিখ অনুযায়ী বয়স এখন **" + n + " বছর**, তাই প্রেমের সময় আমি বলি না।\n\nএই বয়সে কাউকে ভালো লাগা স্বাভাবিক, এর জন্য তাড়াহুড়োর দরকার নেই। মন ভারী লাগলে বাড়ির বা স্কুলের বিশ্বস্ত কারও সঙ্গে কথা বলুন।\n\nপড়াশোনা, স্বভাব, কেরিয়ার বা ভবিষ্যতে বিয়ের সময় নিয়ে জিজ্ঞেস করতে পারেন। তারিখ ভুল হলে সঠিক তথ্য দিন।"
+      : en ? "By this date of birth the age is **" + n + "** now, so I don't give a time for love.\n\nLiking someone at this age is normal, and nothing about it needs to be rushed. If it weighs on you, talk to someone you trust at home or at school.\n\nYou can ask about studies, nature, career, or when marriage may come in later life. If the date is wrong, please add the correct one."
+      : hg ? "Is janm tithi se umar abhi **" + n + " saal** hai, isliye pyaar ka samay nahi bataya jaata.\n\nIs umar mein kisi ka achha lagna normal hai, iske liye koi jaldi nahi hai. Mann bhaari ho to ghar ya school mein kisi bharose wale se baat kijiye.\n\nPadhai, swabhav, career, ya aage chalkar shaadi kab hogi, yeh pooch sakte hain. Tareekh galat ho to sahi vivaran jod dijiye."
+      : "इस जन्म तिथि से उम्र अभी **" + n + " साल** है, इसलिए प्यार का समय नहीं बताया जाता।\n\nइस उम्र में किसी का अच्छा लगना सामान्य है, इसके लिए कोई जल्दी नहीं है। मन भारी हो तो घर या स्कूल में किसी भरोसे वाले से बात कीजिए।\n\nपढ़ाई, स्वभाव, करियर, या आगे चलकर शादी कब होगी, यह पूछ सकते हैं। तारीख़ ग़लत हो तो सही विवरण जोड़ दीजिए।";
   }
   function meChart() {   // one run at a time: the first question and the welcome both wait for the same chart
     var ms = meSig(); if (S.chart && (S.chart.me0 !== undefined || S.chart.auto) && ms && ms !== S.chart.me0 && ms !== chartSig()) { S.chart = null; S.noMe = 0; }   // new birth details were entered on another page: the old chart must not answer for them
@@ -820,7 +822,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261737").then(function () {
+    script("jt-call.js?v=202612261738").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1285,7 +1287,7 @@
       if (LRULE[loveKind(q)] && !/कब|\bkab\b|when|কবে/i.test(q) && pid !== "num" && pid !== "tara") {   // divorce, name, nature of the partner, another's heart: no month unless they ask when
         var nd = j.text.replace(/(?:[^।?!.\n]|\.(?=\S))+[।?!.]*[ ]*/g, function (x) { return monthsIn(x).length ? "" : x; }).replace(/\n{3,}/g, "\n\n").trim(); if (nd.length > 120) j.text = (nd.match(/\*\*/g) || []).length % 2 ? nd.replace(/\*\*/g, "") : nd;
       }
-      if (ageAt() != null && ageAt() < 18 && pid !== "tara" && pid !== "num") {   // nothing about marriage or love is said over a child's chart, whatever the writer put in
+      if (ageAt() != null && ageAt() < 18 && !WEDQ.test(q) && pid !== "tara" && pid !== "num") {   // nothing about marriage or love is said over a child's chart, whatever the writer put in
         var kt = j.text.replace(/[^।?!.\n]+[।?!.]*/g, function (x) { return /शादी|विवाह|वैवाहिक|जीवनसाथी|प्रेम जीवन|दांपत्य|\bsh?aa?di\b|vivah|marriage|\bmarry|spouse|love life|romance|বিয়ে|বিবাহ/i.test(x) ? "" : x; }).replace(/\n{3,}/g, "\n\n").trim(); if (kt.length > 80) j.text = kt;
       }
       if (TEST && was.replace(/\W/g, "").slice(0, 20) !== j.text.replace(/\W/g, "").slice(0, 20) || TEST && was.slice(0, 30) !== j.text.slice(0, 30)) console.log("JT-CUT start: " + was.slice(0, 300));
@@ -1297,7 +1299,7 @@
       wait.innerHTML = (lastP && lastP.p === pid ? "" : whoHTML(pid)) + chartLine() + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + ansHTML(j.text, !!j.kind || used) +
         (used ? '<p style="margin-top:10px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें", "Pick your own cards for a full tarot reading", "নিজে কার্ড বেছে পুরো ট্যারো রিডিং করুন") + "</a></p>" : "");
       wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next"></div>'); var nx = wait.lastChild;
-      if (!S.pro && !first && !j.kind && !low && !SELL.test(j.text) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
+      if (!S.pro && !(ageAt() != null && ageAt() < 18) && !first && !j.kind && !low && !SELL.test(j.text) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
         S.pro = 1;
         // the offer speaks the visitor's language: Hindi script or Hinglish → Hindi, else English
         var hiQ = /[ऀ-ॿ]/.test(q) || /\b(mera|meri|mere|mujhe|kab|hoga|hogi|kya|hai|kaise|shaadi|naukri|pyaar|kar|ki|ka)\b/i.test(q);
@@ -1313,7 +1315,7 @@
       else {   // questions the visitor would ask: not the AI's own question to them, nothing for sale, nothing already asked
         var askd = S.hist.map(function (h) { return h.r === "u" ? h.t : ""; }).concat(q), okq = function (t) { return askd.indexOf(t) < 0 && !SELL.test(t) && !askYou(t); };
         var kidQ = ageAt() != null && ageAt() < 18 && S.pfix !== "num" && S.pfix !== "tara";
-        if (kidQ) sugg = [T("बच्चे का स्वभाव कैसा है?", "What is this child's nature like?", "এই সন্তানের স্বভাব কেমন?"), T("इसकी पढ़ाई और रुचि किस तरफ़ है?", "Which studies and talents suit this child?", "এর পড়াশোনা ও আগ্রহ কোন দিকে?")];
+        if (kidQ) sugg = [T("कौन सी पढ़ाई मेरे लिए अच्छी रहेगी?", "Which studies suit me?", "কোন পড়াশোনা আমার জন্য ভালো?"), T("आगे चलकर मेरा करियर किस तरफ़ होगा?", "Which way will my career go later?", "ভবিষ্যতে আমার কেরিয়ার কোন দিকে যাবে?")];
         sugg = sugg.filter(okq).slice(0, 2);
         if (!sugg.length && !low && !kidQ) sugg = (NEXTQ[pid] || NEXTQ.arjun).map(function (x) { return T(x[0], x[1]); }).filter(okq).slice(0, 2);
       }
@@ -1339,7 +1341,7 @@
         wait.addEventListener("click", function (e) { var b = e.target.closest("[data-oth]"), v = b && b.dataset.oth; if (!b || busy) return; wait.remove(); reask = q; if (v === "1") { S.whose = chartSig(); S.whoR = relOf(q); persist(); ask(q); } else if (v === "4") { S.whose = ""; persist(); ask(q); } else chartForm(q); });
         return;
       }
-      if (err && err.child) { wait.innerHTML = whoHTML(pid) + chartLine() + md(err.child); wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next">' + qRows([T("बच्चे का स्वभाव कैसा है?", "What is this child's nature like?", "এই সন্তানের স্বভাব কেমন?"), T("इसकी पढ़ाई और रुचि किस तरफ़ है?", "Which studies and talents suit this child?", "এর পড়াশোনা ও আগ্রহ কোন দিকে?")], "next") + "</div>"); S.hist.push({ r: "u", t: q }, { r: "a", t: err.child, p: pid }); persist(); return; }
+      if (err && err.child) { wait.innerHTML = whoHTML(pid) + chartLine() + md(err.child); wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next">' + qRows([T("कौन सी पढ़ाई मेरे लिए अच्छी रहेगी?", "Which studies suit me?", "কোন পড়াশোনা আমার জন্য ভালো?"), T("आगे चलकर मेरा करियर किस तरफ़ होगा?", "Which way will my career go later?", "ভবিষ্যতে আমার কেরিয়ার কোন দিকে যাবে?")], "next") + "</div>"); S.hist.push({ r: "u", t: q }, { r: "a", t: err.child, p: pid }); persist(); return; }
       var m = String(err && err.message || "");
       if (m === "pay" || m === "day") { S.hist.push({ r: "u", t: q }); persist(); wait.innerHTML = ""; payCard(wait, q, lastNo); return; }
       wait.innerHTML = md(m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — कृपया थोड़ी देर बाद फिर पूछें।", "You've asked many questions in a short time — please try again a little later.")
