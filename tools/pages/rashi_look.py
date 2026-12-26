@@ -3,7 +3,7 @@
    python3 tools/pages/rashi_look.py page.html ...      (a page that already has the new look is left alone)"""
 import re, sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + "/"
-CSS = ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-milan.css?v=2", "jt-panchang.css?v=1", "jt-pages.css?v=3")
+CSS = ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-milan.css?v=2", "jt-panchang.css?v=1", "jt-pages.css?v=4")
 EMO = re.compile("[\U0001F000-\U0001FAFF\u2600-\u2604\u2607-\u27BF\u2B00-\u2BFF\uFE0F]+ ?")
 W = {"hi": ("धीरज रखें", "मिला-जुला", "अच्छा", "और देखें", "देखें", "राशि चुनें"), "en": ("Go slow", "Mixed", "Good", "See also", "See", "Choose your sign")}
 def look(s, en):

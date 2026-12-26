@@ -37,7 +37,10 @@ def missing(pages):
     D = seg.dic(); L = {}
     for f in pages:
         for _, _, _, t in seg.runs(seg.main_of(open(seg.R + f, encoding="utf-8").read())):
-            if t not in D and seg.compose(t) is None: L.setdefault(split(t)[0], {})[t] = 1
+            if t in D or seg.compose(t) is not None: continue
+            p = re.split(r"(?<=।) (?=\S)", t)                                   # only the sentences that are not known yet
+            for q in p if len(p) > 1 else [t]:
+                if q not in D and seg.compose(q) is None: L.setdefault(split(q)[0], {})[q] = 1
     return L
 if __name__ == "__main__":
     for i, (k, x) in enumerate(missing(sys.argv[1:]).items(), 1):

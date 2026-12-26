@@ -39,12 +39,13 @@ def translate(m, page):
     m = re.sub(r'\b(href|src|data-full)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
     m = re.sub(r'(data-p=")hi-', r"\1en-", m)
     m = re.sub(r'(</(?:a|b|i)>)\s+([;।]|-[\u0980-\u09FF])', r'\1\2', m)
+    m = re.sub(r'>(\s*\d*\s*/\s*\d+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
     m = re.sub(r'>([^<>\u0900-\u0963]*\d+°[^<>]*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
     return m, miss
 SHELL = rd("bn/kundali-milan.html"); BH = SHELL[SHELL.index("<header"):SHELL.index("<main")]; BF = SHELL[SHELL.index('<footer class="jt-footer'):SHELL.rindex("</footer>") + 9]
 OUT = {"naam-akshar-calculator.html": "naam-akshar.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html"}   # Bengali pages that keep their older file name
 # families of pages: jt-site.js knows them by the same pattern (BN_RX), not one by one; title and description come from their Hindi ones (slots_bn.json)
-FAM = re.compile(r"^(masik-rashifal-[a-z]+-20\d\d|([a-z]+-)?lagna|[a-z-]+-nakshatra|nakshatra-list|tarot-[a-z-]+)\.html$")
+FAM = re.compile(r"^(masik-rashifal-[a-z]+-20\d\d|([a-z]+-)?lagna|[a-z-]+-nakshatra|nakshatra-list|tarot-[a-z-]+|([a-z]+-[a-z]+-)?rashi-jodi)\.html$")
 def meta(t): return re.sub(r"\s*\([A-Za-z][A-Za-z &,'’-]*\)", "", t.split(" | ")[0]).strip()
 def words(page):
     """title and description of a page that is made again every week or month"""
