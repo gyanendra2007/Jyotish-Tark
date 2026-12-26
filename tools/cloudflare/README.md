@@ -12,7 +12,8 @@ Local test: `npx wrangler dev`.
 1. Cloudflare dashboard: Workers & Pages, Create, import the repository `Jyotish-Tark`; build command empty, deploy command `npx wrangler deploy`.
 2. Test the `workers.dev` address: links, kundali PDF, chat, payment window, audio.
 3. Add the domain `jyotishtark.in` to Cloudflare, compare all DNS records with the old ones, then change the nameservers at the registrar.
-4. The worker already has routes for `jyotishtark.in/*` and `www.jyotishtark.in/*` (`wrangler.jsonc`). When SSL/TLS, Edge Certificates shows an active certificate, set the four A records and the `www` CNAME to Proxied, SSL mode Full.
-5. Then in `.github/workflows/rashifal.yml` remove the "Publish" step (it starts a GitHub Pages build) and turn GitHub Pages off after a week without trouble.
+4. The worker already has a route for `jyotishtark.in/*` (`wrangler.jsonc`). When SSL/TLS, Edge Certificates shows an active certificate, set the four A records and the `www` CNAME to Proxied, SSL mode Full.
+5. Before GitHub Pages is turned off: Rules, Redirect Rules, template "Redirect from WWW to root" (until then GitHub itself sends www on).
+6. Then in `.github/workflows/rashifal.yml` remove the "Publish" step (it starts a GitHub Pages build) and turn GitHub Pages off after a week without trouble.
 
 Going back: set the same records back to "DNS only"; keep the `CNAME` file until then.
