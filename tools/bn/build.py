@@ -18,6 +18,7 @@ def link(u, page):
     b = SPECIAL.get(f, f)
     if f in SPECIAL or f in PAGES or FAM.match(f) or os.path.exists(R + "bn/" + f): return "bn/" + b + rest
     if f == "images/sample/birth-sky-hi.jpg": return "images/sample/birth-sky-bn.jpg"
+    if f.startswith("images/ui/gyanendra-milan-hi-"): return f.replace("-hi-", "-bn-")
     if f.startswith("images/sample/hi-"): e = f.replace("/hi-", "/en-"); return e if os.path.exists(R + e) else f
     if f == "sample-kundali-full-hi.pdf" and os.path.exists(R + "sample-kundali-full-en.pdf"): return "sample-kundali-full-en.pdf"
     return "en/" + u if f.endswith(".html") and os.path.exists(R + "en/" + f) else u
@@ -39,6 +40,8 @@ def translate(m, page):
     m = re.sub(r'\b(href|src|data-full)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
     m = polish.fix(m)
     m = re.sub(r'(data-p=")hi-', r"\1en-", m)
+    m = m.replace("images/ui/gyanendra-milan-hi-", "images/ui/gyanendra-milan-bn-")
+    m = m.replace('aria-label="Breadcrumb"', 'aria-label="পাতার পথ"')
     m = re.sub(r'(</(?:a|b|i)>)\s+([;।]|-[\u0980-\u09FF])', r'\1\2', m)
     m = re.sub(r'>(\s*\d*\s*/\s*\d+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
     m = re.sub(r'>([^<>\u0900-\u0963]*\d+°[^<>]*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
