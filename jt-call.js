@@ -522,7 +522,7 @@
   // hand it used to read raw lines aloud (D24, "mishrit") instead of a worked-out answer.
   function voiceFacts(f) {
     f = String(f || ""); if (f.length < 200 || !/CHART SHEET/.test(f)) return f;
-    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (AGE OF THIS|SHANI CALENDAR|SADE SATI PHASES|PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
+    return f.split("\n").filter(function (l) { return /^(Now|CHART FACTS|TODAY)|CHART SHEET|^- (AGE OF THIS|SHANI CALENDAR|SHANI RETURNS|SADE SATI PHASES|PLANETS|NATURE KEYS|VERDICTS|PLANET STRENGTH|CONJUNCTIONS|ASPECTS RECEIVED|YOGAS PRESENT|DASHA NOW|NEXT ANTARDASHAS|लग्न)|जन्म-समय अज्ञात/.test(l); }).map(function (l) { return /VERDICTS/.test(l) ? l.replace(/\b(lovetime|marriagetime|income|careertime|studytime|foreign): [^|\n]*(\| ?|$)/g, "").replace(/\b(love|marriage|income|career|study|foreign)why: [^|\n]*(\| ?|$)/g, "") : l; }).join("\n");   // no periods here: with them at hand it answered "does she love me?" with a month
   }
   // consult_chart: a broad question on a topic is answered at once from the reading written while the call started; a
   // specific question, a challenge or a second question on the same topic goes to the backend with everything already said.
