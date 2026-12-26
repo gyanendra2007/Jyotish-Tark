@@ -70,9 +70,10 @@ const PRODUCTS = {
   videsh:   { name: "Foreign travel & settlement report", page: "kundali-form.html", inr: 99, usd: null },
   shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 99,  usd: null },
   mahinaauto: { name: "Mera Mahina - monthly auto-pay", page: "mera-mahina.html", inr: 49, usd: null, sub: true },  // Razorpay subscription, see setupAutopay()
+  member:   { name: "Jyotish Expert membership", page: "account.html", inr: 99, usd: null, sub: true },  // ₹1 for one day, then ₹99 a month by auto-pay; see memStart()
   aicall:   { name: "AI voice call 10 min", page: "index.html",         inr: 99,   usd: null, svc: true },  // ₹99 = 10 minutes (unused minutes stay for the next call)
   aimin:    { name: "AI voice call minutes", page: "index.html",        inr: 11,   usd: null, svc: true },  // ₹11 a minute; qty = minutes (3–60)
-  aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // ₹11 per question after 3 free; qty 1–20 per order
+  aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // sold until 26 Dec 2026; questions already bought still work
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
@@ -139,7 +140,8 @@ function doPost(e) {
     if (b.action === "verify") return out(verify(String(b.order_id || "")));
     if (b.action === "slots") return out({ ok: true, slots: CALLS[b.product] ? bkSlots(CALLS[b.product], 700) : [] });
     if (b.action === "bookpick") return out(bkPick(String(b.order_id || ""), Number(b.start)));
-    if (b.action === "subinfo") return out({ ok: true, on: !!subPlan(), months: SUB_MONTHS });
+    if (b.action === "subinfo") return out({ ok: true, on: !!subPlan(), months: SUB_MONTHS, member: !!memPlan(), member_on: MEMBER_ON });
+    if (b.action === "mem") return out(memAct(b));
     if (b.action === "subcancel") return out(subCancel(String(b.order_id || "").trim().toUpperCase(), String(b.phone || "")));
     if (b.action === "offer") { const o = offerCfg(), now = Date.now(); return out({ ok: true, id: o.id, live: now >= new Date(o.start).getTime() && now < new Date(o.end).getTime(), start: o.start, end: o.end, inr: o.inr, intl_inr: o.intl_inr, products: o.products }); }
     if (b.action === "lookup") return out(lookup(String(b.order_id || ""), String(b.phone || "")));
@@ -209,6 +211,7 @@ function create(b) {
     partner ? round2(amount * commPct / 100) : "", name, phone, clip(b.email, 100), clip(b.dob, 10), clip(b.time, 5), clip(b.place, 120),
     num(b.lat), num(b.lng), clip(b.gender, 10), clip(b.marital, 12), b.lang === "en" ? "en" : "hi", extra, "", "", clip(b.own, 7)];
 
+  if (b.product === "member") return memStart(b);
   if (P.sub) return subStart(b, P, row, oid, amount, name, phone);
 
   // a call with a chosen time: the time is held for HOLD_MIN minutes while the customer pays
@@ -346,6 +349,7 @@ function subStart(b, P, row, oid, amount, name, phone) {
 }
 // how many months are paid, and is it still running? The last known answer is kept in the sheet in case Razorpay does not reply.
 function subCheck(sh, rowNo, v) {
+  if (v[2] === "member") { const ms = memSync(String(v[14]).toLowerCase(), true, String(v[1])); return { status: ms.status, paid: ms.active ? 1 : 0, total: SUB_MONTHS, live: ms.active }; }
   const m = String(v[25]).match(/^SUB (sub_[A-Za-z0-9]+) P(\d+) (\w+)/); if (!m) return { status: "", paid: 0, total: SUB_MONTHS };
   const c = CacheService.getScriptCache(), k = "sub:" + m[1]; let j = null;
   if (v[3] === "PAID") { try { j = JSON.parse(c.get(k) || "null"); } catch (x) { j = null; } }
@@ -366,7 +370,7 @@ function subCheck(sh, rowNo, v) {
 }
 // the customer stops the auto-pay (order number + the same mobile number); the months already paid stay open
 function subCancel(oid, phone) {
-  const f = findOrder(oid); if (!f || !/^SUB /.test(String(f.values[25]))) return { ok: false, error: "not found" };
+  const f = findOrder(oid); if (!f || f.values[2] === "member" || !/^SUB /.test(String(f.values[25]))) return { ok: false, error: "not found" };
   const a = String(f.values[13]).replace(/\D/g, "").slice(-10), b = String(phone).replace(/\D/g, "").slice(-10);
   if (b.length < 8 || a !== b) return { ok: false, error: "phone" };
   const id = String(f.values[25]).match(/sub_[A-Za-z0-9]+/)[0], r = rzp("post", "/subscriptions/" + id + "/cancel", { cancel_at_cycle_end: 0 });
@@ -454,7 +458,7 @@ function aiRun(b) {
   cache.put("ai:s:" + sid, String(per + 1), 3600); cache.put("ai:d:" + day, String(all + 1), 21600); // (cache keeps at most 6 h, so the cap is really "per 6 hours")
   // the summary under a guna milan result comes by itself, so it does not use up a free question (12 in 6 hours per browser); the same match = the same text
   let qt = null, mlKey = "";
-  if (b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq") {
+  if (b.mode === "milan" || b.mode === "kpsum" || b.mode === "kundali" || b.mode === "numsum" || b.mode === "kpq" || MEMBER_ON && /^(year|teaser|career|report)$/.test(b.mode || "")) {   // text a page writes by itself: part of the page, not of the chat
     const mc = CacheService.getScriptCache(), sk = "mls:" + sha256(String(b.sid || "")).slice(0, 20), n = Number(mc.get(sk)) || 0;
     mlKey = "ml:" + sha256(String(b.lang) + String(b.ctx)).slice(0, 40);
     const had = mc.get(mlKey); if (had) return { ok: true, text: had };
@@ -472,16 +476,22 @@ function aiRun(b) {
     if (on < 8) { cache.put(ok, String(on + 1), 21600); qt = { ok: true, key: "" }; }
   }
   // the page found a mistake in the draft against the chart: written once more, not a new question
+  // how to pay, prices, the membership, a missing report: answered without a membership (8 in 6 hours)
+  if (!qt && MEMBER_ON && !b.mode && siteHelp(q)) {
+    const hk = "hlp:" + sha256(String(b.sid || "")).slice(0, 20), hn = Number(cache.get(hk)) || 0;
+    if (hn < 8) { cache.put(hk, String(hn + 1), 21600); qt = { ok: true, key: "" }; }
+  }
   const rk = "redo:" + sha256(String(b.sid || "") + "|" + q).slice(0, 30);
   if (b.redo) { if (!cache.get(rk)) return { ok: false, error: "redo" }; cache.remove(rk); qt = { ok: true, key: "" }; }
   if (!qt) qt = aiQuota(b);
-  if (!qt.ok) return { ok: false, error: "pay", free: AI_FREE };
+  if (!qt.ok) return { ok: false, error: qt.error || "pay", free: qt.mem ? 0 : AI_FREE, mem: qt.mem, signed: qt.signed, trial: qt.trial };
   const lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi";
   const facts = talkFacts(kind, String(b.ctx || "").slice(0, 17000));
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-8).map(function (h) {
     return { role: h && h.r === "a" ? "model" : "user", parts: [{ text: String((h && h.t) || "").slice(0, 900) }] };
   }).filter(function (h) { return h.parts[0].text; });
   const wa = b.channel === "wa";
+  const bare = !b.mode && !wa && !kind && b.persona !== "tara" && !hasChart(b);   // no chart (or no name and date) is with this question
   // engine-report.html asks for one printed-report paragraph per life area
   const rep = b.mode === "report" ? "MODE: REPORT. You are writing one section of the visitor's printed kundali report, not a chat reply. Write 110–160 words in Hindi (Devanagari) about the area in the question, using only CHART FACTS, citing ids like [F12]. Speak of the person as 'जातक'. No greeting, no question back, no links, no prices or services, no tarot. Start with the verdict in plain words, then 2–3 reasons, then the likely supportive periods, then one practical, low-cost suggestion.\n" : "";
   // tarot.html: the visitor wrote their own question and drew real cards in the studio (listed in FACTS)
@@ -509,7 +519,7 @@ function aiRun(b) {
   for (let i = 0; i < models.length && !text; i++) {
     let r; try { r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", {
       method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(langQ(b)) + askShape(b)) + mid }] }, contents: contents, generationConfig: b.mode ? { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } : { maxOutputTokens: 6500, thinkingConfig: { thinkingLevel: "medium" } } })
+      payload: JSON.stringify({ systemInstruction: { parts: [{ text: aiPrompt(lang) + (PERS[b.persona] && b.mode !== "tarot" ? "\n\n" + expertRules(b.persona) : "") + (b.mode === "tarot" ? tarotLang(lang) : b.mode ? "" : askLang(langQ(b)) + (bare ? BARE_RULE[b.persona === "num" ? "num" : "chart"] : askShape(b))) + mid }] }, contents: contents, generationConfig: b.mode ? { maxOutputTokens: b.mode === "report" ? 1000 : 3500 } : { maxOutputTokens: 6500, thinkingConfig: { thinkingLevel: "medium" } } })
     }); } catch (x) { err = "busy"; continue; }   // no reply at all: the next model
     const code = r.getResponseCode();
     if (code === 404 || code === 400 && /model/i.test(r.getContentText())) { err = "model " + models[i] + " not found"; continue; }
@@ -521,6 +531,8 @@ function aiRun(b) {
   }
   if (!text) return { ok: false, error: err || "no answer" };
   if (kind) text = talkTrim(kind, text);
+  let need = false;
+  if (/\[?NEED[-_ ]CHART\]?/i.test(text)) { text = text.replace(/\s*\[?NEED[-_ ]CHART\]?\s*/gi, "\n").trim(); if (bare) { need = true; qt.key = ""; text = text.replace(/\n?[ \t]*SUGGEST:[\s\S]*$/i, "").trim(); } }   // asked for the birth details: not counted
   if (!b.mode && !b.channel && b.persona !== "num") text = heartGuard(b, text);
   if (!b.mode && !b.redo) cache.put(rk, "1", 180);
   // an English question still answered in Hindi: put into English once, same content
@@ -541,7 +553,7 @@ function aiRun(b) {
   let fr = null; try { fr = rfFriend(b); } catch (x) { fr = null; }
   if (qt.key) { try { aqBump(qt.key); } catch (x) { /* counting is best-effort */ } }
   let gift; if (b.dost) { gift = "no"; try { if (rfJoin(fr)) gift = "ok"; } catch (x) { /* the answer matters more */ } }
-  return { ok: true, kind: kind || undefined, text: (b.abroad === true ? text : fixPrices(text)).slice(0, 7000), left: qt.left, dost: gift };
+  return { ok: true, kind: kind || undefined, text: (b.abroad === true ? text : fixPrices(text)).slice(0, 7000), left: need ? undefined : qt.left, mem: qt.mem, need: need || undefined, dost: gift };
 }
 
 // A page that waited too long asks again with the same number (rid): an answer already written is handed over, one being
@@ -570,6 +582,7 @@ function aqRow(key) {
   return { sh: sh, row: f ? f.getRow() : 0, used: f ? Number(sh.getRange(f.getRow(), 2).getValue()) || 0 : 0 };
 }
 function aqBump(key) {
+  if (key.indexOf("mem:") === 0) return memBump(key.slice(4));
   if (key.indexOf("rq:") === 0) return rfSpend(key.slice(3), 5, 1);
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try { const r = aqRow(key); if (r.row) r.sh.getRange(r.row, 2, 1, 2).setValues([[r.used + 1, new Date()]]); else r.sh.appendRow([key, 1, new Date()]); }
@@ -592,12 +605,171 @@ function aiQuota(b) {
     let qty = 1; try { qty = Math.max(1, Number(JSON.parse(String(f.values[23] || "{}")).qty) || 1); } catch (x) { /* */ }
     const left = qty - aqRow("ord:" + oid).used; if (left > 0) { credits += left; if (!use) use = "ord:" + oid; }
   });
+  if (MEMBER_ON) {
+    const gift = rfRow(rfWho(b)), gl = gift.v ? num0(gift.v[4]) - num0(gift.v[5]) : 0;
+    const m = who ? memSync(String(who.v[0]).toLowerCase(), false) : null;
+    if (m && m.active && m.used < MEM_DAY) return { ok: true, key: "mem:" + String(who.v[0]).toLowerCase(), left: MEM_DAY - m.used - 1, mem: true };
+    if (b.mode === "tarot" || b.persona === "tara") { const tu = aqRow("tarot:" + fkey).used; if (tu < TAROT_FREE) return { ok: true, key: "tarot:" + fkey, left: TAROT_FREE - tu - 1 + credits + gl }; }
+    if (gl > 0) return { ok: true, key: "rq:" + gift.v[0], left: gl - 1 + credits };
+    if (use) return { ok: true, key: use, left: credits - 1 };
+    return { ok: false, error: m && m.active ? "day" : "pay", mem: true, signed: !!who, trial: !m || m.trial_ok };
+  }
   const freeUsed = aqRow(fkey).used;
   if (freeUsed < AI_FREE) return { ok: true, key: fkey, left: AI_FREE - freeUsed - 1 + credits };
   const rf = rfRow(rfWho(b)), gq = rf.v ? num0(rf.v[4]) - num0(rf.v[5]) : 0;       // questions won by bringing friends
   if (gq > 0) return { ok: true, key: "rq:" + rf.v[0], left: gq - 1 + credits };
   if (use) return { ok: true, key: use, left: credits - 1 };
   return { ok: false };
+}
+
+// ------------------------------------------------------------------ chat membership (26 Dec 2026, decided by the site owner)
+// ₹1 for one day, then ₹99 a month by Razorpay auto-pay, MEM_DAY questions a day, at most SUB_MONTHS months. Signed-in accounts only.
+// The ₹1 is an add-on of the subscription and the first ₹99 is taken MEM_TRIAL_H hours later (start_at). One trial per account and per phone.
+// "I don't like it" during the trial: the auto-pay is cancelled and the ₹1 goes back by itself. Tarot: TAROT_FREE questions without login.
+// MEMBER_ON = false brings back the older "11 free questions, then ₹11" way.
+const MEMBER_ON = false, MEM_DAY = 30, MEM_TRIAL_H = 24, MEM_GRACE = 2 * 864e5, TAROT_FREE = 3, SHEET_MEM = "AI Members";
+const MHEAD = ["Email", "Name", "Phone", "Order ID", "Subscription", "Status", "Trial taken", "Trial ends", "Open until", "Next charge", "Day", "Used that day", "Questions in all", "Months paid", "Refund", "Checked", "Started"];
+function memPlan() {
+  const pr = PropertiesService.getScriptProperties(), id = String(pr.getProperty("RZP_KEY_ID") || ""), m = String(pr.getProperty("RZP_PLAN_MEMBER") || "").split("|");
+  if (payMode() !== "razorpay" || !/^rzp_live_/.test(id)) return "";
+  if (m[0] === id && /^plan_/.test(m[1] || "")) return m[1];
+  const c = CacheService.getScriptCache(); if (c.get("memplan") || !subPlan()) return ""; c.put("memplan", "1", 900);   // asked at most every 15 minutes
+  const r = rzp("post", "/plans", { period: "monthly", interval: 1, item: { name: "Jyotish Expert membership", amount: PRODUCTS.member.inr * 100, currency: "INR", description: "30 questions a day in the website chat" } });
+  if (r.code >= 300 || !r.json.id) return "";
+  pr.setProperty("RZP_PLAN_MEMBER", id + "|" + r.json.id); return r.json.id;
+}
+function memRow(email, col) {
+  const sh = sheet(SHEET_MEM, MHEAD), f = email ? sh.getRange(1, col || 1, Math.max(1, sh.getLastRow()), 1).createTextFinder(String(email)).matchEntireCell(true).findNext() : null;
+  return { sh: sh, row: f ? f.getRow() : 0, v: f ? sh.getRange(f.getRow(), 1, 1, MHEAD.length).getValues()[0] : null };
+}
+function memPut(r) { r.sh.getRange(r.row, 1, 1, MHEAD.length).setValues([r.v]); }
+function memDay() { return "d" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"); }
+function memBump(email) { rfLock(function () { const r = memRow(email); if (!r.row) return; const d = memDay(); if (r.v[10] !== d) { r.v[10] = d; r.v[11] = 0; } r.v[11] = num0(r.v[11]) + 1; r.v[12] = num0(r.v[12]) + 1; memPut(r); }); }
+// until when is the chat open, from what Razorpay says about the subscription (all times in ms)
+function memUntil(j, old, trialEnd) {
+  const top = Math.max(num0(j.current_end), num0(j.start_at), num0(j.charge_at)) * 1000;
+  if (/^(authenticated|active)$/.test(j.status)) return top + MEM_GRACE;          // the bank may take the money a day or two late
+  if (j.status === "pending") return old;                                          // a charge failed and is tried again
+  if (j.status === "halted" || j.status === "paused") return Math.min(old, Date.now());
+  if (/^(cancelled|completed|expired)$/.test(j.status)) return old ? Math.max(num0(j.current_end) * 1000, trialEnd) : 0;   // what is paid stays open
+  return 0;
+}
+function memOut(v) {
+  const now = Date.now(), until = v ? num0(v[8]) : 0, te = v ? num0(v[7]) : 0, st = v ? String(v[5]) : "";
+  return { active: until > now, status: st, live: /^(authenticated|active|pending)$/.test(st), trial: te > now && until > now, trial_ends: te, until: until, next: v ? num0(v[9]) : 0, used: v && v[10] === memDay() ? num0(v[11]) : 0,
+    limit: MEM_DAY, trial_ok: !v || !v[6], refund: v ? String(v[14] || "") : "", order: v ? String(v[3]) : "", months: v ? num0(v[13]) : 0 };
+}
+function memSync(email, fresh, oid) {
+  let r = memRow(email); if (!r.row || !r.v[4]) return memOut(r.v);
+  if (oid && r.v[3] !== oid) {   // the window was opened twice and the earlier one was paid: that one counts
+    const o = findOrder(oid), id = o && (String(o.values[25]).match(/sub_[A-Za-z0-9]+/) || [])[0], g = id && num0(r.v[8]) <= Date.now() ? rzp("get", "/subscriptions/" + id).json : null;
+    if (!g || !/^(authenticated|active)$/.test(g.status)) return memOut(null);
+    rfLock(function () { r = memRow(email); r.v[3] = oid; r.v[4] = id; r.v[5] = "created"; r.v[7] = Number(o.values[4]) === 1 ? num0(g.start_at) * 1000 : 0; r.v[8] = 0; r.v[14] = ""; r.v[15] = 0; memPut(r); });
+  }
+  const age = Date.now() - num0(r.v[15]), open = num0(r.v[8]) > Date.now(), over = num0(r.v[9]) > 0 && num0(r.v[9]) < Date.now();
+  if (r.v[14] || age < (fresh ? 4e3 : open ? (over ? 3 : 30) * 60e3 : 20e3)) return memOut(r.v);
+  if (!open && /^(cancelled|completed|expired)$/.test(String(r.v[5])) && !fresh) return memOut(r.v);
+  const q = rzp("get", "/subscriptions/" + r.v[4]), j = q.json; if (q.code !== 200 || !j.status) return memOut(r.v);
+  let first = false;
+  rfLock(function () {
+    r = memRow(email); if (!r.row || r.v[4] !== j.id || r.v[14]) return;
+    const u = memUntil(j, num0(r.v[8]), num0(r.v[7]));
+    first = /^(authenticated|active)$/.test(j.status) && !num0(r.v[8]);
+    if (first && num0(r.v[7]) && !r.v[6]) r.v[6] = new Date();
+    r.v[5] = j.status; r.v[8] = u; r.v[9] = /^(authenticated|active|pending)$/.test(j.status) ? num0(j.charge_at || j.start_at) * 1000 : 0; r.v[13] = Math.max(0, num0(j.paid_count)); r.v[15] = Date.now(); memPut(r);
+  });
+  const f = r.v && findOrder(String(r.v[3]));
+  if (f) { const note = "SUB " + j.id + " P" + num0(j.paid_count) + " " + j.status; if (note !== f.values[25]) f.sh.getRange(f.row, 26).setValue(note); if (first && f.values[3] !== "PAID") { f.sh.getRange(f.row, 4).setValue("PAID"); f.sh.getRange(f.row, 25).setValue(new Date()); } }
+  if (first) try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "🔁 New chat member — " + r.v[1], r.v[1] + " (" + r.v[2] + ", " + email + ") " + (num0(r.v[7]) ? "took the ₹1 one-day trial; ₹99 a month starts by auto-pay after it, unless they stop it." : "started the ₹99 a month membership.") + "\nOrder: " + r.v[3] + "\nNothing for you to do."); } catch (x) { /* */ }
+  return memOut(r.v);
+}
+// would Razorpay accept the trial? Makes one like a visitor's (nobody pays it) and cancels it; asked at most every 6 hours
+function memCheck() {
+  const c = CacheService.getScriptCache(), had = c.get("memchk"); if (had) return JSON.parse(had);
+  const plan = memPlan(); if (!plan) return { ok: false, error: "no plan" };
+  const r = rzp("post", "/subscriptions", memBody(plan, Date.now() + 25 * 3600e3, { order: "self-check, not a customer" }));
+  const x = r.json.id ? rzp("post", "/subscriptions/" + r.json.id + "/cancel", { cancel_at_cycle_end: 0 }) : { code: 0 };
+  const o = { ok: !!r.json.id, code: r.code, error: (r.json.error && r.json.error.description) || "", status: r.json.status || "", later: !!r.json.start_at, cancel: x.code }; c.put("memchk", JSON.stringify(o), 21600); return o;
+}
+function memBody(plan, end, notes) {
+  const body = { plan_id: plan, total_count: SUB_MONTHS, quantity: 1, customer_notify: true, notes: notes, expire_by: Math.floor(Date.now() / 1000) + 3 * 3600 };
+  if (end) { body.start_at = Math.floor(end / 1000); body.addons = [{ item: { name: "1 day trial", amount: 100, currency: "INR" } }]; }
+  return body;
+}
+function memStart(b) {
+  if (!MEMBER_ON && !callOwner(b)) return { ok: false, error: "sub off" };
+  const who = b.token ? acBySession(b.token) : null; if (!who) return { ok: false, error: "session" };
+  const email = String(who.v[0]).toLowerCase(), phone = cleanPhone(b.phone), p10 = String(phone || "").replace(/\D/g, "").slice(-10), name = clip(b.name || who.v[1] || "Member", 100);
+  if (p10.length !== 10) return { ok: false, error: "phone" };
+  if (b.agree !== true) return { ok: false, error: "agree" };
+  const cur = memSync(email, true); if (cur.active && cur.live) return { ok: true, active: true, mem: cur };
+  const plan = memPlan(); if (!plan) return { ok: false, error: "sub off" };
+  // the same phone cannot take the ₹1 day again with another account
+  const sh = sheet(SHEET_MEM, MHEAD), n = sh.getLastRow() - 1, taken = n > 0 && sh.getRange(2, 1, n, 7).getValues().some(function (x) { return x[6] && (String(x[0]) === email || String(x[2]).replace(/\D/g, "").slice(-10) === p10); });
+  const trial = !taken, end = trial ? Date.now() + MEM_TRIAL_H * 3600e3 + 15 * 60e3 : 0;
+  if (trial !== (b.trial !== false)) return { ok: false, error: "trial", trial: trial };                     // the page must show what will really be charged
+  const oid = "JTMEMBER" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyMMddHHmmss") + rand(4);
+  const r = rzp("post", "/subscriptions", memBody(plan, end, { order: oid, name: clip(name, 60), phone: clip(phone, 20) }));
+  if (r.code >= 300 || !r.json.id) { rzpAlert("Membership: " + ((r.json && r.json.error && r.json.error.description) || "HTTP " + r.code)); return { ok: false, error: "sub off", why: callOwner(b) ? r.json : undefined }; }
+  rfLock(function () {
+    const x = memRow(email), v = x.v || [email, "", "", "", "", "", "", 0, 0, 0, "", 0, 0, 0, "", 0, ""];
+    v[1] = name; v[2] = "'" + p10; v[3] = oid; v[4] = r.json.id; v[5] = "created"; v[7] = end; v[8] = 0; v[9] = 0; v[13] = 0; v[14] = ""; v[15] = 0; v[16] = new Date();
+    if (x.row) { x.v = v; memPut(x); } else x.sh.appendRow(v);
+  });
+  sheet(SHEET_ORDERS, HEAD).appendRow([new Date(), oid, "member", "CREATED", trial ? 1 : PRODUCTS.member.inr, "INR", PRODUCTS.member.inr, "", "", "", "", "", name, phone, email, "", "", "", "", "", "", "", b.lang === "en" ? "en" : "hi", JSON.stringify({ trial: trial }), "", "SUB " + r.json.id + " P0 created", ""]);
+  return { ok: true, razorpay: true, order_id: oid, rzp_sub_id: r.json.id, key_id: PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID"), amount: trial ? 1 : PRODUCTS.member.inr, currency: "INR", trial: trial,
+    name: name, phone: phone, email: email, desc: trial ? "1 day Rs 1, then Rs 99 a month" : "Membership, Rs 99 a month" };
+}
+// stops the auto-pay. back = true (only during the ₹1 day): the ₹1 is refunded and the chat closes; otherwise what is paid stays open
+function memStop(email, back) {
+  const r0 = memRow(email); if (!r0.row || !r0.v[4]) return { ok: false, error: "none" };
+  const m = memSync(email, true); if (!m.live && !(back && m.active)) return m.status === "created" || !m.active ? { ok: false, error: "none", mem: m } : { ok: true, mem: m };
+  if (back && !m.trial) return { ok: false, error: "late", mem: m };
+  const id = r0.v[4]; let st = m.status;
+  if (m.live) {
+    const c = rzp("post", "/subscriptions/" + id + "/cancel", { cancel_at_cycle_end: 0 }), now = rzp("get", "/subscriptions/" + id); st = String((now.json && now.json.status) || "");
+    if (!/^(cancelled|completed|expired)$/.test(st)) {
+      try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "⚠️ Stop a membership by hand — " + r0.v[1], r0.v[1] + " (" + r0.v[2] + ", " + email + ") asked to stop the auto-pay" + (back ? " and wants the ₹1 back" : "") + ", but Razorpay did not do it: " + ((c.json.error && c.json.error.description) || c.code) + "\nRazorpay → Subscriptions → " + id + " → Cancel."); } catch (x) { /* */ }
+      return { ok: false, error: "manual" };
+    }
+  }
+  let ref = "";
+  if (back) {
+    const inv = rzp("get", "/invoices?subscription_id=" + id), pay = ((inv.json && inv.json.items) || []).filter(function (x) { return x.payment_id; }).pop();
+    const x = pay ? rzp("post", "/payments/" + pay.payment_id + "/refund", { amount: 100, notes: { order: r0.v[3] } }) : { code: 0, json: {} };
+    ref = x.code >= 200 && x.code < 300 && x.json.id ? "done " + x.json.id : "ask owner";
+    if (ref === "ask owner") try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "⚠️ Refund ₹1 by hand — " + r0.v[1], r0.v[1] + " (" + r0.v[2] + ", " + email + ") did not like the trial. The auto-pay is stopped, but the ₹1 could not be sent back by itself: " + ((x.json.error && x.json.error.description) || "no payment found") + "\nRazorpay → Payments → refund ₹1. Order: " + r0.v[3]); } catch (e) { /* */ }
+  }
+  rfLock(function () { const r = memRow(email); r.v[5] = st; r.v[9] = 0; if (back) { r.v[8] = 0; r.v[14] = ref; } else if (num0(r.v[7]) > Date.now()) r.v[8] = num0(r.v[7]); else r.v[8] = Math.max(Date.now(), num0(r.v[8]) - MEM_GRACE); r.v[15] = Date.now(); memPut(r); });
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Membership stopped — " + r0.v[1], r0.v[1] + " (" + email + ") stopped the chat membership" + (back ? "; ₹1 refund: " + ref : "") + ".\nNothing for you to do" + (ref === "ask owner" ? " except the ₹1 refund (see the other email)." : ".")); } catch (x) { /* */ }
+  return { ok: true, refund: ref ? (ref === "ask owner" ? "later" : "done") : "", mem: memOut(memRow(email).v) };
+}
+function memAct(b) {
+  const op = String(b.op || "info"), who = b.token ? acBySession(b.token) : null, email = who ? String(who.v[0]).toLowerCase() : "";
+  if (op === "start") return memStart(b);
+  if (op === "check") return memCheck();
+  if (op === "stop") return who ? memStop(email, b.back === true) : { ok: false, error: "session" };
+  if (op === "info") {
+    const m = who ? memSync(email, b.fresh === true) : memOut(null), o = { ok: true, on: MEMBER_ON, signed: !!who, mem: m, price: PRODUCTS.member.inr, months: SUB_MONTHS };
+    if (!m.active) { const q = aiQuota({ token: b.token, sid: b.sid, aiq: b.aiq, owner: b.owner }); o.can = !!q.ok; }   // gift or older ₹11 questions, or the owner
+    else o.can = m.used < MEM_DAY;
+    return o;
+  }
+  return { ok: false, error: "op" };
+}
+// is a chart (for the numerology expert: the numbers) among the facts of this question?
+function hasChart(b) {
+  const c = String(b.ctx || "");
+  if (b.persona === "num") return /NUMEROLOGY REPORT|मूलांक|mulank|life path|भाग्यांक/i.test(c) && !/No numerology report yet/.test(c);
+  if (b.persona === "kp") return !/No KP chart yet/.test(c) && /KP CHART|sub[- ]lord|उप-?स्वामी|cusp/i.test(c);
+  return /\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|looking at this match now/m.test(c) || /ILLNESS RULE|DOUBT RULE|MONEY-RISK RULE/.test(c);
+}
+const BARE_RULE = {
+  chart: "\n\nLAST CHECK, NO CHART (above every other rule on readings): the visitor's birth chart is NOT with this message. You read a person's life only from their chart. If the question is about the visitor's or somebody's own life, future, relationship, work, money, health, luck, day or remedy, give NO reading, no tendency, no period, no card, no question chart: write one or two warm sentences saying that you answer such a question only after seeing the chart, and that date, time and city of birth are needed, then on a line of its own exactly [NEED-CHART] and nothing after it. If it is a GENERAL question (what a term, yoga, planet or house means, how a method works, a festival, vrat, puja vidhi, mantra or story, today's panchang, a muhurat for a named work, this website, a price, a payment), answer it fully and usefully in 100 to 200 words, without saying anything about the visitor's own life, and never write [NEED-CHART].",
+  num: "\n\nLAST CHECK, NO NUMBERS (above every other rule on readings): the visitor's name and date of birth are NOT with this message. If the question is about a person's own nature, life, luck, name, number or future, give NO reading: write one or two warm sentences saying that you need the name and the date of birth first, then on a line of its own exactly [NEED-CHART] and nothing after it. If it is a GENERAL question (what mulank or bhagyank is, how it is worked out, what a number means, the Lo Shu grid, this website, a price), answer it fully in 100 to 200 words, without saying anything about the visitor's own life, and never write [NEED-CHART]." };
+function siteHelp(q) {
+  q = String(q); if (q.split(/\s+/).length > 22 || /कब|शादी|नौकरी|प्यार|कुंडली में|\b(shaa?di|naukri|job|love|marriage|career|kab|when will)\b/i.test(q) && !/भुगतान|पेमेंट|payment|refund|रिफंड|order|ऑर्डर/i.test(q)) return false;
+  return /भुगतान|पेमेंट|पैसे? (कट|वापस|दे|कैसे)|कीमत|क़ीमत|कितने (का|की|रुपय|पैसे)|रिफंड|सदस्यता|मेंबर|ट्रायल|ऑटो-?पे|लॉग ?इन|ऑर्डर|रिपोर्ट (नहीं|नही|कहाँ|कैसे|खुल)|परामर्श|\b(payment|refund|price|pricing|membership|subscription|trial|auto ?pay|log ?in|sign ?in|order (id|number|no)|consultation|appointment|paisa? (kat|wapas)|kitne (ka|ki|rup|paise)|report (nahi|nhi|kaha|kaise|khul)|how (much|to pay))/i.test(q) || /পেমেন্ট|দাম|রিফান্ড|সদস্যপদ|লগইন|অর্ডার/.test(q);
 }
 
 // ------------------------------------------------------------------ bring a friend (jt-refer.js)
@@ -641,7 +813,7 @@ function rfFriend(b) {
   if (!/^D[A-Z2-9]{6}$/.test(String(b.dost || "")) || b.channel || rfOff() || callOwner(b)) return null;
   const sid = rfSid(b), who = callWho(b), keys = [sid]; if (!sid) return null;
   if (who !== sid) keys.push(who);
-  const seen = keys.some(function (k) { return aqRow(k).used > 0 || aqRow("cfree:" + k).used > 0; });
+  const seen = keys.some(function (k) { return aqRow(k).used > 0 || aqRow("cfree:" + k).used > 0 || aqRow("tarot:" + k).used > 0 || k.indexOf("acct:") === 0 && num0(memRow(k.slice(5)).v && memRow(k.slice(5)).v[12]) > 0; });
   return seen ? null : { code: String(b.dost), keys: keys, who: who };
 }
 function rfJoin(f) {
@@ -1316,7 +1488,7 @@ function qaLog(b, q, text, lang, own) {
   sh.appendRow([new Date(), conv, b.channel ? "WhatsApp" : b.mode === "tarot" ? "टैरो" : b.mode === "kpq" ? "प्रश्न कुंडली" : "चैट", QA_P[b.mode === "tarot" ? "tara" : b.persona] || clip(b.persona, 12), qaLang(ask), clip(b.page, 80), cq, a, b.mode === "tarot" ? "" : /PLANETS|^Birth number|SUB LORD|KP /m.test(String(b.ctx || "")) ? "हाँ" : "नहीं", "", "", own ? "आपका अपना सवाल" : "", ""]);
 }
 // a question that got no answer (free ones used up, service busy …) is in the list too, with the reason
-const QA_MISS = { pay: "मुफ़्त सवाल ख़त्म थे, भुगतान का पेज दिखा", "slow-down": "एक घंटे में बहुत सवाल पूछे", busy: "AI व्यस्त था" };
+const QA_MISS = { pay: "सदस्यता नहीं थी, ₹1 वाला कार्ड दिखा", day: "आज के 30 प्रश्न पूरे थे", "slow-down": "एक घंटे में बहुत सवाल पूछे", busy: "AI व्यस्त था" };
 function qaMissKey(conv, cq) { return "qm:" + sha256(conv + "|" + cq).slice(0, 30); }
 function qaMiss(b, err) {
   err = String(err || ""); if (b.redo || b.again || b.mode && b.mode !== "tarot" || /^(empty|redo|ai-off)$/.test(err)) return;
@@ -1712,6 +1884,7 @@ function acOrders(r, data) {
     const st = v[i][3]; if (st !== "PAID" && st !== "FREE") continue;
     const id = String(v[i][1]);
     if (String(v[i][14]).toLowerCase() !== email && !extra[id]) continue;
+    if (v[i][2] === "member") continue;   // the membership has its own card on the account page
     const p = PROD(v[i][2]) || {};
     list.push({ id: id, product: v[i][2], title: p.name || v[i][2], page: p.page || "", name: String(v[i][12] || ""), date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "yyyy-MM-dd"), lang: String(v[i][22] || "") });
     if (list.length >= 50) break;
@@ -1756,7 +1929,7 @@ function acct(b) {
   if (op === "bookings") return { ok: true, bookings: bkMine(String(r.v[0]).toLowerCase(), "") };
   if (op === "bcancel") return bkCancel(b.id, "customer", String(r.v[0]).toLowerCase(), "");
   if (op === "logout") { r.sh.getRange(r.row, 6).setValue(JSON.stringify(acSess(r.v[5]).filter(function (x) { return x[0] !== r.h; }))); return { ok: true }; }
-  if (op === "delete") { r.sh.deleteRow(r.row); return { ok: true }; }
+  if (op === "delete") { const me = memStop(String(r.v[0]).toLowerCase(), false); if (!me.ok && me.error !== "none") return { ok: false, error: "autopay" }; r.sh.deleteRow(r.row); return { ok: true }; }
   return { ok: false, error: "op" };
 }
 
