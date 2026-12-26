@@ -16,7 +16,7 @@ def link(u, page):
     f, rest = re.match(r"([^?#]*)(.*)", u, re.S).groups()
     if f == "kundali-form.html" and rest: return "en/" + u                      # paid previews are made by the full form (Hindi / English)
     b = SPECIAL.get(f, f)
-    if f in SPECIAL or f in PAGES or os.path.exists(R + "bn/" + f): return "bn/" + b + rest
+    if f in SPECIAL or f in PAGES or FAM.match(f) or os.path.exists(R + "bn/" + f): return "bn/" + b + rest
     if f == "images/sample/birth-sky-hi.jpg": return "images/sample/birth-sky-bn.jpg"
     if f.startswith("images/sample/hi-"): e = f.replace("/hi-", "/en-"); return e if os.path.exists(R + e) else f
     if f == "sample-kundali-full-hi.pdf" and os.path.exists(R + "sample-kundali-full-en.pdf"): return "sample-kundali-full-en.pdf"
@@ -38,17 +38,25 @@ def translate(m, page):
     m = re.sub(r'<(span|b|strong|td)>(\d{1,2})</\1>', lambda x: f'<{x[1]}>{x[2].translate(BD)}</{x[1]}>', m)
     m = re.sub(r'\b(href|src|data-full)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
     m = re.sub(r'(data-p=")hi-', r"\1en-", m)
-    m = re.sub(r'(</(?:a|b|i)>)\s+(-[\u0980-\u09FF])', r'\1\2', m)
+    m = re.sub(r'(</(?:a|b|i)>)\s+([;।]|-[\u0980-\u09FF])', r'\1\2', m)
+    m = re.sub(r'>([^<>\u0900-\u0963]*\d+°[^<>]*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
     return m, miss
 SHELL = rd("bn/kundali-milan.html"); BH = SHELL[SHELL.index("<header"):SHELL.index("<main")]; BF = SHELL[SHELL.index('<footer class="jt-footer'):SHELL.rindex("</footer>") + 9]
 OUT = {"naam-akshar-calculator.html": "naam-akshar.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html"}   # Bengali pages that keep their older file name
-FAM = re.compile(r"^masik-rashifal-[a-z]+-20\d\d\.html$")     # families of pages: jt-site.js knows them by the same pattern (BN_RX), not one by one
+# families of pages: jt-site.js knows them by the same pattern (BN_RX), not one by one; title and description come from their Hindi ones (slots_bn.json)
+FAM = re.compile(r"^(masik-rashifal-[a-z]+-20\d\d|([a-z]+-)?lagna|[a-z-]+-nakshatra|nakshatra-list)\.html$")
+def meta(t): return re.sub(r"\s*\([A-Za-z][A-Za-z &,'’-]*\)", "", t.split(" | ")[0]).strip()
 def words(page):
     """title and description of a page that is made again every week or month"""
-    t = html.unescape(re.search(r"<title>([^<]*)", rd(page))[1]); w = page.startswith("weekly"); d = seg.compose(re.search(r"(?:साप्ताहिक|मासिक) राशिफल .*?\d{4}", t)[0]).split("রাশিফল ")[1]
+    t = html.unescape(re.search(r"<title>([^<]*)", rd(page))[1])
+    if "masik" not in page and "weekly" not in page:
+        x = html.unescape(re.search(r'name="description" content="([^"]*)', rd(page))[1]); a, b = (seg.compose(meta(y)) for y in (t, x))
+        if not (a and b): print(page, "TITLE MISSING"); return None
+        return a + " | জ্যোতিষ তর্ক", b
+    w = page.startswith("weekly"); d = seg.compose(re.search(r"(?:साप्ताहिक|मासिक) राशिफल .*?\d{4}", t)[0]).split("রাশিফল ")[1]
     if w: return f"সাপ্তাহিক রাশিফল {d} — সব ১২ রাশি | জ্যোতিষ তর্ক", f"সাপ্তাহিক রাশিফল {d}: মেষ থেকে মীন, ১২ রাশির কেরিয়ার, টাকা, প্রেম, স্বাস্থ্য, শুভ দিন, সাবধানের দিন, শুভ রং ও উপায়, এই সপ্তাহের আসল গ্রহ-গোচর থেকে।"
     return f"মাসিক রাশিফল {d} — সব ১২ রাশি | জ্যোতিষ তর্ক", f"{d}-এর মাসিক রাশিফল: মেষ থেকে মীন, ১২ রাশির কেরিয়ার, টাকা, প্রেম, স্বাস্থ্য, শুভ তারিখ, সাবধানের দিন ও উপায়, এই মাসের আসল গ্রহ-গোচর থেকে।"
-for _p in ["weekly-rashifal.html", "masik-rashifal.html"] + sorted(f for f in os.listdir(R) if FAM.match(f)): PAGES[_p] = words(_p)
+for _p in ["weekly-rashifal.html", "masik-rashifal.html"] + sorted(f for f in os.listdir(R) if f.startswith("masik-") and FAM.match(f)): PAGES[_p] = words(_p)
 def build(page):
     if page == "masik-rashifal.html":                            # the lasting address: a copy of this month's page, like the Hindi one
         d = re.search(r'<link rel="canonical" href="[^"]*/([^"/]+)"', rd(page))[1]
@@ -56,7 +64,9 @@ def build(page):
         open(R + "bn/" + page, "w", encoding="utf-8").write(rd("bn/" + d)); return True
     s = rd(page); file = OUT.get(page, page); main, miss = translate(seg.main_of(s), file)
     if miss: print(page, "MISSING", len(miss), miss[:5]); return False
-    head = s[:s.index("</head>")]; TT, DD = PAGES[page]; esc = lambda x: html.escape(x, quote=True)
+    head = s[:s.index("</head>")]; TT, DD = PAGES.get(page) or words(page) or (None, None)
+    if not TT: return False
+    esc = lambda x: html.escape(x, quote=True)
     head, n = re.subn(r'<html[^>]*>', '<html lang="bn">', head, count=1); assert n == 1
     head, n = re.subn(r"<head>", '<head>\n  <base href="../">', head, count=1); assert n == 1
     head = re.sub(r"<title>.*?</title>", lambda m: f"<title>{esc(TT)}</title>", head, flags=re.S)
@@ -99,7 +109,7 @@ RV = 13
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob
-    have = sorted(p for p in PAGES if os.path.exists(R + "bn/" + p))
+    have = sorted(p for p in set(PAGES) | {f for f in os.listdir(R) if FAM.match(f)} if os.path.exists(R + "bn/" + p))
     for f in glob.glob(R + "bn/*.html"):
         x = open(f, encoding="utf-8").read(); y = x
         for p in have: y = re.sub(r'href="(?:en/)?' + re.escape(p) + r'(["#?])', rf'href="bn/{p}\1', y)
