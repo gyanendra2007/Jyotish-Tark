@@ -169,6 +169,8 @@
       out.push("PRATYANTARS (3rd level): " + pd.map(function (p, i) { return (i ? "" : "now ") + p.m + "–" + p.a + "–" + p.p + " " + dmy(p.s) + " – " + dmy(p.e) + " (" + p.p + " " + own(p.p) + ")"; }).join("; "));
       var sd = []; pd.slice(0, 3).forEach(function (p) { var t = p.s, i0 = OR.indexOf(p.p); for (var i = 0; i < 9; i++) { var l = OR[(i0 + i) % 9], d = (p.e - p.s) * YR[l] / 120; if (t + d > now && sd.length < 9) sd.push({ p: p.p, l: l, s: t, e: t + d }); t += d; } });
       out.push("SOOKSHMA (4th level): " + sd.map(function (x, i) { return (i ? "" : "now ") + x.l + " in " + x.p + " pratyantar " + dmy(x.s) + " – " + dmy(x.e) + " (" + own(x.l) + ")"; }).join("; "));
+      var HN = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
+      if (pd[0] && sd[0]) out.push("SMALL NOW (said exactly like this, no other lord or date): अभी " + HN[pd[0].m] + " की महादशा में " + HN[pd[0].a] + " की अंतर्दशा है, उसके भीतर " + HN[pd[0].p] + " का प्रत्यंतर " + hdmy(pd[0].e) + " तक, और उसमें " + HN[sd[0].l] + " की सूक्ष्म दशा " + hdmy(sd[0].e) + " तक चल रही है");
       out.push("BIRTH-TIME CARE: for this chart one minute of error in the birth time moves every dasha date by about " + (13.18 / 1440 / (40 / 3) * YR[OR[nk % 9]] * 365.25).toFixed(1) + " days, so sookshma dates hold only when the birth time is right to the minute");
     }
     // the quick planets: where they are and when they change sign in the next ten weeks
@@ -902,7 +904,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261746").then(function () {
+    script("jt-call.js?v=202612261747").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1315,7 +1317,7 @@
     var pid = pickPersona(q), lastP = S.hist.filter(function (h) { return h.r === "a" && h.p; }).pop(), first = !S.hist.some(function (h) { return h.r === "a" && !h.k; }); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
-    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=11"]]).catch(function () { /* the answer comes without this check */ });
+    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=12"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () {
       if (S.pfix !== "num" && S.pfix !== "tara") { ownTalk(); if (!S.hist.length) hist = []; }
       if (S.chart && S.pfix !== "num" && S.pfix !== "tara") {

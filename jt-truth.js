@@ -30,7 +30,7 @@
     rule("प्रभाव|असर|prabhav|prabhaav|asar|influence|effect|প্রভাব", "$1PRABHAV"); rule("दृष्टि|नज़र|नजर|drishti|nazar|nazr|aspect|দৃষ্টি", "$1DRISHTI"); rule("(?:देख|dekh)(?:ते|ता|ती|te|ta|ti)?", "$1DEKH"); rule("उन्हें|इन्हें|उनको|इनको|unhe|unhein|unko|inhe|inko|তাঁকে", "$1UNHE"); rule("को|ko", "$1ko"); rule("युति|yuti|conjunction|conjunct|conjoined|যুতি", "$1YUTI"); rule("महादशा|mahadasha|মহাদশা|মহাদশায়|মহাদশার", "$1MAHA"); rule("अंतर्दशा|अन्तर्दशा|antardasha|bhukti|অন্তর্দশা|অন্তর্দশায়", "$1ANTAR");
   })();
   function canon(s) {
-    s = " " + nf(s).toLowerCase().replace(/[*_`]/g, "").replace(/\([^)]*\)/g, " ").replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; }).replace(/[–—-]/g, " ").replace(/\s+/g, " ") + " ";
+    s = " " + nf(s).replace(new RegExp(nf("(सूर्य|चंद्र|चन्द्र|मंगल|बुध|गुरु|शुक्र|शनि|राहु|केतु)देव"), "g"), "$1 देव").toLowerCase().replace(/[*_`]/g, "").replace(/\([^)]*\)/g, " ").replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; }).replace(/[–—-]/g, " ").replace(/\s+/g, " ") + " ";
     RL.forEach(function (r) { s = s.replace(r[0], r[1]); s = s.replace(/\s+/g, " "); });
     return s.replace(/(~\w+ )?(?:लग्न|lagna|ascendant|লগ্ন)(ে)? ?(mein|par)?(?= )/g, function (all, z, e, m) { return z || !(m || e) ? all : "#1 " + (m || "mein"); });
   }
@@ -55,6 +55,8 @@
         F.p[g] = { s: m[1], h: +m[2], up: /uchcha/.test(m[3]), low: /neecha/.test(m[3]), retro: /retrograde/.test(m[3]) || g === "Rahu" || g === "Ketu", own: (m[4].match(/\d+/g) || []).map(Number) };
       });
       var d = row("DASHA NOW"), a = d.match(/mahadasha (\w+)/), b = d.match(/antardasha (\w+)/); F.maha = a ? a[1] : ""; F.antar = b ? b[1] : "";
+      var pr = row("PRATYANTARS").match(/now \w+–\w+–(\w+) .*? – (\d+ \w+ \d+)/), sk = row("SOOKSHMA").match(/now (\w+) in \w+ pratyantar .*? – (\d+ \w+ \d+)/);
+      F.prat = pr ? pr[1] : ""; F.sook = sk ? sk[1] : ""; F.small = pr ? F.maha + " mahadasha, " + F.antar + " antardasha, " + F.prat + " pratyantar till " + pr[2] + (sk ? ", " + F.sook + " sookshma till " + sk[2] : "") : ""; F.days = pr ? days(f.toLowerCase()) : [];
       var nv = row("NAVAMSA D9"), any = f.match(/NAVAMSA D9[^\n]*/); nv = any ? any[0] : nv; Object.keys(F.p).forEach(function (g) { var q = nv.match(new RegExp("[;,] " + g + " (\\w+) H")); F.p[g].d9 = q ? q[1] : ""; });
       if (Object.keys(F.p).length < 9) F = null;
       else {
@@ -83,6 +85,15 @@
     var raw = nf(sentence).toLowerCase(), neg = /नहीं|नही|न ही|nahi|nahin|\bnot\b|\bno\b|নেই|নয়/.test(raw), iff = /अगर|यदि|\bagar\b|\byadi\b|\bif\b|\bwhen\b|जब |तब |\bjab\b|যদি|যখন/.test(raw), i, m;
     if (!neg && !iff) for (i = 0; i < YG.length; i++) if (YG[i][0].test(raw.replace(/[-–]/g, " "))) { var ok = typeof YG[i][1] === "function" ? YG[i][1](F) : YG[i][1].test(F.yoga); if (!ok) return "this yoga is not in the chart; the yogas present are only: " + F.yoga.split(" ; ").map(function (x) { return x.split(" — ")[0].trim(); }).join(", "); }
     var c = canon(sentence);
+    // the small dashas and the good weeks: the running lord and every day named must be the worked-out ones
+    if (F.prat && /प्रत्यंतर|प्रत्यन्तर|सूक्ष्म|हफ़्त|हफ्त|सप्ताह|pratyantar|sookshma|sukshma|\bhaft|\bweek|প্রত্যন্তর|সূক্ষ্ম|সপ্তাহ/.test(raw)) {
+      var dn = days(raw), bad = dn.filter(function (x) { return F.days.indexOf(x) < 0; });
+      if (bad.length) return "a date here is not in the facts; the running periods are: " + F.small;
+      if (/चल रह|chal rah|अभी|इस समय|फ़िलहाल|फिलहाल|\babhi|is samay|currently|running|right now|চলছে|এখন/.test(raw) && !/बाद|अगल|इसके बाद|फिर|शुरू|baad|agl|\bnext|\bafter|\bthen|shuru|begin|start|পরে|শুরু/.test(raw)) {
+        var near = function (w, lord) { var x = c.search(w); if (x < 0 || !lord) return true; var seg = c.slice(Math.max(0, x - 26), x + 34), g = (seg.match(/@(\w+)/g) || []).map(function (y) { return y.slice(1); }); return !g.length || g.indexOf(lord) >= 0; };
+        if (!near(/प्रत्यंतर|प्रत्यन्तर|pratyantar|প্রত্যন্তর/i, F.prat) || !near(/सूक्ष्म|sookshma|sukshma|সূক্ষ্ম/i, F.sook)) return "the running periods are: " + F.small;
+      }
+    }
     // running dasha
     if (/चल रह|chal rah|वर्तमान|अभी|इस समय|is samay|abhi|vartaman|running|current|চলছে|বর্তমান/.test(raw) && !/बाद|अगली|अगले|आगे|शुरू|पिछल|baad|agli|next|after|shuru|begin|start|will|previous|পরে|শুরু/.test(raw)) {
       var mh = c.match(/@(\w+)(?: ka)? MAHA/g) || [], an = c.match(/@(\w+)(?: ka)? ANTAR/g) || [];
@@ -180,6 +191,12 @@
     return t.replace(new RegExp(nf("(चंद्र[^।,]{0,20} से )?" + ho + " पर (?:देवगुरु )?(" + gs + ") की [^।,]{0,16}?(?:दृष्टि|नज़र)"), "g"), function (all, m, you, h, g) { return !sees(F, hi[g], 10) && sees(F, hi[g], h10) ? moon(all, m, you, you) : all; });
   }
   var MN = ["जनवरी|january|jan|জানুয়ারি", "फ़रवरी|फरवरी|february|feb|ফেব্রুয়ারি", "मार्च|march|mar|মার্চ", "अप्रैल|april|apr|এপ্রিল", "मई|may|মে", "जून|june|jun|জুন", "जुलाई|july|jul|জুলাই", "अगस्त|august|aug|আগস্ট", "सितंबर|सितम्बर|september|sept|sep|সেপ্টেম্বর", "अक्टूबर|अक्तूबर|october|oct|অক্টোবর", "नवंबर|नवम्बर|november|nov|নভেম্বর", "दिसंबर|दिसम्बर|december|dec|ডিসেম্বর"].map(nf);
+  // day and month of every date in a text, as "30-4"
+  function days(t) {
+    var o = [], m; t = t.replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; }).replace(/\*/g, "");
+    MN.forEach(function (r, i) { var x = new RegExp("(\\d{1,2})(?:st|nd|rd|th)? ?(?:" + r + ")(?![" + L + "])", "g"); while ((m = x.exec(t))) o.push(+m[1] + "-" + (i + 1)); });
+    return o;
+  }
   function months(t) {
     var o = [], m, iso = /(20\d\d)-(0[1-9]|1[0-2])(?!\d)/g; t = nf(t).toLowerCase().replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).replace(/[০-৯]/g, function (d) { return d.charCodeAt(0) - 2534; }).replace(/\*/g, "");
     while ((m = iso.exec(t))) o.push(m[1] + "-" + +m[2]);
