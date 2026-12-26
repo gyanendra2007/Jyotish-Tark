@@ -516,6 +516,8 @@
   // ---------- love and marriage: what kind of question it is decides what may be said ----------
   var RELW = "(?:बड़ी |छोटी |बड़े |छोटे |badi |chhoti |bade |chhote |elder |younger )?(?:बहन|दीदी|भाई|भैया|बेटे?ा?|बेटी|दोस्त|सहेली|कज़िन|कजिन|मामा|चाचा|मौसी|बुआ|भतीज[ाी]|भांज[ाी]|साली|साले|ननद|देवर|beh[ae]n|bahan|bahen|behn|didi|bhai|bhaiya|bet[aei]|dost|saheli|friend|cousin|sister|brother|son|daughter|niece|nephew|nanad|devar|বোন|ভাই|ছেলে|মেয়ে|বন্ধু)";
   var RX_OTHM = new RegExp("(?:मेर[ेीा]|हमार[ेीा]|\\bmer[eia]|\\bhamar[eia]|\\bmy|আমার) " + RELW + "(?:'s |র |এর | (?:की|के|का|को|ki|ke|ka|ko|kee|will|get|be|getting) )[^।?!\\n]{0,36}(?:शादी|विवाह|ब्याह|रिश्ता|sh?aa?di|byah|vivah|marri|married|rishta|বিয়ে)", "i");
+  var RX_REL = new RegExp(RELW, "i"), RX_MINE = /मेर[ीाे]|मुझ|मैं |\bmer[iae]\b|\bmujh|\bmy\b|\bi\b|\bme\b|আমার|আমি/i;
+  function relOf(q) { return (String(q).match(RX_REL) || [""])[0].toLowerCase().trim(); }
   var FAMMIND = /(घर ?वाले|घर वालों|परिवार|माता-?पिता|मम्मी|पापा|ससुराल वाले|ghar ?wal|gharwal|family|parents|mummy|papa).{0,40}(मान|राज़ी|राजी|\bma+n+(e|a|o)|\bma+n (jay|ja)|raa?zi|agree|accept)/i;
   var HEARTQ = /(वो|वह|उस(को|का|की|के|े)?|क्रश|बॉयफ्रेंड|गर्लफ्रेंड|\b(wo|woh|vo|us(e|ko|ka|ki|ke)|crush|boy ?friend|girl ?friend|bf|gf|he|she)\b|সে |ও ).{0,40}(प्यार (कर|है)|पसंद (कर|है)|(शादी|विवाह) कर(ेगा|ेगी|ना चाहत)|धोखा|सोचत|याद करत|pyaa?r (kar|h)|pasand (kar|h)|sh?aa?di kar(eg|na chah)|dhokh?a|cheat|soch(t|ti|ta)|yaad kar|\blove|\blike|marry|feel|miss|ভালোবাসে)|पैच ?अप|patch ?up|\b(does|is|will) (he|she)\b|एक ?तरफ़?ा|one ?side|ek ?tarfa/i;
   var DECIDE = /(मुझे|क्या मैं|mujhe|kya (mai|main|mein)|should i).{0,40}(शादी|विवाह|रिश्ता|प्रपोज़|ब्रेकअप|sh?aa?di|marry|rishta|propose|break ?up).{0,24}(चाहिए|करूँ|करूं|कर लू|लूँ|chahi|karu|kar lu|\?|$)/i;
@@ -818,7 +820,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261733").then(function () {
+    script("jt-call.js?v=202612261734").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1235,7 +1237,10 @@
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () {
       if (S.pfix !== "num" && S.pfix !== "tara") { ownTalk(); if (!S.hist.length) hist = []; }
       var cd = childWord(q); if (cd) { var ce = new Error("child"); ce.child = cd; throw ce; }
-      if (S.chart && S.pfix !== "num" && S.pfix !== "tara" && RX_OTHM.test(q) && S.whose !== chartSig()) { var oe = new Error("other"); oe.other = 1; throw oe; }
+      if (S.chart && S.pfix !== "num" && S.pfix !== "tara") {
+        var hers = S.whose && S.whose === chartSig(), oth = RX_OTHM.test(q);   // the chart of a sister answers only for that sister
+        if (oth ? !(hers && S.whoR === relOf(q)) : hers && RX_MINE.test(q) && personal(q)) { var oe = new Error("other"); oe.other = oth ? 1 : 2; throw oe; }
+      }
       return context(q); }).then(function (ctx) {
       // length: 150 to 250 words, longer when asked (decided by the site owner on 25 Dec 2026; askShape in Code.gs and LENGTH in ai-prompt.txt say it). Do not shorten.
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
@@ -1323,9 +1328,12 @@
     }).catch(function (err) {
       if (err && err.other) {   // a sister's marriage was once read from the asker's own chart
         var od = S.chart.det.dob.split("-").reverse().join("/");
-        wait.innerHTML = whoHTML(pid) + md(T("उनकी शादी का समय उन्हीं की कुंडली से निकलता है, आपकी से नहीं।\n\nअभी " + od + " वाली कुंडली जुड़ी है। यह किसकी है?", "Their marriage time comes from their own chart, not from yours.\n\nThe chart added now is for " + od + ". Whose is it?", "তাঁর বিয়ের সময় তাঁর নিজের কুণ্ডলী থেকেই বেরোয়, আপনারটা থেকে নয়।\n\nএখন " + od + " তারিখের কুণ্ডলী যোগ আছে। এটা কার?"));
-        wait.insertAdjacentHTML("beforeend", '<p style="margin:10px 0"><button type="button" class="jt-bot-send" data-oth="1">' + T("यह उन्हीं की है", "It is theirs", "এটা তাঁরই") + '</button></p><p style="margin:10px 0"><button type="button" class="jt-bot-send" data-oth="2">' + T("मेरी है, उनका विवरण भरना है", "It is mine, I will enter theirs", "এটা আমার, তাঁর তথ্য দেব") + "</button></p>");
-        wait.addEventListener("click", function (e) { var b = e.target.closest("[data-oth]"); if (!b || busy) return; wait.remove(); reask = q; if (b.dataset.oth === "1") { S.whose = chartSig(); persist(); ask(q); } else chartForm(q); });
+        var mineQ = err.other === 2;
+        wait.innerHTML = whoHTML(pid) + md(mineQ ? T("अभी जो कुंडली जुड़ी है (" + od + "), वह आपने किसी और की बताई थी। आपका जवाब आपकी अपनी कुंडली से निकलेगा।", "The chart added now (" + od + ") is someone else's, as you told me. Your answer comes from your own chart.", "এখন যোগ করা কুণ্ডলীটি (" + od + ") আপনি অন্য কারও বলেছিলেন। আপনার উত্তর আপনার নিজের কুণ্ডলী থেকে আসবে।")
+          : T("उनकी शादी का समय उन्हीं की कुंडली से निकलता है, आपकी से नहीं।\n\nअभी " + od + " वाली कुंडली जुड़ी है। यह किसकी है?", "Their marriage time comes from their own chart, not from yours.\n\nThe chart added now is for " + od + ". Whose is it?", "তাঁর বিয়ের সময় তাঁর নিজের কুণ্ডলী থেকেই বেরোয়, আপনারটা থেকে নয়।\n\nএখন " + od + " তারিখের কুণ্ডলী যোগ আছে। এটা কার?"));
+        var bt = function (n, t) { return '<p style="margin:10px 0"><button type="button" class="jt-bot-send" data-oth="' + n + '">' + t + "</button></p>"; };
+        wait.insertAdjacentHTML("beforeend", mineQ ? bt(3, T("अपना विवरण भरें", "Enter my details", "আমার তথ্য দিন")) + bt(4, T("यह कुंडली मेरी ही है", "This chart is mine", "এই কুণ্ডলী আমারই")) : bt(1, T("यह उन्हीं की है", "It is theirs", "এটা তাঁরই")) + bt(3, T("मेरी है, उनका विवरण भरना है", "It is mine, I will enter theirs", "এটা আমার, তাঁর তথ্য দেব")));
+        wait.addEventListener("click", function (e) { var b = e.target.closest("[data-oth]"), v = b && b.dataset.oth; if (!b || busy) return; wait.remove(); reask = q; if (v === "1") { S.whose = chartSig(); S.whoR = relOf(q); persist(); ask(q); } else if (v === "4") { S.whose = ""; persist(); ask(q); } else chartForm(q); });
         return;
       }
       if (err && err.child) { wait.innerHTML = whoHTML(pid) + chartLine() + md(err.child); wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next">' + qRows([T("बच्चे का स्वभाव कैसा है?", "What is this child's nature like?", "এই সন্তানের স্বভাব কেমন?"), T("इसकी पढ़ाई और रुचि किस तरफ़ है?", "Which studies and talents suit this child?", "এর পড়াশোনা ও আগ্রহ কোন দিকে?")], "next") + "</div>"); S.hist.push({ r: "u", t: q }, { r: "a", t: err.child, p: pid }); persist(); return; }
@@ -1496,7 +1504,7 @@
     function done() {
         ga("ai_chart_added", { from: q ? "answer" : "button" }); box.remove(); chips();
         var addc = log.querySelector('.jt-ai-addc[data-k="chart"]'); if (addc) addc.remove();
-        if (q && RX_OTHM.test(q)) { S.whose = chartSig(); persist(); }
+        S.whose = q && RX_OTHM.test(q) ? chartSig() : ""; S.whoR = S.whose ? relOf(q) : ""; persist();
         if (q) return ask(q);
         bubble("b", md(T("आपकी कुंडली जुड़ गई। अब पूछिए, उत्तर इसी से मिलेगा।", "Your chart is added. Ask now, the answer comes from it.", "আপনার কুণ্ডলী যোগ হয়েছে। এখন জিজ্ঞেস করুন, উত্তর এটা থেকেই আসবে।")));
     }
