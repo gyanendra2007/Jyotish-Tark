@@ -6,3 +6,6 @@
 #main .cn-l input { width: 22px; height: 22px; margin: 0; accent-color: #7A1F1F; } #main .cn-l b { display: block; font-size: 17px; font-weight: 600; line-height: 1.4; color: #2B1810; } #main .cn-l small { display: block; font-size: 15px; line-height: 1.45; color: #6B5444; } #main .cn-l em { font-style: normal; font-size: 18px; font-weight: 700; color: #7A1F1F; white-space: nowrap; } html.jtd #main .cn-l em { color: #F2B880 !important; } html.jtd #main .cn-l input { accent-color: #F2B880; }
 #main .cn-l label:has(input:checked) { background: #F6EBD3; box-shadow: -8px 0 0 #F6EBD3; } html.jtd #main .cn-l label:has(input:checked) { background: #2E2019 !important; box-shadow: -8px 0 0 #2E2019; } #main .cn-l input:focus-visible { outline: 3px solid #B8892B; outline-offset: 2px; }
 #main textarea#cnQ { height: auto; min-height: 96px; padding: 12px 16px; line-height: 1.5; resize: vertical; }
+/* the wide photo of the call: above the name on a phone, beside it on a computer */
+.cn-big { display: block; } #main .cn-big img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-position: 50% 30%; margin-bottom: 12px; border-radius: 14px; border-width: 1px; }
+@media (min-width: 700px) { .cn-big { display: flex; gap: 24px; } #main .cn-big img { width: 340px; margin: 0; } }
