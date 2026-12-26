@@ -35,7 +35,7 @@ def translate(m, page):
         raw = m[a:b]; lead = raw[:len(raw) - len(raw.lstrip())]; tail = raw[len(raw.rstrip()):]
         m = m[:a] + lead + tr(t, miss) + tail + m[b:]
     m = re.sub(r'>(\s*₹[\d,]+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
-    m = re.sub(r'<span>(\d{1,2})</span>', lambda x: '<span>' + x[1].translate(BD) + '</span>', m)
+    m = re.sub(r'<(span|b|strong|td)>(\d{1,2})</\1>', lambda x: f'<{x[1]}>{x[2].translate(BD)}</{x[1]}>', m)
     m = re.sub(r'\b(href|src|data-full)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
     m = re.sub(r'(data-p=")hi-', r"\1en-", m)
     m = re.sub(r'(</(?:a|b|i)>)\s+(-[\u0980-\u09FF])', r'\1\2', m)

@@ -28,5 +28,5 @@ for f, title in T.items():
         out += "</section>\n</main>"; t1 = re.sub(r"\s+", "", BeautifulSoup(out[out.index("</nav>"):], "html.parser").get_text())
         assert abs(len(re.sub("[←→]", "", t0)) - len(t1)) < 60, (f, len(t0), len(t1))
         s = s[:a] + out + s[b:]; k = re.findall(r'<link rel="stylesheet" href="(?:\.\./)?jt-theme\.css\?v=\d+">', s)[-1]; i = s.rindex(k) + len(k); pre = "../" if "../jt-theme" in k else ""
-        s = s[:i] + "".join(f'\n  <link rel="stylesheet" href="{pre}{c}">' for c in ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-milan.css?v=2", "jt-panchang.css?v=1", "jt-pages.css?v=2")) + s[i:]
+        s = s[:i] + "".join(f'\n  <link rel="stylesheet" href="{pre}{c}">' for c in ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-milan.css?v=2", "jt-panchang.css?v=1", "jt-pages.css?v=3")) + s[i:]
         open(R + p + f, "w", encoding="utf-8").write(s); print(p + f, len(re.findall("href=", s[s.index("<main"):s.index("</main>")])))

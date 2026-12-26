@@ -33,6 +33,17 @@ def compose(t):
         b = f(t)
         if b: return b
     return None
+_D = None; _now = set()
+def dic_cached():
+    global _D
+    if _D is None: _D = dic()
+    return _D
+def compose_known(t):
+    """compose() for one part of a longer text (no endless loop)"""
+    if t in _now or not DEV.search(t): return None
+    _now.add(t)
+    try: return compose(t)
+    finally: _now.discard(t)
 ATTR = re.compile(r'\b(alt|aria-label|placeholder|title|data-title)="([^"]*[\u0900-\u097F][^"]*)"')
 def runs(m):
     """(kind, start, end, text): text between any two tags, and the attributes a visitor meets"""

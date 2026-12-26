@@ -5,7 +5,7 @@ import re, sys, os, glob
 from bs4 import BeautifulSoup, NavigableString, Comment
 from reskin import EMO, R, CSS
 KEEP = {"payment-success.html", "payment-failed.html", "bureau-milan.html", "bureau.html", "janm-samay-tool.html", "hindi-only.html", "bhakti-sangrah.html"}
-CSS = tuple(c.replace("jt-pages.css?v=1", "jt-pages.css?v=2") for c in CSS)
+CSS = tuple(c.replace("jt-pages.css?v=1", "jt-pages.css?v=3") for c in CSS)
 TONE = {"good": "pc-g", "ok": "pc-g", "mixed": "pc-m", "care": "pc-b", "hard": "pc-b"}
 def convert(s, L):
     a = s.index("<main"); b = s.index("</main>") + 7; soup = BeautifulSoup(s[a:b], "html.parser"); m = soup.main; en, bn = L == "en", L == "bn"

@@ -5,7 +5,7 @@
 import re, sys, os, glob, subprocess
 from bs4 import BeautifulSoup, NavigableString, Comment
 R = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() + "/"
-CSS = ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-milan.css?v=2", "jt-panchang.css?v=1", "jt-pages.css?v=2")
+CSS = ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-milan.css?v=2", "jt-panchang.css?v=1", "jt-pages.css?v=3")
 KEEP = {"account.html", "payment-done.html", "partner.html", "wallet-admin.html", "rashifal-cards.html", "birth-sky-poster.html"}
 EMO = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]+ ?| ?[→›»]")
 def convert(s, en):
