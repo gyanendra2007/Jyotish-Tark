@@ -72,9 +72,11 @@
     var H = (+h % 12) + (ap === "PM" ? 12 : 0), part = H < 4 ? "রাত" : H < 6 ? "ভোর" : H < 12 ? "সকাল" : H < 15 ? "দুপুর" : H < 18 ? "বিকেল" : H < 20 ? "সন্ধ্যা" : "রাত";
     return part + " " + bnNum((H % 12 || 12) + ":" + mi);
   }
+  var NKH = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वा भाद्रपद","उत्तरा भाद्रपद","रेवती"];
   function hiToBn(s) {
     s = String(s || "").replace(/(\d{1,2}):(\d{2}) (AM|PM)/g, function (m, h, mi, ap) { return bnTime(h, mi, ap); })
       .replace(/\((\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\)/g, function (m, d, mo) { return "(" + bnNum(d) + " " + MON[MONEN[mo]] + ")"; });
+    s = s.replace(/^[\u0900-\u097F ]+$/, function (x) { var i = NKH.indexOf(x.trim()); return i < 0 ? x : NK[i]; });
     HI_WORD.forEach(function (r) { s = s.replace(r[0], r[1]); });
     return translit(s);
   }
