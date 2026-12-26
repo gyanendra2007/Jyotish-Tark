@@ -1179,7 +1179,7 @@
       }
       if (sugg.length) nx.insertAdjacentHTML("beforeend", qRows(sugg, "next"));
       if (typeof j.left === "number" && (j.left <= 1 || j.left === 3)) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.left === 3 ? T("3 प्रश्न बाक़ी हैं, सबसे ज़रूरी सवाल पहले पूछिए।", "3 questions left: ask what matters most first.") : j.left === 1 ? T("1 प्रश्न बाक़ी है।", "1 question left.") : T("यह आपका आख़िरी बचा प्रश्न था।", "That was your last remaining question.")) + "</p>");
-      if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=3"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
+      if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=4"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
       var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
       if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }

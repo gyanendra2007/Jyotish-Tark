@@ -43,7 +43,7 @@
     var I = 330 * 6e4, z = function (t) { return new Date(t + I); }, d = z(ms), day = function (t) { return z(t).toISOString().slice(0, 10); }, h = d.getUTCHours(), c = nb((h % 12 || 12) + ":" + ("0" + d.getUTCMinutes()).slice(-2));
     var MO = T("जनवरी,फ़रवरी,मार्च,अप्रैल,मई,जून,जुलाई,अगस्त,सितंबर,अक्टूबर,नवंबर,दिसंबर", "January,February,March,April,May,June,July,August,September,October,November,December", "জানুয়ারি,ফেব্রুয়ারি,মার্চ,এপ্রিল,মে,জুন,জুলাই,আগস্ট,সেপ্টেম্বর,অক্টোবর,নভেম্বর,ডিসেম্বর").split(",");
     var D = day(ms) === day(Date.now()) ? T("आज", "today", "আজ") : day(ms) === day(Date.now() + 864e5) ? T("कल", "tomorrow", "আগামীকাল") : nb(d.getUTCDate()) + " " + MO[d.getUTCMonth()];
-    return EN ? D + ", " + c + (h < 12 ? " am" : " pm") : D + ", " + (BN ? (h < 12 ? "সকাল " : h < 16 ? "দুপুর " : h < 20 ? "সন্ধ্যা " : "রাত ") : h < 12 ? "सुबह " : h < 16 ? "दोपहर " : h < 20 ? "शाम " : "रात ") + c;
+    return EN ? D + ", " + c + (h < 12 ? " am" : " pm") : D + ", " + (BN ? (h < 12 ? "সকাল " : h < 15 ? "দুপুর " : h < 20 ? "সন্ধ্যা " : "রাত ") : h < 12 ? "सुबह " : h < 16 ? "दोपहर " : h < 20 ? "शाम " : "रात ") + c;
   }
   var B = window.JT_BASE || "";
   setTimeout(function () {

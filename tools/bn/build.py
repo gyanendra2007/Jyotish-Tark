@@ -4,7 +4,7 @@
    so sample pages are the English ones. After a change to a Hindi page run it again for that page."""
 import re, sys, json, os, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import seg; from pages import PAGES
+import seg, polish; from pages import PAGES
 R, U = seg.R, "https://jyotishtark.in/"; D = seg.dic()
 rd = lambda f: open(R + f, encoding="utf-8").read()
 SPECIAL = {"kundali-form.html": "kundali.html", "guna-milan-calculator.html": "kundali-milan.html", "kundali-milan.html": "kundali-milan.html", "panchang.html": "panjika.html", "manglik-dosh-calculator.html": "manglik.html", "sade-sati-calculator.html": "sade-sati.html", "naam-akshar-calculator.html": "naam-akshar.html", "index.html": ""}
@@ -37,6 +37,7 @@ def translate(m, page):
     m = re.sub(r'>(\s*₹[\d,]+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
     m = re.sub(r'<(span|b|strong|td)>(\d{1,2})</\1>', lambda x: f'<{x[1]}>{x[2].translate(BD)}</{x[1]}>', m)
     m = re.sub(r'\b(href|src|data-full)="([^"]*)"', lambda x: f'{x[1]}="{link(x[2], page)}"', m)
+    m = polish.fix(m)
     m = re.sub(r'(data-p=")hi-', r"\1en-", m)
     m = re.sub(r'(</(?:a|b|i)>)\s+([;।]|-[\u0980-\u09FF])', r'\1\2', m)
     m = re.sub(r'>(\s*\d*\s*/\s*\d+\s*)<', lambda x: '>' + x[1].translate(BD) + '<', m)
@@ -80,7 +81,7 @@ def build(page):
     alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{U}{p}{file if h == "bn" else page}">' for h, p in (("hi", ""), ("en", "en/"), ("bn", "bn/"), ("x-default", "")))
     head = re.sub(r'<link rel="canonical"[^>]*>', lambda m: f'<link rel="canonical" href="{U}bn/{file}">' + alt, head, count=1)
     head = head.replace("family=Tiro+Devanagari+Hindi&family=Mukta", "family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=Mukta")
-    head = re.sub(r'(<script src="jt-site\.js\?v=\d+" defer></script>)', r'<script src="jt-bn.js?v=8" defer></script>' + "\n  " + r"\1", head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js\?v=\d+" defer></script>)', r'<script src="jt-bn.js?v=9" defer></script>' + "\n  " + r"\1", head, count=1)
     # structured data: page, questions as shown, breadcrumb
     q = [(html.unescape(re.sub(r"<[^>]+>", "", a)).strip(), html.unescape(re.sub(r"<[^>]+>", " ", b)).strip()) for a, b in re.findall(r"<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", main, re.S)]
     q = [(a, re.sub(r"\s+", " ", b)) for a, b in q if a.endswith("?")]
@@ -98,7 +99,7 @@ def build(page):
     head += f'<script src="bn-words.js?v={RV}"></script>\n<script src="bn-runtime.js?v={RV}"></script>\n'
     if page == "kundali-se-poochho.html": head = re.sub(r"calc-ask\.js\?v=(\d+)", r"calc-ask-bn.js?v=\1", head)
     if page == "mera-2027.html": head = re.sub(r"calc-2027\.js\?v=(\d+)", r"calc-2027-bn.js?v=\1", head)
-    if page == "numerology.html": head += '<script src="jt-num-bn.js?v=1" defer></script>\n'
+    if page == "numerology.html": head += '<script src="jt-num-bn.js?v=2" defer></script>\n'
     if page == "shishu-naam-report.html": head += '<script src="baby-bn.js?v=1" defer></script>\n'
     if page == "tarot.html":   # card meanings for the waiting list, and one language per page
         head += '<script src="tarot-cards.js?v=2" defer></script>\n<style>.tt-lang{display:none!important}</style>\n'
@@ -106,7 +107,7 @@ def build(page):
     out = head + "</head>\n" + body + "\n" + BH + main + "\n" + BF + tail
     out = re.sub(r"<!--[^>]*[\u0900-\u097F][^>]*-->", "", out)
     open(R + "bn/" + file, "w", encoding="utf-8").write(out); left = re.findall(r"[^\s<>\"]*[\u0900-\u0963]+[^\s<>\"]*", re.sub(r"<script.*?</script>", "", main, flags=re.S)); print("bn/" + file, len(out), "Hindi left:", left[:6]); return True
-RV = 13
+RV = 14
 def after():
     """everything that points at a page which now exists in Bengali"""
     import glob

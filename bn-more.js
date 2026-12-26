@@ -69,7 +69,7 @@
     [/ तक\)/g, " পর্যন্ত)"], [/ तक/g, " পর্যন্ত"], [/उपरांत/g, "তারপর"], [/ के बाद /g, "-এর পরে "], [/बुधवार को अभिजित वर्जित/g, "বুধবারে অভিজিৎ বর্জিত"],
     [/आज चंद्रोदय नहीं/g, "আজ চন্দ্রোদয় নেই"], [/आज चंद्रास्त नहीं/g, "আজ চন্দ্রাস্ত নেই"], [/चौघड़िया/g, "চৌঘড়িয়া"], [/ मास \(पूर्णिमांत\)/g, ""], [/स्नान-दान/g, "স্নান-দান"], [/ व्रत/g, " ব্রত"]];
   function bnTime(h, mi, ap) {
-    var H = (+h % 12) + (ap === "PM" ? 12 : 0), part = H < 4 ? "রাত" : H < 6 ? "ভোর" : H < 12 ? "সকাল" : H < 16 ? "দুপুর" : H < 18 ? "বিকেল" : H < 20 ? "সন্ধ্যা" : "রাত";
+    var H = (+h % 12) + (ap === "PM" ? 12 : 0), part = H < 4 ? "রাত" : H < 6 ? "ভোর" : H < 12 ? "সকাল" : H < 15 ? "দুপুর" : H < 18 ? "বিকেল" : H < 20 ? "সন্ধ্যা" : "রাত";
     return part + " " + bnNum((H % 12 || 12) + ":" + mi);
   }
   function hiToBn(s) {
@@ -135,7 +135,7 @@
       out.innerHTML = "<p>হিসাব হচ্ছে…</p>";
       var data = { name: f.n ? f.n.value.trim() : "", dob: f.d.value, time: f.t ? f.t.value : "", place: place ? place.label : "", lat: place ? place.lat : NaN, lng: place ? place.lng : NaN };
       var go = function () { try { o.run(out, data); out.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) { out.innerHTML = '<p class="bk-err">হিসাব করা গেল না — আবার চেষ্টা করুন।</p>'; } };
-      if (o.noPlace) go(); else wait(function () { return window.JTCalc && window.JTKP && window.JTKPX; }, go, function () { out.innerHTML = '<p class="bk-err">পেজ পুরো লোড হয়নি — আবার চেষ্টা করুন।</p>'; });
+      if (o.noPlace) go(); else wait(function () { return window.JTCalc && window.JTKP && window.JTKPX; }, go, function () { out.innerHTML = '<p class="bk-err">পাতা পুরো লোড হয়নি — আবার চেষ্টা করুন।</p>'; });
     });
   }
   function chart(o) { return window.JTCalc.chart({ dob: o.dob, time: o.time || "12:00", lat: o.lat, lng: o.lng, place: o.place }); }
@@ -198,7 +198,7 @@
       Object.keys(CITY).map(function (k) { return '<option value="' + k + '"' + (k === city ? " selected" : "") + ">" + CITY[k][0] + "</option>"; }).join("") + '</select></div></div><div class="pj-out" aria-live="polite"><p>হিসাব হচ্ছে…</p></div>';
     var di = $("[name=d]", box), ci = $("[name=c]", box), out = $(".pj-out", box);
     // "08:05 PM (27 Dec)" -> "রাত ৮:০৫ (পরের দিন)"; "X (time तक), उपरांत Y" -> X with "time পর্যন্ত, তারপর Y" under the name
-    var tw = function (x) { return String(x).replace(/(\d\d):(\d\d) (AM|PM)(?: \((\d+) [^)]*\))?/g, function (_, h, m, ap, d) { h = (+h % 12) + (ap === "PM" ? 12 : 0); return (h < 4 ? "রাত " : h < 12 ? "সকাল " : h < 16 ? "দুপুর " : h < 19 ? "বিকেল " : "রাত ") + bnNum(h % 12 || 12) + ":" + bnNum(m) + (d ? " (পরের দিন)" : ""); }); };
+    var tw = function (x) { return String(x).replace(/(\d\d):(\d\d) (AM|PM)(?: \((\d+) [^)]*\))?/g, function (_, h, m, ap, d) { h = (+h % 12) + (ap === "PM" ? 12 : 0); return (h < 4 ? "রাত " : h < 12 ? "সকাল " : h < 15 ? "দুপুর " : h < 19 ? "বিকেল " : "রাত ") + bnNum(h % 12 || 12) + ":" + bnNum(m) + (d ? " (পরের দিন)" : ""); }); };
     var sp = function (x) { var q = tw(x).replace(/ \([^)]*চৌ.*\)| \(.*चौघड़िया\)/, "").split(" - "); if (q.length < 2) return hiToBn(q[0]); var u = q[0].split(" "), w = q[1].split(" "); return q[0] + " থেকে " + (u[0] === w[0] ? w.slice(1).join(" ") : q[1]); };
     var li = function (k, sm, v2) { return "<li><span><b>" + k + "</b>" + (sm ? "<small>" + sm + "</small>" : "") + "</span><span>" + v2 + "</span></li>"; };
     var limb = function (k, x) { var m = /^(.*?) \((.*?) तक\), उपरांत (.*)$/.exec(x); return m ? li(k, tw(m[2]) + " পর্যন্ত, তারপর " + hiToBn(m[3]), hiToBn(m[1])) : li(k, "", hiToBn(tw(x))); };
@@ -213,12 +213,12 @@
         "<h2>পঞ্জিকা</h2>" + ul(limb("তিথি", p.tithi) + limb("নক্ষত্র", p.nakshatra) + limb("যোগ", p.yoga) + limb("করণ", p.karana) + li("চান্দ্র মাস ও পক্ষ", "অমান্ত", CM[r.raw.amanta] + ", " + hiToBn(p.paksha))) +
         "<h2>শুভ সময়</h2>" + ul(li("অমৃত বা শুভ সময়", "", sp(p.amritKaal)) + (r.dow === 3 ? li("অভিজিৎ মুহূর্ত", "বুধবার ধরা হয় না", "নেই") : li("অভিজিৎ মুহূর্ত", "দুপুরের সবচেয়ে ভালো সময়", sp(p.abhijitMuhurat))) + li("ব্রাহ্মমুহূর্ত", "পূজা ও পড়াশোনা", sp(p.brahmaMuhurat)) + li("গোধূলি", "", sp(p.godhuliMuhurat))) +
         "<h2>যে সময় এড়িয়ে চলবেন</h2>" + ul(li("রাহুকাল", "নতুন কাজ শুরু করা হয় না", sp(p.rahuKaal)) + li("যমগণ্ড", "", sp(p.yamaganda)) + li("গুলিক কাল", "", sp(p.gulikaKaal)) + li("কাল ও রোগ বেলা", hiToBn(p.varjyam.split(", ").map(function (z) { var q = z.split(" "); return q[0] + " " + sp(q.slice(1).join(" ")); }).join(", ")), "")) +
-        "<h2>সূর্য ও চন্দ্র</h2>" + ul(li("সূর্যোদয়", "", tw(p.sunrise)) + li("সূর্যাস্ত", "", tw(p.sunset)) + li("চন্দ্রোদয়", "", hiToBn(tw(p.moonrise))) + li("চন্দ্রাস্ত", "", hiToBn(tw(p.moonset))) + li("চন্দ্র রাশি", mn ? tw(mn[1]) + "-এর পরে " + hiToBn(mn[2]) : "", hiToBn(p.moonSign.replace(/ \(.*/, ""))) + li("সূর্য রাশি", "", hiToBn(p.sunSign.replace(/ \(.*/, "")))) +
+        "<h2>সূর্য ও চন্দ্র</h2>" + ul(li("সূর্যোদয়", "", tw(p.sunrise)) + li("সূর্যাস্ত", "", tw(p.sunset)) + li("চন্দ্রোদয়", "", hiToBn(tw(p.moonrise))) + li("চন্দ্রাস্ত", "", hiToBn(tw(p.moonset))) + li("চন্দ্ররাশি", mn ? tw(mn[1]) + "-এর পরে " + hiToBn(mn[2]) : "", hiToBn(p.moonSign.replace(/ \(.*/, ""))) + li("সূর্যরাশি", "", hiToBn(p.sunSign.replace(/ \(.*/, "")))) +
         '<p class="rp-sm rp-note">তিথি-নক্ষত্রের সময় আধুনিক (দৃক্) গণনায়, লাহিড়ী অয়নাংশে। বঙ্গাব্দের তারিখ পশ্চিমবঙ্গের পঞ্জিকার নিয়মে (সূর্যসিদ্ধান্তের সংক্রান্তি)। ছাপা পঞ্জিকার সঙ্গে তিথির সময়ে কয়েক মিনিট থেকে কিছু ঘণ্টার তফাত হতে পারে।</p>';
     }
     di.addEventListener("change", function () { wait(function () { return window.JTP; }, draw); });
     ci.addEventListener("change", function () { wait(function () { return window.JTP; }, draw); });
-    wait(function () { return window.JTP && window.Astronomy; }, function () { draw(); track("bn_panjika", {}); }, function () { out.innerHTML = '<p class="bk-err">পেজ পুরো লোড হয়নি — আবার চেষ্টা করুন।</p>'; });
+    wait(function () { return window.JTP && window.Astronomy; }, function () { draw(); track("bn_panjika", {}); }, function () { out.innerHTML = '<p class="bk-err">পাতা পুরো লোড হয়নি — আবার চেষ্টা করুন।</p>'; });
   }
 
   // ---------- manglik ----------
@@ -256,7 +256,7 @@
       out.innerHTML = '<div class="bk-card"><h3>চন্দ্ররাশি: ' + RE[ms - 1] + " " + RS[ms - 1] + '</h3><div class="bk-big' + (on || dh ? "" : " ok") + '"><b>' + (on ? "সাড়েসাতি চলছে" : dh ? "ঢাইয়া চলছে" : "এখন নেই") + "</b><span>" + cur + "</span></div>" +
         "<h4>জীবনের সাড়েসাতি</h4><div class=\"bk-tw\"><table class=\"bk-t\"><thead><tr><th>সময়</th><th>পর্ব</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
         '<p class="bk-nat"><b>সাড়েসাতি কী?</b> শনি যখন চন্দ্ররাশির আগের ঘর, চন্দ্ররাশি আর পরের ঘর পেরোন — মোট প্রায় সাড়ে সাত বছর। এটা শুধু কষ্টের সময় নয়; পরিশ্রম, ধৈর্য আর নিয়ম মানলে এই সময় জীবনকে পাকা ভিতও দেয়। কুণ্ডলীতে শনি শুভ হলে ফল হালকা হয়।</p>' +
-        (o.time ? "" : '<p class="bk-note">জন্মসময় দেননি — দুপুর ১২টা ধরে চন্দ্র নেওয়া হয়েছে। সেদিন চন্দ্র রাশি বদলালে ফল আলাদা হতে পারে।</p>') + "</div>" +
+        (o.time ? "" : '<p class="bk-note">জন্মসময় দেননি — দুপুর ১২টা ধরে চন্দ্র নেওয়া হয়েছে। সেদিন চন্দ্ররাশি বদলালে ফল আলাদা হতে পারে।</p>') + "</div>" +
         askBtn("আমার চন্দ্ররাশি " + RS[ms - 1] + "। " + cur + " এই সময় আমার কী করা উচিত?");
       track("bn_sadesati", {});
     } });
@@ -296,7 +296,7 @@
     birthForm(box, { btn: "নামের অক্ষর দেখুন →", timeOpt: false, run: function (out, o) {
       var C = window.JTCalc, R = chart(o), m = C.moonInfo(R.P), syl = translit(C.PADA[m.nak - 1][m.pada - 1]), all = C.RASHI_AKSHAR[m.sign - 1].map(translit);
       out.innerHTML = '<div class="bk-card"><h3>নামের প্রথম অক্ষর</h3><div class="bk-big ok"><b>' + syl + "</b><span>" + NK[m.nak - 1] + " নক্ষত্র, " + bnNum(m.pada) + " চরণ · " + RS[m.sign - 1] + " রাশি</span></div>" +
-        "<p>প্রথা অনুযায়ী জন্ম নক্ষত্রের চরণের অক্ষর দিয়ে নাম রাখা হয়। আপনার/শিশুর জন্য সবচেয়ে উপযুক্ত অক্ষর <b>" + syl + "</b>।</p>" +
+        "<p>প্রথা অনুযায়ী জন্মনক্ষত্রের চরণের অক্ষর দিয়ে নাম রাখা হয়। আপনার/শিশুর জন্য সবচেয়ে উপযুক্ত অক্ষর <b>" + syl + "</b>।</p>" +
         "<h4>" + RS[m.sign - 1] + " রাশির সব অক্ষর</h4><p class=\"na-l\">" + all.map(function (a) { return "<span" + (a === syl ? ' class="on"' : "") + ">" + a + "</span>"; }).join("") + "</p>" +
         "<h4>" + NK[m.nak - 1] + " নক্ষত্রের চার চরণ</h4><p class=\"na-l\">" + C.PADA[m.nak - 1].map(function (a, i) { var b2 = translit(a); return "<span" + (i + 1 === m.pada ? ' class="on"' : "") + ">" + bnNum(i + 1) + ": " + b2 + "</span>"; }).join("") + "</p>" +
         '<p class="bk-note">অক্ষরগুলো উচ্চারণ অনুযায়ী (যেমন "বা" মানে ব/ভ-এর কাছাকাছি শব্দ)। চন্দ্রের নক্ষত্র ঠিক পেতে সঠিক জন্মসময় আর স্থান দরকার।</p></div>' +

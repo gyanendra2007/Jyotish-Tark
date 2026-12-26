@@ -11,7 +11,7 @@
   const BOY = T("लड़का", "Boy", "পাত্র"), GIRL = T("लड़की", "Girl", "পাত্রী"), END = EN ? "." : "।";
   const form = $("#gmForm"), res = $("#gmRes"), inv = $("#gmInv"), TPL = $("#gb_Box").cloneNode(true);
   const WAIT = `<p>${T("गणना हो रही है…", "Calculating…", "হিসাব হচ্ছে…")}</p>`;
-  const FAIL = `<p class="kn-e">${T("पेज पूरा लोड नहीं हुआ। दोबारा कोशिश करें।", "The page did not load fully. Please try again.", "পেজ পুরো লোড হয়নি। আবার চেষ্টা করুন।")}</p>`;
+  const FAIL = `<p class="kn-e">${T("पेज पूरा लोड नहीं हुआ। दोबारा कोशिश करें।", "The page did not load fully. Please try again.", "পাতা পুরো লোড হয়নি। আবার চেষ্টা করুন।")}</p>`;
   const MEAN = T("काम और अहं का तालमेल|आपसी आकर्षण|भाग्य और कुशलता|स्वभाव और निकटता|सोच का मेल|व्यवहार का मेल|प्रेम, परिवार और समृद्धि|परंपरा में संतान और कुल", "Work and ego in step|Mutual attraction|Fortune and well-being|Nature and closeness|Meeting of minds|Behaviour|Love, family and prosperity|Children and family line, by tradition", "কাজ ও অহংয়ের মিল|পারস্পরিক আকর্ষণ|ভাগ্য ও কুশল|স্বভাব ও ঘনিষ্ঠতা|চিন্তার মিল|আচরণের মিল|ভালোবাসা, পরিবার ও সমৃদ্ধি|প্রথায় সন্তান ও বংশ").split("|");
   const top = (el) => { window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 84)); const h = el.querySelector("h1,h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 
