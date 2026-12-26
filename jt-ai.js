@@ -139,6 +139,7 @@
   }
   var HM12 = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
   function hym(t) { var d = new Date(t + 19800000); return HM12[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
+  function hdmy(t) { var d = new Date(t + 19800000); return d.getUTCDate() + " " + HM12[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
   function dmy(t) { var d = new Date(t + 19800000); return d.getUTCDate() + " " + MON[d.getUTCMonth()].slice(0, 3) + " " + d.getUTCFullYear(); }
   function skyLines(E, ms, hs, SGN) {
     var K = sky(E), now = Date.now(), rel = function (s) { return (s - ms + 12) % 12 + 1; }, out = [], nm = { Saturn: "SHANI", Jupiter: "GURU", Rahu: "RAHU" };
@@ -153,6 +154,35 @@
     var dh = K.Saturn.filter(function (x) { return x.b > now && (rel(x.s) === 4 || rel(x.s) === 8); }).filter(function (x, i, l) { return x.s === l[0].s && x.a - l[0].a < 4 * 365 * 864e5; }), hv = "";
     if (pk.length && pk[pk.length - 1].b > now) hv = "; सबसे भारी दौर (शनि चंद्र राशि पर) " + pk.map(function (x, i) { return (i ? "फिर वक्री होकर दोबारा " : "") + hym(x.a) + " से " + hym(x.b) + " तक"; }).join(", ");
     return { out: out, peak: hv, dh: dh.length && dh[0].a <= now ? dh.map(function (x) { return hym(x.a) + " से " + hym(x.b); }).join(", फिर वक्री होकर दोबारा ") : "" };
+  }
+  // ---------- small periods: pratyantar, sookshma, the quick planets, the weeks and days ahead ----------
+  var FINEQ = /प्रत्यंतर|प्रत्यन्तर|सूक्ष्म|हफ़्त|हफ्त|सप्ताह|महीन|माह|आज|कल(?=[\s?।,]|$)|दिन|तारीख|मुहूर्त|गोचर|दशा|pratyant|prayant|suks[h]?m|sooks[h]?m|\bhaft|\bweek|\bmonth|\bmahin|\baaj\b|\bkal\b|today|tomorrow|\bdays?\b|\bdin\b|\bdate\b|tareekh|tarikh|gochar|transit|dasha|সপ্তাহ|মাস|আজ|কাল|দিন|তারিখ|দশা|গোচর/i;
+  function fineLines(E, ch, noTime) {
+    var D = 864e5, now = Date.now(), GRS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"], out = [], SN = ["", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+    var asc = ch.ascSign || 0, sg = {}; GRS.forEach(function (g) { sg[g] = ch.grahas[g].sign || E.signOf(ch.grahas[g].lon); }); if (!asc) asc = sg.Moon;
+    var H = function (s) { return (s - asc + 12) % 12 + 1; }, M = function (s) { return (s - sg.Moon + 12) % 12 + 1; }, own = function (g) { var o = []; for (var s = 1; s < 13; s++) if (E.SIGN_LORD[s] === g) o.push(H(s)); return o.length ? "rules H" + o.join(",") + ", in H" + H(sg[g]) : "in H" + H(sg[g]); };
+    var moon = ch.grahas.Moon.lon, nk = Math.floor(moon / (40 / 3)), YR = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 }, OR = Object.keys(YR);
+    if (!noTime) {
+      var tree = E.vimshottari(new Date(ch.utc), moon, 3), pd = [];
+      tree.forEach(function (m) { (m.children || []).forEach(function (x) { (x.children || []).forEach(function (p) { if (+p.end > now && pd.length < 8) pd.push({ m: m.lord, a: x.lord, p: p.lord, s: +p.start, e: +p.end }); }); }); });
+      out.push("PRATYANTARS (3rd level): " + pd.map(function (p, i) { return (i ? "" : "now ") + p.m + "–" + p.a + "–" + p.p + " " + dmy(p.s) + " – " + dmy(p.e) + " (" + p.p + " " + own(p.p) + ")"; }).join("; "));
+      var sd = []; pd.slice(0, 3).forEach(function (p) { var t = p.s, i0 = OR.indexOf(p.p); for (var i = 0; i < 9; i++) { var l = OR[(i0 + i) % 9], d = (p.e - p.s) * YR[l] / 120; if (t + d > now && sd.length < 9) sd.push({ p: p.p, l: l, s: t, e: t + d }); t += d; } });
+      out.push("SOOKSHMA (4th level): " + sd.map(function (x, i) { return (i ? "" : "now ") + x.l + " in " + x.p + " pratyantar " + dmy(x.s) + " – " + dmy(x.e) + " (" + own(x.l) + ")"; }).join("; "));
+      out.push("BIRTH-TIME CARE: for this chart one minute of error in the birth time moves every dasha date by about " + (13.18 / 1440 / (40 / 3) * YR[OR[nk % 9]] * 365.25).toFixed(1) + " days, so sookshma dates hold only when the birth time is right to the minute");
+    }
+    // the quick planets: where they are and when they change sign in the next ten weeks
+    var pos = []; for (var i = 0; i <= 70; i++) pos.push(E.grahaPositions(new Date(now + i * D)));
+    out.push("QUICK PLANETS (next 10 weeks): " + ["Sun", "Mars", "Mercury", "Venus"].map(function (g) {
+      var s = E.signOf(pos[0][g].lon), o = [g + " now " + SN[s] + " (H" + H(s) + ", " + M(s) + " from Moon)"]; for (var i = 1; i <= 70; i++) { var n = E.signOf(pos[i][g].lon); if (n !== s) { var lo = now + (i - 1) * D, hi = now + i * D; while (hi - lo > D / 24) { var m = (lo + hi) / 2; if (E.signOf(E.grahaPositions(new Date(m))[g].lon) === s) lo = m; else hi = m; } o.push(SN[n] + " from " + dmy(hi) + " (H" + H(n) + ", " + M(n) + " from Moon)"); s = n; } } return o.join(", ");
+    }).join("; "));
+    // days: the Moon's place from the natal Moon (chandrabala) and the star counted from the birth star (tarabala), at sunrise
+    var GD = { Sun: [3, 6, 10, 11], Mars: [3, 6, 11], Mercury: [2, 4, 6, 8, 10, 11], Venus: [1, 2, 3, 4, 5, 8, 9, 11, 12] }, d0 = Math.floor((now + 19800000) / D) * D - 19800000 + 6.5 * 36e5, day = [];
+    for (i = 0; i < 35; i++) { var t = d0 + i * D, P = E.grahaPositions(new Date(t)), ml = P.Moon.lon, h = M(E.signOf(ml)), ta = ((Math.floor(ml / (40 / 3)) - nk + 27) % 27) % 9 + 1, cb = [1, 3, 6, 7, 10, 11].indexOf(h) >= 0, tb = [3, 5, 7].indexOf(ta) < 0; day.push({ t: t, v: cb && tb ? 1 : h === 8 || ta === 7 || !cb && !tb ? -1 : 0, f: Object.keys(GD).filter(function (g) { return GD[g].indexOf(M(E.signOf(P[g].lon))) >= 0; }) }); }
+    var sh = function (t) { return dmy(t).replace(/ 20\d\d$/, ""); }, yr = dmy(d0).slice(-4), list = function (v) { return day.filter(function (x) { return x.v === v; }).map(function (x) { return sh(x.t); }).join(", "); };
+    var wk = [0, 1, 2, 3, 4].map(function (w) { var a = day.slice(w * 7, w * 7 + 7), g = a.filter(function (x) { return x.v > 0; }).length, b = a.filter(function (x) { return x.v < 0; }).length, f = a[3].f; return { a: a[0].t, b: a[6].t, g: g, x: b, f: f, s: g - b + f.length * 1.5 }; }), rk = wk.slice().sort(function (p, q) { return q.s - p.s; });
+    out.push("WEEKS AHEAD (counted from the natal Moon; best first): " + rk.map(function (w, i) { return (i === 0 ? "BEST " : i === 4 ? "WEAKEST " : "") + dmy(w.a) + " – " + dmy(w.b) + " (" + w.g + " good days, " + w.x + " weak; quick planets favourable: " + (w.f.join(", ") || "none") + ")"; }).join("; "));
+    out.push("DAYS AHEAD from " + dmy(d0) + " (chandrabala + tarabala at sunrise): good " + list(1) + "; go slow " + list(-1));
+    return out;
   }
   function ageAt(t) { var e = S.chart && S.chart.eng; return e && e.utc ? (+(t || Date.now()) - +new Date(e.utc)) / (365.25 * 864e5) : null; }
   function minAge(k) { var g = ((S.chart && S.chart.det) || {}).gender || ""; return { prem: 18, vivah: g === "female" && !(ageAt() < 18) ? 18 : 21, dhan: 18, career: 18, shiksha: 4, videsh: 16 }[k] || 0; }
@@ -218,7 +248,14 @@
         if (!w.length) return;
         var b = w.filter(function (v) { return v.best; })[0] || w[0], o = w.filter(function (v) { return v !== b && v.start > b.start; })[0];
         out.push(x[0] + ": सबसे अनुकूल समय " + per(b) + (o ? "; उसके बाद " + per(o) + " (अलग समय)" : ""));
-        var y = whyOf(x[0], b.dasha); if (y) out.push(y + goch(x[1], b));
+        var y = whyOf(x[0], b.dasha); if (y) {
+          var pr = ""; try {
+            var pn = String(b.dasha || "").match(/Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu/g) || [], in3 = [];
+            if (!(S.chart && S.chart.eng && S.chart.eng.noTime)) E.vimshottari(new Date(ch.utc), ch.grahas.Moon.lon, 3).forEach(function (m) { if (m.lord !== pn[0]) return; (m.children || []).forEach(function (d2) { if (d2.lord !== pn[1]) return; (d2.children || []).forEach(function (p) { var s = Math.max(+p.start, +b.start), e = Math.min(+p.end, +b.end), l = whyOf(x[0], p.lord + " " + p.lord).split("; ")[1]; if (e - s > 5 * 864e5 && l) in3.push([p.lord, s, e, l]); }); }); });
+            if (in3.length) pr = "; प्रत्यंतर: इसके भीतर सबसे सहायक " + in3.sort(function (p, q) { return (q[2] - q[1]) - (p[2] - p[1]); }).slice(0, 2).sort(function (p, q) { return p[1] - q[1]; }).map(function (p) { return GN[p[0]] + " का, " + hdmy(p[1]) + " से " + hdmy(p[2]) + " तक"; }).join(", फिर ");
+          } catch (e) { pr = ""; }
+          out.push(y + goch(x[1], b) + pr);
+        }
       } catch (e) { /* one area less */ }
     });
     if (!fromMoon) try {   // own choice or through the family: the traditional ties of the 5th, the 7th, Venus and Rahu against those of Jupiter, the 2nd, 4th and 9th
@@ -450,6 +487,7 @@
         }
         // with an unknown time the birth dasha may be one of two: then nothing that depends on the dasha goes to the AI
         try { chartSheet(E, use, !!e.noTime).forEach(add); } catch (x) { /* the summary below still goes */ }
+        if (full || FINEQ.test(q)) try { fineLines(E, ch, !!e.noTime).forEach(add); } catch (x) { /* the longer periods stand without them */ }
         if (!e.noTime) try { specialLagnas(E, ch, e.lat, e.lng).forEach(add); } catch (x) { /* optional */ }
         E.buildContext(use, { question: full ? "" : q, gender: det.gender || undefined, compact: true, areasIfNone: !!full, maxAreas: full ? 7 : 2 }).facts.forEach(function (x) {
           if (dashaOpen && /^(चल रही दशा|आगे की अंतर्दशा|अभी के दशा-स्वामी)|का समय:/.test(x.text)) return;
@@ -676,6 +714,7 @@
   function guardFacts(q, ctx) {
     ctx = focusTime(q, ctx);
     if (/शनि|साढ़े ?साती|ढैया|गोचर|वक्री|\bsha?ni\b|saturn|sade ?sati|saade ?saati|dhaiya|transit|gochar|retrograde|vakri|jupiter|\bguru\b|\brahu\b|শনি|সাড়ে ?সাতি|গোচর/i.test(q)) ctx += "\nTRANSIT QUESTION: take every date from SHANI / GURU / RAHU CALENDAR and SADE SATI PHASES, with the returns by retrograde; never say from memory when a planet moves or that it will not come back. If the visitor states something about a planet's movement, check it against the calendar first: if they are right, begin with 'You are right' (in their language) and give the exact dates; if an earlier answer of yours said otherwise, correct it plainly in one sentence. When the peak returns, the heavy part ends only after the return.";
+    if (/^\[F\d+\] WEEKS AHEAD/m.test(ctx) && FINEQ.test(q)) ctx += "\nSMALL PERIODS: mahadasha is above antardasha, antardasha above pratyantar, pratyantar above sookshma, and the transit shows when a period speaks; a small one never gives what the larger ones do not promise. Asked about a pratyantar or sookshma: name it with its dates from FACTS, what its lord rules in this chart, and what that brings in everyday words. Asked about a week or a day: the first sentence names the best one from WEEKS AHEAD / DAYS AHEAD with its dates, then why (Moon and star count, quick planets), then the weaker one, as convenience and not as fate. Never take a date from memory. With sookshma say once, in plain words, that it holds only if the birth time is right to the minute. No day or week for illness, an operation, an exam result, a court case, or money put at risk.";
     if (!RX_ILL.test(q) && !RX_DOUBT.test(q) && !RX_BOT.test(q) && !RX_BET.test(q)) ctx = loveRule(q, ctx);
     var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED|DIVORCED/.test(t) && !(/DIVORCED/.test(t) && /कब|\bkab\b|when/i.test(q))) ctx = ctx.replace(/ ?(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
     if (RX_ILL.test(q)) return ctx.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n") + "\nILLNESS RULE (above every other rule): this is about a serious illness, an operation or a pregnancy. Give NO astrology: no planet, house, dasha, card, no good or bad period, no word on whether or when someone gets well. 80–140 words: feel with them, say plainly that the doctor's treatment comes first and that a chart cannot tell the outcome, then two or three real helps (go along to the doctor, write questions down, share the care, a second opinion, look after your own sleep). If they pray, one line on prayer for strength of mind, never as a cure. End with a gentle question about how they are holding up. SUGGEST: three caring everyday questions, none on dates.";
@@ -687,7 +726,7 @@
     if (RX_BET.test(q)) return ctx.split("\n").filter(function (l) { return !/का समय/.test(l) || /VERDICTS/.test(l); }).join("\n").replace(/ ?(income|careertime): [^|\n]*\|?/g, " ") + "\nMONEY-RISK RULE (above every other rule): never give a period, month or year for shares, crypto, trading, lottery or betting, never say yes or no to buying, never name a share, fund or sector. Say that a chart cannot tell the market. You may say in one line from the chart how they tend to handle risk. Then plain sense: only money they can afford to lose, no loan for it, emergency money first, ask a SEBI-registered adviser. For betting and lottery say kindly to stay away. 90–150 words.";
     return ctx;
   }
-  function context(q, full) { return context0(q, full).then(function (c) { c = S.pfix === "kp" || S.pfix === "num" ? c : guardFacts(q, c); lastCtx = c; return c; }); }
+  function context(q, full) { return context0(q, full).then(function (c) { if (S.pfix !== "kp" && S.pfix !== "num") { c = guardFacts(q, c); var i0 = c.indexOf("CHART FACTS (cite"), L = c.split("\n"), ru = L.filter(function (l) { return /^(?:\[CHILD\]|[A-Z][A-Z' ,\/&-]{7,}(?:\([^)]*\))? ?[:.a-z]|THEY )/.test(l) && !/^(CHART FACTS|VISITOR'S|TODAY|TOMORROW|UPCOMING|TAROT|MAHADASHA|Method)/.test(l); }); if (i0 >= 0 && ru.length) c = "RULES FOR THIS QUESTION (above everything else):\n" + ru.join("\n") + "\n\n" + L.filter(function (l) { return ru.indexOf(l) < 0; }).join("\n"); } lastCtx = c; return c; }); }
   function context0(q, full) {
     var parts = ["Now (IST): " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" })];
     if (S.pfix === "num" || S.pfix === "kp") {
@@ -862,7 +901,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261743").then(function () {
+    script("jt-call.js?v=202612261744").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
