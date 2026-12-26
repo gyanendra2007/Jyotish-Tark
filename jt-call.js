@@ -895,7 +895,7 @@
     C.noDate = !!lrule && !/कब|\bkab\b|when/i.test(lastU);   // divorce, name, nature of the partner, own choice: no period unless they ask when
     var lead = lrule ? "" : verdictOf(tp); if (lead && toldDates(lead)) lead = "";
     var short = todo || story || pl || lrule ? "" : verdictOf(tp);
-    var sn = !EN && !BN && !C.eng && !C.other && fine(lastU) && /प्रत्यंतर|प्रत्यन्तर|सूक्ष्म|pratyantar|s(oo|u)k?shma?/i.test(norm(lastU)) && !/अगल|इसके बाद|agl/i.test(lastU) && (C.full.match(/SMALL NOW[^:]*: ([^\n]*)/) || [])[1]; if (sn) short = sn + "।";   // worked out, never written by a model
+    var sn = !EN && !BN && !C.eng && !C.other && fine(lastU) && /प्रत्यंतर|प्रत्यन्तर|सूक्ष्म|pratyantar|s(oo|u)k?shma?/i.test(norm(lastU)) && !/अगल|इसके बाद|agl/i.test(lastU) && (C.full.match(/SMALL NOW[^:]*: ([^\n]*)/) || [])[1]; if (sn) short = sn + "। सूक्ष्म दशा की तारीख तभी पक्की मानिए जब जन्म का समय मिनट तक सही हो।";   // worked out, never written by a model
     // "Saturn comes back to Pisces after June 2027, doesn't it?": yes first, then the dates
     var rb = tp === "sadesati" && short && !EN && !BN && !C.eng && /फिर|दोबारा|दुबारा|वापस|लौट|वक्री|phir|fir|dobara|wapas|again|return/i.test(lastU) && short.match(/फिर वक्री होकर दोबारा (.+? से .+? तक)/); if (rb) short = "जी हाँ, आप सही कह रहे हैं। शनि वक्री होकर " + rb[1] + " दोबारा आपकी चंद्र राशि में रहेंगे। भारी दौर उसके बाद ही पूरी तरह हटेगा";
     // "will I marry in 2030?": that year is answered first, then the stronger period
