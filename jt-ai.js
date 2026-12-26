@@ -35,14 +35,14 @@
     if (/^https:\/\/wa\.me\/\d+/.test(u)) return u;
     if (/^https:\/\/jyotishtark\.in\//.test(u)) u = u.replace("https://jyotishtark.in/", "");
     u = u.replace(/^\/+/, "").replace(/^en\//, "");
-    if (!/^[a-z0-9-]+\.html(#[a-z0-9-]+)?$/i.test(u)) return "";
+    if (!/^([a-z0-9-]+\.html(#[a-z0-9-]+)?|[a-z0-9_-]+\.pdf)$/i.test(u)) return "";   // our pages and our free PDF books
     return ROOT + u; // on English pages jt-site.js sends the click to the English copy when there is one
   }
   function md(t) {
     var lines = esc(t).split(/\n/), out = [], list = false;
     lines.forEach(function (l) {
       l = l.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, a, u) {
-        var h = href(u.replace(/&amp;/g, "&")); return h ? '<a href="' + esc(h) + '"' + (/^https:/.test(h) ? ' target="_blank" rel="noopener"' : "") + ">" + a + "</a>" : a;
+        var h = href(u.replace(/&amp;/g, "&")); return h ? '<a href="' + esc(h) + '"' + (/^https:|\.pdf$/.test(h) ? ' target="_blank" rel="noopener"' : "") + ">" + a + "</a>" : a;
       });
       var b = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
       if (b) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + b[1] + "</li>"); return; }
