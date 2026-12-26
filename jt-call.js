@@ -267,7 +267,7 @@
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
       C.best = 0;   // the stronger free models took over a minute on real calls: the quick one, given time to think, writes them all C.su = r.su;
-      if (!window.JTTruth) script("jt-truth.js?v=9").catch(function () { /* the call goes on without this check */ });
+      if (!window.JTTruth) script("jt-truth.js?v=10").catch(function () { /* the call goes on without this check */ });
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
@@ -887,6 +887,8 @@
     C.noDate = !!lrule && !/कब|\bkab\b|when/i.test(lastU);   // divorce, name, nature of the partner, own choice: no period unless they ask when
     var lead = lrule ? "" : verdictOf(tp); if (lead && toldDates(lead)) lead = "";
     var short = todo || story || pl || lrule ? "" : verdictOf(tp);
+    // "Saturn comes back to Pisces after June 2027, doesn't it?": yes first, then the dates
+    var rb = tp === "sadesati" && short && !EN && !BN && !C.eng && /फिर|दोबारा|दुबारा|वापस|लौट|वक्री|phir|fir|dobara|wapas|again|return/i.test(lastU) && short.match(/फिर वक्री होकर दोबारा (.+? से .+? तक)/); if (rb) short = "जी हाँ, आप सही कह रहे हैं। शनि वक्री होकर " + rb[1] + " दोबारा आपकी चंद्र राशि में रहेंगे। भारी दौर उसके बाद ही पूरी तरह हटेगा";
     // "will I marry in 2030?": that year is answered first, then the stronger period
     var yq = short && !EN && !BN && !C.eng && !/के बाद|से पहले|ke ba+d/i.test(lastU) && (lastU.match(/\b(20[2-6]\d)\b/) || [])[1]; if (!yq && short && !EN && !BN && !C.eng) yq = /इस साल|इसी साल|\bis sa+l/i.test(lastU) ? new Date().getFullYear() : /अगले साल|agle sa+l/i.test(lastU) ? new Date().getFullYear() + 1 : 0;
     if (yq && window.JTTruth) {

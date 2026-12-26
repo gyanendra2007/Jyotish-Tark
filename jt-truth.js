@@ -89,9 +89,10 @@
       if (mh.length === 1 && F.maha && mh[0].match(/@(\w+)/)[1] !== F.maha || an.length === 1 && F.antar && an[0].match(/@(\w+)/)[1] !== F.antar) return "the running period is " + F.maha + " mahadasha, " + F.antar + " antardasha";
     }
     // Saturn does come back by retrograde motion: "it will not return", "the peak is over in June 2027"
-    if (F.back && /शनि|saturn|shani|sade ?sati|साढ़ेसाती|साढ़े साती|peak|\bit\b|शिखर|শনি/.test(raw)) {
+    if (F.back && /राहत|शनि|saturn|shani|sade ?sati|साढ़ेसाती|साढ़े साती|peak|\bit\b|शिखर|শনি/.test(raw)) {
       var by = F.back.match(/20\d\d/g) || [], sgb = F.back.split(" ")[0], hsg = { Pisces: "मीन|meen", Aries: "मेष|mesh", Taurus: "वृषभ|vrish", Aquarius: "कुंभ|kumbh" }[sgb] || sgb;
       if (/(won.?t|\bnot\b|\bnever\b|\bno longer\b)[^.]{0,70}(return|come back|cycle back|\bagain\b)|(वापस|दोबारा|फिर से|लौट|wapas|dobara|laut)[^।.]{0,26}(नहीं|nahi)/.test(raw) && new RegExp(sgb + "|" + hsg + "|moon sign|चंद्र राशि|chandra rashi|specific heavy|this (phase|pressure)", "i").test(raw) && !/(के बाद|after) (feb|फ़रवरी|फरवरी|march|मार्च)/.test(raw)) return "Saturn does return by retrograde: " + F.back + "; say so with these dates";
+      if (F.peak && /(oct\w*|अक्टूबर|अक्तूबर) (of )?(2027|दो हज़ार सत्ताईस)/.test(raw) && /राहत|रुकावटें कम|हल्क|आसान|स्थिरता|relief|ease|lift|better|lighter|rahat|halk/.test(raw) && !/(feb|फ़रवरी|फरवरी|march|मार्च)/.test(raw)) return "October 2027 brings the peak back, not relief; " + F.peak;
       if (F.peak && /(june|jun|जून) (of )?2027|mid.?2027/.test(raw) && /clear|eas(e|es|ing)|\bend|lift|wrap|finish|over\b|conclud|leave|ख़त्म|खत्म|समाप्त|हल्क|राहत|कम हो|khatm|khatam|halk|rahat/.test(raw) && !/(oct|अक्टूबर|अक्तूबर)|retrograd|वक्री|vakri|return|दोबारा|temporar|थोड़ी राहत|first|पहली बार/.test(raw)) return "the peak of Sade Sati does not end in June 2027; Saturn returns: " + F.back + "; " + F.peak;
     }
     // strongest planet, manglik, sade sati: the engine has decided these

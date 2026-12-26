@@ -19,7 +19,7 @@
   function bad(el, m) { var e = el.closest(".kn-r").querySelector(".kn-e"); e.textContent = m; e.hidden = !m; if (m) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); return m ? el : null; }
   function loadAI() {
     if (window.JTAI) return Promise.resolve();
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=161"; s.onload = function () { if (window.JTAI) ok(); else no(new Error("ai")); }; s.onerror = function () { no(new Error("ai")); }; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=162"; s.onload = function () { if (window.JTAI) ok(); else no(new Error("ai")); }; s.onerror = function () { no(new Error("ai")); }; document.head.appendChild(s); });
   }
 
   // ---------- the engine's verdict, read from the same facts the chat gets ----------
