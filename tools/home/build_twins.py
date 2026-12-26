@@ -18,7 +18,7 @@ norm = lambda s: re.sub(r'\s+', ' ', s).strip()
 RN = {r[0]: (r[1], r[2]) for r in RASHI}
 BN_PAGE = {'kundali-form.html': 'bn/kundali.html', 'rashifal.html': 'bn/rashifal.html', 'guna-milan-calculator.html': 'bn/kundali-milan.html', 'kundali-milan.html': 'bn/kundali-milan.html',
     'panchang.html': 'bn/panjika.html', 'numerology.html': 'bn/numerology.html', 'mobile-number-numerology.html': 'bn/mobile-number-numerology.html', 'manglik-dosh-calculator.html': 'bn/manglik.html', 'sade-sati-calculator.html': 'bn/sade-sati.html',
-    'naam-akshar-calculator.html': 'bn/naam-akshar.html', 'tyohar-2027.html': 'bn/tyohar-2027.html', 'weekly-rashifal.html': 'bn/rashifal.html', 'masik-rashifal.html': 'bn/rashifal.html'}
+    'naam-akshar-calculator.html': 'bn/naam-akshar.html', 'tyohar-2027.html': 'bn/tyohar-2027.html', 'weekly-rashifal.html': 'bn/weekly-rashifal.html', 'masik-rashifal.html': 'bn/masik-rashifal.html'}
 MISS = set()
 
 def rule(s, k):

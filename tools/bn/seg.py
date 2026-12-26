@@ -22,6 +22,17 @@ def main_of(s):
     m = re.sub(r'<ul class="ak-l".*?</ul>', lambda x: translit(x[0]), m, flags=re.S)      # lists of names
     return re.sub(r"(<(td|small) data-t>)(.*?)(</\2>)", lambda x: x[1] + translit(x[3]) + x[4], m)   # name letters
 def norm(x): return re.sub(r"\s+", " ", x).strip()
+_F = None
+def compose(t):
+    """Bengali for a sentence that a generator put together (compose_*.py next to this file), or None"""
+    global _F
+    if _F is None:
+        import importlib, glob
+        _F = [importlib.import_module(os.path.basename(f)[:-3]).compose for f in sorted(glob.glob(os.path.dirname(os.path.abspath(__file__)) + "/compose_*.py"))]
+    for f in _F:
+        b = f(t)
+        if b: return b
+    return None
 ATTR = re.compile(r'\b(alt|aria-label|placeholder|title|data-title)="([^"]*[\u0900-\u097F][^"]*)"')
 def runs(m):
     """(kind, start, end, text): text between any two tags, and the attributes a visitor meets"""
@@ -33,5 +44,5 @@ if __name__ == "__main__":
     D = dic(); seen = []
     for f in sys.argv[1:]:
         for _, _, _, t in runs(main_of(open(R + f, encoding="utf-8").read())):
-            if t not in D and t not in seen: seen.append(t)
+            if t not in D and t not in seen and compose(t) is None: seen.append(t)
     for i, t in enumerate(seen, 1): print(f"{i}\t{t}")

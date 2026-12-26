@@ -55,5 +55,12 @@ def main():
     p = f'masik-rashifal-{M_EN[t.month - 1]}-{t.year}.html'
     for pre in ('', 'en/'):
         if rd(pre + 'masik-rashifal.html') != rd(pre + p): wr(pre + 'masik-rashifal.html', rd(pre + p)); changed.append(pre + 'masik-rashifal.html')
+    # ---- Bengali (tools/bn): a problem here never holds back the Hindi and English pages, the older Bengali page then stays ----
+    todo = [q for q in [f'masik-rashifal-{M_EN[m.month - 1]}-{m.year}.html' for m in [t] + ([nx] if t.day >= 20 else [])] if not rd('bn/' + q)]
+    if 'weekly-rashifal.html' in changed or not rd('bn/weekly-rashifal.html'): todo.append('weekly-rashifal.html')
+    if todo or 'masik-rashifal.html' in changed:
+        r = subprocess.run([sys.executable, 'tools/bn/build.py', *todo, 'masik-rashifal.html'], env=ENV)
+        if r.returncode: print('::warning::the Bengali rashifal pages were not renewed, see the lines above')
+        else: changed.extend('bn/' + q for q in todo); [sitemap('bn/' + q, today) for q in todo]
     print('changed:', ', '.join(changed) or 'nothing — everything is current')
 if __name__ == '__main__': main()
