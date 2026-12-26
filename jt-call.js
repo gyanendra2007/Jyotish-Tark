@@ -816,6 +816,7 @@
     var L = C.lines, us = [], i, u; for (i = L.length - 1; i >= 0; i--) if (L[i][0] === "u") us.push(i);
     if (!us.length || C.asked1 === us[0] || (C.consU || 0) >= us[0] + 1) return;   // this line has had its answer
     u = L[us[0]][1]; var before = L[us[0] - 1]; if (before && /स्क्रीन|शुभ नाम|जन्म (तिथि|का समय)/.test(before[1]) || noise(u) || moodOf(u) === "heart" || hurtCall()) return;
+    if (!C.other && window.JTAI && window.JTAI.loveKind && window.JTAI.loveKind(u) === "other") return;   // a sister's marriage: never from the caller's own chart
     var ask = new RegExp(norm(ASKW.source), "i").test(norm(u)), tp = ask ? topicOf(u) || (DOW.test(norm(u)) ? (single() ? "lovetime" : C.lastTp || "") : "") : "", q = u;
     var wa = tp ? null : wants(u); if (wa) { tp = wa.tp; q = wa.q; if (wa.k === "story") C.storyN = (C.storyN || 0) + 1; }
     if (!tp && !ask && single() && !C.loveOwed && us.length > 1 && u.split(/\s+/).length > 4 && !noise(L[us[1]][1])) { C.loveOwed = 1; tp = "lovetime"; q = "मेरी बात ये है: " + L[us[1]][1] + " " + u + " मेरी कुंडली इस बारे में क्या कहती है, और मैं क्या करूँ?"; }
@@ -887,6 +888,12 @@
     }
     var lead = lrule ? "" : verdictOf(tp); if (lead && toldDates(lead)) lead = "";
     var short = todo || story || pl || lrule ? "" : verdictOf(tp);
+    // "will I marry in 2030?": that year is answered first, then the stronger period
+    var yq = short && !EN && !BN && !C.eng && !/के बाद|से पहले|ke ba+d/i.test(lastU) && (lastU.match(/\b(20[2-6]\d)\b/) || [])[1]; if (!yq && short && !EN && !BN && !C.eng) yq = /इस साल|इसी साल|\bis sa+l/i.test(lastU) ? new Date().getFullYear() : /अगले साल|agle sa+l/i.test(lastU) ? new Date().getFullYear() + 1 : 0;
+    if (yq && window.JTTruth) {
+      var ymo = short.split(";").map(function (s) { return window.JTTruth.months(s).map(function (m) { m = m.split("-"); return m[0] * 12 + +m[1]; }).sort(function (a, b) { return a - b; }); }).filter(function (m) { return m.length; });
+      if (ymo.length) { var yin = ymo.some(function (m) { return m[0] <= yq * 12 + 12 && m[m.length - 1] >= yq * 12 + 1; }); short = yq + (yin ? " में अच्छे संकेत हैं। " : " सबसे मज़बूत साल नहीं दिखता। ") + short; care = "They asked about the year " + yq + "; this has just been answered. The reasons you give now belong to the period in the short answer, not to " + yq + (yin ? ". " : "; do not say which dasha runs in " + yq + ". ") + care; }
+    }
     if (/why the EVENT is so late/.test(care) && short) { care += "Already told, do not say it again: " + short; short = lateLine(tp, short); }
     if (WHYK[tp]) C.lastTp = tp;
     if (/^This is a DECISION|This is a DECISION/.test(care) && short) { care += "The verdict jobtype or period, to agree with but not to recite: " + short; short = ""; }   // a ready-made verdict is no answer to "should I close it?"
