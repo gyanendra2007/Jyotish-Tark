@@ -267,7 +267,7 @@
       }
       C.id = r.call_id; C.token = r.token; C.setup = r.setup; C.allowed = r.seconds; C.t0 = Date.now();
       C.best = 0;   // the stronger free models took over a minute on real calls: the quick one, given time to think, writes them all C.su = r.su;
-      if (!window.JTTruth) script("jt-truth.js?v=10").catch(function () { /* the call goes on without this check */ });
+      if (!window.JTTruth) script("jt-truth.js?v=11").catch(function () { /* the call goes on without this check */ });
       book(C.facts0);   // the reading notes start at once, while the voice line connects
       track("call_start", { persona: O.persona, free: r.free ? 1 : 0, chart: O.hasChart ? 1 : 0 });
       if (O.hasChart && chartLine()) C.lines.push(["", "✅ " + T("कुंडली", "Chart", "কুণ্ডলী") + ": " + chartLine(), 1]);   // on this screen and in the saved file; never sent to the AI
@@ -835,7 +835,7 @@
     else C.eng = 0;
     if (!owe && noise(lastU)) return reply({ ok: true, how_to_use: "Their voice did not come through (only \"" + tidy(lastU) + "\" was heard). Say only this, warmly: \"आवाज़ थोड़ी कट गई, एक बार फिर कहिए?\" Nothing about the chart, nothing about their nature." });
     if (!owe && doubt(lastU) && C.lines.length > 4) {
-      C.doubt = (C.doubt || 0) + 1; C.stat.chat = (C.stat.chat || 0) + 1; var lw = verdictOf(WHYK[C.lastTp] || "-").replace(/^तब /, "");
+      C.doubt = (C.doubt || 0) + 1; C.stat.chat = (C.stat.chat || 0) + 1; var lw = verdictOf(WHYK[C.lastTp] || "-").replace(/; गोचर:.*$/, "").replace(/^तब /, "");
       return reply({ ok: true, they_said: lastU.slice(0, 200), how_to_use: C.doubt > 1 && lw ? "They still doubt it, and that is fair. In 2 or 3 short sentences: say again that it is not certain; then only the one sign it rests on: " + lw + ". Say they may take it as a hint and judge by their own life. No dates again, no selling, no question whether they want to know more."
         : "They ask how you can be so sure. Be honest and light, no defending, 4 short sentences, in this order, in your own spoken words: (1) \"सही पूछा, पक्का तो मैं भी नहीं कह " + (herself() ? "सकती" : "सकता") + "\"; (2) where the planets stand and when a dasha begins and ends is arithmetic, anyone can check it; (3) what that time will bring is a sign from tradition, not proven science; (4) so take the time told as the strongest hint, not as a fixed date; their own choice counts more. Do NOT repeat any month or year, no planets, never सुनिश्चित, पक्का योग or सुरक्षित. End with one light question: which part made them doubt." });
     }
@@ -983,7 +983,7 @@
   }
   // "why so late?" is answered at once and straight: the age first, then which dasha it is, and that it is not the only time
   function lateLine(tp, short) {
-    var why = verdictOf(WHYK[tp]).replace(/^तब /, ""), a = +((ageNote(short).match(/\d+/) || [])[0] || 0); if (!why || EN || BN || C.eng) return "";
+    var why = verdictOf(WHYK[tp]).replace(/; गोचर:.*$/, "").replace(/^तब /, ""), a = +((ageNote(short).match(/\d+/) || [])[0] || 0); if (!why || EN || BN || C.eng) return "";
     return (a && a <= 30 && /^(marriage|love)/.test(tp) ? a + " साल की उम्र आजकल देर नहीं मानी जाती। " : "") + "इस बात के लिए सबसे मज़बूत दशा उसी समय आती है: " + why.replace(/[।;\s]+$/, "") + "। उससे पहले कुछ नहीं हो सकता, ऐसा नहीं है; बस सबसे मज़बूत समय वही है";
   }
   function verdictOf(tp) {

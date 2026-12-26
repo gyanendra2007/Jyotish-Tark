@@ -105,7 +105,7 @@
     if (has(/(चंद्र|चन्द्र)(मा)? ?(देव |जी |महाराज |ग्रह |की राशि |राशि |लग्न |कुंडली )?से|@Moon से|chandra(ma)? (dev |ji |rashi |lagna )?se |from (the |your )?moon|MOONSIGN|চন্দ্র.{0,8}থেকে/)) add(X.moon);
     if (has(/सूर्य से|surya se |from (the |your )?sun/)) add(X.sun); if (has(/शुक्र से|shukra se |venus se |from (the |your )?venus/)) add(X.venus);
     if (has(/नवांश|नवमांश|navamsh?a|navmansh|\bd9\b|নবাংশ/)) { if (!X.d9) return ""; add(X.d9); } if (has(/दशमांश|dasha?ma?msh?a|\bd10\b|দশমাংশ/)) { if (!X.d10) return ""; add(X.d10); } if (has(/सप्तमांश|saptamsh?a|\bd7\b/)) { if (!X.d7) return ""; add(X.d7); }
-    if (has(/गोचर|gochar|transit|आज |आजकल|\btoday\b|\baaj|ग्रहों की चाल|গোচর/)) { if (!X.tr || /20\d\d|आने वाले|जाएँगे|जाएंगे|आएँगे|आएंगे|करेंगे|रहेंगे|will |jayenge|aayenge|honge/.test(raw)) return ""; add(X.tr); add(X.trm); }
+    if (has(/गोचर|gochar|transit|आज |आजकल|\btoday\b|\baaj|ग्रहों की चाल|গোচর/)) { if (!X.tr || /20\d\d|आने वाले|जाएँगे|जाएंगे|आएँगे|आएंगे|करेंगे|रहेंगे|होंगे|देखेंगे|बैठेंगे|will |jayenge|aayenge|honge/.test(raw)) return ""; add(X.tr); add(X.trm); }
     var res = fr.map(function (f) { return rel(f, c, raw, neg); }), k;
     for (k = 0; k < res[0].length; k++) if (res.every(function (r) { return r.length === res[0].length && r[k]; })) return res[0][k] + (res.length > 1 ? " (counted as the sentence says: " + res.slice(1).map(function (r) { return r[k]; }).join(" / ") + ")" : "");
     return "";

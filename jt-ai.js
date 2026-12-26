@@ -187,6 +187,22 @@
       var t = [tie(p[1]), p[2] ? tie(p[2]) : "", tie(p[0])].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 2);
       return w[0] + ": तब " + GN[p[0]] + " की महादशा में " + GN[p[1]] + " की अंतर्दशा रहेगी" + (t.length ? "; " + t.join("; ") : "");
     };
+    // the sky of that period: where Jupiter and Saturn will stand and which house of the matter they reach. The period itself was
+    // always chosen by dasha and this transit together; the writer was told the dasha only
+    var RSH = ["", "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"], THS = { prem: [5, 7], vivah: [7], dhan: [11, 2], career: [10], shiksha: [4, 5, 9], videsh: [12, 9] };
+    var goch = function (k, v) {
+      try {
+        var P = E.grahaPositions(new Date((+v.start + +v.end) / 2)), res = [];
+        [["Jupiter", "गुरु", [1, 5, 7, 9]], ["Saturn", "शनि", [1, 3, 7, 10]]].forEach(function (g) {
+          var s = E.signOf(P[g[0]].lon), see = function (from) { var h = (s - from + 12) % 12 + 1, t = THS[k].filter(function (x) { return g[2].some(function (d) { return (h + d - 2) % 12 + 1 === x; }); })[0]; return t ? [h, t] : null; };
+          var l = see(asc), m = l ? null : see(sg.Moon), z = l || m, pre = m ? "चंद्र राशि से " : "";
+          var L0 = THS[k].map(function (x) { return E.SIGN_LORD[(asc + x - 2) % 12 + 1]; }).filter(function (p) { return sg[p] && g[2].some(function (d) { return (s + d - 2) % 12 + 1 === sg[p]; }); })[0];
+          if (z) res.push(g[1] + " " + RSH[s] + " राशि में, " + pre + HN[z[0] - 1] + " घर में रहेंगे" + (z[0] === z[1] ? ", यानी इसी बात के घर में" : " और " + pre + HN[z[1] - 1] + " घर को देखेंगे"));
+          else if (L0) res.push(g[1] + " " + RSH[s] + " राशि में रहेंगे और जन्म कुंडली में " + HN[THS[k].filter(function (x) { return E.SIGN_LORD[(asc + x - 2) % 12 + 1] === L0; })[0] - 1] + " घर के मालिक " + ({ Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि" }[L0] || "") + " पर असर डालेंगे");
+        });
+        return res.length ? "; गोचर: तब " + res.join("; ") : "";
+      } catch (e) { return ""; }
+    };
     var wed = null;   // love is told from the time up to the marriage period: "love in 2030, marriage in 2028" was the answer for 3 charts in 10
     try { var y0 = ageAt(), m0 = minAge("vivah"); { var f0 = y0 != null && y0 < m0 ? new Date(+now + (m0 - y0) * 365.25 * 864e5) : now; wed = (E.clearWindows(ch, "vivah", f0, new Date(+f0 + 12 * 365.25 * 864e5), { max: 1 }) || [])[0] || null; } } catch (e) { wed = null; }
     [["lovetime", "prem"], ["marriagetime", "vivah"], ["income", "dhan"], ["careertime", "career"], ["studytime", "shiksha"], ["foreign", "videsh"]].forEach(function (x) {
@@ -202,7 +218,7 @@
         if (!w.length) return;
         var b = w.filter(function (v) { return v.best; })[0] || w[0], o = w.filter(function (v) { return v !== b && v.start > b.start; })[0];
         out.push(x[0] + ": सबसे अनुकूल समय " + per(b) + (o ? "; उसके बाद " + per(o) + " (अलग समय)" : ""));
-        var y = whyOf(x[0], b.dasha); if (y) out.push(y);
+        var y = whyOf(x[0], b.dasha); if (y) out.push(y + goch(x[1], b));
       } catch (e) { /* one area less */ }
     });
     if (!fromMoon) try {   // own choice or through the family: the traditional ties of the 5th, the 7th, Venus and Rahu against those of Jupiter, the 2nd, 4th and 9th
@@ -846,7 +862,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261742").then(function () {
+    script("jt-call.js?v=202612261743").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1259,7 +1275,7 @@
     var pid = pickPersona(q), lastP = S.hist.filter(function (h) { return h.r === "a" && h.p; }).pop(), first = !S.hist.some(function (h) { return h.r === "a" && !h.k; }); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
-    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=10"]]).catch(function () { /* the answer comes without this check */ });
+    var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=11"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () {
       if (S.pfix !== "num" && S.pfix !== "tara") { ownTalk(); if (!S.hist.length) hist = []; }
       if (S.chart && S.pfix !== "num" && S.pfix !== "tara") {
