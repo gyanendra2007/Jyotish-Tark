@@ -3,3 +3,4 @@ tools/en/dict/.batch-*
 tools/en/seg/*.batch.json
 __pycache__/
 stories/.written
+.wrangler/
