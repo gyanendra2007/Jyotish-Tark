@@ -159,16 +159,31 @@
       var t = [tie(p[1]), p[2] ? tie(p[2]) : "", tie(p[0])].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 2);
       return w[0] + ": तब " + GN[p[0]] + " की महादशा में " + GN[p[1]] + " की अंतर्दशा रहेगी" + (t.length ? "; " + t.join("; ") : "");
     };
+    var wed = null;   // love is told from the time up to the marriage period: "love in 2030, marriage in 2028" was the answer for 3 charts in 10
+    try { var y0 = ageAt(), m0 = minAge("vivah"); if (y0 == null || y0 >= 18) { var f0 = y0 != null && y0 < m0 ? new Date(+now + (m0 - y0) * 365.25 * 864e5) : now; wed = (E.clearWindows(ch, "vivah", f0, new Date(+f0 + 12 * 365.25 * 864e5), { max: 1 }) || [])[0] || null; } } catch (e) { wed = null; }
     [["lovetime", "prem"], ["marriagetime", "vivah"], ["income", "dhan"], ["careertime", "career"], ["studytime", "shiksha"], ["foreign", "videsh"]].forEach(function (x) {
       try {
         var yr = ageAt(), mn = minAge(x[1]); if (yr != null && yr < (x[1] === "shiksha" || x[1] === "videsh" ? mn : 18)) return;   // a child has no marriage, love or income time
         var fr = yr != null && yr < mn ? new Date(+now + (mn - yr) * 365.25 * 864e5) : now;
-        var w = E.clearWindows(ch, x[1], fr, fr === now ? to : new Date(+fr + 12 * 365.25 * 864e5), { max: 2 }); if (!w.length) return;
+        var w = E.clearWindows(ch, x[1], fr, fr === now ? to : new Date(+fr + 12 * 365.25 * 864e5), { max: 2 });
+        if (x[1] === "prem" && wed && E.loveWindows) {
+          var lw = E.loveWindows(ch, now, to, { max: 14 }).filter(function (v) { return v.start <= wed.end; }).sort(function (p, q) { return q.score - p.score || p.start - q.start; }).slice(0, 2);
+          lw.forEach(function (v, n) { v.best = !n; }); w = lw.sort(function (p, q) { return p.start - q.start; });
+        }
+        if (x[1] === "vivah" && !w.length) out.push("marriagetime: सबसे मज़बूत अलग समय अगले 12 साल में नहीं निकला (कोई महीना या साल न बताएँ)");
+        if (!w.length) return;
         var b = w.filter(function (v) { return v.best; })[0] || w[0], o = w.filter(function (v) { return v !== b && v.start > b.start; })[0];
         out.push(x[0] + ": सबसे अनुकूल समय " + per(b) + (o ? "; उसके बाद " + per(o) + " (अलग समय)" : ""));
         var y = whyOf(x[0], b.dasha); if (y) out.push(y);
       } catch (e) { /* one area less */ }
     });
+    if (!fromMoon) try {   // own choice or through the family: the traditional ties of the 5th, the 7th, Venus and Rahu against those of Jupiter, the 2nd, 4th and 9th
+      var K = function (h) { return E.SIGN_LORD[((asc + h - 2) % 12) + 1]; }, Hs = function (g) { return hs(sg[g]); }, tie2 = function (p, q) { return p === q || sg[p] === sg[q] || aspects(p, q) && aspects(q, p); }, l5 = K(5), l7 = K(7), lv = 0, fm = 0, wl = [], wf = [];
+      if (l5 === l7 || tie2(l5, l7)) { lv += 2; wl.push("पाँचवें और सातवें घर के मालिकों का संबंध है"); } if (Hs(l5) === 7 || Hs(l7) === 5) { lv += 1.5; wl.push("प्रेम और विवाह के घर आपस में जुड़े हैं"); }
+      if (Hs("Venus") === 5 || Hs("Venus") === 7) { lv += 1; wl.push("शुक्र " + HN[Hs("Venus") - 1] + " घर में हैं"); } if (Hs("Rahu") === 7 || Hs("Rahu") === 5 || sg.Rahu === sg.Venus) { lv += 1; wl.push("राहु का असर " + (Hs("Rahu") === 7 ? "सातवें घर पर" : Hs("Rahu") === 5 ? "पाँचवें घर पर" : "शुक्र पर") + " है"); } if (sg.Mars === sg.Venus) { lv += 1; wl.push("शुक्र और मंगल साथ बैठे हैं"); }
+      if (Hs("Jupiter") === 7 || (DR.Jupiter || [5, 7, 9]).some(function (d) { return (Hs("Jupiter") + d - 2) % 12 + 1 === 7; })) { fm += 1.5; wf.push("गुरु का असर सातवें घर पर है"); } if ([2, 4, 9].indexOf(Hs(l7)) >= 0) { fm += 1.5; wf.push("सातवें घर के मालिक परिवार वाले " + HN[Hs(l7) - 1] + " घर में हैं"); } if (l7 !== K(9) && tie2(l7, K(9)) || l7 !== K(2) && tie2(l7, K(2))) { fm += 1; wf.push("सातवें घर के मालिक का संबंध परिवार या भाग्य के घर से है"); }
+      out.push("lovemarriage: " + (lv - fm > 0.9 ? "अपनी पसंद से विवाह का झुकाव ज़्यादा; " + wl.slice(0, 2).join(", ") : fm - lv > 0.9 ? "परिवार के ज़रिए विवाह का झुकाव ज़्यादा; " + wf.slice(0, 2).join(", ") : "दोनों बातें साथ हैं: अपनी पसंद और परिवार की सहमति; " + (wl.concat(wf).length ? [wl[0], wf[0]].filter(Boolean).join(", ") : "किसी एक तरफ़ का मज़बूत संकेत नहीं")));
+    } catch (e) { /* one verdict less */ }
     if (AV && !fromMoon) try {
       var L = function (h) { return E.SIGN_LORD[((asc + h - 2) % 12) + 1]; }, sv = function (h) { return AV.sav[((asc + h - 2) % 12) + 1]; }, bd = function (g) { return AV.bav[g][sg[g]] / 4; };
       var ln = function (a, b) { return a === b || sg[a] === sg[b] || aspects(a, b) || aspects(b, a); }, H = function (g) { return hs(sg[g]); }, l10 = L(10);
@@ -489,9 +504,59 @@
   // someone in pain: no report, no paid answer, no cheerful buttons, for the rest of this conversation
   var RX_SAD = /टूट (ग|चुक)|तोड़ (दी|दिया)|ब्रेकअप|break ?up|\bt(oo|u)t gay|छोड़ (दिया|कर चल|गई|गया|गयी)|chh?od (diya|di|gay)|देहांत|गुज़र गए|गुजर गए|नहीं रहे|मर गए|मर गई|\bmar gay|passed away|\bdied\b|नौकरी (चली|छूट)|naukri (chali|chhut)|अकेल|\bakel[ai]|lonely|दुखी|\bdukhi|heartbroken|गर्भपात|miscarriage|धोखा (दि|मिल)|dhokha (di|mil)|cheated on/i;
   function hurting(q) { return RX_SAD.test(S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).concat(q || "").join(" \n ")); }
+  // "मेरी पत्नी कैसी होगी?" is asked by someone who has none; "meri shadi ho chuki hai" by someone who has
+  function maritalOf(all) {
+    var st = ""; String(all).split(/\n|[।?!]/).forEach(function (t) {
+      if (/(तलाक|डिवोर्स|tala+[kq]|divorce)( ho)? ?(हो)? ?(गया|चुका|gaya|gya|chuka|hua)|\b(divorced|divorcee|widow(er|ed)?)\b|तलाकशुदा|विधवा|विधुर|(पति|पत्नी|pati|patni|husband|wife).{0,16}(गुज़र|गुजर|देहांत|निधन|मृत्यु|dehant|nidhan|mrityu|guzar|passed away|death ho|nahi rahe)|বিধবা|ডিভোর্স হয়ে/i.test(t)) { st = "divorced"; return; }
+      if (st === "divorced") return;
+      if (/कैसी होगी|कैसा होगा|कौन होगा|कब मिल|कब आए|होने वाल|भविष्य|नाम क्या|kaisi hogi|kaisa hoga|kaun hoga|kab mil|kab aay?eg|hone wal|future|naam kya|will be|who will|what will|কেমন হবে/i.test(t)) return;
+      if (/मेरी (पत्नी|बीवी|वाइफ)|मेरे (पति|हस्बैंड)|\bmeri (wife|patni|biwi)|\bmer[ea] (pati|husband)|\bmy (wife|husband)|(शादी|विवाह) (हो (चुकी|गई|गयी)|को .{0,12}(साल|महीने))|शादीशुदा|विवाहित (हूँ|हूं)|\bsh?aa?di (ho (chuki|gay?i|gyi)|ko .{0,12}(saal|sal|mahine))|sh?aa?di ?shuda|\bi('?m| am) married|got married|আমার (স্ত্রী|স্বামী|বউ|বর)|বিয়ে হয়ে গেছে/i.test(t) && !/(दोस्त|एक्स|उसकी|उसका|बहन|भाई|दीदी|बेट[ीे]|\bex\b|uski|uska|friend|\bdost|beh[ae]n|bahan|bhai|didi|\bbet[ie]\b|sister|brother|\bbf\b|\bgf\b)/i.test(t)) st = "married";
+    }); return st;
+  }
+  // ---------- love and marriage: what kind of question it is decides what may be said ----------
+  var RELW = "(?:बड़ी |छोटी |बड़े |छोटे |badi |chhoti |bade |chhote |elder |younger )?(?:बहन|दीदी|भाई|भैया|बेटे?ा?|बेटी|दोस्त|सहेली|कज़िन|कजिन|मामा|चाचा|मौसी|बुआ|भतीज[ाी]|भांज[ाी]|साली|साले|ननद|देवर|beh[ae]n|bahan|bahen|behn|didi|bhai|bhaiya|bet[aei]|dost|saheli|friend|cousin|sister|brother|son|daughter|niece|nephew|nanad|devar|বোন|ভাই|ছেলে|মেয়ে|বন্ধু)";
+  var RX_OTHM = new RegExp("(?:मेर[ेीा]|हमार[ेीा]|\\bmer[eia]|\\bhamar[eia]|\\bmy|আমার) " + RELW + "(?:'s |র |এর | (?:की|के|का|को|ki|ke|ka|ko|kee|will|get|be|getting) )[^।?!\\n]{0,36}(?:शादी|विवाह|ब्याह|रिश्ता|sh?aa?di|byah|vivah|marri|married|rishta|বিয়ে)", "i");
+  var FAMMIND = /(घर ?वाले|घर वालों|परिवार|माता-?पिता|मम्मी|पापा|ससुराल वाले|ghar ?wal|gharwal|family|parents|mummy|papa).{0,40}(मान|राज़ी|राजी|\bma+n+(e|a|o)|\bma+n (jay|ja)|raa?zi|agree|accept)/i;
+  var HEARTQ = /(वो|वह|उस(को|का|की|के|े)?|क्रश|बॉयफ्रेंड|गर्लफ्रेंड|\b(wo|woh|vo|us(e|ko|ka|ki|ke)|crush|boy ?friend|girl ?friend|bf|gf|he|she)\b|সে |ও ).{0,40}(प्यार (कर|है)|पसंद (कर|है)|(शादी|विवाह) कर(ेगा|ेगी|ना चाहत)|धोखा|सोचत|याद करत|pyaa?r (kar|h)|pasand (kar|h)|sh?aa?di kar(eg|na chah)|dhokh?a|cheat|soch(t|ti|ta)|yaad kar|\blove|\blike|marry|feel|miss|ভালোবাসে)|पैच ?अप|patch ?up|\b(does|is|will) (he|she)\b|एक ?तरफ़?ा|one ?side|ek ?tarfa/i;
+  var DECIDE = /(मुझे|क्या मैं|mujhe|kya (mai|main|mein)|should i).{0,40}(शादी|विवाह|रिश्ता|प्रपोज़|ब्रेकअप|sh?aa?di|marry|rishta|propose|break ?up).{0,24}(चाहिए|करूँ|करूं|कर लू|लूँ|chahi|karu|kar lu|\?|$)/i;
+  var DIVQ = /तलाक|डिवोर्स|tala+[kq]|divorce|(दो|दूसरी|2|do|dusri|doosri) (बार )?(शादी|विवाह|sh?aa?di|vivah|marriage)|second marriage|separat|ডিভোর্স/i;
+  function loveKind(q) {
+    var t = String(q || ""); if (!/./.test(t)) return "";
+    if (RX_OTHM.test(t)) return "other"; if (RX_EX.test(t)) return ""; if (DIVQ.test(t)) return "divorce"; if (FAMMIND.test(t)) return "family"; if (DECIDE.test(t)) return "decide"; if (HEARTQ.test(t)) return "heart";
+    if (/(नाम|\bnaa?m\b|\bname\b|अक्षर|\bletter\b|নাম).{0,24}(पति|पत्नी|जीवन|पार्टनर|pati|patni|husband|wife|partner|spouse)|(पति|पत्नी|पार्टनर|साथी|pati|patni|husband|wife|partner|spouse).{0,20}(नाम|\bnaa?m\b|\bname\b|अक्षर|letter)/i.test(t)) return "name";
+    if (/(शादी|विवाह|sh?aa?di|vivah|marri).{0,24}(दिशा|शहर|disha|direction|city)|(दिशा|disha|direction|शहर|city).{0,24}(शादी|विवाह|sh?aa?di|vivah|marri)/i.test(t)) return "name";
+    if (/अरेंज|arr?ange|लव मैरिज|love marriage|प्रेम विवाह|prem vivah|इंटरकास्ट|inter ?caste|অ্যারেঞ্জ/i.test(t)) return "type";
+    if (/(पति|पत्नी|पार्टनर|साथी|दूल्हा|दुल्हन|ससुराल|\b(pati|patni|husband|wife|partner|sathi|spouse|sasural|dulha|dulhan|soulmate)\b|স্বামী|স্ত্রী).{0,24}(कैस|kais|kesa|kesi|how|like|nature|স্বভাব|কেমন)|what .{0,20}(partner|spouse|husband|wife)/i.test(t)) return "spouse";
+    return "";
+  }
+  var LRULE = {
+    divorce: "DIVORCE OR A SECOND MARRIAGE (above every other rule): a chart does not decide this; never say that a divorce or a second marriage will or will not happen, and give no month or year. First sentence: say that plainly and gently. Then one or two things from the chart on where friction comes from and what steadies the bond, then one real step (a calm talk, an elder, a counsellor). Do not frighten, sell nothing. If they mention being hit, threatened or harassed: safety comes first, in India women can call 181 (free) and 112 in danger.",
+    family: "WHETHER THE FAMILY WILL AGREE is the family's decision, not in this chart: say so in the first sentence, no yes, no no, no month. Then what the chart shows about the visitor's own marriage house and family house (one or two placements), and two concrete steps to bring it up at home: who to tell first, what worry to answer.",
+    decide: "THEY ASK WHETHER TO MARRY OR CHOOSE THIS PERSON. One chart cannot answer about two people: no yes, no no, no month. First sentence: say that both birth details are needed, kundali milan shows how the two fit ([कुंडली मिलान](kundali-milan.html), free). Then what this chart says they need in a partner (one or two placements) and three plain questions to ask themselves: respect, money, family.",
+    heart: "ANOTHER PERSON'S HEART OR DECISION cannot be seen in this chart: say this kindly in the first sentence. Never say that the other person loves, does not love, thinks of, will marry, or cheats on the visitor; never explain why the other person behaves so. No month, no year, no report. Then what this chart shows about how the visitor loves and what they need (one or two placements), and one honest step: one clear message or question, respect a no.",
+    name: "NAME, FIRST LETTER, DIRECTION OR CITY OF THE PARTNER: this is not worked out here and cannot be told with honesty. Say so in the first sentence without offering any letter, name, direction or place. Then what the chart does show about the partner's nature (two placements).",
+    type: "OWN CHOICE OR THROUGH THE FAMILY: the first sentence is the lovemarriage verdict from FACTS in plain words, then its reasons, as a leaning and not as something fixed. Caste, religion or a named person is not in a chart: say so if they ask. No month unless they ask when.",
+    spouse: "WHAT THE PARTNER WILL BE LIKE: from the 7th sign, its lord's house and sign, planets in or aspecting the 7th, and D9. Three or four concrete traits (temperament, work or background, how they talk, where they may meet), each tied to one placement, and one thing to take care of. No name, no letter, no exact looks or income. No month unless they ask when."
+  };
+  function loveRule(q, ctx) {
+    if (loveKind(q) !== "type") ctx = ctx.replace(/ ?\blovemarriage: [^|\n]*\|?/g, " ");   // told only to those who ask
+    var k = loveKind(q), drop = function (c) { return c.replace(/ ?\b(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "").replace(/^\[F\d+\] CHARA DASHA MARRIAGE WINDOWS.*$/gm, ""); };
+    if (k === "other") return ctx + "\nTHE CHART BELONGS TO SOMEONE CLOSE TO THE VISITOR, the one they ask about (they confirmed it): speak of that person (उनकी / their), not of the visitor.";
+    if (LRULE[k]) return (/^(type|spouse|name)$/.test(k) && /कब|\bkab\b|when/i.test(q) ? ctx : drop(ctx)) + "\n" + LRULE[k];
+    var tk = topicKeys(q) || [], n = tk.indexOf("marriagetime") >= 0 ? "marriagetime" : tk.indexOf("lovetime") >= 0 ? "lovetime" : "", v = n && (ctx.match(new RegExp("\\b" + n + ": ([^|\\n]*)")) || [])[1]; if (!v) return ctx;
+    var now = new Date(), Y = now.getFullYear(), at = function (x) { var p = x.split("-"); return p[0] * 12 + +p[1]; }, W = v.split(";").map(function (s) { return monthsIn(s).map(at).sort(function (a, b) { return a - b; }); }).filter(function (m) { return m.length; }), what = n === "marriagetime" ? "marriage" : "love";
+    var y = (q.replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 2406; }).match(/\b(20[2-6]\d)\b/) || [])[1] || (/इस साल|इसी साल|\bis(i)? sa+l|this year|এই বছর/i.test(q) ? Y : /अगले साल|agle sa+l|next year|আগামী বছর/i.test(q) ? Y + 1 : 0);
+    if (y && !/के बाद|ke ba+d|after|से पहले|before/i.test(q)) {
+      var inY = W.some(function (m) { return m[0] <= y * 12 + 12 && m[m.length - 1] >= y * 12 + 1; });
+      ctx += "\nTHEY ASK ABOUT ONE YEAR, " + y + ": the first sentence answers for that year. " + (inY ? "A favourable period for " + what + " falls in it: say the signs support it, with its months, as a good chance and not a promise." : "No strong period for " + what + " falls in it: say honestly that " + y + " is not the strongest year, then name the period from the verdict. Do not say it is impossible.");
+    }
+    if (W[0] && W[0][0] - (Y * 12 + now.getMonth() + 1) > 48) ctx += "\nTHE PERIOD IS FAR AWAY: say it gently, and say once that it is the strongest period, not the only one; things can move earlier through their own effort and the family's.";
+    if (/देरी|देर |लेट|\bder[ie]?\b|deri|delay|\blate\b/i.test(q)) ctx += "\nWHY THE DELAY: the first sentence says the reason from the chart (Saturn, the 7th lord or the running dasha, only as written in FACTS), then when it eases. If they are under 30, say that this is not late.";
+    return ctx;
+  }
   function told(q) {
     var a = S.hist.filter(function (h) { return h.r === "u"; }).map(function (h) { return h.t; }).concat(q).join(" \n "), o = [];
-    if (/मेरी (पत्नी|बीवी|वाइफ)|मेरे (पति|हस्बैंड)|\bmeri (wife|patni|biwi)|\bmere (pati|husband)|\bmy (wife|husband)|আমার (স্ত্রী|স্বামী|বউ|বর)/i.test(a)) o.push("is ALREADY MARRIED: never give a time for marriage or love beginning; speak of the couple they are");
+    var ms = maritalOf(a); if (ms === "married") o.push("is ALREADY MARRIED: never give a time for marriage or love beginning; speak of the couple they are"); if (ms === "divorced") o.push("is DIVORCED or separated for good (or widowed): never blame, never ask why; a marriage time in the facts means a new beginning, say it only if they ask");
     if (/मेरा (बेटा|बच्चा)|मेरी बेटी|मेरे बच्चे|\bmera (beta|bachcha)|\bmeri beti|\bmy (son|daughter|kids|children)/i.test(a)) o.push("has a child already");
     if (/नौकरी (चली गई|छूट गई|नहीं लग|नहीं मिल)|naukri (chali gayi|chhut|nahi (lag|mil))|lost my job|unemployed|बेरोज़गार|बेरोजगार/i.test(a)) o.push("has NO job now: do not speak as if they had one");
     if (/कर्ज़|कर्ज|उधार|\bkarz|\bloan|\bdebt|\bemi\b/i.test(a)) o.push("has a debt: no advice that needs spending, no report pushed in the answer about the debt");
@@ -501,8 +566,8 @@
   // ---------- one matter, its own time: the dates of other matters do not even reach the AI ----------
   var TOPQ = [["child", /संतान|बच्चा|बच्चे (कब|होंगे)|santan|\bbaby\b|\bchild|সন্তান/i, []],
     ["foreign", /विदेश|वीज़ा|वीजा|videsh|abroad|foreign|visa|বিদেশ/i, ["foreign"]],
-    ["love", /प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|लव|pyaa?r|\blove\b|\bgf\b|\bbf\b|prem\b|প্রেম|ভালোবাসা/i, ["lovetime", "marriagetime"]],
-    ["marriage", /शादी|विवाह|रिश्ता|रिश्ते|जीवनसाथी|दूल्हा|दुल्हन|sh?aa?di\b|vivah|marri|rishta|riste|jeevan ?sathi|বিয়ে|বিবাহ/i, ["marriagetime"]],
+    ["love", /प्यार|प्रेम|गर्लफ्रेंड|बॉयफ्रेंड|लव(?! ?मैरिज)|क्रश|पैच ?अप|रिलेशनशिप|pyaa?r|\blove\b(?! ?marr)|\bgf\b|\bbf\b|girl ?friend|boy ?friend|\bcrush\b|patch ?up|relationship|prem\b|প্রেম(?! ?বিবাহ)|ভালোবাসা/i, ["lovetime"]],
+    ["marriage", /शादी|विवाह|ब्याह|बियाह|रिश्ता|रिश्ते|जीवन ?साथी|लाइफ ?पार्टनर|दूल्हा|दुल्हन|पति(?=[\s?।,]|$)|पत्नी|ससुराल|मांगलिक|मंगल दोष|तलाक|मैरिज|लड़क[ाी] (कब|कैस)|लड़क[ाी] .{0,8}मिल|\bs[h]?h?aa?di\b|\bbyaa?h\b|vivah|marri|marrage|merriage|rishta|riste|jeevan ?sathi|life ?partner|\b(pati|patni|husband|wife|spouse|sasural|dulha|dulhan|soulmate)\b|mangli[kc]|mangal ?dosh|tala+k|tala+q|divorce|\bladk[ai] (kab|kais)|\bladk[ai]\b.{0,14}\bmil|বিয়ে|বিবাহ|স্বামী|স্ত্রী|মাঙ্গলিক/i, ["marriagetime"]],
     ["study", /पढ़ाई|परीक्षा|एग्ज़ाम|एग्जाम|रिज़ल्ट|दाख़िला|एडमिशन|padhai|pariksha|exam|stud(y|ies)|admission|result|\bneet\b|\bjee\b|পড়াশোনা|পরীক্ষা/i, ["studytime"]],
     ["career", /नौकरी|करियर|कैरियर|व्यापार|बिज़नेस|बिजनेस|प्रमोशन|तबादला|जॉब|n(a|o)u?w?k[a]?ri|career|\bjob\b|business|promotion|transfer|upsc|\bssc\b|vyapar|চাকরি|ব্যবসা/i, ["careertime", "income"]],
     ["money", /पैसा|पैसे|धन|कर्ज़|कर्ज|आमदनी|सैलरी|paisa|paise|dhan\b|karz|karj|income|salary|money|loan|debt|টাকা|ঋণ/i, ["income", "careertime"]]];
@@ -558,7 +623,8 @@
   }
   function guardFacts(q, ctx) {
     ctx = focusTime(q, ctx);
-    var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED/.test(t)) ctx = ctx.replace(/ ?(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
+    if (!RX_ILL.test(q) && !RX_DOUBT.test(q) && !RX_BOT.test(q) && !RX_BET.test(q)) ctx = loveRule(q, ctx);
+    var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED|DIVORCED/.test(t) && !(/DIVORCED/.test(t) && /कब|\bkab\b|when/i.test(q))) ctx = ctx.replace(/ ?(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
     if (RX_ILL.test(q)) return ctx.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n") + "\nILLNESS RULE (above every other rule): this is about a serious illness, an operation or a pregnancy. Give NO astrology: no planet, house, dasha, card, no good or bad period, no word on whether or when someone gets well. 80–140 words: feel with them, say plainly that the doctor's treatment comes first and that a chart cannot tell the outcome, then two or three real helps (go along to the doctor, write questions down, share the care, a second opinion, look after your own sleep). If they pray, one line on prayer for strength of mind, never as a cure. End with a gentle question about how they are holding up. SUGGEST: three caring everyday questions, none on dates.";
     var noChart = function (c) { return c.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n"); };
     if (RX_DOUBT.test(q)) return noChart(ctx) + "\nDOUBT RULE (above every other rule): the visitor doubts you or this site. No chart, no planet, no remark on their mind or their stars, no report, no pep talk. 70–120 words, calm: doubt is sensible. What can be checked: planet positions and dasha dates are arithmetic, and any other kundali software gives the same. What they mean is tradition; it is not scientifically proven. The free kundali, panchang and 3 tarot questions cost nothing, prices are shown before paying. If money was paid and something went wrong, ask what happened and point to the WhatsApp payment help below the chat.";
@@ -752,7 +818,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261732").then(function () {
+    script("jt-call.js?v=202612261733").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1169,6 +1235,7 @@
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () {
       if (S.pfix !== "num" && S.pfix !== "tara") { ownTalk(); if (!S.hist.length) hist = []; }
       var cd = childWord(q); if (cd) { var ce = new Error("child"); ce.child = cd; throw ce; }
+      if (S.chart && S.pfix !== "num" && S.pfix !== "tara" && RX_OTHM.test(q) && S.whose !== chartSig()) { var oe = new Error("other"); oe.other = 1; throw oe; }
       return context(q); }).then(function (ctx) {
       // length: 150 to 250 words, longer when asked (decided by the site owner on 25 Dec 2026; askShape in Code.gs and LENGTH in ai-prompt.txt say it). Do not shorten.
       var body = { action: "ai", token: acctToken(), q: q, hist: hist, ctx: ctx, lang: LANG, page: location.pathname.split("/").slice(-2).join("/"), sid: SID, test: TEST, aiq: aiqOrders(), owner: OWNER || undefined, persona: pid, abroad: ABROAD || undefined, dost: dost() || undefined };
@@ -1254,6 +1321,13 @@
       S.hist.push({ r: "u", t: q }, { r: "a", t: j.text, p: pid, k: j.kind || used ? 1 : undefined }); persist();
       try { if (window.gtag) window.gtag("event", "ai_question", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (err) {
+      if (err && err.other) {   // a sister's marriage was once read from the asker's own chart
+        var od = S.chart.det.dob.split("-").reverse().join("/");
+        wait.innerHTML = whoHTML(pid) + md(T("उनकी शादी का समय उन्हीं की कुंडली से निकलता है, आपकी से नहीं।\n\nअभी " + od + " वाली कुंडली जुड़ी है। यह किसकी है?", "Their marriage time comes from their own chart, not from yours.\n\nThe chart added now is for " + od + ". Whose is it?", "তাঁর বিয়ের সময় তাঁর নিজের কুণ্ডলী থেকেই বেরোয়, আপনারটা থেকে নয়।\n\nএখন " + od + " তারিখের কুণ্ডলী যোগ আছে। এটা কার?"));
+        wait.insertAdjacentHTML("beforeend", '<p style="margin:10px 0"><button type="button" class="jt-bot-send" data-oth="1">' + T("यह उन्हीं की है", "It is theirs", "এটা তাঁরই") + '</button></p><p style="margin:10px 0"><button type="button" class="jt-bot-send" data-oth="2">' + T("मेरी है, उनका विवरण भरना है", "It is mine, I will enter theirs", "এটা আমার, তাঁর তথ্য দেব") + "</button></p>");
+        wait.addEventListener("click", function (e) { var b = e.target.closest("[data-oth]"); if (!b || busy) return; wait.remove(); reask = q; if (b.dataset.oth === "1") { S.whose = chartSig(); persist(); ask(q); } else chartForm(q); });
+        return;
+      }
       if (err && err.child) { wait.innerHTML = whoHTML(pid) + chartLine() + md(err.child); wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next">' + qRows([T("बच्चे का स्वभाव कैसा है?", "What is this child's nature like?", "এই সন্তানের স্বভাব কেমন?"), T("इसकी पढ़ाई और रुचि किस तरफ़ है?", "Which studies and talents suit this child?", "এর পড়াশোনা ও আগ্রহ কোন দিকে?")], "next") + "</div>"); S.hist.push({ r: "u", t: q }, { r: "a", t: err.child, p: pid }); persist(); return; }
       var m = String(err && err.message || "");
       if (m === "pay" || m === "day") { S.hist.push({ r: "u", t: q }); persist(); wait.innerHTML = ""; payCard(wait, q, lastNo); return; }
@@ -1422,11 +1496,12 @@
     function done() {
         ga("ai_chart_added", { from: q ? "answer" : "button" }); box.remove(); chips();
         var addc = log.querySelector('.jt-ai-addc[data-k="chart"]'); if (addc) addc.remove();
+        if (q && RX_OTHM.test(q)) { S.whose = chartSig(); persist(); }
         if (q) return ask(q);
         bubble("b", md(T("आपकी कुंडली जुड़ गई। अब पूछिए, उत्तर इसी से मिलेगा।", "Your chart is added. Ask now, the answer comes from it.", "আপনার কুণ্ডলী যোগ হয়েছে। এখন জিজ্ঞেস করুন, উত্তর এটা থেকেই আসবে।")));
     }
     setTimeout(function () { try { box.tabIndex = -1; box.style.outline = "0"; box.focus({ preventScroll: true }); toStart(box); } catch (e) { /* */ } }, 30);
   }
 
-  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, menu: toggleMenu, closeMenu: function () { return !!(root && root.isConnected && closeMenu(true)); }, _birth: typedBirth, _summary: summary, _md: md, _context: context };
+  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, menu: toggleMenu, closeMenu: function () { return !!(root && root.isConnected && closeMenu(true)); }, _birth: typedBirth, _summary: summary, loveKind: loveKind, loveRule: function (k) { return LRULE[k] || ""; }, marital: maritalOf, _md: md, _context: context };
 })();
