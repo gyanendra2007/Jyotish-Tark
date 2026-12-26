@@ -245,8 +245,8 @@
  "यह KP पद्धति का संकेत है, गारंटी नहीं।": "This is an indication by the KP system, not a guarantee.",
  "उत्तर नहीं बन सका। जन्म विवरण देखकर दोबारा कोशिश कीजिए।": "The answer could not be made. Please check the birth details and try again.",
  "कुंडली में योग: ${v}": "Yoga in the chart: ${v}",
- "इस सवाल का तैयार उत्तर यहाँ नहीं है। AI वाले ज्योतिष एक्सपर्ट से मुफ़्त पूछ सकते हैं, या ज्योतिषी ज्ञानेन्द्र सिंह तोमर से लिखित उत्तर ले सकते हैं। उनका उत्तर 24 घंटे में WhatsApp पर आता है।": "There is no ready answer to this question here. You can ask the AI Jyotish Expert free, or get a written answer from astrologer Gyanendra Singh Tomar. His answer comes on WhatsApp within 24 hours.",
- "एक्सपर्ट से मुफ़्त पूछें": "Ask the expert free",
+ "इस सवाल का तैयार उत्तर यहाँ नहीं है। AI वाले ज्योतिष एक्सपर्ट से पूछ सकते हैं, या ज्योतिषी ज्ञानेन्द्र सिंह तोमर से लिखित उत्तर ले सकते हैं। उनका उत्तर 24 घंटे में WhatsApp पर आता है।": "There is no ready answer to this question here. You can ask the AI Jyotish Expert, or get a written answer from astrologer Gyanendra Singh Tomar. His answer comes on WhatsApp within 24 hours.",
+ "एक्सपर्ट से पूछें": "Ask the expert",
  "भुगतान मिल गया, धन्यवाद": "Payment received, thank you",
  "अच्छा": "good",
  "(${pn(x.m)} महादशा, ${pn(x.a)} अंतर्दशा · आयु ${ages(x)})": "(${pn(x.m)} mahadasha, ${pn(x.a)} antardasha · age ${ages(x)})"

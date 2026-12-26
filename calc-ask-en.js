@@ -176,7 +176,7 @@
     const k = ORDER.find((x) => Q[x].k.test(t.normalize("NFC")));
     if (k) { ms.innerHTML = ""; const d = out.querySelector(`[data-q="${k}"]`); d.open = true; d.scrollIntoView({ block: "start" }); d.firstElementChild.focus({ preventScroll: true }); return; }
     asked = t; C.track("ask_unmatched", {});
-    ms.innerHTML = `<p>There is no ready answer to this question here. You can ask the AI Jyotish Expert free, or get a written answer from astrologer Gyanendra Singh Tomar. His answer comes on WhatsApp within 24 hours.</p><div class="gm-go"><button type="button" class="kn-btn line" data-chat>Ask the expert free</button>${paid(" line")}</div>`;
+    ms.innerHTML = `<p>There is no ready answer to this question here. You can ask the AI Jyotish Expert, or get a written answer from astrologer Gyanendra Singh Tomar. His answer comes on WhatsApp within 24 hours.</p><div class="gm-go"><button type="button" class="kn-btn line" data-chat>Ask the expert</button>${paid(" line")}</div>`;
   });
   let asked = "";
   out.addEventListener("click", (e) => {

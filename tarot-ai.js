@@ -455,7 +455,7 @@
       clearTimeout(t1); clearTimeout(t2); if (R !== me) return; R.slow = 0;
       var m = String(e && e.message || "");
       if (!first) R.thread.pop();
-      if (m === "pay") { if (!first) R.pend = turn; R.free = Number(e.free) || 11; R.state = "pay"; save(); paint(host); return; }
+      if (m === "pay" || m === "day") { if (!first) R.pend = turn; R.why = { error: m, signed: e.signed, trial: e.trial }; R.state = "pay"; save(); paint(host); return; }
       if (first) { R.state = "fb"; R.pend = null; save(); paint(host); return; }    // backup reading, quietly
       R.state = "err"; R.pend = m === "slow-down" ? null : turn; R.err = m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — थोड़ी देर बाद फिर पूछें।", "Too many questions in a short time — please ask again a little later.")
         : W3("जवाब नहीं आ सका। आपका सवाल और कार्ड सुरक्षित हैं।", "The answer did not come through. Your question and cards are kept.", "উত্তর আসেনি। আপনার প্রশ্ন ও কার্ড রাখা আছে।"); paint(host);
@@ -468,35 +468,14 @@
     run(host, q, null, chip);
   }       // every new question gets its own fresh cards
 
-  // ---------- ₹11 per question after the free ones (same product and count as the site chat) ----------
+  // ---------- after the 3 free questions: the site's chat membership (jt-member.js) ----------
   function payCard(host) {
-    var firstOne = R.thread.length < 2;
-    host.innerHTML = '<div class="tt-ai-pay"><b>' + esc(firstOne
-      ? T("आपके " + R.free + " मुफ़्त विस्तृत उत्तर पूरे हुए", "Your " + R.free + " free in-depth answers are used")
-      : T("आपके " + R.free + " मुफ़्त प्रश्न पूरे हुए", "Your " + R.free + " free questions are used")) + "</b>" +
-      '<p style="margin:6px 0 0">' + esc(firstOne
-        ? T("नीचे आपके कार्ड्स की संक्षिप्त रीडिंग है। आपके प्रश्न के लिए लिखी गई पूरी, विस्तृत रीडिंग और आगे के प्रश्न — ₹11 प्रति प्रश्न।", "A short reading of your cards is below. A full reading written for your question, and further questions — ₹11 per question.")
-        : T("आगे हर प्रश्न (नए कार्ड के साथ) ₹11 का है। एक साथ लेने पर बार-बार भुगतान नहीं करना पड़ता।", "Each further question (with its own new cards) is ₹11. Buy a few together to avoid paying each time.")) + "</p>" +
-      '<div class="row"><label>' + esc(T("नाम", "Name")) + '<input name="pn" autocomplete="name" value="' + esc(R.name || "") + '"></label><label>' + esc(T("मोबाइल", "Mobile")) + '<input name="pp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"></label></div>' +
-      '<div class="tt-ai-chips">' + [[1, 11], [5, 55], [10, 110]].map(function (x) { return '<button type="button" data-qty="' + x[0] + '">' + x[0] + " " + esc(T("प्रश्न", x[0] === 1 ? "question" : "questions")) + " · ₹" + x[1] + "</button>"; }).join("") + "</div>" +
-      '<p class="tt-ai-err" role="alert"></p><p style="margin:4px 0 0;font-size:14px;color:#6B5444">' + esc(T("भुगतान के बाद आपका उत्तर यहीं अपने-आप आ जाएगा।", "After paying, your answer appears right here.")) + "</p></div>";
-    var c = host.firstElementChild, er = c.querySelector(".tt-ai-err");
-    c.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-qty]"); if (!b) return;
-      var name = c.querySelector("[name=pn]").value.trim(), phone = c.querySelector("[name=pp]").value.replace(/\D/g, "").slice(-10);
-      if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }
-      if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
-      var qty = +b.dataset.qty; er.textContent = T("भुगतान खुल रहा है…", "Opening payment…");
-      save(); ss("jt-aiq-from", location.pathname);                       // the site brings the visitor back here after paying
-      loadScript("jt-checkout.js?v=52").then(function () {
-        return window.JTCheckout.start("aiq", { name: name, phone: phone, qty: qty, expect: qty * 11, lang: en() ? "en" : "hi", extra: { qty: qty } });
-      }).then(function (r) {
-        if (r && r.order_id) addOrder(r.order_id);
-        if (r && r.redirect) return;                                     // leaving for the payment page; resume() picks up on return
-        if (r && r.ok) { er.textContent = ""; retry(); return; }
-        er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again.");
-      }).catch(function () { er.textContent = T("भुगतान शुरू नहीं हो सका — फिर कोशिश करें।", "Couldn't start the payment — please try again."); });
-    });
+    host.innerHTML = '<div class="tt-ai-mem"></div>'; var box = host.firstElementChild;
+    var show = function () {
+      window.JTMember.card(box, { q: R.q, why: R.why, lead: T("टैरो के 3 मुफ़्त प्रश्न पूरे हुए। आपके कार्ड और सवाल सँभालकर रखे हैं, शुरू होते ही पूरा उत्तर यहीं मिलेगा।", "Your 3 free tarot questions are used. Your cards and question are kept; the full answer comes right here as soon as you start."), done: retry });
+    };
+    if (window.JTMember) return show();
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=1"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
   }
   function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); if (R.pend) run(host, R.pend.t, R.pend); else run(host, R.q); }
   function loadScript(src) {

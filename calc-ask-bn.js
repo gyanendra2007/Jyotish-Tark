@@ -176,7 +176,7 @@
     const k = ORDER.find((x) => Q[x].k.test(t.normalize("NFC")));
     if (k) { ms.innerHTML = ""; const d = out.querySelector(`[data-q="${k}"]`); d.open = true; d.scrollIntoView({ block: "start" }); d.firstElementChild.focus({ preventScroll: true }); return; }
     asked = t; C.track("ask_unmatched", {});
-    ms.innerHTML = `<p>এই প্রশ্নের তৈরি উত্তর এখানে নেই। AI জ্যোতিষ এক্সপার্টকে বিনামূল্যে জিজ্ঞাসা করতে পারেন, অথবা জ্যোতিষী জ্ঞানেন্দ্র সিং তোমরের কাছ থেকে লিখিত উত্তর নিতে পারেন। তাঁর উত্তর ২৪ ঘণ্টার মধ্যে WhatsApp-এ আসে, হিন্দি বা ইংরেজিতে।</p><div class="gm-go"><button type="button" class="kn-btn line" data-chat>এক্সপার্টকে বিনামূল্যে জিজ্ঞাসা করুন</button>${paid(" line")}</div>`;
+    ms.innerHTML = `<p>এই প্রশ্নের তৈরি উত্তর এখানে নেই। AI জ্যোতিষ এক্সপার্টকে জিজ্ঞাসা করতে পারেন, অথবা জ্যোতিষী জ্ঞানেন্দ্র সিং তোমরের কাছ থেকে লিখিত উত্তর নিতে পারেন। তাঁর উত্তর ২৪ ঘণ্টার মধ্যে WhatsApp-এ আসে, হিন্দি বা ইংরেজিতে।</p><div class="gm-go"><button type="button" class="kn-btn line" data-chat>এক্সপার্টকে জিজ্ঞাসা করুন</button>${paid(" line")}</div>`;
   });
   let asked = "";
   out.addEventListener("click", (e) => {

@@ -1,15 +1,15 @@
-"""Tarot page: title that answers the search (the 12 Dec one won place but lost clicks), honest "first 11 questions free", one sample reading.
+"""Tarot page: title that answers the search (the 12 Dec one won place but lost clicks), honest "first 3 questions free", one sample reading.
    python3 tools/seo/tarot.py, then tools/bn/build.py tarot.html"""
 import re, json, os
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + "/"
 X = {"tarot.html": dict(
   t="Free Tarot Card Reading in Hindi: हाँ या ना, प्यार, शादी, नौकरी | फ्री टैरो कार्ड रीडिंग",
-  d="वो मेरे बारे में क्या सोचते हैं? नौकरी मिलेगी? अपना सवाल लिखिए, 78 में से 3 कार्ड ख़ुद चुनिए और जवाब हिंदी में तुरंत पढ़िए। पहले 11 सवाल फ्री, लॉगिन नहीं।",
+  d="वो मेरे बारे में क्या सोचते हैं? नौकरी मिलेगी? अपना सवाल लिखिए, 78 में से 3 कार्ड ख़ुद चुनिए और जवाब हिंदी में तुरंत पढ़िए। पहले 3 सवाल फ्री, लॉगिन नहीं।",
   lead=("मन में एक सवाल रखिए, तीन कार्ड चुनिए।", "हिंदी में फ्री टैरो रीडिंग: मन में एक सवाल रखिए, तीन कार्ड चुनिए।"),
   s=("रीडिंग कैसी मिलती है, एक नमूना", "नमूना प्रश्न: नौकरी बदलूँ या अभी रुकूँ?", [("tarot-two-of-swords.html", "two-of-swords", "टू ऑफ़ स्वॉर्ड्स", "अभी की स्थिति"), ("tarot-four-of-cups.html", "four-of-cups", "फ़ोर ऑफ़ कप्स", "रुकावट"), ("tarot-eight-of-pentacles.html", "eight-of-pentacles", "एट ऑफ़ पेंटाकल्स", "परिणाम")],
      "आप दो विकल्पों के बीच अटके हैं और फ़ैसला टल रहा है। रुकावट यह है कि काम से ऊब में सामने आया मौक़ा भी नज़र से छूट सकता है। आख़िरी कार्ड मेहनत और हुनर का है: अगले 1–4 हफ़्ते अपना हुनर निखारिए, जो मौक़े सामने हैं उन्हें लिखकर तुलना कीजिए, फिर फ़ैसला लीजिए।",
      "यह सिर्फ़ नमूना है। आपकी रीडिंग आपके प्रश्न और आपके चुने कार्डों से बनती है।", "टैरो कार्ड")),
- "en/tarot.html": dict(t=None, d="What does he feel about me? Will I get the job? Write your question, pick 3 of the 78 cards yourself and read the answer at once: love, ex, career, marriage. First 11 questions free, no login.", lead=None,
+ "en/tarot.html": dict(t=None, d="What does he feel about me? Will I get the job? Write your question, pick 3 of the 78 cards yourself and read the answer at once: love, ex, career, marriage. First 3 questions free, no login.", lead=None,
   s=("What a reading looks like: a sample", "Sample question: should I change my job or stay for now?", [("en/tarot-two-of-swords.html", "two-of-swords", "Two of Swords", "Where you are"), ("en/tarot-four-of-cups.html", "four-of-cups", "Four of Cups", "What blocks you"), ("en/tarot-eight-of-pentacles.html", "eight-of-pentacles", "Eight of Pentacles", "Outcome")],
      "You are stuck between two options and the decision keeps moving. The block is boredom: an offer already in front of you may be missed. The last card is about effort and skill: spend the next 1–4 weeks sharpening your work, write down and compare the offers you have, then decide.",
      "This is only a sample. Your reading is made from your own question and the cards you pick.", "tarot card"))}

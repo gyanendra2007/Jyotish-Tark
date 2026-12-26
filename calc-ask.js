@@ -175,7 +175,7 @@
     const k = ORDER.find((x) => Q[x].k.test(t.normalize("NFC")));
     if (k) { ms.innerHTML = ""; const d = out.querySelector(`[data-q="${k}"]`); d.open = true; d.scrollIntoView({ block: "start" }); d.firstElementChild.focus({ preventScroll: true }); return; }
     asked = t; C.track("ask_unmatched", {});
-    ms.innerHTML = `<p>इस सवाल का तैयार उत्तर यहाँ नहीं है। AI वाले ज्योतिष एक्सपर्ट से मुफ़्त पूछ सकते हैं, या ज्योतिषी ज्ञानेन्द्र सिंह तोमर से लिखित उत्तर ले सकते हैं। उनका उत्तर 24 घंटे में WhatsApp पर आता है।</p><div class="gm-go"><button type="button" class="kn-btn line" data-chat>एक्सपर्ट से मुफ़्त पूछें</button>${paid(" line")}</div>`;
+    ms.innerHTML = `<p>इस सवाल का तैयार उत्तर यहाँ नहीं है। AI वाले ज्योतिष एक्सपर्ट से पूछ सकते हैं, या ज्योतिषी ज्ञानेन्द्र सिंह तोमर से लिखित उत्तर ले सकते हैं। उनका उत्तर 24 घंटे में WhatsApp पर आता है।</p><div class="gm-go"><button type="button" class="kn-btn line" data-chat>एक्सपर्ट से पूछें</button>${paid(" line")}</div>`;
   });
   let asked = "";
   out.addEventListener("click", (e) => {

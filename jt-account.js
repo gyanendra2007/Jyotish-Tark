@@ -121,7 +121,7 @@
       "<div><b>" + T("मेरी राशि", "My sign") + "</b>" + T("आपकी राशि हर फ़ोन पर याद रहे", "Your sign remembered on every device") + "</div></div>" +
       '<div class="ja-g" id="jaG"><span class="ja-small">' + T("Google बटन लोड हो रहा है…", "Loading the Google button…") + "</span></div>" +
       '<p class="ja-err" id="jaE" role="alert">' + esc(msg || "") + "</p>" +
-      '<p class="ja-small">' + T("हम Google से केवल आपका नाम, ईमेल और फ़ोटो लेते हैं। बिना खाते के भी सब मुफ़्त टूल, AI और राशिफल वैसे ही चलते हैं। ", "We get only your name, email and photo from Google. All free tools, the AI and horoscopes work without an account too. ") +
+      '<p class="ja-small">' + T("हम Google से केवल आपका नाम, ईमेल और फ़ोटो लेते हैं। बिना खाते के भी सब मुफ़्त टूल, टैरो और राशिफल वैसे ही चलते हैं। ", "We get only your name, email and photo from Google. All free tools, tarot and horoscopes work without an account too. ") +
       '<a href="' + ROOT + (EN ? "en/" : "") + 'privacy-policy.html">' + T("गोपनीयता नीति", "Privacy policy") + "</a></p></div>";
     var box = host.querySelector("#jaG"), err = host.querySelector("#jaE");
     loadGsi().then(function () {
@@ -139,6 +139,7 @@
     var u = a.user || {}, first = (u.name || u.email || "?").trim();
     host.innerHTML = '<div class="ja-card"><div class="ja-me">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="" referrerpolicy="no-referrer">' : '<span class="av">' + esc(first.charAt(0)) + "</span>") +
       "<div><b>" + (document.documentElement.lang === "bn" ? "নমস্কার, " : T("नमस्ते, ", "Namaste, ")) + esc(first.split(" ")[0]) + " </b><small>" + esc(u.email || "") + '</small></div><span class="sp"></span><button type="button" class="ja-btn" data-a="out">' + T("लॉग आउट", "Log out") + "</button></div></div>" +
+      '<div id="jaM" style="margin:0 0 18px"></div>' +
       '<div class="ja-card"><h2>' + T("मेरी रिपोर्ट", "My reports") + '</h2><p class="mu">' + T("इस ईमेल से खरीदी गई रिपोर्ट, और जो ऑर्डर आपने जोड़े।", "Reports bought with this email, plus orders you added.") + '</p><div class="ja-list" id="jaO"><div class="ja-sk"></div></div>' +
       "<details><summary>" + T("पुराना ऑर्डर जोड़ें (दूसरे ईमेल या बिना ईमेल वाला)", "Add an older order (other email or none)") + '</summary><form class="ja-f" id="jaAt" novalidate><label>' + T("ऑर्डर नंबर", "Order number") + '<input name="o" placeholder="JT…" autocomplete="off"></label><label>' + T("भुगतान वाला मोबाइल नंबर", "Mobile number used to pay") + '<input name="p" type="tel" placeholder="98XXXXXXXX"></label><div class="full"><button class="ja-btn p" type="submit">' + T("जोड़ें", "Add") + '</button><p class="ja-err" role="alert"></p></div></form></details></div>' +
       '<div class="ja-card"><h2>' + T("मेरी कुंडलियाँ", "My charts") + '</h2><p class="mu">' + T("जन्म विवरण सहेजिए — फिर ज्योतिष एक्सपर्ट से एक टैप में पूछिए।", "Save birth details — then ask Jyotish Expert in one tap.") + '</p><div class="ja-list" id="jaC"></div>' +
@@ -149,12 +150,13 @@
       '<div class="ja-card"><h2>' + T("मेरी राशि", "My sign") + '</h2><p class="mu">' + T("होम पेज पर “आपका आज” इसी राशि से दिखेगा — हर फ़ोन पर।", "“Your day today” on the home page uses this sign — on every device.") + '</p><div class="ja-rp" id="jaR"></div></div>' +
       '<p class="ja-del">' + T("खाता बंद करना है? ", "Want to close your account? ") + '<button type="button" data-a="del">' + T("खाता और सहेजा डेटा हटाएँ", "Delete my account and saved data") + '</button><span id="jaDel"></span></p>';
     charts_(); rashi_(); orders_(); attach_(); add_();
+    (function () { var m = host.querySelector("#jaM"), go = function () { window.JTMember.account(m); }; if (window.JTMember) return go(); var s = document.createElement("script"); s.src = ROOT + "jt-member.js?v=1"; s.onload = go; document.head.appendChild(s); })();
     host.onclick = function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return;
       var k = b.dataset.a;
       if (k === "out") logout().then(function () { signin(host); });
       else if (k === "del") { host.querySelector("#jaDel").innerHTML = " " + T("पक्का? यह वापस नहीं होगा।", "Sure? This can't be undone.") + ' <button type="button" data-a="del2">' + T("हाँ, हटाएँ", "Yes, delete") + "</button>"; }
-      else if (k === "del2") call("delete").then(function () { set(null); rashiLocal(null); signin(host, T("आपका खाता और सहेजा डेटा हटा दिया गया।", "Your account and saved data were deleted.")); });
+      else if (k === "del2") call("delete").then(function (r) { if (r && r.error === "autopay") { host.querySelector("#jaDel").textContent = " " + T("पहले सदस्यता का ऑटो-पे बंद नहीं हो सका, इसलिए खाता नहीं हटाया। थोड़ी देर बाद फिर कोशिश करें।", "The membership auto-pay could not be stopped, so the account was not deleted. Please try again later."); return; } set(null); rashiLocal(null); signin(host, T("आपका खाता और सहेजा डेटा हटा दिया गया।", "Your account and saved data were deleted.")); });
       else if (k === "rm") removeChart(b.dataset.id).then(charts_), charts_();
       else if (k === "ai") { var c = charts().filter(function (x) { return x.id === b.dataset.id; })[0]; if (c) askChart(c); }
       else if (k === "r") { var r = +b.dataset.r; rashiLocal(r); save({ rashi: r }); rashi_(); }

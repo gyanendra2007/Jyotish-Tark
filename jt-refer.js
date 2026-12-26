@@ -58,8 +58,8 @@
     if (!r || !r.code) { shell(title, "<p>" + T(r && r.error === "off" ? "यह सुविधा अभी बंद है।" : "अभी जानकारी नहीं आ सकी। इंटरनेट जाँचकर फिर खोलिए।", r && r.error === "off" ? "This is switched off right now." : "Couldn't load this. Check the connection and open it again.") + "</p>"); return; }
     ls("jt-gift", r.gifts > 0 ? "1" : null);
     var url = "https://jyotishtark.in/" + (EN ? "en/?" : "?lang=hi&") + "dost=" + r.code;
-    var text = T("यह देखिए — ज्योतिष तर्क पर AI से अपनी कुंडली के प्रश्न पूछ सकते हैं, और फ़ोन की तरह बात भी कर सकते हैं। शुरू के प्रश्न मुफ़्त हैं। इस लिंक से जाएँगे तो हम दोनों को एक इनाम मिलेगा: ",
-      "Have a look — on Jyotish Tark you can ask an AI about your kundali, and even talk to it like a phone call. The first questions are free. If you use this link we both get a gift: ") + url;
+    var text = T("यह देखिए — ज्योतिष तर्क पर AI से अपनी कुंडली के प्रश्न पूछ सकते हैं, और फ़ोन की तरह बात भी कर सकते हैं। टैरो के 3 प्रश्न और पहली कॉल के 2 मिनट मुफ़्त हैं। इस लिंक से जाएँगे तो हम दोनों को एक इनाम मिलेगा: ",
+      "Have a look — on Jyotish Tark you can ask an AI about your kundali, and even talk to it like a phone call. 3 tarot questions and the first 2 call minutes are free. If you use this link we both get a gift: ") + url;
     var b = shell(title,
       (r.gifts > 0 ? '<div class="jtrf-get"><b>' + T("आपके पास " + r.gifts + " इनाम है। क्या चाहिए?", "You have " + r.gifts + (r.gifts === 1 ? " gift" : " gifts") + ". Which would you like?") + '</b><div class="jtrf-two"><button type="button" class="jtrf-b" data-sp="call">📞 ' + T("2 मिनट कॉल", "2 call minutes") + '</button><button type="button" class="jtrf-b" data-sp="ai">💬 ' + T("3 AI प्रश्न", "3 AI questions") + "</button></div></div>" : "") +
       "<p>" + T("नया दोस्त आपके लिंक से आकर पहला प्रश्न पूछे या 30 सेकंड कॉल करे, तो आप दोनों को 1-1 इनाम: <b>2 मिनट कॉल</b> या <b>3 AI प्रश्न</b>, जो पसंद हो।", "When a new friend opens your link and asks a first question, or talks on a call for 30 seconds, you each get a gift: <b>2 call minutes</b> or <b>3 AI questions</b>, your choice.") + "</p>" +
@@ -83,8 +83,8 @@
       var kind = s.dataset.sp;
       [].forEach.call(b.querySelectorAll("[data-sp]"), function (x) { x.disabled = true; });
       post(kind).then(function (n) {
-        if (n && n.ok) { track("refer_spend", { kind: kind }); if (o.onSpent) try { o.onSpent(kind); } catch (x) { /* */ } }
-        if (ov) draw(n, o, title, n && n.ok ? (kind === "ai" ? T("3 प्रश्न जुड़ गए। मुफ़्त प्रश्न पूरे होने पर ये अपने-आप काम आएँगे।", "3 questions added. They are used by themselves after your free ones.") : T("2 मिनट जुड़ गए। अगली कॉल में काम आएँगे।", "2 minutes added. They are ready for your next call.")) : T("इनाम नहीं बचा है।", "No gift left."), !(n && n.ok));
+        if (n && n.ok) { track("refer_spend", { kind: kind }); if (kind === "ai") ls("jt-refq", "1"); if (o.onSpent) try { o.onSpent(kind); } catch (x) { /* */ } }
+        if (ov) draw(n, o, title, n && n.ok ? (kind === "ai" ? T("3 प्रश्न जुड़ गए। अगले प्रश्नों में ये अपने-आप काम आएँगे।", "3 questions added. They are used by themselves for your next questions.") : T("2 मिनट जुड़ गए। अगली कॉल में काम आएँगे।", "2 minutes added. They are ready for your next call.")) : T("इनाम नहीं बचा है।", "No gift left."), !(n && n.ok));
       }).catch(function () { draw(r, o, title, T("नहीं हो सका। इंटरनेट जाँचकर फिर दबाएँ।", "That didn't work. Check the connection and try again."), true); });
     };
   }
@@ -93,7 +93,7 @@
   function welcome() {
     track("refer_land");
     var b = shell("🙏 " + T("आपके दोस्त ने आपको यहाँ भेजा है", "A friend sent you here"),
-      "<p>" + T("अपना पहला प्रश्न पूछिए या ज्योतिष एक्सपर्ट से कॉल पर बात कीजिए। शुरू के 11 प्रश्न और पहली कॉल के 2 मिनट वैसे भी मुफ़्त हैं।", "Ask your first question, or talk to Jyotish Expert on a call. Your first 11 questions and first 2 call minutes are free anyway.") + "</p><p>" +
+      "<p>" + T("अपना पहला प्रश्न पूछिए या ज्योतिष एक्सपर्ट से कॉल पर बात कीजिए। टैरो के 3 प्रश्न और पहली कॉल के 2 मिनट मुफ़्त हैं।", "Ask your first question, or talk to Jyotish Expert on a call. 3 tarot questions and the first 2 call minutes are free.") + "</p><p>" +
       T("इसके बाद आप और आपके दोस्त, दोनों को 1-1 इनाम मिलेगा: 2 मिनट कॉल या 3 AI प्रश्न।", "After that you and your friend each get a gift: 2 call minutes or 3 AI questions.") + '</p><div class="jtrf-two"><button type="button" class="jtrf-b go" data-w="ask">💬 ' + T("प्रश्न पूछें", "Ask a question") + '</button><button type="button" class="jtrf-b" data-w="call">📞 ' + T("कॉल करें", "Make a call") + "</button></div>");
     b.onclick = function (e) {
       var w = e.target.closest("[data-w]"); if (!w) return; close(); var n = 0;

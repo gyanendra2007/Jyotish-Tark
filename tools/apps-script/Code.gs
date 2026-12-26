@@ -431,10 +431,10 @@ const AI_PROMPT_URL = SITE + "ai-prompt.txt";
 const AI_FALLBACK = "You are the AI helper on jyotishtark.in, a Vedic astrology website (astrologer Gyanendra Singh Tomar, Lucknow). Read charts only the Vedic Parashari way (Lahiri ayanamsa, whole-sign houses, Vimshottari dasha) exactly as FACTS give them — never KP or Western; never compute positions yourself. Reply in the visitor's language ({{LANG}} page), briefly and kindly. Guide them to the free tools (kundali-form.html, panchang.html, rashifal.html, jyotish-calculators.html) or a consultation (consultation.html). No guarantees, no fear, no medical/legal/financial advice, never invent prices or give phone numbers.";
 function aiPrompt(lang) {
   const cache = CacheService.getScriptCache();
-  let t = cache.get("ai:prompt26");
+  let t = cache.get("ai:prompt27");
   if (!t) {
     try { const r = UrlFetchApp.fetch(AI_PROMPT_URL + "?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) t = r.getContentText(); } catch (x) { /* use the short copy */ }
-    if (t) { try { cache.put("ai:prompt26", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
+    if (t) { try { cache.put("ai:prompt27", t.slice(0, 90000), 900); } catch (x) { /* too big for cache: fine */ } } else t = AI_FALLBACK;
   }
   return t.replace(/\{\{LANG\}\}/g, lang === "en" ? "English" : lang === "bn" ? "Bengali (বাংলা, in Bengali script)" : "Hindi");
 }
@@ -627,7 +627,7 @@ function aiQuota(b) {
 // The ₹1 is an add-on of the subscription and the first ₹99 is taken MEM_TRIAL_H hours later (start_at). One trial per account and per phone.
 // "I don't like it" during the trial: the auto-pay is cancelled and the ₹1 goes back by itself. Tarot: TAROT_FREE questions without login.
 // MEMBER_ON = false brings back the older "11 free questions, then ₹11" way.
-const MEMBER_ON = false, MEM_DAY = 30, MEM_TRIAL_H = 24, MEM_GRACE = 2 * 864e5, TAROT_FREE = 3, SHEET_MEM = "AI Members";
+const MEMBER_ON = true, MEM_DAY = 30, MEM_TRIAL_H = 24, MEM_GRACE = 2 * 864e5, TAROT_FREE = 3, SHEET_MEM = "AI Members";
 const MHEAD = ["Email", "Name", "Phone", "Order ID", "Subscription", "Status", "Trial taken", "Trial ends", "Open until", "Next charge", "Day", "Used that day", "Questions in all", "Months paid", "Refund", "Checked", "Started"];
 function memPlan() {
   const pr = PropertiesService.getScriptProperties(), id = String(pr.getProperty("RZP_KEY_ID") || ""), m = String(pr.getProperty("RZP_PLAN_MEMBER") || "").split("|");
@@ -762,7 +762,7 @@ function hasChart(b) {
   const c = String(b.ctx || "");
   if (b.persona === "num") return /NUMEROLOGY REPORT|मूलांक|mulank|life path|भाग्यांक/i.test(c) && !/No numerology report yet/.test(c);
   if (b.persona === "kp") return !/No KP chart yet/.test(c) && /KP CHART|sub[- ]lord|उप-?स्वामी|cusp/i.test(c);
-  return /\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|looking at this match now/m.test(c) || /ILLNESS RULE|DOUBT RULE|MONEY-RISK RULE/.test(c);
+  return /PLANETS: Sun|^VISITOR'S OWN|looking at this match now/m.test(c) || /ILLNESS RULE|DOUBT RULE|MONEY-RISK RULE/.test(c);
 }
 const BARE_RULE = {
   chart: "\n\nLAST CHECK, NO CHART (above every other rule on readings): the visitor's birth chart is NOT with this message. You read a person's life only from their chart. If the question is about the visitor's or somebody's own life, future, relationship, work, money, health, luck, day or remedy, give NO reading, no tendency, no period, no card, no question chart: write one or two warm sentences saying that you answer such a question only after seeing the chart, and that date, time and city of birth are needed, then on a line of its own exactly [NEED-CHART] and nothing after it. If it is a GENERAL question (what a term, yoga, planet or house means, how a method works, a festival, vrat, puja vidhi, mantra or story, today's panchang, a muhurat for a named work, this website, a price, a payment), answer it fully and usefully in 100 to 200 words, without saying anything about the visitor's own life, and never write [NEED-CHART].",
