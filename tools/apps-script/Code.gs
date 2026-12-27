@@ -72,6 +72,8 @@ const PRODUCTS = {
   mahinaauto: { name: "Mera Mahina - monthly auto-pay", page: "mera-mahina.html", inr: 49, usd: null, sub: true },  // Razorpay subscription, see setupAutopay()
   member:   { name: "Jyotish Expert membership", page: "account.html", inr: 99, usd: null, sub: true },  // ₹1 for one day, then ₹99 a month by auto-pay; see memStart()
   wallet:   { name: "Wallet top-up", page: "account.html", inr: 1, usd: null, svc: true },  // qty = rupees (W_MIN to W_MAX); see wTopup()
+  chatd:    { name: "Chat, 3 days",  page: "account.html", inr: 29, usd: null, svc: true, days: 3 },    // one payment, no auto-pay; opens in passOpen()
+  chatm:   { name: "Chat, 30 days", page: "account.html", inr: 99, usd: null, svc: true, days: 30 },
   aicall:   { name: "AI voice call 10 min", page: "index.html",         inr: 99,   usd: null, svc: true },  // ₹99 = 10 minutes (unused minutes stay for the next call)
   aimin:    { name: "AI voice call minutes", page: "index.html",        inr: 11,   usd: null, svc: true },  // ₹11 a minute; qty = minutes (3–60)
   aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // sold until 26 Dec 2026; questions already bought still work
@@ -191,6 +193,12 @@ function create(b) {
     if (wBal(who.v[0]).INR + q > W_TOP) return { ok: false, error: "full", max: W_TOP };
     list = q; b.email = String(who.v[0]).toLowerCase(); b.name = b.name || who.v[1] || "Customer"; b.extra = {}; b.wallet = false;
   }
+  if (P.days) {                   // days of chat belong to a signed-in account too
+    const who = b.token ? acBySession(b.token) : null; if (!who) return { ok: false, error: "session" };
+    const cur0 = memSync(String(who.v[0]).toLowerCase(), true);
+    if (cur0.active && (cur0.live || cur0.until - Date.now() > 7 * 864e5)) return { ok: false, error: "active", mem: cur0 };
+    b.email = String(who.v[0]).toLowerCase(); b.name = b.name || who.v[1] || "Member"; b.extra = {};
+  }
   const phone = cleanPhone(b.phone);
   if (!phone) return { ok: false, error: "phone" };
   const name = clip(b.name, 100);
@@ -239,7 +247,7 @@ function create(b) {
   if (b.wallet === true) return walletBuy(b, row, cur, amount, oid);
 
   let PM = payMode();
-  if (b.product === "wallet" && (PM !== "razorpay" || !/^rzp_live_/.test(String(PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID") || "")))) return { ok: false, error: "later" };
+  if ((b.product === "wallet" || P.days) && (PM !== "razorpay" || !/^rzp_live_/.test(String(PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID") || "")))) return { ok: false, error: "later" };
   const keyId = PropertiesService.getScriptProperties().getProperty("RZP_KEY_ID") || "";
   // while testing with rzp_test_ keys, only the owner's own number gets the (fake-money) test checkout;
   // every real customer keeps paying by UPI, so nobody can unlock a report with a test payment
@@ -249,7 +257,7 @@ function create(b) {
       notes: { product: b.product, name: clip(name, 60), phone: clip(phone, 20), code: code ? ctype + " " + code : "" } });
     if (r.code >= 300 || !r.json.id) {
       // Razorpay refused (wrong key, account on hold, network): the customer still pays by UPI, and you get one email an hour about it
-      rzpAlert((r.json && r.json.error && r.json.error.description) || "HTTP " + r.code); if (b.product === "wallet") return { ok: false, error: "later" }; PM = "upi";
+      rzpAlert((r.json && r.json.error && r.json.error.description) || "HTTP " + r.code); if (b.product === "wallet" || P.days) return { ok: false, error: "later" }; PM = "upi";
     } else {
     row[3] = "CREATED"; row[25] = "RZP " + r.json.id; sheet(SHEET_ORDERS, HEAD).appendRow(row);
     return { ok: true, razorpay: true, order_id: oid, rzp_order_id: r.json.id, key_id: keyId, amount: amount, currency: cur, list: list,
@@ -294,6 +302,7 @@ function rzpCheck(sh, rowNo, v) {
   if (v[3] === "PAID" || v[3] === "FREE" || !rz) return v[3];
   const r = rzp("get", "/orders/" + rz[1]), st = r.json && r.json.status;   // created | attempted | paid
   if (st !== "paid") { const n = st === "attempted" ? "ATTEMPTED" : "CREATED"; if (st && n !== v[3]) sh.getRange(rowNo, 4).setValue(n); return st ? n : v[3]; }
+  if ((PROD(v[2]) || {}).days) passOpen(v);
   if (v[2] === "wallet") wTopup(v);   // before the order is marked: if this fails, the next check does it
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   let first = false;
@@ -304,7 +313,7 @@ function rzpCheck(sh, rowNo, v) {
     let bk = null; if (CALLS[v[2]]) { try { v[3] = "PAID"; bk = bkSettle(v); } catch (e3) { bk = null; } }
     const booked = bk && bk.status === "BOOKED" ? bk : null;
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (booked ? "📅 " + booked.label_en + " — ₹" : "✅ Razorpay ₹") + v[4] + " — " + P.name + " — " + v[12],
-      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (booked ? "\n\n📅 CALL TIME: " + booked.label_en + " (India time). It is in your Google Calendar. Move or cancel: " + SITE + "wallet-admin.html" : v[2] === "wallet" ? "\nThe money is in the customer's wallet on the website. Nothing for you to do." : P.svc ? "\n\nNo time is fixed yet: " + (CALLS[v[2]] ? "the customer can pick one on their page. If they do not, contact them to fix it." : "fix it with the customer on WhatsApp.") : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : "") +
+      v[12] + " (" + v[13] + ") paid ₹" + v[4] + " for " + P.name + ".\nOrder: " + v[1] + (booked ? "\n\n📅 CALL TIME: " + booked.label_en + " (India time). It is in your Google Calendar. Move or cancel: " + SITE + "wallet-admin.html" : v[2] === "wallet" ? "\nThe money is in the customer's wallet on the website. Nothing for you to do." : P.days ? "\nThe chat has opened for them by itself and ends by itself. Nothing for you to do." : P.svc ? "\n\nNo time is fixed yet: " + (CALLS[v[2]] ? "the customer can pick one on their page. If they do not, contact them to fix it." : "fix it with the customer on WhatsApp.") : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : "") +
       "\n\nWhatsApp: https://wa.me/" + wa + "\nCustomer's link: " + SITE + P.page + "?jtpaid=" + v[2] + "&order_id=" + v[1]);
   } catch (x) { /* the sheet row is the record */ }
   return "PAID";
@@ -719,7 +728,7 @@ function memStart(b) {
   const email = String(who.v[0]).toLowerCase(), phone = cleanPhone(b.phone), p10 = String(phone || "").replace(/\D/g, "").slice(-10), name = clip(b.name || who.v[1] || "Member", 100);
   if (p10.length !== 10) return { ok: false, error: "phone" };
   if (b.agree !== true) return { ok: false, error: "agree" };
-  const cur = memSync(email, true); if (cur.active && (cur.live || cur.status === "wallet")) return { ok: true, active: true, mem: cur };
+  const cur = memSync(email, true); if (cur.active && (cur.live || /^(wallet|pass)$/.test(cur.status))) return { ok: true, active: true, mem: cur };
   const plan = memPlan(); if (!plan) return { ok: false, error: "sub off" };
   // the same phone cannot take the ₹1 day again with another account
   const sh = sheet(SHEET_MEM, MHEAD), n = sh.getLastRow() - 1, taken = n > 0 && sh.getRange(2, 1, n, 7).getValues().some(function (x) { return x[6] && (String(x[0]) === email || String(x[2]).replace(/\D/g, "").slice(-10) === p10); });
@@ -761,6 +770,16 @@ function memStop(email, back) {
   try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Membership stopped — " + r0.v[1], r0.v[1] + " (" + email + ") stopped the chat membership" + (back ? "; ₹1 refund: " + ref : "") + ".\nNothing for you to do" + (ref === "ask owner" ? " except the ₹1 refund (see the other email)." : ".")); } catch (x) { /* */ }
   return { ok: true, refund: ref ? (ref === "ask owner" ? "later" : "done") : "", mem: memOut(memRow(email).v) };
 }
+// 3 or 30 days of chat bought once (chatd, chatm): opens the chat one time per order, however often the order is checked; no auto-pay
+function passOpen(v) {
+  const email = String(v[14] || "").toLowerCase(), days = num0((PROD(v[2]) || {}).days); if (!email || !days) return;
+  rfLock(function () {
+    const x = memRow(email), m = x.v || [email, "", "", "", "", "", "", 0, 0, 0, "", 0, 0, 0, "", 0, ""], now = Date.now(); if (String(m[3]) === String(v[1])) return;
+    m[1] = clip(v[12] || m[1] || "Member", 100); m[2] = "'" + String(v[13] || m[2]).replace(/\D/g, "").slice(-10);
+    m[3] = v[1]; m[4] = ""; m[5] = "pass"; m[7] = 0; m[8] = Math.max(now, num0(m[8])) + days * 864e5; m[9] = 0; m[13] = num0(m[13]); m[14] = ""; m[15] = now; m[16] = new Date();
+    if (x.row) { x.v = m; memPut(x); } else x.sh.appendRow(m); SpreadsheetApp.flush();
+  });
+}
 // ₹99 from the wallet = 30 days of chat; no auto-pay, it simply ends
 function memWallet(b, who, email) {
   if (!MEMBER_ON) return { ok: false, error: "sub off" };
@@ -769,7 +788,7 @@ function memWallet(b, who, email) {
   rfLock(function () {
     const bal = wBal(email).INR; if (bal < price) { res = { ok: false, error: "balance", need: price, balance: bal }; return; }
     const x = memRow(email), v = x.v || [email, clip(who.v[1] || "Member", 100), "", "", "", "", "", 0, 0, 0, "", 0, 0, 0, "", 0, ""], now = Date.now();
-    if (x.v && String(v[5]) === "wallet" && num0(v[8]) - now > 7 * 864e5) { res = { ok: false, error: "active", mem: memOut(v) }; return; }   // renewing is possible in the last week
+    if (x.v && /^(wallet|pass)$/.test(String(v[5])) && num0(v[8]) - now > 7 * 864e5) { res = { ok: false, error: "active", mem: memOut(v) }; return; }   // renewing is possible in the last week
     const oid = "JTMEMBER" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyMMddHHmmss") + rand(4), left = wAdd(email, "INR", -price, "purchase", oid + " · Chat, 30 days");
     v[3] = oid; v[4] = ""; v[5] = "wallet"; v[7] = 0; v[8] = Math.max(now, num0(v[8])) + 30 * 864e5; v[9] = 0; v[13] = num0(v[13]) + 1; v[14] = ""; v[15] = now; v[16] = new Date();
     if (x.row) { x.v = v; memPut(x); } else x.sh.appendRow(v);
@@ -789,6 +808,8 @@ function memAct(b) {
     const m = who ? memSync(email, b.fresh === true) : memOut(null), o = { ok: true, on: MEMBER_ON, signed: !!who, mem: m, price: PRODUCTS.member.inr, months: SUB_MONTHS };
     if (!m.active) { const q = aiQuota({ token: b.token, sid: b.sid, aiq: b.aiq, owner: b.owner }); o.can = !!q.ok; }   // gift or older ₹11 questions, or the owner
     else o.can = m.used < MEM_DAY;
+    if (who && !m.active) try { o.wallet = wBal(email).INR; } catch (x) { /* the wallet is optional */ }
+    o.p3 = PRODUCTS.chatd.inr; o.p30 = PRODUCTS.chatm.inr;
     return o;
   }
   return { ok: false, error: "op" };
@@ -1920,7 +1941,7 @@ function acOrders(r, data) {
     const st = v[i][3]; if (st !== "PAID" && st !== "FREE") continue;
     const id = String(v[i][1]);
     if (String(v[i][14]).toLowerCase() !== email && !extra[id]) continue;
-    if (v[i][2] === "member" || v[i][2] === "wallet") continue;   // the membership has its own card on the account page
+    if (v[i][2] === "member" || v[i][2] === "wallet" || (PROD(v[i][2]) || {}).days) continue;   // the membership has its own card on the account page
     const p = PROD(v[i][2]) || {};
     list.push({ id: id, product: v[i][2], title: p.name || v[i][2], page: p.page || "", name: String(v[i][12] || ""), date: Utilities.formatDate(new Date(v[i][0]), "Asia/Kolkata", "yyyy-MM-dd"), lang: String(v[i][22] || "") });
     if (list.length >= 50) break;
@@ -2253,6 +2274,7 @@ function walletBuy(b, row, cur, amount, oid) {
     out1 = { ok: true, paid: true, wallet: true, order_id: oid, amount: amount, currency: cur, balance: left };
   } finally { lock.releaseLock(); }
   try {
+    if ((PROD(row[2]) || {}).days) { passOpen(row); return out1; }
     const P = PROD(row[2]) || { name: row[2] }, bk = CALLS[row[2]] ? bkSettle(row) : null, on = bk && bk.status === "BOOKED" ? bk : null; let x = {}; try { x = JSON.parse(row[23] || "{}"); } catch (e) { x = {}; }
     if (!/^(aicall|aimin)$/.test(row[2])) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (on ? "📅 " + on.label_en + " — ₹" : "✅ Wallet ₹") + amount + " — " + P.name + " — " + row[12], row[12] + " (" + row[13] + ") paid ₹" + amount + " from the website wallet for " + P.name + ".\nOrder: " + oid + (on ? "\n\n📅 CALL TIME: " + on.label_en + " (India time)." : P.svc ? "\n\nNo time is fixed yet: please contact the customer." : "\nThe report opens for the customer by itself.") + (P.svc && x.msg ? "\n\n" + x.msg : ""));
   } catch (x) { /* the sheets are the record */ }
@@ -2498,7 +2520,7 @@ function markPaid(b) {
   const oid = String(b.order_id || "").trim().toUpperCase();
   const f = findOrder(oid);
   if (!f) return { ok: false, error: "not found" };
-  const v = f.values; if (v[2] === "wallet") wTopup(v);
+  const v = f.values; if (v[2] === "wallet") wTopup(v); if ((PROD(v[2]) || {}).days && v[3] !== "PAID") passOpen(v);
   if (v[3] !== "PAID" && v[3] !== "FREE") {
     f.sh.getRange(f.row, 4).setValue("PAID");
     f.sh.getRange(f.row, 25).setValue(new Date());
