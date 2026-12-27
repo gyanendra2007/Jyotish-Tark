@@ -90,9 +90,15 @@
       row("চন্দ্ররাশি", RS[m.sign - 1]) + row("জন্মনক্ষত্র", NK[m.nak - 1], noTime ? "জন্মসময় অনুযায়ী বদলাতে পারে" : "পদ " + bnNum(m.pada)) +
       (noTime ? "" : row("লগ্ন", RS[lag - 1], LAG[lag - 1])) + (cd && !noTime ? row("চলতি দশা", GN[cd.md.lord] + ", " + GN[cd.ad.lord], ym(cd.ad.end) + " পর্যন্ত") : "") + (noTime ? "" : row("মঙ্গল দোষ", mgT)) + row("সাড়েসাতি", ssT) + "</dl>" +
       (noTime ? "" : '<div class="kn-c">' + chartSvg(lag, by) + "</div>") +
-      '<div class="kn-s"><h2>নয় গ্রহ</h2><table class="bk-t"><thead><tr><th>গ্রহ</th><th>রাশি</th><th>ভাব</th><th>নক্ষত্র</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<div class="kn-s"><h2>নয় গ্রহ</h2><table class="bk-t"><thead><tr><th>গ্রহ</th><th>রাশি</th><th>ভাব</th><th>নক্ষত্র</th></tr></thead><tbody>' + rows + "</tbody></table></div>" + (noTime ? "" : '<div class="kn-s" data-life></div>') +
       '<div class="kn-s"><button type="button" class="kn-btn" data-bk="ask">এই কুণ্ডলী নিয়ে প্রশ্ন করুন</button><button type="button" class="kn-lk" data-bk="call">পণ্ডিত অর্জুনের সঙ্গে কথা বলুন</button></div>' +
       '<p class="kn-s" style="margin-top:16px">পূর্ণ কুণ্ডলী চাই? ১৭ অধ্যায়ের PDF, ₹২৯৯ (ইংরেজি বা হিন্দিতে)। <a href="en/sampurna-kundali.html">নমুনা দেখুন</a></p></div>';
+    if (!noTime && window.JTExplore) try {     // tap-to-read chart and life timeline
+      var xo = { asc: lag, p: {}, sq: [1, 1, 298] }; Object.keys(GN).forEach(function (g) { xo.p[g] = { s: P[g].sign, r: P[g].retro }; });
+      window.JTExplore.chart($(".kn-c", out), xo);
+      xo.birth = +c.dasha.md[0].end - c.dasha.balance.years * 365.25 * 864e5; xo.seq = c.dasha.md.map(function (d) { return { l: d.lord, s: +d.start, e: +d.end, ad: d.ad.map(function (a) { return { l: a.lord, s: +a.start, e: +a.end }; }) }; });
+      window.JTExplore.life($("[data-life]", out), xo);
+    } catch (e) { /* the chart itself stays */ }
     f.hidden = true; document.body.classList.add("kn-done");
     out.onclick = function (e) {
       var b = e.target.closest("[data-bk]"); if (!b) return;

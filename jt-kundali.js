@@ -162,6 +162,15 @@
     document.body.classList.remove("kn-done"); sync();
     var el = $(focus) || $("userName"); F.scrollIntoView({ block: "start" }); window.scrollBy(0, -80); setTimeout(function () { el.focus({ preventScroll: true }); }, 60);
   }
+  // tap-to-read chart and life timeline (jt-explore.js): only hands over what the engine worked out
+  function explore(ctx, ch) {
+    var X = window.JTExplore, o = { asc: ch.Asc.d1 || ch.Asc.rashi, p: {}, sq: [20, 46, 400] }, ms = function (d) { return new Date(d).getTime(); }; if (!X) return;
+    Object.keys(GR).forEach(function (k) { o.p[k] = { s: ch[k].d1 || ch[k].rashi, r: ch[k].retro }; });
+    X.chart($("knChart"), o);
+    var sq = ctx.dasha && ctx.dasha.fullSeq; if (!Array.isArray(sq) || !sq.length) return;
+    o.birth = ms(sq[0].start); o.seq = sq.map(function (m) { return { l: m.lord, s: ms(m.start), e: ms(m.end), ad: (m.antardashas || []).map(function (a) { return { l: a.lord, s: ms(a.start), e: ms(a.end) }; }) }; });
+    var el = document.createElement("div"); el.className = "kn-s"; el.id = "knLife"; $("knTop").appendChild(el); X.life(el, o);
+  }
   function result(ctx) {
     build(); fromDob(); genderIn();
     var c = ctx.chart, full = c.isFullChartMode, vd = ctx.vedicData, nm = /^seeker$/i.test(ctx.name) ? "" : ctx.name, rows = [];
@@ -179,6 +188,7 @@
       "<dl>" + rows.join("") + "</dl>" + '<div class="kn-c" id="knChart"></div><div class="kn-ai" id="knAI"></div>';
     if (full && window.VedicChartAnalyzer) try { $("knChart").innerHTML = window.VedicChartAnalyzer.renderRoyalNorthIndianChart(vd ? vd.chart : c, { lang: EN ? "en" : "hi", userName: ctx.name, chartType: "D1" }); } catch (e) { $("knChart").remove(); }
     else $("knChart").remove();
+    if (full) try { explore(ctx, vd ? vd.chart : c); } catch (e) { console.warn("explore:", e); }
     var n = 0, out = $("masterDossierOutput");
     CH.forEach(function (x) { var a = $("chapter-" + x[0]); if (!a) return; toggle(a, false); if (a.style.display !== "none") a.querySelector(".kn-h i").textContent = ++n; a.querySelector(".kn-h small").textContent = (!full && DATE_ONLY[x[0]]) || T(x[3], x[4]); });
     $("knList").innerHTML = "<h2>" + T("विस्तार से पढ़ें", "Read in detail") + "</h2><p>" + T(n + " अध्याय। जो पढ़ना हो, उस पर दबाइए।", n + " chapters. Tap the one you want to read.") + "</p>";
