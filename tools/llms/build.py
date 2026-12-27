@@ -73,7 +73,7 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 - Sample: [full report sample in Hindi]({U}sample-kundali-full-hi.pdf) · [in English]({U}en/sample-kundali-full.pdf)
 
 ## Payment and refunds
-- In India: UPI, cards or net banking on the website. No account, wallet or balance is needed
+- In India: UPI, cards or net banking on the website. A wallet is optional (sign in, add ₹20 to ₹5,000, pay from the balance); nobody has to use it
 - Outside India: [prices in US dollars]({U}en/international.html), ordered on WhatsApp and paid by PayPal or Wise
 - Refund if a report could not be delivered or a booked call did not take place from our side: [refund policy]({U}refund.html)
 {L('my-report.html','Open a bought report again','with the order number and mobile number, free')}
