@@ -293,7 +293,7 @@
   }
   function save() { try { ss(KEEP, JSON.stringify(R)); } catch (e) { /* too big: fine */ } }
 
-  var CSS = ".tt-ai-gone{display:none!important}.tt-ai-open #jtBotBtn,.tt-ai-open .jtx-fab{display:none!important}";   // the look is in tarot-studio.css
+  var CSS = ".tt-ai-gone{display:none!important}.tt-ai-open #jtBotBtn,.tt-ai-open .jtx-fab{display:none!important}.tt-over.tt-over{margin:18px 0 8px;padding:14px 16px;border:1.5px solid #B8892B;border-radius:8px;background:#fff}.tt-over h3.tt-over-h{margin:0 0 4px;font:600 19px/1.4 var(--jt-sans,Mukta,system-ui,sans-serif);color:#7A1F1F}.tt-over p{margin:0;font-size:17px;line-height:1.6;color:#2B1810}.tt-ai .tt-over{margin-top:12px}.tt-ai-payhost{margin-top:18px}";   // the look is in tarot-studio.css
 
   function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
   function chipsHTML(list) { return list.length ? '<div class="tt-ai-chips">' + list.map(function (s) { return '<button type="button" data-q="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>" : ""; }
@@ -342,12 +342,12 @@
       cards.map(function (c) { return '<section class="tt-cs"><div class="tt-mini" data-ci="' + esc(c[1].card.id) + '" data-rv="' + (c[1].reversed ? 1 : "") + '"></div><div><h4>' + esc(c[0].h.replace(/ [—–-] /, ": ")) + "</h4>" + md(c[0].b.join("\n")) + "</div></section>"; }).join("") + "</details>";
   }
   // while the answer is being written: what each drawn card stands for, so the wait is spent reading
-  function waitCards() {
-    if (R.thread.length > 1 || hardQ(R.q)) return "";
-    return '<ul class="tt-wait">' + turnPicked({ d: R.d }).map(function (p) { var c = p.card, e = R.lang === "en";
+  function cardList(d) {
+    return '<ul class="tt-wait">' + turnPicked({ d: d }).map(function (p) { var c = p.card, e = R.lang === "en";
       if (BNP && !e) return "<li><b>" + esc(cname(c, "bn")) + (p.reversed ? " (উল্টো)" : "") + "</b> " + esc(bnCard(p).m) + "</li>";
       return "<li><b>" + esc(cname(c, R.lang)) + (p.reversed ? (e ? " (reversed)" : " (उल्टा)") : "") + "</b> " + esc(p.reversed ? (e ? c.reversedEn : c.reversedHi) : (e ? c.uprightEn : c.uprightHi)) + "</li>"; }).join("") + "</ul>";
   }
+  function waitCards() { return R.thread.length > 1 || hardQ(R.q) ? "" : cardList(R.d); }
   function paint(host) {
     document.documentElement.classList.add("tt-ai-open");              // the site's floating chat button would cover the ask box
     var w = host.querySelector(".tt-ai");
@@ -355,6 +355,13 @@
     var fb = host.querySelector(".tt-ai-fb");
     if (fb) fb.hidden = R.state !== "fb" && !R.slow && !(R.state === "pay" && R.thread.length < 2);
     w.hidden = R.state === "fb";
+    // the 3 full answers are used: the short meaning of the cards stays free and comes first, the offer after it
+    var over = R.state === "pay" && R.thread.length < 2 && fb && !hardQ(R.q), nt = host.querySelector(".tt-over"), dayOut = R.why && R.why.error === "day";
+    if (over) {
+      if (!nt) { nt = el('<section class="tt-panel tt-over" data-no-en></section>'); fb.insertAdjacentElement("beforebegin", nt); }
+      nt.innerHTML = dayOut ? "<p>" + esc(W3("आज के 30 पूरे उत्तर हो चुके हैं। नीचे इन कार्डों का छोटा मतलब है।", "Today's 30 full answers are used. The short meaning of these cards is below.", "আজকের 30টি পুরো উত্তর শেষ। নিচে এই কার্ডগুলির ছোট অর্থ।")) + "</p>" : "<h3 class=\"tt-over-h\">" + esc(W3("आपके 3 मुफ़्त पूरे उत्तर हो चुके हैं", "Your 3 free full answers are used", "আপনার 3টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("आपके सवाल में कोई गलती नहीं है, दोबारा पूछने की ज़रूरत नहीं। नीचे इन कार्डों का छोटा मतलब मुफ़्त है, और उसके बाद पूरा उत्तर पाने का तरीक़ा।", "Nothing is wrong with your question and there is no need to ask it again. The short meaning of these cards is free below, and after it, how to get the full answer.", "আপনার প্রশ্নে কোনো ভুল নেই, আবার জিজ্ঞেস করতে হবে না। নিচে এই কার্ডগুলির ছোট অর্থ বিনামূল্যে, তারপর পুরো উত্তর পাওয়ার উপায়।")) + "</p>";
+      if (fb.nextElementSibling !== w) fb.insertAdjacentElement("afterend", w);
+    } else if (nt) { nt.remove(); if (fb) fb.insertAdjacentElement("beforebegin", w); }
     var h = "";
     R.thread.forEach(function (m, i) {
       if (m.r === "u" && i > 0) {
@@ -365,11 +372,12 @@
       if (m.r === "a") { var u = R.thread[i - 1] || {}; h += R.state === "care" && i === R.thread.length - 1 ? md(m.t) : lay(m.t, turnPicked(i === 1 ? { d: R.d } : u), hardQ(u.q0 || u.t || R.q)); }
     });
     if (R.state === "wait") h += '<div class="tt-ai-load"><i></i><span>' + esc(R.thread.length < 2 ? T("आपके सवाल के लिए रीडिंग लिखी जा रही है, करीब 15 सेकंड", "Writing the reading for your question, about 15 seconds") : T("उत्तर लिखा जा रहा है…", "Writing the answer…")) + "</span></div>" + waitCards();
+    if (R.state === "pay" && R.pend && R.pend.d) h += '<p class="tt-ai-u">' + esc(R.pend.t) + "</p>" + (dayOut || hardQ(R.pend.t) ? "" : '<div class="tt-over"><h3 class="tt-over-h">' + esc(W3("आपके 3 मुफ़्त पूरे उत्तर हो चुके हैं", "Your 3 free full answers are used", "আপনার 3টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("सवाल में कोई गलती नहीं है। इस सवाल के लिए निकले कार्ड और उनका छोटा मतलब मुफ़्त है:", "Nothing is wrong with your question. The cards drawn for it and their short meaning are free:", "প্রশ্নে কোনো ভুল নেই। এই প্রশ্নের জন্য ওঠা কার্ড ও তাদের ছোট অর্থ বিনামূল্যে:")) + "</p></div>") + cardList(R.pend.d);
     if (R.state === "pay") h += '<div class="tt-ai-payhost"></div>';
     if (R.state === "ok" || R.state === "err" || R.state === "care") {
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>" + (R.pend ? '<p class="tt-ai-u">' + esc(R.pend.t) + '</p><p><button type="button" class="tt-btn" data-again="1">' + esc(W3("फिर कोशिश करें", "Try again", "আবার চেষ্টা করুন")) + "</button></p>" : "");
       if (R.state === "ok") h += offerHTML();
-      h += '<div class="tt-ai-more"><h3>' + esc(T("कुछ और पूछना है?", "Anything else on your mind?")) + "</h3><p>" + esc(T("हर नए सवाल के लिए नए कार्ड निकलते हैं।", "New cards are drawn for every new question.")) + "</p>" + chipsHTML(R.sug || []) + '<form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
+      h += '<div class="tt-ai-more"><h3>' + esc(T("कुछ और पूछना है?", "Anything else on your mind?")) + "</h3><p>" + esc(T("हर नए सवाल के लिए नए कार्ड निकलते हैं।", "New cards are drawn for every new question.")) + (typeof R.left !== "number" ? "" : " <b>" + esc(R.left > 0 ? W3(R.left === 1 ? "अभी 1 मुफ़्त पूरा उत्तर और मिलेगा।" : "अभी " + R.left + " मुफ़्त पूरे उत्तर और मिलेंगे।", R.left + " free full answer" + (R.left > 1 ? "s" : "") + " left.", "আরও " + R.left + "টি বিনামূল্যের পুরো উত্তর পাবেন।") : W3("यह आपका आख़िरी मुफ़्त पूरा उत्तर था। आगे कार्ड और उनका छोटा मतलब मुफ़्त रहेगा, पूरा उत्तर सदस्यता में मिलेगा।", "That was your last free full answer. Cards and their short meaning stay free; full answers come with membership.", "এটি আপনার শেষ বিনামূল্যের পুরো উত্তর ছিল। এরপর কার্ড ও তাদের ছোট অর্থ বিনামূল্যে থাকবে, পুরো উত্তর সদস্যপদে।")) + "</b>") + "</p>" + chipsHTML(R.sug || []) + '<form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
         esc(BNW(T("अपना सवाल लिखें", "Write your question"))) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
     }
     w.innerHTML = h;
@@ -449,18 +457,28 @@
       R.slow = 0;
       var s = split(j.text, hardQ(q));
       if (first) R.thread.push({ r: "u", t: q });
-      R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; save(); keepOld(); paint(host);
+      R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; R.left = !j.mem && typeof j.left === "number" && j.left < 3 ? j.left : undefined; leftNote(R.left); save(); keepOld(); paint(host);
       try { if (window.gtag) window.gtag("event", first ? "tarot_ai_reading" : "tarot_ai_followup", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (e) {
       clearTimeout(t1); clearTimeout(t2); if (R !== me) return; R.slow = 0;
       var m = String(e && e.message || "");
       if (!first) R.thread.pop();
-      if (m === "pay" || m === "day") { if (!first) R.pend = turn; R.why = { error: m, signed: e.signed, trial: e.trial }; R.state = "pay"; save(); paint(host); return; }
+      if (m === "pay" || m === "day") { if (!first) R.pend = turn; R.why = { error: m, signed: e.signed, trial: e.trial }; R.state = "pay"; if (m === "pay") leftNote(0); save(); paint(host); return; }
       if (first) { R.state = "fb"; R.pend = null; save(); paint(host); return; }    // backup reading, quietly
       R.state = "err"; R.pend = m === "slow-down" ? null : turn; R.err = m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — थोड़ी देर बाद फिर पूछें।", "Too many questions in a short time — please ask again a little later.")
         : W3("जवाब नहीं आ सका। आपका सवाल और कार्ड सुरक्षित हैं।", "The answer did not come through. Your question and cards are kept.", "উত্তর আসেনি। আপনার প্রশ্ন ও কার্ড রাখা আছে।"); paint(host);
     });
   }
+  // the line under the "pick cards" button says how things stand before the next question is asked, not after
+  function leftNote(n) {
+    try { if (n === undefined) localStorage.removeItem("jt-tleft"); else localStorage.setItem("jt-tleft", String(n)); } catch (e) { /* */ }
+    var p = document.querySelector(".tt-note[data-tt-hi]"); if (!p) return; p.dataset.h0 = p.dataset.h0 || p.dataset.ttHi; p.dataset.e0 = p.dataset.e0 || p.dataset.ttEn; p.dataset.t0 = p.dataset.t0 || p.textContent;
+    var h = p.dataset.h0, e = p.dataset.e0, b = p.dataset.t0;
+    if (n === 0) { h = "कार्ड और छोटा मतलब मुफ़्त। आपके 3 मुफ़्त पूरे उत्तर हो चुके हैं।"; e = "Cards and a short meaning are free. Your 3 free full answers are used."; b = "কার্ড ও ছোট অর্থ বিনামূল্যে। আপনার 3টি বিনামূল্যের পুরো উত্তর শেষ।"; }
+    else if (n > 0) { h = "मुफ़्त, बिना लॉगिन। " + n + (n === 1 ? " पूरा उत्तर और मिलेगा।" : " पूरे उत्तर और मिलेंगे।"); e = "Free, no login. " + n + " full answer" + (n > 1 ? "s" : "") + " left."; b = "বিনামূল্যে, লগইন ছাড়া। আরও " + n + "টি পুরো উত্তর পাবেন।"; }
+    p.dataset.ttHi = h; p.dataset.ttEn = e; p.textContent = BNP ? b : en() ? e : h;
+  }
+  (function () { var v = null; try { v = localStorage.getItem("jt-tleft"); } catch (e) { /* */ } if (v !== null && /^[0-2]$/.test(v)) { var go = function () { leftNote(+v); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); } })();
   function follow(q, host, chip) {
     if (!R || R.state === "wait") return;
     var cw = care(q);
@@ -472,10 +490,10 @@
   function payCard(host) {
     host.innerHTML = '<div class="tt-ai-mem"></div>'; var box = host.firstElementChild;
     var show = function () {
-      window.JTMember.card(box, { q: R.q, why: R.why, lead: T("टैरो के 3 मुफ़्त प्रश्न पूरे हुए। आपके कार्ड और सवाल सँभालकर रखे हैं, शुरू होते ही पूरा उत्तर यहीं मिलेगा।", "Your 3 free tarot questions are used. Your cards and question are kept; the full answer comes right here as soon as you start."), done: retry });
+      window.JTMember.card(box, { q: R.q, why: R.why, from: "tarot", lead: W3("इन्हीं कार्डों से आपके सवाल का पूरा उत्तर: क्या हो रहा है, रुकावट कहाँ है और अब क्या करें। सवाल और कार्ड सँभालकर रखे हैं।", "The full answer from these same cards: what is happening, where it is stuck and what to do now. Your question and cards are kept.", "এই কার্ডগুলি থেকেই আপনার প্রশ্নের পুরো উত্তর: কী হচ্ছে, কোথায় আটকে আছে আর এখন কী করবেন। প্রশ্ন ও কার্ড রাখা আছে।"), done: retry });
     };
     if (window.JTMember) return show();
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=2"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=3"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
   }
   function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); if (R.pend) run(host, R.pend.t, R.pend); else run(host, R.q); }
   function loadScript(src) {

@@ -237,7 +237,7 @@ window.JT_UPI_OFF = false;
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
-  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=13"; s.defer = true; document.head.appendChild(s); } }
+  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=14"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
   // ---------- simple UPI box (consultation, any old payment-form link) ----------
@@ -773,7 +773,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=169"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=170"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });

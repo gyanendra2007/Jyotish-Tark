@@ -41,7 +41,9 @@ window.JTMember = window.JTMember || (function () {
     ".jtm label.l{display:block;margin:0 0 4px;font-size:16px;font-weight:600}.jtm input[type=tel]{width:100%;min-height:48px;padding:0 12px;border:1px solid #A08A6C;border-radius:8px;background:#fff;color:#2B1810;font:400 17px Mukta,system-ui,sans-serif}" +
     ".jtm label.c{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:16px;line-height:1.5;cursor:pointer}.jtm label.c input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#7A1F1F}" +
     ".jtm .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:8px 16px;border:1.5px solid #7A1F1F;border-radius:8px;background:#7A1F1F;color:#fff;font:600 18px/1.35 Mukta,system-ui,sans-serif;cursor:pointer}.jtm .b:disabled{opacity:.6}.jtm .b.o{margin-top:8px;background:none;color:#7A1F1F;font-size:17px}" +
-    ".jtm .g{min-height:48px;margin:4px 0 8px}.jtm .e{min-height:0;margin:0;color:#B42318;font-size:16px}.jtm .e:not(:empty){margin:8px 0}.jtm a{color:#7A1F1F;font-weight:600}.jtm .n{margin:10px 0 0}";
+    ".jtm .g{min-height:48px;margin:4px 0 8px}.jtm .e{min-height:0;margin:0;color:#B42318;font-size:16px}.jtm .e:not(:empty){margin:8px 0}.jtm a{color:#7A1F1F;font-weight:600}.jtm .n{margin:10px 0 0}" +
+    ".jtm [hidden]{display:none!important}.jtm .ps{margin:12px 0}.jtm label.p{display:flex;gap:12px;align-items:flex-start;margin:0 0 8px;padding:12px;border:1.5px solid #D9C6A0;border-radius:8px;cursor:pointer}.jtm label.p:has(input:checked){border-color:#7A1F1F;background:#FBF6EC}.jtm label.p input{flex:none;width:22px;height:22px;margin:4px 0 0;accent-color:#7A1F1F}.jtm label.p span{display:block;min-width:0}.jtm label.p b{display:block;font-size:18px;font-weight:600;line-height:1.4}.jtm label.p i{margin-right:8px;font-style:normal;font-size:22px;color:#7A1F1F}.jtm label.p small{display:block;margin-top:2px;font-size:15px;line-height:1.5;color:#4A3628}" +
+    ".jtm ol{margin:0 0 12px;padding:0 0 0 22px;list-style:decimal}.jtm li{margin:0;padding:2px 0;font-size:17px;line-height:1.5;color:#2B1810}";
   function css() { if (document.getElementById("jtmCss")) return; var s = document.createElement("style"); s.id = "jtmCss"; s.textContent = CSS; document.head.appendChild(s); }
   function terms(trial) {
     var r = function (a, b) { return "<tr><th scope=\"row\">" + a + "</th><td>" + b + "</td></tr>"; };
@@ -59,19 +61,26 @@ window.JTMember = window.JTMember || (function () {
       return;
     }
     var signed = !!token() && why.signed !== false, trial = why.trial !== false;
-    ga("member_card", { signed: signed ? 1 : 0, trial: trial ? 1 : 0 });
-    var head = trial ? T("₹1 में एक दिन आज़माइए", "Try it for one day, ₹1", "₹1-এ এক দিন ব্যবহার করে দেখুন") : T("सदस्यता, ₹99 महीना", "Membership, ₹99 a month", "সদস্যপদ, মাসে ₹99");
-    host.innerHTML = '<div class="jtm"><h4 tabindex="-1">' + head + "</h4><p>" + (o.lead || (o.q ? T("आपका सवाल सँभालकर रखा है, शुरू होते ही इसका उत्तर मिलेगा।", "Your question is kept; it is answered as soon as you start.", "আপনার প্রশ্ন রাখা আছে, শুরু হলেই এর উত্তর পাবেন।") : T("ज्योतिष एक्सपर्ट से चैट सदस्यों के लिए है।", "Chat with our Jyotish Experts is for members.", "জ্যোতিষ এক্সপার্টের সঙ্গে চ্যাট সদস্যদের জন্য।"))) + "</p>" + (signed ? terms(trial) : "") +
-      (signed ? '<form novalidate><label class="l" for="jtmP">' + T("मोबाइल नंबर", "Mobile number", "মোবাইল নম্বর") + '</label><input id="jtmP" name="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" value="' + esc(ls("jt-ph") || "") + '"><label class="c"><input type="checkbox" name="a"><span>' +
+    var pick = o.pick || "auto";
+    ga("member_card", { signed: signed ? 1 : 0, trial: trial ? 1 : 0, from: o.from || "" });
+    var opt = function (v, big, name, text) { return '<label class="p"><input type="radio" name="jtmW" value="' + v + '"' + (pick === v ? " checked" : "") + '><span><b><i>' + big + "</i>" + name + "</b><small>" + text + "</small></span></label>"; };
+    host.innerHTML = '<div class="jtm"><h4 tabindex="-1">' + (o.title || (o.q ? T("इस सवाल का पूरा उत्तर", "The full answer to this question", "এই প্রশ্নের পুরো উত্তর") : T("चैट कैसे लेनी है?", "How would you like the chat?", "চ্যাট কীভাবে নেবেন?"))) + "</h4><p>" + (o.lead || (o.q ? T("यह उत्तर सदस्यों को मिलता है। आपका सवाल सँभालकर रखा है, दोबारा लिखना नहीं है।", "This answer is for members. Your question is kept, there is no need to write it again.", "এই উত্তর সদস্যদের জন্য। আপনার প্রশ্ন রাখা আছে, আবার লিখতে হবে না।") : T("ज्योतिष एक्सपर्ट से चैट सदस्यों के लिए है।", "Chat with our Jyotish Experts is for members.", "জ্যোতিষ এক্সপার্টের সঙ্গে চ্যাট সদস্যদের জন্য।"))) + '</p><div class="ps" role="radiogroup" aria-label="' + T("चुनिए", "Choose", "বাছুন") + '">' +
+      opt("auto", trial ? "₹1" : "₹99", trial ? T("एक दिन", "one day", "এক দিন") : T("हर महीने", "a month", "প্রতি মাসে"), trial ? T("24 घंटे बाद ₹99 हर महीने अपने आप कटेंगे। 24 घंटे के अंदर बंद करें तो ₹1 भी वापस।", "After 24 hours ₹99 is taken every month by itself. Stop within 24 hours and the ₹1 comes back too.", "24 ঘণ্টা পরে প্রতি মাসে ₹99 নিজে থেকে কাটবে। 24 ঘণ্টার মধ্যে বন্ধ করলে ₹1-ও ফেরত।") : T("ऑटो-पे से अपने आप। कभी भी बंद करें।", "By itself through auto-pay. Stop any time.", "অটো-পে দিয়ে নিজে থেকে। যেকোনো সময় বন্ধ করুন।")) +
+      opt("once", "₹99", T("30 दिन, एक बार", "30 days, one payment", "30 দিন, একবার"), T("ऑटो-पे नहीं। 30 दिन बाद अपने आप बंद।", "No auto-pay. It simply ends after 30 days.", "অটো-পে নেই। 30 দিন পরে নিজে থেকে বন্ধ।")) + "</div><p>" + T("दोनों में रोज़ 30 प्रश्न तक, सभी विशेषज्ञों से।", "Both give up to 30 questions a day, with every expert.", "দুটিতেই রোজ 30টি পর্যন্ত প্রশ্ন, সব বিশেষজ্ঞের কাছে।") + "</p>" +
+      (signed ? '<div data-w="auto"' + (pick === "auto" ? "" : " hidden") + '><form novalidate><label class="l" for="jtmP">' + T("मोबाइल नंबर", "Mobile number", "মোবাইল নম্বর") + '</label><input id="jtmP" name="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" value="' + esc(ls("jt-ph") || "") + '"><label class="c"><input type="checkbox" name="a"><span>' +
         (trial ? T("ठीक है: 24 घंटे बाद ₹99 हर महीने अपने आप कटेंगे, जब तक मैं बंद न करूँ (अधिकतम 12 महीने)।", "All right: after 24 hours ₹99 is taken every month until I stop it (at most 12 months).", "ঠিক আছে: 24 ঘণ্টা পরে প্রতি মাসে ₹99 নিজে থেকে কাটবে, যতদিন না আমি বন্ধ করি (সর্বোচ্চ 12 মাস)।") : T("ठीक है: आज ₹99 और फिर ₹99 हर महीने अपने आप कटेंगे, जब तक मैं बंद न करूँ (अधिकतम 12 महीने)।", "All right: ₹99 today and then ₹99 every month until I stop it (at most 12 months).", "ঠিক আছে: আজ ₹99 এবং তারপর প্রতি মাসে ₹99 নিজে থেকে কাটবে, যতদিন না আমি বন্ধ করি (সর্বোচ্চ 12 মাস)।")) +
-        '</span></label><p class="e" role="alert"></p><button type="submit" class="b">' + (trial ? T("₹1 देकर शुरू करें", "Pay ₹1 and start", "₹1 দিয়ে শুরু করুন") : T("₹99 देकर शुरू करें", "Pay ₹99 and start", "₹99 দিয়ে শুরু করুন")) + "</button></form>"
-        : "<p>" + T("पहले Google से लॉगिन करें। इससे आपकी सदस्यता हर फ़ोन पर चलेगी।", "First sign in with Google, so that your membership works on every phone.", "প্রথমে Google দিয়ে লগইন করুন। তাহলে আপনার সদস্যপদ সব ফোনে চলবে।") + '</p><div class="g" data-g></div><p class="e" role="alert"></p>' + terms(trial)) +
-      '<p class="s n">' + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + '<a href="' + link("terms-of-service.html") + '" target="_blank" rel="noopener">' + T("शर्तें", "Terms", "শর্ত") + '</a>, <a href="' + link("refund.html") + '" target="_blank" rel="noopener">' + T("रिफंड", "Refunds", "রিফান্ড") + "</a></p></div>";
+        '</span></label><p class="e" role="alert"></p><button type="submit" class="b">' + (trial ? T("₹1 देकर शुरू करें", "Pay ₹1 and start", "₹1 দিয়ে শুরু করুন") : T("₹99 देकर शुरू करें", "Pay ₹99 and start", "₹99 দিয়ে শুরু করুন")) + "</button></form>" + terms(trial) + '</div><div data-w="once"' + (pick === "once" ? "" : " hidden") + "></div>"
+        : "<ol><li>" + T("Google से लॉगिन", "Sign in with Google", "Google দিয়ে লগইন") + "</li><li>" + T("UPI या कार्ड से भुगतान", "Pay by UPI or card", "UPI বা কার্ডে পেমেন্ট") + "</li><li>" + (o.q ? T("उत्तर यहीं मिलेगा", "The answer comes right here", "উত্তর এখানেই পাবেন") : T("चैट शुरू", "The chat opens", "চ্যাট শুরু")) + '</li></ol><div class="g" data-g></div><p class="e" role="alert"></p>') +
+      '<p class="s n">' + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + (signed ? "" : T("बंद करना: कभी भी अपने खाते से या UPI ऐप से। ", "Stopping: any time, from your account or your UPI app. ", "বন্ধ করা: যেকোনো সময় নিজের অ্যাকাউন্ট বা UPI অ্যাপ থেকে। ")) + '<a href="' + link("terms-of-service.html") + '" target="_blank" rel="noopener">' + T("शर्तें", "Terms", "শর্ত") + '</a>, <a href="' + link("refund.html") + '" target="_blank" rel="noopener">' + T("रिफंड", "Refunds", "রিফান্ড") + "</a></p></div>";
+    host.querySelector(".ps").addEventListener("change", function (e) {
+      pick = o.pick = e.target.value; ga("member_way", { way: pick });
+      [].forEach.call(host.querySelectorAll("[data-w]"), function (x) { x.hidden = x.dataset.w !== pick; });
+    });
     var c = host.querySelector(".jtm"), er = c.querySelector(".e"), f = c.querySelector("form");
     var opened = function () { last = null; ga("member_open"); if (o.done) o.done(); else account(host); };
     if (!signed) {
       var g = c.querySelector("[data-g]");
-      load(ROOT + "jt-account.js?v=13", function () { return !!window.JTACC; }).then(function () {
+      load(ROOT + "jt-account.js?v=14", function () { return !!window.JTACC; }).then(function () {
         return window.JTACC.gsiButton(g, function (bad) {
           if (bad) { er.textContent = T("लॉगिन नहीं हो सका, फिर कोशिश करें।", "Couldn't sign in, please try again.", "লগইন হয়নি, আবার চেষ্টা করুন।"); card(host, o); return; }
           ga("member_signin"); g.innerHTML = '<p class="s">' + T("आपका खाता देख रहे हैं…", "Looking at your account…", "আপনার অ্যাকাউন্ট দেখছি…") + "</p>";
@@ -80,7 +89,7 @@ window.JTMember = window.JTMember || (function () {
       }).catch(function () { er.textContent = T("Google का बटन नहीं खुला। यह पेज Chrome या Safari में खोलकर देखें।", "The Google button did not open. Please open this page in Chrome or Safari.", "Google বোতাম খোলেনি। পেজটি Chrome বা Safari-তে খুলে দেখুন।"); });
       return;
     }
-    walletWay(c, opened);
+    walletWay(c.querySelector('[data-w="once"]'), opened);
     f.addEventListener("submit", function (e) {
       e.preventDefault(); er.textContent = "";
       var p = f.p.value.replace(/[०-९]/g, function (x) { return x.charCodeAt(0) - 0x966; }).replace(/\D/g, "").slice(-10), b = f.querySelector(".b");
@@ -112,8 +121,8 @@ window.JTMember = window.JTMember || (function () {
   }
   // without auto-pay: ₹99 from the wallet for 30 days, and then it simply ends
   function walletWay(c, opened) {
-    var d = document.createElement("div"); d.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid #E8DCC4";
-    d.innerHTML = "<p>" + T("<b>ऑटो-पे नहीं चाहिए?</b> वॉलेट से ₹99 में 30 दिन की चैट लें। अपने आप कुछ नहीं कटेगा।", "<b>Don't want auto-pay?</b> Take 30 days of chat for ₹99 from your wallet. Nothing is charged by itself.", "<b>অটো-পে চান না?</b> ওয়ালেট থেকে ₹99-এ 30 দিনের চ্যাট নিন। নিজে থেকে কিছু কাটবে না।") + '</p><p class="e" role="alert"></p><button type="button" class="b o" style="margin-top:0">' + T("वॉलेट से 30 दिन, ₹99", "30 days from wallet, ₹99", "ওয়ালেট থেকে 30 দিন, ₹99") + "</button><div data-add></div>";
+    var d = document.createElement("div");
+    d.innerHTML = "<p>" + T("₹99 पहले आपके वॉलेट में जुड़ते हैं, फिर वहीं से 30 दिन की चैट शुरू होती है। अपने आप कुछ नहीं कटेगा।", "₹99 first goes into your wallet, and 30 days of chat start from there. Nothing is charged by itself.", "₹99 আগে আপনার ওয়ালেটে যোগ হয়, তারপর সেখান থেকেই 30 দিনের চ্যাট শুরু হয়। নিজে থেকে কিছু কাটবে না।") + '</p><p class="e" role="alert"></p><button type="button" class="b">' + T("₹99 में 30 दिन लें", "Take 30 days for ₹99", "₹99-এ 30 দিন নিন") + "</button><div data-add></div>";
     c.appendChild(d); var b = d.querySelector("button"), e = d.querySelector(".e"), box = d.querySelector("[data-add]"), sure = false;
     var take = function () {
       b.disabled = true; e.style.color = "#6B5444"; e.textContent = T("वॉलेट से दे रहे हैं…", "Paying from your wallet…", "ওয়ালেট থেকে দেওয়া হচ্ছে…");

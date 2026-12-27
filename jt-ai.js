@@ -1115,7 +1115,7 @@
   var RX_GEN = /क्या (है|होता|होती|होते|हैं)|किसे कहते|मतलब|अर्थ|परिभाषा|कैसे (बनता|बनती|निकाल|देख|करते|पढ़)|विधि|कथा|कहानी|आरती|चालीसा|पंचांग|तिथि|राहु ?काल|चौघड़िया|एकादशी|त्योहार|मुहूर्त|वेबसाइट|साइट|भुगतान|कीमत|रिपोर्ट|লগইন|পঞ্জিকা|মানে|\b(what (is|are|does)|meaning|means|kya (hai|hota|hoti|hote|hain)|matlab|kaise (banta|nikal|karte)|vidhi|katha|aarti|chalisa|panchang|tithi|rahu ?kaal|ekadashi|festival|muhurat|website|payment|price|refund|membership|login|report|difference|how (is|are|does|do) )\b/i;
   function personal(q) { return RX_ILL.test(q) || RX_DOUBT.test(q) || typedBirth(q) ? false : RX_ME.test(q) && (RX_LIFE.test(q) || RX_WHEN.test(q) || /कुंडली|दशा|राशि|लग्न|योग|दोष|उपाय|kundali|kundli|chart|dasha|rashi|upay|remed/i.test(q)) || RX_LIFE.test(q) && RX_WHEN.test(q) && !RX_GEN.test(q); }
   function general(q) { return !RX_ME.test(q) && RX_GEN.test(q) || /^\s*(hi+|hello|hey|namaste|namaskar|pranam|नमस्ते|नमस्कार|प्रणाम|নমস্কার|ok|okay|thanks?|thank you|धन्यवाद|शुक्रिया|dhanyavaad|ধন্যবাদ)[\s!.।🙏]*$/i.test(q); }
-  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=2"]]).then(function () { return window.JTMember; }); }
+  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=3"]]).then(function () { return window.JTMember; }); }
   var meTried = 0, gating = 0;
   function gate(q) {   // true = the question waits for the birth details (or for the membership)
     var own = S.pfix === "kp" || S.pfix === "num", pid = pickPersona(q);
@@ -1127,9 +1127,10 @@
     closeMenu(); var wl = log.querySelector(".jt-ai-wel"); if (wl) wl.remove();
     var wait = bubble("b", '<span class="jt-ai-dots"><i></i><i></i><i></i></span>');
     member().then(function (M) { return M.can(); }).catch(function () { return true; }).then(function (ok) {
-      gating = 0; if (!ok) { payCard(wait, q); toStart(wait); return; }
+      gating = 0; if (!ok && own) { payCard(wait, q); toStart(wait); return; }
       wait.innerHTML = whoHTML(pid) + md(S.pfix === "num" ? T("आपके अंक देखकर ही उत्तर दूँगी। नाम और जन्मतिथि भर दीजिए।", "I answer only from your own numbers. Please fill in your name and date of birth.", "আপনার সংখ্যা দেখেই উত্তর দেব। নাম ও জন্মতারিখ লিখুন।")
         : S.pfix === "kp" ? T("KP में उत्तर जन्म के सही समय से निकलता है। जन्म तिथि, समय और जगह भर दीजिए।", "KP works from the exact time of birth. Please fill in the date, time and place.", "KP-তে উত্তর আসে জন্মের সঠিক সময় থেকে। জন্মতারিখ, সময় ও জায়গা লিখুন।")
+        : !ok ? T("इसका उत्तर आपकी कुंडली से निकलता है। जन्म विवरण भरिए, आपकी कुंडली इस सवाल पर क्या दिखाती है वह मुफ़्त देखिए।", "This is answered from your own chart. Fill in your birth details and see, free, what your chart shows on this question.", "এর উত্তর আপনার কুণ্ডলী থেকে বেরোয়। জন্মের তথ্য লিখুন, আপনার কুণ্ডলী এই প্রশ্নে কী দেখাচ্ছে তা বিনামূল্যে দেখুন।")
         : T("इसका उत्तर आपकी कुंडली देखकर ही मिलेगा। जन्म तिथि, समय और शहर भर दीजिए, उत्तर अपने आप आएगा।", "This is answered only from your chart. Please fill in your date, time and city of birth; the answer then comes by itself.", "এর উত্তর আপনার কুণ্ডলী দেখেই পাওয়া যাবে। জন্মতারিখ, সময় ও শহর লিখুন, উত্তর নিজে থেকেই আসবে।"));
       if (S.pfix === "num") numForm(q); else chartForm(q);
     });
@@ -1448,10 +1449,35 @@
   var lastNo = null;
   function aiqOrders() { try { return JSON.parse(localStorage.getItem("jt-aiq") || "[]").slice(-10); } catch (e) { return []; } }
   function aiqAdd(oid) { try { var a = aiqOrders(); if (a.indexOf(oid) < 0) a.push(oid); localStorage.setItem("jt-aiq", JSON.stringify(a.slice(-10))); } catch (e) { /* */ } }
+  // a first look, free and without the model: what the visitor's own chart shows on the question (read from the same summary the experts get)
+  function firstLook(q) {
+    var HP = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" }, GB = { Sun: "সূর্য", Moon: "চন্দ্র", Mars: "মঙ্গল", Mercury: "বুধ", Jupiter: "বৃহস্পতি", Venus: "শুক্র", Saturn: "শনি", Rahu: "রাহু", Ketu: "কেতু" };
+    var RH = "मेष,वृषभ,मिथुन,कर्क,सिंह,कन्या,तुला,वृश्चिक,धनु,मकर,कुंभ,मीन", RB = "মেষ,বৃষ,মিথুন,কর্কট,সিংহ,কন্যা,তুলা,বৃশ্চিক,ধনু,মকর,কুম্ভ,মীন", MHI = "जनवरी,फ़रवरी,मार्च,अप्रैल,मई,जून,जुलाई,अगस्त,सितंबर,अक्टूबर,नवंबर,दिसंबर".split(","), MBN = "জানুয়ারি,ফেব্রুয়ারি,মার্চ,এপ্রিল,মে,জুন,জুলাই,আগস্ট,সেপ্টেম্বর,অক্টোবর,নভেম্বর,ডিসেম্বর".split(",");
+    var c = S.chart, s = c && c.sum || "", pl = {}, R0 = T(RH, RAS.join(), RB).split(","), G = function (k) { return T(HP[k], k, GB[k]); };
+    if (!s || !q || S.pfix === "kp" || S.pfix === "num" || S.plast === "tara") return "";
+    s.replace(/(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu) ([A-Z][a-z]+) h(\d+)/g, function (_, p, r, h) { if (!pl[p]) pl[p] = [RAS.indexOf(r), +h]; });
+    var asc = RAS.indexOf((s.match(/Ascendant \(lagna\): (\w+)/) || [])[1]), moon = RAS.indexOf((s.match(/Moon sign \(rashi\): (\w+)/) || [])[1]), d = s.match(/dasha now: (\w+) mahadasha \(till [^)]*\), (\w+) antardasha \(till (\w{3}) (\d{4})\)/), rows = [];
+    if (moon < 0) return "";
+    if (/Birth time not given/.test(s) || asc < 0) rows.push(T("चंद्र राशि: " + R0[moon], "Moon sign: " + R0[moon], "চন্দ্ররাশি: " + R0[moon]), T("जन्म समय न होने से लग्न और भाव नहीं देखे गए।", "Without a birth time the lagna and houses are not read.", "জন্মসময় না থাকায় লগ্ন ও ভাব দেখা হয়নি।"));
+    else {
+      var y = c.det && c.det.dob ? (Date.now() - new Date(c.det.dob)) / 31557600000 : 30;
+      var t = y >= 18 && /शादी|विवाह|रिश्त|प्यार|प्रेम|पति|पत्नी|shaa?di|vivah|byah|rishta|pyaa?r|love|marri|husband|wife|spouse|বিয়ে|বিবাহ|প্রেম|স্বামী|স্ত্রী/i.test(q) ? 7 : /नौकरी|करियर|काम|व्यापार|प्रमोशन|naukri|job|career|business|promotion|vyapar|kaam|চাকরি|কেরিয়ার|ব্যবসা/i.test(q) && y >= 18 ? 10 : /पैस|धन|कमाई|क़र्ज|कर्ज|paisa|paise|money|income|dhan|loan|টাকা|অর্থ|আয়/i.test(q) ? 2 : y >= 18 && /संतान|बच्च|santaa?n|bacch|child|baby|সন্তান|বাচ্চা/i.test(q) ? 5 : /पढ़ाई|परीक्षा|शिक्षा|padh?ai|study|studies|exam|education|পড়াশোনা|পরীক্ষা/i.test(q) ? 5 : /घर|मकान|ज़मीन|property|house|ghar|makaa?n|বাড়ি|জমি/i.test(q) ? 4 : /विदेश|videsh|abroad|foreign|visa|বিদেশ/i.test(q) ? 12 : 1;
+      var N = { 7: T("विवाह का घर (सातवाँ)", "House of marriage (7th)", "বিয়ের ঘর (সপ্তম)"), 10: T("काम का घर (दसवाँ)", "House of work (10th)", "কাজের ঘর (দশম)"), 2: T("धन का घर (दूसरा)", "House of money (2nd)", "টাকার ঘর (দ্বিতীয়)"), 5: T("विद्या और संतान का घर (पाँचवाँ)", "House of learning and children (5th)", "বিদ্যা ও সন্তানের ঘর (পঞ্চম)"), 4: T("मकान का घर (चौथा)", "House of home (4th)", "বাড়ির ঘর (চতুর্থ)"), 12: T("विदेश का घर (बारहवाँ)", "House of foreign lands (12th)", "বিদেশের ঘর (দ্বাদশ)"), 1: T("लग्न", "Lagna", "লগ্ন") }[t];
+      var sg = (asc + t - 1) % 12, L = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"][sg], at = pl[L], inn = Object.keys(pl).filter(function (k) { return pl[k][1] === t; });
+      var OH = T("पहले,दूसरे,तीसरे,चौथे,पाँचवें,छठे,सातवें,आठवें,नौवें,दसवें,ग्यारहवें,बारहवें", "1st,2nd,3rd,4th,5th,6th,7th,8th,9th,10th,11th,12th", "প্রথম,দ্বিতীয়,তৃতীয়,চতুর্থ,পঞ্চম,ষষ্ঠ,সপ্তম,অষ্টম,নবম,দশম,একাদশ,দ্বাদশ").split(",");
+      rows.push(N + ": " + R0[sg] + T(" राशि", "", " রাশি") + (inn.length ? T(", इसमें ", ", with ", ", এখানে ") + inn.map(G).join(", ") : ""));
+      if (at) rows.push(T("इसका स्वामी " + G(L) + ", " + OH[at[1] - 1] + " घर में " + R0[at[0]] + " राशि में", "Its lord " + G(L) + ", in the " + OH[at[1] - 1] + " house in " + R0[at[0]], "এর অধিপতি " + G(L) + ", " + OH[at[1] - 1] + " ঘরে " + R0[at[0]] + " রাশিতে"));
+      if (d && HP[d[1]] && HP[d[2]]) { var mi = MON.map(function (x) { return x.slice(0, 3); }).indexOf(d[3]); rows.push(T("अभी " + G(d[1]) + " की महादशा में " + G(d[2]) + " की अंतर्दशा, " + MHI[mi] + " " + d[4] + " तक", "Now " + G(d[1]) + " mahadasha, " + G(d[2]) + " antardasha, until " + MON[mi] + " " + d[4], "এখন " + G(d[1]) + " মহাদশায় " + G(d[2]) + " অন্তর্দশা, " + MBN[mi] + " " + d[4] + " পর্যন্ত")); }
+    }
+    ga("ai_first_look");
+    return "<p><b>" + T("आपकी कुंडली इस सवाल पर यह दिखाती है", "What your chart shows on this question", "এই প্রশ্নে আপনার কুণ্ডলী যা দেখাচ্ছে") + "</b></p><ul>" + rows.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul><p>" + T("इन सबको मिलाकर आपके सवाल का सीधा उत्तर ज्योतिष एक्सपर्ट देते हैं।", "Our Jyotish Experts put these together into a straight answer to your question.", "এই সব মিলিয়ে আপনার প্রশ্নের সোজা উত্তর দেন জ্যোতিষ এক্সপার্ট।") + "</p>";
+  }
   function payCard(host, q, why) {
     host.classList.add("jt-ai-wide");
+    var look = ""; try { if (!why || why.error !== "day") look = firstLook(q); } catch (e) { look = ""; }
+    if (look) { host.innerHTML = '<div class="jt-ai-look" style="margin-bottom:16px">' + look + "</div><div></div>"; host = host.lastElementChild; }
     member().then(function (M) {
-      M.card(host, { q: q, why: why, lead: S.plast === "tara" || S.pfix === "tara" ? T("टैरो के 3 मुफ़्त प्रश्न पूरे हुए। आगे के लिए सदस्यता लें; आपका सवाल सँभालकर रखा है।", "Your 3 free tarot questions are used. Your question is kept for when you join.", "ট্যারোর 3টি বিনামূল্যের প্রশ্ন শেষ। আপনার প্রশ্ন রাখা আছে।") : "", done: function () {
+      M.card(host, { q: q, why: why, from: "chat", lead: S.plast === "tara" || S.pfix === "tara" ? T("टैरो के 3 मुफ़्त पूरे उत्तर हो चुके हैं। आपके सवाल में कोई गलती नहीं है, वह सँभालकर रखा है।", "Your 3 free tarot questions are used. Your question is kept for when you join.", "ট্যারোর 3টি বিনামূল্যের প্রশ্ন শেষ। আপনার প্রশ্ন রাখা আছে।") : "", done: function () {
         host.innerHTML = md(T("सदस्यता शुरू हो गई 🙏 अब रोज़ 30 प्रश्न पूछ सकते हैं।", "Your membership has started 🙏 You can ask 30 questions a day.", "সদস্যপদ শুরু হয়েছে 🙏 এখন রোজ 30টি প্রশ্ন করতে পারেন।"));
         if (q) { if (S.hist.length && S.hist[S.hist.length - 1].t === q) S.hist.pop(); reask = q; busy = false; ask(q); }
       } });
