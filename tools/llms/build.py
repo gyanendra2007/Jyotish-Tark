@@ -92,6 +92,8 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 {L('nakshatra-personality.html','Your nakshatra')}
 {L('prashna-kundali.html','Prashna kundali','one question and a number from 1 to 249, no birth details needed')}
 {L('sarkari-naukri-kab-lagegi.html','Government job indications')}
+{L('shaadi-mein-deri.html','Delay in marriage: signs in a kundali')}
+{L('love-marriage-ke-yog.html','Love marriage yogas in a kundali')}
 {L('tarot.html','Free tarot reading','78 cards')}
 {L('yes-no-tarot.html','Yes or no tarot')}
 {L('aaj-ka-tarot.html','Tarot card of the day','one card a day: relationships, work, money and one piece of advice')}

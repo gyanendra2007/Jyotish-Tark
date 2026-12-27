@@ -64,7 +64,8 @@
     ["লাভ ও বন্ধু", "আয়, বন্ধু, বড় ভাইবোন ও ইচ্ছা", "আয়, বন্ধু ও ইচ্ছা", "বন্ধু ও ইচ্ছা"],
     ["খরচ ও দূর দেশ", "খরচ, বিদেশ, একান্ত ও ধ্যান", "খরচ, বিদেশ ও একান্ত", "কল্পনা ও একান্ত"]
   ]));
-  var css = ".jx{margin-top:16px;text-align:left}#main .jx h3{margin:0;font:400 24px/1.35 var(--jt-serif);color:#2B1810}#main .jx h4{margin:18px 0 0;font:600 18px/1.45 var(--jt-sans)!important;color:#2B1810}" +
+  var css = "#main p.jx-see,.jx-see{box-sizing:border-box;width:100%;grid-column:1/-1;margin:0 0 16px;padding:12px 14px;border:1.5px solid #B8892B;border-radius:8px;background:#FFFFFF;color:#2B1810;font-size:17px;line-height:1.55}" +
+    ".jx{margin-top:16px;text-align:left}#main .jx h3{margin:0;font:400 24px/1.35 var(--jt-serif);color:#2B1810}#main .jx h4{margin:18px 0 0;font:600 18px/1.45 var(--jt-sans)!important;color:#2B1810}" +
     "#main .kn .jx p,#main .jx p{margin:6px 0 0;font-size:17px;line-height:1.65;color:#4A3628}#main .kn .jx p.s,#main .jx p.s{font-size:15px;line-height:1.55;color:#6B5444}.jx-h{fill:transparent;cursor:pointer;outline:none}.jx-h:hover{fill:rgba(184,137,43,.12)}.jx-h.on{fill:rgba(184,137,43,.24);stroke:#7A1F1F;stroke-width:3;stroke-linejoin:round}.jx-h:focus-visible{stroke:#C2410C;stroke-width:4}" +
     "#main .jx-g{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#main .jx-g button,#main .jx-n button{box-sizing:border-box;min-height:44px;padding:8px 14px;border:1px solid #D9C7A3;border-radius:8px;background:#FFFFFF;color:#7A1F1F;font:600 16px/1.4 var(--jt-sans);cursor:pointer}#main .jx-g button[aria-pressed=true]{background:#7A1F1F;border-color:#7A1F1F;color:#FFFFFF}" +
     ".jx-p{margin-top:14px;padding:16px 0 20px;border-top:1px solid #E8DCC4;border-bottom:1px solid #E8DCC4}#main .kn .jx p.jx-c,#main .jx p.jx-c{margin-top:16px}#main .jx-n{display:flex;gap:8px;margin-top:18px}#main .jx-n button{flex:1;padding:8px 6px}#main .jx-n button:disabled{opacity:.45;cursor:default}" +
@@ -142,6 +143,7 @@
       });
       if (!used) { used = true; ga("kundali_tap", { lang: LG }); }
     }
+    if (SEE) { used = true; if (/^\d/.test(SEE)) pick(+SEE); else pick(0, SEE); ga("kundali_see", { see: SEE }); }
     svg.addEventListener("click", function (e) { var g = e.target.closest(".jx-h"); if (g) { pick(+g.dataset.h); show(); } });
     svg.addEventListener("keydown", function (e) { var g = e.target.closest(".jx-h"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(+g.dataset.h); show(); } });
     box.addEventListener("click", function (e) { var b = e.target.closest("[data-k],[data-go]"); if (!b) return; if (b.dataset.k) pick(0, b.dataset.k); else pick(+b.dataset.go); show(); });
@@ -189,5 +191,16 @@
     var names = function () { [].forEach.call(seg, function (s) { s.firstChild.style.visibility = s.firstChild.offsetWidth > s.clientWidth - 2 ? "hidden" : ""; }); };
     names(); window.addEventListener("resize", names); if (document.fonts && document.fonts.ready) document.fonts.ready.then(names);
   }
+  // someone who came from "Saturn in the 7th house" or from a tarot answer: say above the form what will open for them
+  var SEE = (location.search.match(/[?&]see=(\w+)/) || [])[1] || ""; if (!(PL.indexOf(SEE) >= 0 || (/^\d+$/.test(SEE) && +SEE >= 1 && +SEE <= 12))) SEE = "";
+  function note() {
+    var F = document.getElementById("lifeDossierForm") || document.querySelector("form [name=dd]"); if (F && F.form) F = F.form; if (!SEE || !F || document.querySelector(".jx-see")) return; style();
+    var p = document.createElement("p"); p.className = "jx-see"; p.setAttribute("data-no-en", "");
+    p.textContent = /^\d/.test(SEE) ? T("जन्म विवरण भरिए। आपकी कुंडली का " + HN[SEE - 1] + " घर (" + H[SEE][0] + ") और अभी चल रही दशा अपने आप खुलेंगे।", "Fill in your birth details. The " + HN[SEE - 1] + " house of your chart (" + H[SEE][0].toLowerCase() + ") and your running dasha will open by themselves.", "জন্মের তথ্য লিখুন। আপনার কুণ্ডলীর " + HN[SEE - 1] + " ঘর (" + H[SEE][0] + ") ও চলতি দশা নিজে থেকেই খুলবে।") :
+      T("जन्म विवरण भरिए। आपकी कुंडली में " + gr(SEE) + " किस घर में है और उसका क्या मतलब है, यह अपने आप खुलेगा।", "Fill in your birth details. The house " + gr(SEE) + " sits in, and what it means for you, will open by itself.", "জন্মের তথ্য লিখুন। আপনার কুণ্ডলীতে " + gr(SEE) + " কোন ঘরে আছে আর তার অর্থ কী, তা নিজে থেকেই খুলবে।");
+    F.insertBefore(p, F.firstChild);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", note); else note();
+  if (SEE) (function () { var n = 0, t = setInterval(function () { note(); if (document.querySelector(".jx-see") || ++n > 30) clearInterval(t); }, 300); })();   // the Bengali form is drawn by its own script
   window.JTExplore = { chart: chart, life: life, facts: facts };
 })();

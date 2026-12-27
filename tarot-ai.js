@@ -324,14 +324,13 @@
     // nothing for sale under a question about illness, court, debt or fear; no "when will I marry" report for someone who speaks of a husband or wife
     var all = R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" "), hard = kind(all) || (window.JTGuard && window.JTGuard.kind(R.q));
     if (tp === "marriage" && /\bpati\b|patni|husband|\bwife\b|\bbiwi\b|sasural|पति|पत्नी|बीवी|ससुराल/i.test(all)) tp = "life";
-    var o = tp === "nazar" || hard ? null : OFFER[tp] || OFFER.y27, e = R.lang === "en", base = document.documentElement.lang === "en" ? "/en/" : BNP ? "/bn/" : "/", E2 = BNP ? "/en/" : base;
-    var talk = '<a class="tt-lk" data-of="talk" href="' + E2 + 'consultation.html">' + esc(e ? "Talk to the astrologer, from ₹301" : "ज्योतिषी से बात, ₹301 से") + "</a>";
     if (hard) return "";
-    var kd = '<a class="' + (o ? "tt-lk" : "tt-btn") + '" data-of="free" href="' + base + (BNP ? "kundali" : "kundali-form") + '.html">' + esc(e ? "Free kundali" : "मुफ़्त कुंडली बनाएँ") + "</a>";
-    return '<div class="tt-ai-of"><b>' + esc(o && tp === "love" ? (e ? "Look at this bond from your birth chart" : "यह रिश्ता अपनी जन्म कुंडली से देखें") : o ? (e ? "Look at the timing from your birth chart" : "अनुकूल समय जन्म कुंडली से देखें") : (e ? "Look at this from your birth chart too" : "यही बात जन्म कुंडली से भी देखें")) + "</b><p>" +
-      (o ? esc(o[e ? 5 : 4]) + (e ? ". PDF report" : "। PDF रिपोर्ट") + (o[1] && !ABROAD ? ", ₹" + o[1] : "") + (e ? "." : "।") : esc(e ? "From your birth date, time and place." : "जन्म तिथि, समय और जगह से।")) + "</p>" +
-      (o ? '<a class="tt-btn" data-of="' + o[0].replace(".html", "") + '" href="' + (o[0] === "mera-2027.html" ? E2 : base) + o[0] + '">' + esc(o[e ? 3 : 2]) + "</a>" : kd) +
-      '<div class="tt-ai-lks">' + (o ? kd : "") + talk + "</div></div>";
+    var o = tp === "nazar" ? null : OFFER[tp] || OFFER.y27, base = document.documentElement.lang === "en" ? "/en/" : BNP ? "/bn/" : "/", E2 = BNP ? "/en/" : base;
+    var see = { marriage: 7, love: 7, career: 10, study: 5 }[tp], sees = { 7: W3("विवाह का घर", "the house of marriage", "বিয়ের ঘর"), 10: W3("काम का घर", "the house of work", "কাজের ঘর"), 5: W3("पढ़ाई का घर", "the house of learning", "পড়াশোনার ঘর") }[see];
+    return '<div class="tt-ai-of"><b>' + esc(W3("समय जानना है? वह जन्म कुंडली से दिखता है", "Want to know the time? The birth chart shows that", "সময় জানতে চান? তা জন্মকুণ্ডলী থেকে দেখা যায়")) + "</b><p>" +
+      esc(W3("कार्ड अभी का झुकाव बताते हैं। अपनी कुंडली मुफ़्त बनाइए: ", "Cards show how things lean now. Make your free kundali: ", "কার্ড এখনকার ঝোঁক দেখায়। বিনামূল্যে কুণ্ডলী বানান: ") + (sees ? sees + W3(" और चल रही दशा वहीं खुल जाएगी।", " and your running dasha open right there.", " ও চলতি দশা সেখানেই খুলবে।") : W3("आपके ग्रह और चल रही दशा वहीं दिख जाएगी।", "your planets and running dasha are shown right there.", "আপনার গ্রহ ও চলতি দশা সেখানেই দেখা যাবে।"))) + "</p>" +
+      '<a class="tt-btn" data-of="free" href="' + base + (BNP ? "kundali" : "kundali-form") + ".html" + (see ? "?see=" + see : "") + '">' + esc(W3("मुफ़्त कुंडली बनाएँ", "Make my free kundali", "বিনামূল্যে কুণ্ডলী বানান")) + "</a>" +
+      '<div class="tt-ai-lks">' + (o ? '<a class="tt-lk" data-of="' + o[0].replace(".html", "") + '" href="' + (o[0] === "mera-2027.html" ? E2 : base) + o[0] + '">' + esc(W3(o[2], o[3], o[3]) + (o[1] && !ABROAD ? ", ₹" + o[1] : "")) + "</a>" : "") + '<a class="tt-lk" data-of="talk" href="' + E2 + 'consultation.html">' + esc(W3("ज्योतिषी से बात, ₹301 से", "Talk to the astrologer, from ₹301", "জ্যোতিষীর সঙ্গে কথা, ₹301 থেকে")) + "</a></div></div>";
   }
   // the written answer, put in the order a worried person needs it: the short answer, when, what to do; the card-by-card part opens on a tap.
   // Same words, same prompt: only the order on the page changes. Anything that does not fit the pattern is shown as it came.
@@ -385,7 +384,7 @@
     });
     if (R.state === "wait") h += '<div class="tt-ai-load"><i></i><span>' + esc(R.thread.length < 2 ? T("आपके सवाल के लिए रीडिंग लिखी जा रही है, करीब 15 सेकंड", "Writing the reading for your question, about 15 seconds") : T("उत्तर लिखा जा रहा है…", "Writing the answer…")) + "</span></div>" + waitCards();
     if (R.state === "pay" && R.pend && R.pend.d) h += '<p class="tt-ai-u">' + esc(R.pend.t) + "</p>" + (dayOut || hardQ(R.pend.t) ? "" : '<div class="tt-over"><h3 class="tt-over-h">' + esc(W3("आज के 11 मुफ़्त पूरे उत्तर हो चुके हैं", "Today's 11 free full answers are used", "আজকের 11টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("सवाल में कोई गलती नहीं है। इस सवाल के लिए निकले कार्ड और उनका छोटा मतलब मुफ़्त है:", "Nothing is wrong with your question. The cards drawn for it and their short meaning are free:", "প্রশ্নে কোনো ভুল নেই। এই প্রশ্নের জন্য ওঠা কার্ড ও তাদের ছোট অর্থ বিনামূল্যে:")) + "</p></div>") + cardList(R.pend.d);
-    if (R.state === "pay") h += '<div class="tt-ai-payhost"></div>';
+    if (R.state === "pay") h += '<div class="tt-ai-payhost"></div>' + offerHTML();
     if (R.state === "ok" || R.state === "err" || R.state === "care") {
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>" + (R.pend ? '<p class="tt-ai-u">' + esc(R.pend.t) + '</p><p><button type="button" class="tt-btn" data-again="1">' + esc(W3("फिर कोशिश करें", "Try again", "আবার চেষ্টা করুন")) + "</button></p>" : "");
       if (R.state === "ok") h += offerHTML();
