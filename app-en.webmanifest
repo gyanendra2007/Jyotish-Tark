@@ -1,0 +1,83 @@
+{
+ "id": "/",
+ "name": "Jyotish Tark",
+ "short_name": "Jyotish Tark",
+ "description": "Free kundali, horoscope, panchang, tarot and answers from our Jyotish Experts.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "/en/?src=app",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait-primary",
+ "background_color": "#FBF6EC",
+ "theme_color": "#FBF6EC",
+ "categories": [
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "/images/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/images/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/images/app/icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Free kundali",
+   "url": "/en/kundali-form.html?src=app",
+   "icons": [
+    {
+     "src": "/images/app/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Today's horoscope",
+   "url": "/en/rashifal.html?src=app",
+   "icons": [
+    {
+     "src": "/images/app/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Today's panchang",
+   "url": "/en/panchang.html?src=app",
+   "icons": [
+    {
+     "src": "/images/app/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Free tarot",
+   "url": "/en/tarot.html?src=app",
+   "icons": [
+    {
+     "src": "/images/app/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}

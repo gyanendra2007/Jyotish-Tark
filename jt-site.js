@@ -1137,4 +1137,8 @@ window.JT_UPI_OFF = false;
     jobs.forEach(function (j) { j[0].classList.add("jt-lk"); if (j[1]) j[0].classList.add("jt-lk-d"); if (j[2]) j[0].classList.add("jt-lk-a"); });
   }
   if (document.readyState === "complete") markLinks(); else window.addEventListener("load", markLinks);
+
+  // the site as an app on the home screen (jt-app.js): after the page itself has loaded
+  function app() { if (document.querySelector('script[src*="jt-app.js"]')) return; var s = document.createElement("script"); s.src = "/jt-app.js?v=1"; s.async = true; document.head.appendChild(s); }
+  if (document.readyState === "complete") app(); else window.addEventListener("load", app);
 })();

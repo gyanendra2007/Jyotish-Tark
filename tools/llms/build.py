@@ -72,6 +72,9 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 {L('dukaan-calendar-2027.html','Shop Calendar 2027, ₹1,499','print-ready Hindi Panchang calendar PDF with the shop name')}
 - Sample: [full report sample in Hindi]({U}sample-kundali-full-hi.pdf) · [in English]({U}en/sample-kundali-full.pdf)
 
+## App
+- The website installs as an app on the phone, free and without an app store: Android in Chrome from [this link]({U}?lang=hi&app=1) or "Install the app" in the menu; iPhone in Safari with Share, then Add to Home Screen. There is no app in Google Play or the App Store yet
+
 ## Payment and refunds
 - In India: UPI, cards or net banking on the website. A wallet is optional (sign in, add ₹20 to ₹5,000, pay from the balance); nobody has to use it
 - Outside India: [prices in US dollars]({U}en/international.html), ordered on WhatsApp and paid by PayPal or Wise
