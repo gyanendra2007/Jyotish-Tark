@@ -1,6 +1,6 @@
 # Asks the tarot page the questions people really type (invented visitor) and prints what comes back.
 import json
-QS = [("tarot.html", "क्या वो मुझसे सच में प्यार करता है?", ""), ("tarot.html", "Kya wo mujhse pyar karta hai ya nahi", "")]
+QS = [("tarot.html", "will rahul message me?", ""), ("tarot.html", "Kya rahul mujhse fir se baat karega", "क्या वह मुझसे खुद बात करने की पहल करेगा?"), ("tarot.html", "Mera cort smjota march tak hoga", ""), ("tarot.html", "ladke walo ka call kal aayega", "")]
 async def run(b, me, site):
     for pg0, q, q2 in QS:
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, locale="hi-IN", timezone_id="Asia/Kolkata"); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))

@@ -33,7 +33,7 @@
     ["marriage", /(?:\bladk[aei]\b|लड़क[ाेी]|ছেলে|মেয়ে).{0,24}(?:ghar|\b[wb]al|घर|वाल|বাড়ি)|shaadi|shadi|\bsh?aa?di\b|\brisht?e\b|\briste\b|शादी|विवाह|vivah|marriage|marry|rishta|रिश्ता आ|proposal|दुल्ह|husband|wife|pati|patni|पति|पत्नी|sasural|ससुराल|বিয়ে|বিবাহ|স্বামী|স্ত্রী|শ্বশুর|\bbiye\b|\bbie\b/i],
     ["love", /love|pyaar|pyar|प्यार|प्रेम|prem|\bex\b|एक्स|crush|gf|bf|girlfriend|boyfriend|relationship|रिश्त|breakup|ब्रेकअप|वापस आ|wapas|feel|महसूस|dil|दिल|ভালোবাস|প্রেম|প্রাক্তন|সম্পর্ক|\bbhalobas/i],
     ["career", /job|naukri|now?kri|naukari|नौकरी|career|करियर|promotion|interview|इंटरव्यू|boss|office|ऑफ़िस|salary|govt|sarkari|सरकारी|selection|চাকরি|কেরিয়ার|পদোন্নতি|অফিস|\bchakri\b/i],
-    ["money", /paisa|पैसा|पैसे|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन|টাকা|ব্যবসা|ঋণ|\btaka\b|\bbyabsa\b/i],
+    ["money", /pais[aeo]|पैस|आर्थिक|आमदनी|arthik|money|business|बिज़नेस|बिजनेस|व्यापार|vyapar|loan|लोन|karz|कर्ज़|कर्ज|profit|invest|dhan|धन|টাকা|ব্যবসা|ঋণ|\btaka\b|\bbyabsa\b/i],
     ["study", /exam|परीक्षा|pariksha|padhai|पढ़ाई|पढाई|result|रिज़ल्ट|college|कॉलेज|neet|jee|upsc|admission|study|পরীক্ষা|পড়াশোনা|কলেজ|ভর্তি/i],
     ["family", /family|परिवार|parivar|mummy|papa|माँ|पिता|bhai|भाई|behen|बहन|ghar me|घर में|saas|পরিবার|বাবা|মা |ভাই|বোন|বাড়ি/i]
   ];
@@ -142,6 +142,13 @@
     if (list) out.push("</ul>");
     return out.join("");
   }
+  function soften(t, p) {
+    t = t.replace(/(इस बात का |का )?(पक्का |ठोस )?प्रमाण है/g, function (m, a) { return (a || "का ") + "संकेत है"; }).replace(/(पक्का|पक्के) (संकेत|इशारा)/g, "अच्छा $2").replace(/निश्चित रूप से होगी/g, "होने के अच्छे संकेत हैं").replace(/निश्चित रूप से होगा/g, "होने के अच्छे संकेत हैं").replace(/(^|[\s*])(निश्चित रूप से|निश्चित ही|यक़ीनन|यकीनन),? /g, "$1")
+      .replace(/(ज़रूर|जरूर|अवश्य) (मिलेगी|मिलेगा|मिलेंगे)/g, "मिलने की अच्छी संभावना है").replace(/(ज़रूर|जरूर|अवश्य) (होगी|होगा)/g, "होने की अच्छी संभावना है").replace(/पूरी तरह (से )?आपके पक्ष में (है|रहेगा|रहेगी)/g, "आपकी तरफ़ झुकता है").replace(/\b(will )(definitely|certainly|surely) /gi, "is likely to ").replace(/\b(definitely|certainly|undoubtedly),? /gi, "")
+      .replace(/\d{1,3} ?% ?(की|के|का)? ?/g, "").replace(/ताश के (इन )?(पत्त)/g, "$1$2");
+    // a "yes" in front of a sentence that says no
+    return t.replace(/(^|\n|[।*] ?)(हाँ|हां), (?=[^।\n]*(संभावना[^।\n]{0,14}(कम|नहीं)|नतीजे पर नहीं|मिली-जुली|मिला-जुला))/g, "$1").replace(/(^|\n)Yes, (?=[^.\n]*(unlikely|not likely|low chance))/g, "$1");
+  }
   function split(text, hard) {   // answer text + the SUGGEST follow-up questions
     var m = String(text || "").match(/\n?[ \t]*\**SUGGEST\**:\**([\s\S]*)$/i), sug = [];
     if (m) { sug = m[1].split("|").map(function (s) { return s.replace(/[*_]/g, "").trim(); }).filter(function (s) { return s && s.length < 80; }).slice(0, 3); text = text.slice(0, m.index); }
@@ -150,7 +157,7 @@
       var kept = text.split("\n").filter(function (l) { return !/\]\([^)]*(report|sampurna|consultation|mera-2027|poochho)[^)]*\)|₹/.test(l); }).join("\n");
       text = kept.trim().length > text.length / 2 ? kept : text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
     }
-    return { text: String(text).replace(/[ \t]*\[[^\]\n]{0,80}\](?!\()/g, "").trim(), sug: sug };   // [F1], [ ], [card: …]: labels, not links
+    return { text: soften(String(text)).replace(/[ \t]*\[[^\]\n]{0,80}\](?!\()/g, "").trim(), sug: sug };   // [F1], [ ], [card: …]: labels, not links
   }
 
   // ---------- talking to the backend ----------
@@ -185,6 +192,7 @@
     if (/[\u0900-\u097F]/.test(q)) return "hi";
     var h = 0, e = 0;
     String(q).toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).forEach(function (w) { if (!w) return; if (HIW.test(w)) h++; if (ENW.test(w)) e++; });
+    if (/^\s*(will|does|do|did|is|are|am|can|could|should|would|when|what|why|how|who|where)\b/i.test(q) && !/\b(hai|hain|kya|hoga|hogi|mera|meri|mere|mujhe|nahi|karu|raha|rahi)\b/i.test(q)) return "en";
     if (BNP) return e > h && !/\b(ami|amar|amake|tumi|tomar|apni|apnar|ache|achhe|hobe|kobe|keno|kemon|bhalo|biye|korbo|korbe|jabe|pabo|ki)\b/i.test(q) ? "en" : "bn";   // Bengali typed in English letters: answered in Bengali
     return h > e ? "hi" : e > h ? "en" : (fallback || "hi");
   }
@@ -229,7 +237,7 @@
   function address(q) {
     var all = (R && R.q ? R.q + " " + R.thread.map(function (m) { return m.r === "u" ? m.t : ""; }).join(" ") + " " : "") + q;
     if (BNP && !/[\u0900-\u097F]/.test(q)) return "VISITOR: address as আপনি; Bengali verbs have no gender.";
-    if (/\b(mere|mera|merey) (pati|husband|boyfriend|bf)\b|\bmy (husband|boyfriend|bf)\b|\b(chahti|karti|rahi|sakti) (hu|hun|hoon)\b|मेरे पति|(चाहती|करती|रही|सकती) (हूँ|हूं)/i.test(all)) return "VISITOR: a woman (her own words show it).";
+    if (/\b(mere|mera|merey) (pati|husband|boyfriend|bf)\b|\bmy (husband|boyfriend|bf)\b|\b(chahti|karti|rahi|sakti) (hu|hun|hoon)\b|\b\w{2,}(u|oo|au)ngi\b|\b(pa|kar|ja|ho|reh|rah|ban|mil|bol|de|le|so)u?gi\b(?= (ke|ki|ya|kya|na|nahi|main|mai))|\b(\d+ (ko|tarikh)[^?]{0,12})?ladk[ae] (wale )?(mujhe )?d[eh]+k(h)?ne (aa?y[ae]|aa?yi)|मुझे देखने|(ऊँगी|ऊंगी|ूँगी|ूंगी)|मेरे पति|(चाहती|करती|रही|सकती) (हूँ|हूं)/i.test(all)) return "VISITOR: a woman (her own words show it).";
     if (/\bmeri (patni|wife|biwi|girlfriend|gf)\b|\bmy (wife|girlfriend|gf)\b|\b(chahta|karta|raha|sakta) (hu|hun|hoon)\b|मेरी पत्नी|(चाहता|करता|रहा|सकता) (हूँ|हूं)/i.test(all)) return "VISITOR: a man (his own words show it).";
     return "VISITOR: man or woman is not known, so write आप चाहते हैं / कर रहे हैं / चाहेंगे, never चाहती हैं / रही हैं / चाहेंगी.";
   }
@@ -254,10 +262,14 @@
     var band = info.prob >= 72 ? "favourable" : info.prob >= 48 ? "mixed — possible with effort or conditions" : "unfavourable for now";
     if (!hq && !/pya+r kar|love me|loves me|प्यार कर|पसंद कर/i.test(info.q || "")) lines.push("Favourability meter shown on the page: " + info.prob + "% (" + band + ") — your answer must agree with it.");
     var qn = " " + String(info.q || "").toLowerCase() + " ";
-    var heart = /pya+r kar|love me|loves me|प्यार कर|पसंद कर|yaad kar|याद कर|wapa?s aa|वापस आ|come back|(uske|unke|उसके|उनके) (dil|man|दिल|मन)/.test(qn);   // their love is no yes or no of the cards
+    var heart = /pya+r kar|love me|loves me|प्यार कर|पसंद कर|yaad kar|याद कर|wapa?s aa|वापस आ|come back|(uske|unke|उसके|उनके) (dil|man|दिल|मन)|\bya+d (kar|aa?|to)|याद (आ|कर)|\b(crush|he|she|they)\b.{0,20}\b(likes?|loves?|miss(es)?|think(s|ing)?|feels?|want me)\b|feelings?\b|फीलिंग|(?:\b(wo|vo|woh|voh|us(ko|e|ka|ki|ke)|un(ko|ka|ki|ke|he)|ladk[aeio]+)\b|वो |वह |उस|उन|लड़क).{0,40}(\bsoch(?! rah[ia] h[uo])|सोच(?! (रही|रहा) हू)|pasand|पसंद|\bdil\b|दिल)|\b(mere|meri) (bare?|baare) (me|mein) .{0,12}soch|soch(ta|ti|te|) .{0,14}mere|मेरे बारे में/.test(qn);   // their love is no yes or no of the cards
     if (!heart && !hq && info.same !== 1 && /( ya | ye | या )(na|nahi|nhi|नहीं|ना|न)[ ?]|^ (kya|क्या) |हाँ| (haa?n?|hm|hn) (aa|a+y|ho|kar|bol|k[ae] )|\b(will|does|should|is|can)\b/.test(qn)) lines.push("YES/NO QUESTION: the first sentence of the answer part (सार) says plainly which way it leans, as the meter does: " + (info.prob >= 60 ? "towards YES" : info.prob >= 45 ? "open, neither yes nor no yet" : "towards NO for now") + "; then the one reason. Quick phone typing: 'hm / hn / ha aayegi, hogi' means 'हाँ आएगी, होगी', the other side saying yes.");
+    if (/\b(me|mai|main|mein) .{0,24}soch rah[ia] h.{0,40}(b[ae]?ta|kya)|(main|मैं) .{0,20}सोच (रही|रहा) .{0,30}(बता|क्या)|what am i thinking/.test(qn) && !/\b(wo|vo|us|ladka|uske|mere bare)\b/.test(qn)) { heart = false; lines.push("THEY ASK YOU TO GUESS THEIR THOUGHT: say lightly in the first sentence of सार / The answer that cards do not read thoughts, so you will not guess; never state what they are thinking about. Then what these cards suggest for the coming weeks, and invite them to write the matter itself."); }
     if (heart) lines.push("ANOTHER PERSON'S HEART: cards cannot see it. Say this kindly in the FIRST SENTENCE OF सार / The answer (that part is shown on top), with no yes and no no there, never write that they do or do not love the visitor (not 'प्यार तो है' either); read the cards for the visitor's side, the mood between the two, and one honest thing to say or ask.");
-    if (!/kab|कब|when|kitne|कितने|kobe|কবে/.test(qn)) lines.push("They did not ask WHEN: leave the timing part out.");
+    if (info.prev && !info.same) lines.push("EARLIER ANSWER ON THE SAME MATTER: to \"" + String(info.prev.q).slice(0, 160) + "\" the cards leaned " + (info.prev.p >= 60 ? "towards YES" : info.prev.p >= 45 ? "to an open, mixed result" : "towards NOT NOW") + ". That answer stands. These new cards only add to it (how, what to watch, who moves first). Never tell the opposite as if nothing had been said: if they look different, say in one sentence how the two fit together (for example: the talk is possible, but not by itself or not at once).");
+    if (/\b(aaj|aj|kal|today|tomorrow|tonight|baje)\b|आज|कल |बजे|আজ|কাল/.test(qn)) lines.push("ONE DAY OR HOUR: cards show a direction over weeks, not a day or an hour. Say that in the first sentence of सार, then the lean for the coming weeks; no yes or no for today or tomorrow.");
+    if (!hq && info.picked.length === 3) lines.push("CARD 2 IS THE OBSTACLE: tell only what this card HOLDS BACK, also when it is a beautiful card (then: too much of it, waiting for it, or its lack). Never read it as success, victory or good news.");
+    if (!/kab|\bkb\b|कब|when|kitn[aei]|कितन|how long|kobe|কবে/.test(qn)) lines.push("They did not ask WHEN: leave the timing part out.");
     lines.push("Topic (guessed from the words): " + info.topic + (info.name ? "; visitor's name: " + info.name : ""));
     lines.push(address(info.q || "")); if (hq) lines.push(rule(hq) + " In every part: no words like \"will improve\", \"in your favour\", \"good days are coming\"; no link to a report.");
     return lines.join("\n").slice(0, 6500);
@@ -267,7 +279,7 @@
   // "little hope" …). The first cards stand: a question is recognised by what it is about, in any spelling or script.
   var CONCEPT = { boy: /\bladk[ea]\b|\bladko\b|\blarke\b|लड़के|लड़का|ছেলে|\bboys?\b/, girl: /\bladki\b|लड़की|মেয়ে|\bgirls?\b/, home: /\bghar\b|घर|\b[wb]al[eo]n?\b|वाल[ेो]|परिवार|\bfamily\b|বাড়ি|পরিবার/, wed: /\bsh?aa?di\b|\bvivah\b|\bmarr\w+|शादी|विवाह|বিয়ে|\bbiye\b/, bond: /\brisht\w+|\brist[ae]\b|रिश्त|সম্পর্ক/,
     love: /pya+r|\blove\w*|प्यार|प्रेम|ভালোবাস/, ex: /\bex\b|एक्स|প্রাক্তন/, back: /wapa?s|\bback\b|वापस|ফিরে/, they: /\b(wo|woh|vo|voh|he|she|us|usk[aei]|usne)\b|वो |वह |उसक|उनक|উনি/, job: /nau?kri|\bjobs?\b|नौकरी|চাকরি/, gov: /sarkari|govt|government|सरकारी/, leave: /chh?od|badal|\bchange\b|switch|resign|छोड़|बदल|বদল/, promo: /promotion|प्रमोशन|पदोन्नति/, biz: /business|vyapa+r|dhand[ae]|dukan|बिज़नेस|बिजनेस|व्यापार|दुकान|ব্যবসা/,
-    money: /pais[ae]|\bmoney\b|पैस|টাকা/, exam: /exam|pariksha|result|परीक्षा|रिज़ल्ट|পরীক্ষা/, study: /padhai|admission|college|पढ़ाई|कॉलेज/, kin: /\bbehe?n\b|\bbhai\b|\bbet[ai]\b|\bsister\b|\bbrother\b|\bson\b|\bdaughter\b|बहन|भाई|बेट[ाी]|বোন|ভাই/, abroad: /videsh|abroad|visa|विदेश|वीज़ा/, start: /\bshuru kar|\bstart\b|शुरू कर/, meet: /mileg|\bmeet\b|\bfind\b|मिलेग/ };
+    money: /pais[aeo]|\bmoney\b|पैस|आर्थिक|आमदनी|arthik|aamdani|financ|টাকা|আর্থিক/, exam: /exam|pariksha|result|परीक्षा|रिज़ल्ट|পরীক্ষা/, study: /padhai|admission|college|पढ़ाई|कॉलेज/, kin: /\bbehe?n\b|\bbhai\b|\bbet[ai]\b|\bsister\b|\bbrother\b|\bson\b|\bdaughter\b|बहन|भाई|बेट[ाी]|বোন|ভাই/, abroad: /videsh|abroad|visa|विदेश|वीज़ा/, start: /\bshuru kar|\bstart\b|शुरू कर/, meet: /mileg|\bmeet\b|\bfind\b|मिलेग/ };
   function keyOf(q) { q = String(q || "").toLowerCase().normalize("NFC").replace(/[.,!?।"']/g, " ").replace(/\s+/g, " ").trim() + " "; return Object.keys(CONCEPT).filter(function (k) { return new RegExp(CONCEPT[k].source.normalize("NFC")).test(q); }).join("+"); }
   function sameQ(a, b) {
     var x = function (s) { return String(s || "").toLowerCase().replace(/[^a-z\u0900-\u09ff]+/g, ""); }; if (!x(a) || !x(b)) return false; if (x(a) === x(b)) return true;
@@ -429,6 +441,9 @@
     var picked = draw3();
     return { r: "u", t: q, d: picked.map(function (p) { return [p.card.id, !!p.reversed]; }), p: score(picked), l: l };
   }
+  // the answer before this one, when both are about one matter: its lean must not be turned round by the next draw
+  function matter(a, b) { var x = topicOf(a), y = topicOf(b), us = R.thread.filter(function (m) { return m.r === "u" && !m.same; }).slice(-1)[0]; if (us && us.t) x = topicOf(us.t) === "life" ? x : topicOf(us.t); return y === "life" || x === y || (/love|marriage/.test(x) && /love|marriage/.test(y)); }
+  function lastLean() { var us = R.thread.filter(function (m) { return m.r === "u" && !m.same; }), u = us[us.length - 1]; if (u && u.d && typeof u.p === "number") return { q: u.t, p: u.p }; return typeof R.p === "number" ? { q: R.q, p: R.p } : null; }
   function turnPicked(u) { return (u.d || []).map(function (x) { return { card: byId(x[0]), reversed: x[1] }; }).filter(function (p) { return p.card; }); }
   function run(host, q, turn, chip) {
     var first = R.thread.length === 0;
@@ -441,7 +456,7 @@
     if (!first) {
       turn = turn || newTurn(q, chip);
       var pk = turnPicked(turn);
-      ctx = cardCtx({ picked: pk, pos: turn.pos || POS3[turn.l], prob: turn.p, topic: topicOf(turn.q0 || q), name: R.name, lang: turn.l, follow: true, same: turn.same, q: turn.q0 || q }); lang = turn.l;
+      ctx = cardCtx({ picked: pk, pos: turn.pos || POS3[turn.l], prob: turn.p, topic: topicOf(turn.q0 || q), name: R.name, lang: turn.l, follow: true, same: turn.same, q: turn.q0 || q, prev: chip || turn.chip || matter(R.q, turn.q0 || q) ? lastLean() : null }); lang = turn.l;
       if (turn.same) shown = turn.q0;
       R.thread.push(turn);
     }
@@ -547,6 +562,6 @@
     mountAsk();
     resume();
   }
-  window.JT_TAROT_AI = { enhance: enhance, topicOf: topicOf, langOf: langOf, langAsked: langAsked, split: split, state: function () { return R; } };
+  window.JT_TAROT_AI = { enhance: enhance, topicOf: topicOf, langOf: langOf, langAsked: langAsked, split: split, _t: { ctx: cardCtx, same: sameQ, soften: soften }, state: function () { return R; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 0); }); else setTimeout(start, 0);
 })();
