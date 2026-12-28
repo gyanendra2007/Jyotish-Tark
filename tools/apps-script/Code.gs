@@ -2457,7 +2457,7 @@ function payCtx(email, name, channel) {
 const STEP_HEAD = ["Time", "Step", "Product", "From", "Lang", "Country", "First page"];
 function stat(b) {
   const pick = function (v, rx) { v = String(v || ""); return rx.test(v) ? v : ""; };
-  const k = pick(b.k, /^(visit|report|form|buy|pay|closed|failed|paid)$/); if (!k) return { ok: false };
+  const k = pick(b.k, /^(visit|kundali|card|report|form|buy|pay|closed|failed|paid)$/); if (!k) return { ok: false };
   const c = CacheService.getScriptCache(), d = "st:" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMddHH"), n = Number(c.get(d)) || 0;
   if (n < 400) {
     c.put(d, String(n + 1), 4000);
@@ -2500,7 +2500,7 @@ function weeklyText() {
   }
   if (a.length) {
     L.push("", "2. KHARIDNE KA RAASTA");
-    const S = [["report", "Report ka page dekha"], ["form", "Form bhara"], ["buy", "Kharidne ka button dabaya"], ["pay", "Payment khula"], ["paid", "Payment poora"]];
+    const S = [["kundali", "Free kundali bani"], ["card", "Chat ka daam wala card dekha"], ["report", "Report ka page dekha"], ["form", "Form bhara"], ["buy", "Kharidne ka button dabaya"], ["pay", "Payment khula"], ["paid", "Payment poora"]];
     S.forEach(function (x) { L.push("   " + x[1] + ": " + of(a, x[0]).length); });
     const cl = of(a, "closed").length, fl = of(a, "failed").length; if (cl || fl) L.push("   (payment kholkar band kiya: " + cl + ", payment fail: " + fl + ")");
     const p = cnt(of(a, "report"), 2); if (Object.keys(p).length) L.push("   Sabse zyada dekhi: " + top(p, 6).map(function (k) { return k + " " + p[k]; }).join(", "));
@@ -2509,7 +2509,7 @@ function weeklyText() {
   const pa = od.filter(now).filter(paid), pb = od.filter(old).filter(paid), un = od.filter(now).filter(function (r) { return !/^(PAID|FREE)$/.test(String(r[3])); });
   L.push("", "3. PAISA (aapke apne test bhi isme gine jaate hain)", "   Poore payment: " + pa.length + ", kul ₹" + sum(pa) + "  |  pichhle hafte: " + pb.length + ", ₹" + sum(pb), "   Adhoore: " + un.length + (un.length ? " (naam aur number Orders sheet mein hain)" : ""));
   un.slice(-6).forEach(function (r) { L.push("     - " + r[2] + " ₹" + r[4] + ", " + Utilities.formatDate(new Date(r[0]), "Asia/Kolkata", "d MMM, h:mm a")); });
-  const q = weekRows("AI", 5, 14), qa = q.filter(now), TP = [["Pyaar / ex", /love|wapas|vapas|वापस|pyaa?r|प्यार|प्रेम|\bex\b|एक्स|crush|क्रश|block|ब्लॉक|gf|bf|girlfriend|boyfriend|रिश्त|risht|rist/i], ["Shaadi", /sh?aa?di|शादी|विवाह|vivah|marri/i], ["Naukri / career", /job|now?kri|naukri|नौकरी|career|करियर|sarkari|सरकारी/i], ["Paisa / karz", /paisa|पैसा|पैसे|money|karz|karj|कर्ज|loan|dhan|धन|business|बिज़नेस/i], ["Padhai", /exam|pariksha|परीक्षा|study|पढ़ाई|result/i], ["Sehat", /health|सेहत|तबीयत|bimari|बीमार/i], ["2027", /2027/]];
+  const q = weekRows("AI", 5, 14).concat(weekRows("AI सवाल-जवाब", 8, 14).map(function (r) { return [r[0], r[4], r[2], r[6], r[7]]; })), qa = q.filter(now), TP = [["Pyaar / ex", /love|wapas|vapas|वापस|pyaa?r|प्यार|प्रेम|\bex\b|एक्स|crush|क्रश|block|ब्लॉक|gf|bf|girlfriend|boyfriend|रिश्त|risht|rist/i], ["Shaadi", /sh?aa?di|शादी|विवाह|vivah|marri/i], ["Naukri / career", /job|now?kri|naukri|नौकरी|career|करियर|sarkari|सरकारी/i], ["Paisa / karz", /paisa|पैसा|पैसे|money|karz|karj|कर्ज|loan|dhan|धन|business|बिज़नेस/i], ["Padhai", /exam|pariksha|परीक्षा|study|पढ़ाई|result/i], ["Sehat", /health|सेहत|तबीयत|bimari|बीमार/i], ["2027", /2027/]];
   L.push("", "4. LOGON KE SAWAAL", "   Is hafte: " + qa.length + "  |  pichhle hafte: " + q.filter(old).length);
   if (qa.length) {
     L.push("   Vishay: " + TP.map(function (x) { return [x[0], qa.filter(function (r) { return x[1].test(String(r[3])); }).length]; }).filter(function (x) { return x[1]; }).sort(function (x, y) { return y[1] - x[1]; }).map(function (x) { return x[0] + " " + x[1]; }).join(", "));

@@ -46,6 +46,8 @@
     try { fetch(API, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "stat", k: name, p: product, s: src, l: lang, c: tz(), f: S.get("jt-land") || slug }) }).catch(function () { /* */ }); } catch (e) { /* */ }
   }
   window.jtStep = step;
+  // a free kundali that was really made (not just a pressed button): the page then carries the class kn-done
+  if (/^kundali(-form)?$/.test(slug)) { const kt = setInterval(function () { if (document.body && document.body.classList.contains("kn-done")) { clearInterval(kt); step("kundali", ""); } }, 1500); }
   const t0 = Date.now(); let human = false;
   function real(e) {
     if (human || e && e.isTrusted === false) return; human = true;
