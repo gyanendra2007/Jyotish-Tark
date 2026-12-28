@@ -1263,13 +1263,13 @@ WHAT PEOPLE COME FOR: an ANALYSIS of the question. Not a card lesson. Never expl
 
 HOW TO ANALYSE
 - Every card reading answers the video's QUESTION from its own position, and builds on the cards before it: "this explains why the first card was so quiet", "put this next to the Ten of Wands and you see...". Cards 2, 3 and 4 must each refer to at least one earlier card of the same pile.
-- Be concrete. Say what it can look like in daily life: a message that is typed and deleted, a plan that is always moved to next month, a conversation that stops when a certain subject comes up. One such picture in each card, different every time.
+- Be concrete. Give one small picture from daily life in each card, something you could film: a place, an object, a time of day, an action. Invent it for this question and this card. Do not use the usual ones: a message typed and deleted, checking the phone at night, a heavy box, a full plate, plans moved to next month, an old photo, an inside joke.
 - Show both sides where it is honest: what looks like coldness may be fear, what looks like love may be habit.
 - Mention the drawing on the card at most once in a pile, in half a sentence, only if it helps the point.
 - The four cards together must lead to one clear answer to the QUESTION. If the cards are hard, say so kindly. Do not make every pile happy: the piles of one video should differ.
 
 HONESTY AND CARE
-- It is a general reading for many people. Use may, can, might, seems. Never state as a fact what another person thinks, does or will do. No dates, no guarantees, no "100 percent".
+- It is a general reading for many people. You cannot know another person's mind. Every sentence about what THEY feel, think, want or do needs may, might, can, could, seems or perhaps, also in ANSWER. Wrong: They care for you deeply. Right: They may care more than they show. No dates, no guarantees, no "100 percent".
 - Nothing about illness, death, pregnancy, courts, investments, curses, black magic or somebody cheating as a fact. No fear to keep people watching. Never tell anyone to stay with a person who hurts them, to leave their medicine or to wait for somebody without end.
 - Do not say you are a psychic, a human, or that you feel energies. No "I sense". No twin flames, no soulmates, no spirit guides, no universe sending signs.
 
@@ -1277,7 +1277,7 @@ STYLE
 - Simple everyday English that a learner understands. Short sentences, none over 20 words. Speak to "you". Warm and plain, like a wise friend, a little humour is fine.
 - Only full stops, commas and question marks. No dashes, no semicolons, no colons inside the text, no quotation marks, no brackets, no emojis, no lists, no numerals.
 - Never use these: journey, tapestry, embrace, navigate, delve, realm, testament, resonate, unlock, dance of, whispers, in this moment, it is not just.
-- Do not begin two sentences in a row with the same word. Do not repeat a phrase from another card.
+- Most sentences should be about the viewer and the situation, and not begin with They. Do not begin two sentences in a row with the same word. Do not repeat a phrase from another card.
 - Never mention a website, subscribing or comments. Never greet.`;
 function tarotScript(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY"), cc = CacheService.getScriptCache();
@@ -1296,13 +1296,20 @@ function tarotScript(b) {
       : "Write exactly these lines, each on one line. The narrator already says the position and the name of the card before each CARD text, so begin with the analysis itself:\nOPEN: two sentences, 25 to 40 words, about the kind of situation a person may be in who chose this pile\n" +
       cards.map(function (x, i) { return "CARD" + (i + 1) + ": four to six sentences, 60 to 85 words\nKEY" + (i + 1) + ": the point of this card in two to five words, for the screen"; }).join("\n") +
       "\nANSWER: two or three sentences, 30 to 50 words, the clear answer of the whole pile to the question\nSTEP: one or two sentences, one small thing to do this week, and it must be safe and easy\nCOMMENT: something the viewer can write, two to five words, beginning with I");
-  const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
-  const r = callGen(models, key, TAROT_WRITER, user, 7000, 1, "low");
+  const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS, CALL_THINK_MODELS), HEDGE = /\b(may|might|can|could|seems?|perhaps|maybe|probably|likely|sometimes|often|if)\b/i;
+  let r = null, o = {}, bad = [];
+  for (let go = 0; go < 2; go++) {
+  r = callGen(models, key, TAROT_WRITER, user + (go ? "\n\nYour last text was refused. These lines were missing, or said something about another person as a fact without may, might, seems or perhaps: " + bad.join(", ") + ". Write all lines again." : ""), 7000, 1, "low");
   if (!r.text) return { ok: false, error: r.err || "no answer" };
-  const o = {}; r.text.split(/\n+/).forEach(function (l) { const m = l.replace(/^[\s*#-]+/, "").match(/^\**([A-Z]+\d?)\**\s*:\**\s*(.+)$/); if (m) o[m[1]] = m[2].replace(/\*+/g, "").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”]/g, "").trim(); });
+  o = {}; r.text.split(/\n+/).forEach(function (l) { const m = l.replace(/^[\s*#-]+/, "").match(/^\**([A-Z]+\d?)\**\s*:\**\s*(.+)$/); if (m) o[m[1]] = m[2].replace(/\*+/g, "").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”]/g, "").trim(); });
   const need = (sh ? [] : ["OPEN", "ANSWER", "STEP", "COMMENT"]).concat(cards.map(function (x, i) { return "CARD" + (i + 1); }));
+  // every sentence that says what "they" feel or do needs a softening word; one slip in a card is let through
+  const sure = function (t) { return (String(t).match(/[^.?!]+[.?!]*/g) || []).filter(function (x) { return /\b(they|this person|he|she)\b/i.test(x) && !HEDGE.test(x) && !/\?/.test(x); }).length; };
+  bad = need.filter(function (k) { return !o[k] || /^(CARD|ANSWER)/.test(k) && sure(o[k]) > (k === "ANSWER" ? 0 : 1); });
+  if (!bad.length) break;
+  }
   const miss = need.filter(function (k) { return !o[k]; });
-  return miss.length ? { ok: false, error: "missing " + miss.join(",") } : { ok: true, s: o, by: r.by };
+  return miss.length ? { ok: false, error: "missing " + miss.join(",") } : { ok: true, s: o, by: r.by, soft: bad };
 }
 function callStart(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");

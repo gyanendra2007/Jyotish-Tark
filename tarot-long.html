@@ -41,28 +41,30 @@ input[type=text]{font:inherit;padding:9px 10px;border-radius:10px;border:1px sol
 <body>
 <main>
   <h1>Tarot Long वीडियो मेकर (English, 16:9)</h1>
-  <p class="sub">हफ़्ते में एक, लगभग 7 मिनट का “Pick a card” वीडियो। <a href="tarot-reel.html">Shorts यहाँ बनाएँ</a></p>
+  <p class="sub">हफ़्ते में एक, लगभग 9 मिनट का “Pick a card” वीडियो। <a href="tarot-reel.html">Shorts यहाँ बनाएँ</a></p>
   <div class="row"><input type="date" id="date" aria-label="तारीख़"><select id="q" aria-label="सवाल"></select><button type="button" class="ghost" id="shuf">🔀 नए कार्ड</button></div>
   <div class="row"><label class="chk" for="voice">🗣 चैनल की आवाज़</label>
     <select id="voice"><option value="Sulafat">महिला, गर्मजोशी वाली</option><option value="Vindemiatrix">महिला, कोमल</option><option value="Achernar">महिला, मुलायम</option><option value="Sadaltager">पुरुष, ज्ञानी</option><option value="Charon">पुरुष, गंभीर</option></select>
     <label class="chk"><input type="checkbox" id="music" checked> हल्की धुन (अपनी, कॉपीराइट-मुक्त)</label></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="ai" checked> ✍️ AI से विश्लेषण वाली स्क्रिप्ट</label><button type="button" class="ghost" id="aiw">नई स्क्रिप्ट लिखवाएँ</button><span class="small" id="ain"></span></div>
   <p class="small">यही आवाज़ Shorts में भी लगती है। एक बार चुनकर फिर मत बदलिए।</p>
   <div class="stage"><canvas id="cv" width="1920" height="1080"></canvas>
     <div class="row" style="margin-top:10px"><button type="button" class="ok" id="rec">⏺ पूरा वीडियो बनाएँ</button><button type="button" class="ghost" id="play">▶ प्रीव्यू</button><button type="button" class="ghost" id="stop" hidden>रोकें</button></div>
     <p class="status" id="status" role="status"></p><div id="dlw"></div>
-    <p class="tip">पहले 2-4 मिनट आवाज़ बनती है, फिर लगभग 7 मिनट रिकॉर्डिंग। <b>रिकॉर्डिंग के समय यह टैब सामने रखें</b>, दूसरा टैब न खोलें। अंत में तीन चीज़ें डाउनलोड होंगी: वीडियो, थंबनेल और टाइटल-डिस्क्रिप्शन (समय के साथ)।</p></div>
+    <p class="tip">पहले AI स्क्रिप्ट लिखता है (1-2 मिनट), फिर आवाज़ (3-4 मिनट), फिर लगभग 9 मिनट रिकॉर्डिंग। <b>रिकॉर्डिंग के समय यह टैब सामने रखें</b>, दूसरा टैब न खोलें। अंत में तीन चीज़ें डाउनलोड होंगी: वीडियो, थंबनेल और टाइटल-डिस्क्रिप्शन (समय के साथ)।</p></div>
   <div id="texts"></div>
   <div class="box"><h3><span>🗣 क्या बोला जाएगा</span></h3><p class="small">शब्द बदल सकते हैं। ⚠️ दिखे तो सुनकर जाँचें।</p><div id="vlist"></div></div>
 </main>
 <script src="tarot-cards.js?v=2"></script>
 <script src="tarot-long-text.js?v=1"></script>
-<script src="reel-voice.js?v=3"></script>
+<script src="reel-voice.js?v=4"></script>
+<script src="tarot-fx.js?v=1"></script>
 <script>
 /* Long tarot video maker (owner only). Three piles of four cards; the words come from tarot-long-text.js, the voice from
    reel-voice.js (the same saved voice as tarot-reel.html), everything is drawn on one 1920 x 1080 canvas and recorded. */
 (function(){
 "use strict";
-var $=function(i){return document.getElementById(i);},cv=$('cv'),g=cv.getContext('2d'),W=1920,H=1080,SITE='jyotishtark.in',V=window.JTReelVoice,C=window.JT_TCARDS,L=window.JT_TLONG;V.lang='en';
+var $=function(i){return document.getElementById(i);},cv=$('cv'),g=cv.getContext('2d'),W=1920,H=1080,SITE='jyotishtark.in',V=window.JTReelVoice,C=window.JT_TCARDS,L=window.JT_TLONG,X=window.JTTarotFx;V.lang='en';
 var DISP='"Tiro Devanagari Hindi",Georgia,serif',GOLD='#e9c878',CREAM='#f3dfae';
 // week 0 begins on Monday 28 December 2026, so the first Sunday (3 January 2027) gets the first question
 var NOZOOM=/Lovers|Devil|Star|Sun|Judgement|World/;   // old drawings with bare figures: shown as a card, never full screen
@@ -82,7 +84,7 @@ function data(){
 }
 var IM={},BACK=new Image(),CARD={};
 function pic(c){return new Promise(function(ok){if(IM[c.s])return ok();var b=c.s.replace(/^tarot-/,'').replace('.html',''),list=[b,'the-'+b],i=0;(function nx(){var m=new Image();m.onload=function(){IM[c.s]=m;ok();};m.onerror=function(){if(++i<list.length)nx();else ok();};m.src='images/tarot/'+list[i]+'.webp';})();});}
-function load(D){return Promise.all(D.cards.map(pic).concat([BACK.complete?1:new Promise(function(ok){BACK.onload=BACK.onerror=ok;})]));}
+function load(D){return Promise.all(C.map(pic).concat([BACK.complete?1:new Promise(function(ok){BACK.onload=BACK.onerror=ok;})]));}
 // ---------- what is said ----------
 function suit(c){return /Wands/.test(c.e)?'w':/Cups/.test(c.e)?'c':/Swords/.test(c.e)?'s':/Pentacles/.test(c.e)?'p':'M';}
 function tone(P){return Math.round(P.reduce(function(a,c){return a+c.w;},0)/P.length);}
@@ -93,23 +95,37 @@ function sum(P){
 }
 function slides(){
   var D=data(),S=[],w=D.wk,p=function(a,o){return a[(w+(o||0))%a.length];},ORD=['The first card','The second card','The third card','The last card'],LOOK=['Before I read the next card, look at it for a moment. What do you notice first?','Take a quiet second with this next picture. Which part of it catches your eye?','Here is the third card. Do not think, just look. What feeling does it give you?'];
-  S.push({id:'hook',ch:'Your question',name:'शुरुआत',d:8,pal:HOME,say:D.q[0]+' '+p(['Three piles are in front of you, and one of them is yours.','I have shuffled the cards, and there are three piles waiting for you.','Stay with me for a moment, because one of these three piles is for you.']),draw:function(t,s){piles(t,s,D,0);}});
-  S.push({id:'choose',name:'चुनना',d:14,pal:HOME,gap:6,say:D.q[3]+' Take one slow breath. Now choose. Pile one, the moon. Pile two, the rose. Or pile three, the star. Pause the video if you need more time.',draw:function(t,s){piles(t,s,D,1);}});
+  var A=$('ai').checked&&X.get(skey());
+  S.push({id:'hook',ch:'Your question',name:'शुरुआत',d:6,pal:HOME,say:D.q[0]+' '+p(['Seventy eight cards, and only twelve of them will answer.','Let us put this question to a full deck of seventy eight cards.','Let us shuffle the cards and look at it honestly.']),draw:function(t,s){hookDraw(t,s,D);}});
+  S.push({id:'shuf',name:'कार्ड मिलाना',d:15,pal:HOME,gap:1.2,min:15,say:D.q[3]+' Keep that thought while the cards are being shuffled. '+p(['Now the deck is cut, and twelve cards go into three piles.','One more time. Now the cut, and the cards are dealt into three piles.','That is enough. The deck is cut, and three piles are dealt.']),fx:shufFx,draw:function(t,s){shuffle(t,s);}});
+  S.push({id:'choose',name:'चुनना',d:14,pal:HOME,gap:6,say:'Take one slow breath. Now choose. Pile one, the moon. Pile two, the rose. Or pile three, the star. Pause the video if you need more time.',draw:function(t,s){piles(t,s,D,1);}});
   S.push({id:'rule',name:'छोटी बात',d:9,pal:HOME,say:'The time of each pile is in the description, so you can go straight to yours. This is a general reading. Keep what fits, and leave the rest.',draw:function(t,s){piles(t,s,D,2);}});
   D.piles.forEach(function(P,i){
     var L0=PILE[i];
-    S.push({id:'p'+i,ch:'Pile '+(i+1)+' '+['🌙','🌹','⭐'][i],name:'Pile '+(i+1),d:7,pal:L0.pal,pile:i,say:'Pile '+L0.n+', '+L0.s+'. '+p(['Welcome. If this is your pile, these four cards are for you.','If you chose this one, get comfortable. Here are your four cards.','This one is for you if you felt drawn to '+L0.s+'. Let us turn your cards.'],i),draw:function(t,s){deal(t,s,P,i);}});
+    S.push({id:'p'+i,ch:'Pile '+(i+1)+' '+['🌙','🌹','⭐'][i],name:'Pile '+(i+1),d:7,pal:L0.pal,pile:i,fx:[[.5,'swish'],[.78,'swish'],[1.06,'swish'],[1.34,'swish']],say:'Pile '+L0.n+', '+L0.s+'. '+(R(A,i)?R(A,i).OPEN+' Let us turn your cards.':p(['Welcome. If this is your pile, these four cards are for you.','If you chose this one, get comfortable. Here are your four cards.','This one is for you if you felt drawn to '+L0.s+'. Let us turn your cards.'],i)),draw:function(t,s){deal(t,s,P,i);}});
     P.forEach(function(c,j){
       if(j===2&&!NOZOOM.test(c.e))S.push({id:'l'+i,name:'तस्वीर देखिए',d:8,pal:L0.pal,pile:i,gap:2.6,say:LOOK[(i+w)%3],draw:function(t,s){look(t,s,c,i);}});
-      var pos=D.q[1][j];S.push({id:'c'+i+j,name:'Pile '+(i+1)+', card '+(j+1)+': '+c.e,d:20,pal:L0.pal,pile:i,say:ORD[j]+(pos[1]===5?' is the advice for you':' is about '+pos[0].charAt(0).toLowerCase()+pos[0].slice(1))+'. It is '+c.e+'. '+L[c.e][0]+' '+L[c.e][pos[1]],draw:function(t,s){card(t,s,P,j,i,pos[0]);}});});
-    S.push({id:'s'+i,name:'Pile '+(i+1)+' का सार',d:12,pal:L0.pal,pile:i,say:'Let us look at the four cards together. '+sum(P)+' If this was your pile, write in the comments, '+SAYME[(w*3+i)%SAYME.length].toLowerCase().replace(/^i\b/,'I')+'.',me:SAYME[(w*3+i)%SAYME.length],draw:function(t,s){total(t,s,P,i);}});
+      var pos=D.q[1][j];S.push({id:'c'+i+j,name:'Pile '+(i+1)+', card '+(j+1)+': '+c.e,d:20,pal:L0.pal,pile:i,key2:R(A,i)&&R(A,i)['KEY'+(j+1)]||'',fx:[[.4,'swish']],say:ORD[j]+(pos[1]===5?' is the advice for you':' is about '+pos[0].charAt(0).toLowerCase()+pos[0].slice(1))+'. It is '+c.e+'. '+(R(A,i)?R(A,i)['CARD'+(j+1)]:L[c.e][0]+' '+L[c.e][pos[1]]),draw:function(t,s){card(t,s,P,j,i,pos[0]);}});});
+    S.push({id:'s'+i,name:'Pile '+(i+1)+' का सार',d:12,pal:L0.pal,pile:i,say:(R(A,i)?p(['So, what is the answer of this pile?','Let us put the four cards together.','Now look at all four at once.'],i)+' '+R(A,i).ANSWER+' '+R(A,i).STEP:'Let us look at the four cards together. '+sum(P))+' If this was your pile, write in the comments, '+me(A,i,w)+'.',me:me(A,i,w),keys:[1,2,3,4].map(function(k){return R(A,i)&&R(A,i)['KEY'+k]||'';}),draw:function(t,s){total(t,s,P,i);}});
     if(i===0)S.push({id:'mid',name:'वेबसाइट, छोटी सी',d:7,pal:HOME,say:'If your own question is different, you can ask it free at jyotish tark dot in. Now, the next pile.',draw:function(t,s){site(t,s,'A different question?','Ask it free, in your own words');}});
   });
   S.push({id:'end',ch:'Ask your own question',name:'अंत',d:14,pal:HOME,gap:4,say:p(['That was all three piles. A video like this can only be general. For a reading on your own question, go to jyotish tark dot in, type your question, and pick your cards. Your first three answers are free.','Those were your three piles. If you want an answer that is only about you, visit jyotish tark dot in, write your question, and draw your cards. The first three answers are free.'])+' Tell us which pile you chose, and come back next week for a new question. Take care of yourself.',draw:function(t,s){site(t,s,'Ask your own question','First 3 tarot answers free');}});
-  S.forEach(function(x){x.key=[st.date,D.q[0],st.n,x.id].join('|');x.text=edits[x.key]!=null?edits[x.key]:x.say;var a=x.text&&V.get($('voice').value,PERS(),x.text);x.audio=a||null;x.sec=a?a.sec:x.text.split(' ').length/2.5;x.d=Math.max(3,x.sec+0.7+(x.gap||0));
+  S.forEach(function(x){x.key=[st.date,D.q[0],st.n,x.id].join('|');x.text=edits[x.key]!=null?edits[x.key]:x.say;var a=x.text&&V.get($('voice').value,PERS(),x.text);x.audio=a||null;x.sec=a?a.sec:x.text.split(' ').length/2.5;x.d=Math.max(x.min||3,x.sec+0.7+(x.gap||0));
     var ss=x.text.match(/[^.?!]+[.?!]+/g)||[x.text],tot=x.text.length,at=0;x.sent=ss.map(function(q){var o={t:q.trim(),a:0.22+at/tot*x.sec,b:0};at+=q.length;o.b=0.22+at/tot*x.sec;return o;});});
   S.D=D;return S;
 }
+function R(A,i){return A&&A.piles&&A.piles[i]||null;}
+function me(A,i,w){var c=R(A,i)&&String(R(A,i).COMMENT||'').replace(/[.!]+$/,'');return c&&/^I\b/.test(c)&&c.split(' ').length<=6?c:SAYME[(w*3+i)%SAYME.length];}
+function skey(){var D=data();return ['long',st.date,D.q[0],st.n].join('|');}
+// the AI writes pile after pile, so that each one knows what the others have used
+function script(again){
+  if(!$('ai').checked)return Promise.resolve();var D=data(),k=skey(),got=X.get(k),out,i=0;if(again){X.drop(k);got=null;Object.keys(edits).forEach(function(e){if(e.indexOf([st.date,D.q[0],st.n].join('|'))===0)delete edits[e];});}if(got&&got.piles&&got.piles.filter(Boolean).length===3)return Promise.resolve();
+  out={piles:got&&got.piles||[null,null,null]};
+  var used=function(){return out.piles.filter(Boolean).map(function(p){return [p.CARD1,p.CARD2,p.CARD3,p.CARD4].join(' ');}).join(' ').slice(0,1100)+' '+X.lately(400);};
+  return (function nx(){if(i>2)return Promise.resolve();if(halt)throw new Error('halt');var j=i++;if(out.piles[j])return nx();say('AI पाइल '+(j+1)+' / 3 का विश्लेषण लिख रहा है…');
+    return X.write({kind:'long',q:D.q[0],pile:j+1,cards:D.piles[j].map(function(c,n){return {e:c.e,pos:D.q[1][n][0],base:L[c.e][D.q[1][n][1]]};}),said:used()},D.piles[j]).then(function(s){out.piles[j]=s;X.put(k,out);},function(e){if(/owner|off/.test(e.message))throw e;}).then(nx);})();
+}
+function aiNote(){var a=X.get(skey()),n=a&&a.piles?a.piles.filter(Boolean).length:0;$('ain').textContent=!$('ai').checked?'पहले से लिखा टेक्स्ट लगेगा':n===3?'✅ AI की स्क्रिप्ट तैयार है, नीचे पढ़ लीजिए':n?'⚠️ '+n+' / 3 पाइल AI ने लिखे, बाक़ी में पहले से लिखा टेक्स्ट है':'अभी नहीं लिखी';}
 function PERS(){return /Sadaltager|Charon/.test($('voice').value)?'devvrat':'meera';}
 // ---------- drawing ----------
 function ease(k){return 1-Math.pow(1-Math.min(1,Math.max(0,k)),3);}
@@ -142,17 +158,43 @@ function words(s,t,x,y,max,size,ctr){
 }
 function head(txt,x,y,a,ctr){g.globalAlpha=a;g.textAlign=ctr?'center':'left';g.fillStyle=GOLD;g.font='700 42px Mukta';g.fillText(txt,x,y);g.globalAlpha=1;}
 function piles(t,s,D,step){
-  var T=step?9:t,i,k,x,a;g.textAlign='center';
+  var T=9,i,k,x,a;g.textAlign='center';
   if(step===0){var L0=lines(D.q[0],1500,'400 104px '+DISP);L0.forEach(function(l,j){var q=ease((t-j*.25+.5)*1.8);g.globalAlpha=q;g.fillStyle='#fff';g.font='400 104px '+DISP;g.textAlign='center';g.fillText(l,W/2,(L0.length>1?150:200)+j*122+(1-q)*30);});g.globalAlpha=1;}
   else words(s,t,W/2,step===1?130:120,1500,step===1?62:56,true);
   for(i=0;i<3;i++){x=W/2+(i-1)*470;for(k=0;k<4;k++){a=ease((T-.2-i*.22-k*.09)*2.2);put(null,x+(k-1.5)*9,690-(k)*7+(1-a)*420+Math.sin(t*1.5+i)*7,520,a,(k-1.5)*.02+Math.sin(t*.8+i*2)*.012,null,k===0&&step===1?.5+.5*Math.sin(t*2.4-i*1.5):0);}
     a=ease((T-1-i*.2)*2);g.globalAlpha=a;g.fillStyle='rgba(16,7,24,.82)';g.beginPath();g.arc(x,690+Math.sin(t*1.5+i)*7,82,0,6.284);g.fill();g.strokeStyle=GOLD;g.lineWidth=4;g.stroke();sign(i,x,690+Math.sin(t*1.5+i)*7,44+3*Math.sin(t*2+i));g.textAlign='center';g.fillStyle=GOLD;g.font='800 52px Mukta';g.fillText(i+1,x,1010);g.globalAlpha=1;}
   if(step===1&&t>s.sec+.4){var left=s.d-t,tot=s.d-s.sec-.4,q=cl(left/tot);g.globalAlpha=ease((t-s.sec-.4)*3);g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=12;g.beginPath();g.arc(W/2,175,84,0,6.284);g.stroke();g.strokeStyle=GOLD;g.beginPath();g.arc(W/2,175,84,-1.571,-1.571+6.284*q);g.stroke();g.fillStyle='#fff';g.font='800 76px Mukta';g.textAlign='center';g.fillText(Math.max(1,Math.ceil(left)),W/2,201);g.globalAlpha=1;}
 }
+// small faces for the shuffle: 78 big ones would eat the memory
+var MINI={};
+function mini(c){var k=c?c.s:'back',m=c?IM[c.s]:BACK;if(MINI[k])return MINI[k];var o=document.createElement('canvas'),x=o.getContext('2d');o.width=170;o.height=306;x.fillStyle=c?'#f4ead2':'#2a0d14';rr(x,0,0,170,306,10);x.fill();if(m&&m.complete&&m.naturalWidth){if(c)x.drawImage(m,6,6,158,294);else{rr(x,0,0,170,306,10);x.clip();x.drawImage(m,0,0,170,306);}MINI[k]=o;}return o;}
+function small(c,x,y,h,rot,sx){var w=h*170/306;g.save();g.translate(x,y);if(rot)g.rotate(rot);if(sx!=null)g.scale(Math.max(.03,sx),1);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-w/2+3,-h/2+5,w,h);g.drawImage(mini(c),-w/2,-h/2,w,h);g.restore();}
+// the whole deck, face up, in a slow wheel behind the question
+function hookDraw(t,s,D){
+  var n=78,i,a,L0;for(i=0;i<n;i++){a=i/n*6.2832+t*.10;var q=X.ease((t+.8-i*.008)*1.6),R0=620*q;small(C[i],W/2+Math.cos(a)*R0*1.42,H/2+40+Math.sin(a)*R0*.72,190,a+1.571);}
+  var gr=g.createRadialGradient(W/2,H/2,80,W/2,H/2,820);gr.addColorStop(0,'rgba(15,7,23,.94)');gr.addColorStop(.62,'rgba(15,7,23,.72)');gr.addColorStop(1,'rgba(15,7,23,.12)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  L0=lines(D.q[0],1300,'400 124px '+DISP);L0.forEach(function(l,j){g.globalAlpha=ease((t-j*.2+.6)*1.8);g.fillStyle='#fff';g.font='400 124px '+DISP;g.textAlign='center';g.fillText(l,W/2,H/2-20-(L0.length-1)*70+j*146);});g.globalAlpha=1;
+  if(t>s.sent[0].b-.1)words(s,t,W/2,H/2+190+(L0.length-1)*70,1200,50,true);
+}
+// 0 spread face up, 1 turn over, 2 gather, 3 three riffles, 4 a turning ring, 5 the cut, 6 twelve cards into three piles
+function shufT(d){var k=d/15;return {turn:1.8*k,gather:3.5*k,rif:4.3*k,rl:1.3*k,ring:8.2*k,cut:9.7*k,deal:11*k,step:.19*k};}
+function shufFx(s){var T=shufT(s.d),o=[[.15,'swish'],[T.turn,'swish'],[T.gather,'swish'],[T.ring+.1,'swish'],[T.cut+.15,'swish'],[T.cut+.8,'thud']],i;for(i=0;i<3;i++)o=o.concat(X.riffleFx(T.rif+i*T.rl,T.rl));for(i=0;i<12;i++)o.push([T.deal+i*T.step,'swish']);return o;}
+function shuffle(t,s){
+  var T=shufT(s.d),cx=W/2,cy=620,i,n=78,h=400,B=function(x,y,r){small(null,x,y,h,r);};
+  words(s,t,W/2,130,1500,56,true);
+  if(t<T.rif){var k=io((t-T.gather)/(T.rif-T.gather));for(i=0;i<n;i++){var u=(i-38.5)/38.5,op=X.ease(t*1.5-Math.abs(u)*.25),x=cx+u*800*op*(1-k),y=cy+u*u*70*op*(1-k)-i*.45*k,fl=Math.min(1,Math.max(0,(t-T.turn-i*.012)/.42)),sx=Math.abs(Math.cos(Math.PI*fl));small(fl<.5?C[(i*29+7)%78]:null,x,y,330+70*k,u*.16*op*(1-k),sx);}return;}
+  if(t<T.ring){var r=(t-T.rif)/T.rl;X.riffle(B,cx,cy,h*.556,r-Math.floor(r));return;}
+  if(t<T.cut){var v=(t-T.ring)/(T.cut-T.ring),o=Math.sin(Math.PI*Math.min(1,v));for(i=0;i<40;i++){var a=i/40*6.2832+io(v)*6.2832;small(null,cx+Math.cos(a)*560*o,cy+Math.sin(a)*190*o-i*.8*(1-o),h,(a+1.571)*0+Math.sin(a)*.22*o);}return;}
+  if(t<T.deal){var c=(t-T.cut)/(T.deal-T.cut),m=io(c/.45),z=io((c-.5)/.45);for(i=0;i<15;i++)small(null,cx,cy-i*1.6+(z>0?0:0),h,0);for(i=0;i<15;i++)small(null,cx+m*(1-z)*330,cy-24-i*1.6-Math.sin(Math.PI*(z>0?z:m))*70*(z>0?1:.4)+z*24-(z>=1?24:0),h,m*(1-z)*.14);return;}
+  var left=12,q;for(i=0;i<12;i++){q=X.ease((t-T.deal-i*T.step)/.42);if(q>0)left--;}
+  var out=io((t-T.deal-12*T.step-.1)/.5);for(i=0;i<14;i++)small(null,cx,470-i*1.6-out*700,h*.7,0);
+  for(i=0;i<12;i++){q=X.ease((t-T.deal-i*T.step)/.42);if(q<=0)continue;var pl=i%3,lv=(i-pl)/3,tx=W/2+(pl-1)*470+(lv-1.5)*9,ty=690-lv*7;put(null,cx+(tx-cx)*q,470+(ty-470)*q,(h*.7)+(520-h*.7)*q,1,(1-q)*(pl-1)*.9+(lv-1.5)*.02*q);}
+}
+function io(k){return X.io(k);}
 function deal(t,s,P,i){
   head('Pile '+(i+1),W/2,110,ease(t*2),true);sign(i,W/2,200,50+4*Math.sin(t*2.2));
   for(var j=0;j<4;j++){var a=ease((t-.5-j*.28)*1.7),x=W/2+(j-1.5)*330;put(null,W/2+(x-W/2)*a,560+(1-a)*300+Math.sin(t*1.4+j)*6,480,Math.min(1,a*2),(1-a)*.5*(j-1.5),null,.35);}
-  words(s,t,W/2,900,1500,54,true);
+  words(s,t,W/2,890,1560,54,true);
 }
 function card(t,s,P,j,i,label){
   var c=P[j],x=470,y=528,z=1+.05*cl(t/s.d);
@@ -160,7 +202,8 @@ function card(t,s,P,j,i,label){
     var sh=(t%7)/1.1;if(sh<1){g.save();rr(g,x-222*z,y-400*z,444*z,800*z,22);g.clip();var gx=x-420+sh*840,gr=g.createLinearGradient(gx-90,0,gx+90,60);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.26)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-300,0,600,H);g.restore();}}
   var a=ease((t-.2)*2);head('Pile '+(i+1)+'  |  '+label,850,190,a);
   a=ease((t-1)*2);g.globalAlpha=a;g.textAlign='left';g.fillStyle='#fff';g.font='400 92px '+DISP;g.fillText(c.e,850+(1-a)*40,300);g.fillStyle=GOLD;g.fillRect(850,334,220*a,4);g.globalAlpha=1;
-  words(s,t,850,440,950,60);
+  if(s.key2){a=ease((t-2)*1.6);g.globalAlpha=a;g.fillStyle=GOLD;g.font='800 52px Mukta';g.fillText(s.key2.charAt(0).toUpperCase()+s.key2.slice(1),850,416);g.globalAlpha=1;}
+  words(s,t,850,s.key2?515:440,950,58);
   for(var k=0;k<4;k++){g.globalAlpha=k<=j?1:.5;put(k<j||(k===j&&t>.9)?P[k]:null,900+k*108,935,150,k===j?1:.75);if(k===j){g.globalAlpha=1;g.strokeStyle=GOLD;g.lineWidth=4;rr(g,900+k*108-46,935-79,92,158,8);g.stroke();}}g.globalAlpha=1;
 }
 function look(t,s,c,i){
@@ -170,8 +213,8 @@ function look(t,s,c,i){
 }
 function total(t,s,P,i){
   head('Pile '+(i+1)+'  |  All four cards',W/2,92,ease(t*2),true);
-  P.forEach(function(c,j){var a=ease((t-.1-j*.16)*2);put(c,W/2+(j-1.5)*330,390+(1-a)*120+Math.sin(t*1.3+j)*6,500,a,(j-1.5)*.018,null,.4);});
-  var v=tone(P)/100,a=ease((t-1)*1.6),x=W/2-430;g.globalAlpha=a;g.textAlign='left';g.fillStyle=CREAM;g.font='600 32px Mukta';g.fillText('Heavy',x-108,744);g.fillText('Bright',x+882,744);g.fillStyle='rgba(255,255,255,.16)';rr(g,x,724,860,18,9);g.fill();g.fillStyle=GOLD;rr(g,x,724,Math.max(18,860*v*ease((t-1.2)*.7)),18,9);g.fill();g.globalAlpha=1;
+  P.forEach(function(c,j){var a=ease((t-.1-j*.16)*2);put(c,W/2+(j-1.5)*330,380+(1-a)*120+Math.sin(t*1.3+j)*6,480,a,(j-1.5)*.018,null,.4);if(s.keys[j]){g.globalAlpha=ease((t-1-j*.35)*2);g.textAlign='center';g.fillStyle='#fff';var fz=34;do{g.font='700 '+fz+'px Mukta';fz-=2;}while(g.measureText(s.keys[j]).width>312&&fz>20);g.fillText(s.keys[j].charAt(0).toUpperCase()+s.keys[j].slice(1),W/2+(j-1.5)*330,672);g.globalAlpha=1;}});
+  var v=tone(P)/100,a=ease((t-1)*1.6),x=W/2-430;g.globalAlpha=a;g.textAlign='left';g.fillStyle=CREAM;g.font='600 32px Mukta';g.fillText('Heavy',x-108,756);g.fillText('Bright',x+882,756);g.fillStyle='rgba(255,255,255,.16)';rr(g,x,736,860,18,9);g.fill();g.fillStyle=GOLD;rr(g,x,736,Math.max(18,860*v*ease((t-1.2)*.7)),18,9);g.fill();g.globalAlpha=1;
   var last=s.sent[s.sent.length-1];if(t<last.a-.12)words(s,t,W/2,850,1560,54,true);
   else{var q=ease((t-last.a)*2),f='800 60px Mukta';g.font=f;var m='“'+s.me+'”',w=g.measureText(m).width+110;g.globalAlpha=q;g.textAlign='center';g.fillStyle='#fff';g.font='600 40px Mukta';g.fillText('Your pile? Write in the comments:',W/2,840);g.fillStyle=GOLD;rr(g,W/2-w/2,872,w,104,52);g.fill();g.fillStyle='#2a0d14';g.font=f;g.fillText(m,W/2,945);g.globalAlpha=1;}
 }
@@ -223,8 +266,9 @@ function run(S){return new Promise(function(ok){cancelAnimationFrame(raf);var s=
 function say(t){$('status').textContent=t;}
 function mm(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
 function why(e){e=String((e&&e.message)||e);return e==='owner'?'आवाज़ सिर्फ़ मालिक मोड वाले ब्राउज़र में बनती है। यह पेज उसी Chrome में खोलें जिसमें रील मेकर की आवाज़ चलती है।':e==='halt'?'रोक दिया। बनी हुई आवाज़ सुरक्षित है, जब तक यह टैब खुला है।':'नहीं बन सका ('+e+')। एक बार फिर दबाएँ; बनी हुई आवाज़ दोबारा नहीं बनेगी।';}
-function lock(on){busy=on;['play','rec','shuf','q','date','voice'].forEach(function(i){$(i).disabled=on;});$('stop').hidden=!on;}
-function ready(){var S=slides(),T=S.map(function(x){return x.text;}),tries=0;
+function lock(on){busy=on;['play','rec','ai','aiw','shuf','q','date','voice'].forEach(function(i){$(i).disabled=on;});$('stop').hidden=!on;}
+function ready(){return script().then(function(){vlist();aiNote();return voices();});}
+function voices(){var S=slides(),T=S.map(function(x){return x.text;}),tries=0;
   return load(S.D).then(function go(){if(halt)throw new Error('halt');return V.all($('voice').value,PERS(),T,function(n,m){say('आवाज़ बन रही है… '+(T.length-m+n)+' / '+T.length);}).catch(function(e){if(/owner|off|voice/.test(e.message)||halt||++tries>3)throw e;say('थोड़ा रुककर फिर कोशिश कर रहा हूँ…');return new Promise(function(r){setTimeout(r,4000);}).then(go);});}).then(function(){if(halt)throw new Error('halt');return slides();});}
 function save(url,name){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
 function link(url,name,label){var a=document.createElement('a');a.className='dl';a.style.margin='0 6px 6px 0';a.href=url;a.download=name;a.textContent='⬇ '+label;$('dlw').appendChild(a);}
@@ -234,11 +278,13 @@ function record(S,ctx){return new Promise(function(ok,no){
   rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
   rec.onstop=function(){clearInterval(tm);stream.getTracks().forEach(function(t){t.stop();});if(halt)return no(new Error('halt'));var mt=rec.mimeType||type||'video/webm',b=new Blob(ch,{type:mt.split(';')[0]});ok({url:URL.createObjectURL(b),size:b.size,ext:/mp4/.test(mt)?'mp4':'webm'});};
   var s0=performance.now(),tot=len(S);hid=document.hidden;tm=setInterval(function(){say('रिकॉर्डिंग… '+mm((performance.now()-s0)/1000)+' / '+mm(tot)+'। यह टैब सामने रखें।');},1000);
-  frame(S,0);rec.start(1000);sound(ctx,dest,S);run(S).then(function(){setTimeout(function(){rec.stop();},300);});});}
+  frame(S,0);rec.start(1000);sound(ctx,dest,S);X.sounds(ctx,dest,S);run(S).then(function(){setTimeout(function(){rec.stop();},300);});});}
 function stopPlay(){playing=false;cancelAnimationFrame(raf);if(pctx){try{pctx.close();}catch(e){}pctx=null;}$('play').textContent='▶ प्रीव्यू';}
+$('ai').addEventListener('change',refresh);
+$('aiw').addEventListener('click',function(){$('ai').checked=true;halt=false;stopPlay();lock(true);script(true).then(function(){say('स्क्रिप्ट तैयार है। नीचे पढ़ लीजिए, फिर वीडियो बनाइए।');},function(e){say(why(e));}).then(function(){lock(false);refresh();});});
 $('stop').addEventListener('click',function(){halt=true;playing=false;});
 $('play').addEventListener('click',function(){if(playing){stopPlay();still();return;}var c=newCtx();halt=false;lock(true);
-  ready().then(function(S){lock(false);vlist();drawTexts();pctx=c;sound(c,c.destination,S);$('play').textContent='⏹ रोकें';say('लंबाई: '+mm(len(S)));return run(S).then(function(){if(pctx===c){stopPlay();still();}});},function(e){c.close();lock(false);vlist();say(why(e));});});
+  ready().then(function(S){lock(false);vlist();drawTexts();pctx=c;sound(c,c.destination,S);X.sounds(c,c.destination,S);$('play').textContent='⏹ रोकें';say('लंबाई: '+mm(len(S)));return run(S).then(function(){if(pctx===c){stopPlay();still();}});},function(e){c.close();lock(false);vlist();say(why(e));});});
 $('rec').addEventListener('click',function(){if(!window.MediaRecorder||!cv.captureStream){say('यह ब्राउज़र वीडियो नहीं बना सकता। नया Chrome इस्तेमाल करें।');return;}
   stopPlay();var c=newCtx(),base;halt=false;$('dlw').innerHTML='';lock(true);
   ready().then(function(S){vlist();drawTexts();base=S.D;return record(S,c).then(function(v){var b=st.date+'-tarot-long',u=URL.createObjectURL(new Blob(['\ufeff'+texts(S).map(function(o){return o[0]+':\n'+o[1];}).join('\n\n\n')],{type:'text/plain;charset=utf-8'})),th=thumb(S.D);
@@ -257,14 +303,14 @@ function vlist(){var el=$('vlist');el.innerHTML='';slides().forEach(function(s){
   var show=function(){var a=V.get($('voice').value,PERS(),ta.value.trim());sp.className='small'+(a&&!a.ok?' bad':'');sp.textContent=!a?'':a.ok?'✅ '+a.sec.toFixed(1)+' सेकंड':'⚠️ सुनकर जाँचिए';};show();ta.addEventListener('input',function(){edits[s.key]=ta.value.trim();show();});
   d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||busy||!ta.value.trim())return;var c=newCtx();b.disabled=true;sp.className='small';sp.textContent='बन रही है…';V.make($('voice').value,PERS(),ta.value.trim(),b.dataset.a==='again').then(function(a){b.disabled=false;show();var bf=c.createBuffer(1,a.data.length,a.rate);bf.getChannelData(0).set(a.data);var n=c.createBufferSource();n.buffer=bf;n.connect(c.destination);n.onended=function(){c.close();};n.start();},function(x){b.disabled=false;show();c.close();say(why(x));});});
   el.appendChild(d);});}
-function still(){var D=data();load(D).then(function(){if(!playing&&!busy)frame(slides(),3.5);});}
-function refresh(){stopPlay();still();vlist();drawTexts();}
+function still(){var D=data();load(D).then(function(){if(!playing&&!busy)frame(slides(),3);});}
+function refresh(){stopPlay();still();vlist();drawTexts();aiNote();}
 $('q').innerHTML='<option value="-1">सवाल: अपने-आप (हर हफ़्ते अलग)</option>'+Q.map(function(q,i){return '<option value="'+i+'">'+q[0]+'</option>';}).join('');
 $('date').addEventListener('change',function(){if($('date').value){st.date=$('date').value;refresh();}});$('q').addEventListener('change',function(){st.q=+$('q').value;refresh();});$('shuf').addEventListener('click',function(){st.n++;refresh();});
 try{var sv=localStorage.getItem('jt_tarot_reel_voice');if(sv&&$('voice').querySelector('option[value="'+sv+'"]'))$('voice').value=sv;}catch(e){}
 $('voice').addEventListener('change',function(){try{localStorage.setItem('jt_tarot_reel_voice',$('voice').value);}catch(e){}refresh();});
 st.date=new Date(Date.now()+19800000).toISOString().slice(0,10);$('date').value=st.date;BACK.src='images/tarot/back.svg';
-window.JTTarotLong={slides:slides,frame:frame,load:load,len:len,texts:texts,thumb:thumb,st:st,refresh:refresh,Q:Q};
+window.JTTarotLong={script:script,skey:skey,slides:slides,frame:frame,load:load,len:len,texts:texts,thumb:thumb,st:st,refresh:refresh,Q:Q};
 (document.fonts&&document.fonts.load?Promise.all(['400 100px "Tiro Devanagari Hindi"','600 50px Mukta','700 50px Mukta','800 50px Mukta'].map(function(f){return document.fonts.load(f);})):Promise.resolve()).then(refresh,refresh);
 })();
 </script>

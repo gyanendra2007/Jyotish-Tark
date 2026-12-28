@@ -37,6 +37,7 @@ function promo(k,wd){return PROMO[k]||PROMO[ORDER[wd]];}
 // ---------- the voice ----------
 function ls(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
 function bytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+function call(b){b.owner=ls("jt-owner")||undefined;return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
 function token(voice,persona){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:window.JTReelVoice.lang==="en"?"en":true,owner:ls("jt-owner")||undefined})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
 function speak(voice,persona,text){
   return token(voice,persona).then(function(r){return new Promise(function(res,rej){
@@ -83,5 +84,5 @@ function make(v,p,t,again){
 function all(v,p,list,tell){var i=0,n=0,todo=list.filter(function(t,j){return t&&list.indexOf(t)===j&&!get(v,p,t);});if(!todo.length)return Promise.resolve();
   function next(){if(i>=todo.length)return Promise.resolve();var t=todo[i++];return make(v,p,t).then(function(){n++;tell(n,todo.length);return next();});}
   tell(0,todo.length);return Promise.all([next(),next(),next()]);}
-window.JTReelVoice={lang:"hi",N:N,range:range,at:at,limbSay:limbSay,PROMO:PROMO,promo:promo,make:make,get:get,all:all,tidy:tidy,match:match,isOwner:function(){return !!ls("jt-owner");}};
+window.JTReelVoice={call:call,lang:"hi",N:N,range:range,at:at,limbSay:limbSay,PROMO:PROMO,promo:promo,make:make,get:get,all:all,tidy:tidy,match:match,isOwner:function(){return !!ls("jt-owner");}};
 })();
