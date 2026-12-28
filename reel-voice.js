@@ -37,7 +37,7 @@ function promo(k,wd){return PROMO[k]||PROMO[ORDER[wd]];}
 // ---------- the voice ----------
 function ls(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
 function bytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
-function token(voice,persona){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:true,owner:ls("jt-owner")||undefined})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
+function token(voice,persona){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:window.JTReelVoice.lang==="en"?"en":true,owner:ls("jt-owner")||undefined})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
 function speak(voice,persona,text){
   return token(voice,persona).then(function(r){return new Promise(function(res,rej){
     var ws=new WebSocket(WS+encodeURIComponent(r.token)),bits=[],rate=24000,heard="",done=false;
@@ -67,9 +67,9 @@ function tidy(pcm,rate){
   var gain=Math.min(mx*0.9,2.5);for(i=0;i<out.length;i++)out[i]*=gain;
   return out;
 }
-function words(s){return String(s).replace(/[।,.?!…:;"“”\-—]/g," ").replace(/[़ँं]/g,"").split(/\s+/).filter(Boolean);}
+function words(s){return String(s).toLowerCase().replace(/[।,.?!…:;"“”\-–—’']/g," ").replace(/[़ँं]/g,"").split(/\s+/).filter(Boolean);}
 // how much of the text was really said (needs the transcript; null when the server does not send it)
-function match(text,heard){if(!heard||!/[\u0900-\u097F]/.test(heard))return null;var h=words(heard),w=words(text),k=0;w.forEach(function(x){var i=h.indexOf(x);if(i>=0){k++;h.splice(i,1);}});return k/Math.max(1,w.length);}
+function match(text,heard){if(!heard||!/[\u0900-\u097F]/.test(heard)&&window.JTReelVoice.lang!=="en")return null;var h=words(heard),w=words(text),k=0;w.forEach(function(x){var i=h.indexOf(x);if(i>=0){k++;h.splice(i,1);}});return k/Math.max(1,w.length);}
 var cache={};
 function key(v,p,t){return v+"|"+p+"|"+t;}
 function get(v,p,t){return cache[key(v,p,t)]||null;}
@@ -83,5 +83,5 @@ function make(v,p,t,again){
 function all(v,p,list,tell){var i=0,n=0,todo=list.filter(function(t,j){return t&&list.indexOf(t)===j&&!get(v,p,t);});if(!todo.length)return Promise.resolve();
   function next(){if(i>=todo.length)return Promise.resolve();var t=todo[i++];return make(v,p,t).then(function(){n++;tell(n,todo.length);return next();});}
   tell(0,todo.length);return Promise.all([next(),next(),next()]);}
-window.JTReelVoice={N:N,range:range,at:at,limbSay:limbSay,PROMO:PROMO,promo:promo,make:make,get:get,all:all,tidy:tidy,match:match,isOwner:function(){return !!ls("jt-owner");}};
+window.JTReelVoice={lang:"hi",N:N,range:range,at:at,limbSay:limbSay,PROMO:PROMO,promo:promo,make:make,get:get,all:all,tidy:tidy,match:match,isOwner:function(){return !!ls("jt-owner");}};
 })();
