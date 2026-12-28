@@ -58,7 +58,7 @@ input[type=text]{font:inherit;padding:9px 10px;border-radius:10px;border:1px sol
 <script src="tarot-cards.js?v=2"></script>
 <script src="tarot-long-text.js?v=1"></script>
 <script src="reel-voice.js?v=4"></script>
-<script src="tarot-fx.js?v=2"></script>
+<script src="tarot-fx.js?v=3"></script>
 <script>
 /* Long tarot video maker (owner only). Three piles of four cards; the words come from tarot-long-text.js, the voice from
    reel-voice.js (the same saved voice as tarot-reel.html), everything is drawn on one 1920 x 1080 canvas and recorded. */
@@ -292,9 +292,12 @@ $('rec').addEventListener('click',function(){if(!window.MediaRecorder||!cv.captu
     say('तैयार, '+mm(len(S))+' का वीडियो।'+(hid?' ⚠️ बीच में यह टैब छिप गया था, इसलिए तस्वीर अटक सकती है। वीडियो देखकर ही डालें, या दोबारा बनाएँ।':''));});}).catch(function(e){vlist();say(why(e));}).then(function(){c.close();lock(false);still();});});
 // ---------- title, description with chapters ----------
 function texts(S){
-  var D=S.D,q=D.q[0],T=[q+' 🔮 Pick a Card Tarot Reading',q+' Pick a Card, In-Depth Tarot',"Pick a Card: "+q+' (Timeless Tarot)'],at=0,ch=[];S.forEach(function(s){if(s.ch)ch.push(mm(at)+' '+s.ch);at+=s.d;});
-  var ds=[q+' Take a breath, choose pile 1, 2 or 3, and go to your time below.','','🔮 Ask your own question, first 3 answers free: https://'+SITE+'/en/tarot.html','🌙 Free birth chart: https://'+SITE+'/en/kundali-form.html','',ch.join('\n'),'',D.piles.map(function(P,i){return 'Pile '+(i+1)+': '+P.map(function(c){return c.e;}).join(', ');}).join('\n'),'','This is a general reading for reflection and entertainment. The voice is AI-generated and the cards are shuffled at random by a computer. It is not medical, legal or financial advice.','','#pickacard #tarot #tarotreading'].join('\n');
-  return [['YouTube title',T[D.wk%T.length].slice(0,100)],['Description',ds],['Pinned comment','Which pile did you choose: 🌙 1, 🌹 2 or ⭐ 3? 👇 For your own question, draw your own cards free: https://'+SITE+'/en/tarot.html'],['Tags','pick a card, tarot, tarot reading, pick a pile, '+D.q[2].toLowerCase()+' tarot, timeless tarot, free tarot reading, pick a card reading, jyotish tark']];
+  var D=S.D,q=D.q[0],top=D.q[2],A=$('ai').checked&&X.get(skey()),at=0,ch=[],w=D.wk;S.forEach(function(s){if(s.ch)ch.push(mm(at)+' '+s.ch);at+=s.d;});
+  var T=[q+' 🔮 Pick a Card '+(top==='Love'?'Love ':top==='Career'?'Career ':'')+'Tarot Reading',q+' Pick a Card, In-Depth Tarot','Pick a Card: '+q+' (Timeless Tarot)'],t=T.splice(w%3,1).concat(T,[q+' Pick a Card Tarot',q]);
+  // the times stand once only, in order and starting at 0:00: YouTube makes chapters from them
+  var piles=D.piles.map(function(P,i){var a=R(A,i);return [['🌙','🌹','⭐'][i]+' PILE '+(i+1)].concat(a?[a.OPEN]:[],['Cards: '+P.map(function(c){return c.e;}).join(', ')]).join('\n');}).join('\n\n');
+  var ds=[q+' Choose pile 1, 2 or 3 and jump to your time.','🔮 Ask YOUR question, first 3 answers free: https://'+SITE+'/en/tarot.html','',X.ABOUT[top]||X.ABOUT.Guidance,'','CHAPTERS',ch.join('\n'),'',piles,'','HOW TO PICK','Take one slow breath, look at the three piles, and take the one your eyes go back to. If two of them call you, both may have something for you. This reading is timeless, so it does not matter when you watch it.','','MORE FROM JYOTISH TARK','Free tarot reading: https://'+SITE+'/en/tarot.html','Meanings of all 78 cards: https://'+SITE+'/en/tarot-card-meanings.html','Free birth chart: https://'+SITE+'/en/kundali-form.html','','A new pick a card reading every Sunday. Tell us in the comments which pile you chose.','',X.FINE,'','#pickacard #tarotreading #'+(X.TAG[top]||X.TAG.Guidance)[0]].join('\n');
+  return [['YouTube title',X.title(t)],['Description',X.safe(ds)],['Pinned comment','Which pile did you choose: 🌙 1, 🌹 2 or ⭐ 3? 👇\nFor your own question, draw your own cards free: https://'+SITE+'/en/tarot.html'],['Tags',('pick a card, pick a card tarot, tarot reading, pick a pile, timeless tarot, '+(X.WORDS[top]||X.WORDS.Guidance)+', free tarot reading, jyotish tark').slice(0,480)]];
 }
 function drawTexts(){var S=slides(),el=$('texts'),all=S.every(function(s){return s.audio;});el.innerHTML='';texts(S).forEach(function(o){var b=document.createElement('div');b.className='box';b.innerHTML='<h3><span></span><button type="button" class="ghost">कॉपी</button></h3><pre></pre>'+(o[0]==='Description'&&!all?'<p class="small">समय अभी अंदाज़े से हैं। आवाज़ बनने के बाद सही हो जाएँगे।</p>':'');b.querySelector('span').textContent=o[0];b.querySelector('pre').textContent=o[1];
   b.querySelector('button').addEventListener('click',function(e){navigator.clipboard.writeText(o[1]).then(function(){e.target.textContent='✓ कॉपी';},function(){e.target.textContent='हाथ से कॉपी करें';});});el.appendChild(b);});}
