@@ -42,7 +42,7 @@ input[type=text]{font:inherit;padding:9px 10px;border-radius:10px;border:1px sol
   <p class="sub">चेहरा नहीं, रिकॉर्डिंग नहीं। कार्ड, आवाज़, टाइटल और डिस्क्रिप्शन सब अपने-आप। <a href="tarot-long.html">Long वीडियो यहाँ बनाएँ</a></p>
   <div class="box"><h3><span>⏱ सबसे कम समय: पूरे हफ़्ते के वीडियो एक साथ</span></h3>
     <div class="row"><button type="button" class="ok" id="batch">⏺ 7 दिन के 7 वीडियो बनाएँ</button><button type="button" class="ghost" id="stop" hidden>रोकें</button></div>
-    <p class="small">लगभग 12 मिनट लगेंगे (AI लिखता है, फिर आवाज़, फिर वीडियो)। यह टैब सामने खुला रखें। हर वीडियो और उसका टाइटल-डिस्क्रिप्शन अपने-आप डाउनलोड होगा; Chrome पूछे तो “Allow” दबाएँ।</p></div>
+    <p class="small">लगभग 15 मिनट लगेंगे (AI लिखता है, फिर आवाज़, फिर वीडियो)। यह टैब सामने खुला रखें। हर वीडियो और उसका टाइटल-डिस्क्रिप्शन अपने-आप डाउनलोड होगा; Chrome पूछे तो “Allow” दबाएँ।</p></div>
   <div class="tabs"><button type="button" data-mode="pick" aria-pressed="true">Pick a card</button><button type="button" data-mode="answer" aria-pressed="false">Question of the day</button><button type="button" data-mode="yesno" aria-pressed="false">Yes or No</button><button type="button" data-mode="day" aria-pressed="false">Card of the day</button></div>
   <div class="row"><input type="date" id="date" aria-label="तारीख़"><select id="q" aria-label="सवाल"></select><button type="button" class="ghost" id="shuf">🔀 नए कार्ड</button></div>
   <div class="row" id="cw" hidden><input type="text" id="custom" maxlength="90" placeholder="किसी दर्शक का सवाल यहाँ English में लिखें (नाम मत लिखें)" aria-label="दर्शक का सवाल"></div>
@@ -63,7 +63,7 @@ input[type=text]{font:inherit;padding:9px 10px;border-radius:10px;border:1px sol
 </main>
 <script src="tarot-cards.js?v=2"></script>
 <script src="reel-voice.js?v=4"></script>
-<script src="tarot-fx.js?v=1"></script>
+<script src="tarot-fx.js?v=2"></script>
 <script>
 /* Tarot video maker (owner only): English shorts with no face. Cards are shuffled by the computer, meanings come from
    tarot-cards.js (the same as on the tarot pages), the voice from reel-voice.js. */

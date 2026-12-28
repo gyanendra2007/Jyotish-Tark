@@ -1302,7 +1302,7 @@ function tarotScript(b) {
   for (let go = 0; go < 2; go++) {
   r = callGen(models, key, TAROT_WRITER, user + (go ? "\n\nYour last text was refused. These lines were missing, or said something about another person as a fact without may, might, seems or perhaps: " + bad.join(", ") + ". Write all lines again." : ""), 7000, 1, "low");
   if (!r.text) return { ok: false, error: r.err || "no answer" };
-  o = {}; String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:OPEN|CARD ?\d|KEY ?\d|ANSWER|STEP|COMMENT)\s*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)\s*:\s*([\s\S]+)$/); if (m) o[m[1] + m[2]] = m[3].replace(/\s+/g, " ").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”]/g, "").trim(); });
+  o = {}; String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:OPEN|CARD ?\d|KEY ?\d|ANSWER|STEP|COMMENT)[ \t]*(?::|\n))/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*(?::|\n)\s*([\s\S]+)$/); if (m) o[m[1] + m[2]] = m[3].replace(/\s+/g, " ").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”]/g, "").trim(); });
   // every sentence that says what "they" feel or do needs a softening word; one slip in a card is let through
   const sure = function (t) { return (String(t).match(/[^.?!]+[.?!]*/g) || []).filter(function (x) { return /\b(they|this person|he|she)\b/i.test(x) && !HEDGE.test(x) && !/\?/.test(x); }).length; };
   bad = need.filter(function (k) { return !o[k] || /^(CARD|ANSWER)/.test(k) && sure(o[k]) > (k === "ANSWER" || sh ? 0 : 1); });

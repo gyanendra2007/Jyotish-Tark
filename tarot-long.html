@@ -51,14 +51,14 @@ input[type=text]{font:inherit;padding:9px 10px;border-radius:10px;border:1px sol
   <div class="stage"><canvas id="cv" width="1920" height="1080"></canvas>
     <div class="row" style="margin-top:10px"><button type="button" class="ok" id="rec">⏺ पूरा वीडियो बनाएँ</button><button type="button" class="ghost" id="play">▶ प्रीव्यू</button><button type="button" class="ghost" id="stop" hidden>रोकें</button></div>
     <p class="status" id="status" role="status"></p><div id="dlw"></div>
-    <p class="tip">पहले AI स्क्रिप्ट लिखता है (1-2 मिनट), फिर आवाज़ (3-4 मिनट), फिर लगभग 9 मिनट रिकॉर्डिंग। <b>रिकॉर्डिंग के समय यह टैब सामने रखें</b>, दूसरा टैब न खोलें। अंत में तीन चीज़ें डाउनलोड होंगी: वीडियो, थंबनेल और टाइटल-डिस्क्रिप्शन (समय के साथ)।</p></div>
+    <p class="tip">पहले AI स्क्रिप्ट लिखता है (2-3 मिनट), फिर आवाज़ (3-4 मिनट), फिर लगभग 9 मिनट रिकॉर्डिंग। <b>रिकॉर्डिंग के समय यह टैब सामने रखें</b>, दूसरा टैब न खोलें। अंत में तीन चीज़ें डाउनलोड होंगी: वीडियो, थंबनेल और टाइटल-डिस्क्रिप्शन (समय के साथ)।</p></div>
   <div id="texts"></div>
   <div class="box"><h3><span>🗣 क्या बोला जाएगा</span></h3><p class="small">शब्द बदल सकते हैं। ⚠️ दिखे तो सुनकर जाँचें।</p><div id="vlist"></div></div>
 </main>
 <script src="tarot-cards.js?v=2"></script>
 <script src="tarot-long-text.js?v=1"></script>
 <script src="reel-voice.js?v=4"></script>
-<script src="tarot-fx.js?v=1"></script>
+<script src="tarot-fx.js?v=2"></script>
 <script>
 /* Long tarot video maker (owner only). Three piles of four cards; the words come from tarot-long-text.js, the voice from
    reel-voice.js (the same saved voice as tarot-reel.html), everything is drawn on one 1920 x 1080 canvas and recorded. */
