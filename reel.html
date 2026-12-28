@@ -83,11 +83,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 </main>
 <script src="astronomy.min.js?v=1"></script>
 <script src="panchang-engine.js?v=7"></script>
-<script src="reel-voice.js?v=1"></script>
+<script src="jt-rashifal-data.js?v=1"></script>
+<script src="reel-text.js?v=1"></script>
+<script src="reel-voice.js?v=2"></script>
 <script>
 (function(){
 "use strict";
-var J=window.JTP, V=window.JTReelVoice, SITE='jyotishtark.in', CHANNEL='https://whatsapp.com/channel/0029Vb8h2fV1t90Z79nyAi23';
+var J=window.JTP, V=window.JTReelVoice, X=window.JTReelText, SITE='jyotishtark.in', CHANNEL='https://whatsapp.com/channel/0029Vb8h2fV1t90Z79nyAi23';
 var CITIES=[['लखनऊ',26.8467,80.9462,'Asia/Kolkata'],['दिल्ली',28.6139,77.209,'Asia/Kolkata'],['मुंबई',19.076,72.8777,'Asia/Kolkata'],['कोलकाता',22.5726,88.3639,'Asia/Kolkata'],['पटना',25.5941,85.1376,'Asia/Kolkata'],['वाराणसी',25.3176,82.9739,'Asia/Kolkata'],['जयपुर',26.9124,75.7873,'Asia/Kolkata'],['भोपाल',23.2599,77.4126,'Asia/Kolkata'],['अहमदाबाद',23.0225,72.5714,'Asia/Kolkata'],['बेंगलुरु',12.9716,77.5946,'Asia/Kolkata'],['काठमांडू',27.7172,85.324,'Asia/Kathmandu']];
 var RS=[['♈','मेष',9,'लाल','mesh'],['♉','वृषभ',6,'सफ़ेद','vrishabh'],['♊','मिथुन',5,'हरा','mithun'],['♋','कर्क',2,'सफ़ेद / चाँदी','kark'],['♌','सिंह',1,'सुनहरा / नारंगी','singh'],['♍','कन्या',5,'हल्का हरा','kanya'],['♎','तुला',6,'गुलाबी','tula'],['♏','वृश्चिक',9,'मैरून','vrishchik'],['♐','धनु',3,'केसरिया','dhanu'],['♑','मकर',8,'नीला','makar'],['♒','कुंभ',8,'आसमानी','kumbh'],['♓','मीन',3,'पीला','meen']];
 var HF={1:['✨','आत्मविश्वास का दिन','चंद्रमा आपकी राशि में — आत्मविश्वास अच्छा रहेगा, ज़रूरी काम ख़ुद आगे बढ़कर करें; ज़्यादा सोचने से बचें।','चंदन या केसर का तिलक लगाएँ'],
@@ -132,12 +134,13 @@ function clean(s){return String(s||'').replace(/ \([A-Za-z]+\)/g,'');}
 // ---------- data for the reel (all from the panchang engine) ----------
 function data(){
   var a=cur(),L=loc(),r=J.day(a[0],a[1],a[2],L),p=r.p,mi=r.moonSignIndex;
-  var rows=RS.map(function(z,i){var h=((mi-i+12)%12)+1,f=HF[h],lucky=((z[2]+a[2]+r.nakshatraIndex)%9)+1;return {i:i,z:z,h:h,f:f,lucky:lucky};});
+  var I=X.dayInfo(a,r.raw.sunrise,r.nakshatraIndex);
+  var rows=RS.map(function(z,i){var h=((mi-i+12)%12)+1,w=X.row(i,h,I,HF[h],HX[h],window.JT_RF&&JT_RF.hi[h-1]),lucky=((z[2]+a[2]+r.nakshatraIndex)%9)+1;return {i:i,z:z,h:h,f:w.f,hx:w.hx,say:w.say,lucky:lucky};});
   var dmy=r.dateHindi.split(',')[1].trim(), dEn=a[2]+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][a[1]-1]+' '+a[0];
   // classical Chandra gochar: best houses from the rashi, in order
   var RANK=[11,10,3,6,1,7,9,5,2,4,12,8];
   var top=rows.slice().sort(function(x,y){return RANK.indexOf(x.h)-RANK.indexOf(y.h);}).slice(0,3);
-  return {a:a,L:L,r:r,p:p,rows:rows,top:top,dmy:dmy,dEn:dEn,day:r.dateHindi.split(',')[0]};
+  return {a:a,I:I,L:L,r:r,p:p,rows:rows,top:top,dmy:dmy,dEn:dEn,day:r.dateHindi.split(',')[0]};
 }
 
 // ---------- slides ----------
@@ -152,38 +155,40 @@ function slides(D){
 }
 function PERSONA(){return /Sulafat|Gacrux/.test($('voice').value)?'meera':'devvrat';}
 function promoOf(D){return V.promo($('promo').value,new Date(Date.UTC(D.a[0],D.a[1]-1,D.a[2])).getUTCDay());}
-function promoSlide(D){var p=promoOf(D);return {id:'promo',name:'ज्योतिष तर्क की बात',d:5,say:p.s,draw:function(k){promoDraw(k,p);}};}
+function promoSlide(D){var p=promoOf(D);return {id:'promo',name:'ज्योतिष तर्क की बात',d:5,say:D.I.dn%2?p.s:p.s2,draw:function(k){promoDraw(k,p);}};}
 function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' और '+a[a.length-1];}
 function slidesOf(D){
   var S=[],pos=$('ppos').value,off=$('promo').value==='none',date=V.N[D.a[2]]+' '+D.dmy.split(' ')[1],fest=D.r.festivals,
     head='नमस्कार! आज '+D.day+' है, '+date+'। '+(fest.length?'आज '+list(fest)+' है। ':''),
-    bye='ये फल चंद्र राशि से है, आपकी अपनी कुंडली इससे अलग हो सकती है। ';
+    dn=D.I.dn,pick=function(a){return a[dn%a.length];},best=list(D.top.map(function(x){return x.z[1];})),
+    bye='ये फल आज के चंद्रमा और '+D.I.name+' की चाल से, चंद्र राशि के अनुसार हैं। आपकी अपनी कुंडली अलग हो सकती है। ',
+    bless=pick(['ईश्वर आपका मंगल करें।','आपका दिन शुभ हो।','सब पर ईश्वर की कृपा बनी रहे।','ख़ुश रहिए, स्वस्थ रहिए।','कल फिर मिलेंगे, नमस्कार।']);
   if(!off&&pos!=='mid')S.push(promoSlide(D));
   if(mode==='rashi'){
-    S.unshift({id:'cover',name:'शुरुआत',d:3,hook:true,say:'आज किन तीन राशियों का दिन सबसे अच्छा है? '+head+'और वो तीन राशियाँ हैं, '+list(D.top.map(function(x){return x.z[1];}))+'। अब अपनी राशि सुनिए।',draw:function(k){cover(D,k*CURD);}});
+    S.unshift({id:'cover',name:'शुरुआत',d:3,hook:true,say:pick(['आज किन तीन राशियों का दिन सबसे अच्छा है? '+head+'और वो तीन राशियाँ हैं, '+best+'। अब अपनी राशि सुनिए।',best+', इन तीन राशियों के लिए आज का दिन ख़ास है। '+head+'आपकी राशि क्या कहती है, आइए देखते हैं।','क्या आज आपकी राशि सबसे अच्छी तीन राशियों में है? '+head+'आज आगे हैं, '+best+'। बाक़ी राशियों का हाल भी सुनिए।',head+'चंद्रदेव '+clean(D.p.moonSign).replace(/\s*\(.*$/,'')+' राशि में हैं, और सबसे अच्छा दिन है '+best+' राशि का। अपनी राशि के लिए रुके रहिए।','अपनी राशि सुने बिना मत जाइए। '+head+'आज का दिन सबसे ज़्यादा साथ देगा '+best+' राशि वालों का।']),draw:function(k){cover(D,k*CURD);}});
     D.rows.forEach(function(x,n){
-      S.push({id:'r'+n,name:x.z[0]+' '+x.z[1],d:4.2,say:x.z[1]+' राशि। '+V.SAY[x.h],draw:function(k){rashiSlide(k,x,D,(n+1)+' / 12');}});
+      S.push({id:'r'+n,name:x.z[0]+' '+x.z[1],d:4.2,say:x.z[1]+' राशि। '+x.say,draw:function(k){rashiSlide(k,x,D,(n+1)+' / 12');}});
       if(n===5&&!off&&pos!=='start')S.push(promoSlide(D));});
-    S.push({id:'share',name:'शेयर',d:3.2,say:'इन राशि वाले अपनों को ये वीडियो ज़रूर भेजिए।',draw:function(k){share(k,D,D.top.map(function(x){return x.z[1];}));}});
-    S.push({id:'end',name:'अंत',d:4,say:bye+'अपनी राशि कमेंट में लिखिए, और रोज़ के राशिफल के लिए ज्योतिष तर्क से जुड़े रहिए। ईश्वर आपका मंगल करें।',draw:function(k){outro(k,D);}});
+    S.push({id:'share',name:'शेयर',d:3.2,say:pick([best+' राशि वाले अपनों को ये वीडियो ज़रूर भेजिए।','घर में किसकी कौन सी राशि है? उन्हें भी ये वीडियो भेज दीजिए।','जिनकी राशि आज अच्छी है, उन्हें ये ख़बर ज़रूर दीजिए।']),draw:function(k){share(k,D,D.top.map(function(x){return x.z[1];}));}});
+    S.push({id:'end',name:'अंत',d:4,say:bye+'अपनी राशि कमेंट में लिखिए, और रोज़ के राशिफल के लिए ज्योतिष तर्क से जुड़े रहिए। '+bless,draw:function(k){outro(k,D);}});
   }else if(mode==='one'){
-    var x=D.rows[+$('rashi').value],hx=HX[x.h],sp=function(s){return s.replace(/;/g,',');};
-    S.unshift({id:'cover',name:'शुरुआत',d:2.6,hook:true,say:x.z[1]+' राशि वालों, आज का दिन आपके लिए कैसा रहेगा? '+head,draw:function(k){cover(D,k*CURD);}});
-    S.push({id:'main',name:'मुख्य फल',d:5.5,say:V.SAY[x.h]+' आज का छोटा सा उपाय, '+x.f[3].replace(/[“”]/g,'')+'।',draw:function(k){rashiSlide(k,x,D,'');}});
+    var x=D.rows[+$('rashi').value],hx=x.hx,sp=function(s){return s.replace(/;/g,',');};
+    S.unshift({id:'cover',name:'शुरुआत',d:2.6,hook:true,say:pick([x.z[1]+' राशि वालों, आज का दिन आपके लिए कैसा रहेगा? '+head,x.z[1]+' राशि वालों, आज का आपका हाल सुनिए। '+head,head+x.z[1]+' राशि वालों, दिन शुरू करने से पहले ये सुन लीजिए।']),draw:function(k){cover(D,k*CURD);}});
+    S.push({id:'main',name:'मुख्य फल',d:5.5,say:x.say+' आज का छोटा सा उपाय, '+x.f[3].replace(/[“”]/g,'')+'।',draw:function(k){rashiSlide(k,x,D,'');}});
     S.push({id:'work',name:'करियर और धन',d:5,say:'करियर की बात करें तो, '+sp(hx[2])+'। और धन में, '+sp(hx[3])+'।',draw:function(k){info(k,'💼 करियर और 💰 धन',[['करियर',hx[2]],['धन',hx[3]]],x.z[0]+' '+x.z[1]);}});
     if(!off&&pos!=='start')S.push(promoSlide(D));
     S.push({id:'love',name:'प्रेम और सेहत',d:5,say:'घर और रिश्तों में, '+sp(hx[4])+'। सेहत, '+sp(hx[5])+'।',draw:function(k){info(k,'❤️ प्रेम और 🩺 सेहत',[['प्रेम व परिवार',hx[4]],['सेहत',hx[5]]],x.z[0]+' '+x.z[1]);}});
     S.push({id:'time',name:'आज का समय',d:5,say:timeSay(D),draw:function(k){info(k,'⏰ आज का समय',[['✅ शुभ समय (अभिजित)',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
     S.push({id:'share',name:'शेयर',d:3,say:x.z[1]+' राशि वाले अपनों को ये वीडियो भेजिए।',draw:function(k){share(k,D,[x.z[1]]);}});
-    S.push({id:'end',name:'अंत',d:4,say:bye+'ज्योतिष तर्क से जुड़े रहिए। ईश्वर आपका मंगल करें।',draw:function(k){outro(k,D);}});
+    S.push({id:'end',name:'अंत',d:4,say:bye+'ज्योतिष तर्क से जुड़े रहिए। '+bless,draw:function(k){outro(k,D);}});
   }else{
-    S.unshift({id:'cover',name:'शुरुआत',d:2.6,hook:true,say:'आज शुभ समय कब है, और राहु काल कब? '+head+'सुनिए आज का पंचांग, ज्योतिष तर्क पर।',draw:function(k){cover(D,k*CURD);}});
+    S.unshift({id:'cover',name:'शुरुआत',d:2.6,hook:true,say:pick(['आज शुभ समय कब है, और राहु काल कब? '+head+'सुनिए आज का पंचांग, ज्योतिष तर्क पर।',head+'घर से निकलने से पहले आज का पंचांग सुन लीजिए।','आज कोई शुभ काम करना है? पहले समय देख लीजिए। '+head,head+'आज की तिथि, नक्षत्र और शुभ समय, सब एक मिनट में।']),draw:function(k){cover(D,k*CURD);}});
     if(fest.length)S.push({id:'fest',name:'व्रत-त्योहार',d:3.4,say:'आज '+list(fest)+' है। आप सब पर ईश्वर की कृपा बनी रहे।',draw:function(k){info(k,'🪔 आज का व्रत-त्योहार',[[fest.join(', '),'']],'');}});
-    S.push({id:'tithi',name:'तिथि और नक्षत्र',d:4.2,say:'आज की तिथि है '+V.limbSay(D.p.tithi)+'। नक्षत्र है '+V.limbSay(D.p.nakshatra)+'।',draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
+    S.push({id:'tithi',name:'तिथि और नक्षत्र',d:4.2,say:'आज की तिथि है '+V.limbSay(D.p.tithi)+'। नक्षत्र है '+V.limbSay(D.p.nakshatra)+'। '+X.nak(D.r.nakshatraIndex,dn),draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
     S.push({id:'sun',name:'सूर्य और चंद्र',d:3.6,say:D.L.hi+' में सूर्योदय '+V.at(D.p.sunrise)+' पर, और सूर्यास्त '+V.at(D.p.sunset)+' पर। चंद्रदेव '+clean(D.p.moonSign).replace(/\s*\(.*$/,'')+' राशि में हैं।',draw:function(k){info(k,'🌞 सूर्य और चंद्र',[['सूर्योदय',D.p.sunrise],['सूर्यास्त',D.p.sunset],['चंद्र राशि',clean(D.p.moonSign)]],'📍 '+D.L.hi+' के समय');}});
     if(!off&&pos!=='start')S.push(promoSlide(D));
     S.push({id:'time',name:'मुहूर्त',d:4,say:timeSay(D),draw:function(k){info(k,'⏰ आज के मुहूर्त',[['✅ अभिजित',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
-    S.push({id:'end',name:'अंत',d:3.6,say:'ये समय '+D.L.hi+' के हैं। अपने शहर का पंचांग ज्योतिष तर्क डॉट इन पर मुफ़्त देखिए। ईश्वर आपका मंगल करें।',draw:function(k){outro(k,D);}});
+    S.push({id:'end',name:'अंत',d:3.6,say:'ये समय '+D.L.hi+' के हैं। अपने शहर का पंचांग ज्योतिष तर्क डॉट इन पर मुफ़्त देखिए। '+bless,draw:function(k){outro(k,D);}});
   }
   return S;
 }
@@ -260,7 +265,7 @@ function intro(k,t1,t2,t3,t4){
   g.globalAlpha=1;
 }
 function rashiSlide(k,x,D,counter){
-  fade(k);var dy=(1-ease(k*CURD*0.8))*50,hx=HX[x.h];g.textAlign='center';
+  fade(k);var dy=(1-ease(k*CURD*0.8))*50,hx=x.hx;g.textAlign='center';
   pill('📸 स्क्रीनशॉट ले लीजिए',200,'rgba(255,255,255,.16)','#fff','700 34px Mukta');
   g.fillStyle='#7a1f1f';g.beginPath();g.arc(W/2,345+dy,105,0,Math.PI*2);g.fill();g.strokeStyle='#f6d77a';g.lineWidth=6;g.stroke();
   g.fillStyle='#f6d77a';g.font='104px serif';g.textBaseline='middle';g.fillText(x.z[0],W/2,351+dy);g.textBaseline='alphabetic';
@@ -458,7 +463,7 @@ function texts(){
     if(yt.length>100)yt='आज का राशिफल '+D.dmy+' | Aaj Ka Rashifal | सभी 12 राशियाँ #shorts';
     var best=D.top.map(function(x){return x.z[1];}); // the same 3 signs the reel shows as best
     var care=D.rows.filter(function(x){return x.h===8||x.h===12;}).map(function(x){return x.z[1];});
-    var lines=D.rows.map(function(x){return x.z[0]+' '+x.z[1]+': '+x.f[1]+' — करें: '+HX[x.h][0]+'; न करें: '+HX[x.h][1]+' · उपाय: '+x.f[3];});
+    var lines=D.rows.map(function(x){return x.z[0]+' '+x.z[1]+': '+x.f[1]+' — करें: '+x.hx[0]+'; न करें: '+x.hx[1]+' · उपाय: '+x.f[3];});
     var hook=(best.length?'आज '+best.join(', ')+' राशि का दिन सबसे शुभ।':'')+(care.length?' '+care.join(', ')+' राशि वाले सावधानी रखें।':'');
     out.push(['YouTube Shorts टाइटल',yt]);
     out.push(['YouTube डिस्क्रिप्शन',['🔮 आज का राशिफल — '+D.day+', '+D.dmy,'🌙 चंद्रमा '+ms+' राशि में · नक्षत्र '+nk+(fest.length?'\n🪔 आज: '+fest.join(', '):''),'',hook.trim(),'',lines.join('\n'),'','🔮 मुफ़्त कुंडली: https://'+SITE+'/kundali-form.html','📅 विस्तार से राशिफल: https://'+SITE+'/rashifal.html','📲 रोज़ का राशिफल WhatsApp पर: '+CHANNEL,'','राशिफल चंद्र राशि से, सूर्योदय के समय के चंद्रमा के अनुसार — सामान्य मार्गदर्शन है, आपकी अपनी कुंडली अलग हो सकती है।','',hBase.concat(['#shorts','#rashifal'+D.a[0]]).concat(festTags).join(' ')].join('\n')]);
@@ -468,7 +473,7 @@ function texts(){
   }else if(mode==='one'){
     var x=D.rows[+$('rashi').value];
     out.push(['YouTube Shorts टाइटल',x.z[1]+' राशिफल आज '+D.dmy+' | '+RS_TR[x.i]+' Rashifal Today | '+x.f[1]+' #shorts']);
-    out.push(['YouTube डिस्क्रिप्शन',[x.z[0]+' '+x.z[1]+' राशिफल — '+D.day+', '+D.dmy,'','आज चंद्रमा आपकी राशि से '+ord(x.h)+' भाव में ('+ms+' राशि, '+nk+' नक्षत्र)।',x.f[2],'','💼 करियर: '+HX[x.h][2],'💰 धन: '+HX[x.h][3],'❤️ प्रेम व परिवार: '+HX[x.h][4],'🩺 सेहत: '+HX[x.h][5],'✅ करें: '+HX[x.h][0],'❌ न करें: '+HX[x.h][1],'⏰ शुभ समय: '+D.p.abhijitMuhurat+' · राहु काल: '+D.p.rahuKaal+' ('+D.L.hi+')','उपाय: '+x.f[3],'शुभ अंक '+x.lucky+' · शुभ रंग '+x.z[3],'','🔮 मुफ़्त कुंडली: https://'+SITE+'/kundali-form.html','📲 WhatsApp चैनल: '+CHANNEL,'','सामान्य मार्गदर्शन — आपकी अपनी कुंडली अलग हो सकती है।','','#'+RS_TR[x.i].toLowerCase()+'rashifal #'+RS_EN[x.i].toLowerCase()+' '+hBase.concat(['#shorts']).join(' ')].join('\n')]);
+    out.push(['YouTube डिस्क्रिप्शन',[x.z[0]+' '+x.z[1]+' राशिफल — '+D.day+', '+D.dmy,'','आज चंद्रमा आपकी राशि से '+ord(x.h)+' भाव में ('+ms+' राशि, '+nk+' नक्षत्र)।',x.f[2],'','💼 करियर: '+x.hx[2],'💰 धन: '+x.hx[3],'❤️ प्रेम व परिवार: '+x.hx[4],'🩺 सेहत: '+x.hx[5],'✅ करें: '+x.hx[0],'❌ न करें: '+x.hx[1],'⏰ शुभ समय: '+D.p.abhijitMuhurat+' · राहु काल: '+D.p.rahuKaal+' ('+D.L.hi+')','उपाय: '+x.f[3],'शुभ अंक '+x.lucky+' · शुभ रंग '+x.z[3],'','🔮 मुफ़्त कुंडली: https://'+SITE+'/kundali-form.html','📲 WhatsApp चैनल: '+CHANNEL,'','सामान्य मार्गदर्शन — आपकी अपनी कुंडली अलग हो सकती है।','','#'+RS_TR[x.i].toLowerCase()+'rashifal #'+RS_EN[x.i].toLowerCase()+' '+hBase.concat(['#shorts']).join(' ')].join('\n')]);
     out.push(['Instagram कैप्शन',[x.z[0]+' '+x.z[1]+' राशि वाले, आज: '+x.f[1],'',x.f[2],'उपाय: '+x.f[3],'','📲 रोज़ का राशिफल — लिंक बायो में','','#'+RS_TR[x.i].toLowerCase()+'rashifal #'+RS_EN[x.i].toLowerCase()+' '+hBase.concat(['#reels','#astrologyreels']).join(' ')].join('\n')]);
     out.push(['YouTube टैग (कॉमा से)',[x.z[1]+' राशिफल',RS_TR[x.i]+' rashifal',RS_TR[x.i]+' rashifal today',RS_EN[x.i]+' horoscope hindi','aaj ka rashifal','dainik rashifal','jyotish tark'].join(', ')]);
   }else{
