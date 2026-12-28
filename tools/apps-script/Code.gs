@@ -165,6 +165,7 @@ function doPost(e) {
     if (b.action === "callinfo") return out(callInfo(b));
     if (b.action === "callstart") return out(callStart(b));
     if (b.action === "voicetest") return out(voiceTest(b));
+    if (b.action === "tarotscript") return out(tarotScript(b));
     if (b.action === "voiceset") return out(voiceSet(b));
     if (b.action === "calltick") return out(callTick(b));
     if (b.action === "callend") return out(callEnd(b));
@@ -1253,6 +1254,55 @@ function voiceTest(b) {
     err = r.getResponseCode() + " " + String((j.error && j.error.message) || "").slice(0, 160);
   }
   return { ok: false, error: err };
+}
+// tarot-long.html and tarot-reel.html (owner only): the words of an English tarot video, written fresh for that question and those cards.
+// The page keeps its own written text as a fallback, so this may fail without harm.
+const TAROT_WRITER = `You write the spoken words of an English tarot video on YouTube ("pick a card"). A calm narrator reads them aloud, so write for the ear.
+
+WHAT PEOPLE COME FOR: an ANALYSIS of the question. Not a card lesson. Never explain what a card "means", "represents" or "symbolises". Use the card to say something about the viewer's situation.
+
+HOW TO ANALYSE
+- Every card reading answers the video's QUESTION from its own position, and builds on the cards before it: "this explains why the first card was so quiet", "put this next to the Ten of Wands and you see...". Cards 2, 3 and 4 must each refer to at least one earlier card of the same pile.
+- Be concrete. Say what it can look like in daily life: a message that is typed and deleted, a plan that is always moved to next month, a conversation that stops when a certain subject comes up. One such picture in each card, different every time.
+- Show both sides where it is honest: what looks like coldness may be fear, what looks like love may be habit.
+- Mention the drawing on the card at most once in a pile, in half a sentence, only if it helps the point.
+- The four cards together must lead to one clear answer to the QUESTION. If the cards are hard, say so kindly. Do not make every pile happy: the piles of one video should differ.
+
+HONESTY AND CARE
+- It is a general reading for many people. Use may, can, might, seems. Never state as a fact what another person thinks, does or will do. No dates, no guarantees, no "100 percent".
+- Nothing about illness, death, pregnancy, courts, investments, curses, black magic or somebody cheating as a fact. No fear to keep people watching. Never tell anyone to stay with a person who hurts them, to leave their medicine or to wait for somebody without end.
+- Do not say you are a psychic, a human, or that you feel energies. No "I sense". No twin flames, no soulmates, no spirit guides, no universe sending signs.
+
+STYLE
+- Simple everyday English that a learner understands. Short sentences, none over 20 words. Speak to "you". Warm and plain, like a wise friend, a little humour is fine.
+- Only full stops, commas and question marks. No dashes, no semicolons, no colons inside the text, no quotation marks, no brackets, no emojis, no lists, no numerals.
+- Never use these: journey, tapestry, embrace, navigate, delve, realm, testament, resonate, unlock, dance of, whispers, in this moment, it is not just.
+- Do not begin two sentences in a row with the same word. Do not repeat a phrase from another card.
+- Never mention a website, subscribing or comments. Never greet.`;
+function tarotScript(b) {
+  const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY"), cc = CacheService.getScriptCache();
+  if (!key) return { ok: false, error: "off" };
+  if (!callOwner(b)) {   // our own check of the live service: a fixed sample, a few times a day
+    const n = Number(cc.get("tscr:probe") || 0); if (!b.probe || n >= 12) return { ok: false, error: "owner" }; cc.put("tscr:probe", String(n + 1), 21600);
+    b = { kind: b.kind === "short" ? "short" : "long", q: "How do they really feel about you?", pile: 1, cards: [{ e: "Two of Swords", pos: "What they feel now", base: "They are undecided, and they protect themselves by not choosing." }, { e: "Ten of Wands", pos: "What is in the way", base: "The block is overload." }, { e: "Six of Cups", pos: "Where this can go", base: "Someone from before may come back, or an old kindness may return." }, { e: "Knight of Swords", pos: "Advice for you", base: "Slow down one step before you speak." }] };
+    if (b.kind === "short") b.cards = b.cards.slice(0, 3).map(function (x, i) { return { e: x.e, pos: "Card " + (i + 1), base: x.base }; });
+  }
+  const clip = function (t, n) { return String(t == null ? "" : t).replace(/[\r\n{}<>]+/g, " ").slice(0, n); }, cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 4), sh = b.kind === "short";
+  if (!cards.length || !b.q) return { ok: false, error: "empty" };
+  const list = cards.map(function (x, i) { return "Card " + (i + 1) + ": " + clip(x.e, 40) + ". Position: " + clip(x.pos, 60) + ". Direction of the meaning (do not copy the words): " + clip(x.base, 260); }).join("\n");
+  const user = "QUESTION OF THE VIDEO: " + clip(b.q, 120) + "\n" + (sh ? "" : "THIS IS PILE " + (Number(b.pile) || 1) + " OF THREE.\n") + list + (b.said ? "\n\nALREADY USED IN THE OTHER PILES (use different pictures of daily life and different phrases):\n" + clip(b.said, 1500) : "") + "\n\n" +
+    (sh ? (b.alone ? "A short vertical video. The " + cards.length + " cards belong together and answer the question for everybody." : "A short vertical video. Each viewer picked ONE of these cards, so each reading stands alone: do not refer to the other cards.") + "\nThe narrator already says the card's number and name before each text. Write exactly these lines, each on one line:\n" +
+      cards.map(function (x, i) { return "CARD" + (i + 1) + ": two or three sentences, 24 to 36 words, that answer the question directly, with one concrete everyday detail\nKEY" + (i + 1) + ": the answer in two to five words, for the screen"; }).join("\n")
+      : "Write exactly these lines, each on one line. The narrator already says the position and the name of the card before each CARD text, so begin with the analysis itself:\nOPEN: two sentences, 25 to 40 words, about the kind of situation a person may be in who chose this pile\n" +
+      cards.map(function (x, i) { return "CARD" + (i + 1) + ": four to six sentences, 60 to 85 words\nKEY" + (i + 1) + ": the point of this card in two to five words, for the screen"; }).join("\n") +
+      "\nANSWER: two or three sentences, 30 to 50 words, the clear answer of the whole pile to the question\nSTEP: one or two sentences, one small thing to do this week, and it must be safe and easy\nCOMMENT: something the viewer can write, two to five words, beginning with I");
+  const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
+  const r = callGen(models, key, TAROT_WRITER, user, 7000, 1, "low");
+  if (!r.text) return { ok: false, error: r.err || "no answer" };
+  const o = {}; r.text.split(/\n+/).forEach(function (l) { const m = l.replace(/^[\s*#-]+/, "").match(/^\**([A-Z]+\d?)\**\s*:\**\s*(.+)$/); if (m) o[m[1]] = m[2].replace(/\*+/g, "").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”]/g, "").trim(); });
+  const need = (sh ? [] : ["OPEN", "ANSWER", "STEP", "COMMENT"]).concat(cards.map(function (x, i) { return "CARD" + (i + 1); }));
+  const miss = need.filter(function (k) { return !o[k]; });
+  return miss.length ? { ok: false, error: "missing " + miss.join(",") } : { ok: true, s: o, by: r.by };
 }
 function callStart(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
