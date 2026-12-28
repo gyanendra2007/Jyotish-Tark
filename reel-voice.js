@@ -1,0 +1,98 @@
+/* Reel maker (reel.html, owner only): what the pandit ji voice says on each slide, and the voice itself.
+   The voice comes the same way as on awaaz.html: one short-lived token per slide ("voicetest" in Code.gs), then Gemini Live
+   straight from this browser. Works only in the browser that is in owner mode. */
+(function(){
+"use strict";
+var API="https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
+var WS="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=";
+var N="शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ".split(" ");
+function part(h,pm){if(!pm)return h===12||h<4?"रात":"सुबह";return h===12||h<4?"दोपहर":h<7?"शाम":"रात";}
+function one(h,m,ap,noPart){h=+h;m=+m;return (noPart?"":part(h,ap==="PM")+" ")+N[h]+(m?" बजकर "+N[m]+" मिनट":" बजे");}
+// "11:47 AM - 12:29 PM" → "सुबह ग्यारह बजकर सैंतालीस मिनट से दोपहर बारह बजकर उनतीस मिनट तक"
+function range(s){var a=String(s).match(/(\d+):(\d+) ([AP]M)/g)||[];if(a.length<2)return "";var t=a.map(function(x){return x.match(/(\d+):(\d+) ([AP]M)/);});
+  var p0=part(+t[0][1],t[0][3]==="PM"),p1=part(+t[1][1],t[1][3]==="PM");return one(t[0][1],t[0][2],t[0][3])+" से "+one(t[1][1],t[1][2],t[1][3],p0===p1)+" तक";}
+function at(s){var t=String(s).match(/(\d+):(\d+) ([AP]M)/);return t?one(t[1],t[2],t[3]):"";}
+// "कृष्ण पंचमी (02:58 PM तक), उपरांत षष्ठी" → name, until, next
+function limb(s){s=String(s||"");var nm=s.replace(/\s*\(.*$/,"").replace(/,.*$/,"").trim(),t=s.match(/(\d+):(\d+) ([AP]M)(?: \((\d+) ([A-Za-z]+)\))?/),nx=(s.match(/उपरांत\s+([^(,]+)/)||[])[1];
+  return {name:nm,till:t?(t[4]&&part(+t[1],t[3]==="PM")!=="रात"?"कल ":"")+one(t[1],t[2],t[3])+" तक":"",next:(nx||"").trim()};}
+function limbSay(s){var l=limb(s);return l.name+(l.till?", "+l.till:"")+(l.till&&l.next?", फिर "+l.next:"");}
+
+// one line per house of the moon from the rashi; the same facts as the slide, said the way a person says them
+var SAY={
+1:"चंद्रदेव आज आपकी ही राशि में हैं। ज़रूरी काम ख़ुद आगे बढ़कर कीजिए, बस ज़िद और जल्दबाज़ी से बचिए।",
+2:"धन और परिवार के लिए दिन अनुकूल है। हिसाब-किताब देख लीजिए, और वाणी में मिठास रखिए।",
+3:"मेहनत और नई पहल का दिन है। जो फ़ोन टल रहा था, आज कर लीजिए। आलस मत कीजिए।",
+4:"आज ध्यान घर-परिवार पर रहेगा। पुराने काम निपटाइए, और जोखिम वाला निवेश टाल दीजिए।",
+5:"पढ़ाई और नए विचारों के लिए अच्छा दिन है। मन से योजना बनाइए, पर सट्टे और जुए से दूर रहिए।",
+6:"कठिन काम आज निपट सकते हैं। पुराना बकाया चुका दीजिए, पर उधार देने से बचिए।",
+7:"साझेदारी और रिश्तों के लिए दिन अनुकूल है। बैठकर बात कीजिए, अहं को बीच में मत लाइए।",
+8:"आज थोड़ा सँभलकर चलिए। रोज़ के काम कीजिए, और नया निवेश, उधार, विवाद, तीनों टाल दीजिए।",
+9:"भाग्य और बड़ों का साथ मिल सकता है। बड़ों का आशीर्वाद लेकर दिन शुरू कीजिए।",
+10:"काम और करियर के लिए अच्छा दिन है। ज़रूरी काम आज ही कीजिए, कल पर मत टालिए।",
+11:"आय और लाभ के संकेत हैं। मित्रों से मिलिए, नए अवसर देखिए, बस लालच में जल्दबाज़ी मत कीजिए।",
+12:"आज ख़र्च बढ़ सकते हैं। बजट बनाकर चलिए, और बिना पढ़े किसी काग़ज़ पर हस्ताक्षर मत कीजिए।"};
+
+// what we tell about Jyotish Tark: only things that are really on the website today
+var PROMO={
+ site:{n:"ज्योतिष तर्क क्या है",t:"ज्योतिष तर्क क्या है?",r:["🔮 मुफ़्त जन्म कुंडली","🌅 रोज़ का पंचांग और राशिफल","📿 व्रत कथाएँ, स्तोत्र और चालीसा","💬 अपने सवाल का उत्तर"],f:"ज्योतिष — डर से नहीं, तर्क से",
+  s:"एक ज़रूरी बात। ज्योतिष तर्क पर हम ज्योतिष को डर से नहीं, तर्क से समझाते हैं। मुफ़्त कुंडली, रोज़ का पंचांग, राशिफल और व्रत कथाएँ, सब एक जगह, आसान हिंदी में। नाम याद रखिए, ज्योतिष तर्क डॉट इन।"},
+ kundali:{n:"मुफ़्त कुंडली",t:"अपनी कुंडली मुफ़्त बनाएँ",r:["1️⃣ वेबसाइट खोलिए","2️⃣ जन्म की तारीख़, समय, स्थान भरिए","3️⃣ कुंडली तुरंत सामने"],f:"राशिफल सबका एक, कुंडली सिर्फ़ आपकी",
+  s:"एक बात और। राशिफल लाखों लोगों का एक ही होता है, पर जन्म कुंडली सिर्फ़ आपकी होती है। ज्योतिष तर्क डॉट इन पर अपनी कुंडली मुफ़्त बनाइए। बस जन्म की तारीख़, समय और स्थान चाहिए।"},
+ tarot:{n:"टैरो: 3 मुफ़्त उत्तर",t:"मन में कोई सवाल है?",r:["🃏 सवाल सोचिए, कार्ड चुनिए","📖 3 पूरे उत्तर मुफ़्त"],f:"उत्तर AI एक्सपर्ट तैयार करते हैं",
+  s:"मन में कोई सवाल अटका है? ज्योतिष तर्क डॉट इन पर टैरो कार्ड चुनिए, और अपने सवाल का उत्तर पढ़िए। तीन पूरे उत्तर बिल्कुल मुफ़्त हैं।"},
+ call:{n:"एक्सपर्ट कॉल: 2 मिनट मुफ़्त",t:"ज्योतिष एक्सपर्ट से बात",r:["📞 फ़ोन की तरह बोलकर पूछिए","🎁 पहले 2 मिनट मुफ़्त"],f:"यह कॉल AI एक्सपर्ट से होती है",
+  s:"अपनी कुंडली पर बोलकर सवाल पूछना है? ज्योतिष तर्क डॉट इन पर ज्योतिष एक्सपर्ट से बात कीजिए। पहले दो मिनट मुफ़्त हैं।"}};
+var ORDER=["kundali","site","tarot","kundali","call","site","kundali"];   // Sunday … Saturday, for "रोज़ अलग"
+function promo(k,wd){return PROMO[k]||PROMO[ORDER[wd]];}
+
+// ---------- the voice ----------
+function ls(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
+function bytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+function token(voice,persona){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:true,owner:ls("jt-owner")||undefined})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
+function speak(voice,persona,text){
+  return token(voice,persona).then(function(r){return new Promise(function(res,rej){
+    var ws=new WebSocket(WS+encodeURIComponent(r.token)),bits=[],rate=24000,heard="",done=false;
+    var to=setTimeout(function(){end(new Error("समय पूरा"));},75000);
+    function end(e){if(done)return;done=true;clearTimeout(to);try{ws.close();}catch(x){}
+      if(e)return rej(e);var n=bits.reduce(function(a,b){return a+b.length;},0),u=new Uint8Array(n),o=0;bits.forEach(function(b){u.set(b,o);o+=b.length;});
+      if(n<4800)return rej(new Error("ख़ाली आवाज़"));res({pcm:new Int16Array(u.buffer,0,n>>1),rate:rate,heard:heard.trim()});}
+    function got(t){var m;try{m=JSON.parse(t);}catch(e){return;}
+      if(m.setupComplete)ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:text}]}],turnComplete:true}}));
+      var c=m.serverContent;if(!c)return;if(c.outputTranscription&&c.outputTranscription.text)heard+=c.outputTranscription.text;
+      ((c.modelTurn||{}).parts||[]).forEach(function(p){if(p.inlineData&&p.inlineData.data){var q=/rate=(\d+)/.exec(p.inlineData.mimeType||"");if(q)rate=+q[1];bits.push(bytes(p.inlineData.data));}});
+      if(c.turnComplete)end();}
+    ws.onopen=function(){ws.send(JSON.stringify({setup:r.setup}));};
+    ws.onmessage=function(e){if(typeof e.data==="string")got(e.data);else if(e.data&&e.data.text)e.data.text().then(got);};
+    ws.onclose=function(e){setTimeout(function(){end(new Error("कनेक्शन बंद "+e.code+" "+String(e.reason||"").slice(0,80)));},400);};
+  });});
+}
+// cut silence at both ends and shorten long silences inside to 0.38 s, so the reel does not drag
+function tidy(pcm,rate){
+  var F=Math.round(rate/100),n=Math.floor(pcm.length/F),lv=[],pk=300,i,j;
+  for(i=0;i<n;i++){var e=0;for(j=0;j<F;j++){var v=pcm[i*F+j];e+=v*v;}lv[i]=Math.sqrt(e/F);if(lv[i]>pk)pk=lv[i];}
+  var q=lv.map(function(x){return x<pk*0.03;}),a=0,b=n-1;while(a<n&&q[a])a++;while(b>a&&q[b])b--;a=Math.max(0,a-4);b=Math.min(n-1,b+12);
+  var keep=[],run=0;for(i=a;i<=b;i++){run=q[i]?run+1:0;if(run<=38)keep.push(i);}
+  var out=new Float32Array(keep.length*F),mx=1;for(i=0;i<keep.length;i++)for(j=0;j<F;j++){var s=pcm[keep[i]*F+j]/32768;out[i*F+j]=s;if(Math.abs(s)>1/mx)mx=1/Math.abs(s);}
+  // a tiny fade at every join, so no click is heard
+  for(i=1;i<keep.length;i++)if(keep[i]!==keep[i-1]+1)for(j=0;j<60;j++){out[i*F-1-j]*=j/60;out[i*F+j]*=j/60;}
+  var gain=Math.min(mx*0.9,2.5);for(i=0;i<out.length;i++)out[i]*=gain;
+  return out;
+}
+function words(s){return String(s).replace(/[।,.?!…:;"“”\-—]/g," ").replace(/[़ँं]/g,"").split(/\s+/).filter(Boolean);}
+// how much of the text was really said (needs the transcript; null when the server does not send it)
+function match(text,heard){if(!heard||!/[\u0900-\u097F]/.test(heard))return null;var h=words(heard),w=words(text),k=0;w.forEach(function(x){var i=h.indexOf(x);if(i>=0){k++;h.splice(i,1);}});return k/Math.max(1,w.length);}
+var cache={};
+function key(v,p,t){return v+"|"+p+"|"+t;}
+function get(v,p,t){return cache[key(v,p,t)]||null;}
+function make(v,p,t,again){
+  var k=key(v,p,t);if(cache[k]&&!again)return Promise.resolve(cache[k]);
+  function once(){return speak(v,p,t).then(function(r){var d=tidy(r.pcm,r.rate),sec=d.length/r.rate,m=match(t,r.heard),low=t.length/26,high=t.length/5+4;
+    return {data:d,rate:r.rate,sec:sec,heard:r.heard,ok:sec>=low&&sec<=high&&(m===null||m>=0.6)};});}
+  return once().then(function(a){if(a.ok)return a;return once().then(function(b){return b.ok||!a.sec?b:a;},function(){return a;});},function(e){if(/owner|off|voice/.test(e.message))throw e;return new Promise(function(r){setTimeout(r,1500);}).then(once);}).then(function(a){cache[k]=a;return a;});
+}
+// three at a time
+function all(v,p,list,tell){var i=0,n=0,todo=list.filter(function(t,j){return t&&list.indexOf(t)===j&&!get(v,p,t);});if(!todo.length)return Promise.resolve();
+  function next(){if(i>=todo.length)return Promise.resolve();var t=todo[i++];return make(v,p,t).then(function(){n++;tell(n,todo.length);return next();});}
+  tell(0,todo.length);return Promise.all([next(),next(),next()]);}
+window.JTReelVoice={N:N,range:range,at:at,limbSay:limbSay,SAY:SAY,PROMO:PROMO,promo:promo,make:make,get:get,all:all,tidy:tidy,match:match,isOwner:function(){return !!ls("jt-owner");}};
+})();

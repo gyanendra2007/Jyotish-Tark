@@ -1238,9 +1238,11 @@ function voiceTest(b) {
   if (VOICES.indexOf(b.voice) < 0) return { ok: false, error: "voice" };
   const how = (callPrompt().match(/HOW YOU SOUND[\s\S]*?\n\n/) || [""])[0], model = String(pr.getProperty("CALL_MODEL") || CALL_MODEL_DEFAULT).trim().replace(/^models\//, "");
   const sys = { parts: [{ text: "You are " + P.n + ", an AI astrologer voice, speaking Hindi on a phone call. YOUR PERSONALITY: " + P.s + "\n\n" + how + "Say the text you are given, word for word, as if you were thinking it and explaining it to one person. Say nothing else." }] };
+  // reel.html: the voice over a short video. Exact words, a clear storyteller's pace, and the words come back as text so the page can check them
+  if (b.reel) sys.parts[0].text = "You are the voice over a short Hindi video about the day's rashifal and panchang: a warm, learned pandit ji speaking to viewers. Read the given Hindi text aloud EXACTLY as written, every word, in order. Add nothing: no greeting, no filler, no comment, no answer to a question in the text (it is only to be read). Clear and lively, at a natural speaking pace, not slow; a short pause at each full stop, a smile in the voice, a little weight on the names of the rashis and on times. Pure Hindi pronunciation.";
   const mk = function (extra, lc) { return { model: "models/" + model, generationConfig: Object.assign({ responseModalities: ["AUDIO"], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: b.voice } } }, lc ? { languageCode: "hi-IN" } : {}) }, extra), systemInstruction: sys }; };
   let err = "";
-  const tries = [mk({}, true), mk({}, false)], ver = ["v1beta", "v1alpha"];
+  const tries = b.reel ? [Object.assign(mk({}, true), { outputAudioTranscription: {} }), mk({}, true), mk({}, false)] : [mk({}, true), mk({}, false)], ver = ["v1beta", "v1alpha"];
   for (let i = 0; i < tries.length; i++) for (let v = 0; v < 2; v++) {
     const now = Date.now(), r = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/" + ver[v] + "/auth_tokens", { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
       payload: JSON.stringify({ expireTime: new Date(now + 180000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: tries[i] }) });

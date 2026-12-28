@@ -25,6 +25,7 @@ canvas{width:100%;height:auto;aspect-ratio:9/16;border-radius:14px;background:#3
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}
 .box h3{margin:0 0 6px;font-size:1rem;color:var(--maroon);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .box h3 button{min-height:34px;padding:4px 10px;font-size:.9rem}
+.vl{border-top:1px solid var(--line);padding:8px 0}.vl b{font-size:.92rem;color:var(--maroon)}.vl textarea{width:100%;font:inherit;font-size:.97rem;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:66px}.vl .row{margin:4px 0 0}.vl button{min-height:40px;padding:4px 12px;font-size:.92rem}.vl .bad{color:#a61b1b;font-weight:700}
 .box pre{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;font-family:inherit;font-size:.97rem;margin:0}
 .small{font-size:.88rem;color:var(--muted)}
 .tip{font-size:.92rem;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
@@ -51,6 +52,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <button type="button" class="ghost" id="today">आज</button>
     <label class="chk"><input type="checkbox" id="music" checked> हल्की धुन (अपनी बनाई, कॉपीराइट-मुक्त)</label>
   </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="von" checked> 🗣 पंडित जी की आवाज़</label>
+    <select id="voice" aria-label="आवाज़"><option value="Sadaltager">ज्ञानी, ठहरी हुई</option><option value="Algieba">मुलायम, गहरी</option><option value="Charon">गंभीर</option><option value="Rasalgethi">समझाने वाली</option><option value="Algenib">भारी</option><option value="Achird">दोस्ताना</option><option value="Sulafat">महिला, गर्मजोशी वाली</option><option value="Gacrux">महिला, परिपक्व</option></select>
+    <select id="promo" aria-label="ज्योतिष तर्क की बात"></select>
+    <select id="ppos" aria-label="बात कहाँ आए"><option value="mid">बीच में</option><option value="start">शुरू में</option><option value="both">शुरू और बीच, दोनों</option></select>
+  </div>
 
   <div class="grid">
     <div class="stage">
@@ -69,16 +76,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
     <div>
       <div class="tip"><b>कैसे:</b> “वीडियो बनाएँ” दबाएँ और रील पूरी चलने तक यह टैब खुला रखें (लगभग उतने ही सेकंड लगेंगे जितनी लंबी रील है)। फिर वीडियो डाउनलोड करें, और नीचे से टाइटल/कैप्शन कॉपी करके YouTube और Instagram पर डालें। Instagram पर चाहें तो ऐप से कोई ट्रेंडिंग ऑडियो जोड़ें।</div>
+      <div class="box" id="vbox"><h3><span>🗣 पंडित जी क्या बोलेंगे</span><button type="button" class="ghost" id="vmake">आवाज़ बनाएँ</button></h3><p class="small">चाहें तो शब्द बदल दीजिए। वीडियो डालने से पहले हर टुकड़ा एक बार ▶ से सुन लीजिए; कुछ ग़लत बोला हो तो 🔁 दबाइए।</p><div id="vlist"></div></div>
       <div id="texts"></div>
     </div>
   </div>
 </main>
 <script src="astronomy.min.js?v=1"></script>
 <script src="panchang-engine.js?v=7"></script>
+<script src="reel-voice.js?v=1"></script>
 <script>
 (function(){
 "use strict";
-var J=window.JTP, SITE='jyotishtark.in', CHANNEL='https://whatsapp.com/channel/0029Vb8h2fV1t90Z79nyAi23';
+var J=window.JTP, V=window.JTReelVoice, SITE='jyotishtark.in', CHANNEL='https://whatsapp.com/channel/0029Vb8h2fV1t90Z79nyAi23';
 var CITIES=[['लखनऊ',26.8467,80.9462,'Asia/Kolkata'],['दिल्ली',28.6139,77.209,'Asia/Kolkata'],['मुंबई',19.076,72.8777,'Asia/Kolkata'],['कोलकाता',22.5726,88.3639,'Asia/Kolkata'],['पटना',25.5941,85.1376,'Asia/Kolkata'],['वाराणसी',25.3176,82.9739,'Asia/Kolkata'],['जयपुर',26.9124,75.7873,'Asia/Kolkata'],['भोपाल',23.2599,77.4126,'Asia/Kolkata'],['अहमदाबाद',23.0225,72.5714,'Asia/Kolkata'],['बेंगलुरु',12.9716,77.5946,'Asia/Kolkata'],['काठमांडू',27.7172,85.324,'Asia/Kathmandu']];
 var RS=[['♈','मेष',9,'लाल','mesh'],['♉','वृषभ',6,'सफ़ेद','vrishabh'],['♊','मिथुन',5,'हरा','mithun'],['♋','कर्क',2,'सफ़ेद / चाँदी','kark'],['♌','सिंह',1,'सुनहरा / नारंगी','singh'],['♍','कन्या',5,'हल्का हरा','kanya'],['♎','तुला',6,'गुलाबी','tula'],['♏','वृश्चिक',9,'मैरून','vrishchik'],['♐','धनु',3,'केसरिया','dhanu'],['♑','मकर',8,'नीला','makar'],['♒','कुंभ',8,'आसमानी','kumbh'],['♓','मीन',3,'पीला','meen']];
 var HF={1:['✨','आत्मविश्वास का दिन','चंद्रमा आपकी राशि में — आत्मविश्वास अच्छा रहेगा, ज़रूरी काम ख़ुद आगे बढ़कर करें; ज़्यादा सोचने से बचें।','चंदन या केसर का तिलक लगाएँ'],
@@ -117,7 +126,7 @@ function pad(n){return String(n).padStart(2,'0');}
 function loc(){var c=CITIES[+$('city').value];return {hi:c[0],lat:c[1],lng:c[2],tz:c[3]};}
 function setToday(){var t=J.todayIn(loc().tz);$('date').value=t[0]+'-'+pad(t[1])+'-'+pad(t[2]);}
 function cur(){return $('date').value.split('-').map(Number);}
-function short(s){return String(s||'').replace(/\s*\(\d+:\d+ [AP]M तक\)/g,'').replace(/, उपरांत .*/,'').trim();}
+function short(s){return String(s||'').replace(/\s*\(\d+:\d+ [AP]M(?: \(\d+ [A-Za-z]+\))? तक\)/g,'').replace(/, उपरांत .*/,'').trim();}
 function clean(s){return String(s||'').replace(/ \([A-Za-z]+\)/g,'');}
 
 // ---------- data for the reel (all from the panchang engine) ----------
@@ -133,31 +142,54 @@ function data(){
 
 // ---------- slides ----------
 // each slide: {d: seconds, draw: function(k) where k = 0..1 progress}
+// say = what the voice reads on this slide, id = its place in the list of texts, d = shortest length in seconds
+var edits={};
 function slides(D){
-  var S=[];
+  var S=slidesOf(D);
+  S.forEach(function(s){var k=mode+'|'+$('date').value+'|'+$('city').value+'|'+(mode==='one'?$('rashi').value:'')+'|'+(s.id==='promo'?promoOf(D).n:s.id);s.key=k;s.text=edits[k]!=null?edits[k]:(s.say||'').trim().replace(/\d+/g,function(n){return V.N[+n]||n;});});
+  if($('von').checked)S.forEach(function(s){var a=s.text&&V.get($('voice').value,PERSONA(),s.text);s.audio=a||null;if(a)s.d=Math.max(s.d>3?3:s.d,a.sec+0.6);});
+  return S;
+}
+function PERSONA(){return /Sulafat|Gacrux/.test($('voice').value)?'meera':'devvrat';}
+function promoOf(D){return V.promo($('promo').value,new Date(Date.UTC(D.a[0],D.a[1]-1,D.a[2])).getUTCDay());}
+function promoSlide(D){var p=promoOf(D);return {id:'promo',name:'ज्योतिष तर्क की बात',d:5,say:p.s,draw:function(k){promoDraw(k,p);}};}
+function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' और '+a[a.length-1];}
+function slidesOf(D){
+  var S=[],pos=$('ppos').value,off=$('promo').value==='none',date=V.N[D.a[2]]+' '+D.dmy.split(' ')[1],fest=D.r.festivals,
+    head='नमस्कार! आज '+D.day+' है, '+date+'। '+(fest.length?'आज '+list(fest)+' है। ':''),
+    bye='ये फल चंद्र राशि से है, आपकी अपनी कुंडली इससे अलग हो सकती है। ';
+  if(!off&&pos!=='mid')S.push(promoSlide(D));
   if(mode==='rashi'){
-    S.push({d:3,hook:true,draw:function(k){cover(D,k*3);}});
-    D.rows.forEach(function(x,n){S.push({d:4.2,draw:function(k){rashiSlide(k,x,D,(n+1)+' / 12');}});});
-    S.push({d:3.2,draw:function(k){share(k,D,D.top.map(function(x){return x.z[1];}));}});
-    S.push({d:4,draw:function(k){outro(k,D);}});
+    S.unshift({id:'cover',name:'शुरुआत',d:3,hook:true,say:'आज किन तीन राशियों का दिन सबसे अच्छा है? '+head+'और वो तीन राशियाँ हैं, '+list(D.top.map(function(x){return x.z[1];}))+'। अब अपनी राशि सुनिए।',draw:function(k){cover(D,k*CURD);}});
+    D.rows.forEach(function(x,n){
+      S.push({id:'r'+n,name:x.z[0]+' '+x.z[1],d:4.2,say:x.z[1]+' राशि। '+V.SAY[x.h],draw:function(k){rashiSlide(k,x,D,(n+1)+' / 12');}});
+      if(n===5&&!off&&pos!=='start')S.push(promoSlide(D));});
+    S.push({id:'share',name:'शेयर',d:3.2,say:'इन राशि वाले अपनों को ये वीडियो ज़रूर भेजिए।',draw:function(k){share(k,D,D.top.map(function(x){return x.z[1];}));}});
+    S.push({id:'end',name:'अंत',d:4,say:bye+'अपनी राशि कमेंट में लिखिए, और रोज़ के राशिफल के लिए ज्योतिष तर्क से जुड़े रहिए। ईश्वर आपका मंगल करें।',draw:function(k){outro(k,D);}});
   }else if(mode==='one'){
-    var x=D.rows[+$('rashi').value],hx=HX[x.h];
-    S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
-    S.push({d:5.5,draw:function(k){rashiSlide(k,x,D,'');}});
-    S.push({d:5,draw:function(k){info(k,'💼 करियर और 💰 धन',[['करियर',hx[2]],['धन',hx[3]]],x.z[0]+' '+x.z[1]);}});
-    S.push({d:5,draw:function(k){info(k,'❤️ प्रेम और 🩺 सेहत',[['प्रेम व परिवार',hx[4]],['सेहत',hx[5]]],x.z[0]+' '+x.z[1]);}});
-    S.push({d:5,draw:function(k){info(k,'⏰ आज का समय',[['✅ शुभ समय (अभिजित)',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
-    S.push({d:3,draw:function(k){share(k,D,[x.z[1]]);}});
-    S.push({d:4,draw:function(k){outro(k,D);}});
+    var x=D.rows[+$('rashi').value],hx=HX[x.h],sp=function(s){return s.replace(/;/g,',');};
+    S.unshift({id:'cover',name:'शुरुआत',d:2.6,hook:true,say:x.z[1]+' राशि वालों, आज का दिन आपके लिए कैसा रहेगा? '+head,draw:function(k){cover(D,k*CURD);}});
+    S.push({id:'main',name:'मुख्य फल',d:5.5,say:V.SAY[x.h]+' आज का छोटा सा उपाय, '+x.f[3].replace(/[“”]/g,'')+'।',draw:function(k){rashiSlide(k,x,D,'');}});
+    S.push({id:'work',name:'करियर और धन',d:5,say:'करियर की बात करें तो, '+sp(hx[2])+'। और धन में, '+sp(hx[3])+'।',draw:function(k){info(k,'💼 करियर और 💰 धन',[['करियर',hx[2]],['धन',hx[3]]],x.z[0]+' '+x.z[1]);}});
+    if(!off&&pos!=='start')S.push(promoSlide(D));
+    S.push({id:'love',name:'प्रेम और सेहत',d:5,say:'घर और रिश्तों में, '+sp(hx[4])+'। सेहत, '+sp(hx[5])+'।',draw:function(k){info(k,'❤️ प्रेम और 🩺 सेहत',[['प्रेम व परिवार',hx[4]],['सेहत',hx[5]]],x.z[0]+' '+x.z[1]);}});
+    S.push({id:'time',name:'आज का समय',d:5,say:timeSay(D),draw:function(k){info(k,'⏰ आज का समय',[['✅ शुभ समय (अभिजित)',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
+    S.push({id:'share',name:'शेयर',d:3,say:x.z[1]+' राशि वाले अपनों को ये वीडियो भेजिए।',draw:function(k){share(k,D,[x.z[1]]);}});
+    S.push({id:'end',name:'अंत',d:4,say:bye+'ज्योतिष तर्क से जुड़े रहिए। ईश्वर आपका मंगल करें।',draw:function(k){outro(k,D);}});
   }else{
-    S.push({d:2.6,hook:true,draw:function(k){cover(D,k*2.6);}});
-    if(D.r.festivals.length)S.push({d:3.4,draw:function(k){info(k,'🪔 आज का व्रत-त्योहार',[[D.r.festivals.join(', '),'']],'');}});
-    S.push({d:4.2,draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
-    S.push({d:3.6,draw:function(k){info(k,'🌞 सूर्य और चंद्र',[['सूर्योदय',D.p.sunrise],['सूर्यास्त',D.p.sunset],['चंद्र राशि',clean(D.p.moonSign)]],'📍 '+D.L.hi+' के समय');}});
-    S.push({d:4,draw:function(k){info(k,'⏰ आज के मुहूर्त',[['✅ अभिजित',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
-    S.push({d:3.6,draw:function(k){outro(k,D);}});
+    S.unshift({id:'cover',name:'शुरुआत',d:2.6,hook:true,say:'आज शुभ समय कब है, और राहु काल कब? '+head+'सुनिए आज का पंचांग, ज्योतिष तर्क पर।',draw:function(k){cover(D,k*CURD);}});
+    if(fest.length)S.push({id:'fest',name:'व्रत-त्योहार',d:3.4,say:'आज '+list(fest)+' है। आप सब पर ईश्वर की कृपा बनी रहे।',draw:function(k){info(k,'🪔 आज का व्रत-त्योहार',[[fest.join(', '),'']],'');}});
+    S.push({id:'tithi',name:'तिथि और नक्षत्र',d:4.2,say:'आज की तिथि है '+V.limbSay(D.p.tithi)+'। नक्षत्र है '+V.limbSay(D.p.nakshatra)+'।',draw:function(k){info(k,'📿 तिथि और नक्षत्र',[['तिथि',D.p.tithi.replace('उपरांत','फिर')],['नक्षत्र',D.p.nakshatra.replace('उपरांत','फिर')],['योग',D.p.yoga.replace('उपरांत','फिर')]],'');}});
+    S.push({id:'sun',name:'सूर्य और चंद्र',d:3.6,say:D.L.hi+' में सूर्योदय '+V.at(D.p.sunrise)+' पर, और सूर्यास्त '+V.at(D.p.sunset)+' पर। चंद्रदेव '+clean(D.p.moonSign).replace(/\s*\(.*$/,'')+' राशि में हैं।',draw:function(k){info(k,'🌞 सूर्य और चंद्र',[['सूर्योदय',D.p.sunrise],['सूर्यास्त',D.p.sunset],['चंद्र राशि',clean(D.p.moonSign)]],'📍 '+D.L.hi+' के समय');}});
+    if(!off&&pos!=='start')S.push(promoSlide(D));
+    S.push({id:'time',name:'मुहूर्त',d:4,say:timeSay(D),draw:function(k){info(k,'⏰ आज के मुहूर्त',[['✅ अभिजित',D.p.abhijitMuhurat],['✅ शुभ चौघड़िया',D.p.amritKaal],['⛔ राहु काल',D.p.rahuKaal]],'📍 '+D.L.hi+' के समय');}});
+    S.push({id:'end',name:'अंत',d:3.6,say:'ये समय '+D.L.hi+' के हैं। अपने शहर का पंचांग ज्योतिष तर्क डॉट इन पर मुफ़्त देखिए। ईश्वर आपका मंगल करें।',draw:function(k){outro(k,D);}});
   }
   return S;
+}
+function timeSay(D){
+  var wed=/वर्जित/.test(D.p.abhijitMuhurat);
+  return (wed?'आज बुधवार है, इसलिए अभिजित मुहूर्त नहीं लेते। शुभ चौघड़िया है ':'शुभ समय, अभिजित मुहूर्त, '+V.range(D.p.abhijitMuhurat)+'। शुभ चौघड़िया ')+V.range(D.p.amritKaal)+'। और राहु काल, '+V.range(D.p.rahuKaal)+'। राहु काल में नया काम शुरू मत कीजिए।';
 }
 function ord(h){return ['पहले','दूसरे','तीसरे','चौथे','पाँचवें','छठे','सातवें','आठवें','नौवें','दसवें','ग्यारहवें','बारहवें'][h-1];}
 
@@ -182,8 +214,8 @@ function wrap(txt,x,y,max,lh,maxLines){
   lines.forEach(function(l,i){g.fillText(l,x,y+i*lh);});
   return y+lines.length*lh;
 }
-var NOFADEIN=false;
-function fade(k){g.globalAlpha=(NOFADEIN?1:ease(k*4))*(k>0.9?Math.max(0,(1-k)*10):1);}
+var NOFADEIN=false,CURD=4.2;
+function fade(k){var t=k*CURD,l=CURD-t;g.globalAlpha=(NOFADEIN?1:ease(t*1.4))*(l<0.35?Math.max(0,l/0.35):1);}
 function pill(txt,y,fill,ink,font){g.font=font||'700 34px Mukta';var w=g.measureText(txt).width+56;g.fillStyle=fill;roundRect(W/2-w/2,y-42,w,60,30);g.fill();g.fillStyle=ink;g.textAlign='center';g.fillText(txt,W/2,y-1);}
 function badge(cx,cy,r,sym,name,sub,a){
   g.globalAlpha=a;var s=0.85+0.15*a;g.save();g.translate(cx,cy);g.scale(s,s);
@@ -210,7 +242,7 @@ function hook(k,D){
 }
 // share frame: send it to the people of these rashis
 function share(k,D,names){
-  fade(k);var dy=(1-ease(k*3))*50;g.textAlign='center';
+  fade(k);var dy=(1-ease(k*CURD*0.8))*50;g.textAlign='center';
   g.fillStyle='#fff';g.font='400 104px "Tiro Devanagari Hindi"';g.fillText('❤️ अपनों को भेजिए',W/2,640+dy);
   g.fillStyle='#ffe08a';g.font='800 56px Mukta';wrap('आज '+names.join(', ')+' राशि वालों का दिन '+(names.length>1?'सबसे शुभ':'कैसा रहेगा')+' —',W/2,800+dy,W-200,72,3);
   g.fillStyle='#fff';g.font='600 52px Mukta';g.fillText('इन राशि वाले अपनों को यह रील भेजिए',W/2,1000+dy);
@@ -220,7 +252,7 @@ function share(k,D,names){
   g.globalAlpha=1;
 }
 function intro(k,t1,t2,t3,t4){
-  fade(k);var dy=(1-ease(k*3))*60;g.textAlign='center';
+  fade(k);var dy=(1-ease(k*CURD*0.8))*60;g.textAlign='center';
   g.fillStyle='#fff';g.font='400 132px "Tiro Devanagari Hindi"';g.fillText(t1,W/2,760+dy);
   g.fillStyle='#f6d77a';g.font='800 64px Mukta';g.fillText(t2,W/2,880+dy);
   g.fillStyle='#f3e3c3';g.font='600 46px Mukta';wrap(t3,W/2,990+dy,W-200,62,3);
@@ -228,7 +260,7 @@ function intro(k,t1,t2,t3,t4){
   g.globalAlpha=1;
 }
 function rashiSlide(k,x,D,counter){
-  fade(k);var dy=(1-ease(k*3))*50,hx=HX[x.h];g.textAlign='center';
+  fade(k);var dy=(1-ease(k*CURD*0.8))*50,hx=HX[x.h];g.textAlign='center';
   pill('📸 स्क्रीनशॉट ले लीजिए',200,'rgba(255,255,255,.16)','#fff','700 34px Mukta');
   g.fillStyle='#7a1f1f';g.beginPath();g.arc(W/2,345+dy,105,0,Math.PI*2);g.fill();g.strokeStyle='#f6d77a';g.lineWidth=6;g.stroke();
   g.fillStyle='#f6d77a';g.font='104px serif';g.textBaseline='middle';g.fillText(x.z[0],W/2,351+dy);g.textBaseline='alphabetic';
@@ -248,7 +280,7 @@ function rashiSlide(k,x,D,counter){
   g.globalAlpha=1;
 }
 function info(k,title,rows,foot){
-  fade(k);var dy=(1-ease(k*3))*50;g.textAlign='center';
+  fade(k);var dy=(1-ease(k*CURD*0.8))*50;g.textAlign='center';
   g.fillStyle='#ffe08a';g.font='800 76px Mukta';g.fillText(title,W/2,520+dy);
   var y=660+dy;
   rows.forEach(function(rw){
@@ -259,8 +291,18 @@ function info(k,title,rows,foot){
   if(foot){g.fillStyle='#f3e3c3';g.font='600 38px Mukta';g.fillText(foot,W/2,y+40);}
   g.globalAlpha=1;
 }
+function promoDraw(k,p){
+  fade(k);var dy=(1-ease(k*CURD*0.8))*50,t=k*CURD;g.textAlign='center';
+  g.fillStyle='#f6d77a';g.font='400 118px "Tiro Devanagari Hindi"';g.fillText('ज्योतिष तर्क',W/2,420+dy);
+  g.fillStyle='#fff';g.font='800 66px Mukta';wrap(p.t,W/2,550+dy,W-200,78,2);
+  var y=690+dy,a0=g.globalAlpha;
+  p.r.forEach(function(x,i){g.globalAlpha=a0*ease((t-0.5-i*0.6)*2);g.fillStyle='rgba(255,255,255,.11)';roundRect(100,y,W-200,126,26);g.fill();g.fillStyle='#fff';g.font='700 50px Mukta';wrap(x,W/2,y+80,W-250,58,1);y+=150;});
+  g.globalAlpha=a0;g.fillStyle='#f6d77a';roundRect(110,y+40,W-220,150,75);g.fill();g.fillStyle='#4a1010';g.font='800 82px Mukta';g.fillText(SITE,W/2,y+142);
+  g.fillStyle='#f3e3c3';g.font='600 42px Mukta';wrap(p.f,W/2,y+275,W-200,56,2);
+  g.globalAlpha=1;
+}
 function outro(k,D){
-  fade(k);var dy=(1-ease(k*3))*50;g.textAlign='center';
+  fade(k);var dy=(1-ease(k*CURD*0.8))*50;g.textAlign='center';
   g.fillStyle='rgba(246,215,122,.95)';roundRect(110,330+dy,W-220,270,34);g.fill();
   g.fillStyle='#4a1010';g.font='800 64px Mukta';g.fillText('💬 अपनी राशि कमेंट करें 👇',W/2,430+dy);
   g.font='700 46px Mukta';wrap('कल का ख़ास सुझाव रिप्लाई में मिलेगा',W/2,520+dy,W-280,58,2);
@@ -275,7 +317,7 @@ function outro(k,D){
 function roundRect(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function frame(S,t){
   bg(t);var acc=0;
-  for(var i=0;i<S.length;i++){if(t<acc+S[i].d){NOFADEIN=!!(i===0&&S[i].hook);S[i].draw((t-acc)/S[i].d);NOFADEIN=false;break;}acc+=S[i].d;}
+  for(var i=0;i<S.length;i++){if(t<acc+S[i].d){NOFADEIN=!!(i===0&&S[i].hook);CURD=S[i].d;S[i].draw((t-acc)/S[i].d);NOFADEIN=false;break;}acc+=S[i].d;}
   var tot=S.reduce(function(s,x){return s+x.d;},0);
   g.fillStyle='rgba(255,255,255,.15)';g.fillRect(80,H-150,W-160,8);g.fillStyle='#f6d77a';g.fillRect(80,H-150,(W-160)*Math.min(1,t/tot),8);
   return tot;
@@ -330,11 +372,11 @@ function run(S,onEnd){
   (function loop(){var t=(performance.now()-start)/1000;frame(S,Math.min(t,tot));if(t<tot&&playing)raf=requestAnimationFrame(loop);else{playing=false;if(onEnd)onEnd();}})();
 }
 function still(){var S=slides(data());frame(S,1.8);thumb();}
-function music(dest,ctx,dur,marks){
+function music(dest,ctx,dur,marks,soft){
   // a soft original drone (tanpura-like Sa–Pa) — no copyrighted audio
   var out=ctx.createGain();out.gain.value=0;out.connect(dest);
-  out.gain.linearRampToValueAtTime(0.18,ctx.currentTime+1.5);out.gain.setValueAtTime(0.18,ctx.currentTime+dur-1.5);
-  (marks||[]).forEach(function(m){var t0=ctx.currentTime+m;[[880,0.22],[1318.5,0.12],[1760,0.06]].forEach(function(fv){var o=ctx.createOscillator(),gn=ctx.createGain();o.type='sine';o.frequency.value=fv[0];gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(fv[1],t0+0.01);gn.gain.exponentialRampToValueAtTime(0.0001,t0+2.2);o.connect(gn);gn.connect(dest);o.start(t0);o.stop(t0+2.3);});});out.gain.linearRampToValueAtTime(0,ctx.currentTime+dur);
+  var lv=soft?0.05:0.18;out.gain.linearRampToValueAtTime(lv,ctx.currentTime+1.5);out.gain.setValueAtTime(lv,ctx.currentTime+dur-1.5);
+  (marks||[]).forEach(function(m){var t0=ctx.currentTime+m;[[880,0.22],[1318.5,0.12],[1760,0.06]].forEach(function(fv){var o=ctx.createOscillator(),gn=ctx.createGain();o.type='sine';o.frequency.value=fv[0];gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(fv[1]*(soft?0.3:1),t0+0.01);gn.gain.exponentialRampToValueAtTime(0.0001,t0+2.2);o.connect(gn);gn.connect(dest);o.start(t0);o.stop(t0+2.3);});});out.gain.linearRampToValueAtTime(0,ctx.currentTime+dur);
   [130.81,196,261.63,130.81*1.002].forEach(function(f,i){var o=ctx.createOscillator();o.type=i===2?'sine':'triangle';o.frequency.value=f;var gn=ctx.createGain();gn.gain.value=i===2?0.25:0.35;
     var lfo=ctx.createOscillator();lfo.frequency.value=0.15+i*0.07;var lg=ctx.createGain();lg.gain.value=0.15;lfo.connect(lg);lg.connect(gn.gain);lfo.start();
     o.connect(gn);gn.connect(out);o.start();o.stop(ctx.currentTime+dur+0.2);lfo.stop(ctx.currentTime+dur+0.2);});
@@ -344,11 +386,51 @@ function pickType(){
   for(var i=0;i<c.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(c[i]))return c[i];
   return '';
 }
-$('play').addEventListener('click',function(){run(slides(data()),still);});
+// voice + music for the slides, into one place (the speakers or the recording)
+function sound(ctx,dest,S){
+  var tot=0,marks=[],t0=ctx.currentTime,any=S.some(function(x){return x.audio;});
+  S.forEach(function(x){marks.push(tot+0.05);if(x.audio){var b=ctx.createBuffer(1,x.audio.data.length,x.audio.rate);b.getChannelData(0).set(x.audio.data);var s=ctx.createBufferSource();s.buffer=b;s.connect(dest);s.start(t0+tot+0.22);}tot+=x.d;});
+  if($('music').checked)music(dest,ctx,tot,marks,any);
+}
+function newCtx(){var c=new (window.AudioContext||window.webkitAudioContext)();if(c.resume)c.resume();return c;}
+function lock(on){['play','rec','vmake'].forEach(function(i){$(i).disabled=on;});}
+function why(e){e=String((e&&e.message)||e);return e==='owner'?'आवाज़ सिर्फ़ मालिक मोड वाले ब्राउज़र में बनती है। यह पेज उसी ब्राउज़र में खोलें जिसमें “आवाज़ चुनें” पेज चलता है। या ऊपर से “पंडित जी की आवाज़” हटाकर बिना आवाज़ का वीडियो बनाएँ।':'आवाज़ नहीं बन सकी ('+e+')। एक बार फिर दबाएँ; जो टुकड़े बन चुके हैं वे दोबारा नहीं बनेंगे।';}
+function voices(){
+  if(!$('von').checked)return Promise.resolve();
+  var S=slides(data());$('status').textContent='पंडित जी की आवाज़ बन रही है…';
+  return V.all($('voice').value,PERSONA(),S.map(function(s){return s.text.trim()?s.text:'';}),function(n,m){$('status').textContent='पंडित जी की आवाज़ बन रही है… '+n+' / '+m;}).then(function(){vlist();});
+}
+var pctx=null;
+function stopPlay(){playing=false;cancelAnimationFrame(raf);if(pctx){try{pctx.close();}catch(e){}pctx=null;}$('play').textContent='▶ प्रीव्यू';}
+$('play').addEventListener('click',function(){
+  if(playing){stopPlay();still();return;}
+  var c=newCtx();lock(true);
+  voices().then(function(){lock(false);var S=slides(data());pctx=c;sound(c,c.destination,S);$('play').textContent='⏹ रोकें';lenNote(S);run(S,function(){if(pctx===c){stopPlay();still();}});},function(e){c.close();lock(false);vlist();$('status').textContent=why(e);});
+});
+$('vmake').addEventListener('click',function(){lock(true);voices().then(function(){lock(false);lenNote(slides(data()));},function(e){lock(false);vlist();$('status').textContent=why(e);});});
+function lenNote(S){var t=Math.round(S.reduce(function(s,x){return s+x.d;},0));$('status').textContent='रील की लंबाई: '+(t>=60?Math.floor(t/60)+' मिनट ':'')+t%60+' सेकंड।'+(t>178?' ⚠️ 3 मिनट से लंबी है: YouTube इसे Short नहीं मानेगा। कुछ शब्द कम कर दीजिए।':'');}
+function vlist(){
+  var S=slides(data()),el=$('vlist');$('vbox').hidden=!$('von').checked;el.innerHTML='';
+  S.forEach(function(s){if(s.id==='promo'&&el.querySelector('[data-p]'))return;
+    var d=document.createElement('div');d.className='vl';if(s.id==='promo')d.setAttribute('data-p','1');
+    d.innerHTML='<b></b><textarea rows="2"></textarea><div class="row"><button type="button" class="ghost" data-a="play">▶ सुनें</button><button type="button" class="ghost" data-a="again">🔁 फिर से</button><span class="small"></span></div>';
+    d.querySelector('b').textContent=s.name;var ta=d.querySelector('textarea'),st=d.querySelector('span');ta.value=s.text;ta.setAttribute('aria-label',s.name);
+    var show=function(){var a=V.get($('voice').value,PERSONA(),ta.value);st.className='small'+(a&&!a.ok?' bad':'');st.textContent=!a?'':a.ok?'✅ '+a.sec.toFixed(1)+' सेकंड':'⚠️ सुनकर जाँचिए: कुछ छूटा या बदला हो सकता है';};show();
+    ta.addEventListener('input',function(){edits[s.key]=ta.value;show();});
+    d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!ta.value.trim())return;var c=newCtx(),v=$('voice').value;b.disabled=true;st.className='small';st.textContent='बन रही है…';
+      V.make(v,PERSONA(),ta.value,b.dataset.a==='again').then(function(a){b.disabled=false;show();var bf=c.createBuffer(1,a.data.length,a.rate);bf.getChannelData(0).set(a.data);var n=c.createBufferSource();n.buffer=bf;n.connect(c.destination);n.onended=function(){c.close();};n.start();},function(e){b.disabled=false;show();c.close();$('status').textContent=why(e);});});
+    el.appendChild(d);});
+}
 $('rec').addEventListener('click',function(){
   if(!window.MediaRecorder||!cv.captureStream){$('status').textContent='यह ब्राउज़र वीडियो रिकॉर्ड नहीं कर सकता — Chrome या iPhone Safari का नया वर्ज़न इस्तेमाल करें।';return;}
-  var S=slides(data()),tot=S.reduce(function(s,x){return s+x.d;},0),type=pickType(),stream=cv.captureStream(30),ctx=null;
-  if($('music').checked){try{ctx=new (window.AudioContext||window.webkitAudioContext)();var dest=ctx.createMediaStreamDestination();var marks=[],acc=0;S.forEach(function(x){marks.push(acc+0.05);acc+=x.d;});music(dest,ctx,tot,marks);dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});}catch(e){ctx=null;}}
+  if(playing)stopPlay();
+  var ctx=null;if($('music').checked||$('von').checked){try{ctx=newCtx();}catch(e){ctx=null;}}
+  lock(true);
+  voices().then(function(){record(ctx);},function(e){if(ctx)ctx.close();lock(false);vlist();$('status').textContent=why(e);});
+});
+function record(ctx){
+  var S=slides(data()),tot=S.reduce(function(s,x){return s+x.d;},0),type=pickType(),stream=cv.captureStream(30),dest=null;
+  if(ctx){dest=ctx.createMediaStreamDestination();dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});}
   var rec,chunks=[];
   try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:6000000}:{videoBitsPerSecond:6000000});}catch(e){rec=new MediaRecorder(stream);}
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
@@ -357,13 +439,14 @@ $('rec').addEventListener('click',function(){
     var name=(mode==='panchang'?'aaj-ka-panchang-':mode==='one'?RS_TR[+$('rashi').value].toLowerCase()+'-rashifal-':'aaj-ka-rashifal-')+$('date').value+'.'+ext;
     $('dlw').innerHTML='<a class="dl" href="'+u+'" download="'+name+'">⬇ '+ext.toUpperCase()+' डाउनलोड ('+Math.round(blob.size/1048576*10)/10+' MB)</a>';
     $('status').textContent='वीडियो तैयार: '+name+(ext==='webm'?' — Instagram के लिए MP4 चाहिए; Chrome का नया वर्ज़न या iPhone Safari MP4 बनाते हैं।':'');
-    $('rec').disabled=false;$('play').disabled=false;if(ctx)ctx.close();still();
+    lock(false);if(ctx)ctx.close();still();
   };
-  $('rec').disabled=true;$('play').disabled=true;$('dlw').innerHTML='';
+  $('dlw').innerHTML='';
   $('status').textContent='रिकॉर्डिंग… '+Math.round(tot)+' सेकंड — यह टैब खुला रखें।';
   rec.start(250);
+  if(ctx)sound(ctx,dest,S);
   run(S,function(){setTimeout(function(){rec.stop();},300);});
-});
+}
 
 // ---------- titles, captions, hashtags (from the same data) ----------
 function texts(){
@@ -396,18 +479,26 @@ function texts(){
     out.push(['Instagram कैप्शन',body.concat(['','सेव करें और अपनों को भेजें 🙏','📲 रोज़ का पंचांग — लिंक बायो में','','#panchang #aajkapanchang #hindu #sanatandharma #reels #jyotish #jyotishtark '+festTags.join(' ')]).join('\n')]);
     out.push(['YouTube टैग (कॉमा से)',['आज का पंचांग','aaj ka panchang','panchang '+D.dmy,'aaj ki tithi','rahu kaal today','shubh muhurat today','hindu panchang','jyotish tark'].concat(fest).join(', ')]);
   }
+  if($('von').checked)out.forEach(function(o){if(/डिस्क्रिप्शन/.test(o[0]))o[1]=o[1].replace(/\n\n#/,'\n\n(इस वीडियो की आवाज़ AI से बनी है।)\n\n#');});
   var el=$('texts');el.innerHTML='';
   out.forEach(function(o){var b=document.createElement('div');b.className='box';b.innerHTML='<h3><span>'+o[0]+'</span><button type="button" class="ghost">कॉपी</button></h3><pre></pre><p class="small"></p>';b.querySelector('pre').textContent=o[1];
     if(/टाइटल/.test(o[0]))b.querySelector('.small').textContent=o[1].length+' अक्षर (YouTube सीमा 100)';
     b.querySelector('button').addEventListener('click',function(e){var t=o[1];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){e.target.textContent='✓ कॉपी';},function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();e.target.textContent='✓ कॉपी';});});
     el.appendChild(b);});
 }
-function refresh(){playing=false;still();texts();}
+function refresh(){$('dlw').innerHTML='';stopPlay();still();texts();vlist();}
 window.JTReel={data:data,slides:slides,frame:frame,refresh:refresh,setMode:function(m){mode=m;}};  // for checking frames
 document.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',function(){mode=b.getAttribute('data-mode');document.querySelectorAll('[data-mode]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});$('rashi').hidden=mode!=='one';$('dlw').innerHTML='';refresh();});});
 $('date').addEventListener('change',refresh);$('rashi').addEventListener('change',refresh);
 $('city').addEventListener('change',function(){try{localStorage.setItem('jt_reel_city',$('city').value);}catch(e){}refresh();});
 $('today').addEventListener('click',function(){setToday();refresh();});
+(function(){
+  var o='<option value="auto">ज्योतिष तर्क की बात: रोज़ अलग</option>';Object.keys(V.PROMO).forEach(function(k){o+='<option value="'+k+'">'+V.PROMO[k].n+'</option>';});
+  $('promo').innerHTML=o+'<option value="none">कोई प्रचार नहीं</option>';
+  ['voice','promo','ppos'].forEach(function(i){try{var s=localStorage.getItem('jt_reel_'+i);if(s&&$(i).querySelector('option[value="'+s+'"]'))$(i).value=s;}catch(e){}
+    $(i).addEventListener('change',function(){try{localStorage.setItem('jt_reel_'+i,$(i).value);}catch(e){}refresh();});});
+  $('von').addEventListener('change',function(){['voice','promo','ppos'].forEach(function(i){$(i).disabled=i==='voice'&&!$('von').checked;});refresh();});
+})();
 setToday();
 (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 100px "Tiro Devanagari Hindi"'),document.fonts.load('800 60px Mukta'),document.fonts.load('600 40px Mukta')]):Promise.resolve()).then(refresh,refresh);
 })();
