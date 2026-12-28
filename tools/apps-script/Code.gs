@@ -1297,12 +1297,12 @@ function tarotScript(b) {
       cards.map(function (x, i) { return "CARD" + (i + 1) + ": four to six sentences, 60 to 85 words\nKEY" + (i + 1) + ": the point of this card in two to five words, for the screen"; }).join("\n") +
       "\nANSWER: two or three sentences, 30 to 50 words, the clear answer of the whole pile to the question\nSTEP: one or two sentences, one small thing to do this week, and it must be safe and easy\nCOMMENT: something the viewer can write, two to five words, beginning with I");
   const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(AI_MODELS, CALL_THINK_MODELS), HEDGE = /\b(may|might|can|could|seems?|perhaps|maybe|probably|likely|sometimes|often|if)\b/i;
+  const need = (sh ? [] : ["OPEN", "ANSWER", "STEP", "COMMENT"]).concat(cards.map(function (x, i) { return "CARD" + (i + 1); }));
   let r = null, o = {}, bad = [];
   for (let go = 0; go < 2; go++) {
   r = callGen(models, key, TAROT_WRITER, user + (go ? "\n\nYour last text was refused. These lines were missing, or said something about another person as a fact without may, might, seems or perhaps: " + bad.join(", ") + ". Write all lines again." : ""), 7000, 1, "low");
   if (!r.text) return { ok: false, error: r.err || "no answer" };
   o = {}; r.text.split(/\n+/).forEach(function (l) { const m = l.replace(/^[\s*#-]+/, "").match(/^\**([A-Z]+\d?)\**\s*:\**\s*(.+)$/); if (m) o[m[1]] = m[2].replace(/\*+/g, "").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”]/g, "").trim(); });
-  const need = (sh ? [] : ["OPEN", "ANSWER", "STEP", "COMMENT"]).concat(cards.map(function (x, i) { return "CARD" + (i + 1); }));
   // every sentence that says what "they" feel or do needs a softening word; one slip in a card is let through
   const sure = function (t) { return (String(t).match(/[^.?!]+[.?!]*/g) || []).filter(function (x) { return /\b(they|this person|he|she)\b/i.test(x) && !HEDGE.test(x) && !/\?/.test(x); }).length; };
   bad = need.filter(function (k) { return !o[k] || /^(CARD|ANSWER)/.test(k) && sure(o[k]) > (k === "ANSWER" ? 0 : 1); });
