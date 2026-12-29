@@ -1138,6 +1138,9 @@ window.JT_UPI_OFF = false;
   }
   if (document.readyState === "complete") markLinks(); else window.addEventListener("load", markLinks);
 
+  // PDF books: read them on the page, and say that a download has begun (jt-pdf.js)
+  function pdfs() { if (window.JTPdf || document.querySelector('script[src*="jt-pdf.js"]')) return; var s = document.createElement("script"); s.src = "/jt-pdf.js?v=1"; s.async = true; document.head.appendChild(s); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pdfs); else pdfs();
   // the site as an app on the home screen (jt-app.js): after the page itself has loaded
   function app() { if (document.querySelector('script[src*="jt-app.js"]')) return; var s = document.createElement("script"); s.src = "/jt-app.js?v=1"; s.async = true; document.head.appendChild(s); }
   if (document.readyState === "complete") app(); else window.addEventListener("load", app);
