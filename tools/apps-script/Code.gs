@@ -1417,7 +1417,7 @@ HOW TO ANSWER
 - Give the reason in plain words an ordinary person follows: which planet, in which house, and what that means for the question. At most one technical point in a sentence. Never write F-numbers, bindus, degrees or English house codes in the lines the person hears.
 - Periods are "likely periods" (month and year to month and year), never a certain date. Give a period only if it is in the FACTS and has not ended. If the question is not about time, do not force one in.
 - No birth time given: speak from the Moon sign, and say once that the time of birth would make it firmer. Do not mention the lagna or houses from the lagna then.
-- Follow the age lines in the FACTS. For a child, speak to the parents about nature and studies; no love or marriage.
+- Follow the age lines in the FACTS, but do not tell the person their present age. For a child, speak to the parents about nature and studies; no love or marriage.
 - What another person thinks or feels cannot be seen in this chart: say so kindly if that is asked, and answer the part about this person.
 - Never predict death, illness, recovery, pregnancy, divorce, a court result, a lottery, a share price or a sum of money. Never frighten; no curse, evil eye or black magic. No promise and no guarantee. No paid puja, no gemstone, no remedy that costs money.
 - Never tell anyone to leave a job, a marriage, studies or a treatment, or to borrow. If violence or fear at home is described, safety comes first: 181 (women's helpline) and 112.
@@ -1432,7 +1432,7 @@ ANSWER: the answer, said straight to the person, two short sentences, 25 to 40 w
 WHY1: the strongest reason from the chart, one sentence, under 28 words
 WHY2: the second reason, or what holds it back, one sentence, under 28 words
 TIME: do not repeat the period of ANSWER; say in one sentence what to do or expect until then, or the next good stretch in the FACTS if this one passes; if the question is not about time or the FACTS give none, write only NONE
-DO: one practical, concrete, free thing to do from this week for this very question, with one small traditional remedy if it fits, one or two sentences
+DO: one practical, concrete, free thing to do from this week for this very question, with one small traditional remedy after it if it fits, two sentences; the practical thing comes first and is about the matter itself, not about worship
 ASK: one friendly open question to the person that would help him go deeper (not a guess about their past)
 COMMENT: the whole answer as a Facebook reply, 45 to 65 words, greeting by name if there is one, no birth details, no link, no price
 BASIS: the chart points used, up to 45 words
@@ -1463,7 +1463,7 @@ function kdDraft(b) {
   const pid = /^(arjun|meera|devvrat)$/.test(String(b.expert || "")) ? b.expert : "arjun", rules = expertRules(pid), want = KD_KEYS[mode];
   const user = "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\nLANGUAGE: " + lang + ". The labels stay in English capitals.\nFIRST NAME: " + (one(b.name, 30) || "not given") + "\n" + (b.gender === "male" || b.gender === "female" ? "THE PERSON IS: " + b.gender + "\n" : "") + (b.married ? "MARRIED: yes\n" : "") +
     (b.timed ? "" : "BIRTH TIME: not given.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + KD_ASK[mode];
-  const models = (mode === "paid" ? CALL_THINK_MODELS.concat(AI_MODELS) : AI_MODELS.concat(CALL_THINK_MODELS)).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now(), max = mode === "paid" ? 100000 : 50000; let err = "";
+  const models = (mode === "paid" ? CALL_THINK_MODELS.concat(AI_MODELS) : ["gemini-3.6-flash"].concat(AI_MODELS, CALL_THINK_MODELS)).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now(), max = mode === "paid" ? 100000 : 50000; let err = "";
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
     let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : ""), user, mode === "paid" ? 7000 : 3000, 0.6, mode === "paid" ? "low" : "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
     if (!r.text) { err = r.err; continue; }
