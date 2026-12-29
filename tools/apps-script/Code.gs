@@ -1368,7 +1368,7 @@ function tarotDraft(b) {
     "\nSTEP1: one small, safe, free thing to do, one sentence\nSTEP2: another\nSTEP3: another";
   const need = ["SUMMARY", "STEP1", "STEP2", "STEP3"].concat(cards.map(function (x, i) { return "CARD" + (i + 1); }));
   // one model after another, each asked once and with little thinking; no new try after 70 seconds, so the page never waits for minutes
-  const models = ["gemini-3.6-flash"].concat(CALL_THINK_MODELS, AI_MODELS).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now();
+  const models = AI_MODELS.concat(CALL_THINK_MODELS).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now();
   let o = {}, err = "";
   for (let i = 0; i < models.length && Date.now() - t0 < 70000; i++) {
     let r; try { r = callGen([models[i]], key, TAROT_DESK, user, 6000, 0.9, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }   // the fetch itself gives up after a minute
