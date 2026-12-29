@@ -1,0 +1,35 @@
+/* live-desk.html (owner only) */
+body:has(#ldApp) .jtx-fab{display:none!important}
+#main .ld-top{display:grid;gap:14px;margin:16px 0 0;padding:18px;border:1px solid #D9C6A0;border-radius:12px;background:#FFFBF2}
+#main.pg #ldApp .ld-now{margin:0;font:400 25px/1.4 'Tiro Devanagari Hindi',serif;color:#7A1F1F}
+#main.pg #ldApp .ld-sub{margin:0;font-size:17px;color:#4A3628}
+#main .ld-b{display:flex;flex-wrap:wrap;gap:10px}
+#main .ld-b .kn-btn{margin:0;width:auto;flex:0 1 auto;padding-left:22px;padding-right:22px}
+#main #ldApp [hidden]{display:none!important}
+#main .kn-btn.stop{background:#A11212}
+#main .kn-btn:disabled{opacity:.5}
+#main .ld-set{display:grid;gap:12px}
+#main .ld-set label{display:grid;gap:4px;font-weight:600;font-size:16px}
+#main .ld-ck{display:flex!important;align-items:center;gap:10px;min-height:44px}
+#main .ld-ck input{width:22px;height:22px;flex:none}
+#main.pg #ldApp ol.ld-l{max-width:none;margin:12px 0 0;padding:0;list-style:none;border-top:1px solid #E3D3B0}
+#main ol.ld-l>li{margin:0;padding:14px 0;border-bottom:1px solid #E3D3B0;background:none;list-style:none}
+#main ol.ld-l>li::before{display:none}
+#main .ld-r{display:flex;gap:14px;align-items:baseline}
+#main .ld-no{flex:none;min-width:38px;font-weight:800;font-size:24px;color:#7A1F1F;font-variant-numeric:tabular-nums}
+#main .ld-r>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#main .ld-r b{font-size:18px}
+#main .ld-st{display:block;font-size:16px;color:#6B5444}
+#main .ld-st.ok{color:#166534;font-weight:700}.ld-st.bad{color:#A11212!important;font-weight:700}
+#main .ld-a{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0 0 52px}
+#main .ld-a button{min-height:44px;padding:0;border:0;background:none;color:#7A1F1F;font:700 16px var(--jt-sans);text-decoration:underline;cursor:pointer}
+#main .ld-t{margin:8px 0 0 52px;display:grid;gap:10px}
+#main .ld-t label{display:grid;gap:3px;font-weight:600;font-size:15px}
+#main details.ld-d{margin:16px 0 0;border:1px solid #D9C6A0;border-radius:12px;padding:0 16px;background:#FFFBF2}
+#main details.ld-d summary{min-height:52px;display:flex;align-items:center;font-weight:700;font-size:18px;color:#7A1F1F;cursor:pointer}
+#main details.ld-d[open]{padding-bottom:16px}
+#main.pg #ldApp .ld-h{margin:28px 0 0}
+#main .ld-two{display:grid;gap:14px}
+#main .ld-warn{margin:12px 0 0;padding:12px 16px;border-radius:10px;background:#FBE9E7;color:#7A1212;font-weight:600}
+@media(min-width:760px){#main .ld-set,#main .ld-two{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#main .ld-a,#main .ld-t{margin-left:0}}

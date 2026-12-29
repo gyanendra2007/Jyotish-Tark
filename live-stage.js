@@ -1,0 +1,57 @@
+/* live-stage.html: only shows what live-desk.html sends over (BroadcastChannel "jt-live"). No sound, no keys, no birth details here. */
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); }, st = $("st"), NS = "http://www.w3.org/2000/svg", cur = {}, lv = [], bc = null;
+  function fit() { var k = Math.min(innerWidth / 1920, innerHeight / 1080); $("fit").style.transform = "scale(" + k + ") translate(-50%,-50%)"; }
+  addEventListener("resize", fit); fit();
+  setInterval(function () { $("ck").textContent = new Date().toLocaleTimeString("hi-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); }, 1000);
+
+  // the North Indian chart: twelve fields, the first one at the top in the middle
+  var F = [[300, 0, 450, 150, 300, 300, 150, 150], [0, 0, 300, 0, 150, 150], [0, 0, 150, 150, 0, 300], [0, 300, 150, 150, 300, 300, 150, 450], [0, 300, 150, 450, 0, 600], [0, 600, 150, 450, 300, 600], [150, 450, 300, 300, 450, 450, 300, 600], [300, 600, 450, 450, 600, 600], [450, 450, 600, 300, 600, 600], [300, 300, 450, 150, 600, 300, 450, 450], [450, 150, 600, 0, 600, 300], [300, 0, 600, 0, 450, 150]];
+  var C = [[300, 140], [150, 45], [48, 150], [150, 290], [48, 450], [150, 560], [300, 440], [450, 560], [552, 450], [450, 290], [552, 150], [450, 45]], SG = [[300, 278], [150, 132], [126, 157], [270, 307], [126, 457], [150, 482], [300, 338], [450, 482], [474, 457], [330, 307], [474, 157], [450, 132]];
+  var SH = { Sun: "सू", Moon: "चं", Mars: "मं", Mercury: "बु", Jupiter: "गु", Venus: "शु", Saturn: "श", Rahu: "रा", Ketu: "के" }, ORD = Object.keys(SH);
+  function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; }
+  function chart(hd, slow) {
+    var g = $("ch"), by = {}; g.textContent = "";
+    F.forEach(function (p, i) { g.appendChild(el("polygon", { points: p.join(" "), "class": "hs", "data-h": i + 1 })); });
+    g.appendChild(el("path", { "class": "ln", d: "M2 2H598V598H2ZM2 2L598 598M598 2L2 598M300 2L598 300L300 598L2 300Z" }));
+    var base = hd.asc || hd.moon; for (var i = 0; i < 12; i++) g.appendChild(el("text", { x: SG[i][0], y: SG[i][1], "class": "rs" }, (base - 1 + i) % 12 + 1));
+    ORD.forEach(function (p) { var h = (hd.pl[p] - base + 12) % 12 + 1; (by[h] = by[h] || []).push(p); });
+    Object.keys(by).forEach(function (h) {
+      var a = by[h], side = [3, 5, 9, 11].indexOf(+h) >= 0, dia = [1, 4, 7, 10].indexOf(+h) >= 0, per = side ? (a.length > 3 ? 2 : 1) : dia ? 3 : 4, rows = Math.ceil(a.length / per), dy = side ? 41 : 39;
+      a.forEach(function (p, i) { var r = Math.floor(i / per), n = Math.min(per, a.length - r * per), gap = side ? 40 : 52, x = C[h - 1][0] + (i % per - (n - 1) / 2) * gap + (side && per === 2 ? (h < 6 ? 12 : -12) : 0), y = C[h - 1][1] + (r - (rows - 1) / 2) * dy + (dia ? 4 : 8);
+        g.appendChild(el("text", { x: x, y: y, "class": "pl", "data-p": p }, SH[p])); });
+    });
+    // one planet after the other finds its place
+    ORD.forEach(function (p, i) { var e = g.querySelector('[data-p="' + p + '"]'); if (!e) return; if (slow) setTimeout(function () { e.classList.add("in"); }, 500 + i * 480); else e.classList.add("in"); });
+  }
+  // the houses and planets that the spoken text names light up
+  var PX = { Sun: /सूर्य|সূর্য|\bSun\b/, Moon: /चंद्र|चन्द्र|চন্দ্র|\bMoon\b/, Mars: /मंगल(?!वार)|মঙ্গল(?!বার)|\bMars\b/, Mercury: /बुध(?!वार)|বুধ(?!বার)|\bMercury\b/, Jupiter: /गुरु(?!वार)|बृहस्पति|বৃহস্পতি(?!বার)|\bJupiter\b/, Venus: /शुक्र(?!वार|िया)|শুক্র(?!বার)|\bVenus\b/, Saturn: /शनि(?!वार)|শনি(?!বার)|\bSaturn\b/, Rahu: /राहु|রাহু|\bRahu\b/, Ketu: /केतु|কেতু|\bKetu\b/ };
+  var HX = ["पहल|लग्न|প্রথম|লগ্ন|first|1st", "दूसर|দ্বিতীয়|second|2nd", "तीसर|তৃতীয়|third|3rd", "चौथ|চতুর্থ|fourth|4th", "पाँचव|पांचव|पंचम|পঞ্চম|fifth|5th", "छठ|छठव|षष्ठ|ষষ্ঠ|sixth|6th", "सातव|सप्तम|সপ্তম|seventh|7th", "आठव|अष्टम|অষ্টম|eighth|8th", "नौव|नव[मे]|নবম|ninth|9th", "दसव|दशम|দশম|tenth|10th", "ग्यारहव|एकादश|একাদশ|eleventh|11th", "बारहव|द्वादश|দ্বাদশ|twelfth|12th"].map(function (x) { return new RegExp("(?:" + x + ")[^\\s।,.]*\\s+(?:भाव|घर|ঘর|ভাব|house)", "i"); });
+  function glow(t, hd) {
+    var hs = {}, g = $("ch"), base = hd.asc || hd.moon; t = t || "";
+    ORD.forEach(function (p) { var on = PX[p].test(t), e = g.querySelector('[data-p="' + p + '"]'); if (e) e.classList.toggle("on", on); if (on) hs[(hd.pl[p] - base + 12) % 12 + 1] = 1; });
+    HX.forEach(function (r, i) { if (r.test(t)) hs[i + 1] = 1; }); g.querySelectorAll(".hs").forEach(function (e) { e.classList.toggle("on", !!hs[e.getAttribute("data-h")]); });
+  }
+  function put(e, t) { if (e.textContent === t) return; e.textContent = t; e.classList.remove("swap"); void e.offsetWidth; e.classList.add("swap"); }
+  function show(s) {
+    st.dataset.kind = s.kind || "idle"; st.dataset.list = s.rows && s.rows.length ? 1 : 0;
+    put($("who"), s.who || ""); put($("q"), s.q || ""); $("q").classList.toggle("long", (s.q || "").length > 90 && s.kind === "person");
+    put($("h"), s.h || ""); put($("tx"), s.text || ""); var n = (s.text || "").length; $("tx").className = "swap" + (n > 330 ? " s" : n > 230 ? " m" : n < 130 ? " b" : "");
+    $("wh").hidden = !s.when; $("wh").textContent = s.when || "";
+    if (s.kind === "person" && s.hd) { if (cur.key !== s.key) { chart(s.hd, true); } glow(s.k === "chart" ? "" : s.text, s.hd); $("hd").textContent = s.hd.line; }
+    var L = $("ls"), js = JSON.stringify(s.rows || []); if (L.dataset.j !== js) { L.dataset.j = js; L.textContent = ""; (s.rows || []).forEach(function (r) { var d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b"); a.textContent = r[0]; b.textContent = r[1]; d.append(a, b); L.appendChild(d); }); }
+    if (cur.link !== s.link) { $("qr").innerHTML = s.link && window.JTQR ? window.JTQR("https://" + s.link, 128) : ""; }
+    $("jn").textContent = s.join || ""; $("ju").textContent = s.shown || "";
+    var N = $("nx"); N.textContent = ""; if (s.next && s.next.length) { N.append("अगला: "); s.next.forEach(function (x, i) { var b = document.createElement("b"); b.textContent = x; if (i) N.append(", "); N.appendChild(b); }); if (s.more) { N.append(document.createElement("br"), s.more); } }
+    cur = s;
+  }
+  // the voice as a small wave
+  function wave() { var c = $("wv"), g = c.getContext("2d"), n = 25; g.clearRect(0, 0, 300, 70); g.fillStyle = "#F3B95B"; for (var i = 0; i < n; i++) { var v = lv[lv.length - 1 - Math.abs(i - 12)] || 0, h = 5 + Math.min(62, v * 230); g.fillRect(i * 12, 35 - h / 2, 6, h); } }
+  function got(m) { if (!m) return; if (m.t === "s") { $("st").classList.remove("off"); show(m.s); } else if (m.t === "v") { lv.push(m.v); if (lv.length > 40) lv.shift(); wave(); } }
+  wave();
+  if (window.BroadcastChannel) { bc = new BroadcastChannel("jt-live"); bc.onmessage = function (e) { got(e.data); }; bc.postMessage({ t: "hello" }); }
+  document.addEventListener("dblclick", function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { /* */ }); });
+  show({ kind: "idle", q: "थोड़ी देर में शुरू करते हैं", h: "", text: "", join: "मुफ़्त कुंडली", shown: "jyotishtark.in" });
+  window.JTStage = { show: show };
+})();

@@ -38,9 +38,9 @@ function promo(k,wd){return PROMO[k]||PROMO[ORDER[wd]];}
 function ls(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
 function bytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 function call(b){b.owner=ls("jt-owner")||undefined;return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
-function token(voice,persona){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:window.JTReelVoice.lang==="en"?"en":true,owner:ls("jt-owner")||undefined})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
-function speak(voice,persona,text){
-  return token(voice,persona).then(function(r){return new Promise(function(res,rej){
+function token(voice,persona,mode){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:mode||(window.JTReelVoice.lang==="en"?"en":true),owner:ls("jt-owner")||undefined})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
+function speak(voice,persona,text,mode){
+  return token(voice,persona,mode).then(function(r){return new Promise(function(res,rej){
     var ws=new WebSocket(WS+encodeURIComponent(r.token)),bits=[],rate=24000,heard="",done=false;
     var to=setTimeout(function(){end(new Error("समय पूरा"));},75000);
     function end(e){if(done)return;done=true;clearTimeout(to);try{ws.close();}catch(x){}
@@ -70,13 +70,14 @@ function tidy(pcm,rate){
 }
 function words(s){return String(s).toLowerCase().replace(/[।,.?!…:;"“”\-–—’']/g," ").replace(/[़ँं]/g,"").split(/\s+/).filter(Boolean);}
 // how much of the text was really said (needs the transcript; null when the server does not send it)
-function match(text,heard){if(!heard||!/[\u0900-\u097F]/.test(heard)&&window.JTReelVoice.lang!=="en")return null;var h=words(heard),w=words(text),k=0;w.forEach(function(x){var i=h.indexOf(x);if(i>=0){k++;h.splice(i,1);}});return k/Math.max(1,w.length);}
+function match(text,heard){if(/[\u0980-\u09FF]/.test(text)||(/[A-Za-z]{3}/.test(text)&&window.JTReelVoice.lang!=="en"))return null;if(!heard||!/[\u0900-\u097F]/.test(heard)&&window.JTReelVoice.lang!=="en")return null;var h=words(heard),w=words(text),k=0;w.forEach(function(x){var i=h.indexOf(x);if(i>=0){k++;h.splice(i,1);}});return k/Math.max(1,w.length);}
 var cache={};
 function key(v,p,t){return v+"|"+p+"|"+t;}
 function get(v,p,t){return cache[key(v,p,t)]||null;}
-function make(v,p,t,again){
+// mode: how the voice is told to read ("live", "live_bn", "live_en" for live-desk.html); left out, it is the reel voice
+function make(v,p,t,again,mode){
   var k=key(v,p,t);if(cache[k]&&!again)return Promise.resolve(cache[k]);
-  function once(){return speak(v,p,t).then(function(r){var d=tidy(r.pcm,r.rate),sec=d.length/r.rate,m=match(t,r.heard),low=t.length/26,high=t.length/5+4;
+  function once(){return speak(v,p,t,mode).then(function(r){var d=tidy(r.pcm,r.rate),sec=d.length/r.rate,m=match(t,r.heard),low=t.length/26,high=t.length/5+4;
     return {data:d,rate:r.rate,sec:sec,heard:r.heard,ok:sec>=low&&sec<=high&&(m===null||m>=0.6)};});}
   return once().then(function(a){if(a.ok)return a;return once().then(function(b){return b.ok||!a.sec?b:a;},function(){return a;});},function(e){if(/owner|off|voice/.test(e.message))throw e;return new Promise(function(r){setTimeout(r,1500);}).then(once);}).then(function(a){cache[k]=a;return a;});
 }
@@ -84,5 +85,5 @@ function make(v,p,t,again){
 function all(v,p,list,tell){var i=0,n=0,todo=list.filter(function(t,j){return t&&list.indexOf(t)===j&&!get(v,p,t);});if(!todo.length)return Promise.resolve();
   function next(){if(i>=todo.length)return Promise.resolve();var t=todo[i++];return make(v,p,t).then(function(){n++;tell(n,todo.length);return next();});}
   tell(0,todo.length);return Promise.all([next(),next(),next()]);}
-window.JTReelVoice={call:call,lang:"hi",N:N,range:range,at:at,limbSay:limbSay,PROMO:PROMO,promo:promo,make:make,get:get,all:all,tidy:tidy,match:match,isOwner:function(){return !!ls("jt-owner");}};
+window.JTReelVoice={drop:function(v,p,t){delete cache[key(v,p,t)];},call:call,lang:"hi",N:N,range:range,at:at,limbSay:limbSay,PROMO:PROMO,promo:promo,make:make,get:get,all:all,tidy:tidy,match:match,isOwner:function(){return !!ls("jt-owner");}};
 })();
