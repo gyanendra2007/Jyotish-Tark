@@ -6,7 +6,7 @@ P = "499"
 DS = [("classic", "पारंपरिक पंचांग", "Traditional panchang", "ঐতিহ্যবাহী পঞ্জিকা"), ("window", "झरोखा, फ़ोटो वाला", "Window with a photo", "ঝরোখা, ছবিসহ"), ("big", "बड़े अंक", "Big numbers", "বড় সংখ্যা"), ("mandala", "मंडला", "Mandala", "মণ্ডলা"), ("lotus", "कमल बॉर्डर", "Lotus border", "পদ্ম বর্ডার"), ("side", "साइड पट्टी", "Side band", "পাশের পট্টি"), ("plain", "सादा मॉडर्न", "Plain modern", "সাদামাটা আধুনিক"), ("quarter", "तीन महीने साथ", "Three months together", "তিন মাস একসঙ্গে"), ("poster", "एक पन्ने में साल", "The year on one sheet", "এক পাতায় বছর"), ("desk", "टेबल कैलेंडर", "Desk calendar", "টেবিল ক্যালেন্ডার")]
 CS = [("maroon", "मैरून", "Maroon", "মেরুন"), ("green", "हरा", "Green", "সবুজ"), ("blue", "नीला", "Blue", "নীল"), ("orange", "केसरिया", "Saffron", "গেরুয়া"), ("purple", "बैंगनी", "Purple", "বেগুনি"), ("black", "काला-सुनहरा", "Black, gold", "কালো-সোনালি")]
 # key: (Hindi, English, Bengali)
-W = dict(
+W = dict(how=("कैलेंडर सस्ते में कैसे छपवाएँ: पूरा लेख", "How to print calendars cheaply: full guide in Hindi", "সস্তায় ক্যালেন্ডার কীভাবে ছাপাবেন: পুরো লেখা (হিন্দিতে)"), 
  title=(f"दुकान के नाम वाला 2027 पंचांग कैलेंडर — छपाई के लिए PDF | ₹{P} | Jyotish Tark", f"2027 Panchang Calendar with Your Shop’s Name — Print-ready PDF | ₹{P} | Jyotish Tark", "দোকানের নামসহ ২০২৭ পঞ্জিকা ক্যালেন্ডার — ছাপার জন্য PDF | ₹৪৯৯ | জ্যোতিষ তর্ক"),
  desc=(f"दुकान का नाम लिखिए और 2027 का हिंदी पंचांग कैलेंडर अपने नाम के साथ मुफ़्त देखिए। 10 डिज़ाइन, 6 रंग, दीवार और टेबल के साइज़। तिथि, त्योहार, एकादशी और मुहूर्त सहित। छपाई के लिए तैयार PDF ₹{P}।", f"Write your shop’s name and see the 2027 Hindi panchang calendar with your name free. 10 designs, 6 colours, wall and desk sizes, with tithis, festivals, Ekadashi and muhurats. Print-ready PDF ₹{P}.", "দোকানের নাম লিখুন আর ২০২৭-এর হিন্দি পঞ্জিকা ক্যালেন্ডার নিজের নামসহ বিনামূল্যে দেখুন। ১০টি ডিজাইন, ৬টি রং, দেওয়াল ও টেবিলের মাপ। তিথি, উৎসব, একাদশী ও মুহূর্তসহ। ছাপার জন্য তৈরি PDF ₹৪৯৯।"),
  h1=("दुकान का 2027 कैलेंडर", "Shop Calendar 2027", "দোকানের ২০২৭ ক্যালেন্ডার"), h1s=("हर पन्ने पर आपका नाम", "your name on every page", "প্রতিটি পাতায় আপনার নাম"),
@@ -61,7 +61,7 @@ def main(l):
         <div class="gm-go"><button type="submit" class="kn-btn">{t["wa"]}</button><button type="button" id="clPay" class="kn-btn line">{t["pay"]}</button><p class="kn-n">{t["note"]} <a class="kn-lk" href="samples/dukaan-calendar-2027-sample.pdf" target="_blank" rel="noopener">{t["samp"]}</a></p></div>
       </form>
     </section>'''.replace('id="clHw"', 'id="clPw"')
-    ol = lambda i, S: f'<section class="rp-s" id="{i}"><h2>{S[0][l]}</h2>\n      <ol class="rp-ol">' + "".join(f'<li><span>{a[l]}{f"<small>{b[l]}</small>" if b else ""}</span></li>' for a, b in S[1]) + "</ol></section>"
+    ol = lambda i, S: f'<section class="rp-s" id="{i}"><h2>{S[0][l]}</h2>\n      <ol class="rp-ol">' + "".join(f'<li><span>{a[l]}{f"<small>{b[l]}</small>" if b else ""}</span></li>' for a, b in S[1]) + "</ol>" + (f'<p class="kn-n"><a class="kn-lk" href="{"../" if l == 1 else ""}panchang-calendar-kaise-banwaye.html">{t["how"]}</a></p>' if i == "print" else "") + "</section>"
     q = "".join(f"<details><summary>{a[l]}</summary><p>{b[l]}</p></details>" for a, b in FAQ)
     return form, ol("contents", GET), ol("print", PRT), q
 
