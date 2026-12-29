@@ -147,7 +147,7 @@
       R.innerHTML = head(X) + '<p class="kd-wait" role="status">उत्तर बन रहा है, 10 से 20 सेकंड। तब तक ऊपर का सवाल और राशि पढ़कर सुनाइए।</p><p class="kn-e" id="kdE" role="alert" hidden></p><div class="gm-go" hidden><button type="button" class="kn-btn" data-re>फिर से बनाइए</button></div>'; common(X);
       $("[data-re]").addEventListener("click", live);
       send(X, "free").then(function (r) { if (!r || !r.ok) throw r; X.free = { t: r.s, sure: r.sure, odd: strange(X, r.s), by: Math.round((r.ms || 0) / 1000) + " सेकंड · " + (r.by || "") }; keep(); if (me === run) { live(); } })
-        .catch(function (x) { if (me !== run) return; console.error(x); R.querySelector(".kd-wait").hidden = true; R.querySelector(".gm-go").hidden = false; say("#kdE", x && x.error === "limit" ? "नमूने की सीमा पूरी हो गई, कुछ घंटे बाद देखिए।" : "उत्तर अभी नहीं बना। इंटरनेट देखकर फिर दबाइए।"); });
+        .catch(function (x) { if (me !== run) return; console.error(x); R.querySelector(".kd-wait").hidden = true; R.querySelector(".gm-go").hidden = false; say("#kdE", x && x.error === "limit" ? "नमूने की सीमा पूरी हो गई, कुछ घंटे बाद देखिए।" : "उत्तर अभी नहीं बना। एक बार फिर दबाइए।" + (x && x.error ? " (" + x.error + ")" : "")); });
       return;
     }
     var t = D.t, p = function (k, l) { return t[k] ? '<p' + (k === "ASK" ? ' class="kd-ask"' : "") + ">" + (l ? "<b>" + l + "</b>" : "") + esc(t[k]) + "</p>" : ""; };
@@ -178,7 +178,7 @@
     var X = O, D = X.paid, me = ++run, b = $("[data-ai]"); if (D.t.ANSWER && !X.demo && !window.confirm("अभी का उत्तर हट जाएगा। नया बनवाएँ?")) return;
     say("#kdE", ""); b.disabled = true; b.textContent = "उत्तर लिखा जा रहा है, एक मिनट तक लग सकता है…";
     send(X, "paid").then(function (r) { if (!r || !r.ok) throw r; D.t = r.s; D.sure = r.sure; D.odd = strange(X, r.s); D.by = Math.round((r.ms || 0) / 1000) + " सेकंड · " + (r.by || ""); D.read = false; keep(); if (X.order) save(false, null, X); if (me === run) { var y = window.scrollY; paid(); window.scrollTo(0, y); } })
-      .catch(function (x) { if (me !== run) return; console.error(x); b.disabled = false; b.textContent = "AI से मसौदा बनवाइए"; say("#kdE", x && x.error === "limit" ? "नमूने की सीमा पूरी हो गई, कुछ घंटे बाद देखिए।" : "उत्तर अभी नहीं बना। एक मिनट बाद फिर दबाइए।"); });
+      .catch(function (x) { if (me !== run) return; console.error(x); b.disabled = false; b.textContent = "AI से मसौदा बनवाइए"; say("#kdE", x && x.error === "limit" ? "नमूने की सीमा पूरी हो गई, कुछ घंटे बाद देखिए।" : "उत्तर अभी नहीं बना। एक मिनट बाद फिर दबाइए।" + (x && x.error ? " (" + x.error + ")" : "")); });
   }
   function save(done, b, X) {
     X = X || O; if (b) b.disabled = true; var c = Object.assign({}, X, { ctx: "" }); if (X === O) keep();

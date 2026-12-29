@@ -1462,24 +1462,24 @@ function kdDraft(b) {
   const lang = b.lang === "en" ? "simple Indian English" : b.lang === "bn" ? "simple everyday Bengali as spoken in Kolkata (চলিত ভাষা, Bengali script), always আপনি" : "simple everyday Hindi in Devanagari, always आप";
   const pid = /^(arjun|meera|devvrat)$/.test(String(b.expert || "")) ? b.expert : "arjun", rules = expertRules(pid), want = KD_KEYS[mode];
   const user = "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\nLANGUAGE: " + lang + ". The labels stay in English capitals.\nFIRST NAME: " + (one(b.name, 30) || "not given") + "\n" + (b.gender === "male" || b.gender === "female" ? "THE PERSON IS: " + b.gender + "\n" : "") + (b.married ? "MARRIED: yes\n" : "") +
-    (b.timed ? "" : "BIRTH TIME: not given. Speak from the Moon sign, say once that the time of birth would make it firmer, and do not mention the lagna or houses from it.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + KD_ASK[mode] + (b.timed ? "\n(The birth time is known: say nothing about needing it.)" : "") +
+    (b.timed ? "" : "BIRTH TIME: not given. Speak from the Moon sign, say once that the time of birth would make it firmer, and do not mention the lagna or houses from it.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + (b.lang === "bn" || b.lang === "en" ? KD_ASK[mode].replace(/^((?!BASIS|RULES|SURE)[A-Z]+\d?): /gm, "$1: (in " + (b.lang === "bn" ? "Bengali" : "English") + ") ") : KD_ASK[mode]) + (b.timed ? "\n(The birth time is known: say nothing about needing it.)" : "") +
     "\n\nLAST CHECK BEFORE YOU WRITE\n1. Every line except BASIS, RULES and SURE is in " + (b.lang === "en" ? "English" : b.lang === "bn" ? "BENGALI (বাংলা হরফে, চলিত ভাষায়). Not one Hindi sentence, although the question and the FACTS are in Hindi" : "Hindi in Devanagari") + ".\n2. Each line says something that is true only for THIS chart and THIS question. Take out any sentence that would fit anyone (be patient, focus on your growth, stability will come, listen to your family).\n3. A thing to do names what, with whom or where, and when.\n4. Everyday words only.";
   // the quick models first: the larger ones often hang for a minute, too long for a live video
-  const models = AI_MODELS.concat(CALL_THINK_MODELS).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now(), max = mode === "paid" ? 80000 : 50000; let err = "";
+  const quick = AI_MODELS.filter(function (x) { return /lite/.test(x); }), models = mode === "free" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "";
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
     let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : ""), user, mode === "paid" ? 7000 : 3000, 0.6, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
-    if (!r.text) { err = r.err; continue; }
+    if (!r.text) { err = r.err; tried.push(err); continue; }
     const o = {};
     String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:ANSWER|WHY ?\d|TIME|DO|ASK|COMMENT|NOW|AHEAD|CARE|STEP ?\d|UPAY|BASIS|RULES|SURE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\[?F\d+\]?/g, "").replace(/\s+/g, " ").replace(/\s*[—–]\s*(?=\D)/g, ", ").trim(); });
-    const miss = want.filter(function (k) { return !o[k]; }); if (miss.length) { err = "missing " + miss.join(","); continue; }
-    const script = b.lang === "en" ? /[A-Za-z]{3}/ : b.lang === "bn" ? /[\u0980-\u09FF]/ : /[\u0900-\u0963]/; if (!script.test(o.ANSWER) || !script.test(o.WHY1) || (b.lang === "en" && /[\u0900-\u09FF]/.test(o.ANSWER))) { err = "language"; continue; }
+    const miss = want.filter(function (k) { return !o[k]; }); if (miss.length) { err = "missing " + miss.join(","); tried.push(err); continue; }
+    const script = b.lang === "en" ? /[A-Za-z]{3}/ : b.lang === "bn" ? /[\u0980-\u09FF]/ : /[\u0900-\u0963]/; if (!script.test(o.ANSWER) || !script.test(o.WHY1) || (b.lang === "en" && /[\u0900-\u09FF]/.test(o.ANSWER))) { err = "language"; tried.push(err); continue; }
     if (/^none\b/i.test(o.TIME || "") || care) o.TIME = "";
     o.SURE = (o.SURE.toLowerCase().match(/high|medium|low/) || ["medium"])[0]; if (!b.timed && o.SURE === "high") o.SURE = "medium";
     const said = want.filter(function (k) { return !/^(BASIS|RULES|SURE)$/.test(k); });
     const sure = said.filter(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|(^|[^अ])निश्चित|पक्का (मिले|हो)|पूरी (उम्मीद|संभावना)|गारंटी|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
-    return { ok: true, s: o, by: r.by, sure: sure, ms: Date.now() - t0 };
+    return { ok: true, s: o, by: r.by + (tried.length ? " (" + tried.join(" · ") + ")" : ""), sure: sure, ms: Date.now() - t0 };
   }
-  return { ok: false, error: err || "no answer" };
+  return { ok: false, error: tried.join(" · ") || err || "no answer" };
 }
 function kundliDesk(b) {
   if (b.op === "probe") {   // our own check of the live service: a fixed sample chart from the site and fixed questions, a few times in six hours; no key, no customer data
