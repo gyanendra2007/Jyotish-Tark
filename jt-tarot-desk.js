@@ -49,7 +49,7 @@
       '<h2 class="tk-h">1. सात कार्ड निकालिए</h2><p class="kn-n">अपनी गड्डी से निकालकर यहाँ चुनिए, या बटन से एक-एक कार्ड यहीं निकालिए।</p><div class="gm-go"><button type="button" class="kn-btn line" data-draw>एक कार्ड निकालिए</button></div><ol class="tk-c">' +
       L.pos.map(function (p, i) { var c = d.cards[i], x = c && D[c.i]; return "<li>" + (x ? '<img src="/images/tarot/' + x.s.slice(6, -5) + '.webp" alt="" width="282" height="509"' + (c.rev ? ' class="rev"' : "") + ">" : '<span class="tk-e" aria-hidden="true">' + (i + 1) + "</span>") + '<div><label class="kn-l" for="tkC' + i + '">' + (i + 1) + ". " + esc(V.L.hi.pos[i]) + '</label><select id="tkC' + i + '" class="kn-i" data-c="' + i + '">' + opt + '</select><label class="tk-r"><input type="checkbox" data-v="' + i + '"' + (c && c.rev ? " checked" : "") + "> उल्टा आया</label></div></li>"; }).join("") + "</ol>" +
       '<div class="kn-r"><label class="kn-l" for="tkO">कार्ड देखकर आपको क्या लगा? <small>वैकल्पिक, मसौदा इसी हिसाब से बनेगा</small></label><textarea id="tkO" class="kn-i" rows="2" maxlength="500">' + esc(d.note) + "</textarea></div>" +
-      '<h2 class="tk-h">2. मसौदा</h2><div class="gm-go"><button type="button" class="kn-btn" data-ai' + (hard ? " disabled" : "") + ">" + (d.t.SUMMARY ? "मसौदा फिर से बनवाइए" : "AI से मसौदा बनवाइए") + '</button></div><p class="kn-e" id="tkE" role="alert" hidden></p>' +
+      '<h2 class="tk-h">2. मसौदा</h2><div class="gm-go"><button type="button" class="kn-btn" data-ai' + (hard ? " disabled" : "") + ">" + (!S ? "नमूना मसौदा देखिए" : d.t.SUMMARY ? "मसौदा फिर से बनवाइए" : "AI से मसौदा बनवाइए") + '</button></div><p class="kn-e" id="tkE" role="alert" hidden></p>' +
       '<div id="tkT">' + KEYS.map(function (k) { var n = +k.slice(-1), lb = k === "SUMMARY" ? "सीधा उत्तर" : k[0] === "C" ? n + ". " + V.L.hi.pos[n - 1] + (d.cards[n - 1] ? " · " + D[d.cards[n - 1].i].h : "") : "क़दम " + n; return '<div class="kn-r"><label class="kn-l" for="tk' + k + '">' + esc(lb) + '</label><textarea id="tk' + k + '" class="kn-i" data-t="' + k + '" rows="' + (k[0] === "S" && k !== "SUMMARY" ? 2 : 5) + '">' + esc(d.t[k]) + "</textarea></div>"; }).join("") + "</div>" +
       '<h2 class="tk-h">3. आपकी अपनी सलाह</h2><div class="kn-r"><label class="kn-l" for="tkW">यह आप ख़ुद लिखिए, इसी के लिए ग्राहक ने आपको चुना है</label><textarea id="tkW" class="kn-i" rows="5" maxlength="900">' + esc(d.own) + '</textarea></div><label class="tk-r"><input type="checkbox" id="tkOk"' + (d.read ? " checked" : "") + "> मैंने पूरा मसौदा पढ़कर ठीक कर लिया है</label>" +
       '<h2 class="tk-h">4. PDF बनाइए और भेजिए</h2><div class="gm-go"><button type="button" class="kn-btn" data-pdf>PDF बनाइए</button><button type="button" class="kn-btn line" data-save' + (O.id ? "" : " hidden") + '>अभी सेव करके रखिए</button></div><p class="kn-e" id="tkP" role="alert" hidden></p><div id="tkOut"></div></div>';
@@ -72,7 +72,15 @@
   }
   function say(s, m) { var e = $(s); e.textContent = m; e.hidden = !m; }
   function full() { return [0, 1, 2, 3, 4, 5, 6].every(function (i) { return O.d.cards[i]; }); }
+  // without a key: the server's fixed sample question and cards, to see what a draft looks like
+  var PC = [["Ten of Wands"], ["Two of Swords"], ["The Moon"], ["Four of Pentacles", 1], ["Queen of Pentacles"], ["Page of Pentacles"], ["The Star"]], PQ = { hi: "क्या मुझे अभी नौकरी बदलनी चाहिए? काम बहुत बढ़ गया है पर तनख़्वाह वही है।", en: "Why is there distance between us these days?", bn: "আমি কি এখন নতুন ব্যবসা শুরু করব?" };
+  function sample() {
+    var d = O.d, b = $("[data-ai]"); b.disabled = true; b.textContent = "मसौदा बन रहा है, करीब आधा मिनट…"; say("#tkE", "");
+    api("probe", { lang: d.lang }).then(function (r) { if (!r || !r.ok) throw r; d.t = r.s; d.q = PQ[d.lang]; d.name = d.name || "Ravi"; d.cards = PC.map(function (x) { return { i: D.findIndex(function (c) { return c.e === x[0]; }), rev: !!x[1] }; }); d.read = false; again(); })
+      .catch(function (r) { b.disabled = false; b.textContent = "नमूना मसौदा देखिए"; say("#tkE", "नमूना अभी नहीं बना, थोड़ी देर बाद देखिए।" + (r && r.error ? " (" + r.error + ")" : "")); });
+  }
   function ai() {
+    if (!S) return sample();
     var d = O.d, b = $("[data-ai]"), L = V.L[d.lang], en = d.lang === "en"; if (!full()) return say("#tkE", "पहले सातों कार्ड चुनिए।"); if (d.q.trim().length < 5) return say("#tkE", "सवाल लिखिए।");
     if (d.t.SUMMARY && !window.confirm("अभी का मसौदा हट जाएगा। नया बनवाएँ?")) return;
     say("#tkE", ""); b.disabled = true; b.textContent = "मसौदा बन रहा है, करीब आधा मिनट…";
