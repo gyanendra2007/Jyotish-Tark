@@ -1,0 +1,10 @@
+/* live.html */
+#main .lv-n{margin:18px 0 0;padding:22px 20px;border-radius:12px;background:#7A1F1F;color:#FFF6E2;text-align:center}
+#main.pg #lvApp .lv-n p{margin:0;color:#FFF6E2;max-width:none;font-size:18px}
+#main.pg #lvApp .lv-n .no{font:800 76px/1.1 var(--jt-sans);color:#FFD98A}
+#main.pg #lvApp .lv-n .ah{margin-top:6px;font-size:20px;font-weight:700}
+#main .lv-ok{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.5}
+#main .lv-ok input{flex:none;width:24px;height:24px;margin-top:2px}
+#main .lv-two{display:grid;gap:14px}
+#main #lvApp [hidden]{display:none!important}
+@media(min-width:760px){#main .lv-two{grid-template-columns:1fr 1fr}}
