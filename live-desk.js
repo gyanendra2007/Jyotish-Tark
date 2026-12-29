@@ -57,6 +57,18 @@
   // a question of life and death: never on the show, the owner writes to the person himself
   function care(q) { var w = G.careWord(q); if (w) return /^(मृत्यु|I don't give|মৃত্যুর)/.test(w) ? "death" : "self"; return G.kind(q); }
   function months(A, c, t) { if (!A._months) return []; var ok = A._months(c), n = new Date(); for (var i = -1; i < 14; i++) { var z = new Date(n.getFullYear(), n.getMonth() + i, 1); ok.push(z.getFullYear() + "-" + (z.getMonth() + 1)); } return ["ANSWER", "WHEN", "YOU", "WHY1", "WHY2", "TIME", "DO", "UPAY"].filter(function (k) { return A._months(t[k] || "").some(function (m) { return ok.indexOf(m) < 0; }); }); }
+  // "X sits in the N-th house" is compared with the chart itself; a line that puts a planet in a wrong house is not spoken
+  var HN = ["पहले|प्रथम|প্রথম|first|1st", "दूसरे|द्वितीय|দ্বিতীয়|second|2nd", "तीसरे|तृतीय|তৃতীয়|third|3rd", "चौथे|चतुर्थ|চতুর্থ|fourth|4th", "पाँचवें|पांचवें|पंचम|পঞ্চম|fifth|5th", "छठे|छठवें|षष्ठ|ষষ্ঠ|sixth|6th", "सातवें|सप्तम|সপ্তম|seventh|7th", "आठवें|अष्टम|অষ্টম|eighth|8th", "नौवें|नवें|नवम|নবম|ninth|9th", "दसवें|दशम|দশম|tenth|10th", "ग्यारहवें|एकादश|একাদশ|eleventh|11th", "बारहवें|द्वादश|দ্বাদশ|twelfth|12th"];
+  function places(t, hd) {
+    var base = hd.asc || hd.moon, ho = function (p) { return (hd.pl[p] - base + 12) % 12 + 1; };
+    return ["ANSWER", "YOU", "WHY1", "WHY2", "TIME", "DO", "UPAY"].filter(function (k) {
+      return String(t[k] || "").split(/[।,.;!?]| पर (?=[^ ]+ (?:घर|भाव))/).some(function (c) {
+        if (/देख|दृष्टि|नज़र|स्वामी|मालिक|दशा|गोचर|दान|पूजा|मंत्र|দৃষ্টি|দেখ|অধিপতি|দশা|গোচর|aspect|lord|period|transit/i.test(c)) return false;
+        var hs = HN.map(function (x, i) { return new RegExp("(?:^|\\s)(?:" + x + ")\\s+(?:घर|भाव|ঘর|ভাব|house)", "i").test(c) ? i + 1 : 0; }).filter(Boolean); if (hs.length !== 1) return false;
+        return Object.keys(HP).some(function (p) { return HP[p].some(function (n) { return new RegExp("(?:^|\\s)" + n + "(?![\\u0900-\\u09FFA-Za-z])").test(c); }) && ho(p) !== hs[0]; });
+      }) || (/राहु और केतु|केतु और राहु|রাহু ও কেতু|Rahu and Ketu/.test(t[k] || "") && /घर में|भाव में|house/.test(t[k] || ""));
+    });
+  }
   var TL = { ANSWER: ["सीधा उत्तर", "The answer", "সোজা উত্তর"], YOU: ["आपका स्वभाव", "Your nature", "আপনার স্বভাব"], WHY1: ["क्या साथ दे रहा है", "What helps you", "কী সাহায্য করছে"], WHY2: ["क्या देर करा रहा है", "What slows it down", "কী দেরি করাচ্ছে"], TIME: ["तब तक क्या", "Until then", "ততদিন কী"], DO: ["इस हफ़्ते से", "From this week", "এই সপ্তাহ থেকে"], UPAY: ["छोटा उपाय", "A small remedy", "ছোট প্রতিকার"] };
   var BYE = { hi: ["{n} जी, ईश्वर आपका भला करे। पूरी कुंडली मुफ़्त में देखनी हो, तो ज्योतिष तर्क डॉट इन पर आइए।", "{n} जी, हिम्मत बनाए रखिए। और कोई सवाल हो, तो ज्योतिष तर्क डॉट इन पर पूछ लीजिए।", "{n} जी, आपके लिए हमारी शुभकामनाएँ। बाक़ी लोग भी अपनी कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त बना सकते हैं।"], en: ["{n}, our best wishes are with you. You can see your full chart free on jyotishtark dot in."], bn: ["{n}, ভালো থাকবেন। পুরো কুণ্ডলী বিনামূল্যে দেখুন জ্যোতিষ তর্ক ডট ইন-এ।"] };
   function draft(x, alt) {   // when the first try hangs, the same question goes once more to the other model
@@ -71,8 +83,9 @@
     X.job = facts(w.d, X.care === "ill" ? "मेरा स्वभाव और मन की ताक़त कैसी है?" : X.q).then(function (f) {
       X.hd = head(w.d, l); X.state = "write"; paint();
       var ask = { mode: "free", lang: l, q: X.q, name: X.name, gender: w.d.gender, married: w.d.married, timed: !!w.d.time, expert: f.expert, ctx: f.ctx, care: X.care };
-      return draft(ask).then(function (r) { X.t = r.s; X.odd = months(f.A, f.ctx, r.s); X.sure = r.sure || [];
-        if (!X.odd.length && !X.sure.length) return; return draft(ask, true).then(function (r2) { var o2 = months(f.A, f.ctx, r2.s), s2 = r2.sure || []; if (o2.length + s2.length < X.odd.length + X.sure.length) { X.t = r2.s; X.odd = o2; X.sure = s2; } }, function () { /* the first one stays */ }); });
+      // written up to three times; the one with the fewest mistakes against our own calculation is kept
+      var go = function (n) { return draft(ask, n === 1).then(function (r) { var o = months(f.A, f.ctx, r.s).concat(places(r.s, X.hd)), u = r.sure || []; if (!X.t || o.length + u.length < X.odd.length + X.sure.length) { X.t = r.s; X.odd = o; X.sure = u; } }, function (e) { if (!X.t) throw e; }).then(function () { return X.odd.length + X.sure.length && n < 2 ? go(n + 1) : null; }); };
+      X.t = null; return go(0);
     }).then(function () {
       // a month that our own calculation does not have is never spoken: the line is left out; in the main answer the owner has to look first
       X.odd.concat(X.sure).forEach(function (k) { if (k !== "ANSWER") X.t[k] = ""; });
@@ -117,7 +130,7 @@
   function person(X) {
     var w = X.w, real = !w.example; now = w; skip = false; if (real) { set(w.id, "now"); beat(w.no); } top(); paint();
     var l = w.lang, who = real ? L3(l, "नंबर ", "Number ", "নম্বর ") + w.no + " · " + X.name : "उदाहरण कुंडली, असली व्यक्ति नहीं";
-    return each(X.segs, function (s) { return seg(s, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: /^(intro|chart)$/.test(s.k) ? "" : X.t.WHEN || "" }); }).then(function () { now = null; skip = false; if (real && ending) { set(w.id, "wait"); } else if (real) { spoken++; gone[w.id] = 1; set(w.id, "done"); LINE = LINE.filter(function (z) { return z.id !== w.id; }); delete P[w.id]; } else ls("jt_live_ex", (Number(ls("jt_live_ex") || 0) + 1) % EX.length); top(); paint(); });
+    return each(X.segs, function (s) { return seg(s, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: /^(intro|chart)$/.test(s.k) ? "" : String(X.t.WHEN || "").replace(/\s*\(.*$/, "") }); }).then(function () { now = null; skip = false; if (real && ending) { set(w.id, "wait"); } else if (real) { spoken++; gone[w.id] = 1; set(w.id, "done"); LINE = LINE.filter(function (z) { return z.id !== w.id; }); delete P[w.id]; } else ls("jt_live_ex", (Number(ls("jt_live_ex") || 0) + 1) % EX.length); top(); paint(); });
   }
   function plain(o) { return each([o], function (f) { return seg({ k: f.kind, h: f.h, say: f.say, a: f.a }, { kind: f.kind, who: f.who, q: f.q, rows: f.rows }); }); }
   var HELLO = "नमस्कार, ज्योतिष तर्क के लाइव में आपका स्वागत है। मैं ज्योतिष तर्क का ए आई ज्योतिष हूँ। मैं वैदिक गणना से बनी कुंडली देखकर, एक-एक करके आपके सवालों के उत्तर दूँगा। यह मार्गदर्शन है, कोई पक्का वादा नहीं। तो चलिए, शुरू करते हैं।", END = "आज का लाइव यहीं पूरा होता है। जिनका नंबर आज नहीं आया, उनका नंबर सुरक्षित है, अगले लाइव में सबसे पहले उन्हीं की कुंडली देखेंगे। तब तक अपनी कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त देखिए। नमस्कार, शुभ रात्रि।";
@@ -207,5 +220,5 @@
   draw(); load();
   // the visitors' form appears on the screen only once it is really on the website
   fetch("live.html", { method: "HEAD", cache: "no-store" }).then(function (r) { form = r.ok; yd(); }).catch(function () { /* stays off */ });
-  window.JTLive = { state: function () { return { on: on, now: now && now.no, line: LINE.map(function (w) { return [w.no, w.status, P[w.id] && P[w.id].state]; }), spoken: spoken, scene: scene, segs: now && P[now.id] && P[now.id].segs.map(function (s) { return s.say; }) }; }, fill: fill, spell: spell, clean: clean, care: care, _p: P };
+  window.JTLive = { state: function () { return { on: on, now: now && now.no, line: LINE.map(function (w) { return [w.no, w.status, P[w.id] && P[w.id].state]; }), spoken: spoken, scene: scene, segs: now && P[now.id] && P[now.id].segs.map(function (s) { return s.say; }) }; }, fill: fill, spell: spell, clean: clean, care: care, places: places, _p: P };
 })();
