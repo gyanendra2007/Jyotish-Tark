@@ -93,6 +93,8 @@
     var base = hd.asc || hd.moon, ho = function (p) { return (hd.pl[p] - base + 12) % 12 + 1; };
     var LOOK = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
     return SAIDK.filter(function (k) {
+      // the running mahadasha has to be the one we worked out
+      if (/^SEE/.test(k) && hd.dasha && /महादशा|mahadasha|main period|মহাদশা/i.test(t[k] || "") && !HP[hd.dasha.md.lord].concat(hd.dasha.md.lord === "Jupiter" ? ["बृहस्पति", "গুরু"] : []).some(function (n) { return t[k].indexOf(n) >= 0; })) return true;
       // "Saturn looks at your seventh house": counted out on the chart as well
       if (/^SEE/.test(k) && /देख|दृष्टि|नज़र|দৃষ্টি|দেখ|aspect|look/i.test(t[k] || "") && !/स्वामी|मालिक|lord|অধিপতি/i.test(t[k])) {
         var hz = HN.map(function (x, i) { return new RegExp("(?:^|\\s)(?:" + x + ")\\s+(?:घर|भाव|ঘর|ভাব|house)", "i").test(t[k]) ? i + 1 : 0; }).filter(Boolean), pz = Object.keys(HP).filter(function (p) { return HP[p].some(function (n) { return new RegExp("(?:^|\\s)" + n + "(?![\\u0900-\\u09FFA-Za-z])").test(t[k]); }); });
