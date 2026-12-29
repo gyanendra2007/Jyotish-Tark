@@ -58,6 +58,6 @@ if __name__ == '__main__':
         s = s[:a] + new + '      ' + s[z:]
         s = re.sub(r'(<p class="rp-lead">).*?(</p>)', lambda m: m[1] + LEAD[k] + m[2], s, count=1, flags=re.S)
         if '<script id="vishayJs">' in s: s = re.sub(r'<script id="vishayJs">.*?</script>', '', s, flags=re.S)
-        s = s.replace('</main>', JS + '</main>', 1); assert s.count('<script') == s.count('</script>')
+        s = s.replace('</main>', JS + '</main>', 1); assert s.count('<script id="vishayJs">') == 1 and '</script></main>' in s
         open(p, 'w', encoding='utf-8').write(s)
     print('reports.html hi, en')
