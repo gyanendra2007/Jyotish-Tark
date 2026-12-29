@@ -8,7 +8,7 @@ GR = dict(surya='Sun', chandra='Moon', mangal='Mars', budh='Mercury', guru='Jupi
 BH = 'pratham dwitiya tritiya chaturth pancham shashth saptam ashtam navam dasham ekadash dwadash'.split()
 NAKH = 'ashwini bharani krittika rohini mrigashira ardra punarvasu pushya ashlesha magha purva-phalguni uttara-phalguni hasta chitra swati vishakha anuradha jyeshtha mula purva-ashadha uttara-ashadha shravana dhanishtha shatabhisha purva-bhadrapada uttara-bhadrapada revati'.split()
 RS = 'mesh vrishabh mithun kark singh kanya tula vrishchik dhanu makar kumbh meen'.split()
-BAD = re.compile('मृत्यु|मौत|रोग|बीमार|सेहत|स्वास्थ्य|गर्भ|तलाक|दुर्घटना|ऑपरेशन|चोट|मारक|निःसंतान|आत्महत्या')
+BAD = re.compile('मृत्यु|मौत|रोग|बीमार|सेहत|स्वास्थ्य|गर्भ|तलाक|दुर्घटना|ऑपरेशन|चोट|मारक|निःसंतान|आत्महत्या|संतान[^।]{0,12}(देर|कम)|विधवा|इस क्षेत्र से जुड़ा है|लग्नेश')
 miss = []
 def paras(f):
     s = open(f, encoding='utf-8').read(); m = re.search(r'<main.*?</main>', s, re.S); s = m.group(0) if m else s
@@ -18,7 +18,7 @@ def paras(f):
         if x: out.append((t, a, x))
     return out
 def say(x):
-    x = re.sub(r'\([^)]*\)', '', x); x = re.sub(r'\s*[—–]\s*', ', ', x).replace(' · ', ', ').replace(';', ',').replace(' / ', ' या ').replace(': ', ', ').replace('HR', 'एच आर').replace('NGO', 'एन जी ओ').replace('रहता है होते हैं', 'रहता है').replace('"', '').replace('“', '').replace('”', '').replace('’', '').replace('‘', '')
+    x = re.sub(r'\([^)]*\)', '', x); x = re.sub(r'\s*[—–]\s*', ', ', x).replace(' · ', ', ').replace(';', ',').replace(' / ', ' या ').replace(': ', ', ').replace('HR', 'एच आर').replace('NGO', 'एन जी ओ').replace('रहता है होते हैं', 'रहता है').replace('बदलता है होते हैं', 'बदलता है').replace('"', '').replace('“', '').replace('”', '').replace('’', '').replace('‘', '')
     x = re.sub(r',\s*,', ',', x); x = re.sub(r'\s+([।,?!])', r'\1', x); x = re.sub(r',\s*।', '।', x); return re.sub(r'\s+', ' ', x).strip(' ,')
 def end(x): return x if re.search(r'[।?!]$', x) else x.rstrip('.,: ') + '।'
 def sents(x): return [y.strip() for y in re.findall(r'[^।?!]+[।?!]?', x) if y.strip()]
@@ -33,6 +33,17 @@ def chunks(txt, lo=230, hi=350):
         if out and len(cur) < 90: out[-1] += ' ' + cur
         else: out.append(cur)
     return out
+# no sentence is told twice in the whole library (stories keep theirs, they are one text)
+USED = set()
+def once(x):
+    out = []
+    for y in sents(x):
+        k = re.sub(r'\W+', '', y)
+        if k in USED or re.search('दशम भाव देखकर ही सही दिशा|नीचे दिए', y): continue
+        USED.add(k); out.append(y)
+    return ' '.join(out)
+ASKN = ['क्या आपका या घर में किसी का जन्म नक्षत्र %s है?', '%s नक्षत्र वाले कौन-कौन जुड़े हैं?', 'आपके जानने वालों में कोई %s नक्षत्र का है?', '%s नक्षत्र वालों, यह बात सही लगी?', 'जिनका नक्षत्र %s है, वे चैट में हाथ उठाइए।', 'घर के बच्चों में किसी का नक्षत्र %s हो तो यह हिस्सा उन्हें सुनाइए।', 'अपना नक्षत्र नहीं पता? मुफ़्त कुंडली में वह %s की तरह ही साफ़ लिखा मिलता है।']
+ASKJ = ['%s में से आपकी कौन सी है?', 'आपके घर में %s है क्या?', '%s वाले चैट में बताइए, कैसी चल रही है?', '%s किसी दोस्त की हो तो उसे यह सुनाइए।', '%s, आपका अनुभव क्या कहता है?']
 def after(P, h, tags=('p', 'li'), n=9):
     out, on = [], False
     for t, a, x in P:
@@ -64,17 +75,20 @@ for f0 in NAKH:
     st, wk, car, lov = field(P, 'ताक़त'), field(P, 'किस पर काम करें'), after(P, '^करियर'), after(P, '^प्रेम')
     car = safe(end(say(car[0]))) if car else ''; lov = safe(end(say(lov[0]))) if lov else ''
     L['nak'].append(dict(n=nm, t=('इस नक्षत्र के लोगों की ताक़त है, ' + st if st else '') + (' ध्यान इस पर रखना है, ' + wk if wk else '')))
-    items('nak', nm + ' नक्षत्र', chunks(' '.join(x for x in ['%s नक्षत्र की बात करते हैं।' % nm, ('इसके स्वामी %s हैं' % own[0] if own else '') + (', देवता हैं %s' % say(dev[0]) if dev else '') + (', और प्रतीक है %s।' % say(sym[0]) if sym else '।'), 'इनकी ताक़त है, ' + st if st else '', 'ध्यान इस पर देना है, ' + wk if wk else '', car, 'प्रेम में, ' + lov if lov else '', 'क्या आपका या घर में किसी का जन्म नक्षत्र %s है? कमेंट में बताइए।' % nm] if x)), 'नक्षत्र परिचय')
+    car = once(car); lov = once(lov); st = once(st); wk = once(wk)
+    items('nak', nm + ' नक्षत्र', chunks(' '.join(x for x in ['%s नक्षत्र की बात करते हैं।' % nm, ('इसके स्वामी %s हैं' % own[0] if own else '') + (', देवता हैं %s' % say(dev[0]) if dev else '') + (', और प्रतीक है %s।' % say(sym[0]) if sym else '।'), 'इनकी ताक़त है, ' + st if st else '', 'ध्यान इस पर देना है, ' + wk if wk else '', car, 'प्रेम में, ' + lov if lov else '', ASKN[len(L['nak']) % len(ASKN)] % nm] if x)), 'नक्षत्र परिचय')
 for r in RS:
     f = r + '-lagna.html'; P = paras(f) if os.path.exists(f) else miss.append(f) or []; v = after(P, '^स्वभाव'); c = after(P, '^करियर')
     L['lagna'].append(dict(t=safe(end(say(v[0]))) if v else '', c=safe(end(say(c[0]))) if c else ''))
     f = r + '-rashifal-2027.html'
     if os.path.exists(f):
         P = paras(f); nm = P[0][2].split(' ')[0]; body = [x for x in after(P, 'वर्ष का सार') if 'साढ़ेसाती:' not in x]; body += after(P, '^करियर')[:3]
-        items('rashi27', nm + ' राशि, साल 2027', chunks(safe(' '.join(end(say(x)) for x in body))), 'सालाना राशिफल')
+        items('rashi27', nm + ' राशि, साल 2027', chunks(once(safe(' '.join(end(say(x)) for x in body)))), 'सालाना राशिफल')
 for f in sorted(glob.glob('*-rashi-jodi.html')):
     P = paras(f); nm = P[0][2]; body = after(P, 'कैसे जुड़ते')[:2] + after(P, 'टकराव')[:1] + after(P, 'मज़बूत करने')[:1]
-    items('jodi', nm, chunks('अब सुनिए, %s कैसी रहती है। ' % nm + safe(' '.join(end(say(x)) for x in body)) + ' आपकी जोड़ी कौन सी है? कमेंट में लिखिए।'), 'राशि की जोड़ी')
+    txt = once(safe(' '.join(end(say(x)) for x in body)))
+    if len(txt) < 170: continue
+    jn = sum(1 for i in L['items'] if i['k'] == 'jodi'); items('jodi', nm, chunks(txt + ' ' + ASKJ[jn % 5] % nm), 'राशि की जोड़ी')
 seen = set()
 for f in sorted(glob.glob('*-vrat-katha.html')):
     P = paras(f); T = P[1][2] if P and P[0][0] == 'p' and len(P) > 1 else P[0][2]; on = False; body = []

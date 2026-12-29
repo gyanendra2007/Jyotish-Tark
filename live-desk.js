@@ -107,14 +107,14 @@
     // about an illness the chat gives no chart facts at all; here the person's nature and strength are read, never the illness
     X.job = facts(w.d, X.care === "ill" ? "मेरा स्वभाव और मन की ताक़त कैसी है?" : X.q).then(function (f) {
       X.hd = head(w.d, l); X.state = "write"; paint();
-      var ask = { mode: "free", lang: l, q: X.q, name: X.name, gender: w.d.gender, married: w.d.married, timed: !!w.d.time, expert: f.expert, ctx: f.ctx, care: X.care, tv: 1 };
+      var ask = { mode: "free", lang: l, q: X.q, name: X.name, gender: w.d.gender, married: w.d.married, timed: !!w.d.time, expert: f.expert, ctx: f.ctx, care: X.care, tv: 1, avoid: MEM.up.slice(-12).join(" | ") };
       // written up to three times; the one with the fewest mistakes against our own calculation is kept
       var go = function (n) { return draft(ask, n === 1).then(function (r) { var o = months(f.A, f.ctx, r.s).concat(places(r.s, X.hd)), u = r.sure || []; if (!X.t || o.length + u.length < X.odd.length + X.sure.length) { X.t = r.s; X.odd = o; X.sure = u; } }, function (e) { if (!X.t) throw e; }).then(function () { return X.odd.length + X.sure.length && n < 2 ? go(n + 1) : null; }); };
       X.t = null; return go(0);
     }).then(function () {
       // a month that our own calculation does not have is never spoken: the line is left out; in the main answer the owner has to look first
       X.odd.concat(X.sure).forEach(function (k) { if (k !== "ANSWER") X.t[k] = ""; });
-      X.check = X.odd.concat(X.sure).indexOf("ANSWER") >= 0; build(X); X.state = X.check ? "check" : "voice"; paint(); X.voice(pr || 1); return X.check ? X : X.ready;
+      if (X.t.UPAY) MEM.up.push(X.t.UPAY.slice(0, 90)); if (X.t.DO) MEM.up.push(X.t.DO.slice(0, 90)); remember(); X.check = X.odd.concat(X.sure).indexOf("ANSWER") >= 0; build(X); X.state = X.check ? "check" : "voice"; paint(); X.voice(pr || 1); return X.check ? X : X.ready;
     }).then(function () { if (X.state === "voice") X.state = "ok"; paint(); return X; }).catch(function (e) { console.error(e); X.state = "err"; X.at = Date.now(); X.err = e && (e.error || e.message) || ""; paint(); return X; });
     return X.job;
   }
@@ -125,37 +125,199 @@
   function sky() { if (sky.v && sky.d === new Date().toDateString()) return sky.v; var t = window.JTP.todayIn("Asia/Kolkata"), z = function (n) { return (n < 10 ? "0" : "") + n; }, c = J.chart({ dob: t[0] + "-" + z(t[1]) + "-" + z(t[2]), time: "12:00", lat: 26.8467, lng: 80.9462, place: "Lucknow" }).P; sky.d = new Date().toDateString(); return sky.v = { Saturn: c.Saturn.sign, Jupiter: c.Jupiter.sign }; }
   function when(ms) { var z = new Date(ms); return MN[z.getMonth()] + " " + z.getFullYear(); }
   function extra(X) {
-    var o = [], h = X.hd, w = X.w, t = h.pl, ho = function (p) { return (t[p] - h.asc + 12) % 12 + 1; }, K = X.care, q = X.q, add = function (after, k, ttl, say) { if (say && say.length > 25) o.push({ after: after, k: k, h: ttl, say: say.replace(/\s+/g, " ").trim() }); };
+    var o = [], h = X.hd, w = X.w, t = h.pl, ho = function (p) { return (t[p] - h.asc + 12) % 12 + 1; }, K = X.care, q = X.q, put1 = function (after, k, ttl, v, x, body) { body = fresh(body); if (body.length > 20) o.push({ after: after, k: k, h: ttl, say: (way(v, x) + " " + body).trim() }); };
     if (K === "ill" || K === "death" || !LIB) return o;
     var n = LIB.nak[h.nak - 1], lg = h.asc && LIB.lagna[h.asc - 1];
-    if (lg && lg.t) add("chart", "lagna", J.RASHI[h.asc - 1] + " लग्न", "पहले लग्न की बात। " + lg.t);
-    if (n && n.t) add(lg ? "ANSWER" : "chart", "nak", J.NAK[h.nak - 1] + " नक्षत्र", "आपका जन्म नक्षत्र " + J.NAK[h.nak - 1] + " है। " + n.t);
+    if (lg && lg.t) put1("chart", "lagna", J.RASHI[h.asc - 1] + " लग्न", "lagna", null, lg.t + (/नौकर|काम|करियर|job|naukri|career|business|दुकान/i.test(q) && lg.c ? " " + lg.c : ""));
+    if (n && n.t) put1(lg ? "ANSWER" : "chart", "nak", J.NAK[h.nak - 1] + " नक्षत्र", "nak", { x: J.NAK[h.nak - 1] }, n.t);
     var top = /शादी|विवाह|रिश्त|प्यार|प्रेम|पति|पत्नी|shaadi|shadi|marri|love|vivah|rishta|pyar/i.test(q) ? [7, "love"] : /पैसा|पैसे|धन|कर्ज|क़र्ज़|कमाई|paisa|money|dhan|income|karz/i.test(q) ? [2, "money"] : /घर|मकान|ज़मीन|गाड़ी|makan|ghar|house|property/i.test(q) ? [4, ""] : /पढ़|परीक्षा|संतान|padh|exam|study|bacch/i.test(q) ? [5, ""] : /विदेश|foreign|videsh|abroad/i.test(q) ? [12, ""] : [10, "job"];
     if (h.asc) {
-      var hs = (h.asc + top[0] - 2) % 12 + 1, lord = OWN[hs], sit = Object.keys(HP).filter(function (p) { return ho(p) === top[0]; }), done = {}, tell = function (after, p, lead) { if (!p || done[p]) return; done[p] = 1; var g = LIB.gb[p + ho(p)] || {}, x = [g.s, top[1] && g[top[1]], g.g].filter(function (y, i, a) { return y && a.indexOf(y) === i; }).slice(0, 2).join(" "); if (x) add(after, "planet", HP[p][0] + ", " + HOU[ho(p)] + " घर में", lead + " " + HOU[ho(p)] + " घर में बैठे हैं। यह घर है, " + ABOUT[ho(p)] + "। शास्त्र का सामान्य फल यह है। " + x); };
-      tell("WHY2", lord, "आपके सवाल का घर है " + HOU[top[0]].replace(/े$/, "ा").replace(/ें$/, "ाँ") + ", और उसके स्वामी हैं " + HP[lord][0] + "। " + HP[lord][0]);
-      if (sit[0]) tell("WHY2", sit[0], "उसी सवाल के घर में एक और बात देखिए। " + HP[sit[0]][0]);
-      if (h.dasha) tell("dasha", h.dasha.md.lord, "अब महादशा के स्वामी को देखते हैं। " + HP[h.dasha.md.lord][0]);
-      tell("dasha", "Moon", "मन के स्वामी चंद्र");
+      var hs = (h.asc + top[0] - 2) % 12 + 1, lord = OWN[hs], sit = Object.keys(HP).filter(function (p) { return ho(p) === top[0]; }), done = {}, tell = function (after, p, lead) { if (!p || done[p]) return; done[p] = 1; var g = LIB.gb[p + ho(p)] || {}, x = fresh([g.s, top[1] && g[top[1]], g.g].filter(function (y, i, a) { return y && a.indexOf(y) === i; }).slice(0, 2).join(" ")); if (x) o.push({ after: after, k: "planet", h: HP[p][0] + ", " + HOU[ho(p)] + " घर में", say: lead() + " " + way("place", { p: HP[p][0], g: HOU[ho(p)] }) + " " + way("house", { a: ABOUT[ho(p)] }) + " " + way("rule") + " " + x }); };
+      tell("WHY2", lord, function () { return way("lord", { h: HOU[top[0]], l: HP[lord][0] }); });
+      if (sit[0]) tell("WHY2", sit[0], function () { return way("sit"); });
+      if (h.dasha) tell("dasha", h.dasha.md.lord, function () { return way("md"); });
+      tell("dasha", "Moon", function () { return way("moon"); });
     }
-    var d = h.dasha; if (d) { var nx = d.md.ad[d.md.ad.indexOf(d.ad) + 1]; o.push({ after: "WHY2", k: "dasha", h: "आपकी दशा, तारीख़ के साथ", say: "अब समय की घड़ी देखते हैं। " + HP[d.md.lord][0] + " की महादशा " + when(d.md.end) + " तक है। इसके अंदर " + HP[d.ad.lord][0] + " की अंतर्दशा " + when(d.ad.end) + " तक चलेगी" + (nx ? ", और उसके बाद " + HP[nx.lord][0] + " की अंतर्दशा शुरू होगी।" : "।") }); }
+    var d = h.dasha; if (d) { var nx = d.md.ad[d.md.ad.indexOf(d.ad) + 1]; o.push({ after: "WHY2", k: "dasha", h: "आपकी दशा, तारीख़ के साथ", say: way("dasha") + " " + way("end", { a: HP[d.md.lord][0], x: when(d.md.end), b: HP[d.ad.lord][0], y: when(d.ad.end) }) + (nx ? " " + way("next", { c: HP[nx.lord][0] }) : "") }); }
     var g = sky(), a = (g.Saturn - h.moon + 12) % 12 + 1, b = (g.Jupiter - h.moon + 12) % 12 + 1;
-    o.push({ after: "WHY2", k: "gochar", h: "इस समय का गोचर", say: "आज आसमान में शनि आपकी चंद्र राशि से " + HOU[a] + " घर में चल रहे हैं। " + SAT[a] + " और गुरु " + HOU[b] + " घर में हैं। " + JUP[b] });
+    o.push({ after: "WHY2", k: "gochar", h: "इस समय का गोचर", say: way("gochar", { a: HOU[a] }) + " " + fresh(SAT[a]) + " " + way("jup", { b: HOU[b] }) + " " + fresh(JUP[b]) });
     // the pieces that follow the dasha line stand right behind it
     var late = o.filter(function (e) { return e.after === "dasha"; }); o = o.filter(function (e) { return e.after !== "dasha"; }); late.forEach(function (e) { e.after = "WHY2"; }); var i = o.map(function (e) { return e.k; }).indexOf("dasha"); o.splice.apply(o, [i + 1, 0].concat(late)); return o;
   }
   function build(X) {
     var w = X.w, l = w.lang, k = l === "en" ? 1 : l === "bn" ? 2 : 0, ex = w.example, q = X.care === "death" ? L3(l, "आयु को लेकर मन में चिंता है", "a worry about the length of life", "আয়ু নিয়ে মনে চিন্তা আছে") : X.q, end = /[।.?!]$/.test(q) ? "" : k === 1 ? "." : "।"; X.show = q;
-    X.segs = [{ k: "intro", h: L3(l, "स्वागत", "Welcome", "স্বাগত"), show: ex ? "समझाने के लिए बनाई गई कुंडली" : L3(l, "नमस्ते " + X.name + " जी", "Hello " + X.name, "নমস্কার " + X.name), say: ex ? "एक उदाहरण देखते हैं। यह किसी असली व्यक्ति की नहीं, समझाने के लिए बनाई गई कुंडली है। सवाल है, " + q + end : L3(l, "नंबर " + w.no + "। " + X.name + " जी, नमस्ते, आपका स्वागत है। आपका सवाल है, " + q + end, "Number " + w.no + ". Hello " + X.name + ", welcome. Your question is: " + q + end, "নম্বর " + w.no + "। " + X.name + ", নমস্কার, আপনাকে স্বাগত। আপনার প্রশ্ন, " + q + end) },
-      { k: "chart", h: L3(l, "आपकी कुंडली", "Your chart", "আপনার কুণ্ডলী"), say: ex ? X.hd.say.replace("आपकी कुंडली सामने", "कुंडली सामने") : X.hd.say }];
+    X.segs = [{ k: "intro", h: L3(l, "स्वागत", "Welcome", "স্বাগত"), show: ex ? "समझाने के लिए बनाई गई कुंडली" : L3(l, "नमस्ते " + X.name + " जी", "Hello " + X.name, "নমস্কার " + X.name), say: ex ? way("exintro", { q: q + end }) : k ? L3(l, "", "Number " + w.no + ". Hello " + X.name + ", welcome. Your question is: " + q + end, "নম্বর " + w.no + "। " + X.name + ", নমস্কার, আপনাকে স্বাগত। আপনার প্রশ্ন, " + q + end) : way("intro", { no: w.no, n: X.name, q: q + end }) },
+      { k: "chart", h: L3(l, "आपकी कुंडली", "Your chart", "আপনার কুণ্ডলী"), say: k || !X.hd.asc ? X.hd.say : way("chart") + " " + way("fact", { l: J.RASHI[X.hd.asc - 1], m: J.RASHI[X.hd.moon - 1], n: J.NAK[X.hd.nak - 1] }) + (X.hd.dasha ? " " + way("run", { a: HP[X.hd.dasha.md.lord][0], b: HP[X.hd.dasha.ad.lord][0] }) : "") }];
     var E = k ? [] : extra(X), put = function (n) { E.forEach(function (e) { if (e.after === n) X.segs.push(e); }); };
-    put("chart"); Object.keys(TL).forEach(function (f) { if (X.t[f]) X.segs.push({ k: f, h: TL[f][k], say: X.t[f] }); put(f); });
-    var b = BYE[l] || BYE.hi; X.segs.push({ k: "bye", h: L3(l, "शुभकामनाएँ", "Best wishes", "শুভকামনা"), say: ex ? "ऐसे ही आपकी कुंडली भी देखी जा सकती है, बिल्कुल मुफ़्त।" : b[w.no % b.length].replace("{n}", X.name) });
+    put("chart"); Object.keys(TL).forEach(function (f) { var y = fresh(X.t[f]); if (y || (f === "ANSWER" && (y = X.t[f]))) X.segs.push({ k: f, h: TL[f][k], say: y }); put(f); });
+    var b = BYE[l] || BYE.hi; X.segs.push({ k: "bye", h: L3(l, "शुभकामनाएँ", "Best wishes", "শুভকামনা"), say: ex ? way("exbye") : k ? b[w.no % b.length].replace("{n}", X.name) : way("bye", { n: X.name }) });
     X.voice = function (p) { X.ready = Promise.all(X.segs.map(function (s) { if (s.a) return s; if (s.job && s.p >= p) return s.job; if (s.job) { vq.forEach(function (z) { if (z.t === spell(s.say, l)) z.p = p; }); vq.sort(function (a, b) { return b.p - a.p; }); s.p = p; return s.job; } s.p = p; s.job = say(s.say, l, p).then(function (a) { s.a = a; return s; }); s.job.catch(function () { s.bad = true; }); return s.job; }).slice(0, 5)).then(function () { return X; }); return X.ready; };
   }
 
   // ---------- the picture
-  function shown(x) { var nx = LINE.filter(function (w) { return w.status === "wait" && !(now && now.id === w.id); }); scene = Object.assign({ join: form && open ? "अपना नंबर लगाइए" : "मुफ़्त कुंडली", shown: form && open ? LINK : "jyotishtark.in", next: nx.slice(0, 3).map(function (w) { return w.no + " " + first(w.name); }), more: nx.length > 3 ? "लाइन में कुल " + nx.length + " लोग" : "" }, x); if (bc) bc.postMessage({ t: "s", s: scene }); }
+  function shown(x) { var nx = LINE.filter(function (w) { return w.status === "wait" && !(now && now.id === w.id); }); scene = Object.assign({ join: form && open ? "चैट में लिखिए या" : "मुफ़्त कुंडली", shown: form && open ? LINK : "jyotishtark.in", next: nx.slice(0, 3).map(function (w) { return w.no + " " + first(w.name); }), more: nx.length > 3 ? "लाइन में कुल " + nx.length + " लोग" : "" }, x); if (bc) bc.postMessage({ t: "s", s: scene }); }
+
+  // ---------- nothing is said twice in one evening
+  // every spoken sentence is remembered until the next noon; a line made from fixed parts takes the next wording, a sentence already heard is left out
+  var VAR = {"intro": ["नंबर {no}। {n} जी, नमस्ते, आपका स्वागत है। आपका सवाल है, {q}",
+    "अब बारी है नंबर {no} की। {n} जी, प्रणाम। आपने पूछा है, {q}",
+    "{n} जी, नंबर {no} आपका है, आइए। सवाल यह है, {q}",
+    "नंबर {no} पर हमारे साथ हैं {n} जी। इनके मन में बात है, {q}",
+    "चलिए, नंबर {no}, {n} जी की कुंडली खोलते हैं। जानने की बात यह है, {q}",
+    "{n} जी, राम राम। आपका नंबर {no} आ गया। आपने लिखा है, {q}",
+    "अगला नंबर {no}, और नाम है {n}। इनका प्रश्न सुनिए, {q}",
+    "नंबर {no}, {n} जी, धन्यवाद कि आपने इंतज़ार किया। आपका प्रश्न है, {q}",
+    "{n} जी जुड़े हैं, नंबर {no}। बात यह पूछी है, {q}",
+    "नंबर {no} की पर्ची मेरे सामने है, {n} जी के नाम की। सवाल है, {q}",
+    "{n} जी, शुभ रात्रि। नंबर {no} पर आपका सवाल आया है, {q}",
+    "आगे बढ़ते हैं, नंबर {no}। {n} जी का मन इस बात में लगा है, {q}"],
+   "exintro": ["एक उदाहरण देखते हैं। यह किसी असली व्यक्ति की नहीं, समझाने के लिए बनाई गई कुंडली है। सवाल मान लीजिए, {q}",
+    "अब सीखने के लिए एक बनाई हुई कुंडली लेते हैं, यह किसी की निजी कुंडली नहीं है। मान लीजिए कोई पूछे, {q}",
+    "कुंडली कैसे पढ़ी जाती है, यह एक काल्पनिक उदाहरण से समझिए। प्रश्न रखते हैं, {q}",
+    "चलिए अभ्यास के लिए एक नमूना कुंडली खोलते हैं, जन्म की जानकारी हमने ख़ुद चुनी है। सवाल यह रखते हैं, {q}",
+    "ऐसा सवाल बहुत लोग पूछते हैं, इसलिए एक नमूने पर देखते हैं, असली व्यक्ति कोई नहीं। {q}",
+    "एक और नमूना, सिर्फ़ समझने के लिए। सोचिए किसी ने पूछा, {q}"],
+   "chart": ["आपकी कुंडली सामने है।",
+    "यह रही कुंडली।",
+    "कुंडली बन गई है, ध्यान से देखिए।",
+    "ग्रह अपनी-अपनी जगह बैठ गए हैं।",
+    "जन्म के समय का आसमान कुछ ऐसा था।",
+    "कुंडली का नक़्शा खुल गया है।",
+    "पहले एक नज़र पूरे चक्र पर डालते हैं।",
+    "लीजिए, जन्म चक्र तैयार है।",
+    "देखिए, जन्म के समय कौन सा ग्रह कहाँ था।",
+    "चक्र बन चुका है, शुरू करते हैं।"],
+   "lagna": ["पहले लग्न की बात।",
+    "शुरुआत लग्न से करते हैं।",
+    "लग्न यानी आप स्वयं, तो पहले वही।",
+    "अब देखिए लग्न क्या कहता है।",
+    "कुंडली की नींव लग्न है।",
+    "लग्न से स्वभाव का पता चलता है।",
+    "ज़रा लग्न पर रुकते हैं।",
+    "सबसे पहला सुराग़ लग्न देता है।"],
+   "nak": ["आपका जन्म नक्षत्र {x} है।",
+    "चंद्रमा उस समय {x} नक्षत्र में था।",
+    "नक्षत्र निकला {x}।",
+    "अब नक्षत्र की ओर चलते हैं, वह है {x}।",
+    "मन की बारीक़ बात नक्षत्र बताता है, और आपका नक्षत्र है {x}।",
+    "{x}, यही आपका जन्म नक्षत्र है।",
+    "एक और पहचान है आपकी, {x} नक्षत्र।",
+    "जन्म {x} नक्षत्र में हुआ है।"],
+   "lord": ["आपका सवाल {h} घर से जुड़ा है, और उसके स्वामी हैं {l}।",
+    "यह सवाल {h} घर का है, जिसके मालिक {l} हैं।",
+    "ऐसी बात {h} घर से देखी जाती है। वहाँ के स्वामी {l} हैं।",
+    "इस प्रश्न की चाबी {h} घर में है, और वह {l} के हाथ में है।",
+    "उत्तर {h} घर में छिपा है, और उसका भार {l} पर है।",
+    "शास्त्र इस बात को {h} घर से जोड़ता है, और उसके अधिपति {l} हैं।",
+    "जो आपने पूछा, उसे {h} घर में देखते हैं। स्वामी ग्रह हैं {l}।",
+    "नज़र {h} घर पर रखिए, वहाँ के ज़िम्मेदार ग्रह हैं {l}।"],
+   "sit": ["उसी सवाल के घर में एक और बात देखिए।",
+    "उस घर में कौन बैठा है, यह भी देखते हैं।",
+    "सवाल वाले घर में एक मेहमान भी है।",
+    "वहीं एक ग्रह और दिख रहा है।",
+    "अब उस घर के भीतर झाँकते हैं।",
+    "उत्तर को एक और ग्रह छू रहा है।"],
+   "md": ["अब महादशा के स्वामी को देखते हैं।",
+    "जिस ग्रह का समय चल रहा है, वह कहाँ है, यह देखिए।",
+    "इस दौर को चलाने वाला ग्रह ढूँढ़ते हैं।",
+    "समय की बागडोर जिसके हाथ में है, उस पर आते हैं।",
+    "दशा का फल उसके स्वामी की जगह से समझते हैं।",
+    "अभी जिस ग्रह की चल रही है, ज़रा उससे मिलिए।"],
+   "moon": ["मन के स्वामी को भी देखते हैं।",
+    "अब चंद्रमा, यानी मन।",
+    "भीतर की बात चंद्रमा से।",
+    "मन किस ओर जाता है, यह चंद्र बताते हैं।",
+    "भावनाओं का ग्रह भी देख लेते हैं।",
+    "मन का हाल भी सुन लीजिए।"],
+   "house": ["यह घर है, {a}।",
+    "इस घर से देखते हैं, {a}।",
+    "यहाँ की बात होती है, {a}।",
+    "इसका विषय है, {a}।",
+    "यह जगह जुड़ी है इनसे, {a}।",
+    "यहाँ से झलकता है, {a}।"],
+   "rule": ["शास्त्र का सामान्य फल यह है।",
+    "पुरानी परंपरा इसका अर्थ यह बताती है।",
+    "इसका आम मतलब समझिए।",
+    "ऐसी स्थिति के बारे में कहा गया है।",
+    "सीधे शब्दों में।",
+    "इससे मोटे तौर पर यह दिखता है।",
+    "अनुभव में इसका रूप ऐसा होता है।",
+    "इसका असर ऐसा माना जाता है।"],
+   "dasha": ["अब समय की घड़ी देखते हैं।",
+    "तारीख़ों पर आते हैं।",
+    "अब सवाल कब का।",
+    "समय का हिसाब लगाते हैं।",
+    "दशा का पन्ना खोलते हैं।",
+    "अब बात कैलेंडर की।",
+    "कौन सा दौर कब तक है, यह देखिए।",
+    "समय का चक्र क्या कहता है, सुनिए।"],
+   "gochar": ["आज आसमान में शनि आपकी चंद्र राशि से {a} घर में चल रहे हैं।",
+    "इस समय शनि, आपकी राशि से गिनें तो, {a} घर में हैं।",
+    "अभी के आसमान की बात करें, तो शनि आपकी राशि से {a} स्थान पर हैं।",
+    "चलते हुए ग्रहों में शनि आपकी चंद्र राशि से {a} घर से गुज़र रहे हैं।",
+    "गोचर में शनि का पड़ाव आपकी राशि से {a} घर है।",
+    "शनि इन दिनों आपकी राशि से {a} घर में ठहरे हैं।"],
+   "bye": ["{n} जी, ईश्वर आपका भला करे।",
+    "{n} जी, हिम्मत बनाए रखिए, और नतीजा हमें बताइएगा।",
+    "{n} जी, हमारी शुभकामनाएँ आपके साथ हैं।",
+    "{n} जी, धन्यवाद, फिर मिलेंगे।",
+    "{n} जी, मन लगाकर चलते रहिए।",
+    "तो {n} जी, आज के लिए इतना ही।",
+    "{n} जी, घर में सबको प्रणाम कहिए।",
+    "{n} जी, छोटे क़दम भी आगे ही ले जाते हैं।",
+    "{n} जी, आपका दिन अच्छा बीते।",
+    "{n} जी, यह बात लिखकर रख लीजिए।",
+    "{n} जी, भरोसा अपने काम पर रखिए।",
+    "{n} जी, आपकी मेहनत रंग लाए।"],
+   "exbye": ["ऐसे ही आपकी कुंडली भी देखी जा सकती है, बिल्कुल मुफ़्त।",
+    "तो देखा, एक-एक घर जोड़कर उत्तर बनता है।",
+    "यही तरीक़ा हम असली कुंडली पर भी अपनाते हैं।",
+    "नमूना यहीं तक, असली मज़ा अपनी कुंडली में है।",
+    "उम्मीद है पढ़ने का तरीक़ा थोड़ा समझ आया।",
+    "इसी क्रम से आप अपनी कुंडली भी समझ सकते हैं।"],
+   "rashi": ["कल का राशिफल सुनिए।",
+    "अब आगे की राशियाँ।",
+    "राशिफल की अगली कड़ी।",
+    "और अब बची हुई राशियाँ।"],
+   "kahani": ["एक कहानी सुनिए।",
+    "अब थोड़ा रुककर एक कथा।",
+    "पुरानी बात है, ध्यान से सुनिए।",
+    "बच्चों को भी बुला लीजिए, कहानी है।"],
+   "katha": ["अब सुनिए,",
+    "कथा का समय है।",
+    "मन शांत कीजिए।",
+    "आज की कथा है,"],
+   "fact": ["लग्न है {l}, और चंद्र राशि {m}। जन्म नक्षत्र है {n}।", "{l} लग्न की कुंडली है, चंद्रमा {m} में, नक्षत्र {n}।", "पूर्व में {l} राशि उग रही थी, यानी वही लग्न। चाँद {m} राशि के {n} नक्षत्र में था।", "यहाँ लग्न {l} बनता है, राशि {m} और नक्षत्र {n}।", "{m} राशि, {n} नक्षत्र, और लग्न {l}।", "लग्न में {l} राशि है। चंद्रमा {m} राशि में, {n} नक्षत्र में बैठा है।"],
+   "run": ["इस समय {a} की महादशा में {b} की अंतर्दशा चल रही है।", "अभी का दौर {a} का है, और उसके भीतर {b} का।", "दशा की बात करें तो बड़ी {a} की, छोटी {b} की।", "{a} की महादशा है, जिसमें {b} अपना हिस्सा चला रहे हैं।", "घड़ी पर बड़ा काँटा {a} है और छोटा {b}।", "इन दिनों {a} में {b} का समय है।"],
+   "next": ["अगली बारी {c} की अंतर्दशा की है।", "उसके बाद {c} का समय आएगा।", "फिर कमान {c} के पास जाएगी।", "आगे {c} की अंतर्दशा लगेगी।", "इसके पीछे-पीछे {c} का दौर है।", "तब {c} की अंतर्दशा दस्तक देगी।"],
+   "place": ["{p} {g} घर में बैठे हैं।", "कुंडली में {p} की जगह है {g} घर।", "{p} आपको {g} घर में मिलेंगे।", "देखिए, {p} {g} घर में हैं।", "{g} घर में {p} विराजमान हैं।", "{p} ने {g} घर में डेरा डाला है।", "यहाँ {p}, {g} घर में दिख रहे हैं।"],
+   "jup": ["गुरु की बात करें, तो वे {b} घर में हैं।", "और गुरु {b} घर से गुज़र रहे हैं।", "वहीं गुरु का पड़ाव {b} घर है।", "गुरु इस समय {b} स्थान पर हैं।", "उधर गुरु {b} घर में चल रहे हैं।"],
+   "end": ["{a} की महादशा {x} तक है। इसके अंदर {b} की अंतर्दशा {y} तक चलेगी।", "{x} तक {a} का बड़ा दौर है, और उसमें {b} का हिस्सा {y} तक।", "{b} का यह छोटा दौर {y} में पूरा होगा, जबकि {a} का बड़ा दौर {x} तक जाएगा।", "{y} तक {b} की अंतर्दशा रहेगी। बड़ी दशा {a} की है, जो {x} में बदलेगी।", "कैलेंडर में दो निशान लगाइए, {y}, जब {b} की अंतर्दशा पूरी होगी, और {x}, जब {a} की महादशा।"],
+   "inv": ["अपनी कुंडली भी यहीं दिखाइए। लाइव चैट में अपना नाम, जन्म की तारीख़, समय, शहर और एक सवाल लिख दीजिए। चैट सबको दिखती है, इसलिए जो अपनी जानकारी निजी रखना चाहें, वे ज्योतिष तर्क डॉट इन, स्लैश लाइव पर भरें।",
+    "जो अभी-अभी जुड़े हैं, उन्हें नमस्कार। मैं ज्योतिष तर्क का ए आई ज्योतिष हूँ। सवाल पूछना आसान है, जन्म की जानकारी चैट में लिख दीजिए, नंबर लग जाएगा।",
+    "किसी को चैट में जन्म तारीख़ लिखने में झिझक हो, तो कोई बात नहीं। स्क्रीन पर ऊपर जो पता है, वहाँ फ़ॉर्म भर दीजिए। वहाँ की तारीख़ और समय किसी दर्शक को नहीं दिखते।",
+    "नौकरी, शादी, पढ़ाई या घर, कोई भी एक बात चैट में लिखिए। साथ में तारीख़, समय और शहर ज़रूर हो, तभी कुंडली बन पाएगी।",
+    "लाइव पसंद आ रहा हो तो किसी ऐसे दोस्त को भेजिए जिसके मन में कोई उलझन है। उसका भी नंबर लग सकता है।",
+    "एक तरीक़ा बता दूँ। चैट में ऐसे लिखिए, नाम, फिर बारह मई अट्ठानवे, सुबह साढ़े दस, कानपुर, और फिर अपना सवाल। बस, इतना काफ़ी है।",
+    "जन्म का समय याद नहीं? फिर भी लिखिए, चंद्र राशि से बहुत कुछ देखा जा सकता है।",
+    "चैनल को सब्सक्राइब कर लीजिए, हम रोज़ रात यहीं बैठते हैं। और आपका सवाल आज रह गया, तो अगली रात सबसे पहले आएगा।",
+    "आपकी जानकारी आपकी अपनी है। चैट में लिखना ज़रूरी नहीं, वेबसाइट वाला फ़ॉर्म भी उतना ही मुफ़्त है, और वहाँ आपका नंबर और इंतज़ार, दोनों दिखते हैं।",
+    "घर में माँ, पिताजी या भाई-बहन साथ बैठे हैं? उनसे पूछकर उनका सवाल भी भेज दीजिए।",
+    "चैट में किसी दूसरे की जन्म जानकारी उसकी अनुमति के बिना मत लिखिए। अपने लिए पूछिए, खुलकर पूछिए।",
+    "कोई सवाल छोटा नहीं होता। जो बात रात को सोने नहीं दे रही, वही लिख दीजिए।",
+    "दुबई, नेपाल, कनाडा, जहाँ से भी देख रहे हैं, चैट में शहर का नाम लिखिए। अच्छा लगता है जानकर कि कौन-कौन साथ है।",
+    "लाइन लंबी हो तो भी घबराइए मत। तब तक कहानियाँ और राशिफल चलते रहेंगे, और बारी आने पर आपका नाम पुकारा जाएगा।"]};
+  var eve = function () { return new Date(Date.now() - 432e5).toDateString(); }, MEM = (function () { try { var m = JSON.parse(ls("jt_lv_said")); if (m && m.d === eve()) return m; } catch (e) { /* a new evening */ } return { d: eve(), s: {}, u: {}, up: [] }; })(), memT = 0;
+  function remember() { if (memT) return; memT = 1; later(function () { memT = 0; ls("jt_lv_said", JSON.stringify(MEM)); }, 1500); }
+  function bone(x) { return String(x).replace(/[^\u0900-\u09FFA-Za-z0-9]+/g, ""); }
+  function fresh(t) { return (String(t || "").match(/[^।?!]+[।?!]?/g) || []).filter(function (y) { var k = bone(y); if (k.length < 14) return !!k; var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; if (MEM.s[h]) return false; MEM.s[h] = 1; remember(); return true; }).join(" ").replace(/\s+/g, " ").trim(); }
+  // the next wording not used tonight; when all are used: small linking words are left out, the needed ones start again
+  function way(k, x) {
+    var a = VAR[k], i = Number(ls("jt_lw_" + k)) || 0, n = 0; while (n < a.length && MEM.u["w" + k + (i + n) % a.length]) n++;
+    if (n === a.length && /^(rule|sit|md|moon|house|dasha|chart|lagna|rashi|kahani|katha)$/.test(k)) return ""; if (n === a.length) n = 0;
+    i = (i + n) % a.length; ls("jt_lw_" + k, String((i + 1) % a.length)); MEM.u["w" + k + i] = 1; remember();
+    return a[i].replace(/\{(\w+)\}/g, function (m, z) { return x && x[z] != null ? x[z] : ""; });
+  }
 
   // ---------- when nobody is waiting
   var fi = 0, D = null;
@@ -163,25 +325,24 @@
     if (D && D.at === new Date().toDateString()) return D; var T = window.JTP, X = window.JTReelText, t = T.todayIn("Asia/Kolkata"), z = new Date(Date.UTC(t[0], t[1] - 1, t[2] + 1)), a = [z.getUTCFullYear(), z.getUTCMonth() + 1, z.getUTCDate()], r = T.day(a[0], a[1], a[2], { hi: "लखनऊ", lat: 26.8467, lng: 80.9462, tz: "Asia/Kolkata" }), I = X.dayInfo(a, r.raw.sunrise, r.nakshatraIndex);
     D = { at: new Date().toDateString(), r: r, p: r.p, I: I, a: a, rows: J.RASHI.map(function (n, i) { return { n: n, say: X.row(i, (r.moonSignIndex - i + 12) % 12 + 1, I, ["", "", "", ""], ["", "", "", "", "", ""], null).say.replace(/आज/g, "कल") }; }) }; return D;
   }
-  var EX = [["1996-08-14", "07:20", 26.45, 80.33, "Kanpur", "नौकरी में तरक़्क़ी कब मिलेगी?"], ["1999-02-03", "21:45", 25.59, 85.14, "Patna", "मेरी शादी कब तक होगी?"], ["1991-11-22", "13:10", 28.61, 77.21, "Delhi", "अपना काम शुरू करूँ या नौकरी करता रहूँ?"], ["2001-05-09", "04:35", 26.91, 75.79, "Jaipur", "सरकारी नौकरी की तैयारी करूँ या नहीं?"], ["1988-07-30", "18:05", 25.32, 82.97, "Varanasi", "अपना घर कब बनेगा?"], ["1994-12-17", "10:50", 23.26, 77.41, "Bhopal", "पैसा टिकता क्यों नहीं?"]];
-  function exam() { var i = Number(ls("jt_live_ex") || 0) % EX.length, e = EX[i]; return { id: "ex" + i + new Date().toDateString(), no: 0, name: "", lang: "hi", example: true, status: "wait", d: { dob: e[0], time: e[1], lat: e[2], lng: e[3], place: e[4], q: e[5], gender: i === 1 ? "female" : "male", married: false } }; }
+  var EX = [["1996-08-14", "07:20", 26.45, 80.33, "Kanpur", "नौकरी में तरक़्क़ी कब मिलेगी?", "male"], ["1999-02-03", "21:45", 25.59, 85.14, "Patna", "मेरी शादी कब तक होगी?", "female"], ["1991-11-22", "13:10", 28.61, 77.21, "Delhi", "अपना काम शुरू करूँ या नौकरी करता रहूँ?", "male"], ["2001-05-09", "04:35", 26.91, 75.79, "Jaipur", "सरकारी नौकरी की तैयारी करूँ या नहीं?", "male"], ["1988-07-30", "18:05", 25.32, 82.97, "Varanasi", "अपना घर कब बनेगा?", "male"], ["1994-12-17", "10:50", 23.26, 77.41, "Bhopal", "पैसा टिकता क्यों नहीं?", "male"], ["1997-10-02", "06:15", 22.57, 88.36, "Kolkata", "लव मैरिज होगी या घर वालों की पसंद से?", "female"], ["1993-04-25", "15:40", 19.08, 72.88, "Mumbai", "विदेश जाने का योग है क्या?", "male"], ["2002-01-18", "23:05", 30.73, 76.78, "Chandigarh", "कौन सा करियर मेरे लिए ठीक रहेगा?", "female"], ["1985-09-07", "09:25", 21.15, 79.09, "Nagpur", "नौकरी बदलूँ या यहीं रहूँ?", "male"], ["1998-06-11", "12:30", 23.02, 72.57, "Ahmedabad", "दुकान खोलना कैसा रहेगा?", "male"], ["1990-03-29", "02:10", 17.39, 78.49, "Hyderabad", "क़र्ज़ का बोझ कब कम होगा?", "male"], ["2000-08-21", "17:55", 27.18, 78.01, "Agra", "पढ़ाई में मन क्यों नहीं लगता?", "female"], ["1992-01-06", "08:45", 31.63, 74.87, "Amritsar", "गाड़ी या ज़मीन, पहले क्या लूँ?", "male"], ["1995-05-16", "20:20", 20.3, 85.82, "Bhubaneswar", "पुराना रिश्ता वापस जुड़ेगा क्या?", "female"], ["1987-12-01", "05:50", 12.97, 77.59, "Bengaluru", "साझेदारी में काम करूँ या अकेले?", "male"]];
+  function exam() { var i = Number(ls("jt_live_ex") || 0) % EX.length, e = EX[i]; return { id: "ex" + i + new Date().toDateString(), no: 0, name: "", lang: "hi", example: true, status: "wait", d: { dob: e[0], time: e[1], lat: e[2], lng: e[3], place: e[4], q: e[5], gender: e[6], married: false } }; }
   // The programme that runs whenever no kundali is ready. A unit has pieces ("c"); the voice of the next pieces is always made ahead (keep), so it never falls silent.
   var PLAN = ["rashi", "kahani", "gyan", "invite", "example", "rashi", "nak", "katha", "panch", "jodi", "rashi", "invite", "gyan", "example", "rashi27", "kahani", "rashi", "jodi", "invite", "nak", "gyan", "katha"], PL = [], SPARE = [], pi = 0, cnt = {};
   function unit(kind) {
-    var d = day(), p = d.p, dt = N[d.a[2]] + " " + d.r.dateHindi.split(",")[1].trim().split(" ")[1], wd = d.r.dateHindi.split(",")[0], put = form && open, nx = function (n, len) { if (cnt[n] === undefined) cnt[n] = Number(ls("jt_lv_" + n)) || 0; var i = cnt[n]++; return [i % len, function () { ls("jt_lv_" + n, String(i + 1)); }]; }, x;
-    if (kind === "panch") return { kind: kind, who: "कल के लिए", q: "कल का पंचांग", rows: [["तिथि", p.tithi.replace("उपरांत", "फिर")], ["नक्षत्र", p.nakshatra.replace("उपरांत", "फिर")], ["शुभ चौघड़िया", p.amritKaal], ["राहु काल", p.rahuKaal]], c: [{ h: d.r.dateHindi, say: "अब कल का पंचांग सुन लीजिए। कल " + wd + " है, " + dt + "। तिथि है " + V.limbSay(p.tithi) + "। नक्षत्र है " + V.limbSay(p.nakshatra) + "। शुभ चौघड़िया " + V.range(p.amritKaal) + ", और राहु काल " + V.range(p.rahuKaal) + "। ये समय लखनऊ के हैं।" }] };
-    if (kind === "rashi") { x = nx("rashi", 4); return { kind: kind, mark: x[1], who: "कल का राशिफल, चंद्र राशि से", q: "", c: [0, 1, 2].map(function (i) { var r = d.rows[x[0] * 3 + i]; return { q: r.n + " राशि", h: d.r.dateHindi, say: (i ? "" : "कल का राशिफल सुनिए। ") + r.n + " राशि। " + r.say }; }) }; }
-    if (kind === "invite") { x = nx("invite", put ? INV.length : 1); return { kind: kind, mark: x[1], who: "आप भी पूछिए", q: put ? "अपना नंबर लगाइए" : "अपनी कुंडली देखिए", c: [{ h: "बिल्कुल मुफ़्त", say: put ? INV[x[0]] : "अपनी जन्म कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त बनाइए। बस जन्म की तारीख़, समय और स्थान चाहिए।", keep: true }] }; }
-    var a = LIB ? LIB.items.filter(function (z) { return z.k === kind; }) : []; if (!a.length) return null; x = nx(kind, a.length); var it = a[x[0]];
-    return { kind: kind, mark: x[1], who: it.w, q: it.t, c: it.c.map(function (t, i) { return { h: it.c.length > 1 ? "भाग " + (i + 1) + " / " + it.c.length : "", say: (i ? "" : kind === "kahani" ? "एक कहानी सुनिए। " + it.t + (/क्यों|कैसे/.test(it.t) ? "? " : "। ") : kind === "katha" ? "अब सुनिए, " + it.t + "। " : kind === "gyan" ? it.t + "। " : kind === "rashi27" ? it.t + "। " : "") + t, show: t, keep: true }; }) };
+    var fit1 = function (id) { return !MEM.u[id] && !PL.some(function (z) { return z.id === id; }); }, d = day(), p = d.p, dt = N[d.a[2]] + " " + d.r.dateHindi.split(",")[1].trim().split(" ")[1], wd = d.r.dateHindi.split(",")[0], put = form && open, nx = function (n, len) { if (cnt[n] === undefined) cnt[n] = Number(ls("jt_lv_" + n)) || 0; var i = cnt[n]++; return [i % len, function () { ls("jt_lv_" + n, String(i + 1)); }]; }, x;
+    if (kind === "panch") return !fit1("panch") ? null : { kind: kind, id: "panch", who: "कल के लिए", q: "कल का पंचांग", rows: [["तिथि", p.tithi.replace("उपरांत", "फिर")], ["नक्षत्र", p.nakshatra.replace("उपरांत", "फिर")], ["शुभ चौघड़िया", p.amritKaal], ["राहु काल", p.rahuKaal]], c: [{ h: d.r.dateHindi, say: "अब कल का पंचांग सुन लीजिए। कल " + wd + " है, " + dt + "। तिथि है " + V.limbSay(p.tithi) + "। नक्षत्र है " + V.limbSay(p.nakshatra) + "। शुभ चौघड़िया " + V.range(p.amritKaal) + ", और राहु काल " + V.range(p.rahuKaal) + "। ये समय लखनऊ के हैं।" }] };
+    if (kind === "rashi") { x = nx("rashi", 4); if (!fit1("rashi" + x[0])) return null; return { kind: kind, id: "rashi" + x[0], mark: x[1], who: "कल का राशिफल, चंद्र राशि से", q: "", c: [0, 1, 2].map(function (i) { var r = d.rows[x[0] * 3 + i]; return { q: r.n + " राशि", h: d.r.dateHindi, say: (i ? "" : way("rashi") + " ") + r.n + " राशि। " + r.say }; }) }; }
+    if (kind === "invite") { x = nx("invite", put ? VAR.inv.length : 1); if (!fit1("inv" + x[0])) return null; return { kind: kind, id: "inv" + x[0], mark: x[1], who: "आप भी पूछिए", q: put ? "अपना नंबर लगाइए" : "अपनी कुंडली देखिए", c: [{ h: "बिल्कुल मुफ़्त", say: put ? VAR.inv[x[0]] : "अपनी जन्म कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त बनाइए। बस जन्म की तारीख़, समय और स्थान चाहिए।", keep: true }] }; }
+    var a = LIB ? LIB.items.filter(function (z) { return z.k === kind; }) : []; if (!a.length) return null; x = nx(kind, a.length); var it = a[x[0]]; if (!fit1(kind + it.t)) return null; var lead = kind === "kahani" ? way("kahani") + " " + it.t + (/क्यों|कैसे/.test(it.t) ? "? " : "। ") : kind === "katha" ? way("katha") + " " + it.t + "। " : /^(gyan|rashi27)$/.test(kind) ? it.t + "। " : "";
+    return { kind: kind, id: kind + it.t, mark: x[1], who: it.w, q: it.t, c: it.c.map(function (t, i) { return { h: it.c.length > 1 ? "भाग " + (i + 1) + " / " + it.c.length : "", say: (i ? "" : lead) + t, show: t, keep: true }; }) };
   }
-  var INV = ["अपनी कुंडली भी यहीं दिखाइए। ऊपर लिखे पते पर जाइए, ज्योतिष तर्क डॉट इन, स्लैश लाइव। अपनी जन्म की जानकारी और एक सवाल लिखिए, नंबर लग जाएगा, बिल्कुल मुफ़्त। जन्म की तारीख़ चैट में मत लिखिए, फ़ॉर्म में ही भरिए।", "जो अभी-अभी जुड़े हैं, उन्हें नमस्कार। मैं ज्योतिष तर्क का ए आई ज्योतिष हूँ। नौकरी, शादी, पढ़ाई, घर, कोई भी एक सवाल पूछिए। नंबर लगाने का पता स्क्रीन पर ऊपर है। वहाँ आपको यह भी दिखेगा कि आपसे पहले कितने लोग हैं।", "आपके मन में भी कोई सवाल अटका है? ऊपर लिखे पते पर नंबर लगाइए। स्क्रीन पर सिर्फ़ आपका पहला नाम और सवाल आता है, जन्म की तारीख़ किसी को नहीं दिखती।", "लाइव अच्छा लग रहा हो तो इसे किसी एक ऐसे दोस्त को भेज दीजिए जिसके मन में कोई सवाल है। और चैनल को सब्सक्राइब कर लीजिए, हम रोज़ रात यहीं मिलते हैं।"];
   function voiced(c, pr) { if (c.job || c.a) return; c.job = say(c.say, "hi", pr || 0, c.keep).then(function (a) { c.a = a; }, function (e) { c.tries = (c.tries || 0) + 1; c.job = null; if (c.tries > 2) c.bad = true; console.warn("voice", e && e.message); }); }
   function stock() { var n = 0, sec = 0; PL.forEach(function (u) { if (u.c) u.c.forEach(function (c, i) { if (i >= u.i && c.a) { n++; sec += c.a.sec; } }); }); return { n: n, sec: sec / speed() }; }
   function keep(want) {
     var n = 0, guard = 0; PL = PL.filter(function (u) { return u.ex || u.i < u.c.length; });
     PL.forEach(function (u) { if (u.c) n += u.c.length - u.i; });
-    while (n < want && guard++ < 30) { var k = PLAN[pi++ % PLAN.length], u; if (k === "example") { if (ls("jt_live_noex") === "1" || due().length || !on || PL.some(function (z) { return z.ex; })) continue; var e = exam(); ls("jt_live_ex", (Number(ls("jt_live_ex") || 0) + 1) % EX.length); PL.push({ kind: k, ex: e }); prep(e, 1); continue; } u = unit(k); if (!u) continue; u.i = 0; PL.push(u); n += u.c.length; }
+    while (n < want && guard++ < 70) { var k = PLAN[pi++ % PLAN.length], u; if (k === "example") { if (ls("jt_live_noex") === "1" || due().length || !on || PL.some(function (z) { return z.ex; })) continue; var e = exam(), xi = "ex" + (Number(ls("jt_live_ex") || 0) % EX.length); if (MEM.u[xi]) continue; MEM.u[xi] = 1; remember(); ls("jt_live_ex", (Number(ls("jt_live_ex") || 0) + 1) % EX.length); PL.push({ kind: k, ex: e }); prep(e, 1); continue; } u = unit(k); if (!u) continue; u.i = 0; PL.push(u); n += u.c.length; }
     var m = 0; PL.forEach(function (z) { if (z.c) z.c.forEach(function (c, i) { if (i >= z.i && m < want) { m++; voiced(c, want - m > 8 ? 2 : 0); } }); });
   }
   // the next piece that can be spoken this very moment
@@ -206,13 +367,13 @@
     return each(X.segs, function (s) { return seg(s, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: /^(intro|chart|lagna|nak)$/.test(s.k) ? "" : String(X.t.WHEN || "").replace(/\s*\(.*$/, "") }); }).then(function () { now = null; skip = false; if (real && ending) { set(w.id, "wait"); } else if (real) { spoken++; gone[w.id] = 1; set(w.id, "done"); LINE = LINE.filter(function (z) { return z.id !== w.id; }); delete P[w.id]; } top(); paint(); });
   }
   function piece(z) {
-    var u = z.u, c = z.c; if (u.mark && u.i === 1) u.mark(); skip = false;
+    var u = z.u, c = z.c; if (u.i === 1) { if (u.mark) u.mark(); if (u.id) { MEM.u[u.id] = 1; remember(); } } skip = false;
     var back = u.broken && u.i > 1; u.broken = false;
-    if (u.kind === "gyan" || u.kind === "nak") { SPARE.push(z); if (SPARE.length > 6) SPARE.shift(); }
+    if (u.i < 2 && u.kind === "gyan" && SPARE.length < 4) { SPARE.push(z); }
     return seg({ k: u.kind, h: c.h, say: c.say, show: c.show, a: c.a }, { kind: u.kind, who: (back ? "आगे सुनिए · " : "") + u.who, q: c.q || u.q, rows: u.rows }).then(function () { if (skip) u.i = u.c.length; skip = false; if (SPARE.indexOf(z) < 0) c.a = null; });
   }
   function plain(o) { return seg({ k: o.kind, h: o.h, say: o.say, a: o.a }, { kind: o.kind, who: o.who, q: o.q, rows: o.rows }); }
-  var HELLO = "नमस्कार, ज्योतिष तर्क के लाइव में आपका स्वागत है। मैं ज्योतिष तर्क का ए आई ज्योतिष हूँ। मैं वैदिक गणना से बनी कुंडली देखकर, एक-एक करके आपके सवालों के उत्तर दूँगा। यह मार्गदर्शन है, कोई पक्का वादा नहीं। तो चलिए, शुरू करते हैं।", END = "आज का लाइव यहीं पूरा होता है। जिनका नंबर आज नहीं आया, उनका नंबर सुरक्षित है, अगले लाइव में सबसे पहले उन्हीं की कुंडली देखेंगे। तब तक अपनी कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त देखिए। नमस्कार, शुभ रात्रि।";
+  var HI3 = ["नमस्कार, ज्योतिष तर्क के लाइव में आपका स्वागत है। मैं ज्योतिष तर्क का ए आई ज्योतिष हूँ। वैदिक गणना से बनी कुंडली देखकर एक-एक करके आपके सवालों के उत्तर दूँगा। यह मार्गदर्शन है, कोई पक्का वादा नहीं। अपना नाम, जन्म की तारीख़, समय, शहर और सवाल लाइव चैट में लिख दीजिए। चैट सबको दिखती है, इसलिए जिन्हें अपनी जानकारी निजी रखनी हो, वे स्क्रीन पर लिखे वेबसाइट के पते पर भरें। चलिए, शुरू करते हैं।", "राम राम, सबको प्रणाम। ज्योतिष तर्क की आज की बैठक शुरू हो रही है। मैं यहाँ का ए आई ज्योतिष हूँ, कुंडली सामने रखकर कारण के साथ बात करता हूँ। जो कहूँगा वह दिशा है, गारंटी नहीं। सवाल पूछने के लिए चैट में जन्म की तारीख़, समय, शहर और अपना प्रश्न लिखिए। चैट खुली होती है, तो जो सुरक्षा को लेकर सोच रहे हों, वे ऊपर दिए पते पर फ़ॉर्म भर दें। आइए, पहला पन्ना खोलते हैं।", "शुभ रात्रि, और लाइव में आप सबका स्वागत। मेरा नाम ए आई ज्योतिष है, और मैं ज्योतिष तर्क की गणना से आपकी कुंडली पढ़ता हूँ। भविष्य पत्थर की लकीर नहीं, इसलिए मेरी बात को सलाह की तरह लीजिए। अपनी जन्म जानकारी और एक सवाल चैट में डाल दीजिए। वहाँ सब पढ़ सकते हैं, इसलिए निजी रखना हो तो वेबसाइट वाला रास्ता चुनिए, वह भी मुफ़्त है। तो देर किस बात की।"], EN3 = ["आज का लाइव यहीं पूरा होता है। जिनका नंबर आज नहीं आया, उनका नंबर सुरक्षित है, अगले लाइव में सबसे पहले उन्हीं की कुंडली देखेंगे। तब तक अपनी कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त देखिए। नमस्कार, शुभ रात्रि।", "समय हो गया है, आज यहीं रुकते हैं। वेबसाइट पर जिनका नंबर बाकी है, वे अगली रात सबसे आगे रहेंगे। साथ देने के लिए धन्यवाद। चैनल को सब्सक्राइब कर लीजिए, ताकि अगली बार सूचना मिल जाए। सबको प्रणाम।", "बातें तो और भी थीं, पर बाकी कल। आज जो सुना, उसमें से एक काम ज़रूर कीजिए। लाइन में लगे लोग निश्चिंत रहें, उनका नंबर बना हुआ है। अच्छी नींद लीजिए, फिर मिलेंगे।"], nth = Math.floor((Date.now() - 432e5) / 864e5) % 3, HELLO = HI3[nth], END = EN3[nth];
   var due = function () { return LINE.filter(function (w) { return w.status === "wait"; }); }, left = function () { return (Number(ls("jt_live_min") || 75)) * 60 - (Date.now() - t0) / 1000; };
   function ready() { due().slice(0, 3).forEach(function (w, i) { var X = P[w.id]; if (X && X.state === "err" && (X.tries > 2 || Date.now() - X.at < 30000)) return; prep(w, 9 - i); }); }
   function step() {
@@ -221,7 +382,7 @@
     if (pick) { call = null; if (PL[0] && PL[0].i) PL[0].broken = true; return person(P[pick.id]); }
     var z = nextPiece(); if (z && z.ex) return person(z.ex).then(function () { delete P[z.ex.w.id]; }); if (z) return piece(z);
     // the voice service is slow or away: something from before is told again rather than silence
-    if (SPARE.length) { var o = SPARE.shift(); if (o.c.a) return piece({ u: Object.assign({}, o.u, { mark: null, i: 1, c: [o.c] }), c: o.c }); }
+    if (SPARE.length) { var o = SPARE.shift(); if (o.c.a) return piece({ u: Object.assign({}, o.u, { mark: null, id: "", i: 2, c: [o.c] }), c: o.c }); }
     if (!scene || scene.kind !== "soon") shown({ kind: "soon", who: "ज्योतिष तर्क", q: "अभी लौटते हैं", h: "", text: "" }); return wait(300);
   }
   function loop() { step().catch(function (e) { console.error(e); now = null; return wait(1500); }).then(function () { if (on) loop(); }); }
@@ -274,7 +435,7 @@
   function draw() {
     R.innerHTML = '<p class="ld-warn" id="ldW" role="alert" hidden></p><div class="ld-top"><p class="ld-now" id="ldN" role="status">लाइव बंद है</p><p class="ld-sub" id="ldS"></p><div class="ld-b"><button type="button" class="kn-btn" data-go>लाइव शुरू कीजिए</button><button type="button" class="kn-btn" data-pause hidden>रोकिए</button><button type="button" class="kn-btn line" data-skip hidden>यह छोड़कर अगला</button><button type="button" class="kn-btn stop" data-stop hidden>लाइव ख़त्म कीजिए</button><button type="button" class="kn-btn line" data-stage>लाइव स्क्रीन खोलिए</button></div></div>' +
       '<h2 class="ld-h">लाइन</h2><label class="ld-ck"><input type="checkbox" id="ldO"> लोग ख़ुद भी नंबर लगा सकते हैं</label><ol class="ld-l" id="ldL"></ol>' +
-      '<h2 class="ld-h">नंबर लगाइए</h2><form class="kn-f" id="ldF" novalidate autocomplete="off"><div class="kn-r"><label class="kn-l" for="ldRaw">मैसेज यहाँ चिपकाइए</label><textarea id="ldRaw" class="kn-i" rows="2" placeholder="जैसे: Rahul, 12/5/1998, 10:30 am, Kanpur, naukri kab lagegi?"></textarea><p class="kn-n" id="ldRn" role="status">नीचे के ख़ाने अपने-आप भर जाएँगे। या सीधे नीचे भरिए।</p></div><div class="kn-r"><label class="kn-l" for="ldQ">सवाल</label><textarea id="ldQ" class="kn-i" rows="2" maxlength="300"></textarea></div><div class="ld-two"><div class="kn-r"><label class="kn-l" for="ldName">नाम</label><input id="ldName" class="kn-i" maxlength="40"></div><fieldset class="kn-r" data-dmy><legend>जन्म तिथि</legend><div class="kn-d"><label><span>दिन</span><input data-d type="text" inputmode="numeric" maxlength="2" class="kn-i"></label><label><span>महीना</span><select data-m class="kn-i"><option value="">चुनें</option></select></label><label><span>साल</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i"></label></div><p class="kn-e" role="alert" hidden></p><input type="hidden" id="ldDob"></fieldset><div class="kn-r"><label class="kn-l" for="ldTime">जन्म समय <small>न हो तो ख़ाली</small></label><input id="ldTime" type="time" class="kn-i"></div><div class="kn-r"><label class="kn-l" for="ldPlace">जन्म का शहर</label><div class="gm-pl"><input id="ldPlace" class="kn-i" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ldPl"><ul id="ldPl" role="listbox" hidden></ul></div></div><div class="kn-r"><label class="kn-l" for="ldSex">पुरुष या स्त्री</label><select id="ldSex" class="kn-i"><option value="">पता नहीं</option><option value="male">पुरुष</option><option value="female">स्त्री</option></select></div><div class="kn-r"><label class="kn-l" for="ldLang">उत्तर की भाषा</label><select id="ldLang" class="kn-i"><option value="hi">हिंदी</option><option value="en">English</option><option value="bn">বাংলা</option></select></div></div><p class="kn-e" id="ldE" role="alert" hidden></p><div class="gm-go"><button class="kn-btn">नंबर लगाइए</button><button type="button" class="kn-btn line" data-first>सबसे पहले बुलाइए</button></div></form>' +
+      '<h2 class="ld-h">नंबर लगाइए</h2><form class="kn-f" id="ldF" novalidate autocomplete="off"><div class="kn-r"><label class="kn-l" for="ldRaw">मैसेज यहाँ चिपकाइए</label><textarea id="ldRaw" class="kn-i" rows="2" placeholder="YouTube चैट का मैसेज कॉपी करके यहाँ डालिए, जैसे: Rahul, 12/5/1998, 10:30 am, Kanpur, naukri kab lagegi?"></textarea><p class="kn-n" id="ldRn" role="status">नीचे के ख़ाने अपने-आप भर जाएँगे। या सीधे नीचे भरिए।</p></div><div class="kn-r"><label class="kn-l" for="ldQ">सवाल</label><textarea id="ldQ" class="kn-i" rows="2" maxlength="300"></textarea></div><div class="ld-two"><div class="kn-r"><label class="kn-l" for="ldName">नाम</label><input id="ldName" class="kn-i" maxlength="40"></div><fieldset class="kn-r" data-dmy><legend>जन्म तिथि</legend><div class="kn-d"><label><span>दिन</span><input data-d type="text" inputmode="numeric" maxlength="2" class="kn-i"></label><label><span>महीना</span><select data-m class="kn-i"><option value="">चुनें</option></select></label><label><span>साल</span><input data-y type="text" inputmode="numeric" maxlength="4" class="kn-i"></label></div><p class="kn-e" role="alert" hidden></p><input type="hidden" id="ldDob"></fieldset><div class="kn-r"><label class="kn-l" for="ldTime">जन्म समय <small>न हो तो ख़ाली</small></label><input id="ldTime" type="time" class="kn-i"></div><div class="kn-r"><label class="kn-l" for="ldPlace">जन्म का शहर</label><div class="gm-pl"><input id="ldPlace" class="kn-i" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ldPl"><ul id="ldPl" role="listbox" hidden></ul></div></div><div class="kn-r"><label class="kn-l" for="ldSex">पुरुष या स्त्री</label><select id="ldSex" class="kn-i"><option value="">पता नहीं</option><option value="male">पुरुष</option><option value="female">स्त्री</option></select></div><div class="kn-r"><label class="kn-l" for="ldLang">उत्तर की भाषा</label><select id="ldLang" class="kn-i"><option value="hi">हिंदी</option><option value="en">English</option><option value="bn">বাংলা</option></select></div></div><p class="kn-e" id="ldE" role="alert" hidden></p><div class="gm-go"><button class="kn-btn">नंबर लगाइए</button><button type="button" class="kn-btn line" data-first>सबसे पहले बुलाइए</button></div></form>' +
       '<details class="ld-d"><summary>सेटिंग</summary><div class="ld-set"><label>कितनी देर<select id="ldMin" class="kn-i">' + [[15, "15 मिनट, जाँच के लिए"], [60, "1 घंटा"], [75, "1 घंटा 15 मिनट"], [90, "डेढ़ घंटा"]].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + '</select></label><label>आवाज़<select id="ldV" class="kn-i">' + VO.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + '</select></label><label>बोलने की रफ़्तार<select id="ldSp" class="kn-i">' + [[1, "सामान्य"], [1.1, "थोड़ी तेज़"], [1.2, "तेज़"], [1.3, "और तेज़"], [1.45, "बहुत तेज़"]].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + '</select></label><label class="ld-ck"><input type="checkbox" id="ldM"> पीछे हल्का सुर</label><label class="ld-ck"><input type="checkbox" id="ldX"> ख़ाली समय में उदाहरण कुंडली</label></div></details>' +
       '<details class="ld-d"><summary>YouTube पर क्या लिखें</summary><div class="kn-r"><label class="kn-l" for="ldYt">टाइटल</label><textarea id="ldYt" class="kn-i" rows="2" readonly></textarea><label class="kn-l" for="ldYd">डिस्क्रिप्शन</label><textarea id="ldYd" class="kn-i" rows="9" readonly></textarea></div><div class="gm-go"><button type="button" class="kn-btn line" data-cp="ldYt">टाइटल कॉपी</button><button type="button" class="kn-btn line" data-cp="ldYd">डिस्क्रिप्शन कॉपी</button></div></details>' +
       '<details class="ld-d"><summary>लाइव कैसे चलाएँ</summary><ol><li>Streamlabs में Settings, Video खोलिए। Base और Output, दोनों में <b>720x1280</b> लिखिए, FPS 30। इससे लाइव खड़ा (9:16) जाएगा।</li><li>यहाँ “लाइव स्क्रीन खोलिए” दबाइए। लंबी खिड़की बाईं ओर खुलेगी। उसे वहीं रहने दीजिए।</li><li>Streamlabs में Sources के + से “Window Capture” चुनिए और “AI ज्योतिष लाइव” वाली Chrome खिड़की लीजिए। Capture Method में “Windows 10” चुनिए। ऊपर पते की पट्टी दिखे तो Alt दबाकर किनारा खींचिए, वह कट जाएगी। फिर तस्वीर को पूरे फ़्रेम में खींच दीजिए।</li><li>Mixer में “Desktop Audio” चालू और “Mic” बंद रखिए। बाकी टैब की आवाज़ें बंद रखिए, वे भी लाइव में जाती हैं।</li><li>Go Live दबाइए, YouTube चुनिए, टाइटल और डिस्क्रिप्शन ऊपर से कॉपी कीजिए।</li><li>यहाँ “लाइव शुरू कीजिए” दबाइए। बाकी अपने-आप चलेगा।</li><li>लाइव स्क्रीन को minimize मत कीजिए और दूसरी खिड़की से पूरा मत ढकिए, नहीं तो YouTube पर तस्वीर रुक सकती है।</li><li>YouTube Studio में “Altered content” पर “Yes” चुनिए, क्योंकि आवाज़ AI की है।</li></ol></details>';
@@ -294,11 +455,11 @@
       line("join", { name: $("#ldName").value, dob: $("#ldDob").value, time: $("#ldTime").value, place: pl.value, lat: +pl.dataset.lat, lng: +pl.dataset.lng, gender: $("#ldSex").value, q: $("#ldQ").value, lang: $("#ldLang").value, top: first1 }).then(function (r) { f.reset(); delete pl.dataset.lat; $("#ldDob").value = ""; $("#ldRn").textContent = "नंबर " + r.no + " लग गया।"; if (first1) call = r.id; return load(); }).catch(function (x) { e.textContent = "नंबर नहीं लगा, फिर दबाइए।" + (x && x.error ? " (" + x.error + ")" : ""); e.hidden = false; }).then(function () { b.disabled = false; }); };
     f.addEventListener("submit", function (e) { e.preventDefault(); send(false); }); $("[data-first]").addEventListener("click", function () { send(true); }); paint(); top();
   }
-  function yd() { var e = $("#ldYd"); if (e) e.value = "ज्योतिष तर्क का AI ज्योतिष आपकी जन्म कुंडली देखकर लाइव उत्तर देता है, बिल्कुल मुफ़्त।\n\n" + (form ? "👉 अपना नंबर लगाइए: https://" + LINK + "\n(जन्म की तारीख़ चैट में मत लिखिए, फ़ॉर्म में भरिए। स्क्रीन पर सिर्फ़ पहला नाम और सवाल आता है।)\n\n" : "") + "🪐 अपनी पूरी कुंडली मुफ़्त बनाइए: https://jyotishtark.in/kundali-form.html\n\nआवाज़ और उत्तर AI ने वैदिक गणना से तैयार किए हैं। यह मार्गदर्शन है, पक्का वादा नहीं। बीमारी, कोर्ट और निवेश के फ़ैसले डॉक्टर, वकील और जानकार से पूछकर लीजिए।\n\n#ज्योतिष #कुंडली #jyotish #kundali #live"; }
+  function yd() { var e = $("#ldYd"); if (e) e.value = "ज्योतिष तर्क का AI ज्योतिष आपकी जन्म कुंडली देखकर लाइव उत्तर देता है, बिल्कुल मुफ़्त।\n\n" + (form ? "👉 सवाल कैसे पूछें: नाम, जन्म तारीख़, समय, शहर और एक सवाल लाइव चैट में लिखिए।\n🔒 चैट सबको दिखती है। जानकारी निजी रखनी हो तो यहाँ भरिए: https://" + LINK + "\n(वहाँ की जन्म जानकारी दर्शकों को नहीं दिखती, स्क्रीन पर सिर्फ़ पहला नाम और सवाल आता है।)\n\n" : "") + "🪐 अपनी पूरी कुंडली मुफ़्त बनाइए: https://jyotishtark.in/kundali-form.html\n\nआवाज़ और उत्तर AI ने वैदिक गणना से तैयार किए हैं। यह मार्गदर्शन है, पक्का वादा नहीं। बीमारी, कोर्ट और निवेश के फ़ैसले डॉक्टर, वकील और जानकार से पूछकर लीजिए।\n\n#ज्योतिष #कुंडली #jyotish #kundali #live"; }
   addEventListener("beforeunload", function (e) { if (on) { e.preventDefault(); e.returnValue = ""; } });
   draw(); load();
-  fetch("live-library.json?v=1").then(function (r) { return r.json(); }).then(function (r) { LIB = r; if (ls("jt-owner")) { say(HELLO, "hi", 20, true).catch(function () { /* made at the start */ }); keep(24); } }).catch(function (e) { console.error(e); });   // opened a few minutes early, the page already has its first ten minutes of voice
+  fetch("live-library.json?v=3").then(function (r) { return r.json(); }).then(function (r) { LIB = r; if (ls("jt-owner")) { say(HELLO, "hi", 20, true).catch(function () { /* made at the start */ }); keep(24); } }).catch(function (e) { console.error(e); });   // opened a few minutes early, the page already has its first ten minutes of voice
   // the visitors' form appears on the screen only once it is really on the website
   fetch("live.html", { method: "HEAD", cache: "no-store" }).then(function (r) { form = r.ok; yd(); }).catch(function () { /* stays off */ });
-  window.JTLive = { stock: stock, unit: unit, PL: function () { return PL.map(function (u) { return u.ex ? "ex" : u.kind + " " + u.i + "/" + u.c.length + " " + u.q; }); }, state: function () { return { on: on, talking: !!src && !paused, now: now && now.no, line: LINE.map(function (w) { return [w.no, w.status, P[w.id] && P[w.id].state]; }), spoken: spoken, scene: scene, segs: now && P[now.id] && P[now.id].segs.map(function (s) { return s.say; }) }; }, spell: spell, clean: clean, care: care, places: places, _p: P };
+  window.JTLive = { fresh: fresh, mem: function () { return MEM; }, stock: stock, unit: unit, PL: function () { return PL.map(function (u) { return u.ex ? "ex" : u.kind + " " + u.i + "/" + u.c.length + " " + u.q; }); }, state: function () { return { on: on, talking: !!src && !paused, now: now && now.no, line: LINE.map(function (w) { return [w.no, w.status, P[w.id] && P[w.id].state]; }), spoken: spoken, scene: scene, segs: now && P[now.id] && P[now.id].segs.map(function (s) { return s.say; }) }; }, spell: spell, clean: clean, care: care, places: places, _p: P };
 })();
