@@ -38,7 +38,7 @@ function promo(k,wd){return PROMO[k]||PROMO[ORDER[wd]];}
 function ls(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
 function bytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 function call(b){b.owner=ls("jt-owner")||undefined;return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
-function token(voice,persona,mode){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:mode||(window.JTReelVoice.lang==="en"?"en":true),owner:ls("jt-owner")||undefined})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
+function token(voice,persona,mode){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"voicetest",voice:voice,persona:persona,reel:mode||(window.JTReelVoice.lang==="en"?"en":true),owner:ls("jt-owner")||undefined,pass:window.JTReelVoice.pass})}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||"net");return r;});}
 function speak(voice,persona,text,mode){
   return token(voice,persona,mode).then(function(r){return new Promise(function(res,rej){
     var ws=new WebSocket(WS+encodeURIComponent(r.token)),bits=[],rate=24000,heard="",done=false;

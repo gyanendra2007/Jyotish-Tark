@@ -31,5 +31,7 @@ body:has(#ldApp) .jtx-fab{display:none!important}
 #main.pg #ldApp .ld-h{margin:28px 0 0}
 #main .ld-two{display:grid;gap:14px}
 #main .ld-warn{margin:12px 0 0;padding:12px 16px;border-radius:10px;background:#FBE9E7;color:#7A1212;font-weight:600}
+#main .ld-wh{margin:0;padding:0;border:0}#main .ld-wh legend{font-weight:700;font-size:17px;padding:0}#main .ld-wh .ld-ck{font-weight:600}
+#main #ldBg{padding-top:14px;border-top:1px solid #E3D3B0}#main #ldBg .ld-b{margin:12px 0 8px}
 @media(min-width:760px){#main .ld-set,#main .ld-two{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#main .ld-a,#main .ld-t{margin-left:0}}

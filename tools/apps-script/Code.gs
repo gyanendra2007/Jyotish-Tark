@@ -1246,8 +1246,10 @@ function voiceSet(b) {
   const m = voiceMap(); m[b.persona] = b.voice; PropertiesService.getScriptProperties().setProperty("CALL_VOICES", JSON.stringify(m));
   return { ok: true, now: voiceNow() };
 }
+// The live show that runs inside Streamlabs has no owner key there, only its own pass: good for the line, the live voice and the free answers, nothing else.
+function livePass(b) { const p = PropertiesService.getScriptProperties().getProperty("LIVE_PASS"); return !!p && p.length > 20 && String(b.pass || "") === p; }
 function voiceTest(b) {
-  if (!callOwner(b)) return { ok: false, error: "owner" };
+  if (!callOwner(b) && !(livePass(b) && /^live/.test(String(b.reel)))) return { ok: false, error: "owner" };
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY"), P = CALL_PERS[b.persona] || CALL_PERS.arjun;
   if (!key) return { ok: false, error: "off" };
   if (VOICES.indexOf(b.voice) < 0) return { ok: false, error: "voice" };
@@ -1532,6 +1534,7 @@ function kundliDesk(b) {
     const f = UrlFetchApp.fetch(SITE + "experts/sample-" + (w === "shadi" ? w : "job") + ".txt?t=" + Date.now(), { muteHttpExceptions: true }); if (f.getResponseCode() !== 200) return { ok: false, error: "sample" };
     return kdDraft({ tv: b.tv, alt: b.alt, mode: b.mode, lang: b.lang, q: Q[w][0], expert: Q[w][1], name: "राहुल", gender: "male", timed: true, care: Q[w][2], ctx: f.getContentText() });
   }
+  if (b.op === "draft" && b.mode !== "paid" && livePass(b)) return kdDraft(b);
   if (!callOwner(b) && !ownerOk(b)) return { ok: false, error: "key" };
   if (b.op === "draft") return kdDraft(b);
   if (b.op === "save") {
@@ -1553,7 +1556,15 @@ function kundliDesk(b) {
 // One row per person: number, first name, birth details, question. The birth details are wiped as soon as the kundali has been shown.
 const LIVE_HEAD = ["id", "token", "no", "ord", "status", "at", "name", "lang", "by", "json", "done_at"];
 function liveLine(b) {
-  const pr = PropertiesService.getScriptProperties(), cc = CacheService.getScriptCache(), own = callOwner(b) || ownerOk(b), op = String(b.op || "");
+  const pr = PropertiesService.getScriptProperties(), cc = CacheService.getScriptCache(), boss = callOwner(b) || ownerOk(b), own = boss || livePass(b), op = String(b.op || "");
+  // the desk (his Chrome) and the show (inside Streamlabs) talk through the cache: orders one way, what is going on the other way
+  if (op === "pass") { if (!boss) return { ok: false, error: "key" }; let p = pr.getProperty("LIVE_PASS"); if (!p || b.renew) { p = rand(32); pr.setProperty("LIVE_PASS", p); } return { ok: true, pass: p }; }
+  if (op === "cmd") { if (!boss) return { ok: false, error: "key" }; let q = []; try { q = JSON.parse(cc.get("live:cmd") || "[]"); } catch (x) { q = []; } q.push({ n: Date.now(), c: String(b.c || "").slice(0, 12), v: b.v }); cc.put("live:cmd", JSON.stringify(q.slice(-8)), 600); return { ok: true }; }
+  if (op === "air") {
+    if (!own) return { ok: false, error: "key" };
+    if (b.st) { const s = JSON.stringify({ at: Date.now(), st: b.st }); if (s.length < 60000) cc.put("live:air", s, 120); let q = []; try { q = JSON.parse(cc.get("live:cmd") || "[]"); } catch (x) { q = []; } return { ok: true, cmds: q, t: Date.now() }; }
+    let a = null; try { a = JSON.parse(cc.get("live:air") || "null"); } catch (x) { a = null; } return { ok: true, st: a ? a.st : null, age: a ? Math.round((Date.now() - a.at) / 1000) : null };
+  }
   const st = (function () { try { return JSON.parse(pr.getProperty("LIVE_LINE") || "{}") || {}; } catch (x) { return {}; } })(), open = st.open !== false;
   const air = (function () { try { return JSON.parse(cc.get("live:now") || "null"); } catch (x) { return null; } })();
   const sh = sheet("Live line", LIVE_HEAD), all = function () { return sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, LIVE_HEAD.length).getValues(); };
