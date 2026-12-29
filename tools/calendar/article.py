@@ -65,16 +65,16 @@ BODY = f'''<style>.ank-t td,.ank-t th{{padding:8px 10px;border-bottom:1px solid 
 s = open("prashna-kundali-kya-hai.html", encoding="utf-8").read(); O = "प्रश्न कुंडली क्या है और किस काम आती है?"
 od = re.search(r'<meta name="description" content="([^"]*)"', s)[1]
 s, n = re.subn(r'(<article class="article-content hindi">).*?(</article>)', lambda m: m[1] + "\n        " + BODY + "\n      " + m[2], s, count=1, flags=re.S); assert n == 1
-s = s.replace(od, D).replace("prashna-kundali-kya-hai", S).replace("images/prashna-kundali.jpg", f"images/{S}.jpg").replace(O, T).replace("2026-12-24", "2026-12-29").replace("December 24, 2026", "December 29, 2026")
+s = s.replace(od, D).replace("prashna-kundali-kya-hai", S).replace("images/prashna-kundali.jpg", "images/dukaan-panchang-calendar-2027.jpg").replace(O, T).replace("2026-12-24", "2026-12-29").replace("December 24, 2026", "December 29, 2026")
 s = re.sub(r'(<meta name="keywords" content=")[^"]*', lambda m: m[1] + "पंचांग कैलेंडर कैसे बनवाएं, दुकान के नाम का कैलेंडर, panchang calendar kaise banwaye, calendar printing price, कैलेंडर छपाई का खर्च, sasta calendar 2027, dukan ka calendar", s)
-s = s.replace('<span class="text-amber-300">प्रश्न कुंडली</span>', '<span class="text-amber-300">पंचांग कैलेंडर</span>').replace('<span class="blog-tag">प्रश्न ज्योतिष</span>', '<span class="blog-tag">पंचांग कैलेंडर</span>').replace('alt="प्रश्न कुंडली का चक्र"', 'alt="दुकान के नाम वाले 2027 पंचांग कैलेंडर के तीन डिज़ाइन" width="1200" height="630"')
+s = s.replace('<span class="text-amber-300">प्रश्न कुंडली</span>', '<span class="text-amber-300">पंचांग कैलेंडर</span>').replace('<span class="blog-tag">प्रश्न ज्योतिष</span>', '<span class="blog-tag">पंचांग कैलेंडर</span>').replace('alt="प्रश्न कुंडली का चक्र"', 'alt="दुकान की दीवार पर टँगा, दुकान के नाम वाला 2027 पंचांग कैलेंडर" width="1200" height="630"')
 s = s.replace("</head>", '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in FAQ]}, ensure_ascii=False) + "</script>\n</head>", 1)
 s = re.sub(r"5\+ years of experience[^<]*", "ज्योतिष तर्क के संस्थापक। वैदिक ज्योतिष, कुंडली और पंचांग पर काम।", s)
 open(S + ".html", "w", encoding="utf-8").write(s); print("प्रश्न" in re.sub(r"<footer.*", "", s, flags=re.S), len(s))
 # list of articles, first place
 b = open("blog.html", encoding="utf-8").read()
 if S not in b:
-    i = b.index("      <!-- Prashna Kundali -->"); j = b.index("</article>", i) + 10; c = b[i:j].replace("Prashna Kundali", "Panchang calendar", 1).replace("prashna-kundali-kya-hai", S).replace("images/prashna-kundali.jpg", f"images/{S}.jpg").replace(O, T).replace("प्रश्न ज्योतिष", "पंचांग कैलेंडर").replace("Dec 24, 2026", "Dec 29, 2026")
+    i = b.index("      <!-- Prashna Kundali -->"); j = b.index("</article>", i) + 10; c = b[i:j].replace("Prashna Kundali", "Panchang calendar", 1).replace("prashna-kundali-kya-hai", S).replace("images/prashna-kundali.jpg", "images/dukaan-panchang-calendar-2027.jpg").replace(O, T).replace("प्रश्न ज्योतिष", "पंचांग कैलेंडर").replace("Dec 24, 2026", "Dec 29, 2026")
     c = re.sub(r'(<p class="text-gray-300 text-sm leading-relaxed">)[^<]*', lambda m: m[1] + "4 तरीक़े, छपाई के दाम, पैसे बचाने की बातें और 10 डिज़ाइन की मुफ़्त PDF।", c); b = b[:i] + c + "\n\n" + b[i:]; open("blog.html", "w", encoding="utf-8").write(b)
 x = open("sitemap.xml", encoding="utf-8").read()
 if S not in x: x = x.replace("  <url><loc>https://jyotishtark.in/prashna-kundali-kya-hai.html", f"  <url><loc>https://jyotishtark.in/{S}.html</loc><lastmod>2026-12-29</lastmod></url>\n  <url><loc>https://jyotishtark.in/prashna-kundali-kya-hai.html", 1); open("sitemap.xml", "w", encoding="utf-8").write(x)
