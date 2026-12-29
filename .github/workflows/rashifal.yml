@@ -21,6 +21,12 @@ jobs:
         with: { node-version: 20 }
       - name: Make the pages that are due
         run: python3 tools/auto/update_rashifal.py
+      - name: Today's panchang in the plain HTML of the main panchang pages (for search engines and AI assistants)
+        continue-on-error: true
+        run: |
+          npm install --no-save --silent jsdom@26
+          node tools/auto/panchang_static.js
+          rm -rf node_modules package-lock.json
       - name: Web Stories — today's rashifal, and festival / eclipse / transit stories that are due (Google Discover)
         run: |
           npm install --no-save --silent astronomy-engine@2.1.19 amphtml-validator
