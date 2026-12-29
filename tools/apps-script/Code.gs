@@ -1557,7 +1557,7 @@ function kdDraft(b) {
     if (!/^(en|bn)$/.test(b.lang || "")) want.forEach(function (k) { if (/^(BASIS|RULES|SURE)$/.test(k)) return; KD_EASY.forEach(function (x) { o[k] = o[k].replace(x[0], x[1]); }); hard += (o[k].match(KD_HARD) || []).length; });
     o.SURE = (o.SURE.toLowerCase().match(/high|medium|low/) || ["medium"])[0]; if (!b.timed && o.SURE === "high") o.SURE = "medium";
     const said = want.filter(function (k) { return !/^(BASIS|RULES|SURE)$/.test(k); });
-    const sure = said.filter(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|(^|[^अ])निश्चित|पक्क[ाी] (मिले|हो)|पूरी (उम्मीद|संभावना)|गारंटी|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
+    const sure = said.filter(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|(^|[^अ])निश्चित|पक्क[ाी] (मिले|होग|हो जा)|सफलता (ज़रूर )?मिलेगी|पूरी (उम्मीद|संभावना)|गारंटी|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
     // on the show an explanation has to be one: the same scene twice, or a ritual where a practical step was asked for, counts as a flaw
     if (show) { ["DO1", "DO2"].forEach(function (k) { if (/दान|जल (दें|चढ़ा|दीजिए)|अर्घ्य|मंत्र|चालीसा|पूजा|मंदिर|जाप|दीया|दीपक|mantra|temple|donate|মন্ত্র|মন্দির|পূজা/i.test(o[k])) hard += 4; }); if (o.LIFE1 === o.LIFE2 || o.LIFE2 === o.LIFE3 || o.MEAN1 === o.MEAN2) hard += 6; }
     const got = { ok: true, s: o, by: r.by + (tried.length ? " (" + tried.join(" · ") + ")" : ""), sure: sure, hard: hard, ms: Date.now() - t0 };
