@@ -2,9 +2,8 @@
 (function () {
   "use strict";
   var $ = function (i) { return document.getElementById(i); }, st = $("st"), NS = "http://www.w3.org/2000/svg", cur = {}, lv = [], bc = null;
-  function fit() { var k = Math.min(innerWidth / 1920, innerHeight / 1080); $("fit").style.transform = "scale(" + k + ") translate(-50%,-50%)"; }
+  function fit() { var k = Math.min(innerWidth / 1080, innerHeight / 1920); $("fit").style.transform = "scale(" + k + ") translate(-50%,-50%)"; }
   addEventListener("resize", fit); fit();
-  setInterval(function () { $("ck").textContent = new Date().toLocaleTimeString("hi-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); }, 1000);
 
   // the North Indian chart: twelve fields, the first one at the top in the middle
   var F = [[300, 0, 450, 150, 300, 300, 150, 150], [0, 0, 300, 0, 150, 150], [0, 0, 150, 150, 0, 300], [0, 300, 150, 150, 300, 300, 150, 450], [0, 300, 150, 450, 0, 600], [0, 600, 150, 450, 300, 600], [150, 450, 300, 300, 450, 450, 300, 600], [300, 600, 450, 450, 600, 600], [450, 450, 600, 300, 600, 600], [300, 300, 450, 150, 600, 300, 450, 450], [450, 150, 600, 0, 600, 300], [300, 0, 600, 0, 450, 150]];
@@ -36,12 +35,11 @@
   function put(e, t) { if (e.textContent === t) return; e.textContent = t; e.classList.remove("swap"); void e.offsetWidth; e.classList.add("swap"); }
   function show(s) {
     st.dataset.kind = s.kind || "idle"; st.dataset.list = s.rows && s.rows.length ? 1 : 0;
-    put($("who"), s.who || ""); put($("q"), s.q || ""); $("q").classList.toggle("long", (s.q || "").length > 90 && s.kind === "person");
+    put($("who"), s.who || ""); put($("q"), s.q || ""); $("q").classList.toggle("long", (s.q || "").length > 78 && s.kind === "person");
     put($("h"), s.h || ""); put($("tx"), s.text || ""); var n = (s.text || "").length; $("tx").className = "swap" + (n > 330 ? " s" : n > 230 ? " m" : n < 130 ? " b" : "");
-    $("wh").hidden = !s.when; $("wh").textContent = s.when || "";
+    $("wh").hidden = !s.when; $("wh").textContent = s.when || ""; $("wh").dataset.l = s.lang === "en" ? "Good time: " : s.lang === "bn" ? "ভালো সময়: " : "अच्छा समय: ";
     if (s.kind === "person" && s.hd) { if (cur.key !== s.key) { chart(s.hd, true); } glow(s.k === "chart" ? "" : s.text, s.hd); $("hd").textContent = s.hd.line; }
     var L = $("ls"), js = JSON.stringify(s.rows || []); if (L.dataset.j !== js) { L.dataset.j = js; L.textContent = ""; (s.rows || []).forEach(function (r) { var d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b"); a.textContent = r[0]; b.textContent = r[1]; d.append(a, b); L.appendChild(d); }); }
-    if (cur.link !== s.link) { $("qr").innerHTML = s.link && window.JTQR ? window.JTQR("https://" + s.link, 128) : ""; }
     $("jn").textContent = s.join || ""; $("ju").textContent = s.shown || "";
     var N = $("nx"); N.textContent = ""; if (s.next && s.next.length) { N.append("अगला: "); s.next.forEach(function (x, i) { var b = document.createElement("b"); b.textContent = x; if (i) N.append(", "); N.appendChild(b); }); if (s.more) { N.append(document.createElement("br"), s.more); } }
     cur = s;

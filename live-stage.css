@@ -1,15 +1,26 @@
-/* live-stage.html: the picture that goes to YouTube, drawn at 1920x1080 and scaled to the window */
+/* live-stage.html: the upright picture that goes to YouTube, drawn at 1080x1920 and scaled to the window.
+   On a phone the YouTube chat lies over the lower part, so everything to be read stands in the upper two thirds. */
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:#2A0A0C}
-#fit{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
-#st{position:relative;width:1920px;height:1080px;overflow:hidden;background:#4A1014;color:#FFF6E2;font:600 34px/1.5 Mukta,'Hind Siliguri',sans-serif}
-#st header{position:absolute;left:48px;right:48px;top:0;height:112px;display:flex;align-items:center;gap:20px;border-bottom:2px solid #7C2A2C}
+html,body{height:100%;overflow:hidden;background:#4A1014}
+#fit{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:0 0}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:#4A1014;color:#FFF6E2;font:600 40px/1.45 Mukta,'Hind Siliguri',sans-serif}
+#st header{position:absolute;left:48px;right:48px;top:104px;height:84px;display:flex;align-items:center;gap:16px}
+#st header img{width:72px;height:72px}
 .br{font:400 46px/1 'Tiro Devanagari Hindi',serif;color:#FFE3A6}
-.ai{margin-left:26px;padding:8px 26px 6px;border-radius:8px;background:#E8A33A;color:#36090C;font-weight:800;font-size:32px;line-height:1.35}
-.ck{margin-left:auto;font-size:32px;color:#F0D3AE;font-variant-numeric:tabular-nums}
-.kund{position:absolute;left:48px;top:140px;width:760px}
-.paper{width:760px;height:690px;padding:22px 57px;background:#FFF4DA;border-radius:10px}
-#ch{display:block;width:646px;height:646px}
+.ai{margin-left:auto;padding:9px 22px 6px;border-radius:8px;background:#E8A33A;color:#36090C;font-weight:800;font-size:33px;line-height:1.35}
+.join{position:absolute;left:0;right:0;top:206px;height:78px;display:flex;align-items:center;justify-content:center;gap:18px;background:#FFF4DA;color:#5A1414;font-size:37px;white-space:nowrap}
+.join b{font-weight:600}.join span{font-weight:800;font-size:42px}
+.talk{position:absolute;left:48px;right:48px;top:308px;height:566px;display:flex;flex-direction:column}
+.who{flex:none;font-size:35px;font-weight:700;color:#F3B95B}
+.q{flex:none;font:400 50px/1.32 'Tiro Devanagari Hindi','Tiro Bangla',serif;max-height:134px;overflow:hidden;overflow-wrap:anywhere}
+.q.long{font-size:38px;max-height:152px}
+.say{margin-top:18px;padding-top:16px;border-top:2px solid #7C2A2C;flex:1;min-height:0;overflow:hidden}
+.say h2{font-size:35px;line-height:1.3;font-weight:800;color:#F3B95B}
+.say p{margin-top:4px;font-size:47px;line-height:1.42;font-weight:600}
+.say p.b{font-size:56px;line-height:1.4}.say p.m{font-size:40px}.say p.s{font-size:34px}
+.kund{position:absolute;left:48px;right:48px;top:890px}
+.paper{width:640px;height:600px;margin:0 auto;padding:20px 40px;background:#FFF4DA;border-radius:10px}
+#ch{display:block;width:560px;height:560px}
 #ch .ln{fill:none;stroke:#7A1F1F;stroke-width:3.2;stroke-linejoin:round}
 #ch .hs{fill:#E8A33A;opacity:0;transition:opacity .6s}
 #ch .hs.on{opacity:.5}
@@ -19,34 +30,24 @@ html,body{height:100%;overflow:hidden;background:#2A0A0C}
 #ch .pl.on{fill:#C2260C}
 #ch .dot{fill:#C2260C;opacity:0;transition:opacity .4s}
 #ch .dot.on{opacity:1}
-#hd{margin-top:12px;text-align:center;white-space:nowrap;font-size:30px;line-height:1.35;color:#FFE3A6}
-.talk{position:absolute;left:860px;right:48px;top:140px;height:760px;display:flex;flex-direction:column}
-.who{font-size:33px;font-weight:700;color:#F3B95B}
-.q{font:400 48px/1.35 'Tiro Devanagari Hindi','Tiro Bangla',serif;color:#FFF6E2;margin-top:4px;max-height:195px;overflow:hidden;overflow-wrap:anywhere}
-.q.long{font-size:37px}
-.say{margin-top:30px;padding-top:26px;border-top:2px solid #7C2A2C;flex:1;min-height:0;overflow:hidden}
-.say h2{font-size:33px;line-height:1.3;font-weight:800;color:#F3B95B}
-.say p{margin-top:8px;font-size:50px;line-height:1.5;font-weight:600}
-.say p.b{font-size:60px;line-height:1.45}.say p.m{font-size:42px}.say p.s{font-size:36px}
-.who,.q{flex:none}
-.when{align-self:flex-start;margin-top:14px;padding:10px 26px 8px;border-radius:8px;background:#FFF4DA;color:#5A1414;font-weight:800;font-size:36px}
+#hd{margin-top:12px;text-align:center;white-space:nowrap;font-size:34px;line-height:1.35;color:#FFE3A6}
+.when{position:absolute;left:0;right:0;top:1562px;text-align:center;font-weight:800;font-size:42px;color:#FFF6E2}
+.when::before{content:attr(data-l);color:#F3B95B;font-weight:600}
+#st footer{position:absolute;left:48px;right:48px;top:1640px;display:flex;align-items:center;gap:24px}
+.next{flex:1;font-size:35px;line-height:1.4;color:#F0D3AE}.next b{color:#FFF6E2}
+#wv{flex:none;width:230px;height:54px}
 .list{display:none}
-#st footer{position:absolute;left:48px;right:48px;bottom:38px;height:128px;display:flex;align-items:center;gap:28px}
-.qr{width:128px;height:128px;border-radius:8px;overflow:hidden;background:#fff;flex:none}.qr:empty{display:none}.qr svg{display:block;width:128px;height:128px}
-.join b{display:block;font-size:37px;line-height:1.3;font-weight:800;color:#FFF6E2}.join span{font-size:32px;color:#F3B95B}
-.next{margin-left:auto;text-align:right;font-size:30px;line-height:1.4;color:#F0D3AE}.next b{color:#FFF6E2}
-#wv{flex:none;width:210px;height:49px}
-.note{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:20px;font-weight:500;color:#D9B08E}
-/* without a kundali: one wide column */
+.note{position:absolute;left:48px;right:48px;top:1762px;text-align:center;font-size:27px;line-height:1.4;font-weight:500;color:#E3BE9C}
+/* without a kundali: the words get the whole upper part */
 #st:not([data-kind=person]) .kund{display:none}
-#st:not([data-kind=person]) .talk{left:150px;right:150px;top:150px}
-#st:not([data-kind=person]) .q{font-size:72px;color:#FFE3A6}
-#st:not([data-kind=person]) .say{flex:none}
-#st:not([data-kind=person]) .list{display:grid;gap:0;margin-top:26px}
-.list div{display:flex;gap:40px;padding:20px 0;border-bottom:2px solid #7C2A2C;font-size:46px;line-height:1.35}.list div span{flex:0 0 380px;color:#F3B95B}
+#st:not([data-kind=person]) .talk{top:350px;height:1150px}
+#st:not([data-kind=person]) .q{font-size:86px;line-height:1.25;max-height:330px;color:#FFE3A6}
+#st:not([data-kind=person]) .say{margin-top:30px;padding-top:28px}
+#st:not([data-kind=person]) .say p{font-size:54px;line-height:1.5}#st:not([data-kind=person]) .say p.b{font-size:62px}#st:not([data-kind=person]) .say p.s{font-size:47px}
+#st[data-list="1"] .say{flex:none}
 #st[data-list="1"] .say p{display:none}
-#st:not([data-kind=person]) .say p{font-size:50px}#st:not([data-kind=person]) .say p.b{font-size:60px}
+#st[data-list="1"] .list{display:block;margin-top:8px}
+.list div{padding:22px 0;border-bottom:2px solid #7C2A2C;font-size:50px;line-height:1.3}.list span{display:block;font-size:36px;color:#F3B95B}
 .swap{animation:sw .45s ease-out}@keyframes sw{from{opacity:0}to{opacity:1}}
-#go{position:absolute;inset:0;display:grid;place-items:center;background:#2A0A0Cdd;color:#FFF6E2;font:700 28px Mukta,sans-serif;text-align:center;padding:30px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.swap{animation:none}#st *{transition:none!important}}
