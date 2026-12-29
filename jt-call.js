@@ -175,7 +175,7 @@
   var WB = 0;
   function walletLine() {
     WB = 0; var h = box && box.querySelector("[data-w]"); if (!h || !lsGet("jt-acct", "")) return;
-    script("jt-wallet.js?v=1").then(function () { return window.JTWallet.bal(true); }).then(function (x) {
+    script("jt-wallet.js?v=2").then(function () { return window.JTWallet.bal(true); }).then(function (x) {
       if (!(x > 0) || !h.isConnected) return; WB = x;
       h.innerHTML = '<label class="jtc-keep"><input type="checkbox" data-wal checked><span>' + T("वॉलेट से दें (₹" + x + " हैं)", "Pay from your wallet (₹" + x + " in it)", "ওয়ালেট থেকে দিন (₹" + x + " আছে)") + "</span></label>";
     }).catch(function () { /* */ });
@@ -193,7 +193,7 @@
     if (wal && buy.busy) return; buy.busy = wal;
     er.textContent = wal ? T("वॉलेट से दे रहे हैं…", "Paying from your wallet…", "ওয়ালেট থেকে দেওয়া হচ্ছে…") : T("भुगतान खुल रहा है…", "Opening payment…");
     track("call_buy_click", { product: product, minutes: product === "aicall" ? 10 : qty });
-    script("jt-checkout.js?v=53").then(function () {
+    script("jt-checkout.js?v=54").then(function () {
       return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, wallet: wal, token: wal ? window.JTWallet.token() : undefined, lang: EN || BN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
     }).then(function (r) {
       buy.busy = false; if (r && r.order_id) addCall(r.order_id);

@@ -127,7 +127,7 @@ window.JTCheckout = (function () {
     let a = null; try { a = JSON.parse(ls.get("jt-acct") || "null"); } catch (e) { a = null; }
     if (!a || !a.token) return Promise.resolve(null);
     if (window.JTWallet) return Promise.resolve(window.JTWallet);
-    return new Promise((y) => { const s = document.createElement("script"); s.src = SITE_ROOT() + "jt-wallet.js?v=1"; s.onload = () => y(window.JTWallet || null); s.onerror = () => y(null); document.head.appendChild(s); });
+    return new Promise((y) => { const s = document.createElement("script"); s.src = SITE_ROOT() + "jt-wallet.js?v=2"; s.onload = () => y(window.JTWallet || null); s.onerror = () => y(null); document.head.appendChild(s); });
   }
   function pay(product, d, opts) { return payDirect(product, d, opts); }
   function payDirect(product, d, opts) {

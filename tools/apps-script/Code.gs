@@ -70,10 +70,12 @@ const PRODUCTS = {
   videsh:   { name: "Foreign travel & settlement report", page: "kundali-form.html", inr: 99, usd: null },
   shiksha:  { name: "Education report",    page: "kundali-form.html",       inr: 99,  usd: null },
   mahinaauto: { name: "Mera Mahina - monthly auto-pay", page: "mera-mahina.html", inr: 49, usd: null, sub: true },  // Razorpay subscription, see setupAutopay()
-  member:   { name: "Jyotish Expert membership", page: "account.html", inr: 99, usd: null, sub: true },  // ₹1 for one day, then ₹99 a month by auto-pay; see memStart()
+  member:   { name: "Jyotish Expert membership", page: "account.html", inr: 99, usd: null, sub: true },  // the old ₹1 day + ₹99 a month by auto-pay; not sold since 29 Dec 2026 (MEM_AUTO), running ones go on
   wallet:   { name: "Wallet top-up", page: "account.html", inr: 1, usd: null, svc: true },  // qty = rupees (W_MIN to W_MAX); see wTopup()
-  chatd:    { name: "Chat, 3 days",  page: "account.html", inr: 29, usd: null, svc: true, days: 3 },    // one payment, no auto-pay; opens in passOpen()
-  chatm:   { name: "Chat, 30 days", page: "account.html", inr: 99, usd: null, svc: true, days: 30 },
+  chata:    { name: "Chat, 1 day",   page: "account.html", inr: 11, usd: null, svc: true, days: 1 },    // the chat packs: one payment, no auto-pay; open in passOpen()
+  chatd:    { name: "Chat, 3 days",  page: "account.html", inr: 29, usd: null, svc: true, days: 3 },
+  chatf:    { name: "Chat, 14 days", page: "account.html", inr: 99, usd: null, svc: true, days: 14 },   // only after a 3-day pack has ended; see passMore()
+  chatm:    { name: "Chat, 30 days", page: "account.html", inr: 99, usd: null, svc: true, days: 30 },   // not sold since 29 Dec 2026; packs already bought go on
   aicall:   { name: "AI voice call 10 min", page: "index.html",         inr: 99,   usd: null, svc: true },  // ₹99 = 10 minutes (unused minutes stay for the next call)
   aimin:    { name: "AI voice call minutes", page: "index.html",        inr: 11,   usd: null, svc: true },  // ₹11 a minute; qty = minutes (3–60)
   aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // sold until 26 Dec 2026; questions already bought still work
@@ -198,6 +200,7 @@ function create(b) {
     const who = b.token ? acBySession(b.token) : null; if (!who) return { ok: false, error: "session" };
     const cur0 = memSync(String(who.v[0]).toLowerCase(), true);
     if (cur0.active && (cur0.live || cur0.until - Date.now() > 7 * 864e5)) return { ok: false, error: "active", mem: cur0 };
+    if (b.product === "chatm" || (b.product === "chatf" && !cur0.more)) return { ok: false, error: "early", more: cur0.more };   // the 14-day pack comes after a 3-day one
     b.email = String(who.v[0]).toLowerCase(); b.name = b.name || who.v[1] || "Member"; b.extra = {};
   }
   const phone = cleanPhone(b.phone);
@@ -639,7 +642,7 @@ function aiQuota(b) {
     if (b.mode === "tarot" || b.persona === "tara") { const tu = aqRow("tarot:" + fkey).used; if (tu < TAROT_FREE) return { ok: true, key: "tarot:" + fkey, left: TAROT_FREE - tu - 1 + credits + gl }; }
     if (gl > 0) return { ok: true, key: "rq:" + gift.v[0], left: gl - 1 + credits };
     if (use) return { ok: true, key: use, left: credits - 1 };
-    return { ok: false, error: m && m.active ? "day" : "pay", mem: true, signed: !!who, trial: !m || m.trial_ok };
+    return { ok: false, error: m && m.active ? "day" : "pay", mem: true, signed: !!who, trial: MEM_AUTO && (!m || m.trial_ok), more: !!(m && m.more) };
   }
   const freeUsed = aqRow(fkey).used;
   if (freeUsed < AI_FREE) return { ok: true, key: fkey, left: AI_FREE - freeUsed - 1 + credits };
@@ -650,12 +653,14 @@ function aiQuota(b) {
 }
 
 // ------------------------------------------------------------------ chat membership (26 Dec 2026, decided by the site owner)
+// Since 29 Dec 2026 the chat is sold only as packs with one payment and no renewal: ₹11 for 1 day, ₹29 for 3 days, and ₹99 for 14 days,
+// which is offered only after a 3-day (or longer) pack has ended. MEM_AUTO = false: nobody new gets the auto-pay below; the ones that run go on and can be stopped.
 // ₹1 for one day, then ₹99 a month by Razorpay auto-pay, MEM_DAY questions a day, at most SUB_MONTHS months. Signed-in accounts only.
 // The ₹1 is an add-on of the subscription and the first ₹99 is taken MEM_TRIAL_H hours later (start_at). One trial per account and per phone.
 // "I don't like it" during the trial: the auto-pay is cancelled and the ₹1 goes back by itself. Tarot: TAROT_FREE questions without login.
 // MEMBER_ON = false brings back the older "11 free questions, then ₹11" way.
-const MEMBER_ON = true, MEM_DAY = 30, MEM_TRIAL_H = 24, MEM_GRACE = 2 * 864e5, TAROT_FREE = 3, SHEET_MEM = "AI Members";
-const MHEAD = ["Email", "Name", "Phone", "Order ID", "Subscription", "Status", "Trial taken", "Trial ends", "Open until", "Next charge", "Day", "Used that day", "Questions in all", "Months paid", "Refund", "Checked", "Started"];
+const MEMBER_ON = true, MEM_AUTO = false, MEM_DAY = 30, MEM_TRIAL_H = 24, MEM_GRACE = 2 * 864e5, TAROT_FREE = 3, SHEET_MEM = "AI Members";
+const MHEAD = ["Email", "Name", "Phone", "Order ID", "Subscription", "Status", "Trial taken", "Trial ends", "Open until", "Next charge", "Day", "Used that day", "Questions in all", "Months paid", "Refund", "Checked", "Started", "Long pack"];
 function memPlan() {
   const pr = PropertiesService.getScriptProperties(), id = String(pr.getProperty("RZP_KEY_ID") || ""), m = String(pr.getProperty("RZP_PLAN_MEMBER") || "").split("|");
   if (payMode() !== "razorpay" || !/^rzp_live_/.test(id)) return "";
@@ -684,7 +689,7 @@ function memUntil(j, old, trialEnd) {
 function memOut(v) {
   const now = Date.now(), until = v ? num0(v[8]) : 0, te = v ? num0(v[7]) : 0, st = v ? String(v[5]) : "";
   return { active: until > now, status: st, live: /^(authenticated|active|pending)$/.test(st), trial: te > now && until > now, trial_ends: te, until: until, next: v ? num0(v[9]) : 0, used: v && v[10] === memDay() ? num0(v[11]) : 0,
-    limit: MEM_DAY, trial_ok: !v || !v[6], refund: v ? String(v[14] || "") : "", order: v ? String(v[3]) : "", months: v ? num0(v[13]) : 0 };
+    limit: MEM_DAY, trial_ok: MEM_AUTO && (!v || !v[6]), more: passMore(v), refund: v ? String(v[14] || "") : "", order: v ? String(v[3]) : "", months: v ? num0(v[13]) : 0 };
 }
 function memSync(email, fresh, oid) {
   let r = memRow(email); if (!r.row || !r.v[4]) return memOut(r.v);
@@ -730,6 +735,7 @@ function memStart(b) {
   if (p10.length !== 10) return { ok: false, error: "phone" };
   if (b.agree !== true) return { ok: false, error: "agree" };
   const cur = memSync(email, true); if (cur.active && (cur.live || /^(wallet|pass)$/.test(cur.status))) return { ok: true, active: true, mem: cur };
+  if (!MEM_AUTO) return { ok: false, error: "sub off" };
   const plan = memPlan(); if (!plan) return { ok: false, error: "sub off" };
   // the same phone cannot take the ₹1 day again with another account
   const sh = sheet(SHEET_MEM, MHEAD), n = sh.getLastRow() - 1, taken = n > 0 && sh.getRange(2, 1, n, 7).getValues().some(function (x) { return x[6] && (String(x[0]) === email || String(x[2]).replace(/\D/g, "").slice(-10) === p10); });
@@ -771,13 +777,15 @@ function memStop(email, back) {
   try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Membership stopped — " + r0.v[1], r0.v[1] + " (" + email + ") stopped the chat membership" + (back ? "; ₹1 refund: " + ref : "") + ".\nNothing for you to do" + (ref === "ask owner" ? " except the ₹1 refund (see the other email)." : ".")); } catch (x) { /* */ }
   return { ok: true, refund: ref ? (ref === "ask owner" ? "later" : "done") : "", mem: memOut(memRow(email).v) };
 }
-// 3 or 30 days of chat bought once (chatd, chatm): opens the chat one time per order, however often the order is checked; no auto-pay
+// may this account buy the 14-day pack? Yes once a pack of 3 days or more, or an older membership, has ended
+function passMore(v) { return !!v && !(num0(v[8]) > Date.now()) && !v[14] && (num0(v[17]) >= 3 || num0(v[13]) > 0 || /^JTCHAT[DM]\d/.test(String(v[3]))); }
+// a chat pack (chata, chatd, chatf): opens the chat one time per order, however often the order is checked; no auto-pay
 function passOpen(v) {
   const email = String(v[14] || "").toLowerCase(), days = num0((PROD(v[2]) || {}).days); if (!email || !days) return;
   rfLock(function () {
     const x = memRow(email), m = x.v || [email, "", "", "", "", "", "", 0, 0, 0, "", 0, 0, 0, "", 0, ""], now = Date.now(); if (String(m[3]) === String(v[1])) return;
     m[1] = clip(v[12] || m[1] || "Member", 100); m[2] = "'" + String(v[13] || m[2]).replace(/\D/g, "").slice(-10);
-    m[3] = v[1]; m[4] = ""; m[5] = "pass"; m[7] = 0; m[8] = Math.max(now, num0(m[8])) + days * 864e5; m[9] = 0; m[13] = num0(m[13]); m[14] = ""; m[15] = now; m[16] = new Date();
+    m[3] = v[1]; m[4] = ""; m[5] = "pass"; m[7] = 0; m[8] = Math.max(now, num0(m[8])) + days * 864e5; m[9] = 0; m[13] = num0(m[13]); m[14] = ""; m[15] = now; m[16] = new Date(); m[17] = Math.max(num0(m[17]), days);
     if (x.row) { x.v = m; memPut(x); } else x.sh.appendRow(m); SpreadsheetApp.flush();
   });
 }
@@ -803,14 +811,14 @@ function memAct(b) {
   const op = String(b.op || "info"), who = b.token ? acBySession(b.token) : null, email = who ? String(who.v[0]).toLowerCase() : "";
   if (op === "start") return memStart(b);
   if (op === "check") return memCheck();
-  if (op === "wallet") return who ? memWallet(b, who, email) : { ok: false, error: "session" };
+  if (op === "wallet") return MEM_AUTO && who ? memWallet(b, who, email) : { ok: false, error: who ? "sub off" : "session" };
   if (op === "stop") return who ? memStop(email, b.back === true) : { ok: false, error: "session" };
   if (op === "info") {
     const m = who ? memSync(email, b.fresh === true) : memOut(null), o = { ok: true, on: MEMBER_ON, signed: !!who, mem: m, price: PRODUCTS.member.inr, months: SUB_MONTHS };
     if (!m.active) { const q = aiQuota({ token: b.token, sid: b.sid, aiq: b.aiq, owner: b.owner }); o.can = !!q.ok; }   // gift or older ₹11 questions, or the owner
     else o.can = m.used < MEM_DAY;
     if (who && !m.active) try { o.wallet = wBal(email).INR; } catch (x) { /* the wallet is optional */ }
-    o.p3 = PRODUCTS.chatd.inr; o.p30 = PRODUCTS.chatm.inr;
+    o.p1 = PRODUCTS.chata.inr; o.p3 = PRODUCTS.chatd.inr; o.p14 = PRODUCTS.chatf.inr;
     return o;
   }
   return { ok: false, error: "op" };
@@ -1606,7 +1614,7 @@ function qaLog(b, q, text, lang, own) {
   sh.appendRow([new Date(), conv, b.channel ? "WhatsApp" : b.mode === "tarot" ? "टैरो" : b.mode === "kpq" ? "प्रश्न कुंडली" : "चैट", QA_P[b.mode === "tarot" ? "tara" : b.persona] || clip(b.persona, 12), qaLang(ask), clip(b.page, 80), cq, a, b.mode === "tarot" ? "" : /PLANETS|^Birth number|SUB LORD|KP /m.test(String(b.ctx || "")) ? "हाँ" : "नहीं", "", "", own ? "आपका अपना सवाल" : "", ""]);
 }
 // a question that got no answer (free ones used up, service busy …) is in the list too, with the reason
-const QA_MISS = { pay: "सदस्यता नहीं थी, ₹1 वाला कार्ड दिखा", day: "आज के 30 प्रश्न पूरे थे", "slow-down": "एक घंटे में बहुत सवाल पूछे", busy: "AI व्यस्त था" };
+const QA_MISS = { pay: "चैट का पैक नहीं था, ₹11 / ₹29 वाला कार्ड दिखा", day: "आज के 30 प्रश्न पूरे थे", "slow-down": "एक घंटे में बहुत सवाल पूछे", busy: "AI व्यस्त था" };
 function qaMissKey(conv, cq) { return "qm:" + sha256(conv + "|" + cq).slice(0, 30); }
 function qaMiss(b, err) {
   err = String(err || ""); if (b.redo || b.again || b.mode && b.mode !== "tarot" || /^(empty|redo|ai-off)$/.test(err)) return;

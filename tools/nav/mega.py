@@ -1,5 +1,5 @@
 """Header menu for every page: a few top links + a "Tools" mega menu with cards, and a card-grid mobile menu.
-usage: python3 tools/nav/mega.py   (safe to re-run; rewrites <nav class="jt-nav"> and <nav id="mobileNav"> in place)"""
+usage: python3 tools/nav/mega.py   (run tools/nav/reports.py after it; safe to re-run; rewrites <nav class="jt-nav"> and <nav id="mobileNav"> in place)"""
 import re, glob, os
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CHEV = '<svg class="jt-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'

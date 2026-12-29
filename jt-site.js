@@ -237,7 +237,7 @@ window.JT_UPI_OFF = false;
     }
   }
   window.addEventListener("jt-acct", function () { try { acctBtn(); } catch (e) { /* */ } });
-  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=15"; s.defer = true; document.head.appendChild(s); } }
+  function acctLoad() { if (acct() && !window.JTACC && !document.querySelector('script[src*="jt-account.js"]')) { var s = document.createElement("script"); s.src = siteRoot() + "jt-account.js?v=17"; s.defer = true; document.head.appendChild(s); } }
 
   var WA = "919236491389";
   // ---------- simple UPI box (consultation, any old payment-form link) ----------
@@ -253,7 +253,7 @@ window.JT_UPI_OFF = false;
     a15: "calla", a30: "callb", a60: "callc", v30: "videoa", v60: "videob", k30: "kpack", rem: "remedy", p1: "meet", p2: "visit" };
   function loadCheckout() {
     if (window.JTCheckout) return Promise.resolve(window.JTCheckout);
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=53"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=54"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
   }
   function loadSlots() {
     if (window.JTSlots) return Promise.resolve(window.JTSlots);
@@ -480,7 +480,7 @@ window.JT_UPI_OFF = false;
     var fab = document.createElement("button");
     fab.type = "button"; fab.id = o.btnId; fab.className = "jtx-fab no-print"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", o.panelId);
     fab.setAttribute("aria-label", L("ज्योतिष एक्सपर्ट खोलें — कुछ भी पूछिए", "Open Jyotish Expert — ask anything"));
-    fab.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 5h15v11H11l-4.500 4v-4h-2z"/><path d="M8 9h8M8 12.200h5"/></svg><span class="jtx-fab-t" data-s="' + L("पूछें", "Ask", "জিজ্ঞাসা") + '"><b>' + L("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b><small>" + L("₹1 में एक दिन", "₹1 for one day") + "</small></span>";
+    fab.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 5h15v11H11l-4.500 4v-4h-2z"/><path d="M8 9h8M8 12.200h5"/></svg><span class="jtx-fab-t" data-s="' + L("पूछें", "Ask", "জিজ্ঞাসা") + '"><b>' + L("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b><small>" + L("पहली झलक मुफ़्त", "First look free") + "</small></span>";
     fabRoom();
     var back = document.createElement("div"); back.className = "jtx-back no-print";
     var panel = document.createElement("div");
@@ -697,7 +697,7 @@ window.JT_UPI_OFF = false;
         '<button type="button" class="jt-ad-x" data-ad-close aria-label="' + L("बंद करें", "Close") + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
         '<div class="jt-ad-k">' + H.map(function (h, i) { return '<button type="button" class="jt-ad-h jt-ad-' + h[0] + '" data-ad-h="' + i + '"><b>' + h[1] + "</b>" + (h[2] ? "<span>" + h[2] + "</span>" : "") + "</button>"; }).join("") +
         '<svg viewBox="0 0 340 340" fill="none" aria-hidden="true"><path class="g" d="M1.5 1.5h337v337h-337zM0 0l85 85M340 0l-85 85M0 340l85-85M340 340l-85-85M170 0L340 170L170 340L0 170z"/><path class="m" d="M85 85l170 170M255 85L85 255"/></svg></div>' +
-        '<p class="jt-ad-n">' + L("ज्योतिष एक्सपर्ट से चैट: ₹1 में एक दिन।", "Chat with our Jyotish Expert: ₹1 for one day.") + '</p>' +
+        '<p class="jt-ad-n">' + L("AI ज्योतिषी से चैट: ₹11 में 1 दिन, ₹29 में 3 दिन।", "Chat with our AI astrologer: ₹11 for 1 day, ₹29 for 3 days.") + '</p>' +
         '<div class="jt-ad-me"><img src="' + siteRoot() + 'images/ui/gyanendra.webp" alt="" width="54" height="54"><p><b>' + L("ज्ञानेंद्र जी से बात", "Gyanendra ji") + "</b><br>" + L("ऑडियो कॉल ₹301 से", "Audio call from ₹301") + '</p><a href="' + siteRoot() + (EN || BNP ? "en/" : "") + 'consultation.html#plan">' + L("समय चुनें", "Pick a time") + "</a></div>" +
         '</div>';
       o.addEventListener("click", function (e) {
@@ -773,7 +773,7 @@ window.JT_UPI_OFF = false;
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=172"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=173"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -973,7 +973,7 @@ window.JT_UPI_OFF = false;
 })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=53";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=54";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=16";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
@@ -1076,7 +1076,7 @@ window.JT_UPI_OFF = false;
 (function () {
   function go() {
     if (!document.querySelector("[data-jt-experts],[data-jt-exp-strip],[data-jt-expert]") && !/[?&]ask=(meera|arjun|devvrat|tara)\b/.test(location.search)) return;
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-experts.js?v=6"; s.defer = true; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-experts.js?v=7"; s.defer = true; document.head.appendChild(s);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();

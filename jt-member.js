@@ -1,9 +1,11 @@
-/* Jyotish Tark: the chat membership. ₹1 for one day, then ₹99 a month by Razorpay auto-pay; 30 questions a day; Google sign-in.
+/* Jyotish Tark: the chat packs. ₹11 for 1 day, ₹29 for 3 days, one payment, nothing renews; ₹99 for 14 days is offered only after a
+   3-day (or longer) pack has ended. 30 questions a day; Google sign-in. The older ₹1 + ₹99 auto-pay is no longer sold (29 Dec 2026),
+   but those who have it keep it and can stop it on the account page.
    JTMember.info(fresh)          → what the server says (cached for a minute)
-   JTMember.can()                → true when the visitor may ask now (membership, a gift, older bought questions, the owner)
-   JTMember.card(host, {q, why, done, compact}) → the offer: sign in, the plain terms, ₹1. done() runs once the chat is open
-   JTMember.account(host)        → the card on the account page, with "stop" and "₹1 back"
-   The server (memStart / memSync / memStop in tools/apps-script/Code.gs) decides the price and who is a member. */
+   JTMember.can()                → true when the visitor may ask now (a pack, a gift, older bought questions, the owner)
+   JTMember.card(host, {q, why, done}) → the offer: sign in, choose a pack, pay. done() runs once the chat is open
+   JTMember.account(host)        → the card on the account page
+   The server (create / passOpen / passMore / memStop in tools/apps-script/Code.gs) decides the price and who may buy what. */
 window.JTMember = window.JTMember || (function () {
   "use strict";
   var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec";
@@ -46,14 +48,6 @@ window.JTMember = window.JTMember || (function () {
     ".jtm p.gh{margin:4px 0 4px;font-weight:600}.jtm ul.gl{margin:0 0 14px;padding:0;list-style:none}.jtm ul.gl li{position:relative;padding:4px 0 4px 26px}.jtm ul.gl li:before{content:\"\";position:absolute;left:4px;top:10px;width:7px;height:12px;border:solid #7A1F1F;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}" +
     ".jtm ol{margin:0 0 12px;padding:0 0 0 22px;list-style:decimal}.jtm li{margin:0;padding:2px 0;font-size:17px;line-height:1.5;color:#2B1810}";
   function css() { if (document.getElementById("jtmCss")) return; var s = document.createElement("style"); s.id = "jtmCss"; s.textContent = CSS; document.head.appendChild(s); }
-  function terms(trial) {
-    var r = function (a, b) { return "<tr><th scope=\"row\">" + a + "</th><td>" + b + "</td></tr>"; };
-    return "<table><tbody>" + (trial ? r(T("आज", "Today", "আজ"), T("<b>₹1</b>, पूरे 24 घंटे के लिए", "<b>₹1</b>, for a full 24 hours", "<b>₹1</b>, পুরো 24 ঘণ্টার জন্য")) + r(T("24 घंटे बाद", "After 24 hours", "24 ঘণ্টা পরে"), T("<b>₹99 हर महीने</b>, ऑटो-पे से अपने आप", "<b>₹99 a month</b>, by itself through auto-pay", "<b>প্রতি মাসে ₹99</b>, অটো-পে দিয়ে নিজে থেকে"))
-      : r(T("आज से", "From today", "আজ থেকে"), T("<b>₹99 हर महीने</b>, ऑटो-पे से अपने आप", "<b>₹99 a month</b>, by itself through auto-pay", "<b>প্রতি মাসে ₹99</b>, অটো-পে দিয়ে নিজে থেকে"))) +
-      r(T("क्या मिलेगा", "You get", "কী পাবেন"), T("सभी विशेषज्ञों से रोज़ 30 प्रश्न तक", "Up to 30 questions a day, with every expert", "সব বিশেষজ্ঞের কাছে রোজ 30টি পর্যন্ত প্রশ্ন")) +
-      (trial ? r(T("पसंद न आए तो", "If you don't like it", "পছন্দ না হলে"), T("पहले 24 घंटे में अपने खाते से बंद करें, ₹1 भी वापस", "Stop it from your account within the 24 hours and the ₹1 comes back too", "প্রথম 24 ঘণ্টায় নিজের অ্যাকাউন্ট থেকে বন্ধ করুন, ₹1-ও ফেরত")) : "") +
-      r(T("बंद करना", "Stopping", "বন্ধ করা"), T("कभी भी, अपने खाते से या UPI ऐप से", "Any time, from your account or your UPI app", "যেকোনো সময়, নিজের অ্যাকাউন্ট বা UPI অ্যাপ থেকে")) + "</tbody></table>";
-  }
   function link(p) { return ROOT + (EN || BN ? "en/" : "") + p; }
   // what the visitor gets, first for the very question on the screen; only things the experts really do
   function gains(q, tarot) {
@@ -71,54 +65,52 @@ window.JTMember = window.JTMember || (function () {
       T("आसान उपाय, कोई महँगी पूजा या रत्न का दबाव नहीं", "Simple remedies, with no push for costly pujas or gemstones", "সহজ উপায়, দামি পুজো বা রত্নের চাপ নেই"));
     return '<p class="gh">' + T("आपको क्या मिलेगा", "What you get", "আপনি কী পাবেন") + "</p><ul class=\"gl\">" + l.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
   }
+  // days, price and words of a pack; the server has the last word on the price
+  var PACK = {
+    chata: { d: 1, inr: 11, n: ["1 दिन", "1 day", "1 দিন"], t: ["एक सवाल का साफ़ उत्तर चाहिए हो तो।", "When you want a clear answer to one question.", "একটি প্রশ্নের স্পষ্ট উত্তর চাইলে।"] },
+    chatd: { d: 3, inr: 29, n: ["3 दिन", "3 days", "3 দিন"], t: ["पूरी बात समझने और सोचकर दोबारा पूछने के लिए।", "Time to understand it fully, think, and ask again.", "পুরো বিষয়টি বুঝতে, ভেবে আবার জিজ্ঞেস করতে।"] },
+    chatf: { d: 14, inr: 99, n: ["14 दिन", "14 days", "14 দিন"], t: ["बात आगे जारी रखें, जब भी मन में सवाल आए।", "Carry on, whenever a question comes to mind.", "কথা চালিয়ে যান, যখনই মনে প্রশ্ন আসে।"] } };
   function card(host, o) {
     css(); o = o || {}; var why = o.why || {};
     if (why.error === "day") {
       host.innerHTML = '<div class="jtm"><h4>' + T("आज के 30 प्रश्न पूरे हो गए", "Today's 30 questions are used", "আজকের 30টি প্রশ্ন শেষ") + "</h4><p>" + T("कल फिर 30 प्रश्न मिलेंगे। आपका यह सवाल यहीं लिखा रहेगा।", "You get 30 more tomorrow. This question stays here.", "কাল আবার 30টি প্রশ্ন পাবেন। এই প্রশ্নটি এখানেই থাকবে।") + "</p></div>";
       return;
     }
-    var signed = !!token() && why.signed !== false, trial = why.trial !== false;
-    var pick = o.pick || "auto";
-    ga("member_card", { signed: signed ? 1 : 0, trial: trial ? 1 : 0, from: o.from || "" });
-    var opt = function (v, big, name, text) { return '<label class="p"><input type="radio" name="jtmW" value="' + v + '"' + (pick === v ? " checked" : "") + '><span><b><i>' + big + "</i>" + name + "</b><small>" + text + "</small></span></label>"; };
-    host.innerHTML = '<div class="jtm"><h4 tabindex="-1">' + (o.title || (o.q ? T("इस सवाल का पूरा उत्तर", "The full answer to this question", "এই প্রশ্নের পুরো উত্তর") : T("चैट कैसे लेनी है?", "How would you like the chat?", "চ্যাট কীভাবে নেবেন?"))) + "</h4><p>" + (o.lead || (o.q ? T("यह उत्तर सदस्यों को मिलता है। आपका सवाल सँभालकर रखा है, दोबारा लिखना नहीं है।", "This answer is for members. Your question is kept, there is no need to write it again.", "এই উত্তর সদস্যদের জন্য। আপনার প্রশ্ন রাখা আছে, আবার লিখতে হবে না।") : T("ज्योतिष एक्सपर्ट से चैट सदस्यों के लिए है।", "Chat with our Jyotish Experts is for members.", "জ্যোতিষ এক্সপার্টের সঙ্গে চ্যাট সদস্যদের জন্য।"))) + "</p>" + gains(o.q, o.from === "tarot") + '<div class="ps" role="radiogroup" aria-label="' + T("चुनिए", "Choose", "বাছুন") + '">' +
-      opt("auto", trial ? "₹1" : "₹99", trial ? T("एक दिन", "one day", "এক দিন") : T("हर महीने", "a month", "প্রতি মাসে"), trial ? T("24 घंटे बाद ₹99 हर महीने अपने आप कटेंगे। 24 घंटे के अंदर बंद करें तो ₹1 भी वापस।", "After 24 hours ₹99 is taken every month by itself. Stop within 24 hours and the ₹1 comes back too.", "24 ঘণ্টা পরে প্রতি মাসে ₹99 নিজে থেকে কাটবে। 24 ঘণ্টার মধ্যে বন্ধ করলে ₹1-ও ফেরত।") : T("ऑटो-पे से अपने आप। कभी भी बंद करें।", "By itself through auto-pay. Stop any time.", "অটো-পে দিয়ে নিজে থেকে। যেকোনো সময় বন্ধ করুন।")) +
-      opt("chatd", "₹29", T("3 दिन, एक बार", "3 days, one payment", "3 দিন, একবার"), T("एक मामले की पूरी बात समझने के लिए। ऑटो-पे नहीं, अपने आप बंद।", "To get to the bottom of one matter. No auto-pay, it ends by itself.", "একটি বিষয় পুরো বুঝতে। অটো-পে নেই, নিজে থেকে বন্ধ।")) +
-      opt("chatm", "₹99", T("30 दिन, एक बार", "30 days, one payment", "30 দিন, একবার"), T("पूरे महीने हर ज़रूरी फ़ैसले से पहले पूछिए। ऑटो-पे नहीं, अपने आप बंद।", "Ask before every important decision, all month. No auto-pay, it ends by itself.", "পুরো মাস প্রতিটি জরুরি সিদ্ধান্তের আগে জিজ্ঞেস করুন। অটো-পে নেই, নিজে থেকে বন্ধ।")) + "</div>" +
-      (signed ? '<div data-w="auto"' + (pick === "auto" ? "" : " hidden") + '><form novalidate><label class="l" for="jtmP">' + T("मोबाइल नंबर", "Mobile number", "মোবাইল নম্বর") + '</label><input id="jtmP" name="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" value="' + esc(ls("jt-ph") || "") + '"><label class="c"><input type="checkbox" name="a"><span>' +
-        (trial ? T("ठीक है: 24 घंटे बाद ₹99 हर महीने अपने आप कटेंगे, जब तक मैं बंद न करूँ (अधिकतम 12 महीने)।", "All right: after 24 hours ₹99 is taken every month until I stop it (at most 12 months).", "ঠিক আছে: 24 ঘণ্টা পরে প্রতি মাসে ₹99 নিজে থেকে কাটবে, যতদিন না আমি বন্ধ করি (সর্বোচ্চ 12 মাস)।") : T("ठीक है: आज ₹99 और फिर ₹99 हर महीने अपने आप कटेंगे, जब तक मैं बंद न करूँ (अधिकतम 12 महीने)।", "All right: ₹99 today and then ₹99 every month until I stop it (at most 12 months).", "ঠিক আছে: আজ ₹99 এবং তারপর প্রতি মাসে ₹99 নিজে থেকে কাটবে, যতদিন না আমি বন্ধ করি (সর্বোচ্চ 12 মাস)।")) +
-        '</span></label><p class="e" role="alert"></p><button type="submit" class="b">' + (trial ? T("₹1 देकर शुरू करें", "Pay ₹1 and start", "₹1 দিয়ে শুরু করুন") : T("₹99 देकर शुरू करें", "Pay ₹99 and start", "₹99 দিয়ে শুরু করুন")) + "</button></form>" + terms(trial) + '</div><div data-w="once"' + (pick === "auto" ? " hidden" : "") + "></div>"
+    var signed = !!token() && why.signed !== false, more = signed && !!(why.more || (last && forTok === token() && last.mem && last.mem.more)), LIST = more ? ["chatf", "chatd", "chata"] : ["chatd", "chata"];
+    var pick = LIST.indexOf(o.pick) >= 0 ? o.pick : LIST[0];
+    ga("member_card", { signed: signed ? 1 : 0, more: more ? 1 : 0, from: o.from || "" });
+    var opt = function (v) { var p = PACK[v]; return '<label class="p"><input type="radio" name="jtmW" value="' + v + '"' + (pick === v ? " checked" : "") + "><span><b><i>₹" + p.inr + "</i>" + T.apply(null, p.n) + "</b><small>" + T.apply(null, p.t) + "</small></span></label>"; };
+    host.innerHTML = '<div class="jtm"><h4 tabindex="-1">' + (o.title || (o.q ? T("इस सवाल का पूरा उत्तर", "The full answer to this question", "এই প্রশ্নের পুরো উত্তর") : more ? T("बात आगे जारी रखें", "Carry on with your chat", "কথা চালিয়ে যান") : T("चैट कितने दिन की चाहिए?", "How many days of chat?", "কত দিনের চ্যাট চাই?"))) + "</h4><p>" + (o.lead || (o.q ? T("आपका सवाल सँभालकर रखा है, दोबारा लिखना नहीं है।", "Your question is kept, there is no need to write it again.", "আপনার প্রশ্ন রাখা আছে, আবার লিখতে হবে না।") : more ? T("आपका पिछला पैक पूरा हो गया है।", "Your last pack has ended.", "আপনার আগের প্যাক শেষ হয়েছে।") : T("सभी एक्सपर्ट से, रोज़ 30 प्रश्न तक।", "With every expert, up to 30 questions a day.", "সব এক্সপার্টের সঙ্গে, রোজ 30টি পর্যন্ত প্রশ্ন।"))) + "</p>" + gains(o.q, o.from === "tarot") + '<div class="ps" role="radiogroup" aria-label="' + T("चुनिए", "Choose", "বাছুন") + '">' + LIST.map(opt).join("") + "</div>" +
+      "<p><b>" + T("एक बार का भुगतान।", "One payment.", "একবারের পেমেন্ট।") + "</b> " + T("अपने आप कुछ नहीं कटेगा, दिन पूरे होते ही चैट बंद।", "Nothing is ever charged by itself; the chat simply ends when the days are over.", "নিজে থেকে কিছু কাটবে না, দিন শেষ হলেই চ্যাট বন্ধ।") + "</p>" +
+      (signed ? '<div data-w="once"></div>'
         : "<ol><li>" + T("Google से लॉगिन", "Sign in with Google", "Google দিয়ে লগইন") + "</li><li>" + T("UPI या कार्ड से भुगतान", "Pay by UPI or card", "UPI বা কার্ডে পেমেন্ট") + "</li><li>" + (o.q ? T("उत्तर यहीं मिलेगा", "The answer comes right here", "উত্তর এখানেই পাবেন") : T("चैट शुरू", "The chat opens", "চ্যাট শুরু")) + '</li></ol><div class="g" data-g></div><p class="e" role="alert"></p>') +
-      '<p class="s n">' + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + (signed ? "" : T("बंद करना: कभी भी अपने खाते से या UPI ऐप से। ", "Stopping: any time, from your account or your UPI app. ", "বন্ধ করা: যেকোনো সময় নিজের অ্যাকাউন্ট বা UPI অ্যাপ থেকে। ")) + '<a href="' + link("terms-of-service.html") + '" target="_blank" rel="noopener">' + T("शर्तें", "Terms", "শর্ত") + '</a>, <a href="' + link("refund.html") + '" target="_blank" rel="noopener">' + T("रिफंड", "Refunds", "রিফান্ড") + "</a></p></div>";
-    host.querySelector(".ps").addEventListener("change", function (e) {
-      pick = o.pick = e.target.value; ga("member_way", { way: pick });
-      [].forEach.call(host.querySelectorAll("[data-w]"), function (x) { x.hidden = (x.dataset.w === "auto") !== (pick === "auto"); }); if (host.__once) host.__once();
-    });
-    var c = host.querySelector(".jtm"), er = c.querySelector(".e"), f = c.querySelector("form");
+      '<p class="s n">' + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + '<a href="' + link("terms-of-service.html") + '" target="_blank" rel="noopener">' + T("शर्तें", "Terms", "শর্ত") + '</a>, <a href="' + link("refund.html") + '" target="_blank" rel="noopener">' + T("रिफंड", "Refunds", "রিফান্ড") + "</a></p></div>";
+    host.querySelector(".ps").addEventListener("change", function (e) { pick = o.pick = e.target.value; ga("member_way", { way: pick }); if (host.__once) host.__once(); });
+    var c = host.querySelector(".jtm"), er = c.querySelector(".e");
     var opened = function () { last = null; ga("member_open"); if (o.done) o.done(); else account(host); };
     if (!signed) {
-      var g = c.querySelector("[data-g]");
-      load(ROOT + "jt-account.js?v=15", function () { return !!window.JTACC; }).then(function () {
+      host.__once = null; var g = c.querySelector("[data-g]");
+      load(ROOT + "jt-account.js?v=17", function () { return !!window.JTACC; }).then(function () {
         return window.JTACC.gsiButton(g, function (bad) {
           if (bad) { er.textContent = T("लॉगिन नहीं हो सका, फिर कोशिश करें।", "Couldn't sign in, please try again.", "লগইন হয়নি, আবার চেষ্টা করুন।"); card(host, o); return; }
           ga("member_signin"); g.innerHTML = '<p class="s">' + T("आपका खाता देख रहे हैं…", "Looking at your account…", "আপনার অ্যাকাউন্ট দেখছি…") + "</p>";
-          info(true).then(function (r) { if (r && r.can) return opened(); card(host, Object.assign({}, o, { why: { signed: true, trial: !(r && r.mem && r.mem.trial_ok === false) } })); }, function () { card(host, Object.assign({}, o, { why: { signed: true } })); });
+          info(true).then(function (r) { if (r && r.can) return opened(); card(host, Object.assign({}, o, { why: { signed: true, more: !!(r && r.mem && r.mem.more) } })); }, function () { card(host, Object.assign({}, o, { why: { signed: true } })); });
         });
       }).catch(function () { er.textContent = T("Google का बटन नहीं खुला। यह पेज Chrome या Safari में खोलकर देखें।", "The Google button did not open. Please open this page in Chrome or Safari.", "Google বোতাম খোলেনি। পেজটি Chrome বা Safari-তে খুলে দেখুন।"); });
       return;
     }
     once(c.querySelector('[data-w="once"]'));
-    // 3 or 30 days bought once: an ordinary payment, or the wallet when it holds enough
+    // a pack: an ordinary payment, or the wallet when it holds enough
     function once(d) {
       d.innerHTML = '<form novalidate><label class="l" for="jtmO">' + T("मोबाइल नंबर", "Mobile number", "মোবাইল নম্বর") + '</label><input id="jtmO" name="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" value="' + esc(ls("jt-ph") || "") + '"><p class="e" role="alert"></p><button type="submit" class="b" style="margin-top:12px"></button><button type="button" class="b o" data-wal hidden></button></form>';
-      var F = d.firstChild, E = F.querySelector(".e"), B = F.querySelector(".b"), W = F.querySelector("[data-wal]"), sure = false, money = last && last.wallet;
-      var days = function () { return pick === "chatd" ? 3 : 30; }, price = function () { return pick === "chatd" ? 29 : 99; };
-      host.__once = function () { sure = false; E.textContent = ""; B.textContent = T("₹" + price() + " देकर " + days() + " दिन लें", "Pay ₹" + price() + " for " + days() + " days", "₹" + price() + " দিয়ে " + days() + " দিন নিন"); W.hidden = !(money >= price()); W.textContent = T("वॉलेट से दें (₹" + money + " हैं)", "Pay from wallet (₹" + money + ")", "ওয়ালেট থেকে দিন (₹" + money + " আছে)"); };
-      host.__once(); if (money === undefined) info(true).then(function (r) { money = r && r.wallet; if (!E.textContent && !B.disabled) host.__once(); }, function () { /* the wallet is optional */ });
+      var F = d.firstChild, E = F.querySelector(".e"), B = F.querySelector(".b"), W = F.querySelector("[data-wal]"), sure = false, money = last ? last.wallet : undefined;
+      var days = function () { return PACK[pick].d; }, price = function () { return PACK[pick].inr; };
+      host.__once = function () { sure = false; E.textContent = ""; B.textContent = T("₹" + price() + " देकर " + days() + " दिन लें", "Pay ₹" + price() + " for " + days() + (days() > 1 ? " days" : " day"), "₹" + price() + " দিয়ে " + days() + " দিন নিন"); W.hidden = !(money >= price()); W.textContent = T("वॉलेट से दें (₹" + money + " हैं)", "Pay from wallet (₹" + money + ")", "ওয়ালেট থেকে দিন (₹" + money + " আছে)"); };
+      host.__once(); if (money === undefined) info(true).then(function (r) { money = r && r.wallet; if (r && r.mem && r.mem.more && !more && !B.disabled && !E.textContent) { o.why = { signed: true, more: true }; return card(host, o); } if (!E.textContent && !B.disabled) host.__once(); }, function () { /* the wallet is optional */ });
       var note = function (t, ok) { E.style.color = ok ? "#6B5444" : ""; E.textContent = t; }, stop = function (t) { B.disabled = W.disabled = false; note(t); };
       var no = T("भुगतान शुरू नहीं हो सका, कोई पैसा नहीं कटा। थोड़ी देर बाद फिर कोशिश करें।", "The payment could not start and nothing was charged. Please try again shortly.", "পেমেন্ট শুরু হয়নি, কোনো টাকা কাটেনি। একটু পরে আবার চেষ্টা করুন।");
       var phone = function () { var p = F.p.value.replace(/[०-९]/g, function (x) { return x.charCodeAt(0) - 0x966; }).replace(/[০-৯]/g, function (x) { return x.charCodeAt(0) - 0x9E6; }).replace(/\D/g, "").slice(-10); if (/^[6-9]\d{9}$/.test(p)) { ls("jt-ph", p); return p; } note(T("10 अंकों का भारतीय मोबाइल नंबर लिखें।", "Enter a 10-digit Indian mobile number.", "10 সংখ্যার ভারতীয় মোবাইল নম্বর লিখুন।")); F.p.focus(); return ""; };
-      var bad = function (r) { if (r.error === "session") { try { localStorage.removeItem("jt-acct"); } catch (x) { /* */ } card(host, Object.assign({}, o, { why: { signed: false, trial: trial } })); return true; } if (r.error === "active") { opened(); return true; } return false; };
+      var bad = function (r) { if (r.error === "session") { try { localStorage.removeItem("jt-acct"); } catch (x) { /* */ } card(host, Object.assign({}, o, { why: { signed: false } })); return true; } if (r.error === "active") { opened(); return true; } if (r.error === "early") { o.pick = ""; last = null; card(host, Object.assign({}, o, { why: { signed: true } })); return true; } return false; };
       var order = function (p, wal) { return post({ action: "create", product: pick, phone: p, name: "", token: token(), lang: EN || BN ? "en" : "hi", wallet: wal || undefined, expect: wal ? price() : undefined }); };
       W.addEventListener("click", function () {
         var p = phone(); if (!p) return; if (!sure) { sure = true; note(T("वॉलेट से ₹" + price() + " कटेंगे। पक्का हो तो फिर दबाएँ।", "₹" + price() + " will be taken from your wallet. Press again to confirm.", "ওয়ালেট থেকে ₹" + price() + " কাটবে। নিশ্চিত হলে আবার চাপুন।"), true); return; }
@@ -136,40 +128,12 @@ window.JTMember = window.JTMember || (function () {
               stop(paid ? T("भुगतान की पुष्टि में देर लग रही है। एक मिनट बाद पेज दोबारा खोलें; फिर भी न खुले तो WhatsApp +91 92364 91389 पर लिखें।", "Confirming is taking longer than usual. Reopen the page in a minute; if the chat still doesn't open, write on WhatsApp +91 92364 91389.", "নিশ্চিত হতে দেরি হচ্ছে। এক মিনিট পরে পেজটি আবার খুলুন; তবুও না খুললে WhatsApp +91 92364 91389-এ লিখুন।") : T("भुगतान पूरा नहीं हुआ। जब चाहें फिर कोशिश करें।", "The payment was not completed. Try again whenever you like.", "পেমেন্ট সম্পূর্ণ হয়নি। যখন ইচ্ছে আবার চেষ্টা করুন।"));
             }).catch(function () { if (++tries < 14) setTimeout(function () { check(paid); }, 4000); else stop(no); });
           };
-          var rz = new window.Razorpay({ key: r.key_id, order_id: r.rzp_order_id, amount: Math.round(r.amount * 100), currency: "INR", name: "Jyotish Tark", description: T("चैट " + (way === "chatd" ? 3 : 30) + " दिन", "Chat, " + (way === "chatd" ? 3 : 30) + " days", "Chat, " + (way === "chatd" ? 3 : 30) + " days"), image: location.origin + "/logo.png", prefill: { contact: p }, notes: { order: r.order_id }, theme: { color: "#7A1F1F" },
+          var rz = new window.Razorpay({ key: r.key_id, order_id: r.rzp_order_id, amount: Math.round(r.amount * 100), currency: "INR", name: "Jyotish Tark", description: T("चैट " + PACK[way].d + " दिन", "Chat, " + PACK[way].d + " day(s)", "Chat, " + PACK[way].d + " day(s)"), image: location.origin + "/logo.png", prefill: { contact: p }, notes: { order: r.order_id }, theme: { color: "#7A1F1F" },
             handler: function () { ga("rzp_success", { product: way }); check(true); }, modal: { ondismiss: function () { step("closed"); check(false); } } });
           rz.on("payment.failed", function () { step("failed"); }); step("pay"); note(""); rz.open();
         }).catch(function () { stop(no); });
       });
     }
-    f.addEventListener("submit", function (e) {
-      e.preventDefault(); er.textContent = "";
-      var p = f.p.value.replace(/[०-९]/g, function (x) { return x.charCodeAt(0) - 0x966; }).replace(/\D/g, "").slice(-10), b = f.querySelector(".b");
-      if (!/^[6-9]\d{9}$/.test(p)) { er.textContent = T("10 अंकों का भारतीय मोबाइल नंबर लिखें।", "Enter a 10-digit Indian mobile number.", "10 সংখ্যার ভারতীয় মোবাইল নম্বর লিখুন।"); f.p.focus(); return; }
-      if (!f.a.checked) { er.textContent = T("आगे बढ़ने के लिए ऊपर वाला बॉक्स चुनें।", "Tick the box above to go on.", "এগোতে উপরের বক্সে টিক দিন।"); f.a.focus(); return; }
-      ls("jt-ph", p); b.disabled = true; er.style.color = "#6B5444"; er.textContent = T("भुगतान खुल रहा है…", "Opening the payment…", "পেমেন্ট খুলছে…"); step("buy"); ga("member_start", { trial: trial ? 1 : 0 });
-      var stop = function (t) { b.disabled = false; er.style.color = ""; er.textContent = t; };
-      var no = T("भुगतान शुरू नहीं हो सका, कोई पैसा नहीं कटा। थोड़ी देर बाद फिर कोशिश करें।", "The payment could not start and nothing was charged. Please try again shortly.", "পেমেন্ট শুরু হয়নি, কোনো টাকা কাটেনি। একটু পরে আবার চেষ্টা করুন।");
-      Promise.all([mem("start", { phone: p, agree: true, trial: trial, lang: EN || BN ? "en" : "hi" }), load("https://checkout.razorpay.com/v1/checkout.js", function () { return !!window.Razorpay; })]).then(function (a) {
-        var r = a[0] || {};
-        if (r.ok && r.active) return opened();
-        if (r.error === "session") { try { localStorage.removeItem("jt-acct"); } catch (x) { /* */ } return card(host, Object.assign({}, o, { why: { signed: false, trial: trial } })); }
-        if (r.error === "trial") return card(host, Object.assign({}, o, { why: { signed: true, trial: r.trial }, lead: r.trial ? "" : T("₹1 वाला दिन इस खाते या मोबाइल पर एक बार लिया जा चुका है।", "The ₹1 day has already been used with this account or mobile number.", "₹1-এর দিনটি এই অ্যাকাউন্ট বা মোবাইলে একবার নেওয়া হয়ে গেছে।") }));
-        if (!r.ok || !r.rzp_sub_id) return stop(no);
-        var done = false, tries = 0;
-        var check = function (paid) {   // Razorpay says yes; our server asks Razorpay too, for up to a minute
-          if (done) return; er.style.color = "#6B5444"; er.textContent = T("भुगतान की पुष्टि हो रही है…", "Confirming your payment…", "পেমেন্ট নিশ্চিত করা হচ্ছে…"); b.disabled = true;
-          post({ action: "verify", order_id: r.order_id }).then(function (v) {
-            if (v && v.ok && v.paid) { done = true; step("paid"); ga("purchase", { transaction_id: r.order_id, value: r.amount, currency: "INR", items: [{ item_name: "member" }] }); return opened(); }
-            if (++tries < (paid ? 14 : 2)) return setTimeout(function () { check(paid); }, 4000);
-            stop(paid ? T("भुगतान की पुष्टि में देर लग रही है। एक मिनट बाद पेज दोबारा खोलें; फिर भी न खुले तो WhatsApp +91 92364 91389 पर लिखें।", "Confirming is taking longer than usual. Reopen the page in a minute; if the chat still doesn't open, write on WhatsApp +91 92364 91389.", "নিশ্চিত হতে দেরি হচ্ছে। এক মিনিট পরে পেজটি আবার খুলুন; তবুও না খুললে WhatsApp +91 92364 91389-এ লিখুন।") : T("भुगतान पूरा नहीं हुआ। जब चाहें फिर कोशिश करें।", "The payment was not completed. Try again whenever you like.", "পেমেন্ট সম্পূর্ণ হয়নি। যখন ইচ্ছে আবার চেষ্টা করুন।"));
-          }).catch(function () { if (++tries < 14) setTimeout(function () { check(paid); }, 4000); else stop(no); });
-        };
-        var rz = new window.Razorpay({ key: r.key_id, subscription_id: r.rzp_sub_id, name: "Jyotish Tark", description: r.desc, image: location.origin + "/logo.png", prefill: { name: r.name || "", contact: r.phone || p, email: r.email || "" }, notes: { order: r.order_id }, theme: { color: "#7A1F1F" },
-          handler: function () { ga("rzp_success", { product: "member" }); check(true); }, modal: { ondismiss: function () { step("closed"); check(false); } } });
-        rz.on("payment.failed", function () { step("failed"); }); step("pay"); er.textContent = ""; rz.open();
-      }).catch(function () { stop(no); });
-    });
   }
   // the account page: what runs, until when, and how to stop it
   function account(host) {
@@ -178,8 +142,8 @@ window.JTMember = window.JTMember || (function () {
     info(true).then(function (r) {
       if (!r || !r.ok || r.on === false) { host.innerHTML = ""; return; }
       var m = r.mem || {}, c;
-      if (!m.active && !m.live) { card(host, { why: { signed: true, trial: m.trial_ok }, lead: m.refund ? T("आपकी सदस्यता बंद है और ₹1 की वापसी दर्ज है।", "Your membership is closed and the ₹1 refund is on record.", "আপনার সদস্যপদ বন্ধ, ₹1 ফেরতও নথিভুক্ত।") : "" }); return; }
-      host.innerHTML = '<div class="jtm"><h4>' + T("मेरी चैट सदस्यता", "My chat membership", "আমার চ্যাট সদস্যপদ") + "</h4><p>" +
+      if (!m.active && !m.live) { card(host, { why: { signed: true, more: m.more }, lead: m.refund ? T("आपकी सदस्यता बंद है और ₹1 की वापसी दर्ज है।", "Your membership is closed and the ₹1 refund is on record.", "আপনার সদস্যপদ বন্ধ, ₹1 ফেরতও নথিভুক্ত।") : "" }); return; }
+      host.innerHTML = '<div class="jtm"><h4>' + T("मेरी चैट", "My chat", "আমার চ্যাট") + "</h4><p>" +
         (m.live ? m.trial ? T("₹1 वाला दिन चल रहा है। ₹99 महीना " + when(m.trial_ends) + " से शुरू होगा।", "Your ₹1 day is running. ₹99 a month starts on " + when(m.trial_ends) + ".", "₹1-এর দিনটি চলছে। মাসে ₹99 শুরু হবে " + when(m.trial_ends) + " থেকে।") : m.status === "pending" ? T("इस महीने का ₹99 अभी नहीं मिला, बैंक फिर कोशिश करेगा।", "This month's ₹99 has not come through; the bank will try again.", "এই মাসের ₹99 এখনও আসেনি, ব্যাংক আবার চেষ্টা করবে।") : T("सदस्यता चल रही है, ₹99 महीना।", "Your membership is running, ₹99 a month.", "সদস্যপদ চলছে, মাসে ₹99।") + (m.next ? " " + T("अगला भुगतान " + when(m.next) + " को।", "Next payment on " + when(m.next) + ".", "পরের পেমেন্ট " + when(m.next) + ".") : "")
           : /^(wallet|pass)$/.test(m.status) ? T("आपकी चैट " + when(m.until) + " तक खुली है। अपने आप कुछ नहीं कटेगा।", "Your chat is open until " + when(m.until) + ". Nothing is charged by itself.", "আপনার চ্যাট " + when(m.until) + " পর্যন্ত চলবে। নিজে থেকে কিছু কাটবে না।")
           : T("ऑटो-पे बंद है, आगे पैसे नहीं कटेंगे। चैट " + when(m.until) + " तक चलेगी।", "Auto-pay is stopped and nothing more will be charged. The chat stays open until " + when(m.until) + ".", "অটো-পে বন্ধ, আর টাকা কাটবে না। চ্যাট " + when(m.until) + " পর্যন্ত চলবে।")) +

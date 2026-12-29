@@ -698,3 +698,18 @@ html body .jco .jco-upi .qr { border: 1px solid #E8DCC4; border-radius: 8px; bac
 html body .jco .jco-upi .id code { border: 1px solid #E8DCC4; border-radius: 4px; font-family: inherit; }
 html body .jco .jco-upi .id button { min-height: 44px; border-radius: 8px; font-weight: 600; }
 html body .jco .jco-upi .st { border-top: 1px solid #E8DCC4; }
+
+/* Reports in the menu (29 Dec 2026): the English words are longer, so they stand closer up to 1360px */
+@media (min-width: 1024px) and (max-width: 1360px) {
+  html[lang="en"] body .jt-header .jt-nav { gap: 0; }
+  html[lang="en"] body .jt-nav > a, html[lang="en"] body .jt-nav .jt-mega-btn { padding: 0 8px !important; font-size: 14.5px !important; }
+  html[lang="en"] body .jt-nav > a.jt-nav-cta { padding: 0 12px !important; }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  html[lang="en"] body .jt-nav > a, html[lang="en"] body .jt-nav .jt-mega-btn { padding: 0 5px !important; }
+}
+@media (min-width: 1024px) and (max-width: 1110px) {
+  html[lang="en"] body .jt-nav > a, html[lang="en"] body .jt-nav .jt-mega-btn { padding: 0 3.5px !important; font-size: 13.5px !important; }
+  html[lang="en"] body .jt-nav > a.jt-nav-cta { padding: 0 9px !important; }
+}
+html body .jt-mobile-nav a.jt-cta, html body .jt-mobile-nav a.jt-cta:hover { background: var(--jt-maroon); color: #FFFFFF !important; }

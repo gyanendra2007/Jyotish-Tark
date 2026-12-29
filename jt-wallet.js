@@ -1,5 +1,5 @@
 /* Jyotish Tark: the website wallet. Optional: money added once (Razorpay) and used later for reports, call minutes, the astrologer's
-   calls and 30 days of chat. Only for a signed-in account; the server (wTopup, walletBuy, memWallet in Code.gs) keeps the money.
+   calls and the chat packs. Only for a signed-in account; the server (wTopup, walletBuy in Code.gs) keeps the money.
    JTWallet.signed()              → is somebody signed in?
    JTWallet.bal(fresh)            → Promise of the balance in ₹ (null when it cannot be known)
    JTWallet.panel(host)           → the card on the account page (#wallet)
@@ -79,7 +79,7 @@ window.JTWallet = window.JTWallet || (function () {
     first.then(function () { return info(true); }).then(function (r) {
       if (!r.ok) { host.innerHTML = ""; return; }
       var W = { topup: T("पैसे जोड़े", "Money added", "টাকা যোগ"), credit: T("पैसे जोड़े गए", "Money added", "টাকা যোগ"), bonus: T("बोनस", "Bonus", "বোনাস"), refund: T("वापसी", "Refund", "ফেরত"), reversal: T("सुधार", "Correction", "সংশোধন") };
-      host.innerHTML = '<div class="jtw" id="wallet"><h4>' + T("मेरा वॉलेट", "My wallet", "আমার ওয়ালেট") + '</h4><p class="v">' + rs(r.balance) + "</p>" + (note ? '<p role="status">' + note + "</p>" : "") + '<p class="s">' + T("रिपोर्ट, कॉल के मिनट, परामर्श और 30 दिन की चैट इससे ले सकते हैं।", "Use it for reports, call minutes, consultations and 30 days of chat.", "রিপোর্ট, কলের মিনিট, পরামর্শ ও 30 দিনের চ্যাট এটি দিয়ে নিতে পারেন।") + "</p>" + form({}) +
+      host.innerHTML = '<div class="jtw" id="wallet"><h4>' + T("मेरा वॉलेट", "My wallet", "আমার ওয়ালেট") + '</h4><p class="v">' + rs(r.balance) + "</p>" + (note ? '<p role="status">' + note + "</p>" : "") + '<p class="s">' + T("रिपोर्ट, कॉल के मिनट, परामर्श और चैट के पैक इससे ले सकते हैं।", "Use it for reports, call minutes, consultations and chat packs.", "রিপোর্ট, কলের মিনিট, পরামর্শ ও চ্যাটের প্যাক এটি দিয়ে নিতে পারেন।") + "</p>" + form({}) +
         '<p class="s" style="margin:10px 0 0">' + T("यह पैसा केवल इसी वेबसाइट पर चलता है, नक़द नहीं निकलता और इसकी कोई आख़िरी तारीख़ नहीं है।", "This money works only on this website, cannot be taken out as cash and does not expire.", "এই টাকা শুধু এই ওয়েবসাইটেই চলে, নগদ তোলা যায় না এবং এর কোনো মেয়াদ নেই।") + "</p>" +
         (r.history && r.history.length ? "<ul>" + r.history.map(function (x) { var d = x.date.split("-"); var t = document.createElement("i"); t.textContent = x.type === "purchase" ? x.what || T("ख़रीदारी", "Purchase", "কেনাকাটা") : W[x.type] || x.type; return "<li><span>" + t.innerHTML + "<small>" + d[2] + "-" + d[1] + "-" + d[0] + "</small></span><b>" + (x.amt < 0 ? "− " : "+ ") + rs(Math.abs(x.amt)) + "</b></li>"; }).join("") + "</ul>" : "") + "</div>";
       wire(host.querySelector("form"), { done: function (b, n) { panel(host, T(rs(n) + " वॉलेट में जुड़ गए।", rs(n) + " added to your wallet.", rs(n) + " ওয়ালেটে যোগ হয়েছে।")); } });

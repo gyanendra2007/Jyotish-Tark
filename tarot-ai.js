@@ -389,7 +389,7 @@
     if (R.state === "ok" || R.state === "err" || R.state === "care") {
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>" + (R.pend ? '<p class="tt-ai-u">' + esc(R.pend.t) + '</p><p><button type="button" class="tt-btn" data-again="1">' + esc(W3("फिर कोशिश करें", "Try again", "আবার চেষ্টা করুন")) + "</button></p>" : "");
       if (R.state === "ok") h += offerHTML();
-      h += '<div class="tt-ai-more"><h3>' + esc(T("कुछ और पूछना है?", "Anything else on your mind?")) + "</h3><p>" + esc(T("हर नए सवाल के लिए नए कार्ड निकलते हैं।", "New cards are drawn for every new question.")) + (typeof R.left !== "number" ? "" : " <b>" + esc(R.left > 0 ? W3(R.left === 1 ? "अभी 1 मुफ़्त पूरा उत्तर और मिलेगा।" : "अभी " + R.left + " मुफ़्त पूरे उत्तर और मिलेंगे।", R.left + " free full answer" + (R.left > 1 ? "s" : "") + " left.", "আরও " + R.left + "টি বিনামূল্যের পুরো উত্তর পাবেন।") : W3("यह आपका आख़िरी मुफ़्त पूरा उत्तर था। आगे कार्ड और उनका छोटा मतलब मुफ़्त रहेगा, पूरा उत्तर सदस्यता में मिलेगा।", "That was your last free full answer. Cards and their short meaning stay free; full answers come with membership.", "এটি আপনার শেষ বিনামূল্যের পুরো উত্তর ছিল। এরপর কার্ড ও তাদের ছোট অর্থ বিনামূল্যে থাকবে, পুরো উত্তর সদস্যপদে।")) + "</b>") + "</p>" + chipsHTML(R.sug || []) + '<form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
+      h += '<div class="tt-ai-more"><h3>' + esc(T("कुछ और पूछना है?", "Anything else on your mind?")) + "</h3><p>" + esc(T("हर नए सवाल के लिए नए कार्ड निकलते हैं।", "New cards are drawn for every new question.")) + (typeof R.left !== "number" ? "" : " <b>" + esc(R.left > 0 ? W3(R.left === 1 ? "अभी 1 मुफ़्त पूरा उत्तर और मिलेगा।" : "अभी " + R.left + " मुफ़्त पूरे उत्तर और मिलेंगे।", R.left + " free full answer" + (R.left > 1 ? "s" : "") + " left.", "আরও " + R.left + "টি বিনামূল্যের পুরো উত্তর পাবেন।") : W3("यह आपका आख़िरी मुफ़्त पूरा उत्तर था। आगे कार्ड और उनका छोटा मतलब मुफ़्त रहेगा, पूरे उत्तर ₹11 में 1 दिन या ₹29 में 3 दिन।", "That was your last free full answer. Cards and their short meaning stay free; full answers are ₹11 for 1 day or ₹29 for 3 days.", "এটি আপনার শেষ বিনামূল্যের পুরো উত্তর ছিল। এরপর কার্ড ও তাদের ছোট অর্থ বিনামূল্যে থাকবে, পুরো উত্তর: 1 দিন ₹11, 3 দিন ₹29।")) + "</b>") + "</p>" + chipsHTML(R.sug || []) + '<form class="tt-ai-f"><textarea rows="1" maxlength="300" placeholder="' +
         esc(BNW(T("अपना सवाल लिखें", "Write your question"))) + '"></textarea><button type="submit">' + esc(T("पूछें", "Ask")) + "</button></form></div>";
     }
     w.innerHTML = h;
@@ -478,7 +478,7 @@
       clearTimeout(t1); clearTimeout(t2); if (R !== me) return; R.slow = 0;
       var m = String(e && e.message || "");
       if (!first) R.thread.pop();
-      if (m === "pay" || m === "day") { if (!first) R.pend = turn; R.why = { error: m, signed: e.signed, trial: e.trial }; R.state = "pay"; if (m === "pay") leftNote(0); save(); paint(host); return; }
+      if (m === "pay" || m === "day") { if (!first) R.pend = turn; R.why = { error: m, signed: e.signed, more: e.more }; R.state = "pay"; if (m === "pay") leftNote(0); save(); paint(host); return; }
       if (first) { R.state = "fb"; R.pend = null; save(); paint(host); return; }    // backup reading, quietly
       R.state = "err"; R.pend = m === "slow-down" ? null : turn; R.err = m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — थोड़ी देर बाद फिर पूछें।", "Too many questions in a short time — please ask again a little later.")
         : W3("जवाब नहीं आ सका। आपका सवाल और कार्ड सुरक्षित हैं।", "The answer did not come through. Your question and cards are kept.", "উত্তর আসেনি। আপনার প্রশ্ন ও কার্ড রাখা আছে।"); paint(host);
@@ -508,7 +508,7 @@
       window.JTMember.card(box, { q: R.q, why: R.why, from: "tarot", lead: W3("इन्हीं कार्डों से आपके सवाल का पूरा उत्तर: क्या हो रहा है, रुकावट कहाँ है और अब क्या करें। सवाल और कार्ड सँभालकर रखे हैं।", "The full answer from these same cards: what is happening, where it is stuck and what to do now. Your question and cards are kept.", "এই কার্ডগুলি থেকেই আপনার প্রশ্নের পুরো উত্তর: কী হচ্ছে, কোথায় আটকে আছে আর এখন কী করবেন। প্রশ্ন ও কার্ড রাখা আছে।"), done: retry });
     };
     if (window.JTMember) return show();
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=4"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=5"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
   }
   function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); if (R.pend) run(host, R.pend.t, R.pend); else run(host, R.q); }
   function loadScript(src) {

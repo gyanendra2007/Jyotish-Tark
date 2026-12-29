@@ -904,7 +904,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261749").then(function () {
+    script("jt-call.js?v=202612261750").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -997,7 +997,7 @@
     var page = P || !window.JT_AI_SUGGEST ? [] : window.JT_AI_SUGGEST().slice(0, 2), qs = P ? (NEXTQ[S.pfix] || []) : FIRSTQ;
     qs = (P ? [] : page).concat(qs.map(function (x) { return T(x[0], x[1], x[2]); })).slice(0, P ? 3 : 4);
     d.innerHTML = '<h3 tabindex="-1">' + (P ? T("मैं " + P.n[0] + " हूँ, पूछिए", "I'm " + P.n[1] + ", ask me", "আমি " + (BNX[P.n[1]] || P.n[1]) + ", জিজ্ঞেস করুন") : T("आप क्या जानना चाहते हैं?", "What would you like to know?", "আপনি কী জানতে চান?")) + "</h3>" + (P ? "" : "<p><b>" + T("कब होगा, देरी क्यों है और अब क्या करें: उत्तर आपकी अपनी कुंडली से।", "When it may happen, why it is late and what to do now: answers from your own chart.", "কবে হবে, দেরি কেন আর এখন কী করবেন: উত্তর আপনার নিজের কুণ্ডলী থেকে।") + "</b></p>") + "<p>" +
-      (P ? esc(T(P.r[0], P.r[1])) + "<br>" : "") + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + (S.pfix === "tara" ? T("टैरो के 3 प्रश्न मुफ़्त, बिना लॉगिन।", "3 tarot questions are free, no login.", "ট্যারোর 3টি প্রশ্ন বিনামূল্যে, লগইন ছাড়া।") : T("कुंडली की पहली झलक मुफ़्त। पूरा उत्तर ₹1 में एक दिन (फिर ₹99 महीना), या बिना ऑटो-पे ₹29 में 3 दिन।", "The first look at your chart is free. Full answers: ₹1 for one day (then ₹99 a month), or ₹29 for 3 days without auto-pay.", "কুণ্ডলীর প্রথম ঝলক বিনামূল্যে। পুরো উত্তর ₹1-এ এক দিন (তারপর মাসে ₹99), বা অটো-পে ছাড়া ₹29-এ 3 দিন।")) + "</p>" +
+      (P ? esc(T(P.r[0], P.r[1])) + "<br>" : "") + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + (S.pfix === "tara" ? T("टैरो के 3 प्रश्न मुफ़्त, बिना लॉगिन।", "3 tarot questions are free, no login.", "ট্যারোর 3টি প্রশ্ন বিনামূল্যে, লগইন ছাড়া।") : T("कुंडली की पहली झलक मुफ़्त। पूरे उत्तर ₹11 में 1 दिन या ₹29 में 3 दिन, अपने आप कुछ नहीं कटता।", "The first look at your chart is free. Full answers: ₹11 for 1 day or ₹29 for 3 days; nothing renews by itself.", "কুণ্ডলীর প্রথম ঝলক বিনামূল্যে। পুরো উত্তর: 1 দিন ₹11, 3 দিন ₹29, নিজে থেকে কিছু কাটে না।")) + "</p>" +
       qRows(qs, "welcome") + '<div class="jt-ai-crow">' + chartRow() + "</div>" +
       (!P || CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="margin-top:10px">' + ICO.call + "<span>" + T("कॉल पर बात करें", "Talk on a call", "কলে কথা বলুন") + "<small>" + T("पहली कॉल के 2 मिनट मुफ़्त। फिर ₹11 प्रति मिनट, या ₹99 में 10 मिनट।", "First call: 2 minutes free. Then ₹11 a minute, or ₹99 for 10 minutes.", "প্রথম কলে ২ মিনিট বিনামূল্যে। তারপর প্রতি মিনিট ₹11, বা ₹99-এ ১০ মিনিট।") + "</small></span></button>" : "");
     log.appendChild(d);
@@ -1115,7 +1115,7 @@
   var RX_GEN = /क्या (है|होता|होती|होते|हैं)|किसे कहते|मतलब|अर्थ|परिभाषा|कैसे (बनता|बनती|निकाल|देख|करते|पढ़)|विधि|कथा|कहानी|आरती|चालीसा|पंचांग|तिथि|राहु ?काल|चौघड़िया|एकादशी|त्योहार|मुहूर्त|वेबसाइट|साइट|भुगतान|कीमत|रिपोर्ट|লগইন|পঞ্জিকা|মানে|\b(what (is|are|does)|meaning|means|kya (hai|hota|hoti|hote|hain)|matlab|kaise (banta|nikal|karte)|vidhi|katha|aarti|chalisa|panchang|tithi|rahu ?kaal|ekadashi|festival|muhurat|website|payment|price|refund|membership|login|report|difference|how (is|are|does|do) )\b/i;
   function personal(q) { return RX_ILL.test(q) || RX_DOUBT.test(q) || typedBirth(q) ? false : RX_ME.test(q) && (RX_LIFE.test(q) || RX_WHEN.test(q) || /कुंडली|दशा|राशि|लग्न|योग|दोष|उपाय|kundali|kundli|chart|dasha|rashi|upay|remed/i.test(q)) || RX_LIFE.test(q) && RX_WHEN.test(q) && !RX_GEN.test(q); }
   function general(q) { return !RX_ME.test(q) && RX_GEN.test(q) || /^\s*(hi+|hello|hey|namaste|namaskar|pranam|नमस्ते|नमस्कार|प्रणाम|নমস্কার|ok|okay|thanks?|thank you|धन्यवाद|शुक्रिया|dhanyavaad|ধন্যবাদ)[\s!.।🙏]*$/i.test(q); }
-  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=4"]]).then(function () { return window.JTMember; }); }
+  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=5"]]).then(function () { return window.JTMember; }); }
   var meTried = 0, gating = 0;
   function gate(q) {   // true = the question waits for the birth details (or for the membership)
     var own = S.pfix === "kp" || S.pfix === "num", pid = pickPersona(q);
@@ -1477,8 +1477,8 @@
     var look = ""; try { if (!why || why.error !== "day") look = firstLook(q); } catch (e) { look = ""; }
     if (look) { host.innerHTML = '<div class="jt-ai-look" style="margin-bottom:16px">' + look + "</div><div></div>"; host = host.lastElementChild; }
     member().then(function (M) {
-      M.card(host, { q: q, why: why, from: "chat", lead: S.plast === "tara" || S.pfix === "tara" ? T("टैरो के 3 मुफ़्त पूरे उत्तर हो चुके हैं। आपके सवाल में कोई गलती नहीं है, वह सँभालकर रखा है।", "Your 3 free tarot questions are used. Your question is kept for when you join.", "ট্যারোর 3টি বিনামূল্যের প্রশ্ন শেষ। আপনার প্রশ্ন রাখা আছে।") : "", done: function () {
-        host.innerHTML = md(T("सदस्यता शुरू हो गई 🙏 अब रोज़ 30 प्रश्न पूछ सकते हैं।", "Your membership has started 🙏 You can ask 30 questions a day.", "সদস্যপদ শুরু হয়েছে 🙏 এখন রোজ 30টি প্রশ্ন করতে পারেন।"));
+      M.card(host, { q: q, why: why, from: "chat", lead: S.plast === "tara" || S.pfix === "tara" ? T("टैरो के 3 मुफ़्त पूरे उत्तर हो चुके हैं। आपके सवाल में कोई गलती नहीं है, वह सँभालकर रखा है।", "Your 3 free tarot questions are used. Your question is kept.", "ট্যারোর 3টি বিনামূল্যের প্রশ্ন শেষ। আপনার প্রশ্ন রাখা আছে।") : "", done: function () {
+        host.innerHTML = md(T("चैट खुल गई 🙏 अब रोज़ 30 प्रश्न तक पूछ सकते हैं।", "Your chat is open 🙏 You can ask up to 30 questions a day.", "চ্যাট খুলেছে 🙏 এখন রোজ 30টি পর্যন্ত প্রশ্ন করতে পারেন।"));
         if (q) { if (S.hist.length && S.hist[S.hist.length - 1].t === q) S.hist.pop(); reask = q; busy = false; ask(q); }
       } });
     }).catch(function () { host.innerHTML = md(T("इंटरनेट की समस्या है, पेज दोबारा खोलकर पूछिए।", "Connection problem: please reopen the page and ask again.", "ইন্টারনেটের সমস্যা, পেজ আবার খুলে জিজ্ঞেস করুন।")); });
