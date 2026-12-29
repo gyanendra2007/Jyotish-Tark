@@ -114,6 +114,9 @@ for f in sorted(glob.glob('*-vrat-katha.html')):
     seen.add(txt[:80]); items('katha', re.sub(r'\s*व्रत कथा.*$', '', T).strip() + ' की कथा', chunks(txt), 'व्रत कथा')
 for t, x in KAHANI: items('kahani', t, chunks(' '.join(end(y.strip()) for y in x.split('\n'))), 'ज्योतिष की कहानी')
 for t, x in GYAN: items('gyan', t, [x], 'ज्योतिष ज्ञान')
+from khel import QUIZ, KAUN, SACH, ASK
+for q, o, r, e in QUIZ: assert 0 <= r < len(o) and all(len(x) < 26 for x in o), q
+L['games'] = dict(quiz=[dict(q=q, o=o, a=a, e=e) for q, o, a, e in QUIZ], kaun=[dict(p=p, c=c, e=e) for p, c, e in KAUN], sach=[dict(q=q, a=0 if t else 1, e=e) for q, t, e in SACH], ask=ASK)
 json.dump(L, open('live-library.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter; n = Counter(); c = Counter(); m = 0
 for i in L['items']:

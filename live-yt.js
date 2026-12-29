@@ -95,6 +95,7 @@
       if (S.seen[m.id]) return; S.seen[m.id] = 1; if (S.sent[m.id] || S.sent[m.t.slice(0, 60)] || !m.who) return; st.n++;
       var p = S.ppl[m.who] = S.ppl[m.who] || { nick: nick(m.name), asks: 0 }, t = m.t.replace(/:[a-z0-9_-]+:/gi, " ").trim(), g = tongue(t); if (g) p.l = g; p.at = Date.now();
       if (x.care(t) === "self") { if (!p.help) { p.help = 1; tell(p, "help", null, true); } x.alarm(p.nick, t); return; }
+      if (x.game && !(p.vague || p.pend || p.alts) && x.game({ who: m.who, name: p.nick, t: t })) return;   // an answer to the question that is running
       if (p.no) { var w = x.line(), i = w.map(function (z) { return z.id; }).indexOf(p.id); if (i >= 0) { if (mend(p, parse(t), t)) return; if (/number|nambar|kitna|kab aa|baari|bari|नंबर|बारी|कब आएगा|নম্বর|পালা/i.test(t) && Date.now() - (p.said || 0) > 240000) { p.said = Date.now(); tell(p, i ? "wait" : "next", { k: p.no, a: i }); } return; } if (Date.now() - p.joined < 60000) return; S.ppl[m.who] = p = { nick: p.nick, l: p.l, asks: 0, at: Date.now(), before: 1 }; }
       var o = parse(t), had = JSON.stringify([p.dob, p.time, p.vague, p.notime, p.pick, p.q, p.name, p.dm, p.alts]), open = p.dob || p.asks || p.q, tried = o.dob || (o.time && !o.vague) || (o.place && o.pick && open);
       if (!tried && !open && !ASKS.test(t)) return;   // only talking, greeting
@@ -130,6 +131,7 @@
     return {
       st: st, start: function () { if (busy) return; busy = true; gen++; st.state = "ready"; read(gen); }, stop: function () { busy = false; gen++; out = []; st.state = "off"; },
       called: function (id) { if (!busy) return; Object.keys(S.ppl).forEach(function (w) { var p = S.ppl[w]; if (p.id === id && !p.told) { p.told = 1; tell(p, "now", null, true); } }); },
+      post: function (t) { if (busy && st.state === "live") out.unshift(t.slice(0, 196)); },
       _hear: hear, _s: function () { return S; }, _out: out
     };
   };

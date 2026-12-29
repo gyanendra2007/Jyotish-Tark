@@ -62,3 +62,9 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 #sp span{padding:5px 15px 2px;border-radius:6px;background:#642226;color:#E3BE9C;font-size:28px;line-height:1.45;white-space:nowrap}
 #sp span.was{color:#FFE3A6}#sp span.on{background:#F3B95B;color:#36090C;font-weight:800}
 #hd[data-m="1"]{color:#36090C;background:#F3B95B;border-radius:8px;width:fit-content;margin:8px auto 0;padding:4px 24px 0;font-weight:800;font-size:33px}
+/* the games with the chat: each answer is a bar that grows while people write */
+#br{display:none}#st[data-kind=game] #br{display:block;order:2;margin-top:34px}#st[data-kind=game] .say{order:3;flex:1}#st[data-kind=game] .q{max-height:none}#st[data-kind=game][data-long="1"] .q{font-size:66px;max-height:none}
+#br div{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:104px;margin-bottom:18px;padding:18px 30px 12px;border-radius:12px;background:#642226;overflow:hidden;font-size:50px;line-height:1.3;font-weight:700}
+#br i{position:absolute;left:0;top:0;bottom:0;background:#8E3A2A;transition:width .8s ease-out}#br span,#br b{position:relative}#br b{color:#F3B95B;font-size:54px}
+#br .ok{background:#F3B95B;color:#36090C}#br .ok i{background:#E8A33A}#br .ok b{color:#36090C}#br .no{opacity:.55}
+#st[data-kind=game] .say{border-top:0;margin-top:14px}#st[data-kind=game] .say p,#st[data-kind=game] .say p.b{font-size:50px;line-height:1.45}
