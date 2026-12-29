@@ -1,6 +1,6 @@
 /* malik-kundali.html (owner only) */
 body:has(#kdApp) .jtx-fab { display: none !important; }
-#main .kd-h { margin: 34px 0 0; }
+#main.pg #kdApp h2.kd-h { margin: 34px 0 4px; }
 #main .kd-h1 { margin: 0; }
 #main.pg #kdApp .kd-ls { max-width: none; margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid #E3D3B0; }
 #main.pg #kdApp .kd-ls li::before { display: none; }
@@ -24,7 +24,7 @@ body:has(#kdApp) .jtx-fab { display: none !important; }
 #main .kd-ok { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 17px; color: #2B1810; cursor: pointer; }
 #main .kd-ok input { width: 22px; height: 22px; accent-color: #7A1F1F; }
 #main.pg #kdApp .kd-stop { max-width: none; margin: 16px 0 0; padding: 14px 16px; border: 1.5px solid #B3261E; border-radius: 12px; }
-#main #kdApp textarea.kn-i { height: auto; min-height: 84px; }
+#main #kdApp textarea.kn-i { height: auto; min-height: 84px; padding: 12px 14px; line-height: 1.55; }
 #main .kd-pv { display: grid; gap: 16px; margin-top: 16px; } #main .kd-pv canvas { width: 100%; height: auto; border: 1px solid #D9C6A0; }
 #main .kd-mark { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; font-size: 17px; color: #4A3628; }
 #main .kd-mark button { min-height: 46px; padding: 0 18px; border: 1.5px solid #A08A6C; border-radius: 10px; background: none; font: 600 17px/1 var(--jt-sans); color: #4A3628; cursor: pointer; }

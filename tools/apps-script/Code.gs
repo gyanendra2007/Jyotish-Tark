@@ -1413,6 +1413,7 @@ HOW TO ANSWER
 - The person asked one question. Every line must serve that question. Say nothing about other parts of life, and give no general description of the chart.
 - The first sentence is the answer itself. Then the reasons.
 - Use ONLY the FACTS for positions, aspects, yogas, dashas and dates. Never work out, guess or add one. The lines under RULES FOR THIS QUESTION and the VERDICTS are final: your answer and its dates must agree with them.
+- Every sentence must carry something: a chart point, a period or a thing to do. No filler that would fit anyone (धैर्य रखें, स्थिरता महसूस करेंगे, बदलावों का समय है, सकारात्मक प्रभाव), no praise, no repeating of what an earlier line said.
 - If the FACTS are mixed or do not settle the question, say so honestly and say which way they lean. Never make a weak sign sound strong.
 - Give the reason in plain words an ordinary person follows: which planet, in which house, and what that means for the question. At most one technical point in a sentence. Never write F-numbers, bindus, degrees or English house codes in the lines the person hears.
 - Periods are "likely periods" (month and year to month and year), never a certain date. Give a period only if it is in the FACTS and has not ended. If the question is not about time, do not force one in.
@@ -1443,11 +1444,11 @@ WHY1: the strongest reason from the chart, three or four sentences, 50 to 70 wor
 WHY2: the second reason, 50 to 70 words, a different factor
 WHY3: what holds it back or makes it slower, honestly and kindly, 50 to 70 words
 NOW: what the running dasha and the present transits mean for this question, 50 to 70 words
-AHEAD: the next twelve months for this question, with the helpful and the slower stretches as given in the FACTS, 60 to 90 words
+AHEAD: the next twelve months only, stretch by stretch, with the months from the FACTS (antardasha, pratyantar, Saturn and Jupiter changes): what each stretch is good for in this matter, 60 to 90 words
 CARE: the one thing to be careful about in this matter, two sentences
-STEP1: one practical thing to do for this matter, one or two sentences
-STEP2: another
-STEP3: another
+STEP1: one concrete thing to do this month for this matter, two sentences: what exactly, and how (for a job: which kind of post or exam suits this chart and how to prepare; for marriage: whom to tell, what to ask in the first meeting, when to match charts; for money: what to stop and what to put aside)
+STEP2: another concrete thing, for the coming three months, two sentences
+STEP3: another, for the good period named in ANSWER, two sentences
 UPAY: one or two traditional remedies that cost nothing, tied to the planet that matters here, two or three sentences
 BASIS: the chart points used, up to 80 words
 RULES: the two or three classical rules that decided it, up to 60 words
