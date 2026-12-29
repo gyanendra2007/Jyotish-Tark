@@ -1377,6 +1377,11 @@ function tarotDraft(b) {
   return { ok: false, error: "missing " + need.filter(function (k) { return !o[k]; }).join(",") };
 }
 function tarotDesk(b) {
+  if (b.op === "probe") {   // our own check of the live service: a fixed sample, a few times a day; no key, no customer data
+    const cc = CacheService.getScriptCache(), k = Number(cc.get("tarot:probe") || 0); if (k >= 8) return { ok: false, error: "limit" }; cc.put("tarot:probe", String(k + 1), 21600);
+    const Q = { hi: "क्या मुझे अभी नौकरी बदलनी चाहिए? काम बहुत बढ़ गया है पर तनख़्वाह वही है।", en: "Why is there distance between us these days?", bn: "আমি কি এখন নতুন ব্যবসা শুরু করব?" }, lg = Q[b.lang] ? b.lang : "hi";
+    return tarotDraft({ name: "Ravi", q: Q[lg], lang: lg, cards: [["Ten of Wands", "What shaped this", "Too many responsibilities."], ["Two of Swords", "Where things stand", "Undecided between two choices."], ["The Moon", "What is not seen", "Something is unclear."], ["Four of Pentacles", "The obstacle", "Holding on out of fear.", 1], ["Queen of Pentacles", "People around you", "A practical, caring person."], ["Page of Pentacles", "What to do", "Learn and prepare."], ["The Star", "Where this is going", "Hope returns slowly."]].map(function (x) { return { e: x[0], pos: x[1], base: x[2], rev: !!x[3] }; }) });
+  }
   if (!callOwner(b) && !ownerOk(b)) return { ok: false, error: "key" };
   const pr = PropertiesService.getScriptProperties(), c = CacheService.getScriptCache();
   if (b.op === "draft") return tarotDraft(b);
