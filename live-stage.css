@@ -37,6 +37,7 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 .next{flex:1;font-size:35px;line-height:1.4;color:#F0D3AE}.next b{color:#FFF6E2}
 #wv{flex:none;width:230px;height:54px}
 .list{display:none}
+#st[data-long="1"]:not([data-kind=person]) .q{font-size:64px;max-height:170px}
 .note{position:absolute;left:48px;right:48px;top:1762px;text-align:center;font-size:27px;line-height:1.4;font-weight:500;color:#E3BE9C}
 /* without a kundali: the words get the whole upper part */
 #st:not([data-kind=person]) .kund{display:none}

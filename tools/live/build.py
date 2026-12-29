@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""live-library.json for the live show (live-desk.html): what the voice tells between and inside the kundalis.
+Everything comes from pages that are already on this website, plus the stories and lessons in gyan.py.   python3 tools/live/build.py"""
+import re, html, json, glob, os, sys
+sys.path.insert(0, os.path.dirname(__file__)); from gyan import KAHANI, GYAN
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..'); os.chdir(ROOT)
+GR = dict(surya='Sun', chandra='Moon', mangal='Mars', budh='Mercury', guru='Jupiter', shukra='Venus', shani='Saturn', rahu='Rahu', ketu='Ketu')
+BH = 'pratham dwitiya tritiya chaturth pancham shashth saptam ashtam navam dasham ekadash dwadash'.split()
+NAKH = 'ashwini bharani krittika rohini mrigashira ardra punarvasu pushya ashlesha magha purva-phalguni uttara-phalguni hasta chitra swati vishakha anuradha jyeshtha mula purva-ashadha uttara-ashadha shravana dhanishtha shatabhisha purva-bhadrapada uttara-bhadrapada revati'.split()
+RS = 'mesh vrishabh mithun kark singh kanya tula vrishchik dhanu makar kumbh meen'.split()
+BAD = re.compile('मृत्यु|मौत|रोग|बीमार|सेहत|स्वास्थ्य|गर्भ|तलाक|दुर्घटना|ऑपरेशन|चोट|मारक|निःसंतान|आत्महत्या')
+miss = []
+def paras(f):
+    s = open(f, encoding='utf-8').read(); m = re.search(r'<main.*?</main>', s, re.S); s = m.group(0) if m else s
+    s = re.sub(r'<(script|style|nav|form|table|details|svg|button|aside|footer)\b.*?</\1>', '', s, flags=re.S); out = []
+    for t, a, b in re.findall(r'<(h1|h2|h3|p|li|blockquote)\b([^>]*)>(.*?)</\1>', s, re.S):
+        x = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', b))).strip()
+        if x: out.append((t, a, x))
+    return out
+def say(x):
+    x = re.sub(r'\([^)]*\)', '', x); x = re.sub(r'\s*[—–]\s*', ', ', x).replace(' · ', ', ').replace(';', ',').replace(' / ', ' या ').replace(': ', ', ').replace('HR', 'एच आर').replace('NGO', 'एन जी ओ').replace('रहता है होते हैं', 'रहता है').replace('"', '').replace('“', '').replace('”', '').replace('’', '').replace('‘', '')
+    x = re.sub(r',\s*,', ',', x); x = re.sub(r'\s+([।,?!])', r'\1', x); x = re.sub(r',\s*।', '।', x); return re.sub(r'\s+', ' ', x).strip(' ,')
+def end(x): return x if re.search(r'[।?!]$', x) else x.rstrip('.,: ') + '।'
+def sents(x): return [y.strip() for y in re.findall(r'[^।?!]+[।?!]?', x) if y.strip()]
+def safe(x): return ' '.join(y for y in sents(x) if not BAD.search(y))
+def chunks(txt, lo=230, hi=350):
+    out, cur = [], ''
+    for s in sents(txt):
+        if cur and len(cur) + len(s) > hi: out.append(cur); cur = ''
+        cur = (cur + ' ' + s).strip()
+        if len(cur) >= lo: out.append(cur); cur = ''
+    if cur:
+        if out and len(cur) < 90: out[-1] += ' ' + cur
+        else: out.append(cur)
+    return out
+def after(P, h, tags=('p', 'li'), n=9):
+    out, on = [], False
+    for t, a, x in P:
+        if t in ('h2', 'h3'):
+            if on: break
+            on = re.search(h, x) is not None; continue
+        if on and t in tags and 'rp-note' not in a and len(out) < n: out.append(x)
+    return out
+L = dict(gb={}, nak=[], lagna=[], items=[])
+# the planet in its house, used inside a kundali
+for g, en in GR.items():
+    for i, b in enumerate(BH):
+        f = '%s-%s-bhav.html' % (g, b)
+        if not os.path.exists(f): miss.append(f); continue
+        P = paras(f); s = [x for t, a, x in P if x.startswith('सार:')]; good = after(P, 'बलवान')
+        o = dict(s=safe(end(say(re.sub(r'\s*कुल .*$', '', s[0][4:].strip())))) if s else '', g=safe(end(say(good[0]))) if good else '')
+        for k, w in (('job', 'करियर'), ('money', 'धन'), ('love', 'विवाह')):
+            v = [x for t, a, x in P if t == 'li' and x.startswith(w)]
+            v = v and v[0].split(':', 1)[-1]; o[k] = safe(end(say(v))) if v and 'मुख्य भाव है' not in v else ''
+        L['gb']['%s%d' % (en, i + 1)] = {k: v for k, v in o.items() if v}
+def field(P, w): v = [x for t, a, x in P if x.startswith(w + ':')]; return safe(end(say(v[0].split(':', 1)[1]))) if v else ''
+def items(kind, title, parts, who=''):
+    if parts: L['items'].append(dict(k=kind, t=title, c=parts, **(dict(w=who) if who else {})))
+for f0 in NAKH:
+    f = f0 + '-nakshatra.html'
+    if not os.path.exists(f): c = [x for x in glob.glob('*-nakshatra.html') if x.startswith(f0[:7])]; f = c[0] if c else f
+    if not os.path.exists(f): miss.append(f); L['nak'].append(dict(n='', t='')); continue
+    P = paras(f); nm = P[0][2].replace(' नक्षत्र', ''); dev = [x[len('देवता'):] for t, a, x in P if t == 'li' and x.startswith('देवता')]; sym = [x[len('प्रतीक'):] for t, a, x in P if t == 'li' and x.startswith('प्रतीक')]; own = [x[len('स्वामी'):] for t, a, x in P if t == 'li' and x.startswith('स्वामी')]
+    st, wk, car, lov = field(P, 'ताक़त'), field(P, 'किस पर काम करें'), after(P, '^करियर'), after(P, '^प्रेम')
+    car = safe(end(say(car[0]))) if car else ''; lov = safe(end(say(lov[0]))) if lov else ''
+    L['nak'].append(dict(n=nm, t=('इस नक्षत्र के लोगों की ताक़त है, ' + st if st else '') + (' ध्यान इस पर रखना है, ' + wk if wk else '')))
+    items('nak', nm + ' नक्षत्र', chunks(' '.join(x for x in ['%s नक्षत्र की बात करते हैं।' % nm, ('इसके स्वामी %s हैं' % own[0] if own else '') + (', देवता हैं %s' % say(dev[0]) if dev else '') + (', और प्रतीक है %s।' % say(sym[0]) if sym else '।'), 'इनकी ताक़त है, ' + st if st else '', 'ध्यान इस पर देना है, ' + wk if wk else '', car, 'प्रेम में, ' + lov if lov else '', 'क्या आपका या घर में किसी का जन्म नक्षत्र %s है? कमेंट में बताइए।' % nm] if x)), 'नक्षत्र परिचय')
+for r in RS:
+    f = r + '-lagna.html'; P = paras(f) if os.path.exists(f) else miss.append(f) or []; v = after(P, '^स्वभाव'); c = after(P, '^करियर')
+    L['lagna'].append(dict(t=safe(end(say(v[0]))) if v else '', c=safe(end(say(c[0]))) if c else ''))
+    f = r + '-rashifal-2027.html'
+    if os.path.exists(f):
+        P = paras(f); nm = P[0][2].split(' ')[0]; body = [x for x in after(P, 'वर्ष का सार') if 'साढ़ेसाती:' not in x]; body += after(P, '^करियर')[:3]
+        items('rashi27', nm + ' राशि, साल 2027', chunks(safe(' '.join(end(say(x)) for x in body))), 'सालाना राशिफल')
+for f in sorted(glob.glob('*-rashi-jodi.html')):
+    P = paras(f); nm = P[0][2]; body = after(P, 'कैसे जुड़ते')[:2] + after(P, 'टकराव')[:1] + after(P, 'मज़बूत करने')[:1]
+    items('jodi', nm, chunks('अब सुनिए, %s कैसी रहती है। ' % nm + safe(' '.join(end(say(x)) for x in body)) + ' आपकी जोड़ी कौन सी है? कमेंट में लिखिए।'), 'राशि की जोड़ी')
+seen = set()
+for f in sorted(glob.glob('*-vrat-katha.html')):
+    P = paras(f); T = P[1][2] if P and P[0][0] == 'p' and len(P) > 1 else P[0][2]; on = False; body = []
+    for t, a, x in P:
+        if t == 'h3' or t == 'h2':
+            if on and body: break
+            on = bool(re.search('कथा', x)) and not re.search('PDF|सूची|विधि|कब', x); continue
+        if on and t == 'p' and 'bk-prose' in a and 'no-print' not in a and not re.match(r'\(', x) and not re.search('PDF|वेबसाइट', x): body.append(end(say(x)))
+    txt = ' '.join(body)
+    if len(txt) < 1200: miss.append(f + ' %d' % len(txt)); continue
+    if txt[:80] in seen: continue
+    seen.add(txt[:80]); items('katha', re.sub(r'\s*व्रत कथा.*$', '', T).strip() + ' की कथा', chunks(txt), 'व्रत कथा')
+for t, x in KAHANI: items('kahani', t, chunks(' '.join(end(y.strip()) for y in x.split('\n'))), 'ज्योतिष की कहानी')
+for t, x in GYAN: items('gyan', t, [x], 'ज्योतिष ज्ञान')
+json.dump(L, open('live-library.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+from collections import Counter; n = Counter(); c = Counter(); m = 0
+for i in L['items']:
+    n[i['k']] += 1; c[i['k']] += sum(map(len, i['c'])); m = max(m, max(map(len, i['c'])))
+print({k: (n[k], '%d min' % (c[k] / 17 / 60)) for k in n}, 'longest', m, 'gb', len(L['gb']), 'nak', sum(1 for x in L['nak'] if x['t']), 'lagna', sum(1 for x in L['lagna'] if x['t']), os.path.getsize('live-library.json') // 1024, 'KB'); print('MISSING', miss)
