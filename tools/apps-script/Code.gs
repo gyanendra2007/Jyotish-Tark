@@ -1377,7 +1377,7 @@ function tarotDraft(b) {
     String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:SUMMARY|CARD ?\d|STEP ?\d)[ \t]*(?::|\n))/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*(?::|\n)\s*([\s\S]+)$/); if (m) o[m[1] + m[2]] = m[3].replace(/\s+/g, " ").replace(/\s*[—–]\s*/g, ", ").trim(); });
     err = "missing " + need.filter(function (k) { return !o[k]; }).join(",");
     // a promise that slipped in is shown to the owner, who makes it softer
-    const sure = need.filter(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|निश्चित|पक्का (मिले|हो)|(बहुत|काफ़ी) (अच्छा|शुभ) रहेगा|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
+    const sure = need.filter(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|(^|[^अ])निश्चित|पक्का (मिले|हो)|(बहुत|काफ़ी) (अच्छा|शुभ) रहेगा|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
     if (need.every(function (k) { return o[k]; })) return { ok: true, s: o, by: r.by, sure: sure, ms: Date.now() - t0 };
   }
   return { ok: false, error: err || "no answer" };
