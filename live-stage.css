@@ -52,3 +52,13 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 .swap{animation:sw .45s ease-out}@keyframes sw{from{opacity:0}to{opacity:1}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.swap{animation:none}#st *{transition:none!important}}
+/* one point explained in four steps: the question steps back, the step that is spoken now stands out */
+#nt:empty{display:none}
+#nt{margin-top:8px;font:400 46px/1.3 'Tiro Devanagari Hindi','Tiro Bangla',serif;color:#FFE3A6}
+#st[data-pt="1"] .q{font-size:34px;max-height:46px;white-space:nowrap;text-overflow:ellipsis;color:#F0D3AE}
+#st[data-pt="1"] .say{margin-top:10px;padding-top:12px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;column-gap:24px;align-items:center}
+#st[data-pt="1"] #nt,#st[data-pt="1"] .say p{grid-column:1/-1}#st[data-pt="1"] .say p{align-self:start}
+#sp{display:flex;gap:10px;justify-content:flex-end}
+#sp span{padding:5px 15px 2px;border-radius:6px;background:#642226;color:#E3BE9C;font-size:28px;line-height:1.45;white-space:nowrap}
+#sp span.was{color:#FFE3A6}#sp span.on{background:#F3B95B;color:#36090C;font-weight:800}
+#hd[data-m="1"]{color:#36090C;background:#F3B95B;border-radius:8px;width:fit-content;margin:8px auto 0;padding:4px 24px 0;font-weight:800;font-size:33px}

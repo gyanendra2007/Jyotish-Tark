@@ -2,7 +2,7 @@
 """live-library.json for the live show (live-desk.html): what the voice tells between and inside the kundalis.
 Everything comes from pages that are already on this website, plus the stories and lessons in gyan.py.   python3 tools/live/build.py"""
 import re, html, json, glob, os, sys
-sys.path.insert(0, os.path.dirname(__file__)); from gyan import KAHANI, GYAN
+sys.path.insert(0, os.path.dirname(__file__)); from gyan import KAHANI, GYAN, ROZ
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..'); os.chdir(ROOT)
 GR = dict(surya='Sun', chandra='Moon', mangal='Mars', budh='Mercury', guru='Jupiter', shukra='Venus', shani='Saturn', rahu='Rahu', ketu='Ketu')
 BH = 'pratham dwitiya tritiya chaturth pancham shashth saptam ashtam navam dasham ekadash dwadash'.split()
@@ -65,6 +65,17 @@ for g, en in GR.items():
             v = v and v[0].split(':', 1)[-1]; o[k] = safe(end(say(v))) if v and 'मुख्य भाव है' not in v else ''
         L['gb']['%s%d' % (en, i + 1)] = {k: v for k, v in o.items() if v}
 def field(P, w): v = [x for t, a, x in P if x.startswith(w + ':')]; return safe(end(say(v[0].split(':', 1)[1]))) if v else ''
+# the yearly rashifal speaks of houses: at the first mention in a sentence the house is explained
+GH = [('पहले','प्रथम','आपके अपने स्वभाव'),('दूसरे','द्वितीय','धन और परिवार'),('तीसरे','तृतीय','हिम्मत और भाई-बहन'),('चौथे','चतुर्थ','घर और मन के सुख'),('पाँचवें','पंचम','पढ़ाई, संतान और प्रेम'),('छठे','षष्ठ','नौकरी और मुक़ाबले'),('सातवें','सप्तम','विवाह और साझेदारी'),('आठवें','अष्टम','अचानक बदलावों'),('नौवें','नवम','भाग्य और पिता'),('दसवें','दशम','काम और नाम'),('ग्यारहवें','एकादश','कमाई और दोस्त'),('बारहवें','द्वादश','ख़र्च और विदेश')]
+def plain(x):
+    seen = set()
+    def one(m):
+        i = next(k for k, g in enumerate(GH) if m.group(1) in g[:2]); g = GH[i]
+        if i in seen or not m.group(2): return g[0] + ' घर' + (m.group(2) or '')
+        seen.add(i); return g[0] + ' घर में, यानी ' + g[2] + ' की जगह पर,'
+    names = '|'.join(n for g in GH for n in g[:2])
+    x = re.sub('पंचम, सप्तम और नवम भाव', 'पढ़ाई, विवाह और भाग्य के घर', x); x = re.sub(r'(?<![\w\u0900-\u097F])(' + names + r') भाव( में)?(?![\u0900-\u097F])', one, x)
+    return x.replace('दो बड़े गोचर सबसे अहम हैं', 'दो बड़े ग्रहों की चाल सबसे अहम है').replace('गोचर', 'ग्रहों की चाल').replace('करियर भाव', 'काम वाले घर').replace('को अपनी दृष्टि से बल देता है', 'पर अच्छी नज़र रखता है').replace(',,', ',')
 def items(kind, title, parts, who=''):
     if parts: L['items'].append(dict(k=kind, t=title, c=parts, **(dict(w=who) if who else {})))
 for f0 in NAKH:
@@ -76,14 +87,14 @@ for f0 in NAKH:
     car = safe(end(say(car[0]))) if car else ''; lov = safe(end(say(lov[0]))) if lov else ''
     L['nak'].append(dict(n=nm, t=('इस नक्षत्र के लोगों की ताक़त है, ' + st if st else '') + (' ध्यान इस पर रखना है, ' + wk if wk else '')))
     car = once(car); lov = once(lov); st = once(st); wk = once(wk)
-    items('nak', nm + ' नक्षत्र', chunks(' '.join(x for x in ['%s नक्षत्र की बात करते हैं।' % nm, ('इसके स्वामी %s हैं' % own[0] if own else '') + (', देवता हैं %s' % say(dev[0]) if dev else '') + (', और प्रतीक है %s।' % say(sym[0]) if sym else '।'), 'इनकी ताक़त है, ' + st if st else '', 'ध्यान इस पर देना है, ' + wk if wk else '', car, 'प्रेम में, ' + lov if lov else '', ASKN[len(L['nak']) % len(ASKN)] % nm] if x)), 'नक्षत्र परिचय')
+    items('nak', nm + ' नक्षत्र', chunks(' '.join(x for x in ['%s नक्षत्र की बात करते हैं।' % nm, ('इसके स्वामी %s हैं' % own[0] if own else '') + (', देवता हैं %s' % say(dev[0]) if dev else '') + (', और प्रतीक है %s।' % say(sym[0]) if sym else '।'), 'इनकी ताक़त है, ' + st if st else '', 'ध्यान इस पर देना है, ' + wk if wk else '', ROZ.get(nm, ''), car, 'प्रेम में, ' + lov if lov else '', ASKN[len(L['nak']) % len(ASKN)] % nm] if x)), 'नक्षत्र परिचय')
 for r in RS:
     f = r + '-lagna.html'; P = paras(f) if os.path.exists(f) else miss.append(f) or []; v = after(P, '^स्वभाव'); c = after(P, '^करियर')
     L['lagna'].append(dict(t=safe(end(say(v[0]))) if v else '', c=safe(end(say(c[0]))) if c else ''))
     f = r + '-rashifal-2027.html'
     if os.path.exists(f):
         P = paras(f); nm = P[0][2].split(' ')[0]; body = [x for x in after(P, 'वर्ष का सार') if 'साढ़ेसाती:' not in x]; body += after(P, '^करियर')[:3]
-        items('rashi27', nm + ' राशि, साल 2027', chunks(once(safe(' '.join(end(say(x)) for x in body)))), 'सालाना राशिफल')
+        items('rashi27', nm + ' राशि, साल 2027', chunks(plain(once(safe(' '.join(end(say(x)) for x in body))))), 'सालाना राशिफल')
 for f in sorted(glob.glob('*-rashi-jodi.html')):
     P = paras(f); nm = P[0][2]; body = after(P, 'कैसे जुड़ते')[:2] + after(P, 'टकराव')[:1] + after(P, 'मज़बूत करने')[:1]
     txt = once(safe(' '.join(end(say(x)) for x in body)))

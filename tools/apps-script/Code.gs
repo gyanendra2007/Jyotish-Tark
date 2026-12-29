@@ -173,6 +173,7 @@ function doPost(e) {
     if (b.action === "tarotdesk") return out(tarotDesk(b));
     if (b.action === "kundlidesk") return out(kundliDesk(b));
     if (b.action === "liveline") return out(liveLine(b));
+    if (b.action === "ytbot") return out(ytBot(b));
     if (b.action === "voiceset") return out(voiceSet(b));
     if (b.action === "calltick") return out(callTick(b));
     if (b.action === "callend") return out(callEnd(b));
@@ -1433,6 +1434,16 @@ HOW TO ANSWER
 The BASIS and RULES lines are only for the astrologer: technical, short, in Hindi with the usual Sanskrit terms (भाव, स्वामी, दृष्टि, दशा). In RULES name the classical rule that decided it and the book it comes from, but only if the FACTS or the RULEBOOK name that book; otherwise write the rule without a book. SURE is one English word: high, medium or low. High only when the birth time is given and at least three separate signs agree; anything about time is medium at most; foreign travel timing is low.`;
 // how it should sound; another person's chart, so nothing of it may be taken over
 const KD_SOUND = {
+  show: `
+
+THE TONE TO COPY (from ANOTHER person's chart; copy only how simply it explains, never its planets, months, scenes or advice)
+ANSWER: सीमा जी, अपना घर बनने के आसार हैं, पर अभी नहीं। मार्च 2028 से दिसंबर 2028 के बीच बात आगे बढ़ सकती है।
+NOTE2: पहला सौदा अक्सर हाथ से निकलता है
+SEE2: आपके चौथे घर को शनि देख रहे हैं।
+MEAN2: कुंडली में चौथा घर मकान और सुख का होता है। शनि धीरे चलने वाला ग्रह है। वह मना नहीं करता, बस हर काग़ज़ दो बार जँचवाता है।
+LIFE2: ऐसी कुंडली में अक्सर यह होता है कि मकान पसंद आ जाता है, बात भी बन जाती है, और फिर किसी एक काग़ज़ पर अटक जाती है। दूसरी या तीसरी बार में सौदा बैठता है।
+DO2: बयाना देने से पहले रजिस्ट्री और नक़्शा किसी जानकार को दिखा दीजिए, यह काम इसी महीने शुरू कीजिए।
+SUM: घर बनेगा, पर जल्दी में नहीं। पहले काग़ज़ पक्के कीजिए, फिर पैसा दीजिए।`,
   free: `
 
 THE TONE TO COPY (an example from ANOTHER person's chart; copy only how it sounds, never its planets, months or advice)
@@ -1455,8 +1466,29 @@ STEP1: इस महीने एक अलग बचत खाता खोल�
 // bookish words the quick models like, and what people really say
 const KD_EASY = [[/कार्यक्षेत्र/g, "काम"], [/कार्यों/g, "कामों"], [/विशिष्ट/g, "ख़ास"], [/प्रतिदिन|नियमित रूप से/g, "रोज़"], [/सबसे (?:अधिक )?अनुकूल/g, "सबसे अच्छा"], [/अनुकूल समय/g, "अच्छा समय"], [/वर्तमान में/g, "अभी"], [/वर्तमान समय/g, "अभी का समय"], [/विराजमान (है|हैं)/g, "बैठे $1"], [/(में|पर) स्थित (है|हैं)/g, "$1 $2"], [/अर्पित करें/g, "चढ़ाएँ"], [/अर्पित करना/g, "चढ़ाना"], [/अर्पित कीजिए/g, "चढ़ाइए"], [/प्रदान करते/g, "देते"], [/प्रदान करता/g, "देता"], [/प्रदान करती/g, "देती"], [/प्रदान करेगा/g, "देगा"], [/साक्षात्कार/g, "इंटरव्यू"], [/सशक्त|प्रबल/g, "मज़बूत"], [/के माध्यम से/g, "से"], [/आवश्यक(?!ता)/g, "ज़रूरी"], [/प्रयास कर/g, "कोशिश कर"], [/सामान्य से अधिक/g, "आम से ज़्यादा"], [/(^|[\s"“(])अधिक(?=[\s,।])/g, "$1ज़्यादा"], [/(^|\s)अतः/g, "$1इसलिए"], [/परंतु|परन्तु|किंतु|किन्तु/g, "लेकिन"], [/व्यवस्थित करें/g, "ठीक से रखें"], [/प्रशासनिक काम/g, "सरकारी दफ़्तर का काम"], [/उच्च पद(?= (?:का|की|के|को|पर|से|में|तक))/g, "बड़े पद"], [/उच्च पद/g, "बड़ा पद"], [/महत्वपूर्ण/g, "ज़रूरी"], [/धैर्य/g, "सब्र"], [/उच्च राशि/g, "सबसे मज़बूत राशि"], [/नीच राशि/g, "कमज़ोर राशि"], [/विशेष ध्यान/g, "ज़्यादा ध्यान"], [/दस्तावेज़?ों/g, "काग़ज़ों"], [/विश्वसनीय/g, "भरोसेमंद"], [/लाभकारी|लाभदायक/g, "फ़ायदेमंद"], [/की युति से/g, "के साथ बैठने से"]];
 const KD_HARD = /एकाग्र|प्रशासनिक|संयोजन|सकारात्मक|नकारात्मक|संभावनाओं|प्राप्ति|परिणामस्वरूप|दर्शात|संकेत देत|स्थिरता|व्यक्तिगत|केंद्रित|प्रेरित|दिशा प्रदान|चुनौती|बौद्धिक|क्षमता|मार्गदर्शन|संघर्ष|सफलता की|उपयुक्त|हेतु|सहायक|प्रक्रिया/g;
-const KD_KEYS = { free: ["ASK", "ANSWER", "WHEN", "YOU", "WHY1", "WHY2", "TIME", "DO", "UPAY", "COMMENT", "BASIS", "SURE"], paid: ["ANSWER", "WHEN", "WHEN2", "WHY1", "WHY2", "WHY3", "NOW", "AHEAD", "CARE", "STEP1", "STEP2", "STEP3", "UPAY", "BASIS", "RULES", "SURE"] };
+const KD_KEYS = { free: ["ASK", "ANSWER", "WHEN", "YOU", "WHY1", "WHY2", "TIME", "DO", "UPAY", "COMMENT", "BASIS", "SURE"], show: ["ANSWER", "WHEN", "NOTE1", "SEE1", "MEAN1", "LIFE1", "DO1", "NOTE2", "SEE2", "MEAN2", "LIFE2", "DO2", "NOTE3", "SEE3", "MEAN3", "LIFE3", "DO3", "SUM", "BASIS", "SURE"], paid: ["ANSWER", "WHEN", "WHEN2", "WHY1", "WHY2", "WHY3", "NOW", "AHEAD", "CARE", "STEP1", "STEP2", "STEP3", "UPAY", "BASIS", "RULES", "SURE"] };
 const KD_ASK = {
+  show: `This is read out on a live video to ordinary viewers who know NOTHING about astrology. The aim is that they UNDERSTAND. Do not list placements. Take only the THREE points of the chart that decide this question and explain each one the way a kind teacher explains to a neighbour: what we see, what it means, what it looks like in real life, what to do. Write exactly these lines, each on one line:
+ANSWER: the answer first, said straight to the person, 25 to 40 words; if the question is about time, the period stands here
+WHEN: only the best period, month and year to month and year, exactly as in the VERDICTS; if the question is not about time or the FACTS give none, NONE
+NOTE1: the first point in three to seven plain words, for the screen, no planet name, no full stop (like: मेहनत का फल पक्का, पर देर से)
+SEE1: POINT ONE, what helps this matter most. One short sentence, 8 to 16 words, naming ONE planet and ONE house (पहले, दूसरे ... बारहवें घर), exactly as in the FACTS
+MEAN1: explain it to someone who has never seen a chart: what this house stands for, what this planet does, and so what the two together mean. 25 to 40 words, two or three short sentences
+LIFE1: how this shows in daily life in THIS matter, as one small scene everyone has seen (an interview, a family sitting for a match, a salary that is gone by the 20th). Say it as something that often happens with such a chart, never as a fact about this person's past. 25 to 40 words
+DO1: one concrete thing to do because of this point: what, with whom or where, when. 15 to 28 words
+NOTE2: the second point in three to seven words
+SEE2: POINT TWO, what holds this matter back or makes it slower, another planet and house, one short sentence
+MEAN2: the same kind of explanation, 25 to 40 words
+LIFE2: another small scene, 25 to 40 words, honest and kind, never frightening
+DO2: one concrete thing that lightens it, 15 to 28 words
+NOTE3: the third point in three to seven words
+SEE3: POINT THREE, the present time: which mahadasha and antardasha are running, one short sentence
+MEAN3: explain that a dasha is a stretch of life in which one planet's matters come to the front, in fresh words, and what THIS planet brings to this question, 25 to 40 words
+LIFE3: what the coming months are good for and what should wait, 25 to 40 words, months only as in the FACTS
+DO3: one small traditional remedy that costs nothing, tied to a planet named above, with its reason, 15 to 28 words
+SUM: everything in two short sentences that the person can repeat to the family at home, 18 to 30 words, no astrology word in it
+BASIS: the chart points used, up to 45 words
+SURE: one word`,
   free: `He is on a live video and will SAY this aloud within a minute. Write exactly these lines, each on one line:
 ASK: one open checking question he asks FIRST. Take the month in which the running antardasha began (FACTS, DASHA NOW) and ask whether, since about then, the thing this planet and its houses usually bring in THIS matter has been felt. It is a question, never a statement about the past; if that month is missing or lies before the person was grown up, ask instead what they have tried so far. One sentence
 ANSWER: the answer, said straight to the person, two short sentences, 25 to 40 words; if the question is about time, the period stands here
@@ -1493,27 +1525,27 @@ const KD_CARE = { ill: "This question is about a serious illness, an operation o
   luck: "This question touches shares, betting or sudden money. Never say that a gain is coming, and give no period, number or name. Speak of how this person handles money. TIME and WHEN must be NONE.", debt: "This question touches debt. Never promise when it ends. Give practical order: list the loans, the costliest first, ask the bank for smaller instalments, no new loan for an old one. TIME and WHEN must be NONE." };
 function kdDraft(b) {
   const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"); if (!key) return { ok: false, error: "off" };
-  const mode = b.mode === "paid" ? "paid" : "free", one = function (x, n) { return String(x == null ? "" : x).replace(/[\r\n{}<>]+/g, " ").trim().slice(0, n); }, q = one(b.q, 600), facts = String(b.ctx || "").slice(0, 30000), care = KD_CARE[b.care] || "";
+  const show = b.tv === 2, mode = b.mode === "paid" ? "paid" : show ? "show" : "free", one = function (x, n) { return String(x == null ? "" : x).replace(/[\r\n{}<>]+/g, " ").trim().slice(0, n); }, q = one(b.q, 600), facts = String(b.ctx || "").slice(0, 30000), care = KD_CARE[b.care] || "";
   if (q.length < 4 || facts.length < 200) return { ok: false, error: "empty" };
   if (mode === "paid" && care) return { ok: false, error: "care" };
   const lang = b.lang === "en" ? "simple Indian English" : b.lang === "bn" ? "simple everyday Bengali as spoken in Kolkata (চলিত ভাষা, Bengali script), always আপনি" : "simple everyday Hindi in Devanagari, always आप";
   const pid = /^(arjun|meera|devvrat)$/.test(String(b.expert || "")) ? b.expert : "arjun", rules = expertRules(pid), want = KD_KEYS[mode];
   const user = "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\nLANGUAGE: " + lang + ". The labels stay in English capitals.\nFIRST NAME: " + (one(b.name, 30) || "not given") + "\n" + (b.gender === "male" || b.gender === "female" ? "THE PERSON IS: " + b.gender + "\n" : "") + (b.married ? "MARRIED: yes\n" : "") +
-    (b.timed ? "" : "BIRTH TIME: not given. Speak from the Moon sign, say once that the time of birth would make it firmer, and do not mention the lagna or houses from it.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + (b.lang === "bn" || b.lang === "en" ? KD_ASK[mode].replace(/^((?!BASIS|RULES|SURE)[A-Z]+\d?): /gm, "$1: (in " + (b.lang === "bn" ? "Bengali" : "English") + ") ") : KD_ASK[mode]) + (b.timed ? "\n(The birth time is known: say nothing about needing it.)" : "") +
+    (b.timed ? "" : "BIRTH TIME: not given. Speak from the Moon sign, say once that the time of birth would make it firmer, and do not mention the lagna or houses from it.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + (show ? " In the lines asked for here: point 1 is what YOU and WHY1 say, point 2 is what WHY2 says, point 3 is the help named under DO, without any period or month; DO3 is the remedy." : "") + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + (b.lang === "bn" || b.lang === "en" ? KD_ASK[mode].replace(/^((?!BASIS|RULES|SURE)[A-Z]+\d?): /gm, "$1: (in " + (b.lang === "bn" ? "Bengali" : "English") + ") ") : KD_ASK[mode]) + (b.timed ? "\n(The birth time is known: say nothing about needing it.)" : "") +
     (b.avoid ? "\n\nALREADY SAID TO OTHERS TONIGHT (never the same task or remedy again, in other words either; choose something different): " + one(b.avoid, 1400) : "") +
-    (b.tv ? "\n\nTHIS IS READ OUT ON A LIVE SHOW: he wants to hear a full reading, not a summary. These lengths replace the ones above, and every sentence still brings a new point from the FACTS: ANSWER 40 to 60 words. YOU 45 to 65 words, two or three clear traits, each with the planet, sign or nakshatra it comes from. WHY1 60 to 85 words: the house of the question, its lord, who sits there and who looks at it, and what each means in daily life. WHY2 50 to 75 words. TIME 40 to 60 words: what the running mahadasha and antardasha bring to this question and what to use the time for (NONE only if the care rule says so). DO 40 to 55 words, two concrete things. UPAY 25 to 40 words with the reason. Keep the months few and exactly as in the FACTS." : "") +
+    (b.tv && !show ? "\n\nTHIS IS READ OUT ON A LIVE SHOW: he wants to hear a full reading, not a summary. These lengths replace the ones above, and every sentence still brings a new point from the FACTS: ANSWER 40 to 60 words. YOU 45 to 65 words, two or three clear traits, each with the planet, sign or nakshatra it comes from. WHY1 60 to 85 words: the house of the question, its lord, who sits there and who looks at it, and what each means in daily life. WHY2 50 to 75 words. TIME 40 to 60 words: what the running mahadasha and antardasha bring to this question and what to use the time for (NONE only if the care rule says so). DO 40 to 55 words, two concrete things. UPAY 25 to 40 words with the reason. Keep the months few and exactly as in the FACTS." : "") +
     "\n\nLAST CHECK BEFORE YOU WRITE\n1. Every line except BASIS, RULES and SURE is in " + (b.lang === "en" ? "English" : b.lang === "bn" ? "BENGALI (বাংলা হরফে, চলিত ভাষায়). Not one Hindi sentence, although the question and the FACTS are in Hindi" : "Hindi in Devanagari") + ".\n2. Each line says something that is true only for THIS chart and THIS question. Take out any sentence that would fit anyone (be patient, focus on your growth, stability will come, listen to your family).\n3. A thing to do names what, with whom or where, and when.\n4. Everyday words only, the way people talk at home; a sentence has at most 14 words. If a tenth-class student would have to ask what a word means, use another word.";
   // the quick models first: the larger ones often hang for a minute, too long for a live video
   const quick = AI_MODELS.filter(function (x) { return /lite/.test(x); }); if (b.alt) quick.reverse();   // alt: the page's second try, started when the first one is slow
-  const models = mode === "free" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "", best = null;
+  const models = mode !== "paid" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "", best = null;
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
     let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : "") + KD_SOUND[mode], user, mode === "paid" ? 9000 : 5000, 0.6, "low"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
     if (!r.text) { err = r.err; tried.push(err); continue; }
     const o = {};
-    String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:ANSWER|WHEN2?|YOU|WHY ?\d|TIME|DO|ASK|COMMENT|NOW|AHEAD|CARE|STEP ?\d|UPAY|BASIS|RULES|SURE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\[?F\d+\]?/g, "").replace(/\s+/g, " ").replace(/\s*[—–]\s*(?=\D)/g, ", ").trim(); });
-    ["WHEN", "WHEN2", "TIME"].forEach(function (k) { if (want.indexOf(k) >= 0 && !o[k]) o[k] = "NONE"; });
-    const miss = want.filter(function (k) { return !o[k]; }); if (miss.length) { err = "missing " + miss.join(","); tried.push(err); continue; }
-    const script = b.lang === "en" ? /[A-Za-z]{3}/ : b.lang === "bn" ? /[\u0980-\u09FF]/ : /[\u0900-\u0963]/; if (!script.test(o.ANSWER) || !script.test(o.WHY1) || (b.lang === "en" && /[\u0900-\u09FF]/.test(o.ANSWER))) { err = "language"; tried.push(err); continue; }
+    String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:ANSWER|WHEN2?|YOU|WHY ?\d|(?:NOTE|SEE|MEAN|LIFE) ?\d|SUM|TIME|DO ?\d?|ASK|COMMENT|NOW|AHEAD|CARE|STEP ?\d|UPAY|BASIS|RULES|SURE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\[?F\d+\]?/g, "").replace(/\s+/g, " ").replace(/\s*[—–]\s*(?=\D)/g, ", ").trim(); });
+    ["WHEN", "WHEN2", "TIME"].forEach(function (k) { if (want.indexOf(k) >= 0 && !o[k]) o[k] = "NONE"; }); want.forEach(function (k) { if (/^NOTE/.test(k)) o[k] = (o[k] || "").replace(/[।.]+$/, "").slice(0, 60); });
+    const miss = want.filter(function (k) { return !o[k] && !/^NOTE/.test(k); }); if (miss.length) { err = "missing " + miss.join(","); tried.push(err); continue; }
+    const script = b.lang === "en" ? /[A-Za-z]{3}/ : b.lang === "bn" ? /[\u0980-\u09FF]/ : /[\u0900-\u0963]/; if (!script.test(o.ANSWER) || !script.test(o.WHY1 || o.MEAN1) || (b.lang === "en" && /[\u0900-\u09FF]/.test(o.ANSWER))) { err = "language"; tried.push(err); continue; }
     ["TIME", "WHEN", "WHEN2"].forEach(function (k) { if (/^\W*none\b/i.test(o[k] || "") || care) o[k] = ""; if (/^WHEN/.test(k) && (o[k] || "").length > 60) o[k] = ""; });
     let hard = 0;
     if (!/^(en|bn)$/.test(b.lang || "")) want.forEach(function (k) { if (/^(BASIS|RULES|SURE)$/.test(k)) return; KD_EASY.forEach(function (x) { o[k] = o[k].replace(x[0], x[1]); }); hard += (o[k].match(KD_HARD) || []).length; });
@@ -1593,7 +1625,8 @@ function liveLine(b) {
       if (!/^\d{4}-\d\d-\d\d$/.test(d.dob) || isNaN(day.getTime()) || day.getTime() > Date.now() || day.getUTCFullYear() < 1900) return { ok: false, error: "dob" };
       if (d.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) d.time = "";
       if (b.lat === "" || b.lat == null || !(Math.abs(d.lat) <= 90) || !(Math.abs(d.lng) <= 180)) return { ok: false, error: "place" };
-      const live = rows.filter(inLine), who = own ? "owner" : "web:" + one(b.bid, 24);
+      const live = rows.filter(inLine), who = own ? (b.yt ? "yt:" + one(b.yt, 40) : "owner") : "web:" + one(b.bid, 24);
+      if (own && b.yt && live.some(function (v) { return v[8] === who; })) return { ok: false, error: "already" };
       if (!own) {
         if (live.length >= 200) return { ok: false, error: "full" };
         const mine = live.filter(function (v) { return v[8] === who; }); if (who.length > 8 && mine.length >= 2) return { ok: false, error: "already" };
@@ -1622,6 +1655,60 @@ function liveLine(b) {
     }
     return { ok: false, error: "op" };
   } finally { lock.releaseLock(); }
+}
+// ---------- the YouTube chat of the live show: read, answered, and people put in the line (live-yt.js decides what to say) ----------
+// The owner allows it once with his channel (code flow of the site's own Google sign-in). The refresh token stays in Script properties and is never given out.
+const YT = "https://www.googleapis.com/youtube/v3/";
+function ytToken(fresh) {
+  const pr = PropertiesService.getScriptProperties(), cc = CacheService.getScriptCache(); let t = fresh ? null : cc.get("yt:tok"); if (t) return t;
+  const rt = pr.getProperty("YT_REFRESH"); if (!rt) return "";
+  const r = JSON.parse(UrlFetchApp.fetch("https://oauth2.googleapis.com/token", { method: "post", muteHttpExceptions: true, payload: { client_id: pr.getProperty("GOOGLE_CLIENT_ID"), client_secret: pr.getProperty("GOOGLE_CLIENT_SECRET"), refresh_token: rt, grant_type: "refresh_token" } }).getContentText());
+  if (r.error === "invalid_grant") { pr.deleteProperty("YT_REFRESH"); return ""; }   // he took the permission back, or it ran out
+  if (!r.access_token) return ""; cc.put("yt:tok", r.access_token, Math.max(60, Math.min(3000, (r.expires_in || 3600) - 300))); return r.access_token;
+}
+function ytCall(path, units, body) {
+  const cc = CacheService.getScriptCache(), k = "yt:u:" + Utilities.formatDate(new Date(), "America/Los_Angeles", "yyyyMMdd"), used = Number(cc.get(k) || 0); if (used + units > 9500) return { err: "quota" }; cc.put(k, String(used + units), 21600);
+  for (let i = 0; i < 2; i++) {
+    const t = ytToken(i > 0); if (!t) return { err: "link" };
+    const o = { muteHttpExceptions: true, headers: { Authorization: "Bearer " + t } }; if (body) { o.method = "post"; o.contentType = "application/json"; o.payload = JSON.stringify(body); }
+    const r = UrlFetchApp.fetch(YT + path, o), c = r.getResponseCode(); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) { j = {}; }
+    if (c < 300) return { d: j }; if (c === 401 && !i) continue;
+    const e = j.error && j.error.errors && j.error.errors[0]; return { err: e && e.reason || "http " + c };
+  }
+  return { err: "link" };
+}
+function ytBot(b) {
+  const pr = PropertiesService.getScriptProperties(), cc = CacheService.getScriptCache(), boss = callOwner(b) || ownerOk(b), op = String(b.op || ""); if (!boss && !livePass(b)) return { ok: false, error: "key" };
+  if (op === "state") return { ok: true, ready: !!(pr.getProperty("GOOGLE_CLIENT_ID") && pr.getProperty("GOOGLE_CLIENT_SECRET")), cid: pr.getProperty("GOOGLE_CLIENT_ID") || "", linked: !!pr.getProperty("YT_REFRESH"), name: pr.getProperty("YT_NAME") || "" };
+  if (op === "link" || op === "off") {
+    if (!boss) return { ok: false, error: "key" };
+    if (op === "off") { const t = pr.getProperty("YT_REFRESH"); if (t) UrlFetchApp.fetch("https://oauth2.googleapis.com/revoke", { method: "post", muteHttpExceptions: true, payload: { token: t } }); ["YT_REFRESH", "YT_NAME"].forEach(function (k) { pr.deleteProperty(k); }); cc.removeAll(["yt:tok", "yt:chat"]); return { ok: true }; }
+    const r = JSON.parse(UrlFetchApp.fetch("https://oauth2.googleapis.com/token", { method: "post", muteHttpExceptions: true, payload: { client_id: pr.getProperty("GOOGLE_CLIENT_ID"), client_secret: pr.getProperty("GOOGLE_CLIENT_SECRET"), code: String(b.code || ""), grant_type: "authorization_code", redirect_uri: "postmessage" } }).getContentText());
+    if (!r.access_token) return { ok: false, error: r.error || "code" }; if (!/youtube\.force-ssl/.test(r.scope || "")) return { ok: false, error: "scope" }; if (!r.refresh_token) return { ok: false, error: "again" };
+    pr.setProperty("YT_REFRESH", r.refresh_token); cc.put("yt:tok", r.access_token, 3000); cc.remove("yt:chat");
+    const c = ytCall("channels?part=snippet&mine=true", 1), n = c.d && c.d.items && c.d.items[0] ? c.d.items[0].snippet.title : ""; if (c.err || !n) { pr.deleteProperty("YT_REFRESH"); cc.remove("yt:tok"); return { ok: false, error: c.err || "nochannel" }; }
+    pr.setProperty("YT_NAME", n); return { ok: true, name: n };
+  }
+  if (!pr.getProperty("YT_REFRESH")) return { ok: false, error: "link" };
+  let chat = cc.get("yt:chat");
+  if (!chat) {
+    if (op !== "read") return { ok: false, error: "nolive" }; if (cc.get("yt:none")) return { ok: true, live: false, wait: 30000 };
+    const l = ytCall("liveBroadcasts?part=snippet&broadcastStatus=active&broadcastType=all", 1); if (l.err) return { ok: false, error: l.err };
+    const it = (l.d.items || []).filter(function (x) { return x.snippet.liveChatId; })[0]; if (!it) { cc.put("yt:none", "1", 25); return { ok: true, live: false, wait: 30000 }; }
+    chat = it.snippet.liveChatId; cc.put("yt:chat", chat, 900);
+  }
+  if (op === "read") {
+    const pg = b.chat === chat ? String(b.page || "") : "", r = ytCall("liveChat/messages?part=snippet,authorDetails&maxResults=200&liveChatId=" + encodeURIComponent(chat) + (pg ? "&pageToken=" + encodeURIComponent(pg) : ""), 5);
+    if (r.err) { if (/^liveChat|pageToken|notFound/i.test(r.err)) cc.remove("yt:chat"); return r.err === "rateLimitExceeded" ? { ok: true, live: true, chat: chat, page: pg, list: [], wait: 20000 } : { ok: false, error: r.err }; }
+    if (r.d.offlineAt) cc.remove("yt:chat");
+    return { ok: true, live: !r.d.offlineAt, chat: chat, page: r.d.nextPageToken || "", wait: r.d.pollingIntervalMillis || 10000, list: (r.d.items || []).filter(function (m) { return m.snippet.type === "textMessageEvent" || m.snippet.type === "superChatEvent"; }).map(function (m) { const a = m.authorDetails || {}; return { id: m.id, who: a.channelId, name: String(a.displayName || "").slice(0, 60), t: String((m.snippet.superChatDetails && m.snippet.superChatDetails.userComment) || m.snippet.displayMessage || "").slice(0, 400), at: new Date(m.snippet.publishedAt).getTime() }; }) };
+  }
+  if (op === "say") {
+    const t = String(b.t || "").replace(/\s+/g, " ").trim().slice(0, 198); if (t.length < 3) return { ok: false, error: "empty" };
+    const k = "yt:say:" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), n = Number(cc.get(k) || 0); if (n >= 170) return { ok: false, error: "limit" }; cc.put(k, String(n + 1), 21600);
+    const r = ytCall("liveChat/messages?part=snippet", 20, { snippet: { liveChatId: chat, type: "textMessageEvent", textMessageDetails: { messageText: t } } }); return r.err ? { ok: false, error: r.err } : { ok: true, id: r.d.id };
+  }
+  return { ok: false, error: "op" };
 }
 function callStart(b) {
   const pr = PropertiesService.getScriptProperties(), key = pr.getProperty("GEMINI_KEY");
