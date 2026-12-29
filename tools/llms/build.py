@@ -69,7 +69,7 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 {L('vyaktigat-muhurat.html','Personal Muhurat, ₹251','griha pravesh, vehicle, shop opening, mundan, naming')}
 {L('gift-kundali.html','Gift Kundali, ₹499')}
 {L('janm-samay-sudhaar.html','Birth Time Correction, ₹1,101',"the astrologer's estimate from life events")}
-{L('dukaan-calendar-2027.html','Shop Calendar 2027, ₹1,499','print-ready Hindi Panchang calendar PDF with the shop name')}
+{L('dukaan-calendar-2027.html','Shop Calendar 2027, ₹499','print-ready Hindi Panchang calendar PDF with the shop name')}
 - Sample: [full report sample in Hindi]({U}sample-kundali-full-hi.pdf) · [in English]({U}en/sample-kundali-full.pdf)
 
 ## App

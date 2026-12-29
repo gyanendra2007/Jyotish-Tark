@@ -193,7 +193,7 @@
     if (wal && buy.busy) return; buy.busy = wal;
     er.textContent = wal ? T("वॉलेट से दे रहे हैं…", "Paying from your wallet…", "ওয়ালেট থেকে দেওয়া হচ্ছে…") : T("भुगतान खुल रहा है…", "Opening payment…");
     track("call_buy_click", { product: product, minutes: product === "aicall" ? 10 : qty });
-    script("jt-checkout.js?v=55").then(function () {
+    script("jt-checkout.js?v=56").then(function () {
       return window.JTCheckout.start(product, { name: name, phone: phone, qty: qty, expect: amt, wallet: wal, token: wal ? window.JTWallet.token() : undefined, lang: EN || BN ? "en" : "hi", extra: product === "aicall" ? { min: 10 } : { min: qty } });
     }).then(function (r) {
       buy.busy = false; if (r && r.order_id) addCall(r.order_id);

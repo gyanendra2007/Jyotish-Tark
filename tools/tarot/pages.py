@@ -91,7 +91,7 @@ def desk():
     m = f'''<main class="rp pg gm" id="main"><nav aria-label="Breadcrumb" class="rs-crumb"><a href="index.html">होम</a> / <a href="wallet-admin.html">मालिक पेज</a> / <span>टैरो रिपोर्ट</span></nav>
 <section><h1>टैरो रिपोर्ट बनाइए</h1></section>
 <div id="tkApp"></div>
-<script defer src="bn-words.js?v=14"></script><script defer src="{v("jt-guard.js")}"></script><script defer src="{v("tarot-cards.js")}"></script><script defer src="jt-tarot-pdf.js?v=1"></script><script defer src="jt-tarot-desk.js?v=4"></script>
+<script defer src="bn-words.js?v=15"></script><script defer src="{v("jt-guard.js")}"></script><script defer src="{v("tarot-cards.js")}"></script><script defer src="jt-tarot-pdf.js?v=1"></script><script defer src="jt-tarot-desk.js?v=4"></script>
 </main>'''
     put("yes-no-tarot.html", "malik-tarot.html", "malik-tarot.html", False, "टैरो रिपोर्ट, मालिक पेज", "Owner page", None, m, "noindex, nofollow")
     s = rd("malik-tarot.html"); s = s.replace("css2?family=Tiro+Devanagari+Hindi&family=Mukta", "css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@500;700&family=Tiro+Devanagari+Hindi&family=Mukta", 1)

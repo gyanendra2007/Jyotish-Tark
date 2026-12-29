@@ -30,7 +30,7 @@ ROWS = [
  ('shishu-naam-report.html', '₹199', '₹199', 'शिशु नाम रिपोर्ट', 'Baby Name Report', 'बच्चे का नाम किस अक्षर से रखें?', 'Which letter should our baby’s name start with?', 'सही अक्षर, अर्थ सहित नाम, नामकरण मुहूर्त', 'the right letter, names with meanings, naming muhurat', True),
  ('gift-kundali.html', '₹499', '₹499', 'गिफ्ट कुंडली', 'Gift Kundali', 'किसी अपने को भेंट देनी है', 'A gift for someone', 'आपके संदेश का पन्ना + सम्पूर्ण कुंडली + वर्षफल 2027', 'a page with your message + Full Kundali + Varshphal 2027', True),
  ('janm-samay-sudhaar.html', '₹1,101', '₹1,101', 'जन्म समय सुधार', 'Birth Time Correction', 'जन्म का सही समय पता नहीं', 'I am not sure of my birth time', 'ज्योतिषी द्वारा घटनाओं से सबसे संभावित समय (अनुमान)', 'the astrologer’s best estimate from life events', False),
- ('dukaan-calendar-2027.html', '₹1,499', '₹1,499', 'दुकान का 2027 कैलेंडर', 'Shop Calendar 2027', 'दुकान के नाम वाला पंचांग कैलेंडर', 'A Panchang calendar with my shop’s name', '14 पन्ने, छपाई के लिए PDF — नाम, लोगो, फ़ोन सहित', '14 print-ready pages with name, logo and phone', False),
+ ('dukaan-calendar-2027.html', '₹499', '₹499', 'दुकान का 2027 कैलेंडर', 'Shop Calendar 2027', 'दुकान के नाम वाला पंचांग कैलेंडर', 'A Panchang calendar with my shop’s name', '14 पन्ने, छपाई के लिए PDF — नाम, लोगो, फ़ोन सहित', '14 print-ready pages with name, logo and phone', False),
  ('consultation.html', '₹301 से', 'from ₹301', 'परामर्श (कॉल)', 'Consultation (call)', 'ज्योतिषी से सीधे बात', 'Talk to the astrologer', 'ऑडियो या वीडियो कॉल, अपने समय पर', 'audio or video call, at your time', True),
 ]
 HAS_EN = {}  # every product has an English page (Dec 2026)
