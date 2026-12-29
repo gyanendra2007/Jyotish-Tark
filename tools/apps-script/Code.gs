@@ -1425,12 +1425,22 @@ HOW TO ANSWER
 - Simple, warm, spoken language, short sentences, respectful (आप / আপনি / you). Speak as one talks to a neighbour: write काम, मेहनत, अच्छा समय, पढ़ाई, जल्दी, रुकावट; not कार्यक्षेत्र, संभावना, विशिष्ट, अनुकूल, संघर्ष, दर्शाता है, प्रशासनिक, एकाग्रता (the same goes for bookish Bengali). A technical word such as मूलत्रिकोण or नीच is always followed by what it means in life. No dashes as punctuation, no lists, no markdown, no emojis, no hashtags. Do not say that a computer or AI wrote it, and do not claim that you are the astrologer.
 
 The BASIS and RULES lines are only for the astrologer: technical, short, in Hindi with the usual Sanskrit terms (भाव, स्वामी, दृष्टि, दशा). In RULES name the classical rule that decided it and the book it comes from, but only if the FACTS or the RULEBOOK name that book; otherwise write the rule without a book. SURE is one English word: high, medium or low. High only when the birth time is given and at least three separate signs agree; anything about time is medium at most; foreign travel timing is low.`;
+// how it should sound; another person's chart, so nothing of it may be taken over
+const KD_SOUND = `
+
+THE TONE TO COPY (an example from ANOTHER person's chart; copy only how it sounds, never its planets, months or advice)
+ANSWER: सीमा जी, अपना घर बनने के आसार हैं, पर अभी नहीं। मार्च 2028 से दिसंबर 2028 के बीच बात आगे बढ़ सकती है।
+WHY1: घर वाले भाव में शुक्र बैठा है और अच्छी हालत में है, इसलिए घर का सुख आपकी कुंडली में है।
+WHY2: पर उसी घर को शनि देख रहा है, इसलिए काग़ज़ या लोन में देर लगती है और काम एक बार में पूरा नहीं होता।
+TIME: तब तक ज़मीन देखना शुरू कर दीजिए, पर बयाना उसी समय के आसपास दीजिए।
+DO: इस हफ़्ते घर के लिए एक अलग बचत खाता खोलिए और हर महीने एक ही तारीख़ को उसमें पैसा डालिए। शनिवार को पीपल के नीचे दीया जला दीजिए।
+ASK: आप नया मकान बनवाना चाहती हैं या बना-बनाया लेने का मन है?`;
 const KD_KEYS = { free: ["ANSWER", "WHY1", "WHY2", "TIME", "DO", "ASK", "COMMENT", "BASIS", "SURE"], paid: ["ANSWER", "WHY1", "WHY2", "WHY3", "NOW", "AHEAD", "CARE", "STEP1", "STEP2", "STEP3", "UPAY", "BASIS", "RULES", "SURE"] };
 const KD_ASK = {
   free: `He is on a live video and will SAY this aloud within a minute. Write exactly these lines, each on one line:
 ANSWER: the answer, said straight to the person, two short sentences, 25 to 40 words; if the question is about time, the period stands here
 WHY1: the strongest reason from the chart, one sentence, under 28 words
-WHY2: the second reason, or what holds it back, one sentence, under 28 words
+WHY2: what holds it back or makes it slower, from the chart, one sentence, under 28 words; only if nothing does, a second reason in favour
 TIME: do not repeat the period of ANSWER; say in one sentence what to do or expect until then, or the next good stretch in the FACTS if this one passes; if the question is not about time or the FACTS give none, write only NONE
 DO: one practical, concrete, free thing to do from this week for this very question, with one small traditional remedy after it if it fits, two sentences; the practical thing comes first and is about the matter itself, not about worship
 ASK: one friendly open question to the person that would help him go deeper (not a guess about their past)
@@ -1468,12 +1478,13 @@ function kdDraft(b) {
   const quick = AI_MODELS.filter(function (x) { return /lite/.test(x); }); if (b.alt) quick.reverse();   // alt: the page's second try, started when the first one is slow
   const models = mode === "free" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "";
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
-    let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : ""), user, mode === "paid" ? 7000 : 3000, 0.6, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
+    let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : "") + KD_SOUND, user, mode === "paid" ? 7000 : 3000, 0.6, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
     if (!r.text) { err = r.err; tried.push(err); continue; }
     const o = {};
     String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:ANSWER|WHY ?\d|TIME|DO|ASK|COMMENT|NOW|AHEAD|CARE|STEP ?\d|UPAY|BASIS|RULES|SURE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\[?F\d+\]?/g, "").replace(/\s+/g, " ").replace(/\s*[—–]\s*(?=\D)/g, ", ").trim(); });
     const miss = want.filter(function (k) { return !o[k]; }); if (miss.length) { err = "missing " + miss.join(","); tried.push(err); continue; }
     const script = b.lang === "en" ? /[A-Za-z]{3}/ : b.lang === "bn" ? /[\u0980-\u09FF]/ : /[\u0900-\u0963]/; if (!script.test(o.ANSWER) || !script.test(o.WHY1) || (b.lang === "en" && /[\u0900-\u09FF]/.test(o.ANSWER))) { err = "language"; tried.push(err); continue; }
+    if (!/^(en|bn)$/.test(b.lang || "")) want.forEach(function (k) { if (!/^(BASIS|RULES|SURE)$/.test(k)) o[k] = o[k].replace(/कार्यक्षेत्र/g, "काम").replace(/विशिष्ट/g, "ख़ास").replace(/प्रतिदिन/g, "रोज़").replace(/सबसे अनुकूल/g, "सबसे अच्छा").replace(/वर्तमान में/g, "अभी"); });   // everyday words
     if (/^none\b/i.test(o.TIME || "") || care) o.TIME = "";
     o.SURE = (o.SURE.toLowerCase().match(/high|medium|low/) || ["medium"])[0]; if (!b.timed && o.SURE === "high") o.SURE = "medium";
     const said = want.filter(function (k) { return !/^(BASIS|RULES|SURE)$/.test(k); });
