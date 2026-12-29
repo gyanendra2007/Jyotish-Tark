@@ -1464,7 +1464,8 @@ function kdDraft(b) {
   const pid = /^(arjun|meera|devvrat)$/.test(String(b.expert || "")) ? b.expert : "arjun", rules = expertRules(pid), want = KD_KEYS[mode];
   const user = "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\nLANGUAGE: " + lang + ". The labels stay in English capitals.\nFIRST NAME: " + (one(b.name, 30) || "not given") + "\n" + (b.gender === "male" || b.gender === "female" ? "THE PERSON IS: " + b.gender + "\n" : "") + (b.married ? "MARRIED: yes\n" : "") +
     (b.timed ? "" : "BIRTH TIME: not given.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + KD_ASK[mode];
-  const models = ["gemini-3.6-flash"].concat(AI_MODELS, CALL_THINK_MODELS).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now(), max = mode === "paid" ? 80000 : 50000; let err = "";
+  // the quick models first: the larger ones often hang for a minute, too long for a live video
+  const models = AI_MODELS.concat(CALL_THINK_MODELS).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now(), max = mode === "paid" ? 80000 : 50000; let err = "";
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
     let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : ""), user, mode === "paid" ? 7000 : 3000, 0.6, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
     if (!r.text) { err = r.err; continue; }
