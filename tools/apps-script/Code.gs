@@ -1426,30 +1426,49 @@ HOW TO ANSWER
 
 The BASIS and RULES lines are only for the astrologer: technical, short, in Hindi with the usual Sanskrit terms (भाव, स्वामी, दृष्टि, दशा). In RULES name the classical rule that decided it and the book it comes from, but only if the FACTS or the RULEBOOK name that book; otherwise write the rule without a book. SURE is one English word: high, medium or low. High only when the birth time is given and at least three separate signs agree; anything about time is medium at most; foreign travel timing is low.`;
 // how it should sound; another person's chart, so nothing of it may be taken over
-const KD_SOUND = `
+const KD_SOUND = {
+  free: `
 
 THE TONE TO COPY (an example from ANOTHER person's chart; copy only how it sounds, never its planets, months or advice)
+ASK: एक बात बताइए, मार्च 2026 के बाद से घर को लेकर बातचीत शुरू तो हुई, पर हर बार बीच में रुक गई, ऐसा हुआ क्या?
 ANSWER: सीमा जी, अपना घर बनने के आसार हैं, पर अभी नहीं। मार्च 2028 से दिसंबर 2028 के बीच बात आगे बढ़ सकती है।
+WHEN: मार्च 2028 से दिसंबर 2028
+YOU: आप फ़ैसला सोच-समझकर लेती हैं और जल्दी किसी पर भरोसा नहीं करतीं। घर के मामले में यह आपके काम आएगा।
 WHY1: घर वाले भाव में शुक्र बैठा है और अच्छी हालत में है, इसलिए घर का सुख आपकी कुंडली में है।
 WHY2: पर उसी घर को शनि देख रहा है, इसलिए मकान का सौदा एक बार में पक्का नहीं होता, दूसरी-तीसरी बार में बनता है।
 TIME: तब तक ज़मीन देखना शुरू कर दीजिए, पर बयाना उसी समय के आसपास दीजिए।
-DO: इस हफ़्ते घर के लिए एक अलग बचत खाता खोलिए और हर महीने एक ही तारीख़ को उसमें पैसा डालिए। शनिवार को पीपल के नीचे दीया जला दीजिए।
-ASK: आप नया मकान बनवाना चाहती हैं या बना-बनाया लेने का मन है?`;
-const KD_KEYS = { free: ["ANSWER", "WHY1", "WHY2", "TIME", "DO", "ASK", "COMMENT", "BASIS", "SURE"], paid: ["ANSWER", "WHY1", "WHY2", "WHY3", "NOW", "AHEAD", "CARE", "STEP1", "STEP2", "STEP3", "UPAY", "BASIS", "RULES", "SURE"] };
+DO: इस हफ़्ते घर के लिए एक अलग बचत खाता खोलिए और हर महीने एक ही तारीख़ को उसमें पैसा डालिए।
+UPAY: शनिवार की शाम पीपल के नीचे सरसों के तेल का दीया जला दीजिए।`,
+  paid: `
+
+THE TONE TO COPY (from ANOTHER person's chart; copy only how simply it speaks, never its planets, months or advice)
+ANSWER: सीमा जी, अपना घर बनेगा, इसके आसार आपकी कुंडली में हैं। पर अभी जल्दी मत कीजिए। मार्च 2028 से दिसंबर 2028 के बीच बात सबसे आसानी से आगे बढ़ सकती है। उससे पहले का समय पैसा जोड़ने और जगह देखने का है।
+WHY1: घर की बात कुंडली के चौथे घर से देखी जाती है। आपके चौथे घर में शुक्र बैठा है, और वह अच्छी हालत में है। शुक्र आराम और सुख का ग्रह है। इसलिए अपने घर का सुख आपके हिस्से में दिखता है।
+WHY3: उसी घर को शनि देख रहा है। शनि मना नहीं करता, देर कराता है। इसलिए पहला सौदा हाथ से निकल जाए तो दिल छोटा मत कीजिए। ऐसी कुंडली में बात अक्सर दूसरी या तीसरी बार में बनती है।
+STEP1: इस महीने एक अलग बचत खाता खोलिए। हर महीने की पाँच तारीख़ को उसमें पैसा डालिए, चाहे थोड़ा ही हो।` };
+// bookish words the quick models like, and what people really say
+const KD_EASY = [[/कार्यक्षेत्र/g, "काम"], [/कार्यों/g, "कामों"], [/विशिष्ट/g, "ख़ास"], [/प्रतिदिन|नियमित रूप से/g, "रोज़"], [/सबसे (?:अधिक )?अनुकूल/g, "सबसे अच्छा"], [/अनुकूल समय/g, "अच्छा समय"], [/वर्तमान में/g, "अभी"], [/वर्तमान समय/g, "अभी का समय"], [/विराजमान (है|हैं)/g, "बैठे $1"], [/(में|पर) स्थित (है|हैं)/g, "$1 $2"], [/अर्पित करें/g, "चढ़ाएँ"], [/अर्पित करना/g, "चढ़ाना"], [/अर्पित कीजिए/g, "चढ़ाइए"], [/प्रदान करते/g, "देते"], [/प्रदान करता/g, "देता"], [/प्रदान करती/g, "देती"], [/प्रदान करेगा/g, "देगा"], [/साक्षात्कार/g, "इंटरव्यू"], [/सशक्त|प्रबल/g, "मज़बूत"], [/के माध्यम से/g, "से"], [/आवश्यक(?!ता)/g, "ज़रूरी"], [/प्रयास कर/g, "कोशिश कर"], [/सामान्य से अधिक/g, "आम से ज़्यादा"], [/(^|[\s"“(])अधिक(?=[\s,।])/g, "$1ज़्यादा"], [/(^|\s)अतः/g, "$1इसलिए"], [/परंतु|परन्तु|किंतु|किन्तु/g, "लेकिन"], [/विश्वसनीय/g, "भरोसेमंद"], [/लाभकारी|लाभदायक/g, "फ़ायदेमंद"], [/की युति से/g, "के साथ बैठने से"]];
+const KD_HARD = /एकाग्र|प्रशासनिक|संयोजन|सकारात्मक|नकारात्मक|संभावनाओं|प्राप्ति|परिणामस्वरूप|दर्शात|संकेत देत|स्थिरता|व्यक्तिगत|केंद्रित|प्रेरित|दिशा प्रदान|चुनौती|बौद्धिक|क्षमता|मार्गदर्शन|संघर्ष|सफलता की|उपयुक्त|हेतु|सहायक|प्रक्रिया/g;
+const KD_KEYS = { free: ["ASK", "ANSWER", "WHEN", "YOU", "WHY1", "WHY2", "TIME", "DO", "UPAY", "COMMENT", "BASIS", "SURE"], paid: ["ANSWER", "WHEN", "WHEN2", "WHY1", "WHY2", "WHY3", "NOW", "AHEAD", "CARE", "STEP1", "STEP2", "STEP3", "UPAY", "BASIS", "RULES", "SURE"] };
 const KD_ASK = {
   free: `He is on a live video and will SAY this aloud within a minute. Write exactly these lines, each on one line:
+ASK: one open checking question he asks FIRST. Take the month in which the running antardasha began (FACTS, DASHA NOW) and ask whether, since about then, the thing this planet and its houses usually bring in THIS matter has been felt. It is a question, never a statement about the past; if that month is missing or lies before the person was grown up, ask instead what they have tried so far. One sentence
 ANSWER: the answer, said straight to the person, two short sentences, 25 to 40 words; if the question is about time, the period stands here
-WHY1: the strongest reason from the chart, one sentence, under 28 words
-WHY2: what holds it back or makes it slower, from the chart, one sentence, under 28 words; only if nothing does, a second reason in favour
-TIME: do not repeat the period of ANSWER; say in one sentence what to do or expect until then, or the next good stretch in the FACTS if this one passes; if the question is not about time or the FACTS give none, write only NONE
-DO: one practical, concrete, free thing to do from this week for this very question, with one small traditional remedy after it if it fits, two sentences; the practical thing comes first and is about the matter itself, not about worship
-ASK: one friendly open question to the person that would help him go deeper (not a guess about their past)
+WHEN: only the best period, month and year to month and year, exactly as in the VERDICTS; if the question is not about time or the FACTS give none, NONE
+YOU: from the NATURE KEYS, one trait of this person that matters for THIS question, and how it helps or gets in the way; two short sentences, honest, no flattery
+WHY1: the strongest reason from the chart, naming planet and house in plain words and what that brings, one or two sentences, under 35 words
+WHY2: what holds it back or makes it slower, from the chart, one or two sentences, under 35 words; only if nothing does, a second reason in favour
+TIME: do not repeat the period; say in one sentence what to do or expect until then, or the next good stretch in the FACTS if this one passes; if the question is not about time or the FACTS give none, write only NONE
+DO: one practical, concrete, free thing to do from this week for this very matter: what exactly and how, one or two sentences, not about worship
+UPAY: one small traditional remedy that costs nothing, for the planet that holds this matter back, one sentence
 COMMENT: the whole answer as a Facebook reply, 45 to 65 words, greeting by name if there is one, no birth details, no link, no price
 BASIS: the chart points used, up to 45 words
 SURE: one word`,
   paid: `The person has paid for a written answer to this one question. Write exactly these lines, each on one line:
 ANSWER: the clear answer in three or four sentences, 55 to 80 words, with the likely period if the question is about time
-WHY1: the strongest reason from the chart, three or four sentences, 50 to 70 words
+WHEN: only the best period, month and year to month and year, exactly as in the VERDICTS; if the question is not about time or the FACTS give none, NONE
+WHEN2: only the next good period after it, the same way, or NONE
+WHY1: the strongest reason from the chart: which house this matter is read from, which planet is there, what that brings; four or five short sentences, 50 to 70 words
 WHY2: the second reason, 50 to 70 words, a different factor
 WHY3: what holds it back or makes it slower, honestly and kindly, 50 to 70 words
 NOW: what the running dasha and the present transits mean for this question, 50 to 70 words
@@ -1462,8 +1481,8 @@ UPAY: one or two traditional remedies that cost nothing, tied to the planet that
 BASIS: the chart points used, up to 80 words
 RULES: the two or three classical rules that decided it, up to 60 words
 SURE: one word` };
-const KD_CARE = { health: "This question touches health. Do not say whether or when anyone gets well. Speak only of strength of mind and routine; say that a doctor is the right person. TIME must be NONE.", court: "This question touches a court case, the police or a divorce. Never say who wins or when it ends. Speak of steadiness and conduct; say that the lawyer can explain the next step. TIME must be NONE.",
-  luck: "This question touches shares, betting or sudden money. Never say that a gain is coming, and give no period, number or name. Speak of how this person handles money. TIME must be NONE.", debt: "This question touches debt. Never promise when it ends. Give practical order: list the loans, the costliest first, ask the bank for smaller instalments, no new loan for an old one. TIME must be NONE." };
+const KD_CARE = { health: "This question touches health. Do not say whether or when anyone gets well. Speak only of strength of mind and routine; say that a doctor is the right person. TIME and WHEN must be NONE.", court: "This question touches a court case, the police or a divorce. Never say who wins or when it ends. Speak of steadiness and conduct; say that the lawyer can explain the next step. TIME and WHEN must be NONE.",
+  luck: "This question touches shares, betting or sudden money. Never say that a gain is coming, and give no period, number or name. Speak of how this person handles money. TIME and WHEN must be NONE.", debt: "This question touches debt. Never promise when it ends. Give practical order: list the loans, the costliest first, ask the bank for smaller instalments, no new loan for an old one. TIME and WHEN must be NONE." };
 function kdDraft(b) {
   const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"); if (!key) return { ok: false, error: "off" };
   const mode = b.mode === "paid" ? "paid" : "free", one = function (x, n) { return String(x == null ? "" : x).replace(/[\r\n{}<>]+/g, " ").trim().slice(0, n); }, q = one(b.q, 600), facts = String(b.ctx || "").slice(0, 30000), care = KD_CARE[b.care] || "";
@@ -1473,25 +1492,30 @@ function kdDraft(b) {
   const pid = /^(arjun|meera|devvrat)$/.test(String(b.expert || "")) ? b.expert : "arjun", rules = expertRules(pid), want = KD_KEYS[mode];
   const user = "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\nLANGUAGE: " + lang + ". The labels stay in English capitals.\nFIRST NAME: " + (one(b.name, 30) || "not given") + "\n" + (b.gender === "male" || b.gender === "female" ? "THE PERSON IS: " + b.gender + "\n" : "") + (b.married ? "MARRIED: yes\n" : "") +
     (b.timed ? "" : "BIRTH TIME: not given. Speak from the Moon sign, say once that the time of birth would make it firmer, and do not mention the lagna or houses from it.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + (b.lang === "bn" || b.lang === "en" ? KD_ASK[mode].replace(/^((?!BASIS|RULES|SURE)[A-Z]+\d?): /gm, "$1: (in " + (b.lang === "bn" ? "Bengali" : "English") + ") ") : KD_ASK[mode]) + (b.timed ? "\n(The birth time is known: say nothing about needing it.)" : "") +
-    "\n\nLAST CHECK BEFORE YOU WRITE\n1. Every line except BASIS, RULES and SURE is in " + (b.lang === "en" ? "English" : b.lang === "bn" ? "BENGALI (বাংলা হরফে, চলিত ভাষায়). Not one Hindi sentence, although the question and the FACTS are in Hindi" : "Hindi in Devanagari") + ".\n2. Each line says something that is true only for THIS chart and THIS question. Take out any sentence that would fit anyone (be patient, focus on your growth, stability will come, listen to your family).\n3. A thing to do names what, with whom or where, and when.\n4. Everyday words only.";
+    "\n\nLAST CHECK BEFORE YOU WRITE\n1. Every line except BASIS, RULES and SURE is in " + (b.lang === "en" ? "English" : b.lang === "bn" ? "BENGALI (বাংলা হরফে, চলিত ভাষায়). Not one Hindi sentence, although the question and the FACTS are in Hindi" : "Hindi in Devanagari") + ".\n2. Each line says something that is true only for THIS chart and THIS question. Take out any sentence that would fit anyone (be patient, focus on your growth, stability will come, listen to your family).\n3. A thing to do names what, with whom or where, and when.\n4. Everyday words only, the way people talk at home; a sentence has at most 14 words. If a tenth-class student would have to ask what a word means, use another word.";
   // the quick models first: the larger ones often hang for a minute, too long for a live video
   const quick = AI_MODELS.filter(function (x) { return /lite/.test(x); }); if (b.alt) quick.reverse();   // alt: the page's second try, started when the first one is slow
-  const models = mode === "free" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "";
+  const models = mode === "free" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "", best = null;
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
-    let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : "") + KD_SOUND, user, mode === "paid" ? 7000 : 3000, 0.6, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
+    let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : "") + KD_SOUND[mode], user, mode === "paid" ? 7000 : 3000, 0.6, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
     if (!r.text) { err = r.err; tried.push(err); continue; }
     const o = {};
-    String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:ANSWER|WHY ?\d|TIME|DO|ASK|COMMENT|NOW|AHEAD|CARE|STEP ?\d|UPAY|BASIS|RULES|SURE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\[?F\d+\]?/g, "").replace(/\s+/g, " ").replace(/\s*[—–]\s*(?=\D)/g, ", ").trim(); });
+    String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:ANSWER|WHEN2?|YOU|WHY ?\d|TIME|DO|ASK|COMMENT|NOW|AHEAD|CARE|STEP ?\d|UPAY|BASIS|RULES|SURE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\[?F\d+\]?/g, "").replace(/\s+/g, " ").replace(/\s*[—–]\s*(?=\D)/g, ", ").trim(); });
+    ["WHEN", "WHEN2", "TIME"].forEach(function (k) { if (want.indexOf(k) >= 0 && !o[k]) o[k] = "NONE"; });
     const miss = want.filter(function (k) { return !o[k]; }); if (miss.length) { err = "missing " + miss.join(","); tried.push(err); continue; }
     const script = b.lang === "en" ? /[A-Za-z]{3}/ : b.lang === "bn" ? /[\u0980-\u09FF]/ : /[\u0900-\u0963]/; if (!script.test(o.ANSWER) || !script.test(o.WHY1) || (b.lang === "en" && /[\u0900-\u09FF]/.test(o.ANSWER))) { err = "language"; tried.push(err); continue; }
-    if (!/^(en|bn)$/.test(b.lang || "")) want.forEach(function (k) { if (!/^(BASIS|RULES|SURE)$/.test(k)) o[k] = o[k].replace(/कार्यक्षेत्र/g, "काम").replace(/विशिष्ट/g, "ख़ास").replace(/प्रतिदिन/g, "रोज़").replace(/सबसे अनुकूल/g, "सबसे अच्छा").replace(/वर्तमान में/g, "अभी"); });   // everyday words
-    if (/^none\b/i.test(o.TIME || "") || care) o.TIME = "";
+    ["TIME", "WHEN", "WHEN2"].forEach(function (k) { if (/^\W*none\b/i.test(o[k] || "") || care) o[k] = ""; if (/^WHEN/.test(k) && (o[k] || "").length > 60) o[k] = ""; });
+    let hard = 0;
+    if (!/^(en|bn)$/.test(b.lang || "")) want.forEach(function (k) { if (/^(BASIS|RULES|SURE)$/.test(k)) return; KD_EASY.forEach(function (x) { o[k] = o[k].replace(x[0], x[1]); }); hard += (o[k].match(KD_HARD) || []).length; });
     o.SURE = (o.SURE.toLowerCase().match(/high|medium|low/) || ["medium"])[0]; if (!b.timed && o.SURE === "high") o.SURE = "medium";
     const said = want.filter(function (k) { return !/^(BASIS|RULES|SURE)$/.test(k); });
     const sure = said.filter(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|(^|[^अ])निश्चित|पक्का (मिले|हो)|पूरी (उम्मीद|संभावना)|गारंटी|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
-    return { ok: true, s: o, by: r.by + (tried.length ? " (" + tried.join(" · ") + ")" : ""), sure: sure, ms: Date.now() - t0 };
+    const got = { ok: true, s: o, by: r.by + (tried.length ? " (" + tried.join(" · ") + ")" : ""), sure: sure, hard: hard, ms: Date.now() - t0 };
+    // the written answer is read slowly: if it came out bookish, one more try, and the simpler one is kept
+    if (mode === "paid" && hard > 5 && !best && Date.now() - t0 < 35000) { best = got; tried.push("hard " + hard); continue; }
+    got.ms = Date.now() - t0; return best && best.hard <= hard ? best : got;
   }
-  return { ok: false, error: tried.join(" · ") || err || "no answer" };
+  return best || { ok: false, error: tried.join(" · ") || err || "no answer" };
 }
 function kundliDesk(b) {
   if (b.op === "probe") {   // our own check of the live service: a fixed sample chart from the site and fixed questions, a few times in six hours; no key, no customer data

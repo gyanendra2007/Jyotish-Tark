@@ -9,7 +9,7 @@
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k) || ""; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* */ } return ""; };
   var api = function (op, x) { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(170000) : undefined, body: JSON.stringify(Object.assign({ action: "kundlidesk", op: op, owner: ls("jt-owner") || undefined, key: ls("jt-wadmin-key") || undefined }, x || {})) }).then(function (r) { return r.json(); }); };
   var $ = function (s) { return R.querySelector(s); }, LN = { hi: "हिंदी", en: "English", bn: "বাংলা" }, S = null, O = null, run = 0, cs = null, blob = null, LIST = "jt-kd-list";
-  var PK = ["ANSWER", "WHY1", "WHY2", "WHY3", "NOW", "AHEAD", "CARE", "STEP1", "STEP2", "STEP3", "UPAY"], PN = { ANSWER: "सीधा उत्तर", WHY1: "पहला कारण", WHY2: "दूसरा कारण", WHY3: "जो बात रोक रही है", NOW: "अभी का समय", AHEAD: "अगले 12 महीने", CARE: "ध्यान रखने की बात", STEP1: "क़दम 1", STEP2: "क़दम 2", STEP3: "क़दम 3", UPAY: "सरल उपाय", TIME: "समय", DO: "क्या करें", ASK: "पूछिए", COMMENT: "कमेंट" };
+  var PK = ["ANSWER", "WHY1", "WHY2", "WHY3", "NOW", "AHEAD", "CARE", "STEP1", "STEP2", "STEP3", "UPAY"], PN = { ANSWER: "सीधा उत्तर", WHY1: "पहला कारण", WHY2: "दूसरा कारण", WHY3: "जो देर करा रहा है", NOW: "अभी का समय", AHEAD: "अगले 12 महीने", WHEN: "समय", WHEN2: "दूसरा समय", YOU: "आपका स्वभाव", CARE: "ध्यान रखने की बात", STEP1: "क़दम 1", STEP2: "क़दम 2", STEP3: "क़दम 3", UPAY: "सरल उपाय", TIME: "समय", DO: "क्या करें", ASK: "पूछिए", COMMENT: "कमेंट" };
   var SURE = { high: "मज़बूत: कई संकेत एक ही बात कहते हैं", medium: "मध्यम: दिशा साफ़ है, समय को संकेत मानकर बोलिए", low: "कमज़ोर: संकेत कम हैं, नरमी से बोलिए" };
   var list = function () { try { var a = JSON.parse(ls(LIST) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   function keep() { if (!O || O.demo) return; O.at = Date.now(); var a = list().filter(function (x) { return x.id !== O.id; }); a.unshift(O); ls(LIST, JSON.stringify(a.slice(0, 60))); }
@@ -17,6 +17,7 @@
   function top() { window.scrollTo(0, 0); var h = R.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 
   function login(m) {
+    document.body.classList.remove("kd-in");
     R.innerHTML = '<form class="kn-f" id="kdL"><div class="kn-r"><label class="kn-l" for="kdK">SMS_KEY</label><input id="kdK" type="password" class="kn-i" autocomplete="current-password"><p class="kn-e" role="alert"' + (m ? "" : " hidden") + ">" + esc(m) + '</p><p class="kn-n">वही चाबी जो टैरो वाले मालिक पेज पर डालते हैं। यह सिर्फ़ इसी फ़ोन में रहती है।</p></div><div class="gm-go"><button class="kn-btn">खोलिए</button><button type="button" class="kn-btn line" data-demo>बिना चाबी नमूना देखिए</button></div></form>';
     $("#kdL").addEventListener("submit", function (e) { e.preventDefault(); ls("jt-wadmin-key", $("#kdK").value.trim()); load(); });
     $("[data-demo]").addEventListener("click", demo);
@@ -63,7 +64,7 @@
   // ---------- first screen: orders, the form, earlier people
   function blank() { return { id: "L" + Date.now(), o: {}, q: "", lang: "hi", phone: "" }; }
   function home() {
-    O = null; run++; var L = list(), wait = S.list.filter(function (x) { return !x.done; }).sort(function (a, b) { return a.paid - b.paid; }), hit = L.filter(function (x) { return x.mark === "yes"; }).length, miss = L.filter(function (x) { return x.mark === "no"; }).length;
+    O = null; run++; document.body.classList.remove("kd-in"); var L = list(), wait = S.list.filter(function (x) { return !x.done; }).sort(function (a, b) { return a.paid - b.paid; }), hit = L.filter(function (x) { return x.mark === "yes"; }).length, miss = L.filter(function (x) { return x.mark === "no"; }).length;
     var old = L.filter(function (x) { return !x.order || S.list.some(function (y) { return y.id === x.id && y.done; }); });
     R.innerHTML = (wait.length ? '<section class="rp-s"><h2>₹101 के सवाल बाकी: ' + wait.length + '</h2><ul class="kd-ls">' + wait.map(function (x) { var h = (x.paid + 864e5 - Date.now()) / 36e5; return '<li><button type="button" data-ord="' + esc(x.id) + '"><span><b>' + esc(x.name) + "</b><small>" + esc(x.q || "सवाल नहीं लिखा") + "</small></span><span>" + (h > 0 ? Math.ceil(h) + " घंटे बाकी" : "आज ही भेजिए") + "</span></button></li>"; }).join("") + "</ul></section>" : "") +
       '<div id="kdForm"></div>' +
@@ -77,7 +78,7 @@
     var loc = list().filter(function (y) { return y.id === x.id; })[0], sv = x.data; O = loc && (!sv || (loc.at || 0) >= (sv.at || 0)) ? loc : sv || { id: x.id, order: true, phone: x.phone, q: x.q, lang: LN[x.lang] ? x.lang : "hi", o: { name: x.name, dob: x.dob, time: x.time, place: x.place, lat: x.lat, lng: x.lng, gender: x.gender, married: x.married } };
     cs = blob = null; if (O.paid) paid(); else edit(); top();
   }
-  function edit() { R.innerHTML = '<p><button type="button" class="kn-lk" data-back>सब लोग</button></p><div id="kdForm"></div>'; $("[data-back]").addEventListener("click", load); form(O); }
+  function edit() { document.body.classList.remove("kd-in"); R.innerHTML = '<p><button type="button" class="kn-lk" data-back>सब लोग</button></p><div id="kdForm"></div>'; $("[data-back]").addEventListener("click", load); form(O); }
 
   function form(X) {
     var o = X.o, box = $("#kdForm");
@@ -116,7 +117,7 @@
       var r = window.JTCalc.chart({ dob: X.o.dob, time: X.o.time || "12:00", lat: X.o.lat, lng: X.o.lng, place: X.o.place }), P = r.P, J = window.JTCalc, d = null, pl = {}; try { d = window.JTKP.currentDasha(r.c.dasha, new Date()); } catch (e) { /* */ }
       ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"].forEach(function (p) { pl[p] = P[p].sign; });
       var HP = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
-      X.hd = { asc: X.o.time ? r.c.cusps[1].sign : 0, pl: pl, line: [X.o.time ? "लग्न " + J.RASHI[r.c.cusps[1].sign - 1] : "जन्म समय नहीं", "राशि " + J.RASHI[P.Moon.sign - 1], J.NAK[P.Moon.nak - 1] + " नक्षत्र", d ? "दशा " + HP[d.md.lord] + " में " + HP[d.ad.lord] : ""].filter(Boolean).join(" · ") }; X.ctx = c; return c;
+      X.hd = { moon: P.Moon.sign, md: d ? d.md.lord : "", ad: d ? d.ad.lord : "", asc: X.o.time ? r.c.cusps[1].sign : 0, pl: pl, line: [X.o.time ? "लग्न " + J.RASHI[r.c.cusps[1].sign - 1] : "जन्म समय नहीं", "राशि " + J.RASHI[P.Moon.sign - 1], J.NAK[P.Moon.nak - 1] + " नक्षत्र", d ? "दशा " + HP[d.md.lord] + " में " + HP[d.ad.lord] : ""].filter(Boolean).join(" · ") }; X.ctx = c; return c;
     });
   }
   // the AI is sometimes slow: after 12 seconds (written answer: 30) the same question is sent once more, to the other model first, and the quicker answer is used
@@ -146,7 +147,7 @@
 
   // ---------- free, for the live video
   function live() {
-    var X = O, me = ++run, h = hard(X), D = X.free;
+    var X = O, me = ++run, h = hard(X), D = X.free; document.body.classList.add("kd-in");
     if (h) {
       R.innerHTML = head(X) + '<div class="pt-box kd-stop"><p><b>' + (h === "self" ? "इसे लाइव पर मत पढ़िए।" : "बीमारी, ऑपरेशन या गर्भ का सवाल है, कुंडली से उत्तर मत दीजिए।") + "</b></p><p>" + (h === "self" ? "यह व्यक्ति बहुत दुख में हो सकता है। उन्हें अलग से मैसेज कीजिए, नीचे लिखा भेज सकते हैं।" : "यह बोलिए: “मैं आपके लिए प्रार्थना करता हूँ। इलाज में डॉक्टर की बात सबसे ऊपर है, कुंडली से मैं इसका नतीजा नहीं बताऊँगा।”") + "</p></div>" + (h === "self" ? '<div class="kd-live">' + G.careWord(X.q).replace(/\*\*/g, "").split(/\n+/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + '</div><div class="gm-go"><button type="button" class="kn-btn" data-copy>लिखा कॉपी कीजिए</button></div>' : "") + '<div class="gm-go"><button type="button" class="kn-btn line" data-next>अगला व्यक्ति</button></div>';
       common(X); $("[data-next]").addEventListener("click", next); var c = $("[data-copy]"); if (c) c.addEventListener("click", function () { copy(c, G.careWord(X.q).replace(/\*\*/g, "")); }); return;
@@ -158,8 +159,10 @@
         .catch(function (x) { if (me !== run) return; console.error(x); R.querySelector(".kd-wait").hidden = true; R.querySelector(".gm-go").hidden = false; say("#kdE", x && x.error === "limit" ? "नमूने की सीमा पूरी हो गई, कुछ घंटे बाद देखिए।" : "उत्तर अभी नहीं बना। एक बार फिर दबाइए।" + (x && x.error ? " (" + x.error + ")" : "")); });
       return;
     }
-    var t = D.t, p = function (k, l) { return t[k] ? '<p' + (k === "ASK" ? ' class="kd-ask"' : "") + ">" + (l ? "<b>" + l + "</b>" : "") + esc(t[k]) + "</p>" : ""; };
-    R.innerHTML = head(X) + warn(D) + '<div class="kd-live" lang="' + X.lang + '">' + p("ANSWER") + p("WHY1", "कुंडली में कारण") + p("WHY2") + p("TIME", "समय") + p("DO", "क्या करें") + p("ASK", "उनसे पूछिए") + "</div>" +
+    var t = D.t, box = function (k, l, c) { return t[k] ? '<div class="kd-b' + (c ? " " + c : "") + '"><h3>' + l + "</h3><p>" + esc(t[k]) + "</p></div>" : ""; };
+    R.innerHTML = head(X) + warn(D) + '<div class="kd-live" lang="' + X.lang + '">' + (t.ASK ? '<div class="kd-first"><h3>पहले यह पूछिए</h3><p>' + esc(t.ASK) + "</p></div>" : "") +
+      '<div class="kd-ans"><p>' + esc(t.ANSWER) + "</p>" + (t.WHEN ? '<p class="kd-when"><span>सबसे अच्छा समय</span><b>' + esc(t.WHEN) + "</b></p>" : "") + "</div>" +
+      box("YOU", "आपका स्वभाव") + '<div class="kd-pair">' + box("WHY1", "क्या साथ दे रहा है", "ok") + box("WHY2", "क्या देर करा रहा है", "no") + "</div>" + box("TIME", "तब तक क्या") + box("DO", "इस हफ़्ते से") + box("UPAY", "छोटा उपाय") + "</div>" +
       '<div class="gm-go"><button type="button" class="kn-btn" data-next>अगला व्यक्ति</button><button type="button" class="kn-btn line" data-copy>कमेंट कॉपी कीजिए</button></div>' + owns(t, D.by) + (X.demo ? "" : mark(X)) +
       '<div class="gm-go"><button type="button" class="kn-btn line" data-re>दूसरा उत्तर बनवाइए</button>' + (X.care ? "" : '<button type="button" class="kn-btn line" data-paid>इनका ₹101 वाला उत्तर बनाइए</button>') + "</div>";
     common(X); $("[data-next]").addEventListener("click", next); $("[data-copy]").addEventListener("click", function () { copy(this, t.COMMENT); });
@@ -169,16 +172,19 @@
   function copy(b, t) { var o = b.textContent, ok = function () { b.textContent = "कॉपी हो गया"; setTimeout(function () { b.textContent = o; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { window.prompt("कॉपी कीजिए", t); }); else window.prompt("कॉपी कीजिए", t); }
 
   // ---------- ₹101, the written answer
+  function step(n, t, p) { return '<h2 class="kd-h"><i aria-hidden="true">' + n + "</i>" + t + "</h2>" + (p ? '<p class="kn-n">' + p + "</p>" : ""); }
+  function grow(a) { a.style.height = "auto"; a.style.height = a.scrollHeight + 4 + "px"; }
   function paid() {
     var X = O, D = X.paid, h = hard(X), t = D.t, stop = h || X.care;
-    R.innerHTML = head(X) + (stop ? '<div class="pt-box kd-stop"><p><b>इस सवाल का ₹101 वाला उत्तर मत बनाइए।</b></p><p>' + (h === "self" ? "यह व्यक्ति बहुत दुख में हो सकता है। पैसे लिए हों तो लौटाइए और टेली-मानस 14416 का नंबर भेजिए।" : "बीमारी, कोर्ट, क़र्ज़ या सट्टे के सवाल पर हम पैसे नहीं लेते। पैसे लिए हों तो लौटाइए और साफ़ बता दीजिए।") + "</p></div>" :
-      '<div class="kn-f"><div class="kn-r"><label class="kn-l" for="kdNote">कुंडली देखकर आपको क्या लगा? <small>वैकल्पिक, उत्तर इसी हिसाब से बनेगा</small></label><textarea id="kdNote" class="kn-i" rows="2" maxlength="500">' + esc(D.note) + '</textarea></div><div class="gm-go"><button type="button" class="kn-btn' + (t.ANSWER ? " line" : "") + '" data-ai>' + (t.ANSWER ? "उत्तर फिर से बनवाइए" : "AI से मसौदा बनवाइए") + '</button></div><p class="kn-e" id="kdE" role="alert" hidden></p>' +
-      (t.ANSWER ? warn(D) + owns(t, D.by) + '<h2 class="kd-h">पढ़कर ठीक कीजिए</h2>' + PK.map(function (k) { return '<div class="kn-r"><label class="kn-l" for="kd' + k + '">' + PN[k] + '</label><textarea id="kd' + k + '" class="kn-i" data-t="' + k + '" rows="' + (/^STEP|CARE/.test(k) ? 3 : 6) + '">' + esc(t[k]) + "</textarea></div>"; }).join("") +
-        '<h2 class="kd-h">आपकी अपनी सलाह</h2><div class="kn-r"><label class="kn-l" for="kdOwn">यह आप ख़ुद लिखिए, दो-तीन वाक्य</label><textarea id="kdOwn" class="kn-i" rows="5" maxlength="900">' + esc(D.own) + '</textarea></div><label class="kd-ok"><input type="checkbox" id="kdOk"' + (D.read ? " checked" : "") + "> मैंने पूरा पढ़कर ठीक कर लिया है</label>" +
+    document.body.classList.add("kd-in"); R.innerHTML = head(X) + (stop ? '<div class="pt-box kd-stop"><p><b>इस सवाल का ₹101 वाला उत्तर मत बनाइए।</b></p><p>' + (h === "self" ? "यह व्यक्ति बहुत दुख में हो सकता है। पैसे लिए हों तो लौटाइए और टेली-मानस 14416 का नंबर भेजिए।" : "बीमारी, कोर्ट, क़र्ज़ या सट्टे के सवाल पर हम पैसे नहीं लेते। पैसे लिए हों तो लौटाइए और साफ़ बता दीजिए।") + "</p></div>" :
+      '<div class="kn-f">' + step(1, t.ANSWER ? "उत्तर तैयार है" : "उत्तर बनवाइए", "") + '<div class="kn-r"><label class="kn-l" for="kdNote">कुंडली देखकर आपको क्या लगा? <small>वैकल्पिक, उत्तर इसी हिसाब से बनेगा</small></label><textarea id="kdNote" class="kn-i" rows="2" maxlength="500">' + esc(D.note) + '</textarea></div><div class="gm-go"><button type="button" class="kn-btn' + (t.ANSWER ? " line" : "") + '" data-ai>' + (t.ANSWER ? "उत्तर फिर से बनवाइए" : "AI से मसौदा बनवाइए") + '</button></div><p class="kn-e" id="kdE" role="alert" hidden></p>' +
+      (t.ANSWER ? warn(D) + owns(t, D.by) + step(2, "पढ़िए और ठीक कीजिए", "किसी भी बात पर दबाइए और बदल दीजिए।") + '<div class="kd-two">' + ["WHEN", "WHEN2"].map(function (k) { return '<div class="kn-r"><label class="kn-l" for="kd' + k + '">' + (k === "WHEN" ? "सबसे अच्छा समय" : "उसके बाद का समय") + ' <small>न हो तो ख़ाली</small></label><input id="kd' + k + '" class="kn-i" maxlength="60" data-t="' + k + '" value="' + esc(t[k]) + '"></div>'; }).join("") + '</div><div class="kd-ed">' + PK.map(function (k) { return '<div class="kd-e"><label for="kd' + k + '">' + PN[k] + '</label><textarea id="kd' + k + '" data-t="' + k + '" rows="2">' + esc(t[k]) + "</textarea></div>"; }).join("") + "</div>" +
+        step(3, "अपनी सलाह लिखिए", "दो-तीन वाक्य, आपके अपने शब्दों में। PDF में आपकी फ़ोटो के साथ छपेगी।") + '<div class="kn-r"><label class="kn-l" for="kdOwn">आपकी सलाह</label><textarea id="kdOwn" class="kn-i" rows="5" maxlength="900">' + esc(D.own) + '</textarea></div><label class="kd-ok"><input type="checkbox" id="kdOk"' + (D.read ? " checked" : "") + "> मैंने पूरा पढ़कर ठीक कर लिया है</label>" +
         '<div class="gm-go"><button type="button" class="kn-btn" data-pdf>PDF बनाइए</button>' + (X.order ? '<button type="button" class="kn-btn line" data-save>अभी सेव करके रखिए</button>' : "") + '</div><p class="kn-e" id="kdP" role="alert" hidden></p><div id="kdOut"></div>' + (X.demo ? "" : mark(X)) : "") + "</div>");
     common(X); if (stop) return;
     $("#kdNote").addEventListener("input", function () { D.note = this.value; keep(); }); $("[data-ai]").addEventListener("click", draft); if (!t.ANSWER) return;
-    R.querySelectorAll("[data-t]").forEach(function (a) { a.addEventListener("input", function () { t[a.dataset.t] = a.value; keep(); }); });
+    R.querySelectorAll("[data-t]").forEach(function (a) { if (a.tagName === "TEXTAREA") grow(a); a.addEventListener("input", function () { t[a.dataset.t] = a.value; keep(); if (a.tagName === "TEXTAREA") grow(a); }); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { R.querySelectorAll(".kd-e textarea").forEach(grow); });
     $("#kdOwn").addEventListener("input", function () { D.own = this.value; keep(); }); $("#kdOk").addEventListener("change", function () { D.read = this.checked; keep(); }); $("[data-pdf]").addEventListener("click", make);
     var s = $("[data-save]"); if (s) s.addEventListener("click", function () { save(false, s); });
   }
@@ -216,7 +222,7 @@
   function demo() {
     R.innerHTML = '<p><button type="button" class="kn-lk" data-b>वापस</button></p><div class="kn-f"><h2 class="kd-h1">नमूना देखिए</h2><p>एक बनी-बनाई कुंडली और सवाल। अपने सवालों के लिए चाबी डालकर खोलिए।</p><div class="kd-two"><div class="kn-r"><label class="kn-l" for="kdDq">सवाल</label><select id="kdDq" class="kn-i"><option value="job">मेरी सरकारी नौकरी कब लगेगी?</option><option value="shadi">मेरी शादी कब होगी, लव होगी या अरेंज?</option></select></div><div class="kn-r"><label class="kn-l" for="kdDl">उत्तर की भाषा</label><select id="kdDl" class="kn-i">' + Object.keys(LN).map(function (k) { return '<option value="' + k + '">' + LN[k] + '</option>'; }).join("") + '</select></div></div><div class="gm-go"><button type="button" class="kn-btn" data-dg="free">लाइव उत्तर, मुफ़्त</button><button type="button" class="kn-btn line" data-dg="paid">लिखित उत्तर, ₹101</button></div></div>';
     $("[data-b]").addEventListener("click", function () { login(""); });
-    R.querySelectorAll("[data-dg]").forEach(function (b) { b.addEventListener("click", function () { var q = $("#kdDq"); O = { id: "demo", demo: q.value, q: q.options[q.selectedIndex].text, lang: $("#kdDl").value, o: { name: "राहुल", time: "10:30" }, hd: { asc: 4, pl: { Sun: 1, Moon: 8, Mars: 1, Mercury: 1, Jupiter: 11, Venus: 12, Saturn: 1, Rahu: 5, Ketu: 11 }, line: "लग्न कर्क · राशि वृश्चिक · अनुराधा नक्षत्र · दशा बुध में राहु" }, paid: b.dataset.dg === "paid" ? { t: {}, own: "", note: "", read: false } : null }; if (O.paid) paid(); else live(); top(); }); });
+    R.querySelectorAll("[data-dg]").forEach(function (b) { b.addEventListener("click", function () { var q = $("#kdDq"); O = { id: "demo", demo: q.value, q: q.options[q.selectedIndex].text, lang: $("#kdDl").value, o: { name: "राहुल", time: "10:30" }, hd: { moon: 8, md: "Mercury", ad: "Rahu", asc: 4, pl: { Sun: 1, Moon: 8, Mars: 1, Mercury: 1, Jupiter: 11, Venus: 12, Saturn: 1, Rahu: 5, Ketu: 11 }, line: "लग्न कर्क · राशि वृश्चिक · अनुराधा नक्षत्र · दशा बुध में राहु" }, paid: b.dataset.dg === "paid" ? { t: {}, own: "", note: "", read: false } : null }; if (O.paid) paid(); else live(); top(); }); });
   }
   window.JTKDesk = { parse: parse };
   if (ls("jt-owner") || ls("jt-wadmin-key")) load(); else login("");

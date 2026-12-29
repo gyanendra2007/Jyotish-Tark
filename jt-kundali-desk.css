@@ -1,6 +1,5 @@
 /* malik-kundali.html (owner only) */
 body:has(#kdApp) .jtx-fab { display: none !important; }
-#main.pg #kdApp h2.kd-h { margin: 34px 0 4px; }
 #main .kd-h1 { margin: 0; }
 #main.pg #kdApp .kd-ls { max-width: none; margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid #E3D3B0; }
 #main.pg #kdApp .kd-ls li::before { display: none; }
@@ -12,11 +11,6 @@ body:has(#kdApp) .jtx-fab { display: none !important; }
 #main .kd-two { display: grid; gap: 14px; }
 #main.pg #kdApp p.kd-q { margin: 14px 0 0; font: 400 25px/1.45 'Tiro Devanagari Hindi', 'Tiro Bangla', serif; color: #7A1F1F; overflow-wrap: anywhere; }
 #main.pg #kdApp p.kd-hd { margin: 8px 0 0; font-size: 18px; color: #4A3628; }
-#main .kd-live { margin: 18px 0 0; padding: 20px 18px; border: 1.5px solid #B8892B; border-radius: 14px; background: #FFFFFF; }
-#main.pg #kdApp .kd-live p { margin: 14px 0 0; max-width: none; font-size: 21px; line-height: 1.6; color: #2B1810; }
-#main.pg #kdApp .kd-live p:first-child { margin: 0; font-size: 26px; line-height: 1.5; font-weight: 600; }
-#main .kd-live b { display: block; font-size: 16px; color: #7A1F1F; }
-#main.pg #kdApp .kd-ask { border-top: 1px solid #E3D3B0; padding-top: 14px; }
 #main .kd-own { margin: 16px 0 0; border: 1px solid #D9C6A0; border-radius: 12px; padding: 0 16px; }
 #main .kd-own summary { min-height: 52px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; color: #7A1F1F; cursor: pointer; }
 #main .kd-own summary::-webkit-details-marker { display: none; }
@@ -30,4 +24,20 @@ body:has(#kdApp) .jtx-fab { display: none !important; }
 #main .kd-mark button { min-height: 46px; padding: 0 18px; border: 1.5px solid #A08A6C; border-radius: 10px; background: none; font: 600 17px/1 var(--jt-sans); color: #4A3628; cursor: pointer; }
 #main .kd-mark button[aria-pressed="true"] { background: #7A1F1F; border-color: #7A1F1F; color: #FFFFFF; }
 #main .kd-wait { margin: 18px 0 0; font-size: 19px; color: #4A3628; }
-@media (min-width: 700px) { #main .kd-two { grid-template-columns: 1fr 1fr; } #main .kd-live { padding: 28px 30px; } #main.pg #kdApp .kd-live p { font-size: 24px; } #main.pg #kdApp .kd-live p:first-child { font-size: 31px; } }
+/* inside one person's answer the page title steps aside */
+body.kd-in #main > section:has(h1) { display: none; }
+#main.pg #kdApp h2.kd-h { display: flex; align-items: center; gap: 12px; margin: 40px 0 4px; } #main .kd-h i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #7A1F1F; color: #FFFFFF; font: 700 18px/1 var(--jt-sans); }
+#main #kdApp .kd-live { margin: 18px 0 0; }
+#main.pg #kdApp .kd-live h3 { margin: 0; font: 700 16px/1.4 var(--jt-sans); color: #7A1F1F; }
+#main.pg #kdApp .kd-live p { margin: 4px 0 0; max-width: none; font-size: 21px; line-height: 1.6; color: #2B1810; }
+#main .kd-first { margin: 0 0 16px; padding: 14px 18px; border-left: 4px solid #B8892B; background: #F5EAD2; border-radius: 0 12px 12px 0; }
+#main .kd-ans { padding: 20px 18px; border: 2px solid #7A1F1F; border-radius: 16px; background: #FFFFFF; }
+#main.pg #kdApp .kd-ans > p:first-child { margin: 0; font-size: 26px; line-height: 1.5; font-weight: 600; }
+#main.pg #kdApp .kd-ans .kd-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 16px 0 0; padding: 12px 16px; border-radius: 10px; background: #7A1F1F; color: #FFFFFF; font-size: 22px; line-height: 1.4; } #main .kd-when span { font-size: 16px; color: #FFFFFF; } #main .kd-when b { color: #FFFFFF; }
+#main .kd-b { padding: 16px 2px; border-bottom: 1px solid #E3D3B0; } #main .kd-live > .kd-b:last-child { border-bottom: 0; }
+#main .kd-pair .kd-b { border-bottom: 1px solid #E3D3B0; } #main .kd-pair h3::before { display: inline-block; width: 24px; font-weight: 700; } #main .kd-pair .ok h3::before { content: "✓"; } #main .kd-pair .no h3::before { content: "⏳"; font-size: 14px; }
+#main .kd-ed { margin: 18px 0 0; border: 1px solid #D9C6A0; border-radius: 14px; background: #FFFFFF; overflow: hidden; }
+#main .kd-e { padding: 14px 16px 10px; border-bottom: 1px solid #E3D3B0; } #main .kd-e:last-child { border-bottom: 0; } #main .kd-e:focus-within { background: #FBF3E0; }
+#main .kd-e label { display: block; font: 700 16px/1.4 var(--jt-sans); color: #7A1F1F; }
+#main #kdApp .kd-ed .kd-e textarea[data-t] { display: block; width: 100%; min-height: 44px; margin: 2px 0 0; padding: 4px 0; border: 0 !important; box-shadow: none; border-radius: 4px; background: none; font: 500 18px/1.65 var(--jt-sans); color: #2B1810; resize: none; overflow: hidden; } #main #kdApp .kd-e textarea:focus-visible { outline: 2px solid #B8892B; outline-offset: 4px; }
+@media (min-width: 700px) { #main .kd-two { grid-template-columns: 1fr 1fr; } #main .kd-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; border-bottom: 1px solid #E3D3B0; } #main .kd-pair .kd-b { border-bottom: 0; } #main .kd-ans { padding: 28px 30px; } #main.pg #kdApp .kd-live p { font-size: 23px; } #main.pg #kdApp .kd-ans > p:first-child { font-size: 31px; } #main.pg #kdApp .kd-ans .kd-when { font-size: 24px; } }
