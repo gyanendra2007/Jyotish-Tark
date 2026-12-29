@@ -1465,7 +1465,8 @@ function kdDraft(b) {
     (b.timed ? "" : "BIRTH TIME: not given. Speak from the Moon sign, say once that the time of birth would make it firmer, and do not mention the lagna or houses from it.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + (b.lang === "bn" || b.lang === "en" ? KD_ASK[mode].replace(/^((?!BASIS|RULES|SURE)[A-Z]+\d?): /gm, "$1: (in " + (b.lang === "bn" ? "Bengali" : "English") + ") ") : KD_ASK[mode]) + (b.timed ? "\n(The birth time is known: say nothing about needing it.)" : "") +
     "\n\nLAST CHECK BEFORE YOU WRITE\n1. Every line except BASIS, RULES and SURE is in " + (b.lang === "en" ? "English" : b.lang === "bn" ? "BENGALI (বাংলা হরফে, চলিত ভাষায়). Not one Hindi sentence, although the question and the FACTS are in Hindi" : "Hindi in Devanagari") + ".\n2. Each line says something that is true only for THIS chart and THIS question. Take out any sentence that would fit anyone (be patient, focus on your growth, stability will come, listen to your family).\n3. A thing to do names what, with whom or where, and when.\n4. Everyday words only.";
   // the quick models first: the larger ones often hang for a minute, too long for a live video
-  const quick = AI_MODELS.filter(function (x) { return /lite/.test(x); }), models = mode === "free" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "";
+  const quick = AI_MODELS.filter(function (x) { return /lite/.test(x); }); if (b.alt) quick.reverse();   // alt: the page's second try, started when the first one is slow
+  const models = mode === "free" ? quick.concat(quick) : quick.concat(quick, AI_MODELS), t0 = Date.now(), max = mode === "paid" ? 80000 : 40000, tried = []; let err = "";
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
     let r; try { r = callGen([models[i]], key, KDESK + (rules ? "\n\nRULEBOOK (apply a rule only where the FACTS show its condition):\n" + rules : ""), user, mode === "paid" ? 7000 : 3000, 0.6, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }
     if (!r.text) { err = r.err; tried.push(err); continue; }
@@ -1483,10 +1484,10 @@ function kdDraft(b) {
 }
 function kundliDesk(b) {
   if (b.op === "probe") {   // our own check of the live service: a fixed sample chart from the site and fixed questions, a few times in six hours; no key, no customer data
-    const cc = CacheService.getScriptCache(), k = Number(cc.get("kd:probe") || 0); if (k >= 20) return { ok: false, error: "limit" }; cc.put("kd:probe", String(k + 1), 21600);
+    const cc = CacheService.getScriptCache(), k = Number(cc.get("kd:probe") || 0); if (k >= 30) return { ok: false, error: "limit" }; cc.put("kd:probe", String(k + 1), 21600);
     const Q = { job: ["मेरी सरकारी नौकरी कब लगेगी?", "arjun"], shadi: ["मेरी शादी कब होगी, लव होगी या अरेंज?", "meera"] }, w = Q[b.topic] ? b.topic : "job";
     const f = UrlFetchApp.fetch(SITE + "experts/sample-" + w + ".txt?t=" + Date.now(), { muteHttpExceptions: true }); if (f.getResponseCode() !== 200) return { ok: false, error: "sample" };
-    return kdDraft({ mode: b.mode, lang: b.lang, q: Q[w][0], expert: Q[w][1], name: "राहुल", gender: "male", timed: true, ctx: f.getContentText() });
+    return kdDraft({ alt: b.alt, mode: b.mode, lang: b.lang, q: Q[w][0], expert: Q[w][1], name: "राहुल", gender: "male", timed: true, ctx: f.getContentText() });
   }
   if (!callOwner(b) && !ownerOk(b)) return { ok: false, error: "key" };
   if (b.op === "draft") return kdDraft(b);

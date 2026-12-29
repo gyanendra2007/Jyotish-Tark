@@ -119,9 +119,17 @@
       X.hd = { asc: X.o.time ? r.c.cusps[1].sign : 0, pl: pl, line: [X.o.time ? "लग्न " + J.RASHI[r.c.cusps[1].sign - 1] : "जन्म समय नहीं", "राशि " + J.RASHI[P.Moon.sign - 1], J.NAK[P.Moon.nak - 1] + " नक्षत्र", d ? "दशा " + HP[d.md.lord] + " में " + HP[d.ad.lord] : ""].filter(Boolean).join(" · ") }; X.ctx = c; return c;
     });
   }
+  // the AI is sometimes slow: after 12 seconds (written answer: 30) the same question is sent once more, to the other model first, and the quicker answer is used
+  function ask(op, x, mode) {
+    return new Promise(function (y, n) {
+      var open = 0, done = false, sent = 0, bad = null, tm;
+      var go = function () { if (done || sent > 1) return; sent++; open++; api(op, Object.assign({ alt: sent > 1 ? 1 : undefined }, x)).then(function (r) { if (!r || !r.ok) throw r; if (!done) { done = true; clearTimeout(tm); y(r); } }).catch(function (e) { open--; bad = e || bad; if (done) return; if (sent < 2 && !(e && /^(key|limit|care|empty|off)$/.test(e.error))) { clearTimeout(tm); go(); } else if (!open) { done = true; clearTimeout(tm); n(bad); } }); };
+      go(); tm = setTimeout(go, mode === "paid" ? 30000 : 12000);
+    });
+  }
   function send(X, mode) {
-    if (X.demo) return api("probe", { mode: mode, lang: X.lang, topic: X.demo });
-    return facts(X).then(function (c) { var e = $("#kdHd"); if (e && O === X) e.textContent = X.hd.line; return api("draft", { mode: mode, lang: X.lang, q: X.q, name: (X.o.name || "").split(/\s+/)[0], gender: X.o.gender, married: !!X.o.married, timed: !!X.o.time, expert: X.expert, ctx: c, note: mode === "paid" ? X.paid.note : "", care: X.care || "" }); });
+    if (X.demo) return ask("probe", { mode: mode, lang: X.lang, topic: X.demo }, mode);
+    return facts(X).then(function (c) { var e = $("#kdHd"); if (e && O === X) e.textContent = X.hd.line; return ask("draft", { mode: mode, lang: X.lang, q: X.q, name: (X.o.name || "").split(/\s+/)[0], gender: X.o.gender, married: !!X.o.married, timed: !!X.o.time, expert: X.expert, ctx: c, note: mode === "paid" ? X.paid.note : "", care: X.care || "" }, mode); });
   }
   // months that the engine never named
   function strange(X, t) { var A = window.JTAI, c = X.ctx; if (!A || !A._months || !c) return []; var ok = A._months(c), n = new Date(); for (var i = -1; i < 14; i++) { var z = new Date(n.getFullYear(), n.getMonth() + i, 1); ok.push(z.getFullYear() + "-" + (z.getMonth() + 1)); } return Object.keys(t).filter(function (k) { return !/^(BASIS|RULES|SURE)$/.test(k) && A._months(t[k]).some(function (m) { return ok.indexOf(m) < 0; }); }); }
