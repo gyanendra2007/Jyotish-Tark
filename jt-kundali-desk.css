@@ -1,0 +1,33 @@
+/* malik-kundali.html (owner only) */
+body:has(#kdApp) .jtx-fab { display: none !important; }
+#main .kd-h { margin: 34px 0 0; }
+#main .kd-h1 { margin: 0; }
+#main.pg #kdApp .kd-ls { max-width: none; margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid #E3D3B0; }
+#main.pg #kdApp .kd-ls li::before { display: none; }
+#main.pg #kdApp .kd-ls > li { margin: 0; padding: 0; background: none; list-style: none; border-bottom: 1px solid #E3D3B0; }
+#main .kd-ls button { display: flex; justify-content: space-between; gap: 14px; width: 100%; min-height: 60px; padding: 12px 2px; border: 0; background: none; text-align: left; font: 500 17px/1.45 var(--jt-sans); color: #2B1810; cursor: pointer; }
+#main .kd-ls small { display: block; font-size: 15px; color: #6B5444; }
+#main .kd-ls span:first-child { min-width: 0; overflow-wrap: anywhere; }
+#main .kd-ls span:last-child { flex: none; text-align: right; }
+#main .kd-two { display: grid; gap: 14px; }
+#main.pg #kdApp p.kd-q { margin: 14px 0 0; font: 400 25px/1.45 'Tiro Devanagari Hindi', 'Tiro Bangla', serif; color: #7A1F1F; overflow-wrap: anywhere; }
+#main.pg #kdApp p.kd-hd { margin: 8px 0 0; font-size: 18px; color: #4A3628; }
+#main .kd-live { margin: 18px 0 0; padding: 20px 18px; border: 1.5px solid #B8892B; border-radius: 14px; background: #FFFFFF; }
+#main.pg #kdApp .kd-live p { margin: 14px 0 0; max-width: none; font-size: 21px; line-height: 1.6; color: #2B1810; }
+#main.pg #kdApp .kd-live p:first-child { margin: 0; font-size: 26px; line-height: 1.5; font-weight: 600; }
+#main .kd-live b { display: block; font-size: 16px; color: #7A1F1F; }
+#main.pg #kdApp .kd-ask { border-top: 1px solid #E3D3B0; padding-top: 14px; }
+#main .kd-own { margin: 16px 0 0; border: 1px solid #D9C6A0; border-radius: 12px; padding: 0 16px; }
+#main .kd-own summary { min-height: 52px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; color: #7A1F1F; cursor: pointer; }
+#main .kd-own summary::-webkit-details-marker { display: none; }
+#main.pg #kdApp .kd-own p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; color: #4A3628; max-width: none; }
+#main .kd-ok { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 17px; color: #2B1810; cursor: pointer; }
+#main .kd-ok input { width: 22px; height: 22px; accent-color: #7A1F1F; }
+#main.pg #kdApp .kd-stop { max-width: none; margin: 16px 0 0; padding: 14px 16px; border: 1.5px solid #B3261E; border-radius: 12px; }
+#main #kdApp textarea.kn-i { height: auto; min-height: 84px; }
+#main .kd-pv { display: grid; gap: 16px; margin-top: 16px; } #main .kd-pv canvas { width: 100%; height: auto; border: 1px solid #D9C6A0; }
+#main .kd-mark { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; font-size: 17px; color: #4A3628; }
+#main .kd-mark button { min-height: 46px; padding: 0 18px; border: 1.5px solid #A08A6C; border-radius: 10px; background: none; font: 600 17px/1 var(--jt-sans); color: #4A3628; cursor: pointer; }
+#main .kd-mark button[aria-pressed="true"] { background: #7A1F1F; border-color: #7A1F1F; color: #FFFFFF; }
+#main .kd-wait { margin: 18px 0 0; font-size: 19px; color: #4A3628; }
+@media (min-width: 700px) { #main .kd-two { grid-template-columns: 1fr 1fr; } #main .kd-live { padding: 28px 30px; } #main.pg #kdApp .kd-live p { font-size: 24px; } #main.pg #kdApp .kd-live p:first-child { font-size: 31px; } }

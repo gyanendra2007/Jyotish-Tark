@@ -1529,6 +1529,12 @@
       return { facts: facts, moon: sg(P.Moon.sign), sun: sg(P.Sun.sign), asc: sg(r.c.cusps[1].sign), nak: [NH[P.Moon.nak - 1], NAK[P.Moon.nak - 1]], dasha: d && { md: [HP[d.md.lord], d.md.lord], ad: [HP[d.ad.lord], d.ad.lord], end: [MHI[e.getUTCMonth()] + " " + e.getUTCFullYear(), MON[e.getUTCMonth()] + " " + e.getUTCFullYear()] } };
     }).catch(function (x) { back(); throw x; });
   }
+  // the owner's desk (malik-kundali.html): the facts for one chart and one question, without touching the chat on this phone
+  function deskFacts(o, q, pid) {
+    var k = [S.chart, S.hist, S.pfix, S.plast, S.saved, lastCtx], back = function () { S.chart = k[0]; S.hist = k[1]; S.pfix = k[2]; S.plast = k[3]; S.saved = k[4]; lastCtx = k[5]; persist(); if (root && root.isConnected) chips(); };
+    S.hist = []; S.pfix = /^(arjun|meera|devvrat)$/.test(pid) ? pid : "arjun";
+    return useChart(o).then(function () { return context(q); }).then(function (c) { back(); return String(c || "").split("\n").filter(function (l) { return !/^(TODAY|TOMORROW|UPCOMING|TAROT|\(The next lines)/.test(l); }).join("\n"); }, function (x) { back(); throw x; });
+  }
   function chartForm(q, tb) {
     var kp = S.pfix === "kp";
     var me = {}; try { me = JSON.parse(localStorage.getItem("jt_me") || "{}") || {}; } catch (e) { me = {}; }
@@ -1622,5 +1628,5 @@
     setTimeout(function () { try { box.tabIndex = -1; box.style.outline = "0"; box.focus({ preventScroll: true }); toStart(box); } catch (e) { /* */ } }, 30);
   }
 
-  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, ask: function (q) { if (root && root.isConnected) ask(q); }, menu: toggleMenu, closeMenu: function () { return !!(root && root.isConnected && closeMenu(true)); }, _birth: typedBirth, _summary: summary, loveKind: loveKind, smallRule: SMALLR, loveRule: function (k) { return LRULE[k] || ""; }, marital: maritalOf, _md: md, _context: context };
+  window.JTAI = { setPersona: function (id) { S.pfix = PERS[id] ? id : ""; if (S.pfix) S.plast = S.pfix; persist(); if (root && root.isConnected) persBar(); }, mount: mount, reset: reset, useChart: useChart, factsFor: factsFor, deskFacts: deskFacts, _months: monthsIn, _pick: function (q) { for (var i = 0; i < PRX.length; i++) if (PRX[i][1].test(q)) return PRX[i][0]; return "arjun"; }, ask: function (q) { if (root && root.isConnected) ask(q); }, menu: toggleMenu, closeMenu: function () { return !!(root && root.isConnected && closeMenu(true)); }, _birth: typedBirth, _summary: summary, loveKind: loveKind, smallRule: SMALLR, loveRule: function (k) { return LRULE[k] || ""; }, marital: maritalOf, _md: md, _context: context };
 })();
