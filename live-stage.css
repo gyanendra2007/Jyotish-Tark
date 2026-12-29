@@ -68,3 +68,6 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 #br i{position:absolute;left:0;top:0;bottom:0;background:#8E3A2A;transition:width .8s ease-out}#br span,#br b{position:relative}#br b{color:#F3B95B;font-size:54px}
 #br .ok{background:#F3B95B;color:#36090C}#br .ok i{background:#E8A33A}#br .ok b{color:#36090C}#br .no{opacity:.55}
 #st[data-kind=game] .say{border-top:0;margin-top:14px}#st[data-kind=game] .say p,#st[data-kind=game] .say p.b{font-size:50px;line-height:1.45}
+/* the English show: letters are narrower, so the lines may be a little larger */
+#st[lang=en] .br{font-size:50px}#st[lang=en] .ai{letter-spacing:.04em;padding:9px 24px 7px}
+#st[lang=en] #hd:not([data-m="1"]){font-size:31px}#st[lang=en] #ch .pl{font-size:29px}

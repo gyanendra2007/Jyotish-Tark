@@ -8,9 +8,9 @@
   // the North Indian chart: twelve fields, the first one at the top in the middle
   var F = [[300, 0, 450, 150, 300, 300, 150, 150], [0, 0, 300, 0, 150, 150], [0, 0, 150, 150, 0, 300], [0, 300, 150, 150, 300, 300, 150, 450], [0, 300, 150, 450, 0, 600], [0, 600, 150, 450, 300, 600], [150, 450, 300, 300, 450, 450, 300, 600], [300, 600, 450, 450, 600, 600], [450, 450, 600, 300, 600, 600], [300, 300, 450, 150, 600, 300, 450, 450], [450, 150, 600, 0, 600, 300], [300, 0, 600, 0, 450, 150]];
   var C = [[300, 140], [150, 45], [48, 150], [150, 290], [48, 450], [150, 560], [300, 440], [450, 560], [552, 450], [450, 290], [552, 150], [450, 45]], SG = [[300, 278], [150, 132], [126, 157], [270, 307], [126, 457], [150, 482], [300, 338], [450, 482], [474, 457], [330, 307], [474, 157], [450, 132]];
-  var SH = { Sun: "सू", Moon: "चं", Mars: "मं", Mercury: "बु", Jupiter: "गु", Venus: "शु", Saturn: "श", Rahu: "रा", Ketu: "के" }, ORD = Object.keys(SH);
+  var SH = { Sun: "सू", Moon: "चं", Mars: "मं", Mercury: "बु", Jupiter: "गु", Venus: "शु", Saturn: "श", Rahu: "रा", Ketu: "के" }, ORD = Object.keys(SH), SE = { Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me", Jupiter: "Ju", Venus: "Ve", Saturn: "Sa", Rahu: "Ra", Ketu: "Ke" };
   function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; }
-  function chart(hd, slow) {
+  function chart(hd, slow, l) {
     var g = $("ch"), by = {}; g.textContent = "";
     F.forEach(function (p, i) { g.appendChild(el("polygon", { points: p.join(" "), "class": "hs", "data-h": i + 1 })); });
     g.appendChild(el("path", { "class": "ln", d: "M2 2H598V598H2ZM2 2L598 598M598 2L2 598M300 2L598 300L300 598L2 300Z" }));
@@ -19,7 +19,7 @@
     Object.keys(by).forEach(function (h) {
       var a = by[h], side = [3, 5, 9, 11].indexOf(+h) >= 0, dia = [1, 4, 7, 10].indexOf(+h) >= 0, per = side ? (a.length > 3 ? 2 : 1) : dia ? 3 : 4, rows = Math.ceil(a.length / per), dy = side ? 41 : 39;
       a.forEach(function (p, i) { var r = Math.floor(i / per), n = Math.min(per, a.length - r * per), gap = side ? 40 : 52, x = C[h - 1][0] + (i % per - (n - 1) / 2) * gap + (side && per === 2 ? (h < 6 ? 12 : -12) : 0), y = C[h - 1][1] + (r - (rows - 1) / 2) * dy + (dia ? 4 : 8);
-        g.appendChild(el("text", { x: x, y: y, "class": "pl", "data-p": p }, SH[p])); });
+        g.appendChild(el("text", { x: x, y: y, "class": "pl", "data-p": p }, (l === "en" ? SE : SH)[p])); });
     });
     // one planet after the other finds its place
     ORD.forEach(function (p, i) { var e = g.querySelector('[data-p="' + p + '"]'); if (!e) return; if (slow) setTimeout(function () { e.classList.add("in"); }, 500 + i * 480); else e.classList.add("in"); });
@@ -41,17 +41,20 @@
   }
   var ST = [["क्या दिखा", "मतलब", "जीवन में", "क्या करें"], ["We see", "Meaning", "In life", "What to do"], ["কী দেখা গেল", "মানে", "জীবনে", "কী করবেন"]];
   function put(e, t) { if (e.textContent === t) return; e.textContent = t; e.classList.remove("swap"); void e.offsetWidth; e.classList.add("swap"); }
+  var LG = "";
+  function frame(l) { if (LG === l) return; LG = l; var e = l === "en"; st.lang = l; st.querySelector(".br").textContent = e ? "Jyotish Tark" : "ज्योतिष तर्क"; st.querySelector(".ai").textContent = e ? "LIVE" : "लाइव"; st.querySelector(".note").textContent = e ? "Prepared with AI from Vedic calculations. Guidance, not a promise." : "उत्तर AI ने वैदिक गणना से तैयार किया है। यह मार्गदर्शन है, पक्का वादा नहीं।"; }
   function show(s) {
+    frame(s.ui || "hi");
     var pt = s.pt, sp = $("sp"); st.dataset.pt = pt ? 1 : 0; put($("nt"), pt ? pt.note || "" : ""); sp.hidden = !pt; if (pt) { var w = ST[s.lang === "en" ? 1 : s.lang === "bn" ? 2 : 0]; for (var i = 0; i < 4; i++) { sp.children[i].textContent = w[i]; sp.children[i].className = i === pt.step ? "on" : i < pt.step ? "was" : ""; } }
     st.dataset.kind = s.kind || "idle"; st.dataset.long = (s.q || "").length > 26 ? 1 : 0; st.dataset.list = s.rows && s.rows.length ? 1 : 0;
     put($("who"), s.who || ""); put($("q"), s.q || ""); $("q").classList.toggle("long", (s.q || "").length > 78 && s.kind === "person");
     put($("h"), s.h || ""); put($("tx"), s.text || ""); var n = (s.text || "").length; $("tx").className = "swap" + (pt ? n > 210 ? " s" : n > 150 ? " m" : n < 90 ? " b" : "" : n > 330 ? " s" : n > 230 ? " m" : n < 130 ? " b" : "");
     $("wh").hidden = !s.when; $("wh").textContent = s.when || ""; $("wh").dataset.l = s.lang === "en" ? "Good time: " : s.lang === "bn" ? "ভালো সময়: " : "अच्छा समय: ";
-    if (s.kind === "person" && s.hd) { if (cur.key !== s.key) { chart(s.hd, true); } var see = pt ? pt.see : /^(chart|gochar|intro|SUM)$/.test(s.k) ? "" : s.text; glow(see, s.hd); var mn = pt ? meaning(see, s.hd, s.lang) : ""; put($("hd"), mn || s.hd.line); $("hd").dataset.m = mn ? 1 : 0; }
+    if (s.kind === "person" && s.hd) { if (cur.key !== s.key) { chart(s.hd, true, s.lang); } var see = pt ? pt.see : /^(chart|gochar|intro|SUM)$/.test(s.k) ? "" : s.text; glow(see, s.hd); var mn = pt ? meaning(see, s.hd, s.lang) : ""; put($("hd"), mn || s.hd.line); $("hd").dataset.m = mn ? 1 : 0; }
     var L = $("ls"), js = JSON.stringify(s.rows || []); if (L.dataset.j !== js) { L.dataset.j = js; L.textContent = ""; (s.rows || []).forEach(function (r) { var d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b"); a.textContent = r[0]; b.textContent = r[1]; d.append(a, b); L.appendChild(d); }); }
     var B = $("br"), bs = s.kind === "game" ? s.bars || [] : []; st.dataset.bars = bs.length ? 1 : 0; while (B.children.length > bs.length) B.lastChild.remove(); bs.forEach(function (b, i) { var d = B.children[i]; if (!d) { d = document.createElement("div"); d.append(document.createElement("i"), document.createElement("span"), document.createElement("b")); B.appendChild(d); } d.className = b.ok === true ? "ok" : b.ok === false ? "no" : ""; d.children[0].style.width = Math.round((b.w || 0) * 100) + "%"; d.children[1].textContent = b.t; d.children[2].textContent = b.n == null ? "" : b.n; });
     $("jn").textContent = s.join || ""; $("ju").textContent = s.shown || "";
-    var N = $("nx"); N.textContent = ""; if (s.next && s.next.length) { N.append("अगला: "); s.next.forEach(function (x, i) { var b = document.createElement("b"); b.textContent = x; if (i) N.append(", "); N.appendChild(b); }); if (s.more) { N.append(document.createElement("br"), s.more); } }
+    var N = $("nx"); N.textContent = ""; if (s.next && s.next.length) { N.append(LG === "en" ? "Next: " : "अगला: "); s.next.forEach(function (x, i) { var b = document.createElement("b"); b.textContent = x; if (i) N.append(", "); N.appendChild(b); }); if (s.more) { N.append(document.createElement("br"), s.more); } }
     cur = s;
   }
   // the voice as a small wave
