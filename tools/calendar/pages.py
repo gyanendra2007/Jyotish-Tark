@@ -78,7 +78,7 @@ def write(f, l):
         return '<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False) + "</script>"
     s = re.sub(r'<script type="application/ld\+json">(.*?)</script>', ld, s, count=1, flags=re.S)
     s = s.replace("jt-p-calendar-en.js", "jt-p-calendar.js")
-    if "jt-cal-design.js" not in s: s = re.sub(r'(<script src="jt-p-calendar\.js)', r'<script src="jt-cal-design.js?v=1" defer></script>\n\1', s, count=1)
+    if "jt-cal-design.js" not in s: s = re.sub(r'(<script src="jt-p-calendar\.js)', r'<script src="jt-cal-design.js?v=2" defer></script>\n\1', s, count=1)
     open(f, "w", encoding="utf-8").write(s)
 
 write("dukaan-calendar-2027.html", 0); write("en/dukaan-calendar-2027.html", 1)
