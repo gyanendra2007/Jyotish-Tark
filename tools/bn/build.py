@@ -18,6 +18,7 @@ def link(u, page):
     b = SPECIAL.get(f, f)
     if f in SPECIAL or f in PAGES or FAM.match(f) or os.path.exists(R + "bn/" + f): return "bn/" + b + rest
     if f == "images/sample/birth-sky-hi.jpg": return "images/sample/birth-sky-bn.jpg"
+    if f.startswith("images/sample/tarot-report-hi-"): return f.replace("-hi-", "-bn-")
     if f.startswith("images/ui/gyanendra-milan-hi-"): return f.replace("-hi-", "-bn-")
     if f.startswith("images/sample/hi-"): e = f.replace("/hi-", "/en-"); return e if os.path.exists(R + e) else f
     if f == "sample-kundali-full-hi.pdf" and os.path.exists(R + "sample-kundali-full-en.pdf"): return "sample-kundali-full-en.pdf"

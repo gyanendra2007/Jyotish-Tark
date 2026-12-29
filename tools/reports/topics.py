@@ -36,7 +36,8 @@ G = [
   ('vyaktigat-muhurat', ('व्यक्तिगत मुहूर्त', 'Personal Muhurat'), ('आपकी कुंडली और शहर से चुनी तारीख़ें और समय', 'Dates and times chosen from your chart and city'), Y, ('₹251',)*2),
   ('gift-kundali', ('गिफ्ट कुंडली', 'Gift Kundali'), ('आपके संदेश का पन्ना + सम्पूर्ण कुंडली + वर्षफल 2027', 'A page with your message + Full Kundali + Varshphal 2027'), Y, ('₹499',)*2),
   ('dukaan-calendar-2027', ('दुकान का 2027 कैलेंडर', 'Shop Calendar 2027'), ('14 पन्ने, छपाई के लिए PDF — नाम, लोगो, फ़ोन सहित', '14 print-ready pages with name, logo and phone'), N, ('₹1,499',)*2)]),
- ('baat', ('ज्योतिषी से सवाल या बात', 'Ask or talk to the astrologer'), ('ज्ञानेंद्र जी ख़ुद देखते हैं', 'Gyanendra ji looks at it himself'), ('₹101 से', 'from ₹101'), [
+ ('baat', ('ज्योतिषी से सवाल या बात', 'Ask or talk to the astrologer'), ('ज्ञानेंद्र जी ख़ुद देखते हैं', 'Gyanendra ji looks at it himself'), ('₹49 से', 'from ₹49'), [
+  ('personal-tarot-reading', ('टैरो रिपोर्ट', 'Tarot Report'), ('सात कार्ड, ज्योतिषी का लिखित उत्तर', 'Seven cards, a written answer by the astrologer'), N, ('₹49',)*2),
   ('kundali-se-poochho', ('एक प्रश्न पूछें', 'Ask one question'), ('आपके एक प्रश्न का लिखित उत्तर', 'A written answer to one question'), Y, ('₹101',)*2),
   ('consultation', ('परामर्श (कॉल)', 'Consultation (call)'), ('ऑडियो या वीडियो कॉल, अपने समय पर', 'Audio or video call, at your time'), Y, ('₹301 से', 'from ₹301')),
   ('janm-samay-sudhaar', ('जन्म समय सुधार', 'Birth Time Correction'), ('ज्योतिषी द्वारा घटनाओं से सबसे संभावित समय (अनुमान)', 'The astrologer’s best estimate from life events'), N, ('₹1,101',)*2)])]
