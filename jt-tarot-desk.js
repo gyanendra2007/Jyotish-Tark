@@ -6,7 +6,7 @@
   var API = "https://script.google.com/macros/s/AKfycbw1dACJE9HKwOxwmsMlTJQWP3mQ2BsoIXme2FpHO1WnWut2O3_4slsNQkM1RlKCfgNr/exec", D = window.JT_TCARDS, V = window.JTTarotPDF, G = window.JTGuard;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k) || ""; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* */ } return ""; };
-  var api = function (op, x) { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: "tarotdesk", op: op, owner: ls("jt-owner") || undefined, key: ls("jt-wadmin-key") || undefined }, x || {})) }).then(function (r) { return r.json(); }); };
+  var api = function (op, x) { return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(170000) : undefined, body: JSON.stringify(Object.assign({ action: "tarotdesk", op: op, owner: ls("jt-owner") || undefined, key: ls("jt-wadmin-key") || undefined }, x || {})) }).then(function (r) { return r.json(); }); };
   var LN = { hi: "हिंदी", en: "English", bn: "বাংলা" }, KEYS = ["SUMMARY", "CARD1", "CARD2", "CARD3", "CARD4", "CARD5", "CARD6", "CARD7", "STEP1", "STEP2", "STEP3"], S = null, O = null, cs = null, blob = null;
   var DEMO = { hi: "क्या मुझे नई नौकरी की तैयारी अभी शुरू करनी चाहिए?", en: "Should I start preparing for a new job now?", bn: "আমি কি এখনই নতুন চাকরির প্রস্তুতি শুরু করব?" };
   var $ = function (s) { return R.querySelector(s); };
@@ -49,7 +49,7 @@
       '<h2 class="tk-h">1. सात कार्ड निकालिए</h2><p class="kn-n">अपनी गड्डी से निकालकर यहाँ चुनिए, या बटन से एक-एक कार्ड यहीं निकालिए।</p><div class="gm-go"><button type="button" class="kn-btn line" data-draw>एक कार्ड निकालिए</button></div><ol class="tk-c">' +
       L.pos.map(function (p, i) { var c = d.cards[i], x = c && D[c.i]; return "<li>" + (x ? '<img src="/images/tarot/' + x.s.slice(6, -5) + '.webp" alt="" width="282" height="509"' + (c.rev ? ' class="rev"' : "") + ">" : '<span class="tk-e" aria-hidden="true">' + (i + 1) + "</span>") + '<div><label class="kn-l" for="tkC' + i + '">' + (i + 1) + ". " + esc(V.L.hi.pos[i]) + '</label><select id="tkC' + i + '" class="kn-i" data-c="' + i + '">' + opt + '</select><label class="tk-r"><input type="checkbox" data-v="' + i + '"' + (c && c.rev ? " checked" : "") + "> उल्टा आया</label></div></li>"; }).join("") + "</ol>" +
       '<div class="kn-r"><label class="kn-l" for="tkO">कार्ड देखकर आपको क्या लगा? <small>वैकल्पिक, मसौदा इसी हिसाब से बनेगा</small></label><textarea id="tkO" class="kn-i" rows="2" maxlength="500">' + esc(d.note) + "</textarea></div>" +
-      '<h2 class="tk-h">2. मसौदा</h2><div class="gm-go"><button type="button" class="kn-btn" data-ai' + (hard ? " disabled" : "") + ">" + (!S ? "नमूना मसौदा देखिए" : d.t.SUMMARY ? "मसौदा फिर से बनवाइए" : "AI से मसौदा बनवाइए") + '</button></div><p class="kn-e" id="tkE" role="alert" hidden></p>' +
+      '<h2 class="tk-h">2. मसौदा</h2><div class="gm-go"><button type="button" class="kn-btn" data-ai' + (hard ? " disabled" : "") + ">" + (!S ? "नमूना मसौदा देखिए" : d.t.SUMMARY ? "मसौदा फिर से बनवाइए" : "AI से मसौदा बनवाइए") + '</button></div><p class="kn-e" id="tkE" role="alert" hidden></p>' + (d.sure && d.sure.length ? '<p class="pt-box tk-stop">इसमें पक्का वादा लिखा है, उसे नरम कीजिए (“ज़रूर मिलेगा” की जगह “मिल सकता है”): <b>' + d.sure.map(function (k) { return k === "SUMMARY" ? "सीधा उत्तर" : k[0] === "C" ? "कार्ड " + k.slice(-1) : "क़दम " + k.slice(-1); }).join(", ") + "</b></p>" : "") +
       '<div id="tkT">' + KEYS.map(function (k) { var n = +k.slice(-1), lb = k === "SUMMARY" ? "सीधा उत्तर" : k[0] === "C" ? n + ". " + V.L.hi.pos[n - 1] + (d.cards[n - 1] ? " · " + D[d.cards[n - 1].i].h : "") : "क़दम " + n; return '<div class="kn-r"><label class="kn-l" for="tk' + k + '">' + esc(lb) + '</label><textarea id="tk' + k + '" class="kn-i" data-t="' + k + '" rows="' + (k[0] === "S" && k !== "SUMMARY" ? 2 : 5) + '">' + esc(d.t[k]) + "</textarea></div>"; }).join("") + "</div>" +
       '<h2 class="tk-h">3. आपकी अपनी सलाह</h2><div class="kn-r"><label class="kn-l" for="tkW">यह आप ख़ुद लिखिए, इसी के लिए ग्राहक ने आपको चुना है</label><textarea id="tkW" class="kn-i" rows="5" maxlength="900">' + esc(d.own) + '</textarea></div><label class="tk-r"><input type="checkbox" id="tkOk"' + (d.read ? " checked" : "") + "> मैंने पूरा मसौदा पढ़कर ठीक कर लिया है</label>" +
       '<h2 class="tk-h">4. PDF बनाइए और भेजिए</h2><div class="gm-go"><button type="button" class="kn-btn" data-pdf>PDF बनाइए</button><button type="button" class="kn-btn line" data-save' + (O.id ? "" : " hidden") + '>अभी सेव करके रखिए</button></div><p class="kn-e" id="tkP" role="alert" hidden></p><div id="tkOut"></div></div>';
@@ -75,17 +75,17 @@
   // without a key: the server's fixed sample question and cards, to see what a draft looks like
   var PC = [["Ten of Wands"], ["Two of Swords"], ["The Moon"], ["Four of Pentacles", 1], ["Queen of Pentacles"], ["Page of Pentacles"], ["The Star"]], PQ = { hi: "क्या मुझे अभी नौकरी बदलनी चाहिए? काम बहुत बढ़ गया है पर तनख़्वाह वही है।", en: "Why is there distance between us these days?", bn: "আমি কি এখন নতুন ব্যবসা শুরু করব?" };
   function sample() {
-    var d = O.d, b = $("[data-ai]"); b.disabled = true; b.textContent = "मसौदा बन रहा है, करीब आधा मिनट…"; say("#tkE", "");
-    api("probe", { lang: d.lang }).then(function (r) { if (!r || !r.ok) throw r; d.t = r.s; d.q = PQ[d.lang]; d.name = d.name || "Ravi"; d.cards = PC.map(function (x) { return { i: D.findIndex(function (c) { return c.e === x[0]; }), rev: !!x[1] }; }); d.read = false; again(); })
+    var d = O.d, b = $("[data-ai]"); b.disabled = true; b.textContent = "मसौदा बन रहा है, एक मिनट तक लग सकता है…"; say("#tkE", "");
+    api("probe", { lang: d.lang }).then(function (r) { if (!r || !r.ok) throw r; d.t = r.s; d.sure = r.sure; d.q = PQ[d.lang]; d.name = d.name || "Ravi"; d.cards = PC.map(function (x) { return { i: D.findIndex(function (c) { return c.e === x[0]; }), rev: !!x[1] }; }); d.read = false; again(); })
       .catch(function (r) { b.disabled = false; b.textContent = "नमूना मसौदा देखिए"; say("#tkE", "नमूना अभी नहीं बना, थोड़ी देर बाद देखिए।" + (r && r.error ? " (" + r.error + ")" : "")); });
   }
   function ai() {
     if (!S) return sample();
     var d = O.d, b = $("[data-ai]"), L = V.L[d.lang], en = d.lang === "en"; if (!full()) return say("#tkE", "पहले सातों कार्ड चुनिए।"); if (d.q.trim().length < 5) return say("#tkE", "सवाल लिखिए।");
     if (d.t.SUMMARY && !window.confirm("अभी का मसौदा हट जाएगा। नया बनवाएँ?")) return;
-    say("#tkE", ""); b.disabled = true; b.textContent = "मसौदा बन रहा है, करीब आधा मिनट…";
+    say("#tkE", ""); b.disabled = true; b.textContent = "मसौदा बन रहा है, एक मिनट तक लग सकता है…";
     api("draft", { name: d.name, q: d.q, lang: d.lang, note: d.note, cards: d.cards.map(function (c, i) { var x = D[c.i]; return { e: x.e, rev: c.rev, pos: V.L.en.pos[i], base: en ? (c.rev ? x.re : x.ue) : (c.rev ? x.rh : x.uh) }; }) })
-      .then(function (r) { if (!r || !r.ok) throw r; d.t = r.s; d.read = false; keep(); again(); if (O.id) save(false); })
+      .then(function (r) { if (!r || !r.ok) throw r; d.t = r.s; d.sure = r.sure; d.read = false; keep(); again(); if (O.id) save(false); })
       .catch(function (r) { b.disabled = false; b.textContent = "AI से मसौदा बनवाइए"; say("#tkE", r && r.error === "key" ? "मसौदे के लिए पहले चाबी डालकर खोलिए।" : "मसौदा अभी नहीं बना। एक मिनट बाद फिर दबाइए, या नीचे ख़ुद लिखिए।"); }); void L;
   }
   function save(done, b) {

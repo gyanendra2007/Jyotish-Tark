@@ -1367,16 +1367,20 @@ function tarotDraft(b) {
     cards.map(function (x, i) { return "CARD" + (i + 1) + ": three to five sentences, 50 to 70 words"; }).join("\n") +
     "\nSTEP1: one small, safe, free thing to do, one sentence\nSTEP2: another\nSTEP3: another";
   const need = ["SUMMARY", "STEP1", "STEP2", "STEP3"].concat(cards.map(function (x, i) { return "CARD" + (i + 1); }));
-  const models = String(pr.getProperty("CALL_THINK_MODEL") || "").split(",").map(function (x) { return x.trim(); }).filter(String).concat(CALL_THINK_MODELS, AI_MODELS);
-  let o = {}, by = "";
-  for (let go = 0; go < 2; go++) {
-    const r = callGen(models, key, TAROT_DESK, user, 8000, 0.9, "low"); if (!r.text) return { ok: false, error: r.err || "no answer" };
-    by = r.by; o = {};
+  // one model after another, each asked once and with little thinking; no new try after 70 seconds, so the page never waits for minutes
+  const models = ["gemini-3.6-flash"].concat(CALL_THINK_MODELS, AI_MODELS).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now();
+  let o = {}, err = "";
+  for (let i = 0; i < models.length && Date.now() - t0 < 70000; i++) {
+    let r; try { r = callGen([models[i]], key, TAROT_DESK, user, 6000, 0.9, "minimal"); } catch (x) { r = { text: "", err: "slow " + models[i] }; }   // the fetch itself gives up after a minute
+    if (!r.text) { err = r.err; continue; }
+    o = {};
     String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:SUMMARY|CARD ?\d|STEP ?\d)[ \t]*(?::|\n))/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*(?::|\n)\s*([\s\S]+)$/); if (m) o[m[1] + m[2]] = m[3].replace(/\s+/g, " ").replace(/\s*[—–]\s*/g, ", ").trim(); });
-    const sure = ["SUMMARY", "CARD7"].some(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|निश्चित|पक्का (मिले|हो)|(बहुत|काफ़ी) (अच्छा|शुभ) रहेगा|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
-    if (need.every(function (k) { return o[k]; }) && (go || !sure)) return { ok: true, s: o, by: by, sure: sure };   // promised too much: written once more
+    err = "missing " + need.filter(function (k) { return !o[k]; }).join(",");
+    // a promise that slipped in is shown to the owner, who makes it softer
+    const sure = need.filter(function (k) { return /ज़रूर [^।]{0,20}(गा|गी|गे)।|निश्चित|पक्का (मिले|हो)|(बहुत|काफ़ी) (अच्छा|शुभ) रहेगा|definitely|certainly|for sure|guarantee|নিশ্চয়ই|অবশ্যই|নিশ্চিতভাবে/i.test(o[k] || ""); });
+    if (need.every(function (k) { return o[k]; })) return { ok: true, s: o, by: r.by, sure: sure, ms: Date.now() - t0 };
   }
-  return { ok: false, error: "missing " + need.filter(function (k) { return !o[k]; }).join(",") };
+  return { ok: false, error: err || "no answer" };
 }
 function tarotDesk(b) {
   if (b.op === "probe") {   // our own check of the live service: a fixed sample, a few times a day; no key, no customer data
