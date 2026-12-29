@@ -1417,7 +1417,6 @@ HOW TO ANSWER
 - If the FACTS are mixed or do not settle the question, say so honestly and say which way they lean. Never make a weak sign sound strong.
 - Give the reason in plain words an ordinary person follows: which planet, in which house, and what that means for the question. At most one technical point in a sentence. Never write F-numbers, bindus, degrees or English house codes in the lines the person hears.
 - Periods are "likely periods" (month and year to month and year), never a certain date. Give a period only if it is in the FACTS and has not ended. If the question is not about time, do not force one in.
-- No birth time given: speak from the Moon sign, and say once that the time of birth would make it firmer. Do not mention the lagna or houses from the lagna then.
 - Follow the age lines in the FACTS, but do not tell the person their present age. For a child, speak to the parents about nature and studies; no love or marriage.
 - What another person thinks or feels cannot be seen in this chart: say so kindly if that is asked, and answer the part about this person.
 - Never predict death, illness, recovery, pregnancy, divorce, a court result, a lottery, a share price or a sum of money. Never frighten; no curse, evil eye or black magic. No promise and no guarantee: a good period is one in which things may move (बन सकता है, आसार हैं), never one that will bring results. No paid puja, no gemstone, no remedy that costs money.
@@ -1463,7 +1462,8 @@ function kdDraft(b) {
   const lang = b.lang === "en" ? "simple Indian English" : b.lang === "bn" ? "simple everyday Bengali as spoken in Kolkata (চলিত ভাষা, Bengali script), always আপনি" : "simple everyday Hindi in Devanagari, always आप";
   const pid = /^(arjun|meera|devvrat)$/.test(String(b.expert || "")) ? b.expert : "arjun", rules = expertRules(pid), want = KD_KEYS[mode];
   const user = "Now (IST): " + Utilities.formatDate(new Date(), "Asia/Kolkata", "d MMMM yyyy") + "\nLANGUAGE: " + lang + ". The labels stay in English capitals.\nFIRST NAME: " + (one(b.name, 30) || "not given") + "\n" + (b.gender === "male" || b.gender === "female" ? "THE PERSON IS: " + b.gender + "\n" : "") + (b.married ? "MARRIED: yes\n" : "") +
-    (b.timed ? "" : "BIRTH TIME: not given.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + KD_ASK[mode];
+    (b.timed ? "" : "BIRTH TIME: not given. Speak from the Moon sign, say once that the time of birth would make it firmer, and do not mention the lagna or houses from it.\n") + "\nFACTS:\n" + facts + "\n\nTHE QUESTION: \"" + q + "\"\n" + (care ? "\nCARE RULE (above everything else): " + care + "\n" : "") + (b.note ? "\nTHE ASTROLOGER'S OWN VIEW (follow it where the FACTS allow; if the FACTS speak against it, say so in BASIS): " + one(b.note, 500) + "\n" : "") + "\n" + KD_ASK[mode] + (b.timed ? "\n(The birth time is known: say nothing about needing it.)" : "") +
+    "\n\nLAST CHECK BEFORE YOU WRITE\n1. Every line except BASIS, RULES and SURE is in " + (b.lang === "en" ? "English" : b.lang === "bn" ? "BENGALI (বাংলা হরফে, চলিত ভাষায়). Not one Hindi sentence, although the question and the FACTS are in Hindi" : "Hindi in Devanagari") + ".\n2. Each line says something that is true only for THIS chart and THIS question. Take out any sentence that would fit anyone (be patient, focus on your growth, stability will come, listen to your family).\n3. A thing to do names what, with whom or where, and when.\n4. Everyday words only.";
   // the quick models first: the larger ones often hang for a minute, too long for a live video
   const models = AI_MODELS.concat(CALL_THINK_MODELS).filter(function (x, i, a) { return a.indexOf(x) === i; }), t0 = Date.now(), max = mode === "paid" ? 80000 : 50000; let err = "";
   for (let i = 0; i < models.length && Date.now() - t0 < max; i++) {
@@ -1472,6 +1472,7 @@ function kdDraft(b) {
     const o = {};
     String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:ANSWER|WHY ?\d|TIME|DO|ASK|COMMENT|NOW|AHEAD|CARE|STEP ?\d|UPAY|BASIS|RULES|SURE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\[?F\d+\]?/g, "").replace(/\s+/g, " ").replace(/\s*[—–]\s*(?=\D)/g, ", ").trim(); });
     const miss = want.filter(function (k) { return !o[k]; }); if (miss.length) { err = "missing " + miss.join(","); continue; }
+    const script = b.lang === "en" ? /[A-Za-z]{3}/ : b.lang === "bn" ? /[\u0980-\u09FF]/ : /[\u0900-\u0963]/; if (!script.test(o.ANSWER) || !script.test(o.WHY1) || (b.lang === "en" && /[\u0900-\u09FF]/.test(o.ANSWER))) { err = "language"; continue; }
     if (/^none\b/i.test(o.TIME || "") || care) o.TIME = "";
     o.SURE = (o.SURE.toLowerCase().match(/high|medium|low/) || ["medium"])[0]; if (!b.timed && o.SURE === "high") o.SURE = "medium";
     const said = want.filter(function (k) { return !/^(BASIS|RULES|SURE)$/.test(k); });
@@ -1482,7 +1483,7 @@ function kdDraft(b) {
 }
 function kundliDesk(b) {
   if (b.op === "probe") {   // our own check of the live service: a fixed sample chart from the site and fixed questions, a few times in six hours; no key, no customer data
-    const cc = CacheService.getScriptCache(), k = Number(cc.get("kd:probe") || 0); if (k >= 12) return { ok: false, error: "limit" }; cc.put("kd:probe", String(k + 1), 21600);
+    const cc = CacheService.getScriptCache(), k = Number(cc.get("kd:probe") || 0); if (k >= 20) return { ok: false, error: "limit" }; cc.put("kd:probe", String(k + 1), 21600);
     const Q = { job: ["मेरी सरकारी नौकरी कब लगेगी?", "arjun"], shadi: ["मेरी शादी कब होगी, लव होगी या अरेंज?", "meera"] }, w = Q[b.topic] ? b.topic : "job";
     const f = UrlFetchApp.fetch(SITE + "experts/sample-" + w + ".txt?t=" + Date.now(), { muteHttpExceptions: true }); if (f.getResponseCode() !== 200) return { ok: false, error: "sample" };
     return kdDraft({ mode: b.mode, lang: b.lang, q: Q[w][0], expert: Q[w][1], name: "राहुल", gender: "male", timed: true, ctx: f.getContentText() });
