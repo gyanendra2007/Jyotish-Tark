@@ -1647,6 +1647,14 @@ function liveLine(b) {
       sh.appendRow([id, token, seq, top, "wait", new Date(), "'" + name, /^(en|bn)$/.test(b.lang) ? b.lang : "hi", who, JSON.stringify(d), ""]);
       return { ok: true, id: id, token: token, no: seq, ahead: b.top && own ? 0 : live.length };
     }
+    if (op === "edit") {   // a correction from the person himself, taken from the chat; only while he is waiting
+      const r = row(String(b.id || "")); if (!r || rows[r - 2][4] !== "wait") return { ok: false, error: "not found" };
+      const d = JSON.parse(rows[r - 2][9] || "{}"), dd = one(b.dob, 10), tt = one(b.time, 5), day = new Date(dd + "T00:00:00Z");
+      if (dd) { if (!/^\d{4}-\d\d-\d\d$/.test(dd) || isNaN(day.getTime()) || day.getTime() > Date.now() || day.getUTCFullYear() < 1900) return { ok: false, error: "dob" }; d.dob = dd; }
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(tt)) d.time = tt;
+      if (b.place && b.lat != null && Math.abs(Number(b.lat)) <= 90 && Math.abs(Number(b.lng)) <= 180) { d.place = one(b.place, 90); d.lat = Number(b.lat); d.lng = Number(b.lng); }
+      sh.getRange(r, 10).setValue(JSON.stringify(d)); return { ok: true };
+    }
     if (op === "open") { st.open = !!b.open; pr.setProperty("LIVE_LINE", JSON.stringify(st)); return { ok: true, open: st.open }; }
     if (op === "set") {
       const r = row(String(b.id || "")); if (!r) return { ok: false, error: "not found" };

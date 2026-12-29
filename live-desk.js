@@ -465,7 +465,7 @@
   }
 
   // ---------- the YouTube chat (live-yt.js); it works where the show runs, the desk shows how it stands
-  var ytI = null, YB = window.JTLiveYT ? window.JTLiveYT({ api: function (op, d) { return api("ytbot", Object.assign({ op: op }, d)); }, join: function (d) { return line("join", d); }, line: due0, on: function () { return on && !ending; }, later: later, care: care, done: function () { load(); }, alarm: function (n, t) { warn("YouTube चैट में " + n + " ने बहुत दुख की बात लिखी है: “" + t.slice(0, 120) + "”। चैट में 14416 का नंबर दे दिया है, आप भी उनसे बात कीजिए।"); } }) : null;
+  var ytI = null, YB = window.JTLiveYT ? window.JTLiveYT({ api: function (op, d) { return api("ytbot", Object.assign({ op: op }, d)); }, join: function (d) { return line("join", d); }, fix: function (id, d) { if (now && now.id === id) return Promise.reject({ error: "now" }); return line("edit", Object.assign({ id: id }, d)).then(function () { delete P[id]; return load(); }); }, line: due0, on: function () { return on && !ending; }, later: later, care: care, done: function () { load(); }, alarm: function (n, t) { warn("YouTube चैट में " + n + " ने बहुत दुख की बात लिखी है: “" + t.slice(0, 120) + "”। चैट में 14416 का नंबर दे दिया है, आप भी उनसे बात कीजिए।"); } }) : null;
   function due0() { return LINE.filter(function (w) { return w.status === "wait"; }); }
   function ytSync() { if (!YB || far() || !can()) { if (YB) YB.stop(); return; } if (ls("jt_live_yt") === "0") return YB.stop(); api("ytbot", { op: "state" }).then(function (r) { YB.st.name = r.name; if (r.linked) YB.start(); else { YB.stop(); YB.st.state = "unlinked"; } }).catch(function () { later(ytSync, 30000); }); }
   function ytPaint() {
