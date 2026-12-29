@@ -1692,9 +1692,10 @@ function ytBot(b) {
     if (!boss) return { ok: false, error: "key" };
     if (op === "off") { const t = pr.getProperty("YT_REFRESH"); if (t) UrlFetchApp.fetch("https://oauth2.googleapis.com/revoke", { method: "post", muteHttpExceptions: true, payload: { token: t } }); ["YT_REFRESH", "YT_NAME"].forEach(function (k) { pr.deleteProperty(k); }); cc.removeAll(["yt:tok", "yt:chat"]); return { ok: true }; }
     const r = JSON.parse(UrlFetchApp.fetch("https://oauth2.googleapis.com/token", { method: "post", muteHttpExceptions: true, payload: { client_id: pr.getProperty("GOOGLE_CLIENT_ID"), client_secret: pr.getProperty("GOOGLE_CLIENT_SECRET"), code: String(b.code || ""), grant_type: "authorization_code", redirect_uri: "postmessage" } }).getContentText());
-    if (!r.access_token) return { ok: false, error: r.error || "code" }; if (!/youtube\.force-ssl/.test(r.scope || "")) return { ok: false, error: "scope" }; if (!r.refresh_token) return { ok: false, error: "again" };
+    if (!r.access_token) return { ok: false, error: r.error || "code" }; if (!/youtube\.force-ssl/.test(r.scope || "")) return { ok: false, error: "scope" }; const undo = function (t) { UrlFetchApp.fetch("https://oauth2.googleapis.com/revoke", { method: "post", muteHttpExceptions: true, payload: { token: t } }); };   // a half-finished link is taken back, so that the next try starts clean
+    if (!r.refresh_token) { undo(r.access_token); return { ok: false, error: "again" }; }
     pr.setProperty("YT_REFRESH", r.refresh_token); cc.put("yt:tok", r.access_token, 3000); cc.remove("yt:chat");
-    const c = ytCall("channels?part=snippet&mine=true", 1), n = c.d && c.d.items && c.d.items[0] ? c.d.items[0].snippet.title : ""; if (c.err || !n) { pr.deleteProperty("YT_REFRESH"); cc.remove("yt:tok"); return { ok: false, error: c.err || "nochannel" }; }
+    const c = ytCall("channels?part=snippet&mine=true", 1), n = c.d && c.d.items && c.d.items[0] ? c.d.items[0].snippet.title : ""; if (c.err || !n) { undo(r.refresh_token); pr.deleteProperty("YT_REFRESH"); cc.remove("yt:tok"); return { ok: false, error: c.err || "nochannel" }; }
     pr.setProperty("YT_NAME", n); return { ok: true, name: n };
   }
   if (!pr.getProperty("YT_REFRESH")) return { ok: false, error: "link" };
