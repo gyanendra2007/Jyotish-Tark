@@ -189,7 +189,7 @@
     }
     function read(g) {
       if (g !== gen) return; if (!x.on()) { st.state = "ready"; return x.later(function () { read(g); }, 4000); }
-      x.api("read", { chat: S.chat, page: S.page }).then(function (r) { st.err = ""; st.state = r.live ? "live" : "nolive"; st.seen = r.live ? r.seen || 0 : 0; if (!r.live) return 25000; S.chat = r.chat; S.page = r.page || S.page; (r.list || []).forEach(function (m) { try { hear(m); } catch (e) { console.error("chat", e); } }); save(); return Math.max(10000, r.wait || 0); }, function (e) { st.err = e && e.error || "net"; st.state = st.err === "link" ? "unlinked" : "err"; return st.err === "quota" ? 600000 : 20000; }).then(function (ms) { x.later(function () { read(g); }, ms); });
+      x.api("read", { chat: S.chat, page: S.page }).then(function (r) { st.err = ""; st.state = r.live ? "live" : "nolive"; st.seen = r.live ? r.seen || 0 : 0; if (r.subs) { st.subs = r.subs; st.subs0 = st.subs0 || r.subs; } if (!r.live) return 25000; S.chat = r.chat; S.page = r.page || S.page; (r.list || []).forEach(function (m) { try { hear(m); } catch (e) { console.error("chat", e); } }); save(); return Math.max(10000, r.wait || 0); }, function (e) { st.err = e && e.error || "net"; st.state = st.err === "link" ? "unlinked" : "err"; return st.err === "quota" ? 600000 : 20000; }).then(function (ms) { x.later(function () { read(g); }, ms); });
     }
     (function tick() { x.later(function () { if (busy) { round(); speak(); } tick(); }, 1500); })();
     return {

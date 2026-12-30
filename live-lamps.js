@@ -39,6 +39,7 @@
     return {
       voice: function (v) { if (v > aim) aim = v; }, size: function (n) { rows = n; }, call: function (y, n) { ask = y; HO = n; },
       set: function (x, u) { UI = u || UI; if (!x) return; var old = L.map(function (z) { return z[0]; }); L = x.a || []; total = x.n || 0; if (set0) L.forEach(function (z) { if (old.indexOf(z[0]) < 0 && z[0] > max) born[z[0]] = performance.now(); }); L.forEach(function (z) { if (z[0] > max) max = z[0]; }); set0 = 1; },
+      rain: function () { for (var n = 0; n < 90; n++) SP.push({ x: Math.random() * 984, y: -90 - Math.random() * 420, v: -(130 + Math.random() * 130), l: 4 + Math.random() * 2.5, p: Math.random() * 6, h: 1 }); },
       spark: function (i, heart) { var s = slots(), p = s[(i - 1) % s.length]; kick[i] = performance.now(); if (!rows || !p) return; for (var n = 0; n < (heart ? 16 : 7) && SP.length < 90; n++) SP.push({ x: p[0] + (Math.random() - 0.5) * 60, y: p[1] - 30, v: 50 + Math.random() * 90, l: 1.2 + Math.random() * 1.6, p: Math.random() * 6, h: heart }); }
     };
 

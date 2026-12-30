@@ -85,6 +85,7 @@
     var B = $("br"), bs = s.kind === "game" ? s.bars || [] : []; st.dataset.bars = bs.length ? 1 : 0; while (B.children.length > bs.length) B.lastChild.remove(); bs.forEach(function (b, i) { var d = B.children[i]; if (!d) { d = document.createElement("div"); d.append(document.createElement("i"), document.createElement("span"), document.createElement("b")); B.appendChild(d); } d.className = b.ok === true ? "ok" : b.ok === false ? "no" : ""; d.children[0].style.width = Math.round((b.w || 0) * 100) + "%"; d.children[1].textContent = b.t; d.children[2].textContent = b.n == null ? "" : b.n; });
     var N = $("nx"); N.textContent = ""; if (s.next && s.next.length) { N.append(LG === "en" ? "Next: " : "अगला: "); s.next.forEach(function (x, i) { var b = document.createElement("b"); b.textContent = x; if (i) N.append(", "); N.appendChild(b); }); if (s.more) { N.append(document.createElement("br"), s.more); } }
     var ri = s.kind === "rashi" || s.kind === "rashi27" ? RX.map(function (r) { return r.test(s.q || ""); }).indexOf(true) : -1; $("gl").textContent = ri < 0 ? "" : String.fromCharCode(0x2648 + ri) + "\uFE0E";
+    $("sb").hidden = !s.sub; if (s.sub) $("sb").querySelector("b").textContent = s.sub;
     var me = s.kind === "mine"; $("me").hidden = !me; if (me) { $("m1").textContent = s.q || ""; $("m2").textContent = s.who || ""; $("m3").textContent = s.h || ""; }
     $("ho").textContent = s.host || ""; $("vw").hidden = !(s.seen > 2); $("vw").textContent = ui().wat.replace("{x}", s.seen || 0);
     cur = s; if (s.lamps) LP.set(s.lamps, ui()); LP.call(!!s.lamp, s.host || ""); band(); grow(); room();
@@ -103,11 +104,12 @@
   // the garden of lamps takes the room that the words leave free
   function room() {
     var g = $("gd"), kd = st.dataset.kind; if (kd === "person") { g.hidden = true; st.dataset.gd = 0; LP.size(0); return; }
-    var top0 = 0; ["tx", "br", "ls", "q", "me"].forEach(function (i) { var e = $(i); if (e.hidden || !e.offsetHeight) return; var y = 0, z = e; while (z && z !== st) { y += z.offsetTop; z = z.offsetParent; } top0 = Math.max(top0, y + e.offsetHeight); });
+    var top0 = 0; ["tx", "br", "ls", "q", "me", "sb"].forEach(function (i) { var e = $(i); if (e.hidden || !e.offsetHeight) return; var y = 0, z = e; while (z && z !== st) { y += z.offsetTop; z = z.offsetParent; } top0 = Math.max(top0, y + e.offsetHeight); });
     var free = 1590 - top0, n = free > 660 ? 3 : free > 500 ? 2 : free > 330 ? 1 : 0; g.hidden = !n; if (n) { g.style.top = 1600 - [0, 330, 480, 630][n] - 100 - (n === 3 ? Math.min(110, (free - 660) / 2) : 0) + "px"; } st.dataset.gd = n; LP.size(n);
   }
   function got(m) {
     if (!m) return; if (m.t === "s") { $("st").classList.remove("off"); show(m.s); } else if (m.t === "v") { LP.voice(m.v); if (m.p) spoken(m.p); }
+    else if (m.t === "b") LP.rain();
     else if (m.t === "l") { LP.set(m.lamps, ui()); LP.spark(m.i, m.heart); if (m.n && (m.k === "new" || m.k === "back") && TO.length < 6) TO.push((m.k === "back" ? ui().bak : ui().lit).replace("{n}", m.n)); }
   }
   if (window.BroadcastChannel) { bc = new BroadcastChannel("jt-live"); bc.onmessage = function (e) { got(e.data); }; bc.postMessage({ t: "hello" }); }
