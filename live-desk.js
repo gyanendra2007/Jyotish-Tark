@@ -33,7 +33,7 @@
   // ---------- the voice, played here; the stage window has no sound of its own
   var ac = null, an = null, src = null, drone = null;
   function audio() { if (ac) return ac.resume(); ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 512; an.connect(ac.destination);
-    var d = new Uint8Array(512); setInterval(function () { if (!bc || !src) return; an.getByteTimeDomainData(d); var s = 0; for (var i = 0; i < 512; i++) s += Math.pow((d[i] - 128) / 128, 2); bc.postMessage({ t: "v", v: Math.sqrt(s / 512) }); }, 80); return ac.resume(); }
+    var d = new Uint8Array(512); setInterval(function () { if (!bc || !src) return; an.getByteTimeDomainData(d); var s = 0; for (var i = 0; i < 512; i++) s += Math.pow((d[i] - 128) / 128, 2); bc.postMessage({ t: "v", v: Math.sqrt(s / 512), p: el && el.duration ? el.currentTime / el.duration : 0 }); }, 80); return ac.resume(); }
   // a very quiet tanpura-like note under the voice, made here, nobody's recording
   function hum(yes) { if (!yes) { if (drone) { drone.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); var z = drone; setTimeout(function () { z.o.forEach(function (x) { x.stop(); }); }, 1200); drone = null; } return; }
     if (drone || !ac) return; var g = ac.createGain(), o = [130.8, 196, 261.6, 261.9].map(function (f, i) { var x = ac.createOscillator(), q = ac.createGain(), l = ac.createOscillator(), m = ac.createGain(); x.type = i ? "triangle" : "sine"; x.frequency.value = f; q.gain.value = 0.25; l.frequency.value = 0.09 + i * 0.05; m.gain.value = 0.18; l.connect(m); m.connect(q.gain); x.connect(q); q.connect(g); x.start(); l.start(); return x; }); g.gain.value = 0; g.gain.linearRampToValueAtTime(0.022, ac.currentTime + 2); g.connect(ac.destination); drone = { g: g, o: o }; }
@@ -511,7 +511,7 @@
   function seg(s, view) {
     keep(14);
     return gate().then(function () { if (!s.a && s.job && !s.bad) return Promise.race([s.job.catch(function () { /* left out */ }), wait(9000)]); }).then(function () {
-      if (skip || !on || !s.a) return; shown(Object.assign({ k: s.k, h: s.h, text: hour0(s.show || s.say), pt: s.pt || null }, s.v ? { tb: s.v, key2: s.note || "" } : {}, view)); if (s.fx && window.JTTarotFx) window.JTTarotFx.sounds(ac, an, [{ d: 9, fx: s.fx }]); var b0 = Date.now(); return play(s.a, s.slow).then(function () { return skip ? 0 : wait(Math.max(s.gap || 120, (s.min || 0) - (Date.now() - b0))); }); });
+      if (skip || !on || !s.a) return; shown(Object.assign({ k: s.k, h: s.h, text: hour0(s.show || s.say), part: s.show && s.say ? Math.min(1, s.show.length / s.say.length) : 1, pt: s.pt || null }, s.v ? { tb: s.v, key2: s.note || "" } : {}, view)); if (s.fx && window.JTTarotFx) window.JTTarotFx.sounds(ac, an, [{ d: 9, fx: s.fx }]); var b0 = Date.now(); return play(s.a, s.slow).then(function () { return skip ? 0 : wait(Math.max(s.gap || 120, (s.min || 0) - (Date.now() - b0))); }); });
   }
   function each(a, f) { return a.reduce(function (p, x) { return p.then(function () { return f(x); }); }, Promise.resolve()); }
   function person(X) {
@@ -593,7 +593,7 @@
   function cfg() { return { show: SEL, min: ls("jt_live_min") || "75", sp: String(speed()), voice: voice(), mu: ls("jt_live_mu") || "1", noex: ls("jt_live_noex") || "0", yt: ls("jt_live_yt") || "1", game: ls("jt_live_game") || "1" }; }
   function setCfg(v) { if (!v) return; ls("jt_live_min", v.min); ls("jt_live_sp" + KY, v.sp); ls("jt_live_voice" + KY, v.voice); ls("jt_live_mu", v.mu); ls("jt_live_noex", v.noex); if (v.game) ls("jt_live_game", v.game); if (v.yt && v.yt !== (ls("jt_live_yt") || "1")) { ls("jt_live_yt", v.yt); ytSync(); } if (el) el.playbackRate = speed(); if (on) hum(v.mu !== "0"); }
   // VER: the page inside Streamlabs tells its number, so the desk sees when an old one is still running there. GO: a start is under way
-  var NF = 0, NE = "", VER = 18, GO = 0, VE = "", born = Date.now();
+  var NF = 0, NE = "", VER = 19, GO = 0, VE = "", born = Date.now();
   function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go" && c !== "start") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { GO = 0; top(); warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
   function stop() { paused = false; ending = true; t0 = -1e13; skip = true; hush(); }
   function pause(p) { paused = p; if (el) { if (paused) el.pause(); else if (src) el.play(); } top(); }

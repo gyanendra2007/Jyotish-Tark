@@ -104,3 +104,19 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 #st[data-kind=mine] .talk{top:892px;height:520px}#st[data-kind=mine] .who,#st[data-kind=mine] .q,#st[data-kind=mine] #h{display:none}#st[data-kind=mine] .say{margin:0;padding:0;border:0}
 #st[data-kind=mine] .say p,#st[data-kind=mine] .say p.b,#st[data-kind=mine] .say p.m,#st[data-kind=mine] .say p.s{font:400 58px/1.42 'Tiro Devanagari Hindi',serif;color:#FFF6E2}#st[data-kind=mine] .say p.m,#st[data-kind=mine] .say p.s{font-size:50px}
 #st[data-kind=person] .say p.xs{font-size:30px;line-height:1.38}
+/* the night over the courtyard: dark above, warm where the lamps stand */
+#st{background:linear-gradient(#1C0913,#35101A 24%,#4A1014 58%,#5A1712 84%,#3A0C10)}
+.sky,.sky canvas{position:absolute;inset:0}#wh2{position:absolute;left:-60px;top:760px;width:1200px;height:1200px;opacity:.13;will-change:transform;animation:turn 420s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
+#st[data-kind=person] #wh2{opacity:.17}
+#tx span{transition:color .35s}#tx:not([data-n="1"]) span{color:#C9A08C}#tx:not([data-n="1"]) span.on{color:#FFF6E2}#tx:not([data-n="1"]) span.was{color:#E6CBB4}
+#st[data-kk=think] #tx span.on,#st[data-kk=think] #tx span{color:#FFE3A6}
+/* the chart lies on a gold-rimmed sheet */
+.paper{border-radius:4px;box-shadow:0 0 0 3px #4A1014,0 0 0 7px #E8A33A,0 18px 50px rgba(20,4,8,.5);background:radial-gradient(circle at 50% 45%,#FFF8E6,#F7E3B8)}
+#ch .hs.on{opacity:.62}#ch .pl.on{font-size:39px}
+#hd{margin-top:20px}#hd[data-m="1"]{margin-top:18px}
+#tb img{box-shadow:0 0 0 4px #FFF4DA,0 16px 36px rgba(20,4,8,.5)}
+.say{border-top-color:#8E3A2A}
+/* the sign itself, large beside its name */
+#gl{position:absolute;right:0;top:-6px;font:400 190px/1 'Segoe UI Symbol','Noto Sans Symbols2','Noto Sans Symbols',sans-serif;color:#F3B95B;opacity:.9}#gl:empty{display:none}
+.join{box-shadow:0 10px 30px rgba(20,4,8,.35)}
+
