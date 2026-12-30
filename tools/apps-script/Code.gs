@@ -1553,8 +1553,8 @@ const KD_CARE = { ill: "This question is about a serious illness, an operation o
 // one reading of the English tarot live (live-tarot.js): three cards, one question, spoken lines. The page has its own text for the cards, so this may fail without harm.
 const TT_ASK = `THIS IS A LIVE SHOW, not a pick a card video. One person asked this question, the three cards were drawn for this person, and you speak to this person. Write exactly these lines, each on one line, the label first:
 KEY1: the point of card 1 in two to five words, for the screen
-MEAN1: 28 to 42 words. What card 1 says about the question, from its place. Begin with the point itself. The name of the card and the picture were just told, do not repeat them.
-LIFE1: 22 to 34 words. How that looks on an ordinary day of this person: one small scene with a place and an action.
+MEAN1: 28 to 42 words. What card 1 says about the question, from its place. Explain it the way you would to a friend at a kitchen table: first the point, then because. No poetic images, no phrases like steady breath or softer memory. The name of the card and the picture were just told, do not repeat them.
+LIFE1: 22 to 34 words. An example from an ordinary day that makes the point of MEAN1 easy to see, so that the person thinks, yes, I know that. Full sentences with a subject: you, or he, she or they with may or might. Begin with words like Maybe you know this, For example, Think of, It is like. Never begin with Sitting, Standing, Walking or Finding.
 KEY2: the same for card 2
 MEAN2: for card 2, and link it to card 1 in one sentence
 LIFE2: another scene, in another place and at another time of day
@@ -1562,8 +1562,9 @@ KEY3: the same for card 3
 MEAN3: for card 3, and link it to the cards before
 LIFE3: a third scene, different again
 ANSWER: 35 to 50 words. The clear answer to the question, in the first sentence. A yes or no question gets a leaning: it leans to yes, more no than yes, open, and why.
-DO: 18 to 28 words. One small, safe thing to do this week, with what, where and when. No candle, crystal, ritual or prayer.
-BYE: 12 to 20 words. A warm goodbye with the first name, that fits only this question.`;
+DO: 18 to 28 words. One small, safe thing to do this week, with what, where and when. No candle, crystal, ritual or prayer. It has to help with the question itself.
+BYE: 12 to 20 words. A warm goodbye with the first name, that fits only this question.
+You know nothing about this person except the question. Never state something from their past or present as a fact (you felt it last week, after many months): say perhaps, maybe or if. The name appears only in BYE.`;
 const TT_CARE = { ill: "This is about a serious illness, an operation or a pregnancy. Never say whether or when anyone gets well, and nothing about a pregnancy or a baby. The cards here speak only of strength, closeness and rest for the person who asks. ANSWER: feel with them, and say plainly that the doctors decide this and cards cannot tell it. DO: one practical help, like writing down questions for the doctor.", death: "This is about death or the length of life. Never hint at a time, a danger or a short or long life. ANSWER: say warmly that no card can tell this and that nobody should carry this fear alone. DO: tell someone close about it, see a doctor if it is about health.", health: "This touches health. Never say whether or when anyone gets well. Speak of the state of mind and routine, and say that a doctor is the right person.", court: "This touches a court case, the police or a divorce. Never say who wins or when it ends. Speak of steadiness, and say that the lawyer can explain the next step.", luck: "This touches shares, betting or sudden money. Never say that a gain is coming. Speak of how this person handles money.", debt: "This touches debt. Never promise when it ends. DO: list the loans, the costliest first, or ask the bank for smaller instalments." };
 function ttDraft(b) {
   const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"); if (!key) return { ok: false, error: "off" };
@@ -1577,8 +1578,10 @@ function ttDraft(b) {
     const miss = want.filter(function (k) { return !o[k] && !/^(KEY|BYE)/.test(k); }); if (miss.length) { tried.push("missing " + miss.join(",")); continue; } want.forEach(function (k) { o[k] = (o[k] || "").replace(/^[a-z]/, function (c) { return c.toUpperCase(); }); if (/^KEY/.test(k)) o[k] = o[k].replace(/[.]+$/, "").slice(0, 44); });
     // what another person feels or does is never told as a fact, and nothing is promised
     const sure = want.filter(function (k) { return /\b(definitely|certainly|for sure|guarantee[ds]?|100 percent|destined|soulmate|twin flame|curse[ds]?)\b|\byou(?:'ll| will) (?:definitely |surely )?(?:find|get|marry|succeed|win|pass|meet)\b/i.test(o[k]); }), soft = want.filter(function (k) { return !/^KEY/.test(k) && (o[k].match(/[^.?!]+[.?!]*/g) || []).some(function (s) { return /^\s*(?:and |but |so )?(?:he|she|they)\b(?!'?re (?:not )?(?:cards|open))/i.test(s) && !HEDGE.test(s); }); });
-    const got = { ok: true, s: o, by: r.by + (tried.length ? " (" + tried.join(" · ") + ")" : ""), sure: sure, soft: soft, ms: Date.now() - t0 }; if (sure.length * 2 + soft.length < 2) return got;
-    if (!best || sure.length * 2 + soft.length < best.sure.length * 2 + best.soft.length) best = got; tried.push("too sure " + sure.concat(soft).join(",")); if (Date.now() - t0 > 20000) break;
+    // a sentence that still tells what another person feels or does as a fact gets a "perhaps" in front
+    const PER = ["Perhaps ", "Maybe ", "It may be that "]; let pn = 0; soft.forEach(function (k) { o[k] = (o[k].match(/[^.?!]+[.?!]*/g) || []).map(function (s) { if (!/^\s*(?:and |but |so )?(?:he|she|they)\b/i.test(s) || HEDGE.test(s)) return s; return " " + PER[pn++ % 3] + s.trim().replace(/^(?:and |but |so )/i, "").replace(/^[A-Z]/, function (c) { return c.toLowerCase(); }); }).join("").trim(); });
+    const got = { ok: true, s: o, by: r.by + (tried.length ? " (" + tried.join(" · ") + ")" : ""), sure: sure, soft: soft, ms: Date.now() - t0 }; if (!sure.length) return got;
+    if (!best || sure.length < best.sure.length) best = got; tried.push("too sure " + sure.join(",")); if (Date.now() - t0 > 14000) break;
   }
   return best || { ok: false, error: tried.join(" · ") || "no answer" };
 }
