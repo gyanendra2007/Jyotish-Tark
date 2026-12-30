@@ -43,13 +43,29 @@
   function put(e, t) { if (e.textContent === t) return; e.textContent = t; e.classList.remove("swap"); void e.offsetWidth; e.classList.add("swap"); }
   var LG = "";
   function frame(l) { if (LG === l) return; LG = l; var e = l === "en"; st.lang = l; st.querySelector(".br").textContent = e ? "Jyotish Tark" : "ज्योतिष तर्क"; st.querySelector(".ai").textContent = e ? "LIVE" : "लाइव"; st.querySelector(".note").textContent = e ? "Prepared with AI from Vedic calculations. Guidance, not a promise." : "उत्तर AI ने वैदिक गणना से तैयार किया है। यह मार्गदर्शन है, पक्का वादा नहीं।"; }
+  // the tarot table: a deck that is really riffled on a canvas, then cards that are dealt face down and turned
+  var BK = new Image(), RF = 0, TK = ""; BK.src = "images/tarot/back.svg";
+  function deckDraw(move) {
+    var c = $("dk"), g = c.getContext("2d"), F = window.JTTarotFx, t0 = performance.now(), w = 190, h = 343; cancelAnimationFrame(RF);
+    (function go() { var t = (performance.now() - t0) / 1000, u = 0; if (move) u = t < 0.2 ? 0 : t < 2.4 ? (t - 0.2) / 2.2 : t < 2.5 ? 1 : t < 4.7 ? (t - 2.5) / 2.2 : 1;
+      g.clearRect(0, 0, 984, 660); if (F) F.riffle(function (x, y, r) { g.save(); g.translate(x, y); g.rotate(r); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 8; if (BK.complete && BK.naturalWidth) g.drawImage(BK, -w / 2, -h / 2, w, h); else { g.fillStyle = "#7A1F1F"; g.fillRect(-w / 2, -h / 2, w, h); } g.restore(); }, 492, 350, w, u >= 1 ? 0 : u);
+      if ((move && t < 4.8) || !BK.naturalWidth) RF = requestAnimationFrame(go); })();
+  }
+  function table(b) {
+    var T = $("tb"), D = $("dk"), key = b.cards.map(function (c) { return c.e; }).join("|") || b.phase; D.hidden = !!b.cards.length; T.hidden = !b.cards.length;
+    if (!b.cards.length) { T.textContent = ""; if (TK !== key || b.phase === "shuffle") deckDraw(b.phase === "shuffle"); TK = key; return; }
+    if (TK !== key) { TK = key; T.textContent = ""; T.className = b.cards.length < 2 ? "one" : ""; b.cards.forEach(function (c, i) { var d = document.createElement("div"), p = document.createElement("span"), f = document.createElement("div"), a = document.createElement("img"), z = document.createElement("img"), n = document.createElement("b"); d.style.setProperty("--dx", (1 - i) * 325 + "px"); d.style.animationDelay = i * 0.2 + "s"; f.className = "fl"; a.src = "images/tarot/back.svg"; z.src = c.img; a.alt = z.alt = ""; f.append(a, z); d.append(p, f, n); T.appendChild(d); }); void T.offsetWidth; }
+    b.cards.forEach(function (c, i) { var d = T.children[i]; d.classList.toggle("up", !!c.up); d.classList.toggle("at", !!c.at); d.children[0].textContent = c.pos || ""; d.children[0].className = b.nums ? "no" : ""; d.children[2].textContent = c.up ? c.e : ""; }); T.dataset.sel = b.cards.some(function (c) { return c.at; }) ? 1 : 0;
+  }
+  var FN = "";
   function show(s) {
-    frame(s.ui || "hi");
-    var pt = s.pt, sp = $("sp"); st.dataset.pt = pt ? 1 : 0; put($("nt"), pt ? pt.note || "" : ""); sp.hidden = !pt; if (pt) { var w = ST[s.lang === "en" ? 1 : s.lang === "bn" ? 2 : 0]; for (var i = 0; i < 4; i++) { sp.children[i].textContent = w[i]; sp.children[i].className = i === pt.step ? "on" : i < pt.step ? "was" : ""; } }
-    st.dataset.kind = s.kind || "idle"; st.dataset.long = (s.q || "").length > 26 ? 1 : 0; st.dataset.list = s.rows && s.rows.length ? 1 : 0;
+    frame(s.ui || "hi"); if (s.fine && FN !== s.fine) { FN = s.fine; st.querySelector(".note").textContent = s.fine; }
+    st.dataset.tb = s.tb ? 1 : 0; st.dataset.kk = s.k || ""; st.dataset.kx = s.kind || ""; if (s.tb) table(s.tb); else if (TK) { TK = ""; cancelAnimationFrame(RF); }
+    var pt = s.pt, sp = $("sp"); st.dataset.pt = pt ? 1 : 0; put($("nt"), pt ? pt.note || "" : s.key2 || ""); sp.hidden = !pt; if (pt) { var w = ST[s.lang === "en" ? 1 : s.lang === "bn" ? 2 : 0]; for (var i = 0; i < 4; i++) { sp.children[i].textContent = w[i]; sp.children[i].className = i === pt.step ? "on" : i < pt.step ? "was" : ""; } }
+    st.dataset.kind = s.tb ? "person" : s.kind || "idle"; st.dataset.long = (s.q || "").length > 26 ? 1 : 0; st.dataset.list = s.rows && s.rows.length ? 1 : 0;
     put($("who"), s.who || ""); put($("q"), s.q || ""); $("q").classList.toggle("long", (s.q || "").length > 78 && s.kind === "person");
-    put($("h"), s.h || ""); put($("tx"), s.text || ""); var n = (s.text || "").length; $("tx").className = "swap" + (pt ? n > 210 ? " s" : n > 150 ? " m" : n < 90 ? " b" : "" : n > 330 ? " s" : n > 230 ? " m" : n < 130 ? " b" : "");
-    $("wh").hidden = !s.when; $("wh").textContent = s.when || ""; $("wh").dataset.l = s.lang === "en" ? "Good time: " : s.lang === "bn" ? "ভালো সময়: " : "अच्छा समय: ";
+    put($("h"), s.h || ""); put($("tx"), s.text || ""); var n = (s.text || "").length; $("tx").className = "swap" + (pt ? n > 210 ? " s" : n > 150 ? " m" : n < 90 ? " b" : "" : s.tb ? n > 285 ? " s" : n > 165 ? " m" : n < 80 ? " b" : "" : n > 330 ? " s" : n > 230 ? " m" : n < 130 ? " b" : "");
+    $("wh").hidden = !s.when; $("wh").textContent = s.when || ""; $("wh").dataset.l = s.tb ? "The cards lean: " : s.lang === "en" ? "Good time: " : s.lang === "bn" ? "ভালো সময়: " : "अच्छा समय: ";
     if (s.kind === "person" && s.hd) { if (cur.key !== s.key) { chart(s.hd, true, s.lang); } var see = pt ? pt.see : /^(chart|gochar|intro|SUM)$/.test(s.k) ? "" : s.text; glow(see, s.hd); var mn = pt ? meaning(see, s.hd, s.lang) : ""; put($("hd"), mn || s.hd.line); $("hd").dataset.m = mn ? 1 : 0; }
     var L = $("ls"), js = JSON.stringify(s.rows || []); if (L.dataset.j !== js) { L.dataset.j = js; L.textContent = ""; (s.rows || []).forEach(function (r) { var d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b"); a.textContent = r[0]; b.textContent = r[1]; d.append(a, b); L.appendChild(d); }); }
     var B = $("br"), bs = s.kind === "game" ? s.bars || [] : []; st.dataset.bars = bs.length ? 1 : 0; while (B.children.length > bs.length) B.lastChild.remove(); bs.forEach(function (b, i) { var d = B.children[i]; if (!d) { d = document.createElement("div"); d.append(document.createElement("i"), document.createElement("span"), document.createElement("b")); B.appendChild(d); } d.className = b.ok === true ? "ok" : b.ok === false ? "no" : ""; d.children[0].style.width = Math.round((b.w || 0) * 100) + "%"; d.children[1].textContent = b.t; d.children[2].textContent = b.n == null ? "" : b.n; });

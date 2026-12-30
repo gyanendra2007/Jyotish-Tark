@@ -71,3 +71,24 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 /* the English show: letters are narrower, so the lines may be a little larger */
 #st[lang=en] .br{font-size:50px}#st[lang=en] .ai{letter-spacing:.04em;padding:9px 24px 7px}
 #st[lang=en] #hd:not([data-m="1"]){font-size:31px}#st[lang=en] #ch .pl{font-size:29px}
+/* the tarot show: three cards on the table, dealt from the deck and turned over */
+#tw{display:none;position:absolute;left:48px;right:48px;top:884px;height:672px}
+#st[data-tb="1"] #tw{display:block}#st[data-tb="1"] .kund{display:none}
+#st[data-tb="1"] .q{font-size:36px;max-height:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#F0D3AE}
+#st[data-tb="1"][data-kk=intro] .q{font-size:50px;max-height:200px;white-space:normal;color:#FFF6E2}
+#st[data-tb="1"][data-kx=tarot] .q{font-size:54px;line-height:1.3;max-height:74px;color:#FFE3A6}
+#st[data-tb="1"] .say{margin-top:12px;padding-top:12px}
+#dk{position:absolute;left:0;top:0;width:984px;height:660px}
+#tb{position:absolute;inset:0;display:flex;justify-content:center;gap:24px;perspective:1800px}
+#tb>div{width:310px;text-align:center;animation:deal .55s ease-out backwards;transition:opacity .5s}
+@keyframes deal{from{transform:translate(var(--dx),-60px) rotate(-8deg);opacity:0}}
+#tb span{display:block;height:44px;font-size:28px;line-height:44px;font-weight:700;color:#F3B95B;white-space:nowrap}
+#tb span.no{font-size:44px;color:#FFF6E2}
+#tb .fl{position:relative;width:296px;height:534px;margin:8px auto 0;transform-style:preserve-3d;transition:transform .7s ease-in-out}
+#tb .up .fl{transform:rotateY(180deg)}#tb .up.at .fl{transition-delay:.6s}
+#tb img{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;backface-visibility:hidden;box-shadow:0 0 0 4px #FFF4DA}
+#tb img:first-child{object-fit:cover}#tb img+img{transform:rotateY(180deg)}
+#tb b{display:block;margin-top:14px;font-size:31px;line-height:1.3;color:#FFF6E2;white-space:nowrap}
+#tb[data-sel="1"]>div:not(.at){opacity:.55}#tb .at img{box-shadow:0 0 0 7px #F3B95B}
+#tb.one>div{width:360px}#tb.one span{display:none}#tb.one .fl{width:332px;height:600px}#tb.one b{font-size:36px}
+@media (prefers-reduced-motion:reduce){#tb>div{animation:none}}

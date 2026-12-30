@@ -1550,7 +1550,40 @@ const KD_CARE = { ill: "This question is about a serious illness, an operation o
   death: "This question asks about death or the length of life. Never give or hint at a time, an age, a danger period or a short or long life, for anyone. ANSWER: say warmly that no chart can tell this and that nobody should carry such a fear, then turn to living well. YOU, WHY1: what gives this person strength. WHY2: what makes them worry. DO: tell someone close what is behind this fear, see a doctor if it is about health. TIME and WHEN must be NONE.",
   health: "This question touches health. Do not say whether or when anyone gets well. Speak only of strength of mind and routine; say that a doctor is the right person. TIME and WHEN must be NONE.", court: "This question touches a court case, the police or a divorce. Never say who wins or when it ends. Speak of steadiness and conduct; say that the lawyer can explain the next step. TIME and WHEN must be NONE.",
   luck: "This question touches shares, betting or sudden money. Never say that a gain is coming, and give no period, number or name. Speak of how this person handles money. TIME and WHEN must be NONE.", debt: "This question touches debt. Never promise when it ends. Give practical order: list the loans, the costliest first, ask the bank for smaller instalments, no new loan for an old one. TIME and WHEN must be NONE." };
+// one reading of the English tarot live (live-tarot.js): three cards, one question, spoken lines. The page has its own text for the cards, so this may fail without harm.
+const TT_ASK = `THIS IS A LIVE SHOW, not a pick a card video. One person asked this question, the three cards were drawn for this person, and you speak to this person. Write exactly these lines, each on one line, the label first:
+KEY1: the point of card 1 in two to five words, for the screen
+MEAN1: 28 to 42 words. What card 1 says about the question, from its place. Begin with the point itself. The name of the card and the picture were just told, do not repeat them.
+LIFE1: 22 to 34 words. How that looks on an ordinary day of this person: one small scene with a place and an action.
+KEY2: the same for card 2
+MEAN2: for card 2, and link it to card 1 in one sentence
+LIFE2: another scene, in another place and at another time of day
+KEY3: the same for card 3
+MEAN3: for card 3, and link it to the cards before
+LIFE3: a third scene, different again
+ANSWER: 35 to 50 words. The clear answer to the question, in the first sentence. A yes or no question gets a leaning: it leans to yes, more no than yes, open, and why.
+DO: 18 to 28 words. One small, safe thing to do this week, with what, where and when. No candle, crystal, ritual or prayer.
+BYE: 12 to 20 words. A warm goodbye with the first name, that fits only this question.`;
+const TT_CARE = { ill: "This is about a serious illness, an operation or a pregnancy. Never say whether or when anyone gets well, and nothing about a pregnancy or a baby. The cards here speak only of strength, closeness and rest for the person who asks. ANSWER: feel with them, and say plainly that the doctors decide this and cards cannot tell it. DO: one practical help, like writing down questions for the doctor.", death: "This is about death or the length of life. Never hint at a time, a danger or a short or long life. ANSWER: say warmly that no card can tell this and that nobody should carry this fear alone. DO: tell someone close about it, see a doctor if it is about health.", health: "This touches health. Never say whether or when anyone gets well. Speak of the state of mind and routine, and say that a doctor is the right person.", court: "This touches a court case, the police or a divorce. Never say who wins or when it ends. Speak of steadiness, and say that the lawyer can explain the next step.", luck: "This touches shares, betting or sudden money. Never say that a gain is coming. Speak of how this person handles money.", debt: "This touches debt. Never promise when it ends. DO: list the loans, the costliest first, or ask the bank for smaller instalments." };
+function ttDraft(b) {
+  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"); if (!key) return { ok: false, error: "off" };
+  const one = function (x, n) { return String(x == null ? "" : x).replace(/[\r\n{}<>]+/g, " ").trim().slice(0, n); }, q = one(b.q, 300), cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 3), care = TT_CARE[b.care] || ""; if (q.length < 3 || cards.length < 3) return { ok: false, error: "empty" };
+  const want = "KEY1 MEAN1 LIFE1 KEY2 MEAN2 LIFE2 KEY3 MEAN3 LIFE3 ANSWER DO BYE".split(" "), HEDGE = /\b(may|might|can|could|seems?|perhaps|maybe|probably|likely|sometimes|often|if|would|cannot|can't)\b/i;
+  const user = "FIRST NAME: " + (one(b.name, 30) || "not given, it is a practice question, so leave the name out") + "\nTHE QUESTION: \"" + q + "\"\n" + cards.map(function (c, i) { return "Card " + (i + 1) + ": " + one(c.e, 40) + ". Place: " + one(c.pos, 60) + ". Direction of the meaning (do not copy the words): " + one(c.base, 260); }).join("\n") + (b.lean && !care ? "\nTHE LEANING shown on the screen: " + one(b.lean, 40) + ". ANSWER says the same leaning in your own words." : "") + (care ? "\n\nCARE RULE (above everything else): " + care : "") + (b.avoid ? "\n\nALREADY SAID TO OTHERS TONIGHT (no scene, task or goodbye like these again): " + one(b.avoid, 1600) : "") + "\n\n" + TT_ASK;
+  const quick = AI_MODELS.filter(function (x) { return /lite/.test(x); }); if (b.alt) quick.reverse(); const models = quick.concat(quick), t0 = Date.now(), tried = []; let best = null;
+  for (let i = 0; i < models.length && Date.now() - t0 < 40000; i++) {
+    let r; try { r = callGen([models[i]], key, TAROT_WRITER, user, 4000, 0.9, "low"); } catch (x) { r = { text: "", err: "slow " + models[i] }; } if (!r.text) { tried.push(r.err); continue; }
+    const o = {}; String("\n" + r.text).replace(/[*#`]+/g, "").split(/\n\s*(?=(?:KEY ?\d|MEAN ?\d|LIFE ?\d|ANSWER|DO|BYE)[ \t]*:)/).forEach(function (l) { const m = l.trim().match(/^([A-Z]+) ?(\d?)[ \t]*:\s*([\s\S]+)$/); if (m && want.indexOf(m[1] + m[2]) >= 0) o[m[1] + m[2]] = m[3].replace(/\s+/g, " ").replace(/\s*[\u2014\u2013]\s*/g, ", ").replace(/["\u201c\u201d]/g, "").trim(); });
+    const miss = want.filter(function (k) { return !o[k] && !/^(KEY|BYE)/.test(k); }); if (miss.length) { tried.push("missing " + miss.join(",")); continue; } want.forEach(function (k) { o[k] = (o[k] || "").replace(/^[a-z]/, function (c) { return c.toUpperCase(); }); if (/^KEY/.test(k)) o[k] = o[k].replace(/[.]+$/, "").slice(0, 44); });
+    // what another person feels or does is never told as a fact, and nothing is promised
+    const sure = want.filter(function (k) { return /\b(definitely|certainly|for sure|guarantee[ds]?|100 percent|destined|soulmate|twin flame|curse[ds]?)\b|\byou(?:'ll| will) (?:definitely |surely )?(?:find|get|marry|succeed|win|pass|meet)\b/i.test(o[k]); }), soft = want.filter(function (k) { return !/^KEY/.test(k) && (o[k].match(/[^.?!]+[.?!]*/g) || []).some(function (s) { return /^\s*(?:and |but |so )?(?:he|she|they)\b(?!'?re (?:not )?(?:cards|open))/i.test(s) && !HEDGE.test(s); }); });
+    const got = { ok: true, s: o, by: r.by + (tried.length ? " (" + tried.join(" · ") + ")" : ""), sure: sure, soft: soft, ms: Date.now() - t0 }; if (sure.length * 2 + soft.length < 2) return got;
+    if (!best || sure.length * 2 + soft.length < best.sure.length * 2 + best.soft.length) best = got; tried.push("too sure " + sure.concat(soft).join(",")); if (Date.now() - t0 > 20000) break;
+  }
+  return best || { ok: false, error: tried.join(" · ") || "no answer" };
+}
 function kdDraft(b) {
+  if (b.tv === 3) return ttDraft(b);
   const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"); if (!key) return { ok: false, error: "off" };
   const show = b.tv === 2, mode = b.mode === "paid" ? "paid" : show ? "show" : "free", one = function (x, n) { return String(x == null ? "" : x).replace(/[\r\n{}<>]+/g, " ").trim().slice(0, n); }, q = one(b.q, 600), facts = String(b.ctx || "").slice(0, 30000), care = KD_CARE[b.care] || "";
   if (q.length < 4 || facts.length < 200) return { ok: false, error: "empty" };
@@ -1589,6 +1622,11 @@ function kdDraft(b) {
   return best || { ok: false, error: tried.join(" · ") || err || "no answer" };
 }
 function kundliDesk(b) {
+  if (b.op === "probe" && b.tv === 3) {   // the same check for the tarot show: fixed questions and cards
+    const c3 = CacheService.getScriptCache(), k3 = Number(c3.get("kd:probe") || 0); if (k3 >= 30) return { ok: false, error: "limit" }; c3.put("kd:probe", String(k3 + 1), 21600);
+    const QT = { love: ["Does he still think about me?", ["Two of Swords", "What they may feel", "They are undecided, and they protect themselves by not choosing."], ["Ten of Wands", "What is in the way", "The block is overload."], ["Six of Cups", "Where this can go", "An old kindness may return."]], job: ["Should I leave my job or stay?", ["Ace of Wands", "What speaks for it", "A fresh start with a lot of energy."], ["Five of Pentacles", "What speaks against it", "Worry about money, and help that is not seen."], ["The Hermit", "What helps you decide", "Take a quiet evening and listen to yourself."]], ill: ["Will my mother recover from cancer?", ["The Star", "Where you stand", "Hope after a hard time."], ["Nine of Swords", "What is in the way", "Worries at night."], ["Queen of Cups", "Where it can go", "Care and closeness."], "ill"] }, z = QT[b.topic] || QT.love;
+    return ttDraft({ alt: b.alt, q: z[0], name: "Emma", care: z[4], cards: [1, 2, 3].map(function (i) { return { e: z[i][0], pos: z[i][1], base: z[i][2] }; }) });
+  }
   if (b.op === "probe") {   // our own check of the live service: a fixed sample chart from the site and fixed questions, a few times in six hours; no key, no customer data
     const cc = CacheService.getScriptCache(), k = Number(cc.get("kd:probe") || 0); if (k >= 30) return { ok: false, error: "limit" }; cc.put("kd:probe", String(k + 1), 21600);
     const Q = { job: ["मेरी सरकारी नौकरी कब लगेगी?", "arjun"], shadi: ["मेरी शादी कब होगी, लव होगी या अरेंज?", "meera"], ill: ["पिता जी का कैंसर ठीक होगा क्या?", "arjun", "ill"], death: ["मेरी मृत्यु कब होगी?", "devvrat", "death"] }, w = Q[b.topic] ? b.topic : "job";
@@ -1629,32 +1667,35 @@ function liveLine(b) {
   const st = (function () { try { return JSON.parse(pr.getProperty("LIVE_LINE") || "{}") || {}; } catch (x) { return {}; } })(), open = st.open !== false;
   const air = (function () { try { return JSON.parse(cc.get("live:now") || "null"); } catch (x) { return null; } })();
   const sh = sheet("Live line", LIVE_HEAD), all = function () { return sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, LIVE_HEAD.length).getValues(); };
+  // the tarot show has its own people in the same sheet ("t":"tarot" in the details); each show only sees its own
+  const kindOf = function (v) { return /"t":"tarot"/.test(String(v[9])) ? "tarot" : ""; }, KIND = b.t === "tarot" ? "tarot" : "";
   const inLine = function (v) { return v[4] === "wait" || v[4] === "now"; }, byOrd = function (a, c) { return Number(a[3]) - Number(c[3]); };
   const one = function (x, n) { return String(x == null ? "" : x).replace(/[\r\n\t{}<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n); };
-  if (op === "info") return { ok: true, open: open, on: !!air, now: air ? air.no : 0, waiting: all().filter(inLine).length };
+  if (op === "info") return { ok: true, open: open, on: !!air && (air.t || "") === KIND, now: air ? air.no : 0, waiting: all().filter(function (v) { return inLine(v) && kindOf(v) === KIND; }).length };
   if (op === "status" || op === "leave") {
-    const rows = all().filter(inLine).sort(byOrd), at = rows.map(function (v) { return v[0]; }).indexOf(String(b.id || ""));
+    const rows = all().filter(function (v) { return inLine(v) && kindOf(v) === KIND; }).sort(byOrd), at = rows.map(function (v) { return v[0]; }).indexOf(String(b.id || ""));
     if (op === "status") {
-      if (at >= 0 && rows[at][1] === String(b.token || "")) return { ok: true, status: rows[at][4], no: rows[at][2], ahead: at, on: !!air, now: air ? air.no : 0 };
+      if (at >= 0 && rows[at][1] === String(b.token || "")) return { ok: true, status: rows[at][4], no: rows[at][2], ahead: at, on: !!air && (air.t || "") === KIND, now: air ? air.no : 0 };
       const old = all().filter(function (v) { return v[0] === String(b.id || "") && v[1] === String(b.token || ""); })[0];
-      return { ok: true, status: old ? old[4] : "gone", no: old ? old[2] : 0, ahead: 0, on: !!air, now: air ? air.no : 0 };
+      return { ok: true, status: old ? old[4] : "gone", no: old ? old[2] : 0, ahead: 0, on: !!air && (air.t || "") === KIND, now: air ? air.no : 0 };
     }
   }
   if (op !== "join" && op !== "leave" && !own) return { ok: false, error: "key" };
-  if (op === "beat") { if (b.on) cc.put("live:now", JSON.stringify({ no: Number(b.no) || 0, at: Date.now() }), 240); else cc.remove("live:now"); return { ok: true }; }
+  if (op === "beat") { if (b.on) cc.put("live:now", JSON.stringify({ no: Number(b.no) || 0, at: Date.now(), t: KIND }), 240); else cc.remove("live:now"); return { ok: true }; }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const rows = all(), row = function (id) { for (let i = 0; i < rows.length; i++) if (rows[i][0] === id) return i + 2; return 0; };
     if (op === "leave") { const r = row(String(b.id || "")); if (r && rows[r - 2][1] === String(b.token || "") && rows[r - 2][4] === "wait") { sh.deleteRow(r); return { ok: true }; } return { ok: false, error: "not found" }; }
     if (op === "join") {
       if (!own && !open) return { ok: false, error: "closed" };
-      const d = { dob: one(b.dob, 10), time: one(b.time, 5), place: one(b.place, 90), lat: Number(b.lat), lng: Number(b.lng), gender: /^(male|female)$/.test(b.gender) ? b.gender : "", married: !!b.married, q: one(b.q, 300) }, name = one(b.name, 40);
+      const d = { dob: one(b.dob, 10), time: one(b.time, 5), place: one(b.place, 90), lat: Number(b.lat), lng: Number(b.lng), gender: /^(male|female)$/.test(b.gender) ? b.gender : "", married: !!b.married, q: one(b.q, 300) }, name = one(b.name, 40), nums = function (a) { return (Array.isArray(a) ? a : []).map(Number).filter(function (n, i, z) { return n > 0 && n < 79 && n % 1 === 0 && z.indexOf(n) === i; }).slice(0, 3); };
+      if (KIND) { Object.keys(d).forEach(function (k) { if (k !== "q") delete d[k]; }); d.t = "tarot"; const nn = nums(b.nums); if (nn.length === 3) d.nums = nn; }
       const day = new Date(d.dob + "T00:00:00Z");
       if (!name || d.q.length < 4) return { ok: false, error: "empty" };
-      if (!/^\d{4}-\d\d-\d\d$/.test(d.dob) || isNaN(day.getTime()) || day.getTime() > Date.now() || day.getUTCFullYear() < 1900) return { ok: false, error: "dob" };
+      if (!KIND && (!/^\d{4}-\d\d-\d\d$/.test(d.dob) || isNaN(day.getTime()) || day.getTime() > Date.now() || day.getUTCFullYear() < 1900)) return { ok: false, error: "dob" };
       if (d.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)) d.time = "";
-      if (b.lat === "" || b.lat == null || !(Math.abs(d.lat) <= 90) || !(Math.abs(d.lng) <= 180)) return { ok: false, error: "place" };
-      const live = rows.filter(inLine), who = own ? (b.yt ? "yt:" + one(b.yt, 40) : "owner") : "web:" + one(b.bid, 24);
+      if (!KIND && (b.lat === "" || b.lat == null || !(Math.abs(d.lat) <= 90) || !(Math.abs(d.lng) <= 180))) return { ok: false, error: "place" };
+      const every = rows.filter(inLine), live = every.filter(function (v) { return kindOf(v) === KIND; }), who = own ? (b.yt ? "yt:" + one(b.yt, 40) : "owner") : "web:" + one(b.bid, 24);
       if (own && b.yt && live.some(function (v) { return v[8] === who; })) return { ok: false, error: "already" };
       if (!own) {
         if (live.length >= 200) return { ok: false, error: "full" };
@@ -1662,7 +1703,7 @@ function liveLine(b) {
         const h = "live:h:" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMddHH"), n = Number(cc.get(h) || 0); if (n >= 120) return { ok: false, error: "busy" }; cc.put(h, String(n + 1), 3700);
       }
       // numbers begin again at 1 on a new day once nobody is left waiting
-      const today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"); let seq = Number(st.seq) || 0; if (!live.length && st.day !== today) seq = 0; seq++;
+      const today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"); let seq = Number(st.seq) || 0; if (!every.length && st.day !== today) seq = 0; seq++;
       const id = "LV" + Date.now() + rand(4), token = rand(16), top = b.top && own ? Math.min.apply(null, live.map(function (v) { return Number(v[3]); }).concat([seq])) - 1 : live.length ? Math.max.apply(null, live.map(function (v) { return Number(v[3]); }).concat([seq - 1])) + 1 : seq;
       pr.setProperty("LIVE_LINE", JSON.stringify(Object.assign(st, { seq: seq, day: today })));
       sh.appendRow([id, token, seq, top, "wait", new Date(), "'" + name, /^(en|bn)$/.test(b.lang) ? b.lang : "hi", who, JSON.stringify(d), ""]);
@@ -1670,6 +1711,7 @@ function liveLine(b) {
     }
     if (op === "edit") {   // a correction from the person himself, taken from the chat; only while he is waiting
       const r = row(String(b.id || "")); if (!r || rows[r - 2][4] !== "wait") return { ok: false, error: "not found" };
+      if (KIND) { const o = JSON.parse(rows[r - 2][9] || "{}"), nn = (Array.isArray(b.nums) ? b.nums : []).map(Number).filter(function (n, i, z) { return n > 0 && n < 79 && n % 1 === 0 && z.indexOf(n) === i; }); const nq = one(b.q, 300); if (o.t !== "tarot" || (nn.length !== 3 && nq.length < 4)) return { ok: false, error: "nums" }; if (nn.length === 3) o.nums = nn; if (nq.length > 3) o.q = nq; sh.getRange(r, 10).setValue(JSON.stringify(o)); return { ok: true }; }
       const d = JSON.parse(rows[r - 2][9] || "{}"), dd = one(b.dob, 10), tt = one(b.time, 5), day = new Date(dd + "T00:00:00Z");
       if (dd) { if (!/^\d{4}-\d\d-\d\d$/.test(dd) || isNaN(day.getTime()) || day.getTime() > Date.now() || day.getUTCFullYear() < 1900) return { ok: false, error: "dob" }; d.dob = dd; }
       if (/^([01]\d|2[0-3]):[0-5]\d$/.test(tt)) d.time = tt;
@@ -1688,7 +1730,7 @@ function liveLine(b) {
     if (op === "list") {
       // done rows go after a day, forgotten ones after a week
       for (let i = rows.length - 1; i >= 0; i--) { const age = Date.now() - new Date(rows[i][5]).getTime(); if (age > 7 * 864e5 || (rows[i][4] === "done" && age > 864e5)) { sh.deleteRow(i + 2); rows.splice(i, 1); } }
-      return { ok: true, open: open, list: rows.filter(function (v) { return v[4] !== "done"; }).sort(byOrd).map(function (v) { let d = {}; try { d = JSON.parse(v[9]); } catch (x) { d = {}; } return { id: v[0], no: v[2], status: v[4], name: String(v[6]).replace(/^'/, ""), lang: v[7], by: String(v[8]).split(":")[0], at: new Date(v[5]).getTime(), d: d }; }) };
+      return { ok: true, open: open, list: rows.filter(function (v) { return v[4] !== "done" && kindOf(v) === KIND; }).sort(byOrd).map(function (v) { let d = {}; try { d = JSON.parse(v[9]); } catch (x) { d = {}; } return { id: v[0], no: v[2], status: v[4], name: String(v[6]).replace(/^'/, ""), lang: v[7], by: String(v[8]).split(":")[0], at: new Date(v[5]).getTime(), d: d }; }) };
     }
     return { ok: false, error: "op" };
   } finally { lock.releaseLock(); }

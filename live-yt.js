@@ -23,6 +23,8 @@
     now: ["{n} जी, अब आपकी कुंडली शुरू हो रही है, सुनिए।", "{n}, your chart starts now, please listen.", "{n}, এখন আপনার কুণ্ডলী শুরু হচ্ছে, শুনুন।"],
     help: ["{n} जी, आपकी बात पढ़ी। आप अकेले नहीं हैं। अभी 14416 (टेली-मानस) पर बात कीजिए, मुफ़्त है, दिन-रात। किसी अपने को पास बुला लीजिए।", "{n}, I read your message. You are not alone. Please talk to someone now. India: Tele-MANAS 14416, free, day and night. Elsewhere: findahelpline.com. Ask a person you trust to stay with you.", "{n}, আপনার কথা পড়লাম। আপনি একা নন। এখনই 14416 (টেলি-মানস) নম্বরে কথা বলুন, বিনামূল্যে, দিনরাত। কাছের কাউকে পাশে ডাকুন।"]
   };
+  // the tarot show: one question is enough
+  var TT = { got: "{n}, you are number {k}. People before you: {a}. If you like, send three numbers from 1 to 78 and I take exactly those cards.", first: "{n}, you are number {k} and you are next. If you like, send three numbers from 1 to 78 and I take exactly those cards.", next: "{n}, your number is {k} and you are next. Keep listening.", wait: "{n}, your number is {k}, {a} people before you.", now: "{n}, your three cards are on the table now, please listen.", put: "{n}, you are number {k}. People before you: {a}. Your cards: {x}.", newq: "{n}, noted. I will ask the cards your new question.", nums: "{n}, noted: {x}. I will take these three cards for you.", ask: "{n}, with pleasure. Write your question in one sentence, for example: What can I do about my job? More private: {u}", again: "{n}, please write it as one question, for example: Should I text him first?" };
   var W = { dob: ["जन्म तारीख़", "date of birth", "জন্ম তারিখ"], time: ["जन्म समय (याद न हो तो “पता नहीं”)", "birth time (or “not known”)", "জন্ম সময় (না জানলে “জানি না”)"], place: ["जन्म का शहर", "birth city", "জন্মের শহর"], q: ["अपना सवाल", "question", "প্রশ্ন"], ampm: ["समय सुबह का है या रात का", "if the time is AM or PM", "সময় সকালের না রাতের"] };
   var ASKS = /[?？]|\b(mera|meri|mere|mujhe|hamara)\b.{0,24}\b(dekh\w*|bata\w*)|\b(shadi|shaadi|vivah|marriage|naukri|nokri|noukri|job|career|carrier|vyapar|abroad|paisa|money|love|pyar|business|exam|padhai|ghar|videsh|kundli|kundali|kundly|bhavishya|future|rashi|lagegi|hogi|hoga|milega|milegi)\b|शादी|विवाह|नौकरी|पैसा|कुंडली|करियर|प्यार|भविष्य|विदेश|বিয়ে|চাকরি|কুণ্ডলী|ভবিষ্যৎ/i;
   var NOTIME = /(time|samay|समय|टाइम|সময়)[^\n]{0,18}(nahi|nhi|nahin|नहीं|नही|not|unknown|জানি না|নেই)|pata nahi|pta nhi|pata nhi|nahi pata|पता नहीं|याद नहीं|yaad nahi|not known|don'?t know|জানি না/i;
@@ -72,12 +74,12 @@
   }
   window.JTLiveYTParse = parse;
   window.JTLiveYT = function (x) {
-    var S = null, key = "jt_yt", busy = false, gen = 0, out = [], last = 0, st = { state: "off", n: 0, j: 0, err: "", name: "" };
+    var S = null, key = x.tarot ? "jt_yt_t" : "jt_yt", busy = false, gen = 0, out = [], last = 0, st = { state: "off", n: 0, j: 0, err: "", name: "" };
     var eve = new Date(Date.now() - 432e5).toDateString(); try { S = JSON.parse(localStorage.getItem(key)); } catch (e) { /* new */ } if (!S || S.d !== eve) S = { d: eve, chat: "", page: "", seen: {}, sent: {}, ppl: {} };
     function save() { try { localStorage.setItem(key, JSON.stringify(S)); } catch (e) { /* the memory is enough */ } }
     function tongue(t) { return /[\u0980-\u09FF]/.test(t) ? "bn" : /[\u0900-\u097F]/.test(t) ? "hi" : /\b(when|will|what|should|how|which|my)\b/i.test(t) && !/\b(kab|mera|meri|mere|mujhe|hogi|hoga|kya|hai|kaisa|kaisi|lagegi|milegi|milega)\b/i.test(t) ? "en" : ""; }
     function nick(n) { return String(n || "").replace(/^@/, "").replace(/[-_.](?=\w*\d)\w{2,6}$/, "").replace(/\d+$/, "").replace(/[^\p{L}\p{M}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 24) || (x.lang === "en" ? "friend" : "मित्र"); }
-    function tell(p, k, o, first) { o = o || {}; var i = L[p.l || "hi"], t = T[k][i].replace("{u}", x.lang === "en" ? "jyotishtark.in/en/live" : SITE).replace("{n}", p.name ? p.name.split(" ")[0] : p.nick); Object.keys(o).forEach(function (z) { t = t.replace("{" + z + "}", o[z]); }); if (!first && out.length > 14 && /^(all|part|wait)$/.test(k)) return; out[first ? "unshift" : "push"](t); }
+    function tell(p, k, o, first) { o = o || {}; var i = L[p.l || "hi"], t = (x.tarot && TT[k] || (T[k] || [])[i] || "").replace("{u}", x.tarot ? x.link : x.lang === "en" ? "jyotishtark.in/en/live" : SITE).replace("{n}", p.name ? p.name.split(" ")[0] : p.nick); Object.keys(o).forEach(function (z) { t = t.replace("{" + z + "}", o[z]); }); if (!first && out.length > 14 && /^(all|part|wait|ask|again)$/.test(k)) return; out[first ? "unshift" : "push"](t); }
     // one answer every five seconds at most, so that YouTube does not take the channel for a spammer
     function speak() { if (!out.length || Date.now() - last < 5000) return; last = Date.now(); var t = out.shift(); S.sent[t.slice(0, 60)] = 1; x.api("say", { t: t }).then(function (r) { S.sent[r.id] = 1; save(); }, function (e) { st.err = e && e.error || "net"; if (st.err === "rateLimitExceeded" || st.err === "net") { out.unshift(t); last = Date.now() + 15000; } }); }
     function lacks(p) { var a = []; if (!p.dob) a.push("dob"); if (!p.time && !p.notime) a.push("time"); if (!p.pick) a.push("place"); if (!p.q) a.push("q"); return a; }
@@ -96,6 +98,7 @@
       var p = S.ppl[m.who] = S.ppl[m.who] || { nick: nick(m.name), asks: 0 }, t = m.t.replace(/:[a-z0-9_-]+:/gi, " ").trim(), g = tongue(t); if (x.lang === "en" && g !== "bn" && !/[\u0900-\u097F]/.test(t)) g = "en"; if (g) p.l = g; p.at = Date.now();
       if (x.care(t) === "self") { if (!p.help) { p.help = 1; tell(p, "help", null, true); } x.alarm(p.nick, t); return; }
       if (x.game && !(p.vague || p.pend || p.alts) && x.game({ who: m.who, name: p.nick, t: t })) return;   // an answer to the question that is running
+      if (x.tarot) return hearT(p, t, m);
       if (p.no) { var w = x.line(), i = w.map(function (z) { return z.id; }).indexOf(p.id); if (i >= 0) { if (mend(p, parse(t), t)) return; if (/number|nambar|kitna|kab aa|baari|bari|नंबर|बारी|कब आएगा|নম্বর|পালা/i.test(t) && Date.now() - (p.said || 0) > 240000) { p.said = Date.now(); tell(p, i ? "wait" : "next", { k: p.no, a: i }); } return; } if (Date.now() - p.joined < 60000) return; S.ppl[m.who] = p = { nick: p.nick, l: p.l, asks: 0, at: Date.now(), before: 1 }; }
       var o = parse(t), had = JSON.stringify([p.dob, p.time, p.vague, p.notime, p.pick, p.q, p.name, p.dm, p.alts]), open = p.dob || p.asks || p.q, tried = o.dob || (o.time && !o.vague) || (o.place && o.pick && open);
       if (!tried && !open && !ASKS.test(t)) return;   // only talking, greeting
@@ -109,9 +112,21 @@
       p.dull = !!p.asked && had === JSON.stringify([p.dob, p.time, p.vague, p.notime, p.pick, p.q, p.name, p.dm, p.alts]) && !p.lost && !p.badd && !/^(ok|okay|ji|haan|ha|yes|thanks|thank you|dhanyavad|hello|hi|hii|jai)\b/i.test(t);   // an answer that gave nothing
       p.due = Date.now() + (lacks(p).length || p.vague || p.alts || p.dm ? 12000 : 0);   // people often write in two or three messages: a short wait before asking
     }
+    var HEY = /^(ok|okay|yes|yeah|no|thanks|thank you|ty|thx|hello|hi|hii+|hey|good (evening|morning|night)|lol|wow|nice|great|love it|amen|same|true|bye)\b/i;
+    function body0(t) { return t.replace(/(?:[\s,;.]|\band\b|&|\bnumbers?\b|\bcards?\b|:)*\b\d{1,2}\b(?:[\s,;.]|\band\b|&)+\d{1,2}\b(?:[\s,;.]|\band\b|&)+\d{1,2}\b/i, " ").trim(); }
+    function hearT(p, t, m) {
+      p.l = "en"; var A = x.tarot, n = A.three(t);
+      if (p.no) { var w = x.line(), i = w.map(function (z) { return z.id; }).indexOf(p.id); if (i >= 0) { if (n) { x.fix(p.id, { nums: n }).then(function () { tell(p, "nums", { x: n.join(", ") }); save(); }, function () { st.err = "fix"; }); return; } if (A.asks(body0(t)) && !/my turn|my number|how long|waiting/i.test(t) && (p.newq || 0) < 2) { p.newq = (p.newq || 0) + 1; x.fix(p.id, { q: body0(t).slice(0, 300) }).then(function () { tell(p, "newq"); save(); }, function () { st.err = "fix"; }); return; } if (/number|when|my turn|how long|kab|waiting/i.test(t) && t.length < 60 && Date.now() - (p.said || 0) > 240000) { p.said = Date.now(); tell(p, i ? "wait" : "next", { k: p.no, a: i }); } return; } if (Date.now() - p.joined < 60000) return; S.ppl[m.who] = p = { nick: p.nick, l: "en", asks: 0, at: Date.now(), before: 1 }; }
+      var body = body0(t); if (n) p.nums = n;
+      if (A.asks(body)) { p.q = (p.q && Date.now() - p.first < 20000 ? p.q + " " + body : body).slice(0, 300); p.first = p.first || Date.now(); p.due = Date.now() + 7000; return; }
+      if (p.q) { if (body.length > 3 && !HEY.test(body) && Date.now() - p.first < 20000) p.q = (p.q + " " + body).slice(0, 300); return; }   // the question in two messages
+      if (p.asked && !HEY.test(t) && body.split(/\s+/).length > 1 && Date.now() - p.asked < 300000) { if (body.split(/\s+/).length > 2) { p.q = body.slice(0, 300); p.first = Date.now(); p.due = Date.now() + 5000; } else if (p.asks < 2) { p.asks++; tell(p, "again"); } return; }
+      if (A.wants(t) && p.asks < 2) { p.asks++; p.asked = Date.now(); tell(p, "ask"); }
+    }
+    function roundT(p, w) { p.busy = true; x.join({ yt: w, name: p.nick.replace(/^[a-z]/, function (c) { return c.toUpperCase(); }), q: p.q, nums: p.nums || null, lang: "en" }).then(function (r) { p.no = r.no; p.id = r.id; p.joined = Date.now(); st.j++; tell(p, p.nums ? "put" : r.ahead ? "got" : "first", { k: r.no, a: r.ahead, x: (p.nums || []).join(", ") }); ["q", "nums", "first"].forEach(function (k) { delete p[k]; }); }, function (e) { if (e && e.error === "already") p.no = -1; else p.due = Date.now() + 20000; }).then(function () { p.busy = false; save(); x.done(); }); }
     function round() {
       Object.keys(S.ppl).forEach(function (w) {
-        var p = S.ppl[w]; if (p.no || !p.due || p.due > Date.now() || p.busy) return; var a = lacks(p), quiet = Date.now() - p.at > 110000;
+        var p = S.ppl[w]; if (p.no || !p.due || p.due > Date.now() || p.busy) return; if (x.tarot) { if (p.q) roundT(p, w); return; } var a = lacks(p), quiet = Date.now() - p.at > 110000;
         if (p.dob && p.pick && quiet) { if (!p.q) p.q = p.l === "en" ? "What stands out in my chart?" : p.l === "bn" ? "আমার কুণ্ডলীতে বিশেষ কী আছে?" : "मेरी कुंडली में सबसे ख़ास बात क्या है?"; if (p.vague || !p.time) { p.time = ""; p.vague = false; if (!p.notime) p.moon = 1; p.notime = true; } if (p.alts || p.dm) { if (p.alts) tell(p, "took", { c: p.pick.label }); p.alts = p.dm = null; } a = lacks(p); }
         if (a.length || p.vague || p.alts || p.dm) {
           var mark = [a.join(), !!p.vague, !!p.alts, !!p.dm, p.lost || p.badd || p.dull ? p.at : ""].join("|"); p.due = Date.now() + 30000; if (p.asks > 4) { if (quiet) p.due = 0; return; } if (p.asked === mark) return;
