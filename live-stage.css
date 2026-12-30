@@ -35,7 +35,6 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 .when::before{content:attr(data-l);color:#F3B95B;font-weight:600}
 #st footer{position:absolute;left:48px;right:48px;top:1640px;display:flex;align-items:center;gap:24px}
 .next{flex:1;font-size:35px;line-height:1.4;color:#F0D3AE}.next b{color:#FFF6E2}
-#wv{flex:none;width:230px;height:54px}
 .list{display:none}
 #st[data-long="1"]:not([data-kind=person]) .q{font-size:64px;max-height:170px}
 .note{position:absolute;left:48px;right:48px;top:1762px;text-align:center;font-size:27px;line-height:1.4;font-weight:500;color:#E3BE9C}
@@ -92,3 +91,16 @@ html,body{height:100%;overflow:hidden;background:#4A1014}
 #tb[data-sel="1"]>div:not(.at){opacity:.55}#tb .at img{box-shadow:0 0 0 7px #F3B95B}
 #tb.one>div{width:360px}#tb.one span{display:none}#tb.one .fl{width:332px;height:600px}#tb.one b{font-size:36px}
 @media (prefers-reduced-motion:reduce){#tb>div{animation:none}}
+/* the lamps: a flame for the voice at the foot of the picture, and a row of lamps for the people in the chat */
+.join[data-k=lit]{background:#F3B95B;color:#36090C}.join[data-k=lit] b{font-weight:800;font-size:42px}.join[data-k=call] span{color:#A8320E}
+#vw{margin-left:auto;font-size:32px;font-weight:700;color:#FFE3A6;white-space:nowrap}#vw+.ai{margin-left:4px}
+#st:not([data-gd="0"]) .hs1{visibility:hidden}.hs1{flex:none;width:170px;margin:-52px 0 0 auto;text-align:center}.hs1 canvas{display:block;width:260px;height:240px;margin:-80px -45px -30px}.hs1 b{display:block;margin-top:-6px;font:400 34px/1.2 'Tiro Devanagari Hindi',serif;color:#FFE3A6}
+#gd{position:absolute;left:0;width:1080px;height:760px;pointer-events:none}
+#st[data-kk=think] .say p{color:#FFE3A6;font-family:'Tiro Devanagari Hindi',serif;font-weight:400}
+/* a message of the astrologer himself */
+#me{position:absolute;left:48px;right:48px;top:330px;display:flex;align-items:flex-end;gap:36px}
+#me img{flex:none;width:440px;height:528px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 5px #F3B95B}
+#me figcaption{padding-bottom:8px;min-width:0}#me small{display:block;font-size:38px;font-weight:700;color:#F3B95B}#me b{display:block;margin:10px 0 8px;font:400 64px/1.2 'Tiro Devanagari Hindi',serif;color:#FFF6E2}#me span{font-size:36px;color:#F0D3AE}
+#st[data-kind=mine] .talk{top:892px;height:520px}#st[data-kind=mine] .who,#st[data-kind=mine] .q,#st[data-kind=mine] #h{display:none}#st[data-kind=mine] .say{margin:0;padding:0;border:0}
+#st[data-kind=mine] .say p,#st[data-kind=mine] .say p.b,#st[data-kind=mine] .say p.m,#st[data-kind=mine] .say p.s{font:400 58px/1.42 'Tiro Devanagari Hindi',serif;color:#FFF6E2}#st[data-kind=mine] .say p.m,#st[data-kind=mine] .say p.s{font-size:50px}
+#st[data-kind=person] .say p.xs{font-size:30px;line-height:1.38}

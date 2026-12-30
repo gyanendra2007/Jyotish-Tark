@@ -128,9 +128,10 @@
       x.fix(p.id, d).then(function () { if (d.place) p.city = d.place; tell(p, "fixed"); save(); }, function () { st.err = "fix"; }); return true;
     }
     function hear(m) {
-      if (S.seen[m.id]) return; S.seen[m.id] = 1; if (S.sent[m.id] || S.sent[m.t.slice(0, 60)] || !m.who) return; st.n++;
+      if (S.seen[m.id]) return; S.seen[m.id] = 1; if (S.sent[m.id] || S.sent[m.t.slice(0, 60)] || !m.who) return; if (m.own && /^\s*[!！]\s*\S/.test(m.t)) { if (x.boss) x.boss(m.t.replace(/^\s*[!！]\s*/, "")); return; } st.n++;
       var p = S.ppl[m.who] = S.ppl[m.who] || { nick: nick(m.name), asks: 0 }, t = m.t.replace(/:[a-z0-9_-]+:/gi, " ").trim(), g = tongue(t); if (x.lang === "en" && g !== "bn" && !/[\u0900-\u097F]/.test(t)) g = "en"; if (g) p.l = g; p.at = Date.now();
       if (x.care(t) === "self") { if (!p.help) { p.help = 1; tell(p, "help", null, true); } x.alarm(p.nick, t); return; }
+      if (x.seen) x.seen({ who: m.who, name: p.name ? p.name.split(" ")[0] : p.nick, t: t });
       if (x.game && !(p.vague || p.pend || p.alts) && x.game({ who: m.who, name: p.nick, t: t })) return;   // an answer to the question that is running
       if (/^\s*@/.test(m.t)) return;   // viewers talking to each other
       // a question to the show itself: a short answer, never a number in the line
@@ -188,7 +189,7 @@
     }
     function read(g) {
       if (g !== gen) return; if (!x.on()) { st.state = "ready"; return x.later(function () { read(g); }, 4000); }
-      x.api("read", { chat: S.chat, page: S.page }).then(function (r) { st.err = ""; st.state = r.live ? "live" : "nolive"; if (!r.live) return 25000; S.chat = r.chat; S.page = r.page || S.page; (r.list || []).forEach(function (m) { try { hear(m); } catch (e) { console.error("chat", e); } }); save(); return Math.max(10000, r.wait || 0); }, function (e) { st.err = e && e.error || "net"; st.state = st.err === "link" ? "unlinked" : "err"; return st.err === "quota" ? 600000 : 20000; }).then(function (ms) { x.later(function () { read(g); }, ms); });
+      x.api("read", { chat: S.chat, page: S.page }).then(function (r) { st.err = ""; st.state = r.live ? "live" : "nolive"; st.seen = r.live ? r.seen || 0 : 0; if (!r.live) return 25000; S.chat = r.chat; S.page = r.page || S.page; (r.list || []).forEach(function (m) { try { hear(m); } catch (e) { console.error("chat", e); } }); save(); return Math.max(10000, r.wait || 0); }, function (e) { st.err = e && e.error || "net"; st.state = st.err === "link" ? "unlinked" : "err"; return st.err === "quota" ? 600000 : 20000; }).then(function (ms) { x.later(function () { read(g); }, ms); });
     }
     (function tick() { x.later(function () { if (busy) { round(); speak(); } tick(); }, 1500); })();
     return {

@@ -64,19 +64,37 @@
     var pt = s.pt, sp = $("sp"); st.dataset.pt = pt ? 1 : 0; put($("nt"), pt ? pt.note || "" : s.key2 || ""); sp.hidden = !pt; if (pt) { var w = ST[s.lang === "en" ? 1 : s.lang === "bn" ? 2 : 0]; for (var i = 0; i < 4; i++) { sp.children[i].textContent = w[i]; sp.children[i].className = i === pt.step ? "on" : i < pt.step ? "was" : ""; } }
     st.dataset.kind = s.tb ? "person" : s.kind || "idle"; st.dataset.long = (s.q || "").length > 26 ? 1 : 0; st.dataset.list = s.rows && s.rows.length ? 1 : 0;
     put($("who"), s.who || ""); put($("q"), s.q || ""); $("q").classList.toggle("long", (s.q || "").length > 78 && s.kind === "person");
-    put($("h"), s.h || ""); put($("tx"), s.text || ""); var n = (s.text || "").length; $("tx").className = "swap" + (pt ? n > 210 ? " s" : n > 150 ? " m" : n < 90 ? " b" : "" : s.tb ? n > 285 ? " s" : n > 165 ? " m" : n < 80 ? " b" : "" : n > 330 ? " s" : n > 230 ? " m" : n < 130 ? " b" : "");
+    put($("h"), s.h || ""); put($("tx"), s.text || ""); var n = (s.text || "").length; $("tx").className = "swap" + (pt ? n > 210 ? " s" : n > 150 ? " m" : n < 90 ? " b" : "" : s.tb ? n > 285 ? " s" : n > 165 ? " m" : n < 80 ? " b" : "" : s.kind === "person" && n > 400 ? " s xs" : n > (s.kind === "person" ? 280 : 330) ? " s" : n > 230 ? " m" : n < 130 ? " b" : "");
     $("wh").hidden = !s.when; $("wh").textContent = s.when || ""; $("wh").dataset.l = s.tb ? "The cards lean: " : s.lang === "en" ? "Good time: " : s.lang === "bn" ? "ভালো সময়: " : "अच्छा समय: ";
     if (s.kind === "person" && s.hd) { if (cur.key !== s.key) { chart(s.hd, true, s.lang); } var see = pt ? pt.see : /^(chart|gochar|intro|SUM)$/.test(s.k) ? "" : s.text; glow(see, s.hd); var mn = pt ? meaning(see, s.hd, s.lang) : ""; put($("hd"), mn || s.hd.line); $("hd").dataset.m = mn ? 1 : 0; }
     var L = $("ls"), js = JSON.stringify(s.rows || []); if (L.dataset.j !== js) { L.dataset.j = js; L.textContent = ""; (s.rows || []).forEach(function (r) { var d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b"); a.textContent = r[0]; b.textContent = r[1]; d.append(a, b); L.appendChild(d); }); }
     var B = $("br"), bs = s.kind === "game" ? s.bars || [] : []; st.dataset.bars = bs.length ? 1 : 0; while (B.children.length > bs.length) B.lastChild.remove(); bs.forEach(function (b, i) { var d = B.children[i]; if (!d) { d = document.createElement("div"); d.append(document.createElement("i"), document.createElement("span"), document.createElement("b")); B.appendChild(d); } d.className = b.ok === true ? "ok" : b.ok === false ? "no" : ""; d.children[0].style.width = Math.round((b.w || 0) * 100) + "%"; d.children[1].textContent = b.t; d.children[2].textContent = b.n == null ? "" : b.n; });
-    $("jn").textContent = s.join || ""; $("ju").textContent = s.shown || "";
     var N = $("nx"); N.textContent = ""; if (s.next && s.next.length) { N.append(LG === "en" ? "Next: " : "अगला: "); s.next.forEach(function (x, i) { var b = document.createElement("b"); b.textContent = x; if (i) N.append(", "); N.appendChild(b); }); if (s.more) { N.append(document.createElement("br"), s.more); } }
-    cur = s;
+    var me = s.kind === "mine"; $("me").hidden = !me; if (me) { $("m1").textContent = s.q || ""; $("m2").textContent = s.who || ""; $("m3").textContent = s.h || ""; }
+    $("ho").textContent = s.host || ""; $("vw").hidden = !(s.seen > 2); $("vw").textContent = ui().wat.replace("{x}", s.seen || 0);
+    cur = s; if (s.lamps) LP.set(s.lamps, ui()); LP.call(!!s.lamp, s.host || ""); band(); room();
   }
-  // the voice as a small wave
-  function wave() { var c = $("wv"), g = c.getContext("2d"), n = 25; g.clearRect(0, 0, 300, 70); g.fillStyle = "#F3B95B"; for (var i = 0; i < n; i++) { var v = lv[lv.length - 1 - Math.abs(i - 12)] || 0, h = 5 + Math.min(62, v * 230); g.fillRect(i * 12, 35 - h / 2, 6, h); } }
-  function got(m) { if (!m) return; if (m.t === "s") { $("st").classList.remove("off"); show(m.s); } else if (m.t === "v") { lv.push(m.v); if (lv.length > 40) lv.shift(); wave(); } }
-  wave();
+  // the lamps (live-lamps.js): the flame moves with the voice, everybody who writes in the chat gets a lamp of his own
+  var LP = window.JTLamps($("gd"), $("wv")), UI = { hi: { ask: "चैट में नमस्ते लिखिए,", ask2: "आपका दीया जलेगा", lit: "{n} जी का दीया जला", bak: "{n} जी फिर साथ हैं", wat: "{x} साथ हैं", lamps: "{x} दीये जले", first: "चैट में लिखिए, यहाँ आपके नाम का दीया जलेगा" }, en: { ask: "Say hello in the chat,", ask2: "light your lamp", lit: "{n} lit a lamp", bak: "{n} is back", wat: "{x} here", lamps: "{x} lamps lit", first: "Say hello, and a lamp with your name is lit here" } };
+  var TO = [], toT = 0, turn = 0;
+  function ui() { return UI[LG === "en" ? "en" : "hi"]; }
+  // the cream band: where to write, in turn with the call to light a lamp; for some seconds it names the person whose lamp was just lit
+  function band() {
+    var J = $("jo"), now = Date.now(), a = cur.join || "", b = cur.shown || "", k = ""; if (TO.length && now > toT) { var t = TO.shift(); toT = now + (TO.length > 2 ? 2200 : 3800); band.t = t; }
+    if (now < toT && band.t) { a = band.t; b = ""; k = "lit"; } else if (cur.lamp && cur.kind !== "game" && turn % 3 === 2) { a = ui().ask; b = ui().ask2; k = "call"; }
+    if (band.k !== a + b) { band.k = a + b; $("jn").textContent = a; $("ju").textContent = b; J.classList.remove("swap"); void J.offsetWidth; J.classList.add("swap"); J.dataset.k = k; }
+  }
+  setInterval(function () { turn++; }, 7000); setInterval(band, 400);
+  // the garden of lamps takes the room that the words leave free
+  function room() {
+    var g = $("gd"), kd = st.dataset.kind; if (kd === "person") { g.hidden = true; st.dataset.gd = 0; LP.size(0); return; }
+    var top0 = 0; ["tx", "br", "ls", "q", "me"].forEach(function (i) { var e = $(i); if (e.hidden || !e.offsetHeight) return; var y = 0, z = e; while (z && z !== st) { y += z.offsetTop; z = z.offsetParent; } top0 = Math.max(top0, y + e.offsetHeight); });
+    var free = 1590 - top0, n = free > 660 ? 3 : free > 500 ? 2 : free > 330 ? 1 : 0; g.hidden = !n; if (n) { g.style.top = 1600 - [0, 330, 480, 630][n] - 100 - (n === 3 ? Math.min(110, (free - 660) / 2) : 0) + "px"; } st.dataset.gd = n; LP.size(n);
+  }
+  function got(m) {
+    if (!m) return; if (m.t === "s") { $("st").classList.remove("off"); show(m.s); } else if (m.t === "v") LP.voice(m.v);
+    else if (m.t === "l") { LP.set(m.lamps, ui()); LP.spark(m.i, m.heart); if (m.n && (m.k === "new" || m.k === "back") && TO.length < 6) TO.push((m.k === "back" ? ui().bak : ui().lit).replace("{n}", m.n)); }
+  }
   if (window.BroadcastChannel) { bc = new BroadcastChannel("jt-live"); bc.onmessage = function (e) { got(e.data); }; bc.postMessage({ t: "hello" }); }
   document.addEventListener("dblclick", function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { /* */ }); });
   show({ kind: "idle", q: "थोड़ी देर में शुरू करते हैं", h: "", text: "", join: "मुफ़्त कुंडली", shown: "jyotishtark.in" });

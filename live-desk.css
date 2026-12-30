@@ -35,3 +35,5 @@ body:has(#ldApp) .jtx-fab{display:none!important}
 #main #ldBg{padding-top:14px;border-top:1px solid #E3D3B0}#main #ldBg .ld-b{margin:12px 0 8px}
 @media(min-width:760px){#main .ld-set,#main .ld-two{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#main .ld-a,#main .ld-t{margin-left:0}}
+#main .ld-mr{display:flex;gap:16px;align-items:flex-start;margin:10px 0}#main .ld-mr img{flex:none;width:96px;height:115px;object-fit:cover;border-radius:8px}#main .ld-mr>div{flex:1;min-width:0;display:grid;gap:6px}
+#main .ld-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#main .ld-chips button{min-height:44px;padding:8px 14px;border:1px solid #D9C6A0;border-radius:8px;background:#FFFBF2;color:#4A3628;font:600 15px/1.4 var(--jt-sans);text-align:left;cursor:pointer}#main .ld-chips button:hover{border-color:#7A1F1F}
