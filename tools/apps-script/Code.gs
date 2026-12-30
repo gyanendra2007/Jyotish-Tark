@@ -1742,12 +1742,13 @@ function liveLine(b) {
 // ---------- the YouTube chat of the live show: read, answered, and people put in the line (live-yt.js decides what to say) ----------
 // The owner allows it once with his channel (code flow of the site's own Google sign-in). The refresh token stays in Script properties and is never given out.
 const YT = "https://www.googleapis.com/youtube/v3/";
+let YTS = "";   // which channel this request is about, set by ytBot
 function ytToken(fresh) {
-  const pr = PropertiesService.getScriptProperties(), cc = CacheService.getScriptCache(); let t = fresh ? null : cc.get("yt:tok"); if (t) return t;
-  const rt = pr.getProperty("YT_REFRESH"); if (!rt) return "";
+  const pr = PropertiesService.getScriptProperties(), cc = CacheService.getScriptCache(); let t = fresh ? null : cc.get("yt:tok" + YTS); if (t) return t;
+  const rt = pr.getProperty("YT_REFRESH" + YTS); if (!rt) return "";
   const r = JSON.parse(UrlFetchApp.fetch("https://oauth2.googleapis.com/token", { method: "post", muteHttpExceptions: true, payload: { client_id: pr.getProperty("GOOGLE_CLIENT_ID"), client_secret: pr.getProperty("GOOGLE_CLIENT_SECRET"), refresh_token: rt, grant_type: "refresh_token" } }).getContentText());
-  if (r.error === "invalid_grant") { pr.deleteProperty("YT_REFRESH"); return ""; }   // he took the permission back, or it ran out
-  if (!r.access_token) return ""; cc.put("yt:tok", r.access_token, Math.max(60, Math.min(3000, (r.expires_in || 3600) - 300))); return r.access_token;
+  if (r.error === "invalid_grant") { pr.deleteProperty("YT_REFRESH" + YTS); return ""; }   // he took the permission back, or it ran out
+  if (!r.access_token) return ""; cc.put("yt:tok" + YTS, r.access_token, Math.max(60, Math.min(3000, (r.expires_in || 3600) - 300))); return r.access_token;
 }
 function ytCall(path, units, body) {
   const cc = CacheService.getScriptCache(), k = "yt:u:" + Utilities.formatDate(new Date(), "America/Los_Angeles", "yyyyMMdd"), used = Number(cc.get(k) || 0); if (used + units > 9500) return { err: "quota" }; cc.put(k, String(used + units), 21600);
@@ -1762,29 +1763,38 @@ function ytCall(path, units, body) {
 }
 function ytBot(b) {
   const pr = PropertiesService.getScriptProperties(), cc = CacheService.getScriptCache(), boss = callOwner(b) || ownerOk(b), op = String(b.op || ""); if (!boss && !livePass(b)) return { ok: false, error: "key" };
-  if (op === "state") return { ok: true, ready: !!(pr.getProperty("GOOGLE_CLIENT_ID") && pr.getProperty("GOOGLE_CLIENT_SECRET")), cid: pr.getProperty("GOOGLE_CLIENT_ID") || "", linked: !!pr.getProperty("YT_REFRESH"), name: pr.getProperty("YT_NAME") || "" };
+  // two channels: the Hindi one ("") and the English one ("_EN"). As long as there is no English channel, the English shows use the Hindi one.
+  const want = b.ch === "en" ? "_EN" : "", other = want ? "" : "_EN", has = function (x) { return !!pr.getProperty("YT_REFRESH" + x); }, name = function (x) { return has(x) ? pr.getProperty("YT_NAME" + x) || "" : ""; }, revoke = function (t) { UrlFetchApp.fetch("https://oauth2.googleapis.com/revoke", { method: "post", muteHttpExceptions: true, payload: { token: t } }); };
+  YTS = want && !has(want) && has("") ? "" : want;
+  if (op === "state") return { ok: true, ready: !!(pr.getProperty("GOOGLE_CLIENT_ID") && pr.getProperty("GOOGLE_CLIENT_SECRET")), cid: pr.getProperty("GOOGLE_CLIENT_ID") || "", linked: has(YTS), name: name(YTS), own: has(want), hi: name(""), en: name("_EN") };
   if (op === "link" || op === "off") {
     if (!boss) return { ok: false, error: "key" };
-    if (op === "off") { const t = pr.getProperty("YT_REFRESH"); if (t) UrlFetchApp.fetch("https://oauth2.googleapis.com/revoke", { method: "post", muteHttpExceptions: true, payload: { token: t } }); ["YT_REFRESH", "YT_NAME"].forEach(function (k) { pr.deleteProperty(k); }); cc.removeAll(["yt:tok", "yt:chat"]); return { ok: true }; }
+    if (op === "off") {
+      YTS = want; const t = pr.getProperty("YT_REFRESH" + want); if (t) revoke(t); ["YT_REFRESH", "YT_NAME", "YT_ID"].forEach(function (k) { pr.deleteProperty(k + want); }); cc.removeAll(["yt:tok" + want, "yt:chat" + want, "yt:none" + want]);
+      let ok = true; if (has(other)) { YTS = other; ok = !!ytToken(true); } return { ok: true, other: ok };   // Google may take back both channels of one account together; then the page says so
+    }
     const r = JSON.parse(UrlFetchApp.fetch("https://oauth2.googleapis.com/token", { method: "post", muteHttpExceptions: true, payload: { client_id: pr.getProperty("GOOGLE_CLIENT_ID"), client_secret: pr.getProperty("GOOGLE_CLIENT_SECRET"), code: String(b.code || ""), grant_type: "authorization_code", redirect_uri: "postmessage" } }).getContentText());
-    if (!r.access_token) return { ok: false, error: r.error || "code" }; if (!/youtube\.force-ssl/.test(r.scope || "")) return { ok: false, error: "scope" }; const undo = function (t) { UrlFetchApp.fetch("https://oauth2.googleapis.com/revoke", { method: "post", muteHttpExceptions: true, payload: { token: t } }); };   // a half-finished link is taken back, so that the next try starts clean
-    if (!r.refresh_token) { undo(r.access_token); return { ok: false, error: "again" }; }
-    pr.setProperty("YT_REFRESH", r.refresh_token); cc.put("yt:tok", r.access_token, 3000); cc.remove("yt:chat");
-    const c = ytCall("channels?part=snippet&mine=true", 1), n = c.d && c.d.items && c.d.items[0] ? c.d.items[0].snippet.title : ""; if (c.err || !n) { undo(r.refresh_token); pr.deleteProperty("YT_REFRESH"); cc.remove("yt:tok"); return { ok: false, error: c.err || "nochannel" }; }
-    pr.setProperty("YT_NAME", n); return { ok: true, name: n };
+    if (!r.access_token) return { ok: false, error: r.error || "code" }; if (!/youtube\.force-ssl/.test(r.scope || "")) return { ok: false, error: "scope" };
+    // which channel is it? The same one twice is refused, and its permission is then left alone, because the other show lives on it
+    const who = function () { const c = ytCall("channels?part=snippet&mine=true", 1); return c.d && c.d.items && c.d.items[0] ? { id: c.d.items[0].id, name: c.d.items[0].snippet.title } : { err: c.err || "nochannel" }; };
+    YTS = "_NEW"; cc.put("yt:tok_NEW", r.access_token, 60); const c = who(); cc.remove("yt:tok_NEW");
+    if (has(other)) { let id = pr.getProperty("YT_ID" + other); if (!id) { YTS = other; const o = who(); id = o.id || ""; if (id) pr.setProperty("YT_ID" + other, id); } if (c.id && c.id === id) return { ok: false, error: "same", name: c.name }; if (!id && c.name && c.name === name(other)) return { ok: false, error: "same", name: c.name }; }
+    if (c.err) { revoke(r.refresh_token || r.access_token); return { ok: false, error: c.err }; }
+    if (!r.refresh_token) { revoke(r.access_token); return { ok: false, error: "again" }; }   // a half-finished link is taken back, so that the next try starts clean
+    pr.setProperty("YT_REFRESH" + want, r.refresh_token); pr.setProperty("YT_NAME" + want, c.name); pr.setProperty("YT_ID" + want, c.id || ""); cc.put("yt:tok" + want, r.access_token, 3000); cc.removeAll(["yt:chat" + want, "yt:none" + want]); return { ok: true, name: c.name };
   }
-  if (!pr.getProperty("YT_REFRESH")) return { ok: false, error: "link" };
-  let chat = cc.get("yt:chat");
+  if (!has(YTS)) return { ok: false, error: "link" };
+  let chat = cc.get("yt:chat" + YTS);
   if (!chat) {
-    if (op !== "read") return { ok: false, error: "nolive" }; if (cc.get("yt:none")) return { ok: true, live: false, wait: 30000 };
+    if (op !== "read") return { ok: false, error: "nolive" }; if (cc.get("yt:none" + YTS)) return { ok: true, live: false, wait: 30000 };
     const l = ytCall("liveBroadcasts?part=snippet&broadcastStatus=active&broadcastType=all", 1); if (l.err) return { ok: false, error: l.err };
-    const it = (l.d.items || []).filter(function (x) { return x.snippet.liveChatId; })[0]; if (!it) { cc.put("yt:none", "1", 25); return { ok: true, live: false, wait: 30000 }; }
-    chat = it.snippet.liveChatId; cc.put("yt:chat", chat, 900);
+    const it = (l.d.items || []).filter(function (x) { return x.snippet.liveChatId; })[0]; if (!it) { cc.put("yt:none" + YTS, "1", 25); return { ok: true, live: false, wait: 30000 }; }
+    chat = it.snippet.liveChatId; cc.put("yt:chat" + YTS, chat, 900);
   }
   if (op === "read") {
     const pg = b.chat === chat ? String(b.page || "") : "", r = ytCall("liveChat/messages?part=snippet,authorDetails&maxResults=200&liveChatId=" + encodeURIComponent(chat) + (pg ? "&pageToken=" + encodeURIComponent(pg) : ""), 5);
-    if (r.err) { if (/^liveChat|pageToken|notFound/i.test(r.err)) cc.remove("yt:chat"); return r.err === "rateLimitExceeded" ? { ok: true, live: true, chat: chat, page: pg, list: [], wait: 20000 } : { ok: false, error: r.err }; }
-    if (r.d.offlineAt) cc.remove("yt:chat");
+    if (r.err) { if (/^liveChat|pageToken|notFound/i.test(r.err)) cc.remove("yt:chat" + YTS); return r.err === "rateLimitExceeded" ? { ok: true, live: true, chat: chat, page: pg, list: [], wait: 20000 } : { ok: false, error: r.err }; }
+    if (r.d.offlineAt) cc.remove("yt:chat" + YTS);
     return { ok: true, live: !r.d.offlineAt, chat: chat, page: r.d.nextPageToken || "", wait: r.d.pollingIntervalMillis || 10000, list: (r.d.items || []).filter(function (m) { return m.snippet.type === "textMessageEvent" || m.snippet.type === "superChatEvent"; }).map(function (m) { const a = m.authorDetails || {}; return { id: m.id, who: a.channelId, name: String(a.displayName || "").slice(0, 60), t: String((m.snippet.superChatDetails && m.snippet.superChatDetails.userComment) || m.snippet.displayMessage || "").slice(0, 400), at: new Date(m.snippet.publishedAt).getTime() }; }) };
   }
   if (op === "say") {
