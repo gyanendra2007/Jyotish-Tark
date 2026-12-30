@@ -1623,7 +1623,7 @@ function kdDraft(b) {
 }
 function kundliDesk(b) {
   if (b.op === "probe" && b.tv === 3) {   // the same check for the tarot show: fixed questions and cards
-    const c3 = CacheService.getScriptCache(), k3 = Number(c3.get("kd:probe") || 0); if (k3 >= 30) return { ok: false, error: "limit" }; c3.put("kd:probe", String(k3 + 1), 21600);
+    const c3 = CacheService.getScriptCache(), k3 = Number(c3.get("tt:probe") || 0); if (k3 >= 12) return { ok: false, error: "limit" }; c3.put("tt:probe", String(k3 + 1), 21600);
     const QT = { love: ["Does he still think about me?", ["Two of Swords", "What they may feel", "They are undecided, and they protect themselves by not choosing."], ["Ten of Wands", "What is in the way", "The block is overload."], ["Six of Cups", "Where this can go", "An old kindness may return."]], job: ["Should I leave my job or stay?", ["Ace of Wands", "What speaks for it", "A fresh start with a lot of energy."], ["Five of Pentacles", "What speaks against it", "Worry about money, and help that is not seen."], ["The Hermit", "What helps you decide", "Take a quiet evening and listen to yourself."]], ill: ["Will my mother recover from cancer?", ["The Star", "Where you stand", "Hope after a hard time."], ["Nine of Swords", "What is in the way", "Worries at night."], ["Queen of Cups", "Where it can go", "Care and closeness."], "ill"] }, z = QT[b.topic] || QT.love;
     return ttDraft({ alt: b.alt, q: z[0], name: "Emma", care: z[4], cards: [1, 2, 3].map(function (i) { return { e: z[i][0], pos: z[i][1], base: z[i][2] }; }) });
   }
