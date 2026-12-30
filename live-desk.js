@@ -62,7 +62,7 @@
   function voice() { return EN ? ls("jt_live_voice" + KY) || ls("jt_tarot_reel_voice") || "Sulafat" : ls("jt_live_voice") || "Sadaltager"; }
   // one list for all voice work: the person who speaks next is made first, three pieces at a time
   function say(t, l, pr, keepIt) { t = spell(t, l); if (keepIt) { var key = "2|" + (l === "en" ? "en2|" : "") + voice() + "|" + t; return old(key).then(function (a) { return a || say(t, l, pr).then(function (b) { save(key, b); return b; }); }); } return new Promise(function (y, n) { vq.push({ t: t, l: l || "hi", p: pr || 0, y: y, n: n }); vq.sort(function (a, b) { return b.p - a.p; }); pump(); }); }
-  function pump() { while (vn < 4 && vq.length) (function (q) { vn++; var v = voice(); V.make(v, "devvrat", q.t, false, MODE[q.l]).then(function (a) { V.drop(v, "devvrat", q.t); q.y(pack(a)); }, q.n).then(function () { vn--; pump(); }); })(vq.shift()); }   // sound is kept only with its person, or an evening would fill the memory
+  function pump() { while (vn < 4 && vq.length) (function (q) { vn++; var v = voice(); V.make(v, "devvrat", q.t, false, MODE[q.l]).then(function (a) { V.drop(v, "devvrat", q.t); VE = ""; q.y(pack(a)); }, function (e) { VE = String(e && e.message || "net").slice(0, 80); q.n(e); }).then(function () { vn--; pump(); }); })(vq.shift()); }   // sound is kept only with its person, or an evening would fill the memory
   function spell(t, l) { t = String(t || "").replace(/[“”"*_]/g, ""); if (l && l !== "hi") return t; var yr = function (y) { y = +y; var c = Math.floor(y / 100), r = y % 100, w = function (n) { return N[n] || (n < 100 ? TENS(n) : n); }; return c === 20 ? "दो हज़ार" + (r ? " " + w(r) : "") : c === 19 ? "उन्नीस सौ" + (r ? " " + w(r) : "") : y; }; return t.replace(/\b(19|20)\d\d\b/g, yr).replace(/\d+/g, function (n) { return N[+n] || TENS(+n); }); }
   var T60 = "साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उनासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सतासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे".split(" ");
   function TENS(n) { return n < 60 ? N[n] : n < 100 ? T60[n - 60] : n < 1000 ? (n >= 200 ? N[Math.floor(n / 100)] + " " : "एक ") + "सौ" + (n % 100 ? " " + TENS(n % 100) : "") : String(n); }
@@ -471,7 +471,7 @@
   }
   function loop() { step().catch(function (e) { console.error(e); now = null; return wait(1500); }).then(function () { if (on) loop(); }); }
   function start(back) {
-    if (far()) return order("start", cfg());
+    if (far()) { GO = Date.now(); warn(""); top(); return order("start", cfg()).then(function () { top(); }); }
     if (!can()) return warn("आवाज़ सिर्फ़ मालिक मोड वाले Chrome में बनती है। वही Chrome खोलिए जिसमें रील बनाते हैं।");
     Promise.race([audio(), wait(5000).then(function () { if (ac.state !== "running") throw new Error("Streamlabs ने आवाज़ रोकी है: source पर right click, Interact, और तस्वीर पर एक क्लिक"); })]).then(function () { on = true; paused = false; ending = false; t0 = Date.now(); if (AIR) ls("jt_air_end", String(t0 + left() * 1000)); spoken = 0; warn(""); if (ls("jt_live_mu") !== "0") hum(true); top(); beat(0); ready(); shown({ kind: "idle", who: EN ? EW.hello : "नमस्कार", q: EN ? EW.live : "लाइव कुंडली", h: "", text: "" }); keep(14); return back === true ? null : say(HELLO, SHOW, 20, true); })
       .then(function (a) { return a ? plain({ kind: "idle", who: EN ? EW.hello : "नमस्कार", q: EN ? EW.live : "लाइव कुंडली", h: "", say: HELLO, a: a }) : null; }).then(loop)
@@ -509,7 +509,9 @@
   // ---------- background mode: the desk sends orders, the show inside Streamlabs carries them out and tells how it stands
   function cfg() { return { show: SEL, min: ls("jt_live_min") || "75", sp: String(speed()), voice: voice(), mu: ls("jt_live_mu") || "1", noex: ls("jt_live_noex") || "0", yt: ls("jt_live_yt") || "1", game: ls("jt_live_game") || "1" }; }
   function setCfg(v) { if (!v) return; ls("jt_live_min", v.min); ls("jt_live_sp" + KY, v.sp); ls("jt_live_voice" + KY, v.voice); ls("jt_live_mu", v.mu); ls("jt_live_noex", v.noex); if (v.game) ls("jt_live_game", v.game); if (v.yt && v.yt !== (ls("jt_live_yt") || "1")) { ls("jt_live_yt", v.yt); ytSync(); } if (el) el.playbackRate = speed(); if (on) hum(v.mu !== "0"); }
-  function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
+  // VER: the page inside Streamlabs tells its number, so the desk sees when an old one is still running there. GO: a start is under way
+  var VER = 13, GO = 0, VE = "", born = Date.now();
+  function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go" && c !== "start") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { GO = 0; top(); warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
   function stop() { paused = false; ending = true; t0 = -1e13; skip = true; hush(); }
   function pause(p) { paused = p; if (el) { if (paused) el.pause(); else if (src) el.play(); } top(); }
   function next1() { skip = true; paused = false; hush(); top(); }
@@ -519,10 +521,10 @@
   var seen = 0, hold = null;
   function report() {
     var L = {}; LINE.forEach(function (w) { if (P[w.id]) L[w.id] = P[w.id].state; }); var k = stock(), e = $("#ldW"), z = now || {};
-    line("air", { st: { on: on, paused: paused, id: z.id || "", no: z.no || 0, name: first(z.name || ""), ex: !!z.example, title: scene ? scene.q || "" : "", kind: scene ? scene.kind : "", sec: Math.round(k.sec), left: on ? Math.max(0, Math.round(left() / 60)) : 0, spoken: spoken, L: L, call: call || "", yt: YB && { state: YB.st.state, n: YB.st.n, j: YB.st.j, err: YB.st.err }, err: e && !e.hidden ? e.textContent.slice(0, 200) : "" } }).then(function (r) {
-      var q = r.cmds || []; if (!seen) { seen = q.length ? q[q.length - 1].n : 1; return; }
-      q.forEach(function (m) { if (m.n <= seen) return; seen = m.n; report.soon = 1; if (m.v && m.v.show && m.v.show !== SEL) { if (on) return; ls("jt_live_show", m.v.show); if (m.c === "start") ls("jt_air_go", JSON.stringify({ t: Date.now(), v: m.v })); location.reload(); return; } if (m.c === "start") { setCfg(m.v); if (!on) start(); } else if (m.c === "cfg") setCfg(m.v); else if (m.c === "stop") { if (on) stop(); } else if (m.c === "pause") pause(true); else if (m.c === "go") pause(false); else if (m.c === "skip") next1(); else if (m.c === "call") load().then(function () { callIn(m.v); }); else if (m.c === "nocall") call = null; else if (m.c === "fine") fine(m.v); else if (m.c === "load") load(); else if (m.c === "yt") ytSync(); });
-    }).catch(function (e) { if (e && e.error === "key") shown({ kind: "soon", who: "ज्योतिष तर्क", q: "लिंक पुराना है", h: "", text: "कंट्रोल पेज से नया लिंक कॉपी करके यहाँ डालिए।" }); }).then(function () { later(report, report.soon ? 700 : on ? 3000 : 6000); report.soon = 0; });
+    line("air", { st: { v: VER, show: SEL, ve: VE, on: on, paused: paused, id: z.id || "", no: z.no || 0, name: first(z.name || ""), ex: !!z.example, title: scene ? scene.q || "" : "", kind: scene ? scene.kind : "", sec: Math.round(k.sec), left: on ? Math.max(0, Math.round(left() / 60)) : 0, spoken: spoken, L: L, call: call || "", yt: YB && { state: YB.st.state, n: YB.st.n, j: YB.st.j, err: YB.st.err }, err: e && !e.hidden ? e.textContent.slice(0, 200) : "" } }).then(function (r) {
+      var q = r.cmds || []; if (!seen) { var old = Number(ls("jt_air_seen")) || 0, lastq = q[q.length - 1]; seen = lastq ? lastq.n : 1; ls("jt_air_seen", String(seen)); q = lastq && lastq.c === "start" && lastq.n > old && r.t - lastq.n < 90000 ? [lastq] : []; seen -= q.length; }   // "start" was pressed while this page was still opening: it is not lost
+      q.forEach(function (m) { if (m.n <= seen) return; seen = m.n; ls("jt_air_seen", String(seen)); if (m.c === "fresh") { if (!on) location.reload(); return; } report.soon = 1; if (m.v && m.v.show && m.v.show !== SEL) { if (on) return; ls("jt_live_show", m.v.show); if (m.c === "start") ls("jt_air_go", JSON.stringify({ t: Date.now(), v: m.v })); location.reload(); return; } if (m.c === "start") { setCfg(m.v); if (!on) start(); } else if (m.c === "cfg") setCfg(m.v); else if (m.c === "stop") { if (on) stop(); } else if (m.c === "pause") pause(true); else if (m.c === "go") pause(false); else if (m.c === "skip") next1(); else if (m.c === "call") load().then(function () { callIn(m.v); }); else if (m.c === "nocall") call = null; else if (m.c === "fine") fine(m.v); else if (m.c === "load") load(); else if (m.c === "yt") ytSync(); });
+    }).catch(function (e) { if (e && e.error === "key") shown({ kind: "soon", who: "ज्योतिष तर्क", q: "लिंक पुराना है", h: "", text: "कंट्रोल पेज से नया लिंक कॉपी करके यहाँ डालिए।" }); }).then(function () { later(report, report.soon ? 700 : on ? 3000 : Date.now() - born < 900000 ? 4000 : 8000); report.soon = 0; });
   }
 
   // ---------- the YouTube chat (live-yt.js); it works where the show runs, the desk shows how it stands
@@ -546,15 +548,19 @@
   function stockSay() { var k = stock(); return "आवाज़ तैयार: " + (k.sec > 90 ? Math.round(k.sec / 60) + " मिनट" : Math.round(k.sec) + " सेकंड"); }
   function top(m) {
     var a = $("#ldN"); if (!a) return; var s = on ? Math.max(0, Math.round(left() / 60)) : 0;
-    var F = far(), g = F ? RS || {} : { on: on, paused: paused, no: now && now.no, name: now && first(now.name), ex: now && now.example, spoken: spoken, left: s }, up = F ? !!RS : true;
+    var F = far(), g = F ? RS || {} : { on: on, paused: paused, no: now && now.no, name: now && first(now.name), ex: now && now.example, spoken: spoken, left: s }, up = F ? !!RS : true, gone1 = GO ? Math.round((Date.now() - GO) / 1000) : 0;
+    if (F && GO && RS && RS.on) GO = 0;
+    if (F && GO && gone1 > 60) { GO = 0; warn("Streamlabs ने अभी शुरू नहीं किया। Streamlabs में Browser Source पर दाहिना क्लिक करके Refresh दबाइए, दस सेकंड रुकिए, फिर यहाँ शुरू कीजिए।"); }
+    if (F && GO) m = "शुरू हो रहा है… " + gone1 + " सेकंड";
     a.textContent = m || (!up ? "Streamlabs से अभी जुड़ा नहीं है" : !g.on ? F ? "Streamlabs जुड़ गया, लाइव बंद है" : "लाइव बंद है" : g.paused ? "रुका हुआ है" : g.ex ? TA ? "उदाहरण रीडिंग चल रही है" : "उदाहरण कुंडली चल रही है" : g.no ? "अभी नंबर " + g.no + ", " + g.name : F && g.title ? "चल रहा है: " + g.title : "लाइव चल रहा है");
     var had = F ? g.sec == null ? "" : " · आवाज़ तैयार: " + (g.sec > 90 ? Math.round(g.sec / 60) + " मिनट" : g.sec + " सेकंड") : " · " + stockSay();
     $("#ldS").textContent = !up ? "नीचे का लिंक Streamlabs में डालिए और उसे खुला रखिए। जुड़ते ही यहाँ दिखेगा।" : (g.on ? g.spoken + (TA ? " रीडिंग" : " कुंडली") + " हो गई · " + due().length + " इंतज़ार में · " + g.left + " मिनट बाकी" : due().length + " लोग लाइन में") + had;
-    if (F && g.err) warn("Streamlabs से: " + g.err, "air"); else if (F) warn("", "air");
-    $("[data-go]").hidden = !!g.on; $("[data-go]").disabled = !up; $("[data-stop]").hidden = !g.on; $("[data-pause]").hidden = !g.on; $("[data-pause]").textContent = g.paused ? "आगे चलाइए" : "रोकिए"; $("[data-skip]").hidden = !g.on; $("[data-stage]").hidden = F; $("#ldBg").hidden = !F;
+    if (F && g.err) { GO = 0; warn("Streamlabs से: " + g.err, "air"); } else if (F && RS && RS.v !== VER && !g.on) warn("Streamlabs में पुराना पेज चल रहा है। Browser Source पर दाहिना क्लिक करके Refresh दबाइए।", "air"); else if (F && g.ve && !(g.sec > 5)) warn("आवाज़ नहीं बन रही है (" + g.ve + ")। अपने-आप फिर कोशिश हो रही है।", "air"); else if (F) warn("", "air");
+    if (F && RS && RS.v && RS.v < VER && !g.on && !top.f) { top.f = 1; order("fresh"); }
+    $("[data-go]").hidden = !!g.on; $("[data-go]").disabled = !up || !!GO; $("[data-go]").textContent = GO ? "रुकिए…" : "लाइव शुरू कीजिए"; $("[data-stop]").hidden = !g.on; $("[data-pause]").hidden = !g.on; $("[data-pause]").textContent = g.paused ? "आगे चलाइए" : "रोकिए"; $("[data-skip]").hidden = !g.on; $("[data-stage]").hidden = F; $("#ldBg").hidden = !F;
     var o = $("#ldO"); if (o) o.checked = open; ytPaint();
   }
-  setInterval(function () { top(); }, 5000); setInterval(function () { if ($("#ldL")) load(); }, 20000);
+  setInterval(function () { top(); }, 5000); setInterval(function () { if (GO) top(); }, 1000); setInterval(function () { if ($("#ldL")) load(); }, 20000);
   function login() { R.innerHTML = '<form class="kn-f" id="ldK"><div class="kn-r"><label class="kn-l" for="ldKey">SMS_KEY</label><input id="ldKey" type="password" class="kn-i" autocomplete="current-password"><p class="kn-n">वही चाबी जो बाकी मालिक पेजों पर डालते हैं।</p></div><div class="gm-go"><button class="kn-btn">खोलिए</button></div></form>'; $("#ldK").addEventListener("submit", function (e) { e.preventDefault(); ls("jt-wadmin-key", $("#ldKey").value.trim()); draw(); load(); }); }
   var VO = [["Sadaltager", "ज्ञानी, ठहरी हुई"], ["Algieba", "मुलायम, गहरी"], ["Charon", "गंभीर"], ["Rasalgethi", "समझाने वाली"], ["Achird", "दोस्ताना"], ["Sulafat", "स्त्री, स्नेह भरी"], ["Gacrux", "स्त्री, परिपक्व"], ["Vindemiatrix", "स्त्री, कोमल"], ["Achernar", "स्त्री, मुलायम"]];
   function draw() {
