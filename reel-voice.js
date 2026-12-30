@@ -50,9 +50,10 @@ function speak(voice,persona,text,mode){
       if(m.setupComplete)ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:text}]}],turnComplete:true}}));
       var c=m.serverContent;if(!c)return;if(c.outputTranscription&&c.outputTranscription.text)heard+=c.outputTranscription.text;
       ((c.modelTurn||{}).parts||[]).forEach(function(p){if(p.inlineData&&p.inlineData.data){var q=/rate=(\d+)/.exec(p.inlineData.mimeType||"");if(q)rate=+q[1];bits.push(bytes(p.inlineData.data));}});
-      if(c.turnComplete)end();}
+      if(c.turnComplete)setTimeout(end,350);}   // the last words of the transcript come a moment after the sound
     ws.onopen=function(){ws.send(JSON.stringify({setup:r.setup}));};
-    ws.onmessage=function(e){if(typeof e.data==="string")got(e.data);else if(e.data&&e.data.text)e.data.text().then(got);};
+    var q=Promise.resolve();   // the parts are taken strictly in the order they came
+    ws.onmessage=function(e){q=q.then(function(){return typeof e.data==="string"?e.data:e.data&&e.data.text?e.data.text():"";}).then(got,function(){});};
     ws.onclose=function(e){setTimeout(function(){end(new Error("कनेक्शन बंद "+e.code+" "+String(e.reason||"").slice(0,80)));},400);};
   });});
 }
@@ -72,10 +73,15 @@ function words(s){return String(s).toLowerCase().replace(/[।,.?!…:;"“”\-
 // how much of the text was really said (needs the transcript; null when the server does not send it)
 function match(text,heard){if(/[\u0980-\u09FF]/.test(text)||(/[A-Za-z]{3}/.test(text)&&window.JTReelVoice.lang!=="en"))return null;if(!heard||!/[\u0900-\u097F]/.test(heard)&&window.JTReelVoice.lang!=="en")return null;var h=words(heard),w=words(text),k=0;w.forEach(function(x){var i=h.indexOf(x);if(i>=0){k++;h.splice(i,1);}});return k/Math.max(1,w.length);}
 // the voice sometimes says its last sentence twice. In the transcript the end then stands there two times, though the text has it once
-function twice(text,heard){var tail=function(a){for(var k=Math.min(40,a.length>>1);k>2;k--){var same=0,i,n=a.length;for(i=0;i<k;i++)if(a[n-k+i]===a[n-2*k+i])same++;if(same>=Math.ceil(k*0.8))return k;}return 0;};var h=words(heard||"");return h.length>5&&tail(h)>0&&!tail(words(text));}
+// the same word, however it was written down
+function like(a,b){if(a===b)return true;var x=a.replace(/ये/g,"ए").replace(/यी/g,"ई"),y=b.replace(/ये/g,"ए").replace(/यी/g,"ई");if(x===y)return true;var m=Math.min(x.length,y.length);return m>3&&Math.abs(x.length-y.length)<3&&x.slice(0,m-1)===y.slice(0,m-1);}
+function twice(text,heard){var W=words(text),H=words(heard||""),i,n=W.length;
+  // where does the text end in what was heard? Two words or more after that place were not in the text any more
+  if(n>5&&H.length>5){for(i=Math.floor(H.length*0.45);i+3<=H.length;i++)if(like(H[i],W[n-3])&&like(H[i+1],W[n-2])&&like(H[i+2],W[n-1])){var inner=0,z;for(z=0;z+3<n;z++)if(like(W[z],W[n-3])&&like(W[z+1],W[n-2])&&like(W[z+2],W[n-1]))inner++;if(!inner&&H.length-i-3>=2)return true;break;}}
+  var tail=function(a){for(var k=Math.min(40,a.length>>1);k>2;k--){var same=0,i,n=a.length;for(i=0;i<k;i++)if(like(a[n-k+i],a[n-2*k+i]))same++;if(same>=Math.ceil(k*0.8))return k;}return 0;};var h=words(heard||"");return h.length>5&&tail(h)>0&&!tail(words(text));}
 // how fast this voice speaks, learned from its own good lines: a line that takes far longer than usual has something said twice or added
 var pace={};
-function slow(v,mode,t,sec){var a=pace[v+mode]||[];if(a.length<6||t.length<40)return false;var s=a.slice().sort(function(x,y){return x-y;}),m=s[s.length>>1];return sec>t.length/m*1.32+1.2;}
+function slow(v,mode,t,sec){var a=pace[v+mode]||[];if(a.length<6||t.length<40)return false;var s=a.slice().sort(function(x,y){return x-y;}),m=s[s.length>>1];return sec>t.length/m*1.15+0.5;}
 var cache={};
 function key(v,p,t){return v+"|"+p+"|"+t;}
 function get(v,p,t){return cache[key(v,p,t)]||null;}
@@ -87,7 +93,9 @@ function make(v,p,t,again,mode){
   function learn(a){if(a.ok&&mode&&t.length>39){var l=pace[v+mode]=pace[v+mode]||[];l.push(t.length/a.sec);if(l.length>40)l.shift();}return a;}
   // of two lines that are both complete, the shorter one is the one without the repetition
   function better(a,b){return b.ok||!a.sec?b:b.good&&a.good?(b.sec<a.sec?b:a):a;}
-  return once().then(function(a){if(a.ok)return learn(a);return once().then(function(b){b=better(a,b);if(b.ok||!mode)return learn(b);return once().then(function(c){return learn(better(b,c));},function(){return b;});},function(){return a;});},function(e){if(/owner|off|voice/.test(e.message))throw e;return new Promise(function(r){setTimeout(r,1500);}).then(once);}).then(function(a){cache[k]=a;return a;});
+  // two tries of nearly the same length, and no repetition in the words: this line is simply a slow one
+  function same(a,b){return a.good&&b.good&&Math.abs(a.sec-b.sec)<0.05*a.sec&&!twice(t,a.heard)&&!twice(t,b.heard);}
+  return once().then(function(a){if(a.ok)return learn(a);return once().then(function(b){var eq=same(a,b);b=better(a,b);if(b.ok||!mode||eq)return learn(b);return once().then(function(c){return learn(better(b,c));},function(){return b;});},function(){return a;});},function(e){if(/owner|off|voice/.test(e.message))throw e;return new Promise(function(r){setTimeout(r,1500);}).then(once);}).then(function(a){cache[k]=a;return a;});
 }
 // three at a time
 function all(v,p,list,tell){var i=0,n=0,todo=list.filter(function(t,j){return t&&list.indexOf(t)===j&&!get(v,p,t);});if(!todo.length)return Promise.resolve();

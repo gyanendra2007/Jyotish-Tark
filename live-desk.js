@@ -39,11 +39,12 @@
     if (drone || !ac) return; var g = ac.createGain(), o = [130.8, 196, 261.6, 261.9].map(function (f, i) { var x = ac.createOscillator(), q = ac.createGain(), l = ac.createOscillator(), m = ac.createGain(); x.type = i ? "triangle" : "sine"; x.frequency.value = f; q.gain.value = 0.25; l.frequency.value = 0.09 + i * 0.05; m.gain.value = 0.18; l.connect(m); m.connect(q.gain); x.connect(q); q.connect(g); x.start(); l.start(); return x; }); g.gain.value = 0; g.gain.linearRampToValueAtTime(0.022, ac.currentTime + 2); g.connect(ac.destination); drone = { g: g, o: o }; }
   var el = null, over = null;
   function speed() { return Number(ls("jt_live_sp" + KY)) || (EN ? 1.05 : 1.2); }
-  function play(a) {
+  function play(a, slow) {
     return new Promise(function (y) {
       if (!a) return y(); if (!el) { el = new Audio(); el.preservesPitch = true; ac.createMediaElementSource(el).connect(an); }
       var u = URL.createObjectURL(a.blob), done = false; over = function () { if (done) return; done = true; src = over = null; el.onended = el.onerror = null; el.pause(); URL.revokeObjectURL(u); y(); };
-      el.src = u; el.defaultPlaybackRate = el.playbackRate = speed(); el.onended = el.onerror = over; src = el; var f = over; ac.resume(); el.play().catch(function (e) { console.error(e); f(); });
+      el.src = u; el.defaultPlaybackRate = el.playbackRate = slow ? 1 + (speed() - 1) * 0.4 : speed();   // a story is not hurried
+      el.onended = el.onerror = over; src = el; var f = over; ac.resume(); el.play().catch(function (e) { console.error(e); f(); });
       // never stuck: if the end is not reported, go on
       (function watch(t) { later(function () { if (done || over !== f) return; if (paused) return watch(t); if (t <= 0) return f(); watch(t - 1); }, 1000); })(Math.ceil(a.sec / speed()) + 4);
     });
@@ -64,8 +65,8 @@
   var MODE = { hi: "live", bn: "live_bn", en: "live_en" }, vq = [], vn = 0;
   function voice() { return EN ? ls("jt_live_voice" + KY) || ls("jt_tarot_reel_voice") || "Sulafat" : ls("jt_live_voice") || "Sadaltager"; }
   // one list for all voice work: the person who speaks next is made first, three pieces at a time
-  function say(t, l, pr, keepIt) { t = spell(t, l); if (keepIt) { var key = "3|" + (l === "en" ? "en2|" : "") + voice() + "|" + t; return old(key).then(function (a) { return a || say(t, l, pr).then(function (b) { save(key, b); return b; }); }); } return new Promise(function (y, n) { vq.push({ t: t, l: l || "hi", p: pr || 0, y: y, n: n }); vq.sort(function (a, b) { return b.p - a.p; }); pump(); }); }
-  function pump() { while (vn < 4 && vq.length) (function (q) { vn++; var v = voice(); V.make(v, "devvrat", q.t, false, MODE[q.l]).then(function (a) { V.drop(v, "devvrat", q.t); VE = ""; q.y(pack(a)); }, function (e) { VE = String(e && e.message || "net").slice(0, 80); q.n(e); }).then(function () { vn--; pump(); }); })(vq.shift()); }   // sound is kept only with its person, or an evening would fill the memory
+  function say(t, l, pr, keepIt, md) { t = spell(t, l); if (keepIt) { var key = "4|" + (md ? md + "|" : "") + (l === "en" ? "en2|" : "") + voice() + "|" + t; return old(key).then(function (a) { return a || say(t, l, pr, false, md).then(function (b) { save(key, b); return b; }); }); } return new Promise(function (y, n) { vq.push({ t: t, l: l || "hi", p: pr || 0, y: y, n: n, m: md }); vq.sort(function (a, b) { return b.p - a.p; }); pump(); }); }
+  function pump() { while (vn < 4 && vq.length) (function (q) { vn++; var v = voice(); V.make(v, "devvrat", q.t, false, q.m || MODE[q.l]).then(function (a) { V.drop(v, "devvrat", q.t); VE = ""; q.y(pack(a)); }, function (e) { VE = String(e && e.message || "net").slice(0, 80); q.n(e); }).then(function () { vn--; pump(); }); })(vq.shift()); }   // sound is kept only with its person, or an evening would fill the memory
   function spell(t, l) { t = String(t || "").replace(/[“”"*_]/g, ""); if (l && l !== "hi") return t; var yr = function (y) { y = +y; var c = Math.floor(y / 100), r = y % 100, w = function (n) { return N[n] || (n < 100 ? TENS(n) : n); }; return c === 20 ? "दो हज़ार" + (r ? " " + w(r) : "") : c === 19 ? "उन्नीस सौ" + (r ? " " + w(r) : "") : y; }; return t.replace(/\b(19|20)\d\d\b/g, yr).replace(/\d+/g, function (n) { return N[+n] || TENS(+n); }); }
   var T60 = "साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उनासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सतासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे".split(" ");
   function TENS(n) { return n < 60 ? N[n] : n < 100 ? T60[n - 60] : n < 1000 ? (n >= 200 ? N[Math.floor(n / 100)] + " " : "एक ") + "सौ" + (n % 100 ? " " + TENS(n % 100) : "") : String(n); }
@@ -389,9 +390,40 @@
   if (EN) EX = EV.EX;
   function exam() { if (TA) { var j = Number(ls("jt_live_ex" + KY) || 0) % EX.length; return { id: "ex" + j + new Date().toDateString(), no: 0, name: "", lang: "en", example: true, status: "wait", d: { t: "tarot", q: EX[j] } }; } var i = Number(ls("jt_live_ex" + KY) || 0) % EX.length, e = EX[i]; return { id: "ex" + i + new Date().toDateString(), no: 0, name: "", lang: SHOW, example: true, status: "wait", d: { dob: e[0], time: e[1], lat: e[2], lng: e[3], place: e[4], q: e[5], gender: e[6], married: false } }; }
   // The programme that runs whenever no kundali is ready. A unit has pieces ("c"); the voice of the next pieces is always made ahead (keep), so it never falls silent.
-  var PLAN = ["rashi", "kahani", "gyan", "invite", "example", "rashi", "nak", "katha", "panch", "jodi", "rashi", "invite", "gyan", "example", "rashi27", "kahani", "rashi", "jodi", "invite", "nak", "gyan", "katha"], PL = [], SPARE = [], pi = 0, cnt = {};
+  var PLAN = ["rashi", "kahani", "gyan", "invite", "example", "rashi", "nak", "katha", "panch", "jodi", "rashi", "invite", "gyan", "example", "rashi27", "kahani", "rashi", "jodi", "invite", "nak", "gyan", "katha"], PL = [], pi = 0, cnt = {};
   if (EN) PLAN = ["rashi", "kahani", "gyan", "invite", "example", "rashi", "nak", "katha", "sky", "gyan", "rashi", "invite", "example", "rashi27", "kahani", "rashi", "nak", "invite", "gyan", "example"];
   if (TA) PLAN = EV.PLAN;
+  // ---------- talk with the chat, promotion and God's names (live-talk.js): short pieces with a clock of their own, so they also come when many people are waiting
+  var SHOWT = window.JTLiveTalk[TA ? "tarot" : SHOW], EX2 = {}, exAt = {}, TQ = [], TJ = null, TR = null, GR0 = {}, GAP = { jaap: 330000, promo: 420000 };
+  function pickT(k) {
+    var a = SHOWT[k]; if (k === "jaap") { var d = new Date(Date.now() + 198e5).getUTCDay(); a = (SHOWT.jaap[d] || []).concat(SHOWT.jaap.x); }
+    for (var i = 0, n = Number(ls("jt_lv_" + k + KY)) || 0; i < a.length; i++) { var j = k === "jaap" && SHOWT.jaap[0] ? (i ? 1 + (n + i - 1) % (a.length - 1) : 0) : (n + i) % a.length, id = k + a[j][0]; if (!MEM.u[id]) { MEM.u[id] = 1; remember(); ls("jt_lv_" + k + KY, String(n + 1)); return a[j]; } }
+    return null;
+  }
+  // one of each kind is always ready with its voice; the first one can also fill a gap when the voice service is slow
+  function stockT() { ["jaap", "promo"].forEach(function (k) { var c = EX2[k]; if (c === 0 || (c && !c.bad)) return; var it = pickT(k); if (!it) { EX2[k] = 0; return; } c = EX2[k] = { h: "", q: it[0], say: it[1], keep: true }; voiced(c, 6); }); if (EX2.jaap && !EX2.jaap.a) voiced(EX2.jaap, 6); if (EX2.promo && !EX2.promo.a) voiced(EX2.promo, 6); }
+  function extraT(any) {
+    var t = Date.now(), k = ["jaap", "promo"].filter(function (z) { return EX2[z] && EX2[z].a && (any || t - (exAt[z] || (z === "promo" ? t0 - GAP.promo + 150000 : 0)) > GAP[z]); }).sort(function (a, b) { return (exAt[a] || 0) - (exAt[b] || 0); })[0]; if (!k) return null;
+    var c = EX2[k]; EX2[k] = null; exAt[k] = t; if (PL[0] && PL[0].i) PL[0].broken = true;
+    return seg({ k: k, h: "", say: c.say, a: c.a, gap: k === "jaap" ? 900 : 200 }, { kind: k, who: k === "promo" ? "jyotishtark.in" : EN ? "Write it in the chat" : "चैट में लिखिए", q: c.q });
+  }
+  // somebody wrote in the chat: heard here (live-yt.js tells what it was), answered aloud with the name at the next pause
+  function heard(e) {
+    if (!on || ending || ls("jt_live_talk") === "0") return; var n = e.name ? clean(e.name) : ""; if (!n || n.length < 2 || n !== String(e.name).trim() || n === "मित्र" || n === "friend") return; n = n.split(" ").slice(0, 2).join(" ").replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
+    var w = e.who, last1 = GR0[w] || {}; if (e.k === "talk" && (Date.now() - (last1.talk || 0) < 240000 || (last1.c || 0) > 4)) return; if (last1[e.k] && e.k !== "talk" && Date.now() - last1[e.k] < 120000) return; last1[e.k] = Date.now(); last1.c = (last1.c || 0) + 1; GR0[w] = last1;
+    TQ = TQ.filter(function (z) { return z.who !== w || z.k === "num"; }); TQ.push({ who: w, n: n, k: e.k, t: clean(e.t || "").replace(/\d[\d\/:.\s-]{3,}\d/g, " ").slice(0, 160), no: e.no, a: e.ahead, m: e.m, at: Date.now() }); if (TQ.length > 9) TQ.splice(0, TQ.length - 9); talk();
+  }
+  function wayT(k, x) { var a = SHOWT[k], n = Number(ls("jt_lt_" + k + KY)) || 0; ls("jt_lt_" + k + KY, String((n + 1) % a.length)); return a[n % a.length].replace(/\{(\w)\}/g, function (m, z) { return x[z] == null ? "" : x[z]; }); }
+  function talk() {
+    if (TJ || TR || !TQ.length || !on) return; var f = TQ[0], set1, L = window.JTLiveTalk;
+    if (f.k === "talk") { var pl = L.plain(f.t); set1 = TQ.filter(function (z) { return z.k === "talk" && L.plain(z.t) === pl; }).slice(0, pl ? 4 : 3); if (pl) { var g = L.greet(f.t); set1 = set1.filter(function (z) { return L.greet(z.t) === g; }); } } else set1 = [f];
+    TQ = TQ.filter(function (z) { return set1.indexOf(z) < 0; }); var ns = set1.map(function (z) { return z.n + (EN ? "" : " जी"); }), nm = ns.length > 1 ? ns.slice(0, -1).join(", ") + SHOWT.and + ns[ns.length - 1] : ns[0];
+    var own = function () { return f.k === "num" ? wayT("num", { n: f.n, k: f.no, a: f.a === 1 ? wayT("one", {}) : f.a ? wayT("later", { x: f.a }) : wayT("soon", {}) }) : f.k === "part" ? wayT("part", { n: f.n, m: f.m }) : f.k === "want" ? wayT("want", { n: f.n }) : wayT("hello", { n: nm, g: L.greet(f.t) || SHOWT.gr }); };
+    TJ = (f.k === "talk" && !L.plain(f.t) ? api("ytbot", { op: "reply", ch: SHOW, show: TA ? "tarot" : "kundali", lang: SHOW, list: set1.map(function (z) { return { n: z.n, t: z.t }; }), avoid: (MEM.rp || []).join(" | ") }).then(function (r) { return r.skip ? null : r.t || own(); }, own) : Promise.resolve(own())).then(function (t) {
+      if (!t) return; t = clean(t); MEM.rp = (MEM.rp || []).concat(t.slice(0, 90)).slice(-8); remember(); return say(t, SHOW, 30).then(function (a) { TR = { a: a, say: t, q: nm, at: Date.now() }; });
+    }).catch(function (e) { console.warn("talk", e); }).then(function () { TJ = null; if (!TR) later(talk, 500); });
+  }
+  function talkNow() { if (!TR) return null; var r = TR; TR = null; talk(); if (Date.now() - r.at > 200000) return null; if (PL[0] && PL[0].i) PL[0].broken = true; return seg({ k: "chat", h: "", say: r.say, a: r.a }, { kind: "chat", who: EN ? "Live chat" : "लाइव चैट से", q: r.q }).then(function () { talk(); }); }
   var TX = { way: way, uniq: uniq, fresh: fresh, used: function (id) { return !!MEM.u[id] || PL.some(function (z) { return z.id === id; }); }, use: function (id) { MEM.u[id] = 1; remember(); }, next: function (n) { var i = Number(ls("jt_lv_t_" + n)) || 0; ls("jt_lv_t_" + n, String(i + 1)); return i; } };
   function unitEn(kind) {
     if (TA) { TX.open = form && open; return EV.unit(kind, TX); }
@@ -409,9 +441,11 @@
     if (kind === "rashi") { x = nx("rashi", 4); if (!fit1("rashi" + x[0])) return null; return { kind: kind, id: "rashi" + x[0], mark: x[1], who: "कल का राशिफल, चंद्र राशि से", q: "", c: [0, 1, 2].map(function (i) { var r = d.rows[x[0] * 3 + i]; return { q: r.n + " राशि", h: d.r.dateHindi, say: (i ? "" : way("rashi") + " ") + r.n + " राशि। " + r.why + " " + r.say }; }) }; }
     if (kind === "invite") { x = nx("invite", put ? VAR.inv.length : 1); if (!fit1("inv" + x[0])) return null; return { kind: kind, id: "inv" + x[0], mark: x[1], who: "आप भी पूछिए", q: put ? "अपना नंबर लगाइए" : "अपनी कुंडली देखिए", c: [{ h: "बिल्कुल मुफ़्त", say: put ? VAR.inv[x[0]] : "अपनी जन्म कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त बनाइए। बस जन्म की तारीख़, समय और स्थान चाहिए।", keep: true }] }; }
     var a = LIB ? LIB.items.filter(function (z) { return z.k === kind; }) : []; if (!a.length) return null; x = nx(kind, a.length); var it = a[x[0]]; if (!fit1(kind + it.t)) return null; var lead = kind === "kahani" ? way("kahani") + " " + it.t + (/क्यों|कैसे/.test(it.t) ? "? " : "। ") : kind === "katha" ? way("katha") + " " + it.t + "। " : /^(gyan|rashi27)$/.test(kind) ? it.t + "। " : "";
-    return { kind: kind, id: kind + it.t, mark: x[1], who: it.w, q: it.t, c: it.c.map(function (t, i) { return { h: it.c.length > 1 ? (i === it.c.length - 1 && /^(katha|kahani)$/.test(kind) ? "कथा की सीख" : "भाग " + (i + 1) + " / " + it.c.length) : "", say: (i ? "" : lead) + t, show: t, keep: true }; }) };
+    return { kind: kind, id: kind + it.t, mark: x[1], who: it.w, q: it.t, c: it.c.map(function (t, i) { return { m: /^(katha|kahani)$/.test(kind) ? "live_katha" : undefined, h: it.c.length > 1 ? (i === it.c.length - 1 && /^(katha|kahani)$/.test(kind) ? "कथा की सीख" : "भाग " + (i + 1) + " / " + it.c.length) : "", say: (i ? kind === "katha" && i % 2 && i < it.c.length - 1 ? aside(it.t) : "" : lead) + t, show: t, keep: kind !== "katha" || !(i % 2) }; }) };
   }
-  function voiced(c, pr) { if (c.job || c.a) return; c.job = say(c.say, SHOW, pr || 0, c.keep).then(function (a) { c.a = a; }, function (e) { c.tries = (c.tries || 0) + 1; c.job = null; if (c.tries > 2) c.bad = true; console.warn("voice", e && e.message); }); }
+  // the storyteller turns to the listeners now and then
+  function aside(t) { var a = SHOWT.aside, n = Number(ls("jt_lw_aside" + KY)) || 0; ls("jt_lw_aside" + KY, String((n + 1) % a.length)); return a[n % a.length].replace("{j}", window.JTLiveTalk.deity(t)) + " "; }
+  function voiced(c, pr) { if (c.job || c.a) return; c.job = say(c.say, SHOW, pr || 0, c.keep, c.m).then(function (a) { c.a = a; }, function (e) { c.tries = (c.tries || 0) + 1; c.job = null; if (c.tries > 2) c.bad = true; console.warn("voice", e && e.message); }); }
   function stock() { var n = 0, sec = 0; PL.forEach(function (u) { if (u.c) u.c.forEach(function (c, i) { if (i >= u.i && c.a) { n++; sec += c.a.sec; } }); }); return { n: n, sec: sec / speed() }; }
   function keep(want) {
     var n = 0, guard = 0; PL = PL.filter(function (u) { return u.ex || u.i < u.c.length; });
@@ -432,7 +466,7 @@
   function seg(s, view) {
     keep(14);
     return gate().then(function () { if (!s.a && s.job && !s.bad) return Promise.race([s.job.catch(function () { /* left out */ }), wait(9000)]); }).then(function () {
-      if (skip || !on || !s.a) return; shown(Object.assign({ k: s.k, h: s.h, text: s.show || s.say, pt: s.pt || null }, s.v ? { tb: s.v, key2: s.note || "" } : {}, view)); if (s.fx && window.JTTarotFx) window.JTTarotFx.sounds(ac, an, [{ d: 9, fx: s.fx }]); var b0 = Date.now(); return play(s.a).then(function () { return skip ? 0 : wait(Math.max(s.gap || 120, (s.min || 0) - (Date.now() - b0))); }); });
+      if (skip || !on || !s.a) return; shown(Object.assign({ k: s.k, h: s.h, text: s.show || s.say, pt: s.pt || null }, s.v ? { tb: s.v, key2: s.note || "" } : {}, view)); if (s.fx && window.JTTarotFx) window.JTTarotFx.sounds(ac, an, [{ d: 9, fx: s.fx }]); var b0 = Date.now(); return play(s.a, s.slow).then(function () { return skip ? 0 : wait(Math.max(s.gap || 120, (s.min || 0) - (Date.now() - b0))); }); });
   }
   function each(a, f) { return a.reduce(function (p, x) { return p.then(function () { return f(x); }); }, Promise.resolve()); }
   function person(X) {
@@ -443,8 +477,7 @@
   function piece(z) {
     var u = z.u, c = z.c; if (u.i === 1) { if (u.mark) u.mark(); if (u.id) { MEM.u[u.id] = 1; remember(); } } skip = false;
     var back = u.broken && u.i > 1; u.broken = false;
-    if (u.i < 2 && u.kind === "gyan" && SPARE.length < 4) { SPARE.push(z); }
-    return seg({ k: u.kind, h: c.h, say: c.say, show: c.show, a: c.a, job: c.job, v: c.v, note: c.note, fx: c.fx, min: c.min, gap: c.gap }, { kind: u.kind, who: (back ? EN ? EW.back : "आगे सुनिए · " : "") + u.who, q: c.q || u.q, rows: u.rows }).then(function () { if (skip) u.i = u.c.length; skip = false; if (SPARE.indexOf(z) < 0) c.a = null; });
+    return seg({ k: u.kind, h: c.h, say: c.say, show: c.show, a: c.a, job: c.job, v: c.v, note: c.note, fx: c.fx, min: c.min, gap: c.gap, slow: c.m === "live_katha" }, { kind: u.kind, who: (back ? EN ? EW.back : "आगे सुनिए · " : "") + u.who, q: c.q || u.q, rows: u.rows }).then(function () { if (skip) u.i = u.c.length; skip = false; c.a = null; });
   }
   function plain(o) { return seg({ k: o.kind, h: o.h, say: o.say, a: o.a }, { kind: o.kind, who: o.who, q: o.q, rows: o.rows }); }
   var HI3 = ["नमस्कार, ज्योतिष तर्क के लाइव में आपका स्वागत है। यहाँ वैदिक गणना से बनी कुंडली देखकर एक-एक करके आपके सवालों के उत्तर दिए जाते हैं। यह मार्गदर्शन है, कोई पक्का वादा नहीं। अपना नाम, जन्म की तारीख़, समय, शहर और सवाल लाइव चैट में लिख दीजिए। चैट सबको दिखती है, इसलिए जिन्हें अपनी जानकारी निजी रखनी हो, वे स्क्रीन पर लिखे वेबसाइट के पते पर भरें। चलिए, शुरू करते हैं।", "राम राम, सबको प्रणाम। ज्योतिष तर्क की आज की बैठक शुरू हो रही है। कुंडली सामने रखकर, कारण के साथ बात होगी। जो कहूँगा वह दिशा है, गारंटी नहीं। सवाल पूछने के लिए चैट में जन्म की तारीख़, समय, शहर और अपना प्रश्न लिखिए। चैट खुली होती है, तो जो सुरक्षा को लेकर सोच रहे हों, वे ऊपर दिए पते पर फ़ॉर्म भर दें। आइए, पहला पन्ना खोलते हैं।", "शुभ रात्रि, और लाइव में आप सबका स्वागत। आज फिर एक-एक कुंडली खोलेंगे और उसे आसान भाषा में समझेंगे। भविष्य पत्थर की लकीर नहीं, इसलिए मेरी बात को सलाह की तरह लीजिए। अपनी जन्म जानकारी और एक सवाल चैट में डाल दीजिए। वहाँ सब पढ़ सकते हैं, इसलिए निजी रखना हो तो वेबसाइट वाला रास्ता चुनिए, वह भी मुफ़्त है। तो देर किस बात की।"], EN3 = ["आज का लाइव यहीं पूरा होता है। जिनका नंबर आज नहीं आया, उनका नंबर सुरक्षित है, अगले लाइव में सबसे पहले उन्हीं की कुंडली देखेंगे। तब तक अपनी कुंडली ज्योतिष तर्क डॉट इन पर मुफ़्त देखिए। नमस्कार, शुभ रात्रि।", "समय हो गया है, आज यहीं रुकते हैं। वेबसाइट पर जिनका नंबर बाकी है, वे अगली रात सबसे आगे रहेंगे। साथ देने के लिए धन्यवाद। चैनल को सब्सक्राइब कर लीजिए, ताकि अगली बार सूचना मिल जाए। सबको प्रणाम।", "बातें तो और भी थीं, पर बाकी कल। आज जो सुना, उसमें से एक काम ज़रूर कीजिए। लाइन में लगे लोग निश्चिंत रहें, उनका नंबर बना हुआ है। अच्छी नींद लीजिए, फिर मिलेंगे।"], nth = Math.floor((Date.now() - 432e5) / 864e5); if (EN) { HI3 = EV.HELLO; EN3 = EV.END; } var HELLO = HI3[nth % HI3.length], END = EN3[nth % EN3.length];
@@ -463,13 +496,14 @@
   }
   function step() {
     if (!on) return Promise.resolve(); if (left() < 0) return finish(); ready();
+    stockT(); var tk = talkNow() || extraT(); if (tk) return tk; talk();
     games(); if (GM) { var gt = GM.turn((Number(ls("jt_live_gap")) || 5) * 60000, left()); if (gt) return gt; }
     keep(14); if (TA && PL[0] && PL[0].kind === "tarot" && PL[0].i > 0 && PL[0].i < PL[0].c.length) { var z0 = nextPiece(); if (z0 && z0.u) return piece(z0); }   // cards that lie on the table are read to the end
     var list = due(), c = call && list.filter(function (w) { return w.id === call; })[0], fit = function (w) { return P[w.id] && P[w.id].state === "ok"; }, pick = c && fit(c) ? c : list.filter(fit)[0];
     if (pick) { call = null; if (PL[0] && PL[0].i) PL[0].broken = true; return person(P[pick.id]); }
     var z = nextPiece(); if (z && z.ex) return person(z.ex).then(function () { delete P[z.ex.w.id]; }); if (z) return piece(z);
-    // the voice service is slow or away: something from before is told again rather than silence
-    if (SPARE.length) { var o = SPARE.shift(); if (o.c.a) return piece({ u: Object.assign({}, o.u, { mark: null, id: "", i: 2, c: [o.c] }), c: o.c }); }
+    // the voice service is slow or away: a short piece that has not been heard yet, never something from before
+    var sp1 = extraT(true); if (sp1) return sp1;
     if (!scene || scene.kind !== "soon") shown({ kind: "soon", who: EN ? "Jyotish Tark" : "ज्योतिष तर्क", q: EN ? EW.soon : "अभी लौटते हैं", h: "", text: "" }); return wait(300);
   }
   function loop() { step().catch(function (e) { console.error(e); now = null; return wait(1500); }).then(function () { if (on) loop(); }); }
@@ -513,7 +547,7 @@
   function cfg() { return { show: SEL, min: ls("jt_live_min") || "75", sp: String(speed()), voice: voice(), mu: ls("jt_live_mu") || "1", noex: ls("jt_live_noex") || "0", yt: ls("jt_live_yt") || "1", game: ls("jt_live_game") || "1" }; }
   function setCfg(v) { if (!v) return; ls("jt_live_min", v.min); ls("jt_live_sp" + KY, v.sp); ls("jt_live_voice" + KY, v.voice); ls("jt_live_mu", v.mu); ls("jt_live_noex", v.noex); if (v.game) ls("jt_live_game", v.game); if (v.yt && v.yt !== (ls("jt_live_yt") || "1")) { ls("jt_live_yt", v.yt); ytSync(); } if (el) el.playbackRate = speed(); if (on) hum(v.mu !== "0"); }
   // VER: the page inside Streamlabs tells its number, so the desk sees when an old one is still running there. GO: a start is under way
-  var NF = 0, NE = "", VER = 15, GO = 0, VE = "", born = Date.now();
+  var NF = 0, NE = "", VER = 16, GO = 0, VE = "", born = Date.now();
   function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go" && c !== "start") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { GO = 0; top(); warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
   function stop() { paused = false; ending = true; t0 = -1e13; skip = true; hush(); }
   function pause(p) { paused = p; if (el) { if (paused) el.pause(); else if (src) el.play(); } top(); }
@@ -532,7 +566,7 @@
 
   // ---------- the YouTube chat (live-yt.js); it works where the show runs, the desk shows how it stands
   function ytApi(op, d) { return api("ytbot", Object.assign({ op: op, ch: SHOW }, d || {})); }   // Hindi shows and English shows have their own channel
-  var CH = EN ? "English" : "हिंदी", ytI = null, YB = window.JTLiveYT ? window.JTLiveYT({ lang: SHOW, tarot: TA ? EV : null, link: LINK, api: function (op, d) { return ytApi(op, d); }, join: function (d) { return line("join", d); }, fix: function (id, d) { if (now && now.id === id) return Promise.reject({ error: "now" }); return line("edit", Object.assign({ id: id }, d)).then(function () { delete P[id]; return load(); }); }, line: due0, on: function () { return on && !ending; }, later: later, care: care, game: function (m) { return !!GM && GM.hear(m); }, done: function () { load(); }, alarm: function (n, t) { warn("YouTube चैट में " + n + " ने बहुत दुख की बात लिखी है: “" + t.slice(0, 120) + "”। चैट में 14416 का नंबर दे दिया है, आप भी उनसे बात कीजिए।"); } }) : null;
+  var CH = EN ? "English" : "हिंदी", ytI = null, YB = window.JTLiveYT ? window.JTLiveYT({ lang: SHOW, tarot: TA ? EV : null, link: LINK, talk: function (e) { heard(e); }, api: function (op, d) { return ytApi(op, d); }, join: function (d) { return line("join", d); }, fix: function (id, d) { if (now && now.id === id) return Promise.reject({ error: "now" }); return line("edit", Object.assign({ id: id }, d)).then(function () { delete P[id]; return load(); }); }, line: due0, on: function () { return on && !ending; }, later: later, care: care, game: function (m) { return !!GM && GM.hear(m); }, done: function () { load(); }, alarm: function (n, t) { warn("YouTube चैट में " + n + " ने बहुत दुख की बात लिखी है: “" + t.slice(0, 120) + "”। चैट में 14416 का नंबर दे दिया है, आप भी उनसे बात कीजिए।"); } }) : null;
   function due0() { return LINE.filter(function (w) { return w.status === "wait"; }); }
   function ytSync() { if (!YB || far() || !can()) { if (YB) YB.stop(); return; } if (ls("jt_live_yt") === "0") return YB.stop(); ytApi("state").then(function (r) { YB.st.name = r.name; if (r.linked) YB.start(); else { YB.stop(); YB.st.state = "unlinked"; } }).catch(function () { later(ytSync, 30000); }); }
   function ytPaint() {
@@ -601,7 +635,7 @@
   function yd() { var e = $("#ldYd"); if (e && TA) { e.value = EV.about(form ? LINK : ""); return; } if (e && EN) { e.value = "Ask one question and get your Vedic birth chart read live, free of charge. Every answer comes with the reason, in plain English.\n\n" + (form ? "👉 HOW TO ASK: write your name, date of birth, birth time, birth city and one question in the live chat, in any order.\n🔒 Everyone can read the chat. To keep your birth details private, use this form: https://" + LINK + "\n(On the screen we show only your first name, your question and the chart.)\n\n" : "") + "🎯 In between: a quiz, guess the planet, true or myth, and you vote for the next story.\n🪐 Free birth chart: https://jyotishtark.in/en/kundali-form\n\nThe readings and the voice are made with AI from real Vedic calculations. They are guidance, not a promise. For health, legal and money decisions please ask a doctor, a lawyer or an adviser.\n\n#vedicastrology #birthchart #astrologylive #jyotish #horoscope"; return; } if (e) e.value = "ज्योतिष तर्क पर आपकी जन्म कुंडली देखकर लाइव उत्तर मिलता है, बिल्कुल मुफ़्त।\n\n" + (form ? "👉 सवाल कैसे पूछें: नाम, जन्म तारीख़, समय, शहर और एक सवाल लाइव चैट में लिखिए।\n🔒 चैट सबको दिखती है। जानकारी निजी रखनी हो तो यहाँ भरिए: https://" + LINK + "\n(वहाँ की जन्म जानकारी दर्शकों को नहीं दिखती, स्क्रीन पर सिर्फ़ पहला नाम और सवाल आता है।)\n\n" : "") + "🪐 अपनी पूरी कुंडली मुफ़्त बनाइए: https://jyotishtark.in/kundali-form.html\n\nआवाज़ और उत्तर AI ने वैदिक गणना से तैयार किए हैं। यह मार्गदर्शन है, पक्का वादा नहीं। बीमारी, कोर्ट और निवेश के फ़ैसले डॉक्टर, वकील और जानकार से पूछकर लीजिए।\n\n#ज्योतिष #कुंडली #jyotish #kundali #live"; }
   addEventListener("beforeunload", function (e) { if (on && !AIR) { e.preventDefault(); e.returnValue = ""; } });
   draw(); load(); if (!AIR) ytState(); ytSync(); if (!AIR) { setInterval(peek, 3000); peek(); }
-  (TA ? Promise.resolve(EV.LIB) : fetch(EN ? "live-library-en.json?v=1" : "live-library.json?v=5").then(function (r) { return r.json(); })).then(function (r) { LIB = r; if (AIR) { var end = Number(ls("jt_air_end")) || 0, go = null; try { go = JSON.parse(ls("jt_air_go")); } catch (e) { /* none */ } ls("jt_air_go", ""); if (go && Date.now() - go.t < 60000) { end = 0; setCfg(go.v); load().then(function () { if (!on) start(); }); } report(); if (end - Date.now() > 60000) load().then(function () { start(true); t0 = end - Number(ls("jt_live_min") || 75) * 60000; }); }
+  (TA ? Promise.resolve(EV.LIB) : fetch(EN ? "live-library-en.json?v=1" : "live-library.json?v=6").then(function (r) { return r.json(); })).then(function (r) { LIB = r; if (AIR) { var end = Number(ls("jt_air_end")) || 0, go = null; try { go = JSON.parse(ls("jt_air_go")); } catch (e) { /* none */ } ls("jt_air_go", ""); if (go && Date.now() - go.t < 60000) { end = 0; setCfg(go.v); load().then(function () { if (!on) start(); }); } report(); if (end - Date.now() > 60000) load().then(function () { start(true); t0 = end - Number(ls("jt_live_min") || 75) * 60000; }); }
     if (can() && !far()) { say(HELLO, SHOW, 20, true).catch(function () { /* made at the start */ }); keep(24); } }).catch(function (e) { console.error(e); });   // opened a few minutes early, the page already has its first ten minutes of voice
   // the visitors' form appears on the screen only once it is really on the website
   fetch(TA ? "en/live-tarot.html" : EN ? "en/live.html" : "live.html", { method: "HEAD", cache: "no-store" }).then(function (r) { form = r.ok; yd(); }).catch(function () { /* stays off */ });

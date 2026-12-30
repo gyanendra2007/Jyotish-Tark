@@ -107,6 +107,7 @@
   }, AT = { ai: "{n}, the voice and the readings here are made with AI, and the cards are shuffled at random.", free: "{n}, one question in the live is free. Just write it here in one sentence.", how: "{n}, write one question about your life in one sentence. Three cards will answer it. Private: {u}" };
   window.JTLiveYTParse = parse; window.JTLiveYTAim = { host: host, mine: mine, short: short };
   window.JTLiveYT = function (x) {
+    var talk = function (p, w, k, o) { if (x.talk) try { x.talk(Object.assign({ who: w, name: p.name ? p.name.split(" ")[0] : p.nick, k: k }, o || {})); } catch (e) { console.error(e); } };
     var S = null, key = x.tarot ? "jt_yt_t" : "jt_yt", busy = false, gen = 0, out = [], last = 0, st = { state: "off", n: 0, j: 0, err: "", name: "" };
     var eve = new Date(Date.now() - 432e5).toDateString(); try { S = JSON.parse(localStorage.getItem(key)); } catch (e) { /* new */ } if (!S || S.d !== eve) S = { d: eve, chat: "", page: "", seen: {}, sent: {}, ppl: {} };
     function save() { try { localStorage.setItem(key, JSON.stringify(S)); } catch (e) { /* the memory is enough */ } }
@@ -133,11 +134,11 @@
       if (x.game && !(p.vague || p.pend || p.alts) && x.game({ who: m.who, name: p.nick, t: t })) return;   // an answer to the question that is running
       if (/^\s*@/.test(m.t)) return;   // viewers talking to each other
       // a question to the show itself: a short answer, never a number in the line
-      var hq = host(t); if (hq !== null && !parse(t).dob) { S.h = S.h || {}; p.h = p.h || {}; if (hq && !p.h[hq] && Date.now() - (S.h[hq] || 0) > 60000) { p.h[hq] = 1; S.h[hq] = Date.now(); if (hq === "how" || hq === "free") { p.asked = p.asked || Date.now(); } tell(p, "h_" + hq); } return; }
+      var hq = host(t); if (hq !== null && !parse(t).dob) { S.h = S.h || {}; p.h = p.h || {}; if (hq && !p.h[hq] && Date.now() - (S.h[hq] || 0) > 60000) { p.h[hq] = 1; S.h[hq] = Date.now(); if (hq === "how" || hq === "free") { p.asked = p.asked || Date.now(); } tell(p, "h_" + hq); } talk(p, m.who, "talk", { t: t }); return; }
       if (x.tarot) return hearT(p, t, m);
       if (p.no) { var w = x.line(), i = w.map(function (z) { return z.id; }).indexOf(p.id); if (i >= 0) { if (mend(p, parse(t), t)) return; if (/number|nambar|kitna|kab aa|baari|bari|नंबर|बारी|कब आएगा|নম্বর|পালা/i.test(t) && Date.now() - (p.said || 0) > 240000) { p.said = Date.now(); tell(p, i ? "wait" : "next", { k: p.no, a: i }); } return; } if (Date.now() - p.joined < 60000) return; S.ppl[m.who] = p = { nick: p.nick, l: p.l, asks: 0, at: Date.now(), before: 1 }; }
       var o = parse(t), nm1 = !p.name && !p.dob && p.asked && !o.dob && !o.time && !o.pick && plainName(t), had = JSON.stringify([p.dob, p.time, p.vague, p.notime, p.pick, p.q, p.name, p.dm, p.alts]), open = p.dob || p.asks || p.q, tried = o.dob || (o.time && !o.vague) || (o.place && o.pick && open);
-      if (!tried && !open && !mine(t)) return;   // only talking, greeting
+      if (!tried && !open && !mine(t)) { talk(p, m.who, "talk", { t: t }); return; }   // only talking, greeting
       if (p.before && !o.dob) return;   // the same person a second time: only with new details
       if (p.alts) { var z0 = state(t, p.alts); if (z0) { p.pick = put(z0); p.alts = null; o.pick = null; o.place = ""; } }
       if (p.dm && !o.dob) { var mt = t.toLowerCase().match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/); if (mt) p.dm.forEach(function (y) { if (new RegExp(mt[0], "i").test(y.t)) { p.dob = y.d; p.dm = null; } }); }
@@ -147,6 +148,7 @@
       if (o.gender) p.gender = o.gender; var q0 = p.q; if (o.q && o.q.length > 5 && mine(o.q)) p.q = o.q.slice(0, 300); else if (mine(t) && !o.dob && !o.time && !o.pick) p.q = t.slice(0, 300); else if (!p.q && (o.dob || open)) p.q = short(o.q || t, p.l); if (p.q !== q0) p.sure = 0;
       if (nm1) p.name = t.trim();   // only a name, not a question
       p.dull = !!p.asked && !nm1 && (lacks(p).join() !== "q" || (INT.test(t) && SELF.test(t))) && had === JSON.stringify([p.dob, p.time, p.vague, p.notime, p.pick, p.q, p.name, p.dm, p.alts]) && !p.lost && !p.badd && !/^(ok|okay|ji|haan|ha|yes|thanks|thank you|dhanyavad|hello|hi|hii|jai)\b/i.test(t);   // an answer that gave nothing
+      if (!open && p.q && !p.dob) talk(p, m.who, "want", { t: p.q }); else if (open && !tried && !p.dull && p.q === q0 && !nm1) talk(p, m.who, "talk", { t: t });
       p.due = Date.now() + (lacks(p).length || p.vague || p.alts || p.dm ? 12000 : 0);   // people often write in two or three messages: a short wait before asking
     }
     var HEY = HEY0;
@@ -158,7 +160,7 @@
       if (A.asks(body)) { p.q = (p.q && Date.now() - p.first < 20000 ? p.q + " " + body : body).slice(0, 300); p.first = p.first || Date.now(); p.due = Date.now() + 7000; return; }
       if (p.q) { if (body.length > 3 && !HEY.test(body) && Date.now() - p.first < 20000) p.q = (p.q + " " + body).slice(0, 300); return; }   // the question in two messages
       if (p.asked && !HEY.test(t) && Date.now() - p.asked < 300000) { var sh = mine(body) ? body : /\b(about|for|regarding) (my|our|me)\b/i.test(body) || TOP.test(body) ? body.split(/\s+/).length > 2 ? body : short(body, "en") : ""; if (sh) { p.q = sh.slice(0, 300); p.sure = 0; p.first = Date.now(); p.due = Date.now() + 5000; } else if (nm2) { /* only the name */ } else if (p.asks > 0 && p.asks < 2 && !/[?？]/.test(t) && body.split(/\s+/).length > 1) { p.asks++; tell(p, "again"); } return; }
-      if (A.wants(t) && p.asks < 2) { p.asks++; p.asked = Date.now(); tell(p, "ask"); }
+      if (A.wants(t) && p.asks < 2) { p.asks++; p.asked = Date.now(); tell(p, "ask"); talk(p, m.who, "want", { t: t }); } else if (!A.wants(t)) talk(p, m.who, "talk", { t: t });
     }
     // one look by the writer before the number is given: is this really a question about the person's life? Without an answer our own rules count
     function check(p, w, go) {
@@ -169,7 +171,7 @@
         if (x.tarot) { if (p.asked && p.asks < 2) { p.asks++; tell(p, "again"); } } else if (p.dob) p.due = Date.now() + 1000; save();
       });
     }
-    function roundT(p, w) { p.busy = true; x.join({ yt: w, name: (p.name || p.nick).replace(/^[a-z]/, function (c) { return c.toUpperCase(); }), q: p.q, nums: p.nums || null, lang: "en" }).then(function (r) { p.no = r.no; p.id = r.id; p.joined = Date.now(); st.j++; tell(p, p.nums ? "put" : r.ahead ? "got" : "first", { k: r.no, a: r.ahead, x: (p.nums || []).join(", ") }); ["q", "nums", "first"].forEach(function (k) { delete p[k]; }); }, function (e) { if (e && e.error === "already") p.no = -1; else p.due = Date.now() + 20000; }).then(function () { p.busy = false; save(); x.done(); }); }
+    function roundT(p, w) { p.busy = true; x.join({ yt: w, name: (p.name || p.nick).replace(/^[a-z]/, function (c) { return c.toUpperCase(); }), q: p.q, nums: p.nums || null, lang: "en" }).then(function (r) { p.no = r.no; p.id = r.id; p.joined = Date.now(); st.j++; talk(p, w, "num", { no: r.no, ahead: r.ahead }); tell(p, p.nums ? "put" : r.ahead ? "got" : "first", { k: r.no, a: r.ahead, x: (p.nums || []).join(", ") }); ["q", "nums", "first"].forEach(function (k) { delete p[k]; }); }, function (e) { if (e && e.error === "already") p.no = -1; else p.due = Date.now() + 20000; }).then(function () { p.busy = false; save(); x.done(); }); }
     function round() {
       Object.keys(S.ppl).forEach(function (w) {
         var p = S.ppl[w]; if (p.no || !p.due || p.due > Date.now() || p.busy) return; if (x.tarot) { if (p.q) check(p, w, function () { roundT(p, w); }); return; } var a = lacks(p), quiet = Date.now() - p.at > 110000;
@@ -178,10 +180,10 @@
           var mark = [a.join(), !!p.vague, !!p.alts, !!p.dm, p.lost || p.badd || p.dull ? p.at : ""].join("|"); p.due = Date.now() + 30000; if (p.asks > 4) { if (quiet) p.due = 0; return; } if (p.asked === mark) return;
           p.asked = mark; p.asks++; var i = L[p.l || "hi"], m = a.concat(p.vague ? ["ampm"] : []).map(function (k) { return W[k][i]; }).join(", ");
           if (p.badd && !p.dob) { p.badd = 0; tell(p, "date"); } else if (p.lost && !p.pick) { p.lost = false; tell(p, "city"); } else if (p.dull && m) { p.dull = false; tell(p, "again", { m: m }); }
-          else if (a.length > 2 && !p.dob) tell(p, "all"); else if (a.length) tell(p, "part", { m: m }); else if (p.vague) tell(p, "ampm");
+          else if (a.length > 2 && !p.dob) tell(p, "all"); else if (a.length) { tell(p, "part", { m: m }); if (p.dob) talk(p, w, "part", { m: a.map(function (k) { return W[k][x.lang === "en" ? 1 : 0].replace(/\s*\(.*$/, ""); }).join(", ") }); } else if (p.vague) tell(p, "ampm");
           else if (p.alts) tell(p, "which", { w: p.word || p.pick.label.split(",")[0], o: p.alts.map(function (z) { return z.label.split(", ").pop(); }).join(p.l === "en" ? " or " : p.l === "bn" ? " না " : " या ") }); else tell(p, "dm", { o: p.dm.map(function (y) { return y.t; }).join(p.l === "en" ? " or " : " या ") }); return;
         }
-        check(p, w, function () { p.busy = true; x.join({ yt: w, name: p.name || p.nick, dob: p.dob, time: p.time || "", place: p.pick.label, lat: p.pick.lat, lng: p.pick.lng, gender: p.gender || "", q: p.q, lang: p.l || "hi" }).then(function (r) { p.no = r.no; p.id = r.id; p.joined = Date.now(); st.j++; p.city = p.pick.label; tell(p, r.ahead ? "got" : "first", { k: r.no, a: r.ahead, c: p.city.split(",")[0] }); if (p.moon) { p.moon = 0; tell(p, "moon"); } ["dob", "time", "pick", "q", "gender", "alts", "dm", "word", "vague"].forEach(function (k) { delete p[k]; }); }, function (e) { if (e && e.error === "already") p.no = -1; else p.due = Date.now() + 20000; }).then(function () { p.busy = false; save(); x.done(); }); });
+        check(p, w, function () { p.busy = true; x.join({ yt: w, name: p.name || p.nick, dob: p.dob, time: p.time || "", place: p.pick.label, lat: p.pick.lat, lng: p.pick.lng, gender: p.gender || "", q: p.q, lang: p.l || "hi" }).then(function (r) { p.no = r.no; p.id = r.id; p.joined = Date.now(); st.j++; p.city = p.pick.label; talk(p, w, "num", { no: r.no, ahead: r.ahead }); tell(p, r.ahead ? "got" : "first", { k: r.no, a: r.ahead, c: p.city.split(",")[0] }); if (p.moon) { p.moon = 0; tell(p, "moon"); } ["dob", "time", "pick", "q", "gender", "alts", "dm", "word", "vague"].forEach(function (k) { delete p[k]; }); }, function (e) { if (e && e.error === "already") p.no = -1; else p.due = Date.now() + 20000; }).then(function () { p.busy = false; save(); x.done(); }); });
       });
     }
     function read(g) {
