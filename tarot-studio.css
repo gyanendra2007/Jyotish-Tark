@@ -186,3 +186,8 @@ html.tt-picking .jtx-fab { display: none !important; }
   .tt-ai-of .tt-btn { width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .tt-inner, .tt-fan .tt-card { transition-duration: .01ms; } .tt-ai-load i { animation-duration: 4s; } }
+
+/* nothing jumps: the form is shown when its parts are in place (after 2.5 s in any case), and the open table and the reading keep a whole screen for themselves, so what stands below moves out of sight */
+#ttForm { min-height: 538px; visibility: hidden; animation: ttWait 0s 2.5s forwards; } .tt-rdy #ttForm { visibility: visible; animation: none; } @keyframes ttWait { to { visibility: visible; } }
+#ttTable:not([hidden]), #ttReading:not([hidden]) { min-height: calc(100vh - 40px); }
+@media (min-width: 700px) { #ttForm { min-height: 487px; } }
