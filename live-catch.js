@@ -1,0 +1,55 @@
+/* "Grah Pakdo": planets fall, a golden plate catches them, Rahu must be dodged. The AI plays it by itself under the live show (live-new.js); the plate is honest, it really can lose.
+   Whoever writes the name of a planet in the chat lets it fall with his own name on it. JTCatch(canvas).drop("Jupiter", "Rahul"), .on(true|false), .state() */
+window.JTCatch = function (cv) {
+  "use strict";
+  var g = cv.getContext("2d"), W = cv.width, H = cv.height, F = "Mukta,'Noto Sans Devanagari',sans-serif";
+  var P = { Sun: ["सूर्य", "#FFB02E", "#E8590C"], Moon: ["चंद्र", "#F4F1FF", "#A9B4D8"], Mars: ["मंगल", "#FF6B57", "#B3211A"], Mercury: ["बुध", "#6EDB8F", "#1C8A45"], Jupiter: ["गुरु", "#FFD98A", "#C27A12"], Venus: ["शुक्र", "#FFC4EC", "#C2409A"], Saturn: ["शनि", "#8FA8FF", "#2C47A8"], Ketu: ["केतु", "#C9B08A", "#6F5430"], Rahu: ["राहु", "#3A3145", "#0C0812"] }, GOOD = Object.keys(P).slice(0, 7), VAL = { Sun: 10, Moon: 10, Mars: 10, Mercury: 10, Jupiter: 30, Venus: 20, Saturn: 20 };
+  var it = [], pop = [], x = W / 2, vx = 0, score = 0, best = 0, life = 3, over = 0, next = 0, last = 0, run = true, combo = 0, Q = [], hurt = 0, plan = 0, miss = 0, aim = W / 2, T = 0, note = null, dots = [], level = 1;
+  try { best = Number(localStorage.getItem("jt_catch_best")) || 0; } catch (e) { /* */ }
+  for (var i = 0; i < 46; i++) dots.push([Math.random() * W, Math.random() * H, 1 + Math.random() * 2.4, Math.random() * 6]);
+  function add(k, n) { var r = k === "Rahu" || k === "Ketu" ? 66 : k === "Jupiter" ? 74 : 62; it.push({ k: k, n: n || "", r: r, x: 90 + Math.random() * (W - 180), y: -70, v: (190 + level * 16) * (0.85 + Math.random() * 0.35), a: Math.random() * 6, w: (Math.random() - 0.5) * 60 }); }
+  function ball(o) {
+    var c = P[o.k], r = o.r, q = g.createRadialGradient(o.x - r * 0.35, o.y - r * 0.4, r * 0.1, o.x, o.y, r); q.addColorStop(0, c[1]); q.addColorStop(1, c[2]);
+    if (o.k === "Sun") { g.save(); g.translate(o.x, o.y); g.rotate(T * 0.9); g.fillStyle = "#FFCF5A"; for (var i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(-9, -r - 2); g.lineTo(0, -r - 20); g.lineTo(9, -r - 2); g.fill(); } g.restore(); }
+    g.fillStyle = q; g.beginPath(); g.arc(o.x, o.y, r, 0, 6.3); g.fill();
+    if (o.k === "Saturn" || o.k === "Jupiter") { g.strokeStyle = o.k === "Saturn" ? "#E6D3A1" : "rgba(150,84,10,.55)"; g.lineWidth = o.k === "Saturn" ? 9 : 7; g.beginPath(); if (o.k === "Saturn") g.ellipse(o.x, o.y, r * 1.6, r * 0.42, -0.3, -0.2, 3.35); else { g.moveTo(o.x - r * 0.9, o.y + 22); g.quadraticCurveTo(o.x, o.y + 36, o.x + r * 0.9, o.y + 22); } g.stroke(); }
+    if (o.k === "Rahu" || o.k === "Ketu") { g.strokeStyle = o.k === "Rahu" ? "#FF3B30" : "#F0D9A8"; g.lineWidth = 6; g.beginPath(); g.arc(o.x, o.y, r + 5 + Math.sin(T * 7) * 4, 0, 6.3); g.stroke(); if (o.k === "Rahu") { g.fillStyle = "#FF3B30"; [-1, 1].forEach(function (s) { g.beginPath(); g.ellipse(o.x + s * 24, o.y - 20, 15, 9, s * 0.45, 0, 6.3); g.fill(); g.beginPath(); g.moveTo(o.x + s * 20, o.y - r + 6); g.lineTo(o.x + s * 40, o.y - r - 26); g.lineTo(o.x + s * 44, o.y - r + 20); g.fill(); }); } }
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "800 44px " + F; g.lineWidth = 8; g.strokeStyle = o.k === "Rahu" ? "#0C0812" : c[2]; g.fillStyle = "#FFFFFF"; var ty = o.k === "Rahu" ? o.y + 25 : o.y + 5; g.strokeText(c[0], o.x, ty); g.fillText(c[0], o.x, ty);
+    if (o.n) { g.font = "800 30px " + F; var w = g.measureText(o.n).width + 28, nx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, o.x)); g.fillStyle = "#F6B73C"; g.beginPath(); g.roundRect(nx - w / 2, o.y - r - 62, w, 42, 10); g.fill(); g.fillStyle = "#2A0D12"; g.fillText(o.n, nx, o.y - r - 38); }
+  }
+  // the AI: goes for the planet it can still reach, away from Rahu; now and then it reacts late, like everybody
+  function think() {
+    var py = H - 74, b = null, s0 = -1e9; it.forEach(function (o) { if (o.k === "Rahu" || o.k === "Ketu") return; var t = (py - o.y) / o.v, d = Math.abs(o.x - x); if (t < 0.05 || d / 780 > t + 0.12) return; var s = (VAL[o.k] || 10) * 2 + (o.n ? 45 : 0) - t * 30 - d * 0.03; if (s > s0) { s0 = s; b = o; } });
+    var a = b ? b.x : aim; if (T > miss) it.forEach(function (o) { if (o.k !== "Rahu" && o.k !== "Ketu") return; var t = (py - o.y) / o.v; if (t > 0 && t < 0.95 && Math.abs(o.x - a) < 205) a = o.x > W / 2 ? o.x - 240 : o.x + 240; }); aim = Math.max(130, Math.min(W - 130, a));
+  }
+  function say(t, c, px, py) { pop.push({ t: t, c: c, x: Math.max(120, Math.min(W - 120, px)), y: py, l: 1 }); }
+  function step(dt) {
+    T += dt; level = 1 + Math.min(7, Math.floor(score / 250)); if (over) { if (T > over) { over = 0; life = 3; score = 0; combo = 0; it = []; } return; }
+    next -= dt; if (next < 0) { next = 0.85 - level * 0.055 + Math.random() * 0.45; if (Q.length) { var q = Q.shift(); add(q[0], q[1]); } else add(Math.random() < 0.17 + level * 0.012 ? "Rahu" : GOOD[Math.floor(Math.random() * GOOD.length)]); }
+    plan -= dt; if (plan < 0) { plan = 0.11; if (T > miss + 6 && Math.random() < 0.012) miss = T + 1.1; think(); }
+    var d = aim - x; vx += (Math.max(-820, Math.min(820, d * 7)) - vx) * Math.min(1, dt * 11); x += vx * dt; hurt = Math.max(0, hurt - dt);
+    it = it.filter(function (o) {
+      o.y += o.v * dt; o.x += Math.sin(T * 2 + o.a) * o.w * dt; o.x = Math.max(60, Math.min(W - 60, o.x));
+      if (o.y > H - 112 && o.y < H - 40 && Math.abs(o.x - x) < 135) {
+        if (o.k === "Rahu" || o.k === "Ketu") { life--; hurt = 0.7; combo = 0; say(o.n ? o.n + " का " + P[o.k][0] + "!" : P[o.k][0] + "!", "#FF5A4F", o.x, o.y - 70); if (o.n) note = [o.n + " के " + P[o.k][0] + " ने पकड़ लिया", T + 4]; if (life < 1) { if (score > best) { best = score; try { localStorage.setItem("jt_catch_best", String(best)); } catch (e) { /* */ } } over = T + 5; } }
+        else { combo++; var v = (VAL[o.k] || 10) * (combo > 9 ? 2 : 1) + (o.n ? 20 : 0); score += v; say("+" + v, "#FFE08A", o.x, o.y - 66); if (o.n) note = [o.n + " का " + P[o.k][0] + " पकड़ा, +" + v, T + 4]; else if (combo === 10) note = ["लगातार 10! अब दोगुने अंक", T + 3]; }
+        return false; }
+      if (o.y > H + 70) { if (o.k !== "Rahu" && o.k !== "Ketu") combo = 0; return false; } return true; });
+    pop = pop.filter(function (p) { p.l -= dt * 0.9; p.y -= 60 * dt; return p.l > 0; });
+  }
+  function heart(cx, cy, on) { g.fillStyle = on ? "#FF5A4F" : "#5E262C"; g.beginPath(); g.moveTo(cx, cy + 17); g.bezierCurveTo(cx - 34, cy - 8, cx - 15, cy - 30, cx, cy - 10); g.bezierCurveTo(cx + 15, cy - 30, cx + 34, cy - 8, cx, cy + 17); g.fill(); }
+  function draw() {
+    g.fillStyle = "#1A0B2E"; g.fillRect(0, 0, W, H); dots.forEach(function (d) { g.globalAlpha = 0.35 + 0.35 * Math.sin(T * 1.6 + d[3]); g.fillStyle = "#F4E6E0"; g.beginPath(); g.arc(d[0], d[1], d[2], 0, 6.3); g.fill(); }); g.globalAlpha = 1;
+    it.forEach(ball); var sh = hurt ? Math.sin(T * 60) * 9 * hurt : 0, px = x + sh, py = H - 58;
+    g.fillStyle = "#8A4B0C"; g.beginPath(); g.ellipse(px, py + 14, 112, 36, 0, 0, Math.PI); g.fill(); g.fillStyle = hurt ? "#FF8A7A" : "#F6B73C"; g.beginPath(); g.ellipse(px, py + 6, 148, 31, 0, 0, 6.3); g.fill(); g.fillStyle = "#C27A12"; g.beginPath(); g.ellipse(px, py + 4, 120, 20, 0, 0, 6.3); g.fill();
+    g.textAlign = "center"; g.textBaseline = "middle"; pop.forEach(function (p) { g.globalAlpha = Math.min(1, p.l * 2); g.font = "800 58px " + F; g.lineWidth = 11; g.strokeStyle = "#1A0B2E"; g.strokeText(p.t, p.x, p.y); g.fillStyle = p.c; g.fillText(p.t, p.x, p.y); }); g.globalAlpha = 1;
+    // the head line of the game
+    g.fillStyle = "#2B1048"; g.fillRect(0, 0, W, 74); g.textAlign = "left"; g.fillStyle = "#FFFFFF"; g.font = "800 38px " + F; g.fillText("ग्रह पकड़ो", 28, 42); g.font = "700 28px " + F; g.fillStyle = "#D9C6F2"; g.fillText("AI खेल रहा है", 210, 43);
+    [0, 1, 2].forEach(function (i) { heart(470 + i * 52, 38, i < life); }); g.textAlign = "right"; g.font = "800 44px " + F; g.fillStyle = "#FFE08A"; g.fillText(String(score), W - 28, 42); g.font = "700 26px " + F; g.fillStyle = "#D9C6F2"; g.fillText("रिकॉर्ड " + Math.max(best, score), W - 40 - String(score).length * 27, 43);
+    var m = note && T < note[1] ? note[0] : Math.floor(T / 9) % 3 === 1 ? "चैट में ग्रह का नाम लिखिए, वह यहाँ गिरेगा" : ""; if (m && !over) { g.textAlign = "center"; g.font = "800 34px " + F; var w = g.measureText(m).width + 44; g.fillStyle = "#FFF9EC"; g.beginPath(); g.roundRect(W / 2 - w / 2, 88, w, 56, 14); g.fill(); g.fillStyle = "#2A0D12"; g.fillText(m, W / 2, 118); }
+    if (over) { g.fillStyle = "rgba(20,8,36,.86)"; g.fillRect(0, 74, W, H - 74); g.textAlign = "center"; g.fillStyle = "#FFE08A"; g.font = "800 66px " + F; g.fillText(score >= best && score ? "नया रिकॉर्ड! " + score : "राहु जीत गया, अंक " + score, W / 2, H / 2 - 10); g.fillStyle = "#FFFFFF"; g.font = "700 38px " + F; g.fillText("अगला खेल अभी शुरू होता है", W / 2, H / 2 + 62); }
+  }
+  function loop(ms) { requestAnimationFrame(loop); if (!run) { last = ms; return; } if (ms - last < 30) return; var dt = Math.min(0.06, (ms - last) / 1000); last = ms; step(dt); draw(); }
+  requestAnimationFrame(loop);
+  return { drop: function (k, n) { if (!P[k] || Q.length > 12) return; Q.push([k, String(n || "").slice(0, 12)]); if (next > 0.35) next = 0.2; }, on: function (v) { run = v; }, state: function () { return { score: score, life: life, best: best, n: it.length, over: !!over }; }, _step: function (s) { for (var z = 0; z < s * 30; z++) step(1 / 30); draw(); } };
+};

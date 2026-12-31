@@ -73,6 +73,7 @@
   var RX = [/मेष|Aries/, /वृषभ|Taurus/, /मिथुन|Gemini/, /कर्क|Cancer/, /सिंह राशि|Leo\b/, /कन्या|Virgo/, /तुला|Libra/, /वृश्चिक|Scorpio/, /धनु|Sagittarius/, /मकर|Capricorn/, /कुंभ|Aquarius/, /मीन|Pisces/];
   var FN = "";
   function show(s) {
+    if (window.JTNew) { if (s.look === "new") { cur = s; return window.JTNew.show(s); } window.JTNew.hide(); }
     frame(s.ui || "hi"); if (s.fine && FN !== s.fine) { FN = s.fine; st.querySelector(".note").textContent = s.fine; }
     st.dataset.tb = s.tb ? 1 : 0; st.dataset.kk = s.k || ""; st.dataset.kx = s.kind || ""; if (s.tb) table(s.tb); else if (TK) { TK = ""; cancelAnimationFrame(RF); }
     var pt = s.pt, sp = $("sp"); st.dataset.pt = pt ? 1 : 0; put($("nt"), pt ? pt.note || "" : s.key2 || ""); sp.hidden = !pt; if (pt) { var w = ST[s.lang === "en" ? 1 : s.lang === "bn" ? 2 : 0]; for (var i = 0; i < 4; i++) { sp.children[i].textContent = w[i]; sp.children[i].className = i === pt.step ? "on" : i < pt.step ? "was" : ""; } }
@@ -108,7 +109,7 @@
     var free = 1590 - top0, n = free > 660 ? 3 : free > 500 ? 2 : free > 330 ? 1 : 0; g.hidden = !n; if (n) { g.style.top = 1600 - [0, 330, 480, 630][n] - 100 - (n === 3 ? Math.min(110, (free - 660) / 2) : 0) + "px"; } st.dataset.gd = n; LP.size(n);
   }
   function got(m) {
-    if (!m) return; if (m.t === "s") { $("st").classList.remove("off"); show(m.s); } else if (m.t === "v") { LP.voice(m.v); if (m.p) spoken(m.p); }
+    if (!m) return; if (m.t === "s") { $("st").classList.remove("off"); show(m.s); } else if (cur && cur.look === "new" && window.JTNew) { if (m.t === "l") window.JTNew.chat(m); } else if (m.t === "v") { LP.voice(m.v); if (m.p) spoken(m.p); }
     else if (m.t === "b") LP.rain();
     else if (m.t === "l") { LP.set(m.lamps, ui()); LP.spark(m.i, m.heart); if (m.n && (m.k === "new" || m.k === "back") && TO.length < 6) TO.push((m.k === "back" ? ui().bak : ui().lit).replace("{n}", m.n)); }
   }
