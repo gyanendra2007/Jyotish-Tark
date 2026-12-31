@@ -104,14 +104,26 @@
   }
 
   // ---------- the day's price beside the old one, only where one price of an instant report stands alone ----------
-  var AMT = /₹ ?(49|99|199|251|299|399|499|৪৯|৯৯|১৯৯|২৫১|২৯৯|৩৯৯|৪৯৯)(?![\d,০-৯]|\.\d)/, SKIPP = /(consultation|account|terms|shipping|cancellation|refund|privacy|partner|tarot|jyotish-expert|kundali-se-poochho|international|usa|wallet|my-report|panchang-calendar-kaise)/, NOT = /हर महीने|every month|প্রতি মাস|प्रति|per |ऑटो|auto-?pay|अটো|सदस्यता|membership|14 ?(दिन|days?|দিন)|जनवरी|Jan|জানু|₹ ?11\b/i;
+  var AMT = /₹ ?(49|99|199|251|299|399|499|৪৯|৯৯|১৯৯|২৫১|২৯৯|৩৯৯|৪৯৯)(?![\d,০-৯]|\.\d)/, SKIPP = /(consultation|account|terms|shipping|cancellation|refund|privacy|partner|tarot|jyotish-expert|kundali-se-poochho|international|usa|wallet|my-report|panchang-calendar-kaise)/, NOT = /हर महीने(?! के शुभ)|every month|প্রতি মাস|प्रति|per |ऑटो|auto-?pay|अটো|सदस्यता|membership|14 ?(दिन|days?|দিন)|जनवरी|Jan|জানু|₹ ?11\b/i;
   var NOA = /(tarot|consultation|account|kundali-se-poochho|jyotish-expert)/, NOE = "s,script,style,textarea,select,input,.jco,.ny-box,.ny-bar,.ny-w,#jtUpi,[data-w],[data-chat],[class^=jtx],[class^=jtc-],[class^=jtm]";
   function swap(root) {
-    if (!live()) return; line(); if (SKIPP.test(P) || !root || !root.isConnected) return; var q = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [], n; while ((n = q.nextNode())) if (n.nodeValue.length < 76 && n.nodeValue.indexOf("₹") >= 0) L.push(n);
+    if (!live()) return; line(); if (!root || !root.isConnected) return; var skip = SKIPP.test(P); var q = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [], n; while ((n = q.nextNode())) if (n.nodeValue.length < 900 && n.nodeValue.indexOf("₹") >= 0) L.push(n);
     L.forEach(function (n) {
-      var v = n.nodeValue, m = AMT.exec(v), e = n.parentElement; if (!m || (v.match(/₹/g) || []).length !== 1 || !e || e.closest(NOE)) return; var a = e.closest("a[href],button,li,tr,p,h1,h2,h3,summary,label"), near = a ? a.textContent : v; var own = a && a.tagName === "A" && /mera-(mahina|2027)/.test(a.getAttribute("href")); if (NOT.test(near.length < 220 && !own ? near : v)) return; if (a && a.tagName === "A" && NOA.test(a.getAttribute("href"))) return;
+      var v = n.nodeValue, m = AMT.exec(v), e = n.parentElement; if (!m || !e || e.closest(NOE)) return;
+      var c10 = v.replace(/₹99( में 10 मिनट| for 10 min)|(10 minutes for )₹99|₹৯৯(?=-এ ১০ মিনিট)/, function (x) { return x.replace(/₹[9৯]{2}/, "₹" + dg(27)); }); if (c10 !== v) { var z = document.createElement("span"); z.className = "ny-w"; z.dataset.o = v; z.textContent = c10; n.parentNode.replaceChild(z, n); return; }   // the 10-minute call
+      if (skip) { var k = e.closest("a[href]"); if (!k || !REP.test(k.getAttribute("href"))) return; }   // on the other pages only the links to reports
+      var many = (v.match(/₹/g) || []).length, jan = /(5|৫) (जनवरी|Jan|জানু)/.test(v);
+      if (jan || many > 1 || v.length > 75) { long(n, v, many, jan); return; } var a = e.closest("a[href],button,li,tr,p,h1,h2,h3,summary,label"), near = a ? a.textContent : v; var own = a && a.tagName === "A" && /mera-(mahina|2027)/.test(a.getAttribute("href")); if (NOT.test(near.length < 220 && !own ? near : v)) return; if (a && a.tagName === "A" && NOA.test(a.getAttribute("href"))) return;
       var s = document.createElement("span"); s.className = "ny-w"; s.dataset.o = v; s.appendChild(document.createTextNode(v.slice(0, m.index))); var o = document.createElement("s"); o.textContent = m[0]; var b = document.createElement("b"); b.textContent = /[০-৯]/.test(m[0]) ? "₹২৭" : "₹27"; s.appendChild(o); s.appendChild(document.createTextNode(" ")); s.appendChild(b); s.appendChild(document.createTextNode(v.slice(m.index + m[0].length))); n.parentNode.replaceChild(s, n);
     });
+  }
+  // a sentence: every price in it, but only if all of them are prices of instant reports
+  var REP = /(kundali-form|sampurna-kundali|report|mera-2027|mera-mahina|numerology|kp-astrology|gift-kundali|vyaktigat-muhurat|varshphal)[^\/]*\.html/;
+  var EXC = /टैरो|tarot|ট্যারো|प्रश्न|सवाल|question|প্রশ্ন|कॉल|\bcalls?\b|কল |ज्योतिषी|astrologer|জ্যোতিষী|हर महीने(?! के शुभ)|every month|প্রতি মাসে|ऑटो|auto-?pay|অটো|सदस्यता|membership/i, ALL = new RegExp(AMT.source, "g");
+  function long(n, v, many, jan) {
+    var h; if (jan) h = t(["आज ", "Today ", "আজ "]) + "₹" + dg(27) + t(["। कल से: ", ". From tomorrow: ", "। কাল থেকে: "]) + v.trim();
+    else { if (EXC.test(v) || (v.match(ALL) || []).length !== many) return; h = v.replace(ALL, function (x) { return /[০-৯]/.test(x) ? "₹২৭" : "₹27"; }); }
+    var s = document.createElement("span"); s.className = "ny-w"; s.dataset.o = v; s.textContent = h; n.parentNode.replaceChild(s, n);
   }
   // the green line that lists several prices together: one sentence today
   function line() { var c = document.querySelector(".jt-cheap>span"); if (c && live() && !c.dataset.o) { c.dataset.o = c.innerHTML; c.innerHTML = t(["आज, 1 जनवरी 2027 को, हर इंस्टेंट रिपोर्ट", "Today, 1 January 2027, every instant report", "আজ, ১ জানুয়ারি ২০২৭, প্রতিটি ইনস্ট্যান্ট রিপোর্ট"]) + " <strong>₹" + dg(27) + "</strong>"; } }

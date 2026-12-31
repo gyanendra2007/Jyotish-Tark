@@ -975,7 +975,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
 })();
 
 /* New Year 2027: gone by itself after the day */
-(function () { try { if (Date.now() >= window.JT_NY.end) return; var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-newyear.js?v=1"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
+(function () { try { if (Date.now() >= window.JT_NY.end) return; var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-newyear.js?v=2"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
 
 /* referral link capture (?ref=) on any page */
 (function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=56";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
