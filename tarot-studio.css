@@ -98,6 +98,8 @@ html.tt-picking .jtx-fab { display: none !important; }
 .tt-fan::-webkit-scrollbar { display: none; }
 .tt-fan .tt-card { flex: none; margin-right: -46px; transform: translateY(var(--ty, 0)) rotate(var(--sr, 0deg)); opacity: 0; transition: transform .16s; }
 .tt-fan.is-fanned .tt-card { opacity: 1; }
+/* the cards of the deck never turn over in the fan: without 3D layers and hidden fronts a tap is answered much sooner on small phones */
+.tt-fan .tt-card { perspective: none; contain: layout style; } .tt-fan .tt-inner { transform-style: flat; transition: none; } .tt-fan .tt-back { -webkit-backface-visibility: visible; backface-visibility: visible; } .tt-fan .tt-face { display: none; }
 .tt-fan .tt-card:focus-visible { outline: none; }
 .tt-fan .tt-card:focus-visible .tt-back { outline: 3px solid #F5D08A; outline-offset: 1px; }
 .tt-fan .tt-card:not(:disabled):active, .tt-fan .tt-card:not(:disabled):focus-visible { transform: translateY(-12px); }

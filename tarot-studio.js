@@ -413,12 +413,13 @@
       if (errMsg) { if (errBox) { errBox.textContent = errMsg; errBox.scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
       if (errBox) errBox.textContent = "";
       const nIn = $('input[name="ttN"]:checked'); S.n = nIn && nIn.value === "7" ? 7 : 3;
-      if (window.gtag) { try { window.gtag("event", "tarot_question", { q: window.JT_ASK ? window.JT_ASK.state.q : "", person: window.JT_ASK ? window.JT_ASK.state.person : "" }); } catch (e2) {} }
-      ctx();
+      const say = { q: window.JT_ASK ? window.JT_ASK.state.q : "", person: window.JT_ASK ? window.JT_ASK.state.person : "" };
+      requestAnimationFrame(() => setTimeout(() => { if (window.gtag) { try { window.gtag("event", "tarot_question", say); } catch (e2) {} } }, 60));   // counted after the tap has been answered on the screen
+      setTimeout(ctx, 30);   // the sound is made ready after the first picture, still within the tap
       const table = $("#ttTable");
       table.hidden = false;
       $$(".tt-steps li").forEach((li, i) => { li.classList.toggle("done", i === 0); li.classList.toggle("on", i === 1); });
-      table.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      requestAnimationFrame(() => table.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }));
       setTimeout(startTable, reduceMotion ? 0 : 450);
     });
     $("#ttReveal").addEventListener("click", reveal);
