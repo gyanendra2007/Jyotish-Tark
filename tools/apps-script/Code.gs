@@ -100,6 +100,9 @@ function offerCfg() {
   try { const o = JSON.parse(t || ""); if (o && o.start && o.end && o.products) return o; } catch (x) { /* fallback */ }
   return OFFER_FALLBACK;
 }
+// New Year 2027: ₹27 for every instant report, for one day. Keep in step with window.JT_NY in jt-site.js
+const NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), end: Date.parse("2027-01-02T00:00:00+05:30"), inr: 27, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem", "career", "gochar", "sadesati", "upay", "milan", "vsamay", "santan", "videsh", "shiksha", "upgrade", "family", "mahina", "mahinaek", "naam", "muhurat", "gift", "calendar", "aicall"] };
+function nyOn(p) { const n = Date.now(); return n >= NY.start && n < NY.end && (!p || NY.products.indexOf(p) >= 0); }
 function offerFor(product) {
   const o = offerCfg(), now = Date.now();
   if (now < new Date(o.start).getTime() || now >= new Date(o.end).getTime()) return null;
@@ -150,7 +153,7 @@ function doPost(e) {
     if (b.action === "wallet") return out(wAct(b));
     if (b.action === "mem") return out(memAct(b));
     if (b.action === "subcancel") return out(subCancel(String(b.order_id || "").trim().toUpperCase(), String(b.phone || "")));
-    if (b.action === "offer") { const o = offerCfg(), now = Date.now(); return out({ ok: true, id: o.id, live: now >= new Date(o.start).getTime() && now < new Date(o.end).getTime(), start: o.start, end: o.end, inr: o.inr, intl_inr: o.intl_inr, products: o.products }); }
+    if (b.action === "offer") { const o = offerCfg(), now = Date.now(); return out({ ok: true, ny: nyOn() ? NY.id : "", id: o.id, live: now >= new Date(o.start).getTime() && now < new Date(o.end).getTime(), start: o.start, end: o.end, inr: o.inr, intl_inr: o.intl_inr, products: o.products }); }
     if (b.action === "lookup") return out(lookup(String(b.order_id || ""), String(b.phone || "")));
     if (b.action === "partner") return out(partnerStats(String(b.code || ""), String(b.pin || "")));
     if (b.action === "stat") return out(stat(b));
@@ -232,6 +235,7 @@ function create(b) {
     amount = Math.round(lp * (100 - off) / 100);
     if (!ctype) { ctype = "offer"; code = ofr.id; }
   }
+  if (nyOn(b.product) && cur !== "USD" && off < 100) { amount = NY.inr; off = 0; ctype = partner ? ctype : "offer"; code = partner ? code : NY.id; }   // one price for everybody, no code on top
   const oid = "JT" + b.product.toUpperCase() + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyMMddHHmmss") + rand(4);
   const extra = clip(typeof b.extra === "string" ? b.extra : JSON.stringify(b.extra || {}), 4000);
   const row = [new Date(), oid, b.product, "CREATED", amount, cur, list, off ? off + "%" : "", ctype, code, partner,
@@ -546,6 +550,7 @@ function aiRun(b) {
   // the named expert who answers (rules: PERSONAS in ai-prompt.txt) and whether the visitor is outside India (prices in USD)
   const PERS = { arjun: "Pandit Arjun (पंडित अर्जुन)", meera: "Acharya Meera (आचार्या मीरा)", devvrat: "Guru Devvrat (गुरु देवव्रत)", tara: "Tara Didi (तारा दीदी)", kp: "Acharya Vedant (आचार्य वेदांत), the KP expert", num: "Acharya Ananya (आचार्या अनन्या), the numerology expert" };
   const tar = (MODES[b.mode] ? MODES[b.mode] + "\n\n" : "") + (PERS[b.persona] ? "PERSONA: you are " + PERS[b.persona] + " — follow the PERSONAS rules.\n" : "") +
+    (nyOn() ? "TODAY ONLY (1 January 2027, until midnight India time): every instant report on the website, and 10 minutes of the AI call, cost ₹27 instead of their usual price. Not included: calls and meetings with the astrologer, chat packs, answers written by hand. Say it only when price or a report comes up.\n" : "") +
     (b.abroad === true ? "VISITOR: outside India — quote prices in US dollars from PRICES ABROAD.\n" : "") + (PERS[b.persona] || b.abroad === true ? "\n" : "");
   const note = rep + tar + (wa ? "CHANNEL: WhatsApp chat with the astrologer's number (no buttons and no chart tool here; today's panchang IS in FACTS — answer panchang, muhurat and festival questions directly from it, then add the panchang link only as “more”). Write links as full addresses like https://jyotishtark.in/kundali-form.html. For personal chart questions send them to make their free kundali there or to book a consultation at https://jyotishtark.in/consultation.html; they can also write CONSULT here and the astrologer will reply himself. Use WhatsApp formatting: *bold*, short lines.\n" : "");
   const mid = (!b.mode || b.mode === "tarot" && !b.again) ? followNote(b) : "", ack = !!mid && isAck(b);   // an "ok" goes without FACTS, or the model reads the chart all over again
@@ -960,11 +965,12 @@ function fixPrices(text) {
   text = String(text).replace(/\[((?:en\/)?[a-z0-9-]+\.html)\](?!\()/g, "[$1]($1)");
   return text.split(/(\n|[।!?](?=\s)|\.(?=\s))/).map(function (s) {
     // the two match products share a page; by name the full report is ₹399 and the Patra ₹49
-    if (/(?:vivah|marriage|विवाह|शादी)[^₹]{0,12}(?:mil[a-z]*|match[a-z]*|मिल[^\s]*)[^₹]{0,8}(?:report|रिपोर्ट)/i.test(s) && !/patra|पत्र/i.test(s) && (s.match(/₹\s?[\d,]+/g) || []).length === 1) return s.replace(/₹\s?[\d,]+/, "₹399");
+    if (/(?:vivah|marriage|विवाह|शादी)[^₹]{0,12}(?:mil[a-z]*|match[a-z]*|मिल[^\s]*)[^₹]{0,8}(?:report|रिपोर्ट)/i.test(s) && !/patra|पत्र/i.test(s) && (s.match(/₹\s?[\d,]+/g) || []).length === 1) return s.replace(/₹\s?[\d,]+/, nyOn() ? "₹27" : "₹399");
     const links = s.match(/\]\([^)]*\)/g) || [], am = s.match(/₹\s?[\d,]+/g) || [];
     if (links.length !== 1 || am.length !== 1) return s;
     const m = links[0].match(/([a-z0-9-]+)\.html/), p = m && LINK_PRICE[m[1]];
     if (!p) return s;
+    if (nyOn()) return s.replace(am[0], "₹27");
     const patra = m[1] === "vivah-milan-report" && /patra|पत्र|পত্র/i.test(s) && !/report|रिपोर्ट|রিপোর্ট/i.test(s.replace(/\([^)]*\)/g, ""));
     return s.replace(am[0], "₹" + (patra ? 49 : p));
   }).join("");

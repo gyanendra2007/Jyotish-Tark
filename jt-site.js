@@ -5,6 +5,8 @@ window.JT_BASE = (function () { try { var c = document.currentScript; return c &
 window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Singh Tomar" };
 // Dec 2026: every payment goes straight to this UPI ID (QR / UPI app), no account balance. Set true to hide the UPI QR.
 window.JT_UPI_OFF = false;
+// New Year 2027: ₹27 for every instant report, only on 1 January 2027 (India time). The same dates and products stand in Code.gs (NY); shown by jt-newyear.js
+window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), end: Date.parse("2027-01-02T00:00:00+05:30"), inr: 27, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem", "career", "gochar", "sadesati", "upay", "milan", "vsamay", "santan", "videsh", "shiksha", "upgrade", "family", "mahina", "mahinaek", "naam", "muhurat", "gift", "calendar", "aicall"], on: function (p) { var n = Date.now(); return n >= this.start && n < this.end && (!p || this.products.indexOf(p) >= 0); } };
 (function () {
   "use strict";
   function menu() {
@@ -971,6 +973,9 @@ window.JT_UPI_OFF = false;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+/* New Year 2027: gone by itself after the day */
+(function () { try { if (Date.now() >= window.JT_NY.end) return; var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-newyear.js?v=1"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
 
 /* referral link capture (?ref=) on any page */
 (function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=56";c.defer=true;document.head.appendChild(c);}}catch(e){}})();

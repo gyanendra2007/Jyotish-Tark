@@ -35,14 +35,14 @@ window.JTCheckout = (function () {
     let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* */ }
     return !!tz && !/^Asia\/(Kolkata|Calcutta)$/.test(tz);
   }
-  // no website offer: every report is sold at its normal ₹ price (the ₹2 anniversary offer is handled only on WhatsApp)
-  const OFFER = { id: "", start: 0, end: 0, inr: 0, intl: 0, usd: 0, products: [] };
-  const offerOn = (p) => { const n = Date.now(); return n >= OFFER.start && n < OFFER.end && OFFER.products.indexOf(p) >= 0; };
+  // New Year 2027 (window.JT_NY in jt-site.js); on every other day the normal ₹ prices
+  const OFFER = window.JT_NY || { id: "", start: 0, end: 0, inr: 0, products: [] };
+  const offerOn = (p) => { const n = Date.now(); return n >= OFFER.start && n < OFFER.end && OFFER.products.indexOf(p) >= 0 && !!PRICES[p]; };
   const offerAmt = () => OFFER.inr;
   let offerOk = null;  // does the server already give the offer price? (asked once; protects buyers if the server is behind)
   function offerReady() {
     if (offerOk) return Promise.resolve(true);
-    return post("offer", {}).then((r) => (offerOk = !!(r && r.ok && r.live))).catch(() => false);
+    return post("offer", {}).then((r) => (offerOk = !!(r && r.ok && r.ny === OFFER.id))).catch(() => false);
   }
   const currency = () => "INR"; // everyone pays in ₹; foreign cards are converted by the card's bank
   // prices shown to visitors outside India (Dec 2026). Payment itself stays in ₹ until Razorpay international
@@ -158,6 +158,7 @@ window.JTCheckout = (function () {
     const showPrice = () => {
       const o = curOff(), p2 = price(product, o);
       const why = st.promo ? (st.promoOff ? T(`प्रोमो कोड — ${o}% छूट`, `Promo code — ${o}% off`) : T("प्रोमो कोड लागू होगा।", "Your promo code will be applied.")) : st.pt ? T(`पार्टनर कोड ${esc(st.pt.c)} — ${o}% छूट`, `Partner code ${esc(st.pt.c)} — ${o}% off`) : ref ? T(`मित्र का कोड ${esc(ref)} — 10% छूट`, `Friend's code ${esc(ref)} — 10% off`) : "";
+      if (p2.offer && o < 100) { priceBox.innerHTML = `<div class="jco-p">${p2.txt}<s>${p2.base}</s></div><p>${T("नए साल का दाम, सिर्फ़ 1 जनवरी 2027 को। इस पर और कोई कोड नहीं लगता।", "New Year price, only on 1 January 2027. No other code is added to it.")}</p>`; if (W) W.set(p2.v); return; }
       priceBox.innerHTML = (opts.promo && !st.promoOff ? "" : `<div class="jco-p">${o >= 100 ? T("मुफ़्त", "Free") : (p2.offer ? "🎁 " : "") + p2.txt}${o || p2.offer ? `<s>${p2.base}</s>` : ""}</div>`) + (why ? `<p>${why}</p>` : "");
       if (W) W.set(p2.v);
     };
@@ -196,7 +197,7 @@ window.JTCheckout = (function () {
       go.disabled = true; go.textContent = T("कृपया रुकें…", "Please wait…"); err.textContent = "";
       const extra = Object.assign({}, d.extra || {}, q ? { question: q } : {});
       let r; const useW = !!(W && W.on());
-      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { wallet: useW, token: useW ? window.JTWallet.token() : undefined, expect: useW ? price(product, curOff()).v : undefined, product, intl: product === "kp", currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); }
+      if (offerOn(product) && !(await offerReady())) { r = { ok: false, error: "offer_wait" }; } else try { r = await post("create", { wallet: useW, token: useW ? window.JTWallet.token() : undefined, expect: useW ? price(product, curOff()).v : undefined, product, intl: product === "kp", currency: pr.c, name: d.name, phone, email, dob: d.dob, time: d.time, place: d.place, lat: d.lat, lng: d.lng, gender: d.gender, marital: d.marital, lang: d.lang, promo: st.promo || "", ref: !st.promo && !st.pt ? ref : "", partner: !st.promo && st.pt ? st.pt.c : "", own, extra }); if (r && r.ok && pr.offer && !r.free && Math.round(Number(r.amount)) > OFFER.inr) r = { ok: false, error: "offer_wait" }; }
       catch (e) { r = { ok: false, error: "network" }; }
       if (useW && (!r || !r.ok) && !(r && /^(phone|name|promo)$/.test(String(r.error || "")))) {   // the wallet could not be used: say so, nothing else opens by itself
         go.disabled = false; go.textContent = GO(); ga("wallet_error", { product, e: r && r.error });
@@ -205,7 +206,7 @@ window.JTCheckout = (function () {
       }
       if (!r || !r.ok) {
         go.disabled = false; go.textContent = T("भुगतान पर जाएँ", "Continue to pay");
-        err.textContent = r && r.error === "closed" ? T("अभी नए ऑर्डर बंद हैं, कोई पैसा नहीं कटा। कुछ दिन बाद फिर देखिए।", "New orders are closed right now. Nothing was charged. Please look again in a few days.") : r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
+        err.textContent = r && r.error === "offer_wait" ? T("₹27 वाला दाम 1 जनवरी 2027 को ही मिलता है (भारत का समय)। पेज दोबारा खोलकर देखिए, अभी कोई पैसा नहीं कटा।", "The ₹27 price is only for 1 January 2027 (India time). Please reload the page. Nothing was charged.") : r && r.error === "closed" ? T("अभी नए ऑर्डर बंद हैं, कोई पैसा नहीं कटा। कुछ दिन बाद फिर देखिए।", "New orders are closed right now. Nothing was charged. Please look again in a few days.") : r && r.error === "unknown product" ? T("यह रिपोर्ट अभी सर्वर पर चालू नहीं हुई है — कृपया WhatsApp करें: 92364 91389", "This report is not live on the server yet — please WhatsApp +91 92364 91389.") : r && r.error === "promo" ? T("यह प्रोमो कोड मान्य नहीं है।", "This promo code is not valid.") : r && r.error === "phone" ? T("मोबाइल नंबर सही नहीं है।", "The mobile number is not valid.") : T("भुगतान शुरू नहीं हो सका। दोबारा कोशिश करें या WhatsApp करें: 92364 91389", "Could not start the payment. Try again or WhatsApp +91 92364 91389.");
         ga("checkout_error", { product, e: r && r.error });
         if (product === SUB) { if (!/^(phone|name)$/.test(String((r && r.error) || ""))) err.textContent = T("ऑटो-पे अभी नहीं खुल सका। कुछ देर बाद कोशिश करें, या एक बार वाला भुगतान (₹49 या ₹499) चुनें।", "Auto-pay could not open. Try again in a while, or choose a one-time payment."); return; }
         if (opts.onFree && st.promo && st.promoOff >= 100 && r && r.error === "unknown product") { ov.remove(); opts.onFree(); return; }

@@ -163,7 +163,7 @@
       (info && info.freeOver && !can ? '<p class="jtc-bal">' + T("आज की मुफ़्त कॉलें पूरी हो गई हैं। आपके 2 मुफ़्त मिनट बचे हुए हैं, कल फिर देखें। अभी चैट में पूछ सकते हैं।", "Today's free calls are all used. Your 2 free minutes are still yours, please look again tomorrow. You can ask in the chat now.", "আজকের ফ্রি কলগুলো শেষ। আপনার ২ ফ্রি মিনিট রয়ে গেছে, কাল আবার দেখুন। এখন চ্যাটে জিজ্ঞেস করতে পারেন।") + '</p><button type="button" class="jtc-go" data-c="done">' + T("चैट में पूछें", "Ask in the chat", "চ্যাটে জিজ্ঞেস করুন") + "</button>" : "") +
       '<p class="jtc-err" role="alert">' + esc(msg || (info && info.ok === false && info.error === "net" ? T("इंटरनेट जाँचें और फिर खोलें।", "Check the connection and open again.") : "")) + "</p>" +
       '<div class="jtc-card"><h3>' + (can ? T("और मिनट लें", "Get more minutes") : T("कॉल के लिए मिनट चुनें", "Choose minutes for the call")) + "</h3>" +
-      '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>₹99</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
+      '<button type="button" class="jtc-plan best" data-buy="aicall" data-q="10"><span><b>' + (NY27() ? "<s>₹99</s> ₹27" : "₹99") + '</b> · ' + T("10 मिनट", "10 minutes") + '<span class="jtc-tag">' + T("सबसे बढ़िया", "Best value") + "</span><small>" + T("एक पूरी बातचीत — आराम से", "One full, relaxed conversation") + "</small></span><span>→</span></button>" +
       '<p style="margin:4px 0 6px;font-weight:700;color:#7A1F1F">' + T("या ₹11 प्रति मिनट:", "Or ₹11 a minute:") + "</p>" +
       '<div class="jtc-packs">' + PACKS.map(function (m) { return '<button type="button" data-buy="aimin" data-q="' + m + '">' + m + " " + T("मिनट", "min") + "<br>₹" + m * 11 + "</button>"; }).join("") + "</div>" +
       '<div class="jtc-row"><label>' + T("नाम", "Name") + '<input name="cn" autocomplete="name" value="' + esc(buyer.n || "") + '"></label><label>' + T("मोबाइल", "Mobile") + '<input name="cp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(buyer.p || "") + '"></label></div>' +
@@ -171,6 +171,7 @@
       '<button type="button" class="jtc-btn2 full" data-c="refer">' + T("दोस्त को भेजें, 2 मिनट मुफ़्त पाएँ", "Invite a friend, get 2 free minutes") + "</button>" + "";
     walletLine();
   }
+  function NY27() { return !!(window.JT_NY && window.JT_NY.on("aicall")); }   // the New Year price
   // the wallet line under the minutes: shown to a signed-in visitor with money in the wallet
   var WB = 0;
   function walletLine() {
@@ -185,7 +186,7 @@
     if (name.length < 2) { er.textContent = T("नाम लिखें।", "Please enter your name."); return; }
     if (phone.length !== 10) { er.textContent = T("10 अंकों का मोबाइल नंबर लिखें।", "Please enter a 10-digit mobile number."); return; }
     lsSet("jt-call-buyer", JSON.stringify({ n: name, p: phone }));
-    var product = btn.dataset.buy, qty = +btn.dataset.q, amt = product === "aicall" ? 99 : qty * 11;
+    var product = btn.dataset.buy, qty = +btn.dataset.q, amt = product === "aicall" ? NY27() ? 27 : 99 : qty * 11;
     try { sessionStorage.setItem("jt-call-from", JSON.stringify({ path: location.pathname, p: O.persona })); } catch (e) { /* */ }
     var tick = b.querySelector("[data-wal]"), wal = !!(tick && tick.checked);
     if (wal && WB < amt) { er.textContent = T("वॉलेट में ₹" + WB + " हैं। कम मिनट चुनें, या टिक हटाकर ऑनलाइन दें।", "Your wallet has ₹" + WB + ". Choose fewer minutes, or untick it to pay online.", "ওয়ালেটে ₹" + WB + " আছে। কম মিনিট বাছুন, বা টিক তুলে অনলাইনে দিন।"); return; }
