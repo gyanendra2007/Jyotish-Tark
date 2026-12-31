@@ -10,7 +10,8 @@ def table(head, rows):
     h = ''.join('<th style="text-align:left">%s</th>' % x for x in head)
     b = ''.join('<tr>' + ''.join('<td>%s</td>' % (('<strong>%s</strong>' % c) if i == 0 else c) for i, c in enumerate(r)) + '</tr>' for r in rows)
     b = re.sub(r'(?<=\d)\+(?=\d)', '+<wbr>', b)   # long sums may break on a phone
-    return '<div style="overflow-x:auto" class="my-6"><table class="ank-t" style="width:100%%;min-width:0px;border-collapse:collapse;font-size:.95rem"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (h, b)
+    if len(head) > 4: h, b = h.replace('text-align:left', 'text-align:left;padding:7px 4px'), b.replace('<td>', '<td style="padding:7px 4px">')   # many columns: tighter on a phone
+    return '<div style="overflow-x:auto" class="my-6"><table class="ank-t" style="width:100%%;min-width:0px;border-collapse:collapse;font-size:%s"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % ('.95rem' if len(head) < 5 else '.86rem' if len(head) < 7 else '.7rem', h, b)
 def ul(*a): return '<ul class="list-disc pl-6 space-y-2 mb-6">' + ''.join('<li>%s</li>' % x for x in a) + '</ul>'
 def ol(*a): return '<ol class="list-decimal pl-6 space-y-2 mb-6">' + ''.join('<li>%s</li>' % x for x in a) + '</ol>'
 def p(*a): return ''.join('<p>%s</p>' % x for x in a)
@@ -81,8 +82,8 @@ def page(slug, a):
     s = s.replace('<title>' + old, '<title>' + a['short'], 1).replace(old, a['title']); s = s.replace('alt="प्रश्न कुंडली का चक्र"', 'alt="%s"' % a['alt']).replace('<span class="text-amber-300">प्रश्न कुंडली</span>', '<span class="text-amber-300">%s</span>' % a['crumb']).replace('<span class="blog-tag">प्रश्न ज्योतिष</span>', '<span class="blog-tag">%s</span>' % a['tag'])
     n = max(3, round(len(re.sub('<[^>]+>', ' ', a['body']).split()) / 190)); s = s.replace('5 min read', '%d min read' % n); a['n'] = n
     i = s.index('</style>', s.index('<article class="article-content')) + 8; j = s.index('<p>लेखक:', i)
+    left = re.findall(r'प्रश्न कुंडली का|prashna-kundali-kya', s[:i] + s[j:]); assert not left, left   # nothing of the frame article may stay
     s = s[:i] + '\n        ' + re.sub(r'(<h2>)', r'\n        \1', a['body']) + '\n        ' + s[j:]
-    left = re.findall(r'प्रश्न कुंडली का|prashna-kundali-kya', s); assert not left, left
     open(R + slug + '.html', 'w', encoding='utf-8').write(s)
 
 def listing(slug, a):
@@ -121,5 +122,6 @@ def listing(slug, a):
     q = open(R + 'sitemap.xml', encoding='utf-8').read(); u = 'https://jyotishtark.in/%s.html' % slug
     if u not in q: q = q.replace('  <url><loc>https://jyotishtark.in/prashna-kundali-kya-hai.html', '  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n  <url><loc>https://jyotishtark.in/prashna-kundali-kya-hai.html' % (u, a['date'])); assert u in q; open(R + 'sitemap.xml', 'w', encoding='utf-8').write(q)
 
-for k, v in L.items():
+if __name__ == '__main__':
+  for k, v in L.items():
     if len(sys.argv) < 2 or k in sys.argv[1:]: page(k, v); listing(k, v); print(k, v['n'], 'min')

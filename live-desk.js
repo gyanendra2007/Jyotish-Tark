@@ -367,7 +367,10 @@
   // what the chat writes decides what comes next (live-suno.js)
   var SN = window.JTLiveSuno({ lang: SHOW, tarot: TA, items: function () { return LIB && LIB.items || []; }, used: function (id) { return !!MEM.u[id] || PL.some(function (z) { return z.id === id; }); }, sign: function (i) { return (EN ? J.RASHI_EN : J.RASHI)[i]; } }); SHOWT = Object.assign({}, SHOWT, { puchh: window.JTLiveSuno.puchh[TA ? "tarot" : SHOW] });
   var KIN = ["jaap", "promo", "sub", "puchh"];
+  // the article of the day (lekh-aaj.json, tools/blog/daily.py): the first promotion of the evening
+  var LEKH = null; if (!EN && !TA) fetch("lekh-aaj.json?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { return r.json(); }).then(function (j) { var z = j[0]; if (z && z.t) LEKH = ["आज का नया लेख", "हमारी वेबसाइट पर आज का नया लेख पढ़िए। उसका विषय है, " + z.t.replace(/[:]/g, ",").replace(/\s*\([^)]*\)/g, "").replace(/\?$/, "") + "। लाइव के बाद ज्योतिष तर्क डॉट इन खोलिए और पूरा लेख मुफ़्त पढ़िए। पढ़कर जो सवाल मन में आए, वह यहीं चैट में लिख दीजिए।", z.t]; }).catch(function () { /* no list, no mention */ });
   function pickT(k) {
+    if (k === "promo" && LEKH && !MEM.u["lekh" + LEKH[2]]) { MEM.u["lekh" + LEKH[2]] = 1; remember(); return LEKH; }
     var a = SHOWT[k]; if (k === "jaap") { var d = new Date(Date.now() + 198e5).getUTCDay(); a = (SHOWT.jaap[d] || []).concat(SHOWT.jaap.x); }
     for (var i = 0, n = Number(ls("jt_lv_" + k + KY)) || 0; i < a.length; i++) { var j = k === "jaap" && SHOWT.jaap[0] ? (i ? 1 + (n + i - 1) % (a.length - 1) : 0) : (n + i) % a.length, id = k + a[j][0]; if (!MEM.u[id]) { MEM.u[id] = 1; remember(); ls("jt_lv_" + k + KY, String(n + 1)); return a[j]; } }
     return null;
@@ -598,7 +601,7 @@
   function cfg() { return { show: SEL, min: ls("jt_live_min") || "75", sp: String(speed()), voice: voice(), mu: ls("jt_live_mu") || "1", noex: ls("jt_live_noex") || "0", yt: ls("jt_live_yt") || "1", game: ls("jt_live_game") || "1", look: ls("jt_live_look") || "new", watch: ls("jt_live_watch") || "0", catch: ls("jt_live_catch") || "1" }; }
   function setCfg(v) { if (!v) return; ls("jt_live_min", v.min); ls("jt_live_sp" + KY, v.sp); ls("jt_live_voice" + KY, v.voice); ls("jt_live_mu", v.mu); ls("jt_live_noex", v.noex); if (v.game) ls("jt_live_game", v.game); ["look", "watch", "catch"].forEach(function (k) { if (v[k]) ls("jt_live_" + k, v[k]); }); if (scene && v.look) { Object.assign(scene, { look: look(), watch: v.watch === "1" ? 1 : 0, catch: v.catch === "0" ? 0 : 1 }); if (bc) bc.postMessage({ t: "s", s: scene }); } if (v.yt && v.yt !== (ls("jt_live_yt") || "1")) { ls("jt_live_yt", v.yt); ytSync(); } if (el) el.playbackRate = speed(); if (on) hum(v.mu !== "0"); }
   // VER: the page inside Streamlabs tells its number, so the desk sees when an old one is still running there. GO: a start is under way
-  var NF = 0, NE = "", VER = 28, GO = 0, VE = "", born = Date.now();
+  var NF = 0, NE = "", VER = 29, GO = 0, VE = "", born = Date.now();
   function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go" && c !== "start") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { GO = 0; top(); warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
   function stop() { paused = false; ending = true; t0 = -1e13; skip = true; hush(); }
   function pause(p) { paused = p; if (el) { if (paused) el.pause(); else if (src) el.play(); } top(); }
