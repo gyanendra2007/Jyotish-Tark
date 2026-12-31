@@ -11,6 +11,9 @@ window.JTNewTarot = function (h) {
   function bubble(who, q, c) { return '<div class="nw-b ' + (c || "") + '"><p>' + esc(who) + "</p><b" + (q.length > 34 ? ' class="m"' : "") + ">" + esc(q) + "</b></div>"; }
   function ask(t) { return '<div class="nw-y">' + esc(t || "One free question for the cards") + '</div><p>Write it in the chat, like this</p><ul class="nw-l nt-q">' + QS[qi++ % QS.length].map(function (q, i) { return '<li style="animation-delay:' + (0.5 + i * 0.7) + 's"><span>' + q + "</span></li>"; }).join("") + "</ul>" + fan(["", "", ""], "low") + (/live/.test(h.cur().shown || "") ? '<div class="nt-u">More private: ' + esc(h.cur().shown) + "</div>" : ""); }
   function priv() { var f = h.cur().fees || {}; return fan(["The High Priestess", "The Star", "The Hermit"], "top") + '<div class="nw-y s nt-p">A private talk with the astrologer</div><div class="nw-g2"><div>30 minutes <b>$' + (f.c30 || 20) + '</b></div><div style="animation-delay:.4s">60 minutes <b>$' + (f.c60 || 35) + "</b></div></div><p>One question here stays free</p>"; }
+  // the paid tarot report of the website (personal-tarot-reading.html)
+  function paid() { return fan(["The Empress", "Ace of Cups", "The Star", "Justice", "Two of Cups"], "top") + '<div class="nw-y s nt-p">Personal tarot reading</div><ul class="nw-l nt-r">' + ["One question, seven cards", "Checked and written by the astrologer", "PDF on WhatsApp within 24 hours"].map(function (x, i) { return '<li style="animation-delay:' + (0.4 + i * 0.5) + 's"><span>' + x + "</span></li>"; }).join("") + "</ul>"; }
+  function sell() { return pi++ % 3 === 2 ? priv() : paid(); }
   function table(s) {
     var b = s.tb, C = b.cards || [], k = "tb" + (s.key || s.q) + (C.length ? C.map(function (c) { return c.e || c.pos; }).join("|") : b.phase);
     h.put(k, function () { return h.head(s.who, s.q) + (C.length ? '<div class="nt-t' + (C.length < 2 ? " one" : "") + '">' + C.map(function (c, i) { return '<div style="animation-delay:' + i * 0.22 + 's"><span>' + esc(c.pos || "") + '</span><div class="fl"><img src="' + BK + '" alt=""><img src="' + esc(c.img) + '" alt=""></div><b></b></div>'; }).join("") + "</div>" : '<div class="nt-d' + (b.phase === "shuffle" ? " go" : "") + '">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<img src="' + BK + '" alt="" style="--i:' + i + '">'; }).join("") + "</div>") + '<div class="nt-n"></div>'; });
@@ -18,8 +21,8 @@ window.JTNewTarot = function (h) {
     var n = h.box().querySelector(".nt-n"), w = [], nt = s.key2 || ""; if (nt && !C.some(function (c) { return c.e === nt; })) w.push(nt); if (s.when) w.push("The cards lean: " + s.when); if (!C.length) w.push(b.phase === "shuffle" ? "Shuffling" : "The deck is ready"); if (b.nums && !C.some(function (c) { return c.up; })) w.push("Which one is yours? Type 1, 2 or 3"); if (n && n.dataset.j !== w.join("|")) { n.dataset.j = w.join("|"); n.innerHTML = w.slice(0, 2).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(""); }
   }
   return {
-    title: "Free Tarot Live", ai: "The voice is AI", seen: function (n) { return n > 2 ? n + " watching" : "Live now"; }, strip: "Private reading or report?<br>Message us on WhatsApp", num: "+91 92364 91389", ask: ask, consult: priv,
-    queue: function () { var s = h.cur(), L = []; if (s.now) L.push(["a", s.now[0], s.now[1], "On the table"]); (s.next || []).slice(0, 3).forEach(function (x, i) { var m = String(x).split(" "); L.push([s.now || i ? "" : "a", m.shift(), m.join(" "), i ? "" : "Next"]); }); L = L.slice(0, 4); L.push(["o", "+", "Your name?", "Ask in the chat"]); return '<div class="nw-y">Who is next?</div><ul class="nw-l">' + L.map(function (l, i) { return '<li class="' + l[0] + '" style="animation-delay:' + i * 0.35 + 's"><b>' + esc(l[1]) + "</b><span>" + esc(l[2]) + "</span><em>" + l[3] + "</em></li>"; }).join("") + "</ul>"; },
+    cls: "t", below: function (b) { return window.JTYesNo(b); }, title: "Free Tarot Live", ai: "The voice is AI", seen: function (n) { return n > 2 ? n + " watching" : "Live now"; }, strip: "Paid tarot reading?<br>Message us on WhatsApp", num: "+91 92364 91389", ask: ask, consult: sell,
+    queue: function () { return h.queue("Who is next?", "On the table", "Next", "Your name?", "Ask in the chat"); },
     paint: function (s) {
       var k = s.kind, q = s.q || "", w = [s.who, /^Part/.test(s.h || "") ? s.h : ""].filter(Boolean).join(" · ");
       if (s.tb) return table(s);
@@ -27,7 +30,7 @@ window.JTNewTarot = function (h) {
       if (k === "game") return h.game(s, (s.bars || []).length < 3 ? fan(FANS[fi % FANS.length], "low") : "");
       if (k === "chat" || k === "jaap") { var own = k === "jaap" || !/^“/.test(q); return h.put("ch" + q + w, function () { return bubble(own ? s.who || "Write it in the chat" : w.replace(/^Live chat · /, ""), q.replace(/[“”]/g, ""), own ? "qq" : "") + fan(["", "", "", "", ""], "low"); }); }
       if (k === "mine") return h.put("mn" + (s.text || ""), function () { return bubble("From the channel", s.text || "") + fan(["The Sun"], "low"); });
-      if (k === "promo") { return h.put("pm" + q, function () { return pi++ % 2 ? priv() : '<div class="nw-y">' + esc(q) + "</div><p>jyotishtark.in/en</p>" + fan(FANS[fi++ % FANS.length], "mid"); }); }
+      if (k === "promo") { return h.put("pm" + q, function () { return pi % 2 ? sell() : (pi++, '<div class="nw-y">' + esc(q) + "</div><p>jyotishtark.in/en</p>" + fan(FANS[fi++ % FANS.length], "mid")); }); }
       if (k === "rite") return h.put("rt" + q, function () { return '<div class="nw-y">' + esc(q) + "</div>" + fan(["The Star", "The Sun", "The Moon"], "mid"); });
       h.put("as" + (k === "idle" ? q : ""), function () { return ask(k === "idle" && !/live/i.test(q) ? q : ""); });
     }
