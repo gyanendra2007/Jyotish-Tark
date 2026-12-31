@@ -482,7 +482,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
     var fab = document.createElement("button");
     fab.type = "button"; fab.id = o.btnId; fab.className = "jtx-fab no-print"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", o.panelId);
     fab.setAttribute("aria-label", L("ज्योतिष एक्सपर्ट खोलें — कुछ भी पूछिए", "Open Jyotish Expert — ask anything"));
-    fab.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 5h15v11H11l-4.500 4v-4h-2z"/><path d="M8 9h8M8 12.200h5"/></svg><span class="jtx-fab-t" data-s="' + L("पूछें", "Ask", "জিজ্ঞাসা") + '"><b>' + L("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b><small>" + L("रोज़ 11 प्रश्न मुफ़्त", "11 free questions a day") + "</small></span>";
+    fab.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 5h15v11H11l-4.500 4v-4h-2z"/><path d="M8 9h8M8 12.200h5"/></svg><span class="jtx-fab-t" data-s="' + L("मुफ़्त पूछें", "Ask free", "ফ্রি জিজ্ঞাসা") + '"><b>' + L("ज्योतिष एक्सपर्ट", "Jyotish Expert") + "</b><small>" + L("रोज़ 11 प्रश्न मुफ़्त", "11 free questions a day") + "</small></span>";
     fabRoom();
     var back = document.createElement("div"); back.className = "jtx-back no-print";
     var panel = document.createElement("div");
@@ -726,6 +726,21 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
   }
   try { expireCards(); } catch (e) { /* */ }
   document.addEventListener("DOMContentLoaded", function () { try { expireCards(); } catch (e) { /* */ } });
+  // "11 free questions a day" above the footer on every page (1 Jan 2027); the button opens the chat
+  function freeAsk() {
+    if (document.getElementById("jtFree") || document.body.hasAttribute("data-no-share") || /\/(jyotish-expert|account|my-report|wallet-admin|malik-[a-z]+|payment[a-z-]*|refund|cancellation|terms-of-service|privacy[a-z-]*|shipping[a-z-]*|disclaimer)\.html$/.test(location.pathname)) return;
+    var f = document.querySelector("footer.jt-footer"); if (!f) return;
+    var BN = document.documentElement.lang === "bn", t = function (h, e, b) { return BN ? b : EN ? e : h; }, st = document.createElement("style"), d = document.createElement("div");
+    st.textContent = "#jtFree{max-width:880px;margin:32px auto 0;padding:0 16px;font-family:Mukta,system-ui,sans-serif}#jtFree>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:18px;border-radius:12px;background:#651A1B;color:#fff}#jtFree p{flex:1 1 260px;min-width:0;margin:0;font-size:16px;line-height:1.5;color:#F3E2C0}#jtFree b{display:block;font-size:20px;font-weight:600;line-height:1.4;color:#fff}" +
+      "#jtFree a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;background:#F3E2C0!important;color:#651A1B!important;font-size:18px;font-weight:600;text-decoration:none}#jtFree a:focus-visible{outline:3px solid #E9C46A;outline-offset:3px}@media (max-width:480px){#jtFree a{width:100%}}";
+    document.head.appendChild(st); d.id = "jtFree"; d.className = "no-print";
+    d.innerHTML = "<div><p><b>" + t("अब रोज़ 11 सवाल मुफ़्त पूछिए", "Now ask 11 questions free every day", "এখন রোজ ১১টি প্রশ্ন বিনামূল্যে করুন") + "</b>" + t("AI ज्योतिषी आपकी कुंडली देखकर उत्तर देता है। लॉगिन नहीं चाहिए।", "Our AI astrologer answers from your own birth chart. No login needed.", "AI জ্যোতিষী আপনার কুণ্ডলী দেখে উত্তর দেয়। লগইন লাগে না।") + '</p><a href="' + siteRoot() + (BN ? "bn/" : EN ? "en/" : "") + 'jyotish-expert.html">' + t("सवाल पूछें", "Ask a question", "প্রশ্ন করুন") + "</a></div>";
+    f.parentNode.insertBefore(d, f);
+    d.querySelector("a").addEventListener("click", function (e) {
+      try { if (window.gtag) window.gtag("event", "free_ask_click", { page: location.pathname }); } catch (x) { /* */ }
+      var b = document.querySelector(".jtx-fab"); if (b && !e.ctrlKey && !e.metaKey) { e.preventDefault(); b.click(); }
+    });
+  }
   // WhatsApp channel strip above the footer on every page
   var CHANNEL = "https://whatsapp.com/channel/0029Vb8h2fV1t90Z79nyAi23";
   window.JT_CHANNEL = CHANNEL;
@@ -969,7 +984,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
     if (DM && DM.addEventListener) DM.addEventListener("change", themeApply);
     themeApply();
   }
-  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { themeUI(); } catch (e) {} try { share(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else helpBot(); offer(); } catch (e) {} }
+  function init() { if (EN) try { enLinks(); } catch (e) {} menu(); try { cheapTag(); } catch (e) {} try { remember(); } catch (e) {} try { tiers(); } catch (e) {} try { var un = document.querySelectorAll("[data-until]"); for (var ui = 0; ui < un.length; ui++) if (Date.now() >= Date.parse(un[ui].getAttribute("data-until"))) un[ui].hidden = true; } catch (e) {} try { mega(); } catch (e) {} try { document.querySelectorAll(".jt-ticker, .jt-nav-offer, .jt-mt-offer").forEach(function (e) { e.remove(); }); } catch (e) {} try { langToggle(); } catch (e) {} try { acctBtn(); acctLoad(); } catch (e) {} try { themeUI(); } catch (e) {} try { share(); } catch (e) {} try { freeAsk(); } catch (e) {} try { channel(); } catch (e) {} try { if (EN) enHelp(); else helpBot(); offer(); } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
