@@ -508,7 +508,7 @@
       window.JTMember.card(box, { q: R.q, why: R.why, from: "tarot", lead: W3("इन्हीं कार्डों से आपके सवाल का पूरा उत्तर: क्या हो रहा है, रुकावट कहाँ है और अब क्या करें। सवाल और कार्ड सँभालकर रखे हैं।", "The full answer from these same cards: what is happening, where it is stuck and what to do now. Your question and cards are kept.", "এই কার্ডগুলি থেকেই আপনার প্রশ্নের পুরো উত্তর: কী হচ্ছে, কোথায় আটকে আছে আর এখন কী করবেন। প্রশ্ন ও কার্ড রাখা আছে।"), done: retry });
     };
     if (window.JTMember) return show();
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=6"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=7"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
   }
   function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); if (R.pend) run(host, R.pend.t, R.pend); else run(host, R.q); }
   function loadScript(src) {

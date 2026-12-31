@@ -213,7 +213,7 @@
     phone: "+91 9236491389",
     waNumber: "919236491389",
     site: "jyotishtark.in",
-    email: "jyotishtark@gmail.com",
+    email: "contact@jyotishtark.in",
     acharyaHi: "आचार्य ज्ञानेन्द्र सिंह तोमर",
     acharyaEn: "Acharya Gyanendra Singh Tomar",
     fullPrice: "₹299",

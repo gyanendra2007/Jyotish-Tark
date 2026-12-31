@@ -1115,7 +1115,7 @@
   var RX_GEN = /क्या (है|होता|होती|होते|हैं)|किसे कहते|मतलब|अर्थ|परिभाषा|कैसे (बनता|बनती|निकाल|देख|करते|पढ़)|विधि|कथा|कहानी|आरती|चालीसा|पंचांग|तिथि|राहु ?काल|चौघड़िया|एकादशी|त्योहार|मुहूर्त|वेबसाइट|साइट|भुगतान|कीमत|रिपोर्ट|লগইন|পঞ্জিকা|মানে|\b(what (is|are|does)|meaning|means|kya (hai|hota|hoti|hote|hain)|matlab|kaise (banta|nikal|karte)|vidhi|katha|aarti|chalisa|panchang|tithi|rahu ?kaal|ekadashi|festival|muhurat|website|payment|price|refund|membership|login|report|difference|how (is|are|does|do) )\b/i;
   function personal(q) { return RX_ILL.test(q) || RX_DOUBT.test(q) || typedBirth(q) ? false : RX_ME.test(q) && (RX_LIFE.test(q) || RX_WHEN.test(q) || /कुंडली|दशा|राशि|लग्न|योग|दोष|उपाय|kundali|kundli|chart|dasha|rashi|upay|remed/i.test(q)) || RX_LIFE.test(q) && RX_WHEN.test(q) && !RX_GEN.test(q); }
   function general(q) { return !RX_ME.test(q) && RX_GEN.test(q) || /^\s*(hi+|hello|hey|namaste|namaskar|pranam|नमस्ते|नमस्कार|प्रणाम|নমস্কার|ok|okay|thanks?|thank you|धन्यवाद|शुक्रिया|dhanyavaad|ধন্যবাদ)[\s!.।🙏]*$/i.test(q); }
-  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=6"]]).then(function () { return window.JTMember; }); }
+  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=7"]]).then(function () { return window.JTMember; }); }
   var meTried = 0, gating = 0;
   function gate(q) {   // true = the question waits for the birth details (or for the membership)
     var own = S.pfix === "kp" || S.pfix === "num", pid = pickPersona(q);

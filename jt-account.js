@@ -151,7 +151,7 @@
       '<p class="ja-del">' + T("खाता बंद करना है? ", "Want to close your account? ") + '<button type="button" data-a="del">' + T("खाता और सहेजा डेटा हटाएँ", "Delete my account and saved data") + '</button><span id="jaDel"></span></p>';
     charts_(); rashi_(); orders_(); attach_(); add_();
     (function () { var m = host.querySelector("#jaW"), go = function () { window.JTWallet.panel(m); }; if (window.JTWallet) return go(); var s = document.createElement("script"); s.src = ROOT + "jt-wallet.js?v=2"; s.onload = go; document.head.appendChild(s); })();
-    (function () { var m = host.querySelector("#jaM"), go = function () { window.JTMember.account(m); }; if (window.JTMember) return go(); var s = document.createElement("script"); s.src = ROOT + "jt-member.js?v=6"; s.onload = go; document.head.appendChild(s); })();
+    (function () { var m = host.querySelector("#jaM"), go = function () { window.JTMember.account(m); }; if (window.JTMember) return go(); var s = document.createElement("script"); s.src = ROOT + "jt-member.js?v=7"; s.onload = go; document.head.appendChild(s); })();
     host.onclick = function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return;
       var k = b.dataset.a;

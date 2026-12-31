@@ -29,7 +29,7 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 {L('about.html','About us')}
 
 ## Contact
-- WhatsApp / phone: +91 92364 91389 (https://wa.me/919236491389) · Email: jyotishtark@gmail.com
+- WhatsApp / phone: +91 92364 91389 (https://wa.me/919236491389) · Email: contact@jyotishtark.in
 - Sarojini Nagar, Lucknow, India: meetings by appointment only
 {L('contact.html','Contact page')}
 
@@ -96,6 +96,7 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 {L('love-marriage-ke-yog.html','Love marriage yogas in a kundali')}
 {L('tarot.html','Free tarot reading','78 cards')}
 {L('yes-no-tarot.html','Yes or no tarot')}
+- [Live kundali on YouTube, ask in Hindi](https://jyotishtark.in/live.html) · [English](https://jyotishtark.in/en/live.html) · [Live tarot in English](https://jyotishtark.in/en/live-tarot.html): send a question privately for the live show, free
 {L('aaj-ka-tarot.html','Tarot card of the day','one card a day: relationships, work, money and one piece of advice')}
 {L('personal-tarot-reading.html','Tarot report by the astrologer','one question, seven cards, corrected and completed by the astrologer, PDF on WhatsApp within 24 hours, ₹49')}
 {L('birth-sky-poster.html','Birth sky poster')}

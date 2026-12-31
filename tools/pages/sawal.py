@@ -65,7 +65,7 @@ for F, langs in D.items():
     <section class="rp-s"><h2>{fq}</h2>{''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in d['q'])}</section>
     <section class="rp-s"><h2>{more}</h2><ul class="rp-ls">{''.join(f'<li><a href="{P}{f}"><span><b>{b}</b>' + (f'<small>{c}</small>' if c else '') + f'</span></a></li>' for f, b, c in rows)}</ul><p class="rp-sm rp-note">{by}</p></section>
 </main>'''
-        ld = {"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": url, "url": url, "headline": d['h'], "description": d['d'], "inLanguage": {'hi': 'hi', 'en': 'en', 'bn': 'bn-IN'}[l], "datePublished": "2027-01-03", "author": {"@type": "Person", "name": "Gyanendra Singh Tomar", "url": "https://jyotishtark.in/about.html"}},
+        ld = {"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": url, "url": url, "headline": d['h'], "description": d['d'], "inLanguage": {'hi': 'hi', 'en': 'en', 'bn': 'bn-IN'}[l], "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Gyanendra Singh Tomar", "url": "https://jyotishtark.in/about.html"}},
             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": hn, "item": "https://jyotishtark.in/" + P}, {"@type": "ListItem", "position": 2, "name": d['h'], "item": url}]},
             {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in d['q']]}]}
         def one(rx, new):

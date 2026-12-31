@@ -25,7 +25,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <meta charset="UTF-8">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VC4FKQ0TT4"></script>
 <script>window.dataLayer = window.dataLayer || [];function gtag(){{dataLayer.push(arguments);}}gtag('js', new Date());gtag('config', 'G-VC4FKQ0TT4');</script>
-<script src="../jt-analytics.js?v=6" defer></script>
+<script src="../jt-analytics.js?v=7" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
   <meta name="description" content="{desc}">
@@ -50,7 +50,7 @@ def head(slug, hi_slug, title, desc, ld=None, noindex=False):
   <link rel="stylesheet" href="../tailwind.css?v=1">
   <link rel="stylesheet" href="../jt-theme.css?v=35">
   <link rel="stylesheet" href="../rashi.css?v=5">
-  <script src="../jt-site.js?v=302" defer></script>
+  <script src="../jt-site.js?v=303" defer></script>
 <script>/*jt-theme*/(function(){{try{{var t=localStorage.getItem("jt_theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches,h=document.documentElement;h.style.colorScheme=d?"dark":"light";if(d){{h.classList.add("jtd");document.write("<script src='/jt-dark.js?v=5'></scr"+"ipt>")}}}}catch(e){{}}}})()</script>
 </head>
 <body>'''
@@ -214,10 +214,10 @@ CONSULT = f'''<main id="main" class="rs-page fx-page">
   <section class="rs-sec"><h2>How booking works</h2><ol class="fx-steps">
     <li><strong>Choose an option</strong> above and tap “Choose a time and pay”.</li>
     <li><strong>Pick a free time and fill your details</strong>: name, WhatsApp number, date, time and place of birth. Times are India time (IST, UTC+5:30).</li>
-    <li><strong>Pay online</strong>: UPI, Indian cards or net banking. The booking is confirmed as soon as you pay. Outside India, email jyotishtark@gmail.com to pay by PayPal or Wise.</li>
+    <li><strong>Pay online</strong>: UPI, Indian cards or net banking. The booking is confirmed as soon as you pay. Outside India, email contact@jyotishtark.in to pay by PayPal or Wise.</li>
     <li><strong>Take the call</strong>: the astrologer calls you on WhatsApp at that time. You can change the time on your booking page up to 4 hours before. If no time is shown or none suits you, the astrologer contacts you after payment and fixes one.</li></ol></section>
   <section class="rs-sec" id="faq"><h2>Frequently asked questions</h2><div class="rs-faq">
-    <details><summary>When do I pay?</summary><p>Every consultation is paid in advance, online on this page (UPI, Indian cards or net banking). You choose the call time while paying. If you are outside India, please email jyotishtark@gmail.com to pay by PayPal or Wise.</p></details>
+    <details><summary>When do I pay?</summary><p>Every consultation is paid in advance, online on this page (UPI, Indian cards or net banking). You choose the call time while paying. If you are outside India, please email contact@jyotishtark.in to pay by PayPal or Wise.</p></details>
     <details><summary>Can I change my appointment date?</summary><p>Yes. In-person appointments can be moved with 48 hours’ notice. The advance payment is not refunded — only the date can be changed.</p></details>
     <details><summary>What should I keep ready for the call?</summary><p>Your date of birth, the exact time of birth (as accurate as possible), place of birth, and your two or three main questions.</p></details>
     <details><summary>Does a consultation guarantee results?</summary><p>No. Astrology offers guidance, not guarantees. For health, legal or financial decisions please consult a doctor, lawyer or financial adviser. Full terms: <a href="../terms-of-service.html">Terms</a> · <a href="../cancellation.html">Cancellation</a> · <a href="../refund.html">Refund</a></p></details>

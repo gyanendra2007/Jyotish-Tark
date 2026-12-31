@@ -32,7 +32,7 @@
   });
   mail.addEventListener("click", function () {
     var t = text(); if (!t) return; ga("email_form");
-    location.href = "mailto:jyotishtark@gmail.com?subject=" + encodeURIComponent("Jyotish Tark" + (tp.value ? ": " + tp.options[tp.selectedIndex].getAttribute("data-en") : "")) + "&body=" + encodeURIComponent(t);
+    location.href = "mailto:contact@jyotishtark.in?subject=" + encodeURIComponent("Jyotish Tark" + (tp.value ? ": " + tp.options[tp.selectedIndex].getAttribute("data-en") : "")) + "&body=" + encodeURIComponent(t);
     done(T("ईमेल ऐप में संदेश तैयार है। वहाँ भेजें दबाइए।", "Your message is ready in your mail app. Send it from there.", "ইমেল অ্যাপে বার্তা তৈরি আছে। সেখান থেকে পাঠান।"));
   });
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-ct]"); if (a) ga(a.getAttribute("data-ct")); });
