@@ -134,9 +134,9 @@ Until the key is added, the chat politely sends people to WhatsApp.
 - Cancelling a website booking does not return money by itself: refund it in Razorpay → Payments.
 
 ## Chat membership: ₹1 for a day, then ₹99 a month (26 Dec 2026)
-- Works by itself with Razorpay Subscriptions (the plan is made on first use, script property `RZP_PLAN_MEMBER`). Google sign-in, 30 questions a day, at most 12 months, one ₹1 day per account and phone. Tarot: 3 questions free without login.
+- Works by itself with Razorpay Subscriptions (the plan is made on first use, script property `RZP_PLAN_MEMBER`). Google sign-in, 30 questions a day, at most 12 months, one ₹1 day per account and phone. 11 questions a day free without login, 11 more for tarot.
 - Sheet **AI Members**: one row per member (status, open until, questions today, refund). An email comes when someone joins or stops. "₹1 back" is refunded by itself; if Razorpay refuses, an email asks you to do it by hand.
-- Constants at `memStart` in Code.gs: `MEM_DAY`, `MEM_TRIAL_H`, `TAROT_FREE`. `MEMBER_ON = false` brings the old way back (11 free, then ₹11; the website card would have to be changed too).
+- Constants at `memStart` in Code.gs: `MEM_DAY`, `MEM_TRIAL_H`; free questions a day: `AI_FREE_DAY` above `aiQuota`. `MEMBER_ON = false` brings the old way back (11 free, then ₹11; the website card would have to be changed too).
 - `{"action":"mem","op":"check"}` says whether Razorpay accepts the trial (it makes one and cancels it, nobody pays).
 - Older ₹11 questions and friend gifts still work; counts are in **AI Quota** (`tarot:`, `ord:`).
 - Script property `AI_FREE_ALL` = `1` turns the limit off for everyone (for a promotion or if something goes wrong).

@@ -625,9 +625,26 @@ function aqRow(key) {
 }
 function aqBump(key) {
   if (key.indexOf("mem:") === 0) return memBump(key.slice(4));
+  if (key.indexOf("day:") === 0) return dayBump(key);
   if (key.indexOf("rq:") === 0) return rfSpend(key.slice(3), 5, 1);
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try { const r = aqRow(key); if (r.row) r.sh.getRange(r.row, 2, 1, 2).setValues([[r.used + 1, new Date()]]); else r.sh.appendRow([key, 1, new Date()]); }
+  finally { lock.releaseLock(); }
+}
+// Since 1 Jan 2027 (decided by the site owner): AI_FREE_DAY questions a day are free, tarot and all the other experts counted apart, new at midnight
+// Indian time. Rows "day:tarot:sid:<browser id>" and "day:chat:acct:<email>"; "Updated" says which day the number is for. A signed-in visitor is counted
+// on the browser and on the account, so that signing in does not start the day again.
+const AI_FREE_DAY = 11;
+function dayUsed(r) { const u = r.row ? r.sh.getRange(r.row, 3).getValue() : ""; return u && Utilities.formatDate(new Date(u), "Asia/Kolkata", "yyyyMMdd") === Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd") ? r.used : 0; }
+function freeDay(b, who, sid) {
+  const k = "day:" + (b.mode === "tarot" || b.persona === "tara" ? "tarot" : "chat") + ":", keys = [k + "sid:" + sid];
+  if (who) keys.push(k + "acct:" + String(who.v[0]).toLowerCase());
+  const used = Math.max.apply(null, keys.map(function (x) { return dayUsed(aqRow(x)); }));
+  return { key: keys.join("|"), left: Math.max(0, AI_FREE_DAY - used) };
+}
+function dayBump(key) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { key.split("|").forEach(function (k) { const r = aqRow(k); if (r.row) r.sh.getRange(r.row, 2, 1, 2).setValues([[dayUsed(r) + 1, new Date()]]); else r.sh.appendRow([k, 1, new Date()]); }); SpreadsheetApp.flush(); }
   finally { lock.releaseLock(); }
 }
 function aiQuota(b) {
@@ -651,7 +668,7 @@ function aiQuota(b) {
     const gift = rfRow(rfWho(b)), gl = gift.v ? num0(gift.v[4]) - num0(gift.v[5]) : 0;
     const m = who ? memSync(String(who.v[0]).toLowerCase(), false) : null;
     if (m && m.active && m.used < MEM_DAY) return { ok: true, key: "mem:" + String(who.v[0]).toLowerCase(), left: MEM_DAY - m.used - 1, mem: true };
-    if (b.mode === "tarot" || b.persona === "tara") { const tu = aqRow("tarot:" + fkey).used; if (tu < TAROT_FREE) return { ok: true, key: "tarot:" + fkey, left: TAROT_FREE - tu - 1 + credits + gl }; }
+    const fd = freeDay(b, who, sid); if (fd.left > 0) return { ok: true, key: fd.key, left: fd.left - 1 };
     if (gl > 0) return { ok: true, key: "rq:" + gift.v[0], left: gl - 1 + credits };
     if (use) return { ok: true, key: use, left: credits - 1 };
     return { ok: false, error: m && m.active ? "day" : "pay", mem: true, signed: !!who, trial: MEM_AUTO && (!m || m.trial_ok), more: !!(m && m.more) };
@@ -669,9 +686,9 @@ function aiQuota(b) {
 // which is offered only after a 3-day (or longer) pack has ended. MEM_AUTO = false: nobody new gets the auto-pay below; the ones that run go on and can be stopped.
 // ₹1 for one day, then ₹99 a month by Razorpay auto-pay, MEM_DAY questions a day, at most SUB_MONTHS months. Signed-in accounts only.
 // The ₹1 is an add-on of the subscription and the first ₹99 is taken MEM_TRIAL_H hours later (start_at). One trial per account and per phone.
-// "I don't like it" during the trial: the auto-pay is cancelled and the ₹1 goes back by itself. Tarot: TAROT_FREE questions without login.
+// "I don't like it" during the trial: the auto-pay is cancelled and the ₹1 goes back by itself. Free for everyone, without login: AI_FREE_DAY tarot questions and AI_FREE_DAY other questions a day (see freeDay).
 // MEMBER_ON = false brings back the older "11 free questions, then ₹11" way.
-const MEMBER_ON = true, MEM_AUTO = false, MEM_DAY = 30, MEM_TRIAL_H = 24, MEM_GRACE = 2 * 864e5, TAROT_FREE = 3, SHEET_MEM = "AI Members";
+const MEMBER_ON = true, MEM_AUTO = false, MEM_DAY = 30, MEM_TRIAL_H = 24, MEM_GRACE = 2 * 864e5, SHEET_MEM = "AI Members";
 const MHEAD = ["Email", "Name", "Phone", "Order ID", "Subscription", "Status", "Trial taken", "Trial ends", "Open until", "Next charge", "Day", "Used that day", "Questions in all", "Months paid", "Refund", "Checked", "Started", "Long pack"];
 function memPlan() {
   const pr = PropertiesService.getScriptProperties(), id = String(pr.getProperty("RZP_KEY_ID") || ""), m = String(pr.getProperty("RZP_PLAN_MEMBER") || "").split("|");
@@ -827,7 +844,7 @@ function memAct(b) {
   if (op === "stop") return who ? memStop(email, b.back === true) : { ok: false, error: "session" };
   if (op === "info") {
     const m = who ? memSync(email, b.fresh === true) : memOut(null), o = { ok: true, on: MEMBER_ON, signed: !!who, mem: m, price: PRODUCTS.member.inr, months: SUB_MONTHS };
-    if (!m.active) { const q = aiQuota({ token: b.token, sid: b.sid, aiq: b.aiq, owner: b.owner }); o.can = !!q.ok; }   // gift or older ₹11 questions, or the owner
+    if (!m.active) { const q = aiQuota({ token: b.token, sid: b.sid, aiq: b.aiq, owner: b.owner, persona: b.persona }); o.can = !!q.ok; }   // gift or older ₹11 questions, or the owner
     else o.can = m.used < MEM_DAY;
     if (who && !m.active) try { o.wallet = wBal(email).INR; } catch (x) { /* the wallet is optional */ }
     o.p1 = PRODUCTS.chata.inr; o.p3 = PRODUCTS.chatd.inr; o.p14 = PRODUCTS.chatf.inr;

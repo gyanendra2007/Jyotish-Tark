@@ -367,11 +367,11 @@
     var fb = host.querySelector(".tt-ai-fb");
     if (fb) fb.hidden = R.state !== "fb" && !R.slow && !(R.state === "pay" && R.thread.length < 2);
     w.hidden = R.state === "fb";
-    // the 3 full answers are used: the short meaning of the cards stays free and comes first, the offer after it
+    // today's free full answers are used: the short meaning of the cards stays free and comes first, the offer after it
     var over = R.state === "pay" && R.thread.length < 2 && fb && !hardQ(R.q), nt = host.querySelector(".tt-over"), dayOut = R.why && R.why.error === "day";
     if (over) {
       if (!nt) { nt = el('<section class="tt-panel tt-over" data-no-en></section>'); fb.insertAdjacentElement("beforebegin", nt); }
-      nt.innerHTML = dayOut ? "<p>" + esc(W3("आज के 30 पूरे उत्तर हो चुके हैं। नीचे इन कार्डों का छोटा मतलब है।", "Today's 30 full answers are used. The short meaning of these cards is below.", "আজকের 30টি পুরো উত্তর শেষ। নিচে এই কার্ডগুলির ছোট অর্থ।")) + "</p>" : "<h3 class=\"tt-over-h\">" + esc(W3("आपके 3 मुफ़्त पूरे उत्तर हो चुके हैं", "Your 3 free full answers are used", "আপনার 3টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("आपके सवाल में कोई गलती नहीं है, दोबारा पूछने की ज़रूरत नहीं। नीचे इन कार्डों का छोटा मतलब मुफ़्त है, और उसके बाद पूरा उत्तर पाने का तरीक़ा।", "Nothing is wrong with your question and there is no need to ask it again. The short meaning of these cards is free below, and after it, how to get the full answer.", "আপনার প্রশ্নে কোনো ভুল নেই, আবার জিজ্ঞেস করতে হবে না। নিচে এই কার্ডগুলির ছোট অর্থ বিনামূল্যে, তারপর পুরো উত্তর পাওয়ার উপায়।")) + "</p>";
+      nt.innerHTML = dayOut ? "<p>" + esc(W3("आज के 30 पूरे उत्तर हो चुके हैं। नीचे इन कार्डों का छोटा मतलब है।", "Today's 30 full answers are used. The short meaning of these cards is below.", "আজকের 30টি পুরো উত্তর শেষ। নিচে এই কার্ডগুলির ছোট অর্থ।")) + "</p>" : "<h3 class=\"tt-over-h\">" + esc(W3("आज के 11 मुफ़्त पूरे उत्तर हो चुके हैं", "Today's 11 free full answers are used", "আজকের 11টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("आपके सवाल में कोई गलती नहीं है, दोबारा पूछने की ज़रूरत नहीं। नीचे इन कार्डों का छोटा मतलब मुफ़्त है, और उसके बाद पूरा उत्तर पाने का तरीक़ा।", "Nothing is wrong with your question and there is no need to ask it again. The short meaning of these cards is free below, and after it, how to get the full answer.", "আপনার প্রশ্নে কোনো ভুল নেই, আবার জিজ্ঞেস করতে হবে না। নিচে এই কার্ডগুলির ছোট অর্থ বিনামূল্যে, তারপর পুরো উত্তর পাওয়ার উপায়।")) + "</p>";
       if (fb.nextElementSibling !== w) fb.insertAdjacentElement("afterend", w);
     } else if (nt) { nt.remove(); if (fb) fb.insertAdjacentElement("beforebegin", w); }
     var h = "";
@@ -384,7 +384,7 @@
       if (m.r === "a") { var u = R.thread[i - 1] || {}; h += R.state === "care" && i === R.thread.length - 1 ? md(m.t) : lay(m.t, turnPicked(i === 1 ? { d: R.d } : u), hardQ(u.q0 || u.t || R.q)); }
     });
     if (R.state === "wait") h += '<div class="tt-ai-load"><i></i><span>' + esc(R.thread.length < 2 ? T("आपके सवाल के लिए रीडिंग लिखी जा रही है, करीब 15 सेकंड", "Writing the reading for your question, about 15 seconds") : T("उत्तर लिखा जा रहा है…", "Writing the answer…")) + "</span></div>" + waitCards();
-    if (R.state === "pay" && R.pend && R.pend.d) h += '<p class="tt-ai-u">' + esc(R.pend.t) + "</p>" + (dayOut || hardQ(R.pend.t) ? "" : '<div class="tt-over"><h3 class="tt-over-h">' + esc(W3("आपके 3 मुफ़्त पूरे उत्तर हो चुके हैं", "Your 3 free full answers are used", "আপনার 3টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("सवाल में कोई गलती नहीं है। इस सवाल के लिए निकले कार्ड और उनका छोटा मतलब मुफ़्त है:", "Nothing is wrong with your question. The cards drawn for it and their short meaning are free:", "প্রশ্নে কোনো ভুল নেই। এই প্রশ্নের জন্য ওঠা কার্ড ও তাদের ছোট অর্থ বিনামূল্যে:")) + "</p></div>") + cardList(R.pend.d);
+    if (R.state === "pay" && R.pend && R.pend.d) h += '<p class="tt-ai-u">' + esc(R.pend.t) + "</p>" + (dayOut || hardQ(R.pend.t) ? "" : '<div class="tt-over"><h3 class="tt-over-h">' + esc(W3("आज के 11 मुफ़्त पूरे उत्तर हो चुके हैं", "Today's 11 free full answers are used", "আজকের 11টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("सवाल में कोई गलती नहीं है। इस सवाल के लिए निकले कार्ड और उनका छोटा मतलब मुफ़्त है:", "Nothing is wrong with your question. The cards drawn for it and their short meaning are free:", "প্রশ্নে কোনো ভুল নেই। এই প্রশ্নের জন্য ওঠা কার্ড ও তাদের ছোট অর্থ বিনামূল্যে:")) + "</p></div>") + cardList(R.pend.d);
     if (R.state === "pay") h += '<div class="tt-ai-payhost"></div>';
     if (R.state === "ok" || R.state === "err" || R.state === "care") {
       if (R.state === "err") h += '<p class="tt-ai-err">' + esc(R.err || "") + "</p>" + (R.pend ? '<p class="tt-ai-u">' + esc(R.pend.t) + '</p><p><button type="button" class="tt-btn" data-again="1">' + esc(W3("फिर कोशिश करें", "Try again", "আবার চেষ্টা করুন")) + "</button></p>" : "");
@@ -485,15 +485,16 @@
     });
   }
   // the line under the "pick cards" button says how things stand before the next question is asked, not after
+  function today() { return new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10); }   // the free answers are counted per day, Indian time
   function leftNote(n) {
-    try { if (n === undefined) localStorage.removeItem("jt-tleft"); else localStorage.setItem("jt-tleft", String(n)); } catch (e) { /* */ }
+    try { if (n === undefined) localStorage.removeItem("jt-tleft"); else localStorage.setItem("jt-tleft", n + "|" + today()); } catch (e) { /* */ }
     var p = document.querySelector(".tt-note[data-tt-hi]"); if (!p) return; p.dataset.h0 = p.dataset.h0 || p.dataset.ttHi; p.dataset.e0 = p.dataset.e0 || p.dataset.ttEn; p.dataset.t0 = p.dataset.t0 || p.textContent;
     var h = p.dataset.h0, e = p.dataset.e0, b = p.dataset.t0;
-    if (n === 0) { h = "कार्ड और छोटा मतलब मुफ़्त। आपके 3 मुफ़्त पूरे उत्तर हो चुके हैं।"; e = "Cards and a short meaning are free. Your 3 free full answers are used."; b = "কার্ড ও ছোট অর্থ বিনামূল্যে। আপনার 3টি বিনামূল্যের পুরো উত্তর শেষ।"; }
+    if (n === 0) { h = "कार्ड और छोटा मतलब मुफ़्त। आज के 11 मुफ़्त पूरे उत्तर हो चुके हैं, कल फिर 11 मिलेंगे।"; e = "Cards and a short meaning are free. Today's 11 free full answers are used; you get 11 more tomorrow."; b = "কার্ড ও ছোট অর্থ বিনামূল্যে। আজকের 11টি বিনামূল্যের পুরো উত্তর শেষ, কাল আবার 11টি পাবেন।"; }
     else if (n > 0) { h = "मुफ़्त, बिना लॉगिन। " + n + (n === 1 ? " पूरा उत्तर और मिलेगा।" : " पूरे उत्तर और मिलेंगे।"); e = "Free, no login. " + n + " full answer" + (n > 1 ? "s" : "") + " left."; b = "বিনামূল্যে, লগইন ছাড়া। আরও " + n + "টি পুরো উত্তর পাবেন।"; }
     p.dataset.ttHi = h; p.dataset.ttEn = e; p.textContent = BNP ? b : en() ? e : h;
   }
-  (function () { var v = null; try { v = localStorage.getItem("jt-tleft"); } catch (e) { /* */ } if (v !== null && /^[0-2]$/.test(v)) { var go = function () { leftNote(+v); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); } })();
+  (function () { var v = null; try { v = localStorage.getItem("jt-tleft"); } catch (e) { /* */ } if (v !== null && /^[0-2]\|/.test(v) && v.split("|")[1] === today()) { var go = function () { leftNote(+v.charAt(0)); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); } })();
   function follow(q, host, chip) {
     if (!R || R.state === "wait") return;
     var cw = care(q);
@@ -501,14 +502,14 @@
     run(host, q, null, chip);
   }       // every new question gets its own fresh cards
 
-  // ---------- after the 3 free questions: the site's chat membership (jt-member.js) ----------
+  // ---------- after the free questions of the day: the site's chat membership (jt-member.js) ----------
   function payCard(host) {
     host.innerHTML = '<div class="tt-ai-mem"></div>'; var box = host.firstElementChild;
     var show = function () {
       window.JTMember.card(box, { q: R.q, why: R.why, from: "tarot", lead: W3("इन्हीं कार्डों से आपके सवाल का पूरा उत्तर: क्या हो रहा है, रुकावट कहाँ है और अब क्या करें। सवाल और कार्ड सँभालकर रखे हैं।", "The full answer from these same cards: what is happening, where it is stuck and what to do now. Your question and cards are kept.", "এই কার্ডগুলি থেকেই আপনার প্রশ্নের পুরো উত্তর: কী হচ্ছে, কোথায় আটকে আছে আর এখন কী করবেন। প্রশ্ন ও কার্ড রাখা আছে।"), done: retry });
     };
     if (window.JTMember) return show();
-    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=5"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-member.js?v=6"; s.onload = show; s.onerror = function () { box.textContent = T("इंटरनेट की समस्या है, पेज दोबारा खोलिए।", "Connection problem: please reopen the page."); }; document.head.appendChild(s);
   }
   function retry() { var host = $("#ttReading"); if (!R || !host) return; ss("jt-aiq-from", null); if (R.pend) run(host, R.pend.t, R.pend); else run(host, R.q); }
   function loadScript(src) {

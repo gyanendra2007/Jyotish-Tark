@@ -76,20 +76,20 @@
   function section(el) {
     el.classList.add("jx"); if (!el.id) el.id = "jhExperts";
     el.innerHTML = '<div class="jh-wrap"><span class="jx-k">' + T("ज्योतिष तर्क के विशेषज्ञ", "JYOTISH TARK'S EXPERTS") + "</span><h2>" + T("आज किससे पूछेंगे?", "Whom will you ask today?") + "</h2>" +
-      '<p class="jx-sub">' + T("अपने सवाल के विशेषज्ञ चुनें", "Pick the expert for your question") + ' · <span class="jx-free">' + T("पहली झलक मुफ़्त", "First look free") + "</span></p>" +
+      '<p class="jx-sub">' + T("अपने सवाल के विशेषज्ञ चुनें", "Pick the expert for your question") + ' · <span class="jx-free">' + T("रोज़ 11 प्रश्न मुफ़्त", "11 free questions a day") + "</span></p>" +
       '<div class="jx-row">' + ORDER.map(function (id) { return cardHTML(id, true); }).join("") + "</div>" +
       '<p class="jx-note">' + T("आपकी कुंडली जोड़ने पर उत्तर आपकी अपनी कुंडली से आते हैं।", "Add your chart and the answers come from your own kundali.") + "</p></div>";
     bind(el);
   }
   function strip(el) {
     el.className = (el.className + " jx-strip").trim();
-    el.innerHTML = "<span>" + ORDER.map(function (id) { return '<i style="background:' + X[id].c + '" aria-hidden="true">' + X[id].i + "</i>"; }).join("") + "</span><b>" + T("AI विशेषज्ञों से पूछें, पहली झलक मुफ़्त →", "Ask our AI experts, first look free →") + "</b>";
+    el.innerHTML = "<span>" + ORDER.map(function (id) { return '<i style="background:' + X[id].c + '" aria-hidden="true">' + X[id].i + "</i>"; }).join("") + "</span><b>" + T("AI विशेषज्ञों से पूछें, रोज़ 11 प्रश्न मुफ़्त →", "Ask our AI experts, 11 free questions a day →") + "</b>";
     el.addEventListener("click", function () { track("expert_strip_click", {}); });
   }
   function one(el) {
     var id = el.getAttribute("data-jt-expert"), x = X[id]; if (!x) return;
     el.className = (el.className + " jx-one no-print").trim();
-    el.innerHTML = '<div class="jx-av" style="background:' + x.c + '" aria-hidden="true">' + x.i + "</div><div><b>" + esc(T(x.n[0] + " से पूछें", "Ask " + x.n[1])) + "</b><small>" + esc(T(x.r[0], x.r[1])) + " · " + T("पहली झलक मुफ़्त", "First look free") + '</small><div class="jx-qs">' +
+    el.innerHTML = '<div class="jx-av" style="background:' + x.c + '" aria-hidden="true">' + x.i + "</div><div><b>" + esc(T(x.n[0] + " से पूछें", "Ask " + x.n[1])) + "</b><small>" + esc(T(x.r[0], x.r[1])) + " · " + T("रोज़ 11 प्रश्न मुफ़्त", "11 free questions a day") + '</small><div class="jx-qs">' +
       x.q.map(function (q) { return '<button type="button" class="jx-q" data-x="' + id + '" data-q="' + esc(T(q[0], q[1])) + '">💬 ' + esc(T(q[0], q[1])) + "</button>"; }).join("") + "</div></div>";
     bind(el);
   }

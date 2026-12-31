@@ -1,8 +1,8 @@
 /* Jyotish Tark: the chat packs. ₹11 for 1 day, ₹29 for 3 days, one payment, nothing renews; ₹99 for 14 days is offered only after a
-   3-day (or longer) pack has ended. 30 questions a day; Google sign-in. The older ₹1 + ₹99 auto-pay is no longer sold (29 Dec 2026),
+   3-day (or longer) pack has ended. Sold after the 11 free questions of the day. 30 questions a day; Google sign-in. The older ₹1 + ₹99 auto-pay is no longer sold (29 Dec 2026),
    but those who have it keep it and can stop it on the account page.
    JTMember.info(fresh)          → what the server says (cached for a minute)
-   JTMember.can()                → true when the visitor may ask now (a pack, a gift, older bought questions, the owner)
+   JTMember.can()                → true when the visitor may ask now (free questions left today, a pack, a gift, older bought questions, the owner)
    JTMember.card(host, {q, why, done}) → the offer: sign in, choose a pack, pay. done() runs once the chat is open
    JTMember.account(host)        → the card on the account page
    The server (create / passOpen / passMore / memStop in tools/apps-script/Code.gs) decides the price and who may buy what. */
@@ -24,12 +24,17 @@ window.JTMember = window.JTMember || (function () {
     return new Promise(function (y, n) { var s = document.createElement("script"); s.src = src; s.async = true; s.onload = function () { y(); }; s.onerror = function () { n(new Error("load")); }; document.head.appendChild(s); });
   }
   var last = null, at = 0, forTok = "";
-  function info(fresh) {
+  function info(fresh, tara) {
+    if (tara) return mem("info", { fresh: !!fresh, persona: "tara" });   // tarot has its own free questions
     if (!fresh && last && Date.now() - at < 60000 && forTok === token()) return Promise.resolve(last);
     var t = token();
     return mem("info", { fresh: !!fresh }).then(function (r) { if (r && r.ok) { last = r; at = Date.now(); forTok = t; } return r || {}; });
   }
+  // 11 questions a day are free for everyone; the server counts them. out() notes that today's are used, until midnight Indian time
+  function today() { return new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 10); }
+  function out() { last = null; ls("jt-free-out", today()); }
   function can() {
+    if (ls("jt-free-out") !== today()) return Promise.resolve(true);
     if (!token() && !orders().length && !ls("jt-owner") && ls("jt-gift") !== "1" && ls("jt-refer-on") !== "1" && ls("jt-refq") !== "1") return Promise.resolve(false);
     return info().then(function (r) { return !r.ok || r.on === false || !!r.can; }, function () { return true; });   // no reply: the server decides on the question itself
   }
@@ -80,21 +85,22 @@ window.JTMember = window.JTMember || (function () {
     var pick = LIST.indexOf(o.pick) >= 0 ? o.pick : LIST[0];
     ga("member_card", { signed: signed ? 1 : 0, more: more ? 1 : 0, from: o.from || "" });
     var opt = function (v) { var p = PACK[v]; return '<label class="p"><input type="radio" name="jtmW" value="' + v + '"' + (pick === v ? " checked" : "") + "><span><b><i>₹" + p.inr + "</i>" + T.apply(null, p.n) + "</b><small>" + T.apply(null, p.t) + "</small></span></label>"; };
-    host.innerHTML = '<div class="jtm"><h4 tabindex="-1">' + (o.title || (o.q ? T("इस सवाल का पूरा उत्तर", "The full answer to this question", "এই প্রশ্নের পুরো উত্তর") : more ? T("बात आगे जारी रखें", "Carry on with your chat", "কথা চালিয়ে যান") : T("चैट कितने दिन की चाहिए?", "How many days of chat?", "কত দিনের চ্যাট চাই?"))) + "</h4><p>" + (o.lead || (o.q ? T("आपका सवाल सँभालकर रखा है, दोबारा लिखना नहीं है।", "Your question is kept, there is no need to write it again.", "আপনার প্রশ্ন রাখা আছে, আবার লিখতে হবে না।") : more ? T("आपका पिछला पैक पूरा हो गया है।", "Your last pack has ended.", "আপনার আগের প্যাক শেষ হয়েছে।") : T("सभी एक्सपर्ट से, रोज़ 30 प्रश्न तक।", "With every expert, up to 30 questions a day.", "সব এক্সপার্টের সঙ্গে, রোজ 30টি পর্যন্ত প্রশ্ন।"))) + "</p>" + gains(o.q, o.from === "tarot") + '<div class="ps" role="radiogroup" aria-label="' + T("चुनिए", "Choose", "বাছুন") + '">' + LIST.map(opt).join("") + "</div>" +
+    host.innerHTML = '<div class="jtm"><h4 tabindex="-1">' + (o.title || (o.q ? T("इस सवाल का पूरा उत्तर", "The full answer to this question", "এই প্রশ্নের পুরো উত্তর") : more ? T("बात आगे जारी रखें", "Carry on with your chat", "কথা চালিয়ে যান") : T("चैट कितने दिन की चाहिए?", "How many days of chat?", "কত দিনের চ্যাট চাই?"))) + "</h4><p>" + (o.lead || (o.q ? T("आज के 11 मुफ़्त प्रश्न हो चुके हैं। आपका सवाल सँभालकर रखा है, दोबारा लिखना नहीं है।", "Today's 11 free questions are used. Your question is kept, there is no need to write it again.", "আজকের 11টি বিনামূল্যের প্রশ্ন শেষ। আপনার প্রশ্ন রাখা আছে, আবার লিখতে হবে না।") : more ? T("आपका पिछला पैक पूरा हो गया है।", "Your last pack has ended.", "আপনার আগের প্যাক শেষ হয়েছে।") : T("सभी एक्सपर्ट से, रोज़ 30 प्रश्न तक।", "With every expert, up to 30 questions a day.", "সব এক্সপার্টের সঙ্গে, রোজ 30টি পর্যন্ত প্রশ্ন।"))) + "</p>" + gains(o.q, o.from === "tarot") + '<div class="ps" role="radiogroup" aria-label="' + T("चुनिए", "Choose", "বাছুন") + '">' + LIST.map(opt).join("") + "</div>" +
       "<p><b>" + T("एक बार का भुगतान।", "One payment.", "একবারের পেমেন্ট।") + "</b> " + T("अपने आप कुछ नहीं कटेगा, दिन पूरे होते ही चैट बंद।", "Nothing is ever charged by itself; the chat simply ends when the days are over.", "নিজে থেকে কিছু কাটবে না, দিন শেষ হলেই চ্যাট বন্ধ।") + "</p>" +
       (signed ? '<div data-w="once"></div>'
         : "<ol><li>" + T("Google से लॉगिन", "Sign in with Google", "Google দিয়ে লগইন") + "</li><li>" + T("UPI या कार्ड से भुगतान", "Pay by UPI or card", "UPI বা কার্ডে পেমেন্ট") + "</li><li>" + (o.q ? T("उत्तर यहीं मिलेगा", "The answer comes right here", "উত্তর এখানেই পাবেন") : T("चैट शुरू", "The chat opens", "চ্যাট শুরু")) + '</li></ol><div class="g" data-g></div><p class="e" role="alert"></p>') +
+      (o.q ? '<p class="s n">' + T("जल्दी न हो तो कल फिर 11 प्रश्न मुफ़्त पूछ सकते हैं।", "If it can wait, you get 11 free questions again tomorrow.", "তাড়া না থাকলে কাল আবার 11টি প্রশ্ন বিনামূল্যে করতে পারবেন।") + "</p>" : "") +
       '<p class="s n">' + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + '<a href="' + link("terms-of-service.html") + '" target="_blank" rel="noopener">' + T("शर्तें", "Terms", "শর্ত") + '</a>, <a href="' + link("refund.html") + '" target="_blank" rel="noopener">' + T("रिफंड", "Refunds", "রিফান্ড") + "</a></p></div>";
     host.querySelector(".ps").addEventListener("change", function (e) { pick = o.pick = e.target.value; ga("member_way", { way: pick }); if (host.__once) host.__once(); });
     var c = host.querySelector(".jtm"), er = c.querySelector(".e");
     var opened = function () { last = null; ga("member_open"); if (o.done) o.done(); else account(host); };
     if (!signed) {
       host.__once = null; var g = c.querySelector("[data-g]");
-      load(ROOT + "jt-account.js?v=17", function () { return !!window.JTACC; }).then(function () {
+      load(ROOT + "jt-account.js?v=18", function () { return !!window.JTACC; }).then(function () {
         return window.JTACC.gsiButton(g, function (bad) {
           if (bad) { er.textContent = T("लॉगिन नहीं हो सका, फिर कोशिश करें।", "Couldn't sign in, please try again.", "লগইন হয়নি, আবার চেষ্টা করুন।"); card(host, o); return; }
           ga("member_signin"); g.innerHTML = '<p class="s">' + T("आपका खाता देख रहे हैं…", "Looking at your account…", "আপনার অ্যাকাউন্ট দেখছি…") + "</p>";
-          info(true).then(function (r) { if (r && r.can) return opened(); card(host, Object.assign({}, o, { why: { signed: true, more: !!(r && r.mem && r.mem.more) } })); }, function () { card(host, Object.assign({}, o, { why: { signed: true } })); });
+          info(true, o.from === "tarot" || o.tara).then(function (r) { if (r && r.can) return opened(); card(host, Object.assign({}, o, { why: { signed: true, more: !!(r && r.mem && r.mem.more) } })); }, function () { card(host, Object.assign({}, o, { why: { signed: true } })); });
         });
       }).catch(function () { er.textContent = T("Google का बटन नहीं खुला। यह पेज Chrome या Safari में खोलकर देखें।", "The Google button did not open. Please open this page in Chrome or Safari.", "Google বোতাম খোলেনি। পেজটি Chrome বা Safari-তে খুলে দেখুন।"); });
       return;
@@ -163,5 +169,5 @@ window.JTMember = window.JTMember || (function () {
       });
     }).catch(function () { host.innerHTML = ""; });
   }
-  return { info: info, can: can, card: card, account: account };
+  return { info: info, can: can, out: out, card: card, account: account };
 })();

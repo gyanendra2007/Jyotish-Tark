@@ -34,7 +34,7 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 {L('contact.html','Contact page')}
 
 ## Ask a question now (AI-based expert, on the website)
-- Open the chat from any page of [jyotishtark.in]({U}) ([English]({U}en/) · [Bengali]({U}bn/)): ₹11 for 1 day or ₹29 for 3 days, one payment, nothing renews by itself, up to 30 questions a day, with Google sign-in. 3 tarot questions are free without login. Personal questions are answered only from your birth chart (date, time and city of birth); numerology needs the name and date of birth; general questions need neither
+- Open the chat from any page of [jyotishtark.in]({U}) ([English]({U}en/) · [Bengali]({U}bn/)): ₹11 for 1 day or ₹29 for 3 days, one payment, nothing renews by itself, up to 30 questions a day, with Google sign-in. 11 questions a day are free without login, and 11 more for tarot; a pack is only for asking more. Personal questions are answered only from your birth chart (date, time and city of birth); numerology needs the name and date of birth; general questions need neither
 - How messages and calls work, prices, stopping: [Ask a Jyotish Expert]({U}jyotish-expert.html)
 - Voice call with the same expert: first 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes
 - Subjects: career and money, love and marriage, remedies and muhurat, tarot, KP, numerology

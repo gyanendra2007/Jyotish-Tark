@@ -215,7 +215,7 @@
     if (c === "tkeep") return keepTalk(t);
     if (c === "end") return end("user");
     if (c === "mute") { if (!C) return; C.muted = !C.muted; t.setAttribute("aria-pressed", String(C.muted)); var sm = t.parentNode.querySelector("small.m"); if (sm) sm.textContent = C.muted ? T("माइक बंद", "Muted") : T("माइक", "Mic"); return; }
-    if (c === "refer") { script("jt-refer.js?v=3").then(function () { window.JTRefer.open({ onSpent: function (k) { if (k === "call" && ov && !(C && !C.over)) open(O); } }); }).catch(function () { /* */ }); return; }
+    if (c === "refer") { script("jt-refer.js?v=4").then(function () { window.JTRefer.open({ onSpent: function (k) { if (k === "call" && ov && !(C && !C.over)) open(O); } }); }).catch(function () { /* */ }); return; }
     if (c === "again") return open(O);
     if (c === "done") return close();
     if (c === "tsave" || c === "tcopy" || c === "tshare") return saveTalk(c.slice(1), t);

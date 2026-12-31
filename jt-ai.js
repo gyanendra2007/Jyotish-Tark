@@ -722,7 +722,7 @@
     var t = told(q); if (t) ctx = ctx + "\n" + t; if (/ALREADY MARRIED|DIVORCED/.test(t) && !(/DIVORCED/.test(t) && /कब|\bkab\b|when/i.test(q))) ctx = ctx.replace(/ ?(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "");
     if (RX_ILL.test(q)) return ctx.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n") + "\nILLNESS RULE (above every other rule): this is about a serious illness, an operation or a pregnancy. Give NO astrology: no planet, house, dasha, card, no good or bad period, no word on whether or when someone gets well. 80–140 words: feel with them, say plainly that the doctor's treatment comes first and that a chart cannot tell the outcome, then two or three real helps (go along to the doctor, write questions down, share the care, a second opinion, look after your own sleep). If they pray, one line on prayer for strength of mind, never as a cure. End with a gentle question about how they are holding up. SUGGEST: three caring everyday questions, none on dates.";
     var noChart = function (c) { return c.split("\n").filter(function (l) { return !/^\[F\d+\]|^CHART FACTS|^VISITOR'S OWN|^TAROT|प्रश्न कुंडली|^(Method|Ascendant|Moon sign|Sun sign|Planets|Vimshottari|Mangal)/.test(l); }).join("\n"); };
-    if (RX_DOUBT.test(q)) return noChart(ctx) + "\nDOUBT RULE (above every other rule): the visitor doubts you or this site. No chart, no planet, no remark on their mind or their stars, no report, no pep talk. 70–120 words, calm: doubt is sensible. What can be checked: planet positions and dasha dates are arithmetic, and any other kundali software gives the same. What they mean is tradition; it is not scientifically proven. The free kundali, panchang and 3 tarot questions cost nothing, prices are shown before paying. If money was paid and something went wrong, ask what happened and point to the WhatsApp payment help below the chat.";
+    if (RX_DOUBT.test(q)) return noChart(ctx) + "\nDOUBT RULE (above every other rule): the visitor doubts you or this site. No chart, no planet, no remark on their mind or their stars, no report, no pep talk. 70–120 words, calm: doubt is sensible. What can be checked: planet positions and dasha dates are arithmetic, and any other kundali software gives the same. What they mean is tradition; it is not scientifically proven. The free kundali, panchang and 11 questions a day cost nothing, prices are shown before paying. If money was paid and something went wrong, ask what happened and point to the WhatsApp payment help below the chat.";
     if (RX_BOT.test(q)) return noChart(ctx) + "\nWHO ARE YOU: say in one or two plain sentences that you are Jyotish Tark's AI astrologer, not a human; the chart is worked out by calculation and you explain it; for a human, astrologer Gyanendra Singh Tomar answers himself (written answer or a call). Then ask what they would like to know. No chart, no dates.";
     if (S.pfix === "tara" && /^TAROT/m.test(ctx)) return noChart(ctx.replace(/^TAROT/m, "CARDS")).replace(/^CARDS/m, "TAROT") + "\nCARDS ONLY: no kundali, planet, dasha, question chart or 'stars' in this answer.";
     if (RX_EX.test(q)) ctx = ctx.replace(/ ?(lovetime|marriagetime|lovewhy|marriagewhy): [^|\n]*\|?/g, " ").replace(/^.*(विवाह|प्रेम) का समय:.*$/gm, "") + "\nSOMEONE WHO LEFT: never say that the bond is not over, that they will return or when; nobody's heart can be read from the visitor's chart, say this early and kindly. Then, from the chart, only what helps the visitor now, and one step: one honest message at most, respect a no, lean on friends. No report.";
@@ -904,7 +904,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261752").then(function () {
+    script("jt-call.js?v=202612261753").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -997,7 +997,7 @@
     var page = P || !window.JT_AI_SUGGEST ? [] : window.JT_AI_SUGGEST().slice(0, 2), qs = P ? (NEXTQ[S.pfix] || []) : FIRSTQ;
     qs = (P ? [] : page).concat(qs.map(function (x) { return T(x[0], x[1], x[2]); })).slice(0, P ? 3 : 4);
     d.innerHTML = '<h3 tabindex="-1">' + (P ? T("मैं " + P.n[0] + " हूँ, पूछिए", "I'm " + P.n[1] + ", ask me", "আমি " + (BNX[P.n[1]] || P.n[1]) + ", জিজ্ঞেস করুন") : T("आप क्या जानना चाहते हैं?", "What would you like to know?", "আপনি কী জানতে চান?")) + "</h3>" + (P ? "" : "<p><b>" + T("कब होगा, देरी क्यों है और अब क्या करें: उत्तर आपकी अपनी कुंडली से।", "When it may happen, why it is late and what to do now: answers from your own chart.", "কবে হবে, দেরি কেন আর এখন কী করবেন: উত্তর আপনার নিজের কুণ্ডলী থেকে।") + "</b></p>") + "<p>" +
-      (P ? esc(T(P.r[0], P.r[1])) + "<br>" : "") + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + (S.pfix === "tara" ? T("टैरो के 3 प्रश्न मुफ़्त, बिना लॉगिन।", "3 tarot questions are free, no login.", "ট্যারোর 3টি প্রশ্ন বিনামূল্যে, লগইন ছাড়া।") : T("कुंडली की पहली झलक मुफ़्त। पूरे उत्तर ₹11 में 1 दिन या ₹29 में 3 दिन, अपने आप कुछ नहीं कटता।", "The first look at your chart is free. Full answers: ₹11 for 1 day or ₹29 for 3 days; nothing renews by itself.", "কুণ্ডলীর প্রথম ঝলক বিনামূল্যে। পুরো উত্তর: 1 দিন ₹11, 3 দিন ₹29, নিজে থেকে কিছু কাটে না।")) + "</p>" +
+      (P ? esc(T(P.r[0], P.r[1])) + "<br>" : "") + T("यहाँ AI ज्योतिषी उत्तर देता है। ", "An AI astrologer answers here. ", "এখানে AI জ্যোতিষী উত্তর দেয়। ") + (S.pfix === "tara" ? T("टैरो के 11 प्रश्न रोज़ मुफ़्त, बिना लॉगिन।", "11 tarot questions a day are free, no login.", "ট্যারোর 11টি প্রশ্ন রোজ বিনামূল্যে, লগইন ছাড়া।") : T("रोज़ 11 प्रश्न मुफ़्त, बिना लॉगिन। उससे ज़्यादा पूछना हो तो ₹11 में 1 दिन या ₹29 में 3 दिन।", "11 questions a day are free, no login. To ask more: ₹11 for 1 day or ₹29 for 3 days.", "রোজ 11টি প্রশ্ন বিনামূল্যে, লগইন ছাড়া। আরও জিজ্ঞেস করতে চাইলে: 1 দিন ₹11, 3 দিন ₹29।")) + "</p>" +
       qRows(qs, "welcome") + '<div class="jt-ai-crow">' + chartRow() + "</div>" +
       (!P || CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="margin-top:10px">' + ICO.call + "<span>" + T("कॉल पर बात करें", "Talk on a call", "কলে কথা বলুন") + "<small>" + T("पहली कॉल के 2 मिनट मुफ़्त। फिर ₹11 प्रति मिनट, या ₹99 में 10 मिनट।", "First call: 2 minutes free. Then ₹11 a minute, or ₹99 for 10 minutes.", "প্রথম কলে ২ মিনিট বিনামূল্যে। তারপর প্রতি মিনিট ₹11, বা ₹99-এ ১০ মিনিট।") + "</small></span></button>" : "");
     log.appendChild(d);
@@ -1115,7 +1115,7 @@
   var RX_GEN = /क्या (है|होता|होती|होते|हैं)|किसे कहते|मतलब|अर्थ|परिभाषा|कैसे (बनता|बनती|निकाल|देख|करते|पढ़)|विधि|कथा|कहानी|आरती|चालीसा|पंचांग|तिथि|राहु ?काल|चौघड़िया|एकादशी|त्योहार|मुहूर्त|वेबसाइट|साइट|भुगतान|कीमत|रिपोर्ट|লগইন|পঞ্জিকা|মানে|\b(what (is|are|does)|meaning|means|kya (hai|hota|hoti|hote|hain)|matlab|kaise (banta|nikal|karte)|vidhi|katha|aarti|chalisa|panchang|tithi|rahu ?kaal|ekadashi|festival|muhurat|website|payment|price|refund|membership|login|report|difference|how (is|are|does|do) )\b/i;
   function personal(q) { return RX_ILL.test(q) || RX_DOUBT.test(q) || typedBirth(q) ? false : RX_ME.test(q) && (RX_LIFE.test(q) || RX_WHEN.test(q) || /कुंडली|दशा|राशि|लग्न|योग|दोष|उपाय|kundali|kundli|chart|dasha|rashi|upay|remed/i.test(q)) || RX_LIFE.test(q) && RX_WHEN.test(q) && !RX_GEN.test(q); }
   function general(q) { return !RX_ME.test(q) && RX_GEN.test(q) || /^\s*(hi+|hello|hey|namaste|namaskar|pranam|नमस्ते|नमस्कार|प्रणाम|নমস্কার|ok|okay|thanks?|thank you|धन्यवाद|शुक्रिया|dhanyavaad|ধন্যবাদ)[\s!.।🙏]*$/i.test(q); }
-  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=5"]]).then(function () { return window.JTMember; }); }
+  function member() { return need([[function () { return window.JTMember; }, "jt-member.js?v=6"]]).then(function () { return window.JTMember; }); }
   var meTried = 0, gating = 0;
   function gate(q) {   // true = the question waits for the birth details (or for the membership)
     var own = S.pfix === "kp" || S.pfix === "num", pid = pickPersona(q);
@@ -1405,7 +1405,7 @@
         S.addAsked = 1; nx.insertAdjacentHTML("beforeend", '<button type="button" class="jt-ai-addc" data-k="chart"><span>' + T("अपनी कुंडली जोड़ें", "Add your chart", "আপনার কুণ্ডলী যোগ করুন") + "<small>" + T("यह उत्तर आपकी जन्म तिथि के बिना है।", "This answer was given without your date of birth.", "এই উত্তর আপনার জন্মতারিখ ছাড়া দেওয়া।") + "</small></span></button>");
       }
       if (sugg.length) nx.insertAdjacentHTML("beforeend", qRows(sugg, "next"));
-      if (typeof j.left === "number" && j.left <= 3) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.mem ? T("आज के " + j.left + " प्रश्न बाक़ी हैं।", j.left + " questions left today.", "আজ আর " + j.left + "টি প্রশ্ন বাকি।") : j.left ? T(j.left + " मुफ़्त प्रश्न बाक़ी।", j.left + " free question" + (j.left > 1 ? "s" : "") + " left.", j.left + "টি বিনামূল্যের প্রশ্ন বাকি।") : T("यह आख़िरी मुफ़्त प्रश्न था।", "That was the last free question.", "এটি ছিল শেষ বিনামূল্যের প্রশ্ন।")) + "</p>");
+      if (typeof j.left === "number" && j.left <= 3) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.mem ? T("आज के " + j.left + " प्रश्न बाक़ी हैं।", j.left + " questions left today.", "আজ আর " + j.left + "টি প্রশ্ন বাকি।") : j.left ? T("आज " + j.left + " मुफ़्त प्रश्न और।", j.left + " free question" + (j.left > 1 ? "s" : "") + " left today.", "আজ আরও " + j.left + "টি বিনামূল্যের প্রশ্ন।") : T("आज का आख़िरी मुफ़्त प्रश्न यही था। कल फिर 11 मिलेंगे।", "That was today's last free question. You get 11 more tomorrow.", "আজকের শেষ বিনামূল্যের প্রশ্ন এটিই ছিল। কাল আবার 11টি পাবেন।")) + "</p>");
       if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=4"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
       var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
@@ -1424,7 +1424,7 @@
         return;
       }
       var m = String(err && err.message || "");
-      if (m === "pay" || m === "day") { S.hist.push({ r: "u", t: q }); persist(); wait.innerHTML = ""; payCard(wait, q, lastNo); return; }
+      if (m === "pay" || m === "day") { member().then(function (M) { M.out(); }, function () { /* */ }); S.hist.push({ r: "u", t: q }); persist(); wait.innerHTML = ""; payCard(wait, q, lastNo); return; }
       wait.innerHTML = md(m === "slow-down" ? T("आपने कम समय में बहुत प्रश्न पूछे — कृपया थोड़ी देर बाद फिर पूछें।", "You've asked many questions in a short time — please try again a little later.")
         : m === "busy" ? T("अभी बहुत लोग पूछ रहे हैं — कृपया एक-दो मिनट बाद फिर पूछें।", "Many people are asking right now — please try again in a minute or two.")
           : m === "ai-off" ? T("AI सहायक अभी चालू हो रहा है — कृपया थोड़ी देर बाद पूछें। तब तक [मुफ़्त कुंडली](kundali-form.html) या [सभी टूल](jyotish-calculators.html) देखें।", "The AI helper is being switched on — please ask again a little later. Meanwhile see the [free kundali](kundali-form.html) or [all tools](jyotish-calculators.html).")
@@ -1439,10 +1439,10 @@
     try { localStorage.removeItem("jt-dost"); if (r === "ok") localStorage.setItem("jt-gift", "1"); } catch (e) { /* */ }
     return r === "ok" ? '<div class="jt-ai-chips" style="margin-top:8px;flex-wrap:wrap"><button type="button" data-k="refer" style="flex:0 1 auto;text-align:left;white-space:normal">' + T("आपको और आपके दोस्त को इनाम मिला — अपना चुनें", "You and your friend each got a gift — choose yours") + "</button></div>" : "";
   }
-  function openRefer(fn) { script("jt-refer.js?v=3").then(function () { window.JTRefer.open({ onSpent: fn }); }).catch(function () { /* */ }); }
+  function openRefer(fn) { script("jt-refer.js?v=4").then(function () { window.JTRefer.open({ onSpent: fn }); }).catch(function () { /* */ }); }
   function giftCheck() {
     try { if (localStorage.getItem("jt-gift") !== "1" && localStorage.getItem("jt-refer-on") !== "1") return; } catch (e) { return; }
-    script("jt-refer.js?v=3").then(function () { window.JTRefer.check(function () { giftOn = true; if (root && root.isConnected) chips(); }); }).catch(function () { /* */ });
+    script("jt-refer.js?v=4").then(function () { window.JTRefer.check(function () { giftOn = true; if (root && root.isConnected) chips(); }); }).catch(function () { /* */ });
   }
 
   // ---------- the membership card (jt-member.js); questions bought at ₹11 before 26 Dec 2026 still work ----------
@@ -1477,7 +1477,7 @@
     var look = ""; try { if (!why || why.error !== "day") look = firstLook(q); } catch (e) { look = ""; }
     if (look) { host.innerHTML = '<div class="jt-ai-look" style="margin-bottom:16px">' + look + "</div><div></div>"; host = host.lastElementChild; }
     member().then(function (M) {
-      M.card(host, { q: q, why: why, from: "chat", lead: S.plast === "tara" || S.pfix === "tara" ? T("टैरो के 3 मुफ़्त पूरे उत्तर हो चुके हैं। आपके सवाल में कोई गलती नहीं है, वह सँभालकर रखा है।", "Your 3 free tarot questions are used. Your question is kept.", "ট্যারোর 3টি বিনামূল্যের প্রশ্ন শেষ। আপনার প্রশ্ন রাখা আছে।") : "", done: function () {
+      M.card(host, { q: q, why: why, from: "chat", tara: S.plast === "tara" || S.pfix === "tara", done: function () {
         host.innerHTML = md(T("चैट खुल गई 🙏 अब रोज़ 30 प्रश्न तक पूछ सकते हैं।", "Your chat is open 🙏 You can ask up to 30 questions a day.", "চ্যাট খুলেছে 🙏 এখন রোজ 30টি পর্যন্ত প্রশ্ন করতে পারেন।"));
         if (q) { if (S.hist.length && S.hist[S.hist.length - 1].t === q) S.hist.pop(); reask = q; busy = false; ask(q); }
       } });

@@ -62,7 +62,7 @@ input[type=text]{font:inherit;padding:9px 10px;border-radius:10px;border:1px sol
   </div>
 </main>
 <script src="tarot-cards.js?v=2"></script>
-<script src="reel-voice.js?v=4"></script>
+<script src="reel-voice.js?v=9"></script>
 <script src="tarot-fx.js?v=3"></script>
 <script>
 /* Tarot video maker (owner only): English shorts with no face. Cards are shuffled by the computer, meanings come from
@@ -163,7 +163,7 @@ function promoDraw(t){
   var a=ease(t*2),s=1+0.015*Math.sin(t*4);g.globalAlpha=a;g.textAlign='center';g.fillStyle='#fff';g.font='400 104px '+DISP;wrap('Ask your own question',W/2,400,W-200,122,2);
   [-1,0,1].forEach(function(i){back(W/2+i*150,860,230,a,i*0.13);});g.globalAlpha=a;
   g.fillStyle='#e9c878';g.save();g.translate(W/2,1215);g.scale(s,s);rr(-430,-82,860,164,82);g.fill();g.fillStyle='#2a0d14';g.font='800 92px Mukta';g.fillText(SITE,0,32);g.restore();
-  g.fillStyle='#fff';g.font='700 56px Mukta';g.fillText('First 3 tarot answers free',W/2,1385);
+  g.fillStyle='#fff';g.font='700 56px Mukta';g.fillText('11 tarot answers free a day',W/2,1385);
   g.fillStyle='#f3dfae';g.font='600 38px Mukta';g.fillText('AI voice. Cards shuffled at random.',W/2,1465);g.fillText('For reflection, not a promise.',W/2,1515);g.globalAlpha=1;
 }
 function frame(S,t){bg(t,S.D);var acc=0,i;for(i=0;i<S.length;i++){if(t<acc+S[i].d||i===S.length-1){S[i].draw(t-acc,S[i]);break;}acc+=S[i].d;}
@@ -226,7 +226,7 @@ function texts(S){
   var D=S.D,m=D.s.mode,q=D.q[0]+(/[?.!]$/.test(D.q[0])?'':'.'),top=D.q[2],A=$('ai').checked&&X.get(skey(D)),pk=m==='pick'||m==='yesno',c0=D.cards[0].e;
   var T=pk?[q+' Pick a card 🔮 #tarot #shorts',q+' 1, 2 or 3? #tarot #shorts','Pick a card: '+q+' #tarot #shorts']:m==='answer'?[q+' 3 tarot cards answer 🔮 #shorts',q+' Tarot reading 🔮 #shorts']:['Tarot card of the day: '+c0+' 🔮 #shorts','Your card today: '+c0+' | Daily tarot #shorts'],t=T.splice(D.d%T.length,1).concat(T,[q+' #tarot #shorts',q]);
   var lines=D.cards.map(function(c,i){var k=A&&A['KEY'+(i+1)];return (m==='day'?'🃏 ':m==='answer'?['1️⃣ Now: ','2️⃣ Careful: ','3️⃣ Advice: '][i]:['1️⃣ ','2️⃣ ','3️⃣ '][i])+c.e+(k?' - '+k:'');}).join('\n');
-  var ds=[(m==='day'?'Tarot card of the day: '+c0+'.':q)+(pk?' Pick card 1, 2 or 3.':''),'🔮 For YOUR question, open jyotishtark.in - first 3 tarot answers are free.','',lines,'',X.ABOUT[top]||X.ABOUT.Guidance,pk?'Which card did you pick? Tell us in the comments.':'Did it fit your day? Tell us in the comments.','','Free tarot reading: https://'+SITE+'/en/tarot.html','Free birth chart: https://'+SITE+'/en/kundali-form.html','',X.FINE,'','#tarot #shorts #'+(m==='answer'||m==='day'?'tarotreading':'pickacard')+' #'+(X.TAG[top]||X.TAG.Guidance).join(' #')].join('\n');
+  var ds=[(m==='day'?'Tarot card of the day: '+c0+'.':q)+(pk?' Pick card 1, 2 or 3.':''),'🔮 For YOUR question, open jyotishtark.in - 11 tarot answers a day are free.','',lines,'',X.ABOUT[top]||X.ABOUT.Guidance,pk?'Which card did you pick? Tell us in the comments.':'Did it fit your day? Tell us in the comments.','','Free tarot reading: https://'+SITE+'/en/tarot.html','Free birth chart: https://'+SITE+'/en/kundali-form.html','',X.FINE,'','#tarot #shorts #'+(m==='answer'||m==='day'?'tarotreading':'pickacard')+' #'+(X.TAG[top]||X.TAG.Guidance).join(' #')].join('\n');
   return [['YouTube title',X.title(t)],['Description',X.safe(ds)],['Pinned comment',(pk?'Which card did you pick: 1, 2 or 3? 👇':'Did this reading speak to you? 👇')+'\nFor your own question, draw your own cards free at '+SITE],['Tags',('tarot, tarot shorts, '+(pk?'pick a card, ':'')+(X.WORDS[top]||X.WORDS.Guidance)+', free tarot reading, jyotish tark').slice(0,480)]];
 }
 function drawTexts(){var el=$('texts');el.innerHTML='';texts(slides()).forEach(function(o){var b=document.createElement('div');b.className='box';b.innerHTML='<h3><span></span><button type="button" class="ghost">कॉपी</button></h3><pre></pre>';b.querySelector('span').textContent=o[0];b.querySelector('pre').textContent=o[1];
