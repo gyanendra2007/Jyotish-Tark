@@ -744,7 +744,7 @@
     // only Tara reads cards; the Vedic and KP experts read the birth chart and nothing else (decided by the site owner, 26 Dec 2026)
     if (S.pfix === "tara" || /tarot|टैरो|\bcards?\b|कार्ड|ট্যারো/i.test(q)) parts.push("TAROT — 3 cards shuffled and drawn by the website just now for this exact question (use ONLY under the QUICK TAROT rule): 1) Situation: " + lastDraw[0].c + (lastDraw[0].rev ? " (reversed)" : " (upright)") + "; 2) Hidden factor: " + lastDraw[1].c + (lastDraw[1].rev ? " (reversed)" : " (upright)") + "; 3) Outcome / advice: " + lastDraw[2].c + (lastDraw[2].rev ? " (reversed)" : " (upright)") + ".");
     return engineFacts(q, full).then(function (ef) {
-      if (ef) parts.push(ef);
+      if (ef) parts.push(ef); var wl = whoLine(); if (wl) parts.push(wl);
       if (!ef || ef.indexOf("[F1]") < 0 || !(S.chart && S.chart.eng)) if (S.chart) parts.push("VISITOR'S OWN CHART (Lahiri, worked out by our engine; they added it themselves):\n" + S.chart.sum);
       var mt = S.chart && String(S.chart.sum || "").match(/^MAHADASHA TABLE[^\n]*/m); if (mt && /दशा|dasha|দশা/i.test(q)) parts.push(mt[0]);
       return panchangReady();
@@ -863,6 +863,29 @@
   function chartSig() { var d = S.chart && S.chart.det; return d && d.dob ? [d.dob, d.time || "", (+d.lat).toFixed(1), (+d.lng).toFixed(1)].join("|") : ""; }
   // what was said about one chart is not carried over to another
   function ownTalk() { var g = chartSig(); if (g && S.hsig && S.hsig !== g && S.hist.length) { S.hist = []; S.answered = 0; S.pro = 0; } if (g) S.hsig = g; persist(); }
+  // ---------- whose chart is it? ----------
+  // Asked once with the first answer from a chart. Only a chart they call their own is spoken about as "you"; S.mine / S.whose hold its signature.
+  function mineNow() { var g = chartSig(); return !!g && S.mine === g; }
+  function whoBox() {
+    var g = chartSig(); if (!g || S.mine === g || S.whose === g || S.pfix === "num" || S.pfix === "tara" || (S.whoN || {})[g] >= 2) return "";
+    S.whoN = {}; S.whoN[g] = ((S.whoN0 === g && S.whoC) || 0) + 1; S.whoN0 = g; S.whoC = S.whoN[g];   // asked under two answers at most
+    return '<div class="jt-ai-chq" data-no-en style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px"><span style="flex:1 1 100%;font-size:15px">' + T("यह कुंडली किसकी है?", "Whose chart is this?", "এই কুণ্ডলী কার?") + "</span>" +
+      [["me", T("मेरी", "Mine", "আমার")], ["oth", T("किसी और की", "Someone else's", "অন্য কারও")]].map(function (x) { return '<button type="button" data-who="' + x[0] + '" style="min-height:44px;padding:6px 16px;border:1.5px solid #B9A88E;border-radius:12px;background:#fff;color:#2B1810;font:inherit;font-size:16px;cursor:pointer">' + x[1] + "</button>"; }).join("") + "</div>";
+  }
+  function whoTap(e) {
+    var b = e.target.closest("[data-who]"); if (!b) return; var g = chartSig(), box = b.closest(".jt-ai-chq"); if (!g) return;
+    if (b.dataset.who === "me") { S.mine = g; S.whose = ""; S.whoR = ""; } else { S.mine = ""; S.whose = g; S.whoR = ""; }
+    persist(); ga("ai_whose_chart", { who: b.dataset.who });
+    var d = (S.chart && S.chart.det) || {}, bd = b.dataset.who === "me" && window.JTWish && window.JTWish.once("bday", EN ? "en" : BN ? "bn" : "hi", "", d), on = bd && String(d.dob).slice(5) === new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(5, 10);
+    box.innerHTML = "<span>" + (b.dataset.who === "me" ? (on ? esc(bd) + " 🎂 " : "") + T("ठीक है, अब उत्तर सीधे आपके बारे में होंगे।", "Thank you. The answers will now speak about you.", "ঠিক আছে, এখন উত্তর সরাসরি আপনাকে নিয়ে হবে।") : T("ठीक है, उत्तर उसी व्यक्ति के बारे में होंगे जिसकी यह कुंडली है।", "All right. The answers will be about the person this chart belongs to.", "ঠিক আছে, উত্তর সেই মানুষটিকে নিয়ে হবে যাঁর এই কুণ্ডলী।")) + "</span>";
+  }
+  function whoLine() {
+    var g = chartSig(); if (!g) return "";
+    return S.mine === g ? "WHOSE CHART: the visitor confirmed that it is their own. Speak to them as आप and let the NATURE KEYS guide your tone." :
+      S.whose === g ? "WHOSE CHART: NOT the visitor's own" + (S.whoR ? "" : "; it belongs to somebody they ask about") + ". Say इनकी / उनकी, never आपकी कुंडली; do not describe the visitor from it." :
+      "WHOSE CHART: not confirmed. Keep to the question; do not tell the visitor who they are from it. The page asks them by itself, so do not ask.";
+  }
+  function wishLine(q) { var w = window.JTWish && window.JTWish.once("chat", EN ? "en" : BN ? "bn" : "hi", q, mineNow() ? S.chart.det : null); return w ? '<p style="margin:0 0 10px"><b>' + esc(w) + "! 🙏</b></p>" : ""; }
   // whose chart the answer is read from: shown with the first answer from it, so a wrong date is seen at once
   function chartLine() {
     var g = chartSig(), d = (S.chart && S.chart.det) || {}; if (!g || S.shown === g || S.pfix === "num" || S.pfix === "tara") return ""; S.shown = g; persist();
@@ -904,7 +927,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261753").then(function () {
+    script("jt-call.js?v=202612261754").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1001,7 +1024,9 @@
       qRows(qs, "welcome") + '<div class="jt-ai-crow">' + chartRow() + "</div>" +
       (!P || CALLP[S.pfix] ? '<button type="button" class="jt-ai-addc" data-k="call" style="margin-top:10px">' + ICO.call + "<span>" + T("कॉल पर बात करें", "Talk on a call", "কলে কথা বলুন") + "<small>" + T("पहली कॉल के 2 मिनट मुफ़्त। फिर ₹11 प्रति मिनट, या ₹99 में 10 मिनट।", "First call: 2 minutes free. Then ₹11 a minute, or ₹99 for 10 minutes.", "প্রথম কলে ২ মিনিট বিনামূল্যে। তারপর প্রতি মিনিট ₹11, বা ₹99-এ ১০ মিনিট।") + "</small></span></button>" : "");
     log.appendChild(d);
+    wishReady().then(function () { var w = d.isConnected && window.JTWish.today(EN ? "en" : BN ? "bn" : "hi", mineNow() ? S.chart.det : null); if (w && !S.hist.length) d.insertAdjacentHTML("afterbegin", '<p class="jt-ai-wish" data-no-en><b>' + esc(w) + "! 🙏</b></p>"); }).catch(function () { /* optional */ });
   }
+  function wishReady() { return need([[function () { return window.JTWish; }, "jt-wish.js?v=1"]]); }
   // ---------- the menu: everything that is not a question ----------
   function menuEl() { return root && root.querySelector(".jt-ai-menu"); }
   function menuBtn(on) { var b = root && root.closest(".jtx-panel"); b = b && b.querySelector('[data-jtx="menu"]'); if (b) b.setAttribute("aria-expanded", String(!!on)); return b; }
@@ -1318,6 +1343,7 @@
     var pid = pickPersona(q), lastP = S.hist.filter(function (h) { return h.r === "a" && h.p; }).pop(), first = !S.hist.some(function (h) { return h.r === "a" && !h.k; }); S.plast = pid; persBar();
     // a chart from the saved birth details must be there BEFORE the first answer, or that answer speaks of somebody else's sky
     var own = S.pfix === "kp" || S.pfix === "num" ? Promise.resolve() : Promise.race([meChart(), new Promise(function (ok) { setTimeout(ok, 9000); })]);
+    wishReady().catch(function () { /* optional */ });
     var truth = need([[function () { return window.JTTruth; }, "jt-truth.js?v=12"]]).catch(function () { /* the answer comes without this check */ });
     own.then(function () { return Promise.race([truth, new Promise(function (ok) { setTimeout(ok, 4000); })]); }).then(function () {
       if (S.pfix !== "num" && S.pfix !== "tara") { ownTalk(); if (!S.hist.length) hist = []; }
@@ -1378,7 +1404,8 @@
       if (first || low) j.text = noSale(j.text, q);
       if (j.saved) S.saved = true;
       var used = lastDraw && lastDraw.filter(function (x) { return j.text.indexOf(x.c) >= 0; }).length >= 2;
-      wait.innerHTML = (lastP && lastP.p === pid ? "" : whoHTML(pid)) + chartLine() + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + ansHTML(j.text, !!j.kind || used) +
+      if (!wait.dataset.whoOn) { wait.dataset.whoOn = 1; wait.addEventListener("click", whoTap); }
+      wait.innerHTML = (lastP && lastP.p === pid ? "" : whoHTML(pid)) + wishLine(q) + chartLine() + whoBox() + (used ? '<div class="jt-ai-tarot">' + lastDraw.map(function (x, i) { return '<span><b>' + esc(x.c) + "</b><small>" + [T("स्थिति", "Situation"), T("छिपा कारण", "Hidden factor"), T("परिणाम", "Outcome")][i] + (x.rev ? " · " + T("उल्टा", "reversed") : "") + "</small></span>"; }).join("") + "</div>" : "") + ansHTML(j.text, !!j.kind || used) +
         (used ? '<p style="margin-top:10px"><a href="' + esc(ROOT + "tarot.html") + '">' + T("ख़ुद पत्ते चुनकर पूरी टैरो रीडिंग करें", "Pick your own cards for a full tarot reading", "নিজে কার্ড বেছে পুরো ট্যারো রিডিং করুন") + "</a></p>" : "");
       wait.insertAdjacentHTML("beforeend", '<div class="jt-ai-next"></div>'); var nx = wait.lastChild;
       if (!S.pro && !(ageAt() != null && ageAt() < 18) && !first && !j.kind && !low && !SELL.test(j.text) && /(मेरा|मेरी|मेरे|मुझे|कब|शादी|विवाह|प्यार|प्रेम|नौकरी|करियर|रिश्त|पैसा|धन|\bmera|\bmeri|\bmere|mujhe|\bkab\b|shaadi|shadi|vivah|pyaar|pyar|love|\bex\b|boyfriend|girlfriend|naukri|job|career|rishta|paisa|money|will i|\bmy\b|\bwhen\b)/i.test(q)) {
@@ -1406,7 +1433,7 @@
       }
       if (sugg.length) nx.insertAdjacentHTML("beforeend", qRows(sugg, "next"));
       if (typeof j.left === "number" && j.left <= 3) wait.insertAdjacentHTML("beforeend", '<p class="jt-ai-note" style="margin-top:6px">' + (j.mem ? T("आज के " + j.left + " प्रश्न बाक़ी हैं।", j.left + " questions left today.", "আজ আর " + j.left + "টি প্রশ্ন বাকি।") : j.left ? T("आज " + j.left + " मुफ़्त प्रश्न और।", j.left + " free question" + (j.left > 1 ? "s" : "") + " left today.", "আজ আরও " + j.left + "টি বিনামূল্যের প্রশ্ন।") : T("आज का आख़िरी मुफ़्त प्रश्न यही था। कल फिर 11 मिलेंगे।", "That was today's last free question. You get 11 more tomorrow.", "আজকের শেষ বিনামূল্যের প্রশ্ন এটিই ছিল। কাল আবার 11টি পাবেন।")) + "</p>");
-      if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=4"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
+      if (!j.kind && !low) need([[function () { return window.JTFB; }, "jt-fb.js?v=5"]]).then(function () { window.JTFB.api = API; window.JTFB.add(wait, { q: q, a: j.text, p: pid, lang: LANG, sid: SID, test: TEST }); }).catch(function () { /* optional */ });
       var gf = gift(j.dost); if (gf) wait.insertAdjacentHTML("beforeend", gf);
       S.answered = (S.answered || 0) + 1;
       if (S.answered === 2 && S.chart && S.chart.det && S.chart.det.consent && !S.evAsked) { S.evAsked = 1; eventCard(); }
@@ -1420,7 +1447,7 @@
           : T("उनकी शादी का समय उन्हीं की कुंडली से निकलता है, आपकी से नहीं।\n\nअभी " + od + " वाली कुंडली जुड़ी है। यह किसकी है?", "Their marriage time comes from their own chart, not from yours.\n\nThe chart added now is for " + od + ". Whose is it?", "তাঁর বিয়ের সময় তাঁর নিজের কুণ্ডলী থেকেই বেরোয়, আপনারটা থেকে নয়।\n\nএখন " + od + " তারিখের কুণ্ডলী যোগ আছে। এটা কার?"));
         var bt = function (n, t) { return '<p style="margin:10px 0"><button type="button" class="jt-bot-send" data-oth="' + n + '">' + t + "</button></p>"; };
         wait.insertAdjacentHTML("beforeend", mineQ ? bt(3, T("अपना विवरण भरें", "Enter my details", "আমার তথ্য দিন")) + bt(4, T("यह कुंडली मेरी ही है", "This chart is mine", "এই কুণ্ডলী আমারই")) : bt(1, T("यह उन्हीं की है", "It is theirs", "এটা তাঁরই")) + bt(3, T("मेरी है, उनका विवरण भरना है", "It is mine, I will enter theirs", "এটা আমার, তাঁর তথ্য দেব")));
-        wait.addEventListener("click", function (e) { var b = e.target.closest("[data-oth]"), v = b && b.dataset.oth; if (!b || busy) return; wait.remove(); reask = q; if (v === "1") { S.whose = chartSig(); S.whoR = relOf(q); persist(); ask(q); } else if (v === "4") { S.whose = ""; persist(); ask(q); } else chartForm(q); });
+        wait.addEventListener("click", function (e) { var b = e.target.closest("[data-oth]"), v = b && b.dataset.oth; if (!b || busy) return; wait.remove(); reask = q; if (v === "1") { S.whose = chartSig(); S.whoR = relOf(q); persist(); ask(q); } else if (v === "4") { S.mine = chartSig(); S.whose = ""; persist(); ask(q); } else chartForm(q); });
         return;
       }
       var m = String(err && err.message || "");

@@ -256,7 +256,8 @@
         C.facts0 = facts;
         // not the same first remark in every call: one of the traits is picked for today
         var nk = facts.match(/NATURE KEYS[^:]*: ([^\n]*)/), tr = nk ? nk[1].split(";").map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 12; }) : [];
-        return post("callstart", { persona: O.persona, ctx: hiLines(voiceFacts(facts).split("\n")).join("\n") + (tr.length ? "\nTHE FIRST INSIGHT of this call is this trait, in your own everyday words: " + tr[Math.floor(Math.random() * tr.length)].replace(/^.*?—\s*/, "") : "") });
+        var wish = window.JTWish && window.JTWish.once("call", EN ? "en" : BN ? "bn" : "hi", "", null);
+        return post("callstart", { persona: O.persona, ctx: (wish ? "GREETING TODAY: " + wish + "\n" : "") + hiLines(voiceFacts(facts).split("\n")).join("\n") + (tr.length ? "\nTHE FIRST INSIGHT of this call is this trait, in your own everyday words: " + tr[Math.floor(Math.random() * tr.length)].replace(/^.*?—\s*/, "") : "") });
       });
     }).then(function (r) {
       if (!r || !r.ok) {

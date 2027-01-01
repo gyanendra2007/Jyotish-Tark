@@ -373,7 +373,7 @@
       nt.innerHTML = dayOut ? "<p>" + esc(W3("आज के 30 पूरे उत्तर हो चुके हैं। नीचे इन कार्डों का छोटा मतलब है।", "Today's 30 full answers are used. The short meaning of these cards is below.", "আজকের 30টি পুরো উত্তর শেষ। নিচে এই কার্ডগুলির ছোট অর্থ।")) + "</p>" : "<h3 class=\"tt-over-h\">" + esc(W3("आज के 11 मुफ़्त पूरे उत्तर हो चुके हैं", "Today's 11 free full answers are used", "আজকের 11টি বিনামূল্যের পুরো উত্তর শেষ")) + "</h3><p>" + esc(W3("आपके सवाल में कोई गलती नहीं है, दोबारा पूछने की ज़रूरत नहीं। नीचे इन कार्डों का छोटा मतलब मुफ़्त है, और उसके बाद पूरा उत्तर पाने का तरीक़ा।", "Nothing is wrong with your question and there is no need to ask it again. The short meaning of these cards is free below, and after it, how to get the full answer.", "আপনার প্রশ্নে কোনো ভুল নেই, আবার জিজ্ঞেস করতে হবে না। নিচে এই কার্ডগুলির ছোট অর্থ বিনামূল্যে, তারপর পুরো উত্তর পাওয়ার উপায়।")) + "</p>";
       if (fb.nextElementSibling !== w) fb.insertAdjacentElement("afterend", w);
     } else if (nt) { nt.remove(); if (fb) fb.insertAdjacentElement("beforebegin", w); }
-    var h = "";
+    var h = R.wish && !hardQ(R.q) ? "<p class=\"tt-ai-wish\"><b>" + esc(R.wish) + "! 🙏</b></p>" : "";
     R.thread.forEach(function (m, i) {
       if (m.r === "u" && i > 0) {
         h += '<p class="tt-ai-u">' + esc(m.t) + "</p>";
@@ -407,7 +407,7 @@
         if (at) at.insertAdjacentElement("beforebegin", fh); else w.appendChild(fh);
         fh.addEventListener("click", function () { R.fbn = key; });
         var put = function () { window.JTFB.api = API; window.JTFB.add(fh, { q: uu && uu.t, a: au.t, p: "tara", lang: R.lang, sid: SID, test: ls("jt-test") || undefined }); };
-        if (window.JTFB) put(); else { var sc = document.createElement("script"); sc.src = (/\/(en|bn)\//.test(location.pathname) ? "../" : "") + "jt-fb.js?v=4"; sc.onload = put; document.head.appendChild(sc); }
+        if (window.JTFB) put(); else { var sc = document.createElement("script"); sc.src = (/\/(en|bn)\//.test(location.pathname) ? "../" : "") + "jt-fb.js?v=5"; sc.onload = put; document.head.appendChild(sc); }
       }
     }
     var ag = w.querySelector("[data-again]"); if (ag) ag.addEventListener("click", function () { var p = R.pend; if (p && R.state === "err") run(host, p.t, p); });
@@ -470,7 +470,7 @@
       clearTimeout(t1); clearTimeout(t2); if (R !== me) return;   // another reading was opened meanwhile
       R.slow = 0;
       var s = split(j.text, hardQ(q));
-      if (first) R.thread.push({ r: "u", t: q });
+      if (first) { R.thread.push({ r: "u", t: q }); R.wish = window.JTWish ? window.JTWish.once("tarot", R.lang, q, null) : ""; }
       R.thread.push({ r: "a", t: s.text }); R.sug = s.sug; R.state = "ok"; R.pend = null; R.left = !j.mem && typeof j.left === "number" && j.left < 3 ? j.left : undefined; leftNote(R.left); save(); keepOld(); paint(host);
       try { if (window.gtag) window.gtag("event", first ? "tarot_ai_reading" : "tarot_ai_followup", { page_location: location.href }); } catch (e) { /* */ }
     }).catch(function (e) {
