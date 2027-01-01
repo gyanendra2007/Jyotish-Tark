@@ -43,7 +43,7 @@
     bedroom: ["बीच के हिस्से में पलंग और भारी सामान कम रखें, और सिर दक्षिण या पूर्व की ओर करके सोएँ।", "Keep the bed and heavy things away from the very centre, and sleep with the head to the south or east.", "ঠিক মাঝখানে খাট ও ভারী জিনিস কম রাখুন, মাথা দক্ষিণ বা পূর্বে রেখে ঘুমান।"],
     kids: ["पढ़ने की मेज़ ऐसी रखें कि मुख पूर्व या उत्तर की ओर हो।", "Place the desk so that the child faces east or north.", "পড়ার টেবিল এমন রাখুন যাতে মুখ পূর্ব বা উত্তরে থাকে।"],
     guest: ["मेहमानों को वायव्य वाला कमरा दें और नैऋत्य वाला कमरा घर के बड़ों के लिए रखें।", "Give guests the northwest room and keep the southwest one for the elders of the home.", "অতিথিদের বায়ু কোণের ঘর দিন, নৈঋতের ঘর বাড়ির বড়দের জন্য রাখুন।"],
-    toilet: ["दरवाज़ा और ढक्कन बंद रखें, जगह सूखी, साफ़ और हवादार रखें। घर में दूसरा शौचालय हो तो यह वाला कम और दूसरा ज़्यादा इस्तेमाल करें। घर दोबारा बनवाएँ तभी जगह बदलने की सोचें।", "Keep door and lid closed, and the place dry, clean and aired. If there is a second toilet, use this one less and the other one more. Think of moving it only when the home is rebuilt anyway.", "দরজা ও ঢাকনা বন্ধ রাখুন, জায়গা শুকনো, পরিষ্কার ও হাওয়াদার রাখুন। দ্বিতীয় শৌচাগার থাকলে এটি কম, অন্যটি বেশি ব্যবহার করুন। বাড়ি নতুন করে গড়লে তবেই সরানোর কথা ভাবুন।"],
+    toilet: ["दरवाज़ा और ढक्कन बंद रखें, जगह सूखी, साफ़ और हवादार रखें। घर दोबारा बनवाएँ तभी जगह बदलने की सोचें।", "Keep door and lid closed, and the place dry, clean and aired. Think of moving it only when the home is rebuilt anyway.", "দরজা ও ঢাকনা বন্ধ রাখুন, জায়গা শুকনো, পরিষ্কার ও হাওয়াদার রাখুন। বাড়ি নতুন করে গড়লে তবেই সরানোর কথা ভাবুন।"],
     bath: ["पानी जमा न होने दें और नल का रिसाव तुरंत ठीक करवाएँ।", "Do not let water stand, and repair a leaking tap at once.", "জল জমতে দেবেন না, কল চুঁইলে সঙ্গে সঙ্গে সারান।"],
     store: ["भारी सामान नैऋत्य या दक्षिण की ओर ले जाएँ और इस हिस्से को हल्का और साफ़ रखें।", "Move heavy things to the southwest or south and keep this part light and clean.", "ভারী জিনিস নৈঋত বা দক্ষিণে সরান, এই অংশ হালকা ও পরিষ্কার রাখুন।"],
     locker: ["तिजोरी को दक्षिण दीवार से लगाकर ऐसे रखें कि वह उत्तर की ओर खुले।", "Put the locker against a south wall so that it opens towards the north.", "সিন্দুক দক্ষিণ দেওয়ালে এমনভাবে রাখুন যাতে উত্তর দিকে খোলে।"],
@@ -105,7 +105,7 @@
   }
   // what goes to the AI: plain lines, each a finished verdict
   function facts(plan, lang) {
-    var j = judge(plan, lang), V = { good: "GOOD", ok: "ORDINARY", fix: "NEEDS A CHANGE" }, o = ["VASTU VERDICTS (worked out by fixed rules; final):", "Count: " + j.good + " good, " + j.ok + " ordinary, " + j.fix + " to change, of " + j.total];
+    var j = judge(plan, lang), V = { good: "GOOD", ok: "ORDINARY (neither good nor bad: call it ordinary, never right or wrong)", fix: "NEEDS A CHANGE" }, o = ["VASTU VERDICTS (worked out by fixed rules; final):", "Count: " + j.good + " good, " + j.ok + " ordinary, " + j.fix + " to change, of " + j.total];
     j.rooms.forEach(function (r) { o.push("- ROOM " + r.name + " | is in: " + r.where + " | verdict: " + V[r.v] + (r.v === "good" ? "" : " | best places: " + r.best.join(", ")) + " | reason: " + r.why + (r.today ? " | SOURCE: a practice of today, not in the old texts" : "") + (r.todo ? " | what to do, no demolition: " + r.todo : "")); });
     j.other.forEach(function (r) { o.push("- " + r.k.toUpperCase() + " | verdict: " + V[r.v] + " | " + r.t + (r.todo ? " | what to do: " + r.todo : "")); });
     if (j.todo.length) o.push("FIRST TO LOOK AT: " + j.todo.slice(0, 3).map(function (r) { return r.name; }).join(", "));
