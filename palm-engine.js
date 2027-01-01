@@ -1,4 +1,5 @@
-/* Jyotish Tark — palm reading rules. The AI only looks at the photo and says what it sees (from fixed choices); what that means is decided here.
+/* Jyotish Tark — palm reading rules. What the hand looks like is confirmed by the visitor on picture choices
+   (the AI only proposes a first guess from a photo: alone it is not reliable, see vpSee in Code.gs); what it means is decided here.
    Meanings: Benham, The Laws of Scientific Hand Reading (1900), and Hast Samudrik Jyotish (1953), in our own words. What those books say about death,
    illness, madness, crime and divorce is left out on purpose and must never be added: a palm decides none of that, and Benham himself forbids it. */
 (function () {
@@ -17,6 +18,8 @@
     thumb_angle: { _: ["अँगूठे का फैलाव", "spread of the thumb", "বুড়ো আঙুলের ফাঁক"],
       wide: ["खुला हुआ अँगूठा उदार और आज़ाद सोच की निशानी है।", "A thumb held wide means a generous, independent mind.", "খোলা বুড়ো আঙুল উদার ও স্বাধীন মনের চিহ্ন।"],
       narrow: ["हथेली से सटा अँगूठा सँभलकर चलने और बात मन में रखने की निशानी है।", "A thumb held close means caution and keeping things to oneself.", "তালুর কাছে থাকা বুড়ো আঙুল সাবধানে চলা ও কথা মনে রাখার চিহ্ন।"] },
+    cross: { _: ["आड़ी रेखाएँ", "lines across the palm", "আড়াআড়ি রেখা"],
+      one: ["हृदय और मस्तक की जगह एक ही लंबी आड़ी रेखा है: दिल और दिमाग़ एक साथ चलते हैं। जो काम या रिश्ता चुन लिया, उसमें पूरा मन लगता है; बीच का रास्ता कम भाता है।", "One long line runs across in place of two: heart and head move together. What is chosen gets the whole mind; half measures do not suit.", "হৃদয় ও মস্তকের বদলে একটিই লম্বা রেখা: মন আর বুদ্ধি একসঙ্গে চলে। যা বেছে নেওয়া হয় তাতে পুরো মন থাকে; মাঝামাঝি পথ কম পছন্দ।"] },
     heart_start: { _: ["हृदय रेखा की शुरुआत", "where the heart line begins", "হৃদয় রেখার শুরু"], love: 1,
       jupiter: ["हृदय रेखा तर्जनी के नीचे से शुरू होती है: प्यार में आदर्श और सम्मान बहुत मायने रखते हैं। उम्मीदें ऊँची होती हैं, इसलिए छोटी कमी भी चुभती है।", "The heart line begins under the index finger: ideals and respect count most in love. Hopes are high, so a small failing can hurt.", "হৃদয় রেখা তর্জনীর নিচ থেকে শুরু: প্রেমে আদর্শ ও সম্মান সবচেয়ে বড়। প্রত্যাশা বেশি, তাই ছোট খামতিও লাগে।"],
       between: ["हृदय रेखा तर्जनी और मध्यमा के बीच से शुरू होती है: प्यार गहरा पर समझदारी वाला। भावना के साथ ज़मीन की बात भी देखी जाती है।", "The heart line begins between the index and middle fingers: strong but sensible affection, with both feet on the ground.", "হৃদয় রেখা তর্জনী ও মধ্যমার মাঝ থেকে শুরু: গভীর কিন্তু বুঝদার ভালোবাসা, বাস্তবও দেখা হয়।"],
@@ -55,13 +58,13 @@
   var li = function (l) { return l === "en" ? 1 : l === "bn" ? 2 : 0; };
   // seen: { feature: value }; minor: true under 18 (nothing on love)
   function read(seen, lang, minor) {
-    var L = li(lang), out = [];
+    var L = li(lang), out = []; seen = Object.assign({}, seen); if (seen.cross === "one") Object.keys(seen).forEach(function (k) { if (/^(heart|head)_/.test(k)) delete seen[k]; });
     Object.keys(M).forEach(function (k) { var v = (seen || {})[k]; if (!v || v.charAt(0) === "_" || !Array.isArray(M[k][v]) || (minor && M[k].love)) return; out.push({ k: k, v: v, name: M[k]._[L], say: M[k][v][L] }); });
     return out;
   }
   function facts(seen, lang, o) {
     o = o || {}; var r = read(seen, lang, o.minor), no = Object.keys(M).filter(function (k) { return !r.some(function (x) { return x.k === k; }) && !(o.minor && M[k].love); }).map(function (k) { return M[k]._[li(lang)]; });
-    return ["PALM: " + (o.hand === "left" ? "left" : "right") + " hand" + (o.minor ? " | MINOR: under 18, nothing about love or marriage" : ""), "SEEN TWICE IN THE PHOTO, WITH MEANING (final; nothing else was seen):"].concat(r.map(function (x) { return "- " + x.name + ": " + x.say; }), no.length ? ["NOT CLEAR IN THIS PHOTO (say so if asked, never guess): " + no.join(", ")] : []).join("\n");
+    return ["PALM: " + (o.hand === "left" ? "left" : "right") + " hand" + (o.minor ? " | MINOR: under 18, nothing about love or marriage" : ""), "SEEN IN THE HAND AND CONFIRMED BY THE VISITOR, WITH MEANING (final; nothing else was seen):"].concat(r.map(function (x) { return "- " + x.name + ": " + x.say; }), no.length ? ["NOT CLEAR IN THIS PHOTO (say so if asked, never guess): " + no.join(", ")] : []).join("\n");
   }
   function report(seen, lang, o) { o = o || {}; return read(seen, lang, o.minor).map(function (x) { return "- **" + x.name + ":** " + x.say; }).join("\n"); }
   // what a palm must never be made to say

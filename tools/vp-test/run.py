@@ -29,8 +29,7 @@ B = [("रसोई", (0, 0, .35, .3)), ("पूजा", (0, .8, .25, 1)), ("श
 PL = {"planA": (plan(A, (.5, 0), "up"), A), "planB_hindi_north_right": (plan(B, (1, .8), "right", True), B), "planC_tilted_blurred_no_north": (plan(A, (.5, 1), None, False, 4, 2), A)}
 if "plans" in what:
     for n, (im, truth) in PL.items():
-        r = post({"action": "vpsee", "kind": "vastu", "consent": True, "sid": sid(), "tz": "Asia/Kolkata", "img": jpg(im)}); print("########", n, json.dumps(r, ensure_ascii=False))
-        for t, b in truth: print("   true:", t, round((b[0] + b[2]) / 2, 2), round((b[1] + b[3]) / 2, 2))
+        r = post({"action": "vpsee", "kind": "vastu", "consent": True, "sid": sid(), "tz": "Asia/Kolkata", "test": "1", "img": jpg(im)}); off = [(a["label"], a["x"], a["y"]) for a in r.get("rooms", []) for t, b in truth if t == a["label"] and abs(a["x"] - (b[0] + b[2]) / 2) + abs(a["y"] - (b[1] + b[3]) / 2) > .15]; print("########", n, r.get("ok"), r.get("error"), "north:", r.get("north"), "rooms", len(r.get("rooms", [])), "of", len(truth), "misplaced", off, "door", r.get("door"), r.get("ms"), r.get("by"))
     print("######## not a plan", json.dumps(post({"action": "vpsee", "kind": "vastu", "consent": True, "sid": sid(), "img": jpg(Image.effect_noise((500, 500), 60))})))
     print("######## no consent", post({"action": "vpsee", "kind": "vastu", "sid": sid(), "img": jpg(PL["planA"][0])}), "| Europe", post({"action": "vpsee", "kind": "vastu", "consent": True, "tz": "Europe/Berlin", "sid": sid(), "img": jpg(PL["planA"][0])}))
 if "palms" in what:
@@ -47,9 +46,8 @@ if "palms" in what:
         try: im = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(p["imageinfo"][0]["thumburl"], headers=UA), timeout=40).read())).convert("RGB")
         except Exception as e: print("skip", p["title"], e); continue
         print("######## palm", p["title"]); w, h = im.size; im2 = im.crop((int(w * .03), int(h * .02), int(w * .98), int(h * .99)))
-        for m in (2, 0, 1):
-            for n, x in (("a", im), ("b", im2)):
-                r1 = post({"action": "vpsee", "kind": "palm", "consent": True, "test": "1", "m": m, "sid": sid(), "tz": "Asia/Kolkata", "img": jpg(x)}, 1); raw = r1.pop("raw", []); print("  m%d%s" % (m, n), json.dumps({k: r1.get(k) for k in ("ok", "error", "why", "hand", "seen", "ms")})); 
+        for n, x in (("a", im), ("b", im2)):
+            r1 = post({"action": "vpsee", "kind": "palm", "consent": True, "test": "1", "sid": sid(), "tz": "Asia/Kolkata", "img": jpg(x)}, 1); print("  m-%s" % n, json.dumps({k: r1.get(k) for k in ("ok", "error", "why", "hand", "seen", "ms", "by")}), "cross:", [z.get("cross") for z in r1.get("raw", [])])
         s = im.copy(); s.thumbnail((210, 210)); print("  IMG:" + jpg(s, 45))
 if "say" in what:
     js = "global.window={};require('./vastu-engine.js');require('./palm-engine.js');const V=window.JTVastu,P=window.JTPalm;const pl={up:0,rooms:[{t:'kitchen',x:.1,y:.1},{t:'toilet',x:.9,y:.1},{t:'master',x:.1,y:.9},{t:'pooja',x:.9,y:.5},{t:'living',x:.5,y:.1}],door:{side:'S',at:.2}};const sn={palm:'square',fingers:'long',thumb:'large',heart_start:'jupiter',heart_form:'chained',head_start:'joined_long',head_slope:'steep',life_arc:'close',fate:'none'};console.log(JSON.stringify({v:V.facts(pl,'hi'),p:P.facts(sn,'hi',{hand:'right'}),k:P.facts(sn,'hi',{hand:'left',minor:true}),e:V.facts(pl,'en')}))"
