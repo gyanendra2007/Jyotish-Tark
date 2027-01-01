@@ -629,7 +629,7 @@ function vpSee(b) {
   const mime = /^\/9j\//.test(img) ? "image/jpeg" : /^iVBOR/.test(img) ? "image/png" : /^UklGR/.test(img) ? "image/webp" : "";
   if (!mime) return { ok: false, error: "image" }; if (img.length > 2600000) return { ok: false, error: "too-big" };
   const c = CacheService.getScriptCache(), sid = String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24) || "anon", own = String(pr.getProperty("OWNER_KEY") || "").length >= 8 && String(b.owner || "") === String(pr.getProperty("OWNER_KEY"));
-  const fp = "vp:" + kind + ":" + sha256(img).slice(0, 40), had = c.get(fp); if (had) return JSON.parse(had);
+  const fp = (String(b.test || "") === "1" ? "vpx:" + Date.now() : "vp:") + kind + ":" + sha256(img).slice(0, 40), had = c.get(fp); if (had) return JSON.parse(had);
   const day = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), sk = "vpn:" + day, all = Number(c.get(sk)) || 0, tk = "vpt:" + sha256(sid).slice(0, 24), tr = Number(c.get(tk)) || 0, qk = "day:see:sid:" + sid;
   if (all >= (Number(pr.getProperty("VP_SITE_MAX")) || VP_SITE)) return { ok: false, error: "busy" };
   if (!own && tr >= 8) return { ok: false, error: "slow-down" };
@@ -638,7 +638,8 @@ function vpSee(b) {
   c.put(sk, String(all + looks), 21600); c.put(tk, String(tr + 1), 21600);
   const body = function (think) { const gc = { temperature: 0, maxOutputTokens: 6000, responseMimeType: "application/json", responseSchema: vpSchema(kind) }; if (think) gc.thinkingConfig = { thinkingLevel: think };
     return JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: mime, data: img } }, { text: VP_ASK[kind] }] }], generationConfig: gc }); };
-  const models = [AI_MODELS[2], AI_MODELS[0], AI_MODELS[1]]; let got = [], err = "";   // the strongest eye first
+  const test = String(b.test || "") === "1", t0 = Date.now(), pick = test && /^[012]$/.test(String(b.m)) ? [AI_MODELS[b.m]] : null;
+  const models = (pick || (kind === "palm" ? [AI_MODELS[2], AI_MODELS[0], AI_MODELS[1]] : [AI_MODELS[0], AI_MODELS[2], AI_MODELS[1]])).filter(function (m) { return pick || !c.get("g429:" + m); }); let got = [], by = [], err = "busy";
   for (let i = 0; i < models.length && got.length < looks; i++) {
     for (let k = 0; k < 2 && got.length < looks; k++) {
       const req = []; for (let n = got.length; n < looks; n++) req.push({ url: "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(models[i]) + ":generateContent", method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key }, payload: body(k ? "" : "low") });
@@ -646,14 +647,15 @@ function vpSee(b) {
       let plain = false;
       rs.forEach(function (r) {
         const code = r.getResponseCode(), t = r.getContentText();
-        if (code !== 200) { err = (code === 429 || code === 503 ? "busy" : "gemini " + code); if (code === 400 && !k && /think/i.test(t)) plain = true; else if (code !== 429 && code !== 503) console.error("vpSee " + models[i] + " " + code + " " + t.slice(0, 200)); return; }
-        try { const j = JSON.parse(t), p = (((j.candidates || [])[0] || {}).content || {}).parts || []; got.push(JSON.parse(p.filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join(""))); } catch (x) { err = "unreadable"; }
+        if (code !== 200) { if (code === 429) c.put("g429:" + models[i], "1", /PerDay|per day/i.test(t) ? 3600 : 60); err = (code === 429 || code === 503 ? "busy" : "gemini " + code); if (code === 400 && !k && /think/i.test(t)) plain = true; else if (code !== 429 && code !== 503) console.error("vpSee " + models[i] + " " + code + " " + t.slice(0, 200)); return; }
+        try { const j = JSON.parse(t), p = (((j.candidates || [])[0] || {}).content || {}).parts || []; got.push(JSON.parse(p.filter(function (x) { return x.text && !x.thought; }).map(function (x) { return x.text; }).join(""))); by.push(models[i].replace(/^gemini-/, "")); } catch (x) { err = "unreadable"; }
       });
       if (!plain) break;
     }
   }
   if (got.length < looks) return { ok: false, error: err || "no answer" };
   const res = kind === "vastu" ? vpPlan(got[0]) : vpHand(got[0], got[1]);
+  if (test) { res.by = by; res.ms = Date.now() - t0; if (kind === "palm") res.raw = got; return res; }
   if (res.ok) { try { dayBump(qk); } catch (x) { /* counting is best-effort */ } try { c.put(fp, JSON.stringify(res), 21600); } catch (x) { /* */ } }   // a bad photo does not use up the day
   return res;
 }
@@ -678,6 +680,14 @@ function vpHand(a, z) {
   if (lines < 3) return { ok: false, error: "photo", why: q[0] || "lines" };   // too little that is sure: another photo, no reading
   return { ok: true, kind: "palm", hand: a.hand === z.hand ? a.hand : "unclear", seen: seen };
 }
+// one offer in a conversation, no second greeting, no inner words, no illness read out of a home
+function vpTidy(t, kind, hist, lang) {
+  t = t.replace(/\s*\((MINOR|NOT CLEAR[^)]*|GOOD|ORDINARY|NEEDS A CHANGE)\)/g, "");
+  if (hist) { t = t.replace(/^\s*(नमस्ते|नमस्कार|Namaste|Hello|Hi|নমস্কার)[^।.!\n]{0,40}[।.!,]\s*/i, ""); if (/consultation\.html/.test(hist)) t = t.replace(/[^।.!?\n]*\]\(consultation\.html\)[^।.!?\n]*[।.!?]?/g, ""); }
+  if (lang === "en") t = t.replace(/\[[^\]]*[\u0900-\u097F][^\]]*\]\(consultation\.html\)/g, "[consult the astrologer](consultation.html)").replace(/\[[^\]]*[\u0900-\u097F][^\]]*\]\(kundali-form\.html\)/g, "[free birth chart](kundali-form.html)");
+  if (kind === "vastu") t = t.replace(/[^।.!?\n]*(परंपरा|पुराने समय|मान्यता|purane samay|parampara|tradition)[^।.!?\n]*(अशांति|बीमार|अस्वस्थ|रोग|नुक़सान|ashanti|bimar|asvasth|illness|unrest|harm)[^।.!?\n]*[।.!?]\s*/gi, "");
+  return t.replace(/\n{3,}/g, "\n\n").trim();
+}
 function vpPrompt(kind, lang) {
   const c = CacheService.getScriptCache(), k = "vp:prompt:" + kind; let t = c.get(k);
   if (!t) { try { const r = UrlFetchApp.fetch(SITE + "ai-" + kind + "-prompt.txt?t=" + Math.floor(Date.now() / 600000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200 && r.getContentText().length > 500) { t = r.getContentText(); c.put(k, t, 900); } } catch (x) { /* */ } }
@@ -695,6 +705,7 @@ function vpSay(b) {
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(function (h) { return (h && h.r === "a" ? "YOU: " : "VISITOR: ") + String((h && h.t) || "").slice(0, 700); }).join("\n");
   const r = callGen(AI_MODELS, key, sys, "FACTS:\n" + facts + (hist ? "\n\nTHE CONVERSATION SO FAR (do not greet again, do not repeat):\n" + hist : "") + (Array.isArray(b.fix) && b.fix.length ? "\n\nYOUR LAST DRAFT SAID THESE WRONG THINGS, leave them out: " + b.fix.slice(0, 5).map(function (x) { return String(x).slice(0, 200); }).join(" | ") : "") + "\n\n" + (q ? "QUESTION: " + q + askLang(q) : "Write the first reading."), 2600, 0.6);
   if (!r.text) return { ok: false, error: /429|limit|busy/.test(r.err) ? "busy" : r.err };
+  r.text = vpTidy(r.text, kind, hist, lang);
   if (!q) { try { c.put(mk, r.text.slice(0, 7000), 21600); } catch (x) { /* */ } }
   else { if (qt.key) { try { aqBump(qt.key); } catch (x) { /* */ } } try { qaLog(Object.assign({}, b, { mode: kind, redo: null }), q, r.text, lang, qt.owner); } catch (x) { console.error("vpSay log " + x); } }
   return { ok: true, text: r.text.slice(0, 7000), left: qt.left, mem: qt.mem };

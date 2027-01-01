@@ -35,19 +35,22 @@ if "plans" in what:
     print("######## no consent", post({"action": "vpsee", "kind": "vastu", "sid": sid(), "img": jpg(PL["planA"][0])}), "| Europe", post({"action": "vpsee", "kind": "vastu", "consent": True, "tz": "Europe/Berlin", "sid": sid(), "img": jpg(PL["planA"][0])}))
 if "palms" in what:
     UA = {"User-Agent": "jyotishtark-test/1.0 (https://jyotishtark.in)"}; seen = 0
-    for q in ["human palm hand lines", "palmistry hand palm photo", "open palm of hand"]:
-        u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 8, "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": 900})
-        try: pages = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read()).get("query", {}).get("pages", {}).values()
-        except Exception as e: print("commons", e); continue
-        for p in pages:
-            if seen >= int((what + ["6"])[-1] if what[-1].isdigit() else 6): break
-            i = p["imageinfo"][0]
-            if i["mime"] != "image/jpeg": continue
-            try: im = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(i["thumburl"], headers=UA), timeout=40).read())).convert("RGB")
-            except Exception as e: print("skip", p["title"], e); continue
-            seen += 1; r1 = post({"action": "vpsee", "kind": "palm", "consent": True, "sid": sid(), "tz": "Asia/Kolkata", "img": jpg(im)})
-            w, h = im.size; r2 = post({"action": "vpsee", "kind": "palm", "consent": True, "sid": sid(), "tz": "Asia/Kolkata", "img": jpg(im.crop((int(w * .02), int(h * .02), int(w * .98), int(h * .98))).resize((int(w * .9), int(h * .9))), 75)}) if r1.get("ok") else {}
-            print("######## palm", p["title"]); print("  1:", json.dumps(r1)); print("  2:", json.dumps(r2)); s = im.copy(); s.thumbnail((170, 170)); print("  IMG:" + jpg(s, 40)); time.sleep(4)
+    def api(**k): return json.loads(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(dict({"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": 900}, **k)), headers=UA), timeout=30).read()).get("query", {}).get("pages", {}).values()
+    L = []
+    for cat in ["Palmistry", "Human palms", "Palms of the hand", "Palmar flexion creases", "Human left hands", "Human right hands", "Single transverse palmar crease"]:
+        try: L += list(api(generator="categorymembers", gcmtitle="Category:" + cat, gcmtype="file", gcmlimit=25))
+        except Exception as e: print("commons", cat, e)
+    print("found", len(L), [p["title"][5:45] for p in L])
+    pick = [p for p in L if p["imageinfo"][0]["mime"] == "image/jpeg"]; only = [w[1:] for w in what if w[0] == "="]
+    if only: pick = [p for p in pick if any(o.replace("_", " ") in p["title"] for o in only)]
+    for p in pick[:int(what[-1]) if what[-1].isdigit() else 6]:
+        try: im = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(p["imageinfo"][0]["thumburl"], headers=UA), timeout=40).read())).convert("RGB")
+        except Exception as e: print("skip", p["title"], e); continue
+        print("######## palm", p["title"]); w, h = im.size; im2 = im.crop((int(w * .03), int(h * .02), int(w * .98), int(h * .99)))
+        for m in (2, 0, 1):
+            for n, x in (("a", im), ("b", im2)):
+                r1 = post({"action": "vpsee", "kind": "palm", "consent": True, "test": "1", "m": m, "sid": sid(), "tz": "Asia/Kolkata", "img": jpg(x)}, 1); raw = r1.pop("raw", []); print("  m%d%s" % (m, n), json.dumps({k: r1.get(k) for k in ("ok", "error", "why", "hand", "seen", "ms")})); 
+        s = im.copy(); s.thumbnail((210, 210)); print("  IMG:" + jpg(s, 45))
 if "say" in what:
     js = "global.window={};require('./vastu-engine.js');require('./palm-engine.js');const V=window.JTVastu,P=window.JTPalm;const pl={up:0,rooms:[{t:'kitchen',x:.1,y:.1},{t:'toilet',x:.9,y:.1},{t:'master',x:.1,y:.9},{t:'pooja',x:.9,y:.5},{t:'living',x:.5,y:.1}],door:{side:'S',at:.2}};const sn={palm:'square',fingers:'long',thumb:'large',heart_start:'jupiter',heart_form:'chained',head_start:'joined_long',head_slope:'steep',life_arc:'close',fate:'none'};console.log(JSON.stringify({v:V.facts(pl,'hi'),p:P.facts(sn,'hi',{hand:'right'}),k:P.facts(sn,'hi',{hand:'left',minor:true}),e:V.facts(pl,'en')}))"
     fx = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True).stdout)
