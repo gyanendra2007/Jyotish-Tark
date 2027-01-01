@@ -823,7 +823,7 @@
     if (!C || C.over || !C.full || C.ready.length || C.busyC || EN || BN || C.eng || left() < 35 || (C.owe || 0) >= 4) return;
     var L = C.lines, us = [], i, u; for (i = L.length - 1; i >= 0; i--) if (L[i][0] === "u") us.push(i);
     if (!us.length || C.asked1 === us[0] || (C.consU || 0) >= us[0] + 1) return;   // this line has had its answer
-    u = L[us[0]][1]; var before = L[us[0] - 1]; if (before && /स्क्रीन|शुभ नाम|जन्म (तिथि|का समय)/.test(before[1]) || noise(u) || moodOf(u) === "heart" || hurtCall()) return;
+    u = L[us[0]][1]; var before = L[us[0] - 1]; if (before && /स्क्रीन|शुभ नाम|जन्म (तिथि|का समय)/.test(before[1]) || noise(u) || moodOf(u) === "heart" || hurtCall() && !/yesno/.test(((window.JTMood && window.JTMood.form(u)) || {}).k || "")) return;   // a "no" of the voice's own is never left standing
     if (!C.other && window.JTAI && window.JTAI.loveKind && window.JTAI.loveKind(u) === "other") return;   // a sister's marriage: never from the caller's own chart
     var ask = new RegExp(norm(ASKW.source), "i").test(norm(u)), tp = ask ? topicOf(u) || (DOW.test(norm(u)) ? (single() ? "lovetime" : C.lastTp || "") : fine(u) ? "now" : "") : "", q = u;
     var wa = tp ? null : wants(u); if (wa) { tp = wa.tp; q = wa.q; if (wa.k === "story") C.storyN = (C.storyN || 0) + 1; }
