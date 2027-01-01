@@ -18,3 +18,10 @@ jobs:
       - run: python -u tools/vp-test/run.py
       - if: contains(github.event.head_commit.message, 'pages')
         run: pip install -q playwright && playwright install --with-deps chromium > /dev/null && python -u tools/vp-test/page.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pics
+          path: /tmp/pics
+          if-no-files-found: ignore
+          retention-days: 2

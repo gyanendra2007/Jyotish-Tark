@@ -66,6 +66,20 @@ if "palms" in what:
         for n, x in (("a", im), ("b", im2)):
             r1 = post({"action": "vpsee", "kind": "palm", "consent": True, "test": "1", "sid": sid(), "tz": "Asia/Kolkata", "img": jpg(x)}, 1); print("  m-%s" % n, json.dumps({k: r1.get(k) for k in ("ok", "error", "why", "hand", "seen", "ms", "by")}), "cross:", [z.get("cross") for z in r1.get("raw", [])])
         s = im.copy(); s.thumbnail((210, 210)); print("  IMG:" + jpg(s, 45))
+if "pics" in what:   # open-licence hand photos for trying the line finder; they go into the run's own files, not into the site
+    import os; os.makedirs("/tmp/pics", exist_ok=True); UA = {"User-Agent": "jyotishtark-test/1.0 (https://jyotishtark.in)"}; L = {}
+    def api(**k): return json.loads(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(dict({"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": 1100}, **k)), headers=UA), timeout=30).read()).get("query", {}).get("pages", {}).values()
+    for c in ["Palmistry", "Human palms", "Palms of the hand", "Palmar flexion creases", "Human left hands", "Human right hands", "Single transverse palmar crease", "Hand palms", "Open hands", "Human hands", "Left palms", "Right palms"]:
+        try: L.update({p["title"]: p for p in api(generator="categorymembers", gcmtitle="Category:" + c, gcmtype="file", gcmlimit=50)})
+        except Exception as e: print("commons", c, e)
+    for q in ["human palm of hand lines", "intitle:palm hand lines", "open palm left hand", "open palm right hand", "palm creases", "intitle:hand palm", "hand palmar view"]:
+        try: L.update({p["title"]: p for p in api(generator="search", gsrsearch=q + " filetype:bitmap", gsrnamespace=6, gsrlimit=50)})
+        except Exception as e: print("commons", q, e)
+    n = 0
+    for t, p in L.items():
+        if not p.get("imageinfo") or p["imageinfo"][0].get("mime") != "image/jpeg": continue
+        try: d = urllib.request.urlopen(urllib.request.Request(p["imageinfo"][0]["thumburl"], headers=UA), timeout=40).read(); n += 1; open("/tmp/pics/%03d.jpg" % n, "wb").write(d); print(n, t); time.sleep(.3)
+        except Exception as e: print("skip", t, e)
 if "say" in what:
     js = "global.window={};require('./vastu-engine.js');require('./palm-engine.js');const V=window.JTVastu,P=window.JTPalm;const pl={up:0,rooms:[{t:'kitchen',x:.1,y:.1},{t:'toilet',x:.9,y:.1},{t:'master',x:.1,y:.9},{t:'pooja',x:.9,y:.5},{t:'living',x:.5,y:.1}],door:{side:'S',at:.2}};const sn={palm:'square',fingers:'long',thumb:'large',heart_start:'jupiter',heart_form:'chained',head_start:'joined_long',head_slope:'steep',life_arc:'wide',fate:'wrist'};console.log(JSON.stringify({v:V.facts(pl,'hi'),p:P.facts(sn,'hi',{hand:'right'}),k:P.facts(sn,'hi',{hand:'left',minor:true}),e:V.facts(pl,'en')}))"
     fx = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True).stdout)
