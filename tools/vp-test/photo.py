@@ -17,7 +17,7 @@ with sync_playwright() as p:
         try:
             b = getattr(p, eng).launch(**({"args": ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]} if eng == "chromium" else {})); dv = p.devices["iPhone 13"]; c = b.new_context(**dict({k: v for k, v in dv.items() if k != "default_browser_type"}, timezone_id="Asia/Kolkata")); q = c.new_page(); er = []; q.on("pageerror", lambda e: er.append(str(e)[:200])); seen = []
             q.on("response", lambda r: seen.append(r) if "googleusercontent" in r.url else None)
-            q.goto(U + "hast-rekha.html?t=%d" % time.time(), wait_until="load"); q.wait_for_timeout(2500); q.check("[name=hrAge][value=a]", force=True); q.check("#vsOk", force=True); t = time.time(); shots(q)
+            q.goto(U + "hast-rekha.html?t=%d" % time.time(), wait_until="load"); q.wait_for_timeout(2500); q.check("[name=hrAge][value=a]", force=True); q.check("#vsOk", force=True); t = time.time(); q.evaluate("(()=>{window.__g=[];window.__e=[];var P=JTVP.ga;JTVP.ga=function(n,o){if(/palm_(bg|jo)/.test(n))__e.push(n+JSON.stringify(o));return P.apply(this,arguments)};var l=performance.now();setInterval(()=>{var n=performance.now();if(n-l>250)__g.push(Math.round(n-l));l=n},20)})()"); shots(q); print("##", eng, "page stood still (ms):", q.evaluate("__g"), "background off:", q.evaluate("__e"))
             q.wait_for_selector("#hrMap h2", timeout=80000); print("##", eng, "map after", round(time.time() - t, 1), "s:", q.inner_text("#hrMap h2"), q.inner_text(".pm-keys").replace("\n", " ") if q.locator(".pm-keys").count() else "(points by hand)")
             if q.locator(".pm-keys").count():
                 shot(q, eng + "_map"); q.evaluate("document.querySelector('.pm-ok').click()"); n = 0
