@@ -56,6 +56,9 @@
         var t = j.text, bad = o.check ? o.check(t) : [];
         if (bad.length && !fix && !q) return say(el, q, bad);   // one more try; what is still wrong is cut out
         bad.forEach(function (s) { t = t.split(s).join(""); });
+        t = t.replace(/[^।.!?\n]*\]\(consultation\.html\)[^।.!?\n]*[।.!?]?/g, "")   // the page has its own button
+          .replace(/[^।!?\n]*(ज्योतिष तर्क|Jyotish Tark|jyotishtark\.in|জ্যোতিষ তর্ক)[^।!?\n]*(स्वागत|welcome|স্বাগত)[^।!?\n]*[।!?.]?/gi, "").replace(/ज्योतिष तर्का/g, "ज्योतिष तर्क").replace(/\s*\(jyotishtark\.in\)/gi, "")
+          .replace(/([.।])\s+\.(?=\s|$)/g, "$1").replace(/([a-z]\.)([A-Z])/g, "$1 $2").replace(/\n{3,}/g, "\n\n").trim();
         el.innerHTML = md(t); hist.push({ r: "u", t: q || "my reading" }, { r: "a", t: t }); hist = hist.slice(-8);
       });
     }

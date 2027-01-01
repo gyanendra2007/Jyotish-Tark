@@ -147,7 +147,7 @@ def build(l, PG, W, main, FAQ, og, eng, js):
     head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ds, head); head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t, head); head = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ds, head)
     head = head.replace("og-prashna-", "og-" + og + "-").replace("jt-prashna.css?v=1", "jt-vastu.css?v=2")
     head = re.sub(r'\n[^\n]*(astronomy-engine|birth-chart-calculator|kp-engine|jt-ai-lite|jt-saar|jt-kp-ai|kp-prashna)[^\n]*', "", head)
-    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=1" defer></script>\n  <script src="' + js + '" defer></script>', head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=2" defer></script>\n  <script src="' + js + '" defer></script>', head, count=1)
     hm = [("होम", U, "ज्योतिष कैलकुलेटर", U + "jyotish-calculators.html"), ("Home", U + "en/", "Astrology calculators", U + "en/jyotish-calculators.html"), ("হোম", U + "bn/", "জ্যোতিষ ক্যালকুলেটর", U + "bn/jyotish-calculators.html")][l]
     lg = ("hi-IN", "en-IN", "bn-IN")[l]
     ld = {"@context": "https://schema.org", "@graph": [
