@@ -21,11 +21,9 @@ if __name__ == "__main__":
     for m in [w[2:] for w in what if w.startswith("m=")]:
         for n in F:
             if not crops[n]: print("no hand", n); continue
-            for t in range(3):
+            for t in range(1):
                 try: j = json.loads(urllib.request.urlopen(urllib.request.Request(API, data=json.dumps({"action": "vpsigns", "consent": True, "test": "1", "m": m, "sid": "vptest" + "".join(random.choice(string.ascii_lowercase) for _ in range(12)), "tz": "Asia/Kolkata", "parts": [{"z": z, "d": d} for z, d in crops[n].items()]}).encode(), headers={"Content-Type": "text/plain"}), timeout=120).read())
                 except Exception as e: j = {"ok": False, "error": str(e)}
-                if j.get("ok"): break
-                time.sleep(20)
-            print("##", m, n, j.get("ms"), j.get("error", ""), j.get("why", "")); L = j["looks"][0]["found"] if j.get("ok") else []
+            print("##", m, n, j.get("ms"), j.get("error", ""), str(j.get("why", ""))[:700]); L = j["looks"][0]["found"] if j.get("ok") else []
             for f in sorted(L, key=lambda f: -f["s"]): print("   ", f["z"], f["id"], f["s"], f["b"], f.get("w"))
             time.sleep(7)
