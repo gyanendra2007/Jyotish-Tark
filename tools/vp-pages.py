@@ -62,8 +62,8 @@ W2 = {
  "hand": ("आप किस हाथ से लिखते हैं?", "Which hand do you write with?", "আপনি কোন হাতে লেখেন?"), "l": ("बायाँ", "Left", "বাঁ"), "r": ("दायाँ", "Right", "ডান"),
  "hand1": ("यही मुख्य हाथ है: इससे आज और आगे का पढ़ा जाता है। दूसरा हाथ जन्म का स्वभाव बताता है।", "This is the main hand: it is read for now and for what comes. The other hand shows the nature you were born with.", "এটিই প্রধান হাত: এটি থেকে এখন ও সামনের কথা পড়া হয়। অন্য হাত জন্মগত স্বভাব বলে।"),
  "age": ("आपकी उम्र", "Your age", "আপনার বয়স"), "a": ("18 या ऊपर", "18 or over", "১৮ বা বেশি"), "m": ("18 से कम", "Under 18", "১৮-র কম"),
- "ph": ("दोनों हाथों की फ़ोटो दीजिए", "Give photos of both hands", "দুই হাতের ছবি দিন"),
- "ph1": ("हथेली पूरी खोलकर, दिन की रोशनी में, ऊपर से। पाँचों उँगलियाँ दिखें। रेखाएँ आपकी फ़ोटो पर नापी जाएँगी, आप उन्हें ठीक भी कर सकते हैं।", "Palm fully open, in daylight, from above. All five fingers in the picture. The lines are measured on your photo and you can correct them.", "তালু পুরো খুলে, দিনের আলোয়, উপর থেকে। পাঁচটি আঙুলই যেন দেখা যায়। রেখা আপনার ছবিতেই মাপা হবে, আপনি ঠিকও করতে পারবেন।"),
+ "ph": ("अपने हाथ की फ़ोटो दीजिए", "Give a photo of your hand", "নিজের হাতের ছবি দিন"),
+ "ph1": ("रेखाएँ आपकी अपनी फ़ोटो पर बनकर दिखेंगी।", "You will see the lines drawn on your own photo.", "রেখা আপনার নিজের ছবির উপরেই দেখা যাবে।"),
  "con": ("मैं <a href=\"terms-of-service.html#photo\" target=\"_blank\">नियम व शर्तों</a> से सहमत हूँ। फ़ोटो Google का AI पढ़ता है, और ज्योतिष तर्क उसे अपना सॉफ़्टवेयर सुधारने के लिए सहेजता है।", "I agree to the <a href=\"en/terms-of-service.html#photo\" target=\"_blank\">Terms and Conditions</a>. Google's AI reads the photo, and Jyotish Tark keeps it to improve its software.", "আমি <a href=\"en/terms-of-service.html#photo-bn\" target=\"_blank\">নিয়ম ও শর্তে</a> সম্মত। Google-এর AI ছবিটি পড়ে, আর জ্যোতিষ তর্ক নিজের সফটওয়্যার উন্নত করতে সেটি রাখে।"),
  "go": ("शुरू कीजिए", "Start", "শুরু করুন"),
  "tb": ("हाथ की मुख्य रेखाएँ", "The main lines of the hand", "হাতের প্রধান রেখা"), "tb1": ("रेखा", "Line", "রেখা"), "tb2": ("कहाँ है, क्या बताती है", "Where it is, what it is read for", "কোথায়, কী বলে"),
@@ -128,7 +128,7 @@ def main2(l):
       <div id="hrStart" class="kn-f">
         <fieldset class="kn-r"><legend>{w["hand"]}</legend><div class="kn-g two"><label><input type="radio" name="hrHand" value="left" autocomplete="off"><span>{w["l"]}</span></label><label><input type="radio" name="hrHand" value="right" checked autocomplete="off"><span>{w["r"]}</span></label></div><p class="kn-n">{w["hand1"]}</p></fieldset>
         <fieldset class="kn-r"><legend>{w["age"]}</legend><div class="kn-g two"><label><input type="radio" name="hrAge" value="a" autocomplete="off"><span>{w["a"]}</span></label><label><input type="radio" name="hrAge" value="m" autocomplete="off"><span>{w["m"]}</span></label></div></fieldset>
-        <div class="hr-ph" id="hrPhoto" hidden><h2>{w["ph"]}</h2><div><p>{w["ph1"]}</p><img class="hr-ex" src="images/ui/hast-photo.webp" alt="{("ऐसी फ़ोटो लीजिए", "Take a photo like this", "এমন ছবি তুলুন")[l]}" width="800" height="600" loading="lazy">
+        <div class="hr-ph" id="hrPhoto" hidden><h2>{w["ph"]}</h2><div><p>{w["ph1"]}</p>
           <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>{w["con"]}</span></label>
           <label class="kn-btn vp-file off" id="vsFileL"><span>{W["file"][l]}</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="{W["file"][l]}"></label><div id="vsPh" aria-live="polite"></div><div id="hrShots"></div></div></div>
         <p id="hrErr" class="kn-e" role="alert" hidden></p>
@@ -142,7 +142,7 @@ def main2(l):
     <section class="rp-s" id="faq"><h2>{W["faq"][l]}</h2>{"".join(f"<details><summary>{q[l]}</summary><p>{a[l]}</p></details>" for q, a in FAQ2)}</section>
     <section class="rp-s" id="more"><h2>{W["rel"][l]}</h2><ul class="rp-ls">{"".join(f'<li><a href="{href(f, l)}"><span><b>{a[l]}</b><small>{b[l]}</small></span><span>{free}</span></a></li>' for f, a, b, k in REL2)}</ul></section>
     </main>'''
-PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=5", "jt-vastu-report.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=3", "jt-hast.js?v=7", "jt-hast-report.js?v=5")]
+PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=5", "jt-vastu-report.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=3", "jt-hast.js?v=8", "jt-hast-report.js?v=5")]
 def build(l, PG, W, main, FAQ, og, eng, js, rep):
     d = ("", "en/", "bn/")[l]; s = rd(d + OLD); t, ds, u = W["title"][l], W["desc"][l], U + d + PG; brand = ("Jyotish Tark", "Jyotish Tark", "জ্যোতিষ তর্ক")[l]
     s = s.replace(OLD, PG) if l == 0 else s
@@ -150,9 +150,9 @@ def build(l, PG, W, main, FAQ, og, eng, js, rep):
     if l: head = head.replace(OLD, PG)
     head = re.sub(r"<title>.*?</title>", f"<title>{t} | {brand}</title>", head, count=1, flags=re.S)
     head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ds, head); head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t, head); head = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ds, head)
-    head = re.sub(r"og-prashna-(\w+)\.png", r"og-" + og + r"-\1.jpg", head).replace("jt-prashna.css?v=1", "jt-vastu.css?v=8")
+    head = re.sub(r"og-prashna-(\w+)\.png", r"og-" + og + r"-\1.jpg", head).replace("jt-prashna.css?v=1", "jt-vastu.css?v=9")
     head = re.sub(r'\n[^\n]*(astronomy-engine|birth-chart-calculator|kp-engine|jt-ai-lite|jt-saar|jt-kp-ai|kp-prashna)[^\n]*', "", head)
-    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=5" defer></script>\n  <script src="jt-promo.js?v=10" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=4" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else ["palm-signs.js?v=1", "jt-palm-map.js?v=2", "jt-palm-shots.js?v=1", "jt-palm-adv.js?v=2", js, rep])) + '', head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=5" defer></script>\n  <script src="jt-promo.js?v=10" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=4" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else ["palm-signs.js?v=1", "jt-palm-map.js?v=3", "jt-palm-shots.js?v=2", "jt-palm-adv.js?v=3", js, rep])) + '', head, count=1)
     if l == 1: head = re.sub(r'\n[^\n]*jt-promo\.js[^\n]*', '', head)
     hm = [("होम", U, "ज्योतिष कैलकुलेटर", U + "jyotish-calculators.html"), ("Home", U + "en/", "Astrology calculators", U + "en/jyotish-calculators.html"), ("হোম", U + "bn/", "জ্যোতিষ ক্যালকুলেটর", U + "bn/jyotish-calculators.html")][l]
     lg = ("hi-IN", "en-IN", "bn-IN")[l]
