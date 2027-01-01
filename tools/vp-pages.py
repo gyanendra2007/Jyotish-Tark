@@ -142,7 +142,7 @@ def main2(l):
     <section class="rp-s" id="faq"><h2>{W["faq"][l]}</h2>{"".join(f"<details><summary>{q[l]}</summary><p>{a[l]}</p></details>" for q, a in FAQ2)}</section>
     <section class="rp-s" id="more"><h2>{W["rel"][l]}</h2><ul class="rp-ls">{"".join(f'<li><a href="{href(f, l)}"><span><b>{a[l]}</b><small>{b[l]}</small></span><span>{free}</span></a></li>' for f, a, b, k in REL2)}</ul></section>
     </main>'''
-PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=4", "jt-vastu-report.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=1", "jt-hast.js?v=3", "jt-hast-report.js?v=2")]
+PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=5", "jt-vastu-report.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=1", "jt-hast.js?v=3", "jt-hast-report.js?v=2")]
 def build(l, PG, W, main, FAQ, og, eng, js, rep):
     d = ("", "en/", "bn/")[l]; s = rd(d + OLD); t, ds, u = W["title"][l], W["desc"][l], U + d + PG; brand = ("Jyotish Tark", "Jyotish Tark", "জ্যোতিষ তর্ক")[l]
     s = s.replace(OLD, PG) if l == 0 else s
@@ -152,7 +152,7 @@ def build(l, PG, W, main, FAQ, og, eng, js, rep):
     head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ds, head); head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t, head); head = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ds, head)
     head = re.sub(r"og-prashna-(\w+)\.png", r"og-" + og + r"-\1.jpg", head).replace("jt-prashna.css?v=1", "jt-vastu.css?v=5")
     head = re.sub(r'\n[^\n]*(astronomy-engine|birth-chart-calculator|kp-engine|jt-ai-lite|jt-saar|jt-kp-ai|kp-prashna)[^\n]*', "", head)
-    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=3" defer></script>\n  <script src="jt-promo.js?v=9" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=2" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else [js, rep])) + '', head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=4" defer></script>\n  <script src="jt-promo.js?v=9" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=3" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else [js, rep])) + '', head, count=1)
     if l == 1: head = re.sub(r'\n[^\n]*jt-promo\.js[^\n]*', '', head)
     hm = [("होम", U, "ज्योतिष कैलकुलेटर", U + "jyotish-calculators.html"), ("Home", U + "en/", "Astrology calculators", U + "en/jyotish-calculators.html"), ("হোম", U + "bn/", "জ্যোতিষ ক্যালকুলেটর", U + "bn/jyotish-calculators.html")][l]
     lg = ("hi-IN", "en-IN", "bn-IN")[l]

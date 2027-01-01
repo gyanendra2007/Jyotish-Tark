@@ -54,9 +54,9 @@
   function err(e) { return ERR[e] || (e === "slow-down" ? ERR.busy : e === "image" || e === "too-big" ? T("यह फ़ोटो नहीं खुल रही। JPG या PNG फ़ोटो चुनिए।", "This photo does not open. Please choose a JPG or PNG.", "এই ছবি খুলছে না। JPG বা PNG ছবি বাছুন।") : ERR.busy); }
   // the reading and the question box: o = { host, kind, facts(): string, chips: [..], check(text): [wrong sentences], title }
   function talk(o) {
-    var hist = [], busy = false;
+    var hist = [], busy = false, left = o.chips.slice(), norm = function (x) { return String(x).replace(/[\s?।.!]/g, ""); }, chipsHtml = function () { return left.slice(0, 3).map(function (c) { return '<button type="button">' + esc(c) + "</button>"; }).join(""); };
     if (EU) { o.host.innerHTML = ""; return; }
-    o.host.innerHTML = '<section class="vp-ai" aria-live="polite"><h3>' + esc(o.title) + '</h3><div class="vp-out"></div></section><form class="vp-ask" novalidate><label for="vpQ">' + T("अपना सवाल पूछिए", "Ask your question", "আপনার প্রশ্ন করুন") + '</label><div class="vp-chips">' + o.chips.map(function (c) { return '<button type="button">' + esc(c) + "</button>"; }).join("") +
+    o.host.innerHTML = '<section class="vp-ai" aria-live="polite"><h3>' + esc(o.title) + '</h3><div class="vp-out"></div></section><form class="vp-ask" novalidate><label for="vpQ">' + T("अपना सवाल पूछिए", "Ask your question", "আপনার প্রশ্ন করুন") + '</label><div class="vp-chips">' + chipsHtml() +
       '</div><input id="vpQ" class="kn-i" type="text" maxlength="300" autocomplete="off"><button type="submit" class="kn-btn">' + T("पूछिए", "Ask", "জিজ্ঞেস করুন") + '</button><p class="kn-n">' + T("उत्तर AI लिखता है, नियम तय हैं।", "AI writes the answer; the rules are fixed.", "উত্তর AI লেখে, নিয়ম নির্দিষ্ট।") + "</p></form>";
     var out = o.host.querySelector(".vp-out"), f = o.host.querySelector("form"), inp = f.querySelector("input"), go = f.querySelector(".kn-btn");
     function wait(el) { el.innerHTML = '<p class="vp-w"><i></i>' + T("लिखा जा रहा है…", "Writing…", "লেখা হচ্ছে…") + "</p>"; }
@@ -74,7 +74,7 @@
     }
     wait(out); say(out, "");
     function askNow(q) {
-      q = String(q || "").trim(); if (!q || busy) return; busy = true; go.disabled = true; var d = document.createElement("div"); d.className = "vp-qa"; d.innerHTML = '<p class="vp-q">' + esc(q) + '</p><div class="vp-out"></div>'; o.host.insertBefore(d, f); var el = d.lastChild; wait(el); inp.value = ""; ga(o.kind + "_question");
+      q = String(q || "").trim(); if (!q || busy) return; busy = true; left = left.filter(function (c) { return norm(c) !== norm(q); }); f.querySelector(".vp-chips").innerHTML = chipsHtml(); go.disabled = true; var d = document.createElement("div"); d.className = "vp-qa"; d.innerHTML = '<p class="vp-q">' + esc(q) + '</p><div class="vp-out"></div>'; o.host.insertBefore(d, f); var el = d.lastChild; wait(el); inp.value = ""; ga(o.kind + "_question");
       say(el, q).then(function () { busy = false; go.disabled = false; });
     }
     f.addEventListener("submit", function (e) { e.preventDefault(); askNow(inp.value); });
