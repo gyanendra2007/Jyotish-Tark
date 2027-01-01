@@ -75,7 +75,7 @@ if "say" in what:
             r = post({"action": "vpsay", "kind": kind, "ctx": f, "q": q, "lang": lang, "sid": s, "hist": h, "test": "1", "page": "vp-test"}); print("######## say", kind, lang, "|", q or "(first reading)", "|", r.get("_s"), r.get("error", "")); print(r.get("text", "")); h += [{"r": "u", "t": q or "my reading"}, {"r": "a", "t": r.get("text", "")}]
 
 if "keep" in what:   # a drawn plan goes the whole way: kept, labelled, deleted
-    s0 = sid(); im = PL["planA"][0]; sm = im.copy(); sm.thumbnail((1000, 1000)); b = {"action": "vpsee", "kind": "vastu", "consent": True, "sid": s0, "tz": "Asia/Kolkata", "img": jpg(im)}
+    s0 = sid(); im = PL["planA"][0]; ImageDraw.Draw(im).text((20, 20), str(random.randint(1, 10**9)), fill="black"); sm = im.copy(); sm.thumbnail((1000, 1000)); b = {"action": "vpsee", "kind": "vastu", "consent": True, "sid": s0, "tz": "Asia/Kolkata", "img": jpg(im)}
     r = post(dict(b, save="t1", small=jpg(sm, 72)), 1); pid = r.get("pid", ""); print("######## keep", r.get("ok"), r.get("error"), "kept:", bool(pid), "small KB", len(jpg(sm, 72)) // 1024, r.get("_s"))
     for o in ({"op": "set", "data": {"rooms": [1]}}, {"op": "del"}, {"op": "set", "data": {}}): print("  ", o["op"], post(dict(o, action="vpphoto", pid=pid), 1))
     print("  owner list without key:", post({"action": "vpdesk", "op": "list"}, 1)); im2 = PL["planB_hindi_north_right"][0]; print("  old page without save:", {k: v for k, v in post(dict(b, sid=sid(), img=jpg(im2), small=jpg(im2, 50)), 1).items() if k in ("ok", "pid", "error")})
