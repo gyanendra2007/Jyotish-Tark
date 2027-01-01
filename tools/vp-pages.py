@@ -1,7 +1,7 @@
-"""Builds vastu-calculator.html in Hindi, English and Bengali: python3 tools/vp-pages.py
+"""Builds vastu-calculator.html and hast-rekha.html in Hindi, English and Bengali: python3 tools/vp-pages.py
 Header, footer and head come from prashna-kundali.html of the same language; the words of <main> are here. The room table comes from vastu-engine.js."""
 import re, json, os, subprocess, html, datetime
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; U = "https://jyotishtark.in/"; PG = "vastu-calculator.html"; OLD = "prashna-kundali.html"
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; U = "https://jyotishtark.in/"; OLD = "prashna-kundali.html"
 rd = lambda f: open(R + f, encoding="utf-8").read()
 rooms = json.loads(subprocess.run(["node", "-e", "global.window={};require('%svastu-engine.js');const V=window.JTVastu,o={};for(const t in V.rooms){const q=V.rooms[t];o[t]=[q.n,q.b.split(' ').map(d=>V.dirNames[d])]}console.log(JSON.stringify(o))" % R], capture_output=True, text=True, check=True).stdout)
 E = html.escape
@@ -53,6 +53,33 @@ REL = [("griha-pravesh-muhurat-2027.html", ("गृह प्रवेश मु
  ("vastu-shastra.html", ("वास्तु शास्त्र", "Vastu shastra", "বাস্তু শাস্ত্র"), ("आठ दिशाएँ और उनके देवता", "The eight directions and their deities", "আট দিক ও তাদের দেবতা (ইংরেজিতে)"), 1),
  ("kundali-form.html", ("मुफ़्त जन्म कुंडली", "Free birth chart", "বিনামূল্যে জন্মকুণ্ডলী"), ("घर और गाड़ी के योग", "Property and the rest of your chart", "বাড়ি-গাড়ির যোগ"), 0),
  ("jyotish-calculators.html", ("सभी कैलकुलेटर", "All calculators", "সব ক্যালকুলেটর"), ("कुंडली, मिलान, अंक ज्योतिष", "Kundali, matching, numerology", "কুণ্ডলী, মিলান, সংখ্যাতত্ত্ব"), 0)]
+W2 = {
+ "title": ("हस्त रेखा ज्ञान: मुफ़्त हाथ देखिए, चित्र या फ़ोटो से", "Palm Reading Online: Free, With Pictures or a Photo", "হস্তরেখা বিচার: বিনামূল্যে হাত দেখুন বাংলায়"),
+ "desc": ("मुफ़्त हस्त रेखा: अपनी हथेली को चित्रों से मिलाइए और जानिए जीवन रेखा, मस्तक रेखा, हृदय रेखा और भाग्य रेखा आपके स्वभाव और काम के बारे में क्या कहती हैं। फ़ोटो देना ज़रूरी नहीं।", "Free palm reading: match your palm with simple pictures and see what the life, head, heart and fate lines say about your nature and work. A photo is optional.", "বিনামূল্যে হস্তরেখা: নিজের হাত ছবির সঙ্গে মিলিয়ে জানুন জীবন রেখা, মস্তক রেখা, হৃদয় রেখা ও ভাগ্য রেখা আপনার স্বভাব ও কাজ নিয়ে কী বলে। ছবি দেওয়া জরুরি নয়।"),
+ "crumb": ("हस्त रेखा", "Palm reading", "হস্তরেখা"), "h1": ("हस्त रेखा", "Palm reading", "হস্তরেখা"),
+ "sub": ("अपने हाथ को चित्रों से मिलाइए", "Match your hand with the pictures", "নিজের হাত ছবির সঙ্গে মেলান"),
+ "lead": ("छोटे सवाल, लगभग 2 मिनट। हाथ सामने रखिए।", "Short questions, about 2 minutes. Keep your hand in front of you.", "ছোট প্রশ্ন, প্রায় ২ মিনিট। হাত সামনে রাখুন।"),
+ "hand": ("कौन सा हाथ?", "Which hand?", "কোন হাত?"), "l": ("बायाँ", "Left", "বাঁ"), "r": ("दायाँ", "Right", "ডান"),
+ "hand1": ("जिस हाथ से लिखते हैं, वही देखिए।", "Use the hand you write with.", "যে হাতে লেখেন, সেটিই দেখুন।"),
+ "age": ("आपकी उम्र", "Your age", "আপনার বয়স"), "a": ("18 या ऊपर", "18 or over", "১৮ বা বেশি"), "m": ("18 से कम", "Under 18", "১৮-র কম"),
+ "ph": ("फ़ोटो भी देना है? (ज़रूरी नहीं)", "Add a photo? (optional)", "ছবিও দেবেন? (জরুরি নয়)"),
+ "ph1": ("हथेली पूरी खोलकर, दिन की रोशनी में, ऊपर से। फ़ोटो से पहला अंदाज़ा लगता है, चुनते आप हैं। दिन में 2 फ़ोटो।", "Palm fully open, in daylight, from above. The photo gives a first guess; you choose. 2 photos a day.", "তালু পুরো খুলে, দিনের আলোয়, উপর থেকে। ছবি থেকে প্রথম আন্দাজ হয়, বাছবেন আপনি। দিনে ২টি ছবি।"),
+ "con": ("मैं सहमत हूँ: हाथ की फ़ोटो पढ़ने के लिए Google Gemini (AI) को भेजी जाएगी, और Google उसे अपनी सेवा सुधारने में काम ले सकता है। ज्योतिष तर्क उसे सहेजकर नहीं रखता।", "I agree: the photo of the hand is sent to Google Gemini (AI) to be read, and Google may use it to improve its services. Jyotish Tark does not keep it.", "আমি সম্মত: হাতের ছবি পড়ার জন্য Google Gemini (AI)-তে পাঠানো হবে, আর Google তা নিজের পরিষেবা উন্নত করতে ব্যবহার করতে পারে। জ্যোতিষ তর্ক ছবি রাখে না।"),
+ "go": ("शुरू कीजिए", "Start", "শুরু করুন"),
+ "tb": ("हाथ की मुख्य रेखाएँ", "The main lines of the hand", "হাতের প্রধান রেখা"), "tb1": ("रेखा", "Line", "রেখা"), "tb2": ("कहाँ है, क्या बताती है", "Where it is, what it is read for", "কোথায়, কী বলে"),
+}
+LINES = [(("हृदय रेखा", "Heart line", "হৃদয় রেখা"), ("उँगलियों के नीचे सबसे ऊपर की आड़ी रेखा। भावनाएँ और लगाव।", "The top line across, below the fingers. Feelings and attachment.", "আঙুলের নিচে সবচেয়ে উপরের আড়াআড়ি রেখা। অনুভূতি ও টান।")),
+ (("मस्तक रेखा", "Head line", "মস্তক রেখা"), ("उसके नीचे, हथेली के बीच की रेखा। सोचने का ढंग।", "The line below it, in the middle of the palm. Way of thinking.", "তার নিচে, তালুর মাঝের রেখা। ভাবার ধরন।")),
+ (("जीवन रेखा", "Life line", "জীবন রেখা"), ("अँगूठे के चारों ओर घूमती रेखा। ऊर्जा और रहने का ढंग।", "The line that curves around the thumb. Energy and way of living.", "বুড়ো আঙুলের চারপাশে ঘোরা রেখা। উদ্যম ও জীবনযাপন।")),
+ (("भाग्य रेखा", "Fate line", "ভাগ্য রেখা"), ("मध्यमा की ओर जाती खड़ी रेखा। काम की दिशा।", "The upright line towards the middle finger. Direction of work.", "মধ্যমার দিকে খাড়া রেখা। কাজের দিক।")),
+ (("सूर्य रेखा", "Sun line", "সূর্য রেখা"), ("अनामिका के नीचे की खड़ी रेखा। पहचान और अपनी शैली।", "The upright line under the ring finger. Recognition and personal style.", "অনামিকার নিচে খাড়া রেখা। স্বীকৃতি ও নিজস্ব ধরন।"))]
+FAQ2 = [
+ (("क्या छोटी जीवन रेखा का मतलब कम उम्र है?", "Does a short life line mean a short life?", "ছোট জীবন রেখা মানে কি কম আয়ু?"), ("नहीं। जीवन रेखा की लंबाई से उम्र का पता नहीं चलता। परंपरा में इससे ऊर्जा और रहने का ढंग देखा जाता है।", "No. Its length says nothing about lifespan. By tradition it is read for energy and way of living.", "না। জীবন রেখার দৈর্ঘ্য থেকে আয়ু জানা যায় না। প্রথায় এতে উদ্যম ও জীবনযাপন দেখা হয়।")),
+ (("कौन सा हाथ देखना चाहिए?", "Which hand should be read?", "কোন হাত দেখা উচিত?"), ("जिस हाथ से आप काम करते और लिखते हैं। दूसरा हाथ बाद में अलग से देख सकते हैं; दोनों में फ़र्क़ होना आम बात है।", "The one you work and write with. You can read the other one separately later; it is normal for them to differ.", "যে হাতে কাজ করেন ও লেখেন। অন্য হাত পরে আলাদা করে দেখতে পারেন; দুটিতে তফাত থাকা স্বাভাবিক।")),
+ (("क्या हाथ से शादी या नौकरी का समय पता चलता है?", "Can a palm tell when I will marry or get a job?", "হাত দেখে কি বিয়ে বা চাকরির সময় জানা যায়?"), ("हम हाथ से तारीख़ नहीं बताते। समय के लिए जन्म कुंडली की दशा और गोचर देखे जाते हैं।", "We give no dates from the palm. Timing is read from the dasha and transits of a birth chart.", "আমরা হাত দেখে তারিখ বলি না। সময়ের জন্য জন্মকুণ্ডলীর দশা ও গোচর দেখা হয়।")),
+ (("भाग्य रेखा नहीं है, क्या यह बुरा है?", "I have no fate line. Is that bad?", "ভাগ্য রেখা নেই, এটা কি খারাপ?"), ("नहीं। बहुत से हाथों में यह साफ़ नहीं होती। परंपरा में इसे अपनी मेहनत से रास्ता चुनने की निशानी माना जाता है।", "No. In many hands it is not clear. By tradition it means a path chosen by one's own work.", "না। অনেক হাতেই এটি স্পষ্ট নয়। প্রথায় একে নিজের পরিশ্রমে পথ বাছার চিহ্ন ধরা হয়।")),
+ (("क्या हस्त रेखा विज्ञान है?", "Is palmistry a science?", "হস্তরেখা কি বিজ্ঞান?"), ("यह एक पुरानी परंपरा है, सिद्ध विज्ञान नहीं। इसे अपने स्वभाव पर सोचने का एक ढंग मानिए, फ़ैसले इसके भरोसे मत कीजिए।", "It is an old tradition, not proven science. Take it as a way to reflect on yourself, not as a ground for decisions.", "এটি একটি পুরনো ঐতিহ্য, প্রমাণিত বিজ্ঞান নয়। একে নিজের স্বভাব নিয়ে ভাবার উপায় ধরুন, এর ভরসায় সিদ্ধান্ত নেবেন না।"))]
+REL2 = [("kundali-form.html", ("मुफ़्त जन्म कुंडली", "Free birth chart", "বিনামূল্যে জন্মকুণ্ডলী"), ("दशा से समय जानिए", "Timing from your dasha", "দশা থেকে সময় জানুন"), 0), ("numerology.html", ("अंक ज्योतिष", "Numerology", "সংখ্যাতত্ত্ব"), ("मूलांक और भाग्यांक", "Birth and destiny numbers", "মূলাঙ্ক ও ভাগ্যাঙ্ক"), 0), ("tarot.html", ("टैरो रीडिंग", "Tarot reading", "ট্যারো রিডিং"), ("प्रश्न पूछें, कार्ड चुनें", "Ask a question, choose cards", "প্রশ্ন করুন, কার্ড বাছুন"), 0), ("vastu-calculator.html", ("वास्तु कैलकुलेटर", "Vastu calculator", "বাস্তু ক্যালকুলেটর"), ("घर में क्या ठीक है, क्या सुधारें", "What is good in your home, what to improve", "বাড়িতে কী ভালো, কী সংশোধন করবেন"), 0)]
 def href(f, l):
     if l == 0: return f
     if l == 1: return "en/" + f
@@ -87,16 +114,40 @@ def main(l):
     <section class="rp-s" id="faq"><h2>{w["faq"]}</h2>{"".join(f"<details><summary>{q[l]}</summary><p>{a[l]}</p></details>" for q, a in FAQ)}</section>
     <section class="rp-s" id="more"><h2>{w["rel"]}</h2><ul class="rp-ls">{"".join(f'<li><a href="{href(f, l)}"><span><b>{a[l]}</b><small>{b[l]}</small></span><span>{("पढ़ें", "Read", "পড়ুন")[l] if k else free}</span></a></li>' for f, a, b, k in REL)}</ul></section>
     </main>'''
-def build(l):
+def main2(l):
+    w = {k: v[l] for k, v in W2.items()}; h0 = [("https://jyotishtark.in/", "होम", "ज्योतिष कैलकुलेटर"), ("en/", "Home", "Astrology calculators"), ("bn/", "হোম", "জ্যোতিষ ক্যালকুলেটর")][l]; free = ("मुफ़्त", "Free", "বিনামূল্যে")[l]
+    return f'''<main id="main" class="rp gm vp" data-no-en>
+    <nav class="rs-crumb" aria-label="{("Breadcrumb", "Breadcrumb", "পাতার পথ")[l]}"><a href="{h0[0]}">{h0[1]}</a> / <a href="{href("jyotish-calculators.html", l)}">{h0[2]}</a> / <span>{w["crumb"]}</span></nav>
+    <section id="haath">
+      <h1>{w["h1"]}<i> </i><span>{w["sub"]}</span></h1>
+      <p class="rp-lead">{w["lead"]}</p>
+      <div id="hrStart" class="kn-f">
+        <fieldset class="kn-r"><legend>{w["hand"]}</legend><div class="kn-g two"><label><input type="radio" name="hrHand" value="left" autocomplete="off"><span>{w["l"]}</span></label><label><input type="radio" name="hrHand" value="right" checked autocomplete="off"><span>{w["r"]}</span></label></div><p class="kn-n">{w["hand1"]}</p></fieldset>
+        <fieldset class="kn-r"><legend>{w["age"]}</legend><div class="kn-g two"><label><input type="radio" name="hrAge" value="a" autocomplete="off"><span>{w["a"]}</span></label><label><input type="radio" name="hrAge" value="m" autocomplete="off"><span>{w["m"]}</span></label></div></fieldset>
+        <details class="vp-box" id="hrPhoto" hidden><summary>{w["ph"]}</summary><div><p>{w["ph1"]}</p>
+          <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>{w["con"]}</span></label>
+          <label class="kn-btn vp-file off" id="vsFileL"><span>{W["file"][l]}</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="{W["file"][l]}"></label><div id="vsPh" aria-live="polite"></div></div></details>
+        <p id="hrErr" class="kn-e" role="alert" hidden></p>
+        <div class="gm-go"><button type="button" class="kn-btn" id="hrGo">{w["go"]}</button><p class="kn-n">{W["go1"][l]}</p></div>
+      </div>
+      <div id="hrStep" hidden></div>
+      <div id="hrOut" hidden></div>
+    </section>
+    <section class="rp-s" id="rekha"><h2>{w["tb"]}</h2><table class="rp-tb"><thead><tr><th scope="col">{w["tb1"]}</th><th scope="col">{w["tb2"]}</th></tr></thead><tbody>{"".join(f"<tr><td>{a[l]}</td><td>{b[l]}</td></tr>" for a, b in LINES)}</tbody></table></section>
+    <section class="rp-s" id="faq"><h2>{W["faq"][l]}</h2>{"".join(f"<details><summary>{q[l]}</summary><p>{a[l]}</p></details>" for q, a in FAQ2)}</section>
+    <section class="rp-s" id="more"><h2>{W["rel"][l]}</h2><ul class="rp-ls">{"".join(f'<li><a href="{href(f, l)}"><span><b>{a[l]}</b><small>{b[l]}</small></span><span>{free}</span></a></li>' for f, a, b, k in REL2)}</ul></section>
+    </main>'''
+PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=1", "jt-vastu.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=1", "jt-hast.js?v=1")]
+def build(l, PG, W, main, FAQ, og, eng, js):
     d = ("", "en/", "bn/")[l]; s = rd(d + OLD); t, ds, u = W["title"][l], W["desc"][l], U + d + PG; brand = ("Jyotish Tark", "Jyotish Tark", "জ্যোতিষ তর্ক")[l]
     s = s.replace(OLD, PG) if l == 0 else s
     head, rest = s.split("</head>", 1)
     if l: head = head.replace(OLD, PG)
     head = re.sub(r"<title>.*?</title>", f"<title>{t} | {brand}</title>", head, count=1, flags=re.S)
     head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ds, head); head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t, head); head = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ds, head)
-    head = head.replace("og-prashna-", "og-vastu-").replace("jt-prashna.css?v=1", "jt-vastu.css?v=1")
+    head = head.replace("og-prashna-", "og-" + og + "-").replace("jt-prashna.css?v=1", "jt-vastu.css?v=2")
     head = re.sub(r'\n[^\n]*(astronomy-engine|birth-chart-calculator|kp-engine|jt-ai-lite|jt-saar|jt-kp-ai|kp-prashna)[^\n]*', "", head)
-    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="vastu-engine.js?v=1" defer></script>\n  <script src="jt-vp.js?v=1" defer></script>\n  <script src="jt-vastu.js?v=2" defer></script>', head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=1" defer></script>\n  <script src="' + js + '" defer></script>', head, count=1)
     hm = [("होम", U, "ज्योतिष कैलकुलेटर", U + "jyotish-calculators.html"), ("Home", U + "en/", "Astrology calculators", U + "en/jyotish-calculators.html"), ("হোম", U + "bn/", "জ্যোতিষ ক্যালকুলেটর", U + "bn/jyotish-calculators.html")][l]
     lg = ("hi-IN", "en-IN", "bn-IN")[l]
     ld = {"@context": "https://schema.org", "@graph": [
@@ -111,5 +162,5 @@ def build(l):
     if l: rest = re.sub(r'((?:hreflang|data-lang|class="jt-lang)[^>]*href="[^"]*)prashna-kundali\.html', r"\1" + PG, rest)
     open(R + d + PG, "w", encoding="utf-8").write(head + "</head>" + rest); return rest
 if __name__ == "__main__":
-    for l in range(3):
-        r = build(l); print(("hi", "en", "bn")[l], [x[:160] for x in re.findall(r'.{50}prashna.{60}', r)][:6], re.findall(r'<script[^>]*src="[^"]*"', r))
+    for p in PAGES:
+        for l in range(3): build(l, *p); print(p[0], ("hi", "en", "bn")[l])

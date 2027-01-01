@@ -16,3 +16,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q pillow && sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
       - run: python -u tools/vp-test/run.py
+      - if: contains(github.event.head_commit.message, 'pages')
+        run: pip install -q playwright && playwright install --with-deps chromium > /dev/null && python -u tools/vp-test/page.py
