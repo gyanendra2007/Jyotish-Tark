@@ -36,13 +36,16 @@ if "real" in what:   # real house plans with an open licence; a small picture is
     UA = {"User-Agent": "jyotishtark-test/1.0 (https://jyotishtark.in)"}
     def api(**k): return json.loads(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(dict({"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": 1280}, **k)), headers=UA), timeout=30).read()).get("query", {}).get("pages", {}).values()
     L = {}
-    for q in ["house floor plan kitchen bedroom", "apartment floor plan kitchen bedroom bath", "floor plan bungalow kitchen dining bedroom", "house plan India kitchen toilet", "flat plan living room kitchen WC"]:
-        try: L.update({p["title"]: p for p in api(generator="search", gsrsearch=q + " filetype:bitmap|drawing", gsrnamespace=6, gsrlimit=20)})
+    for c in ["Floor plans of houses", "Floor plans of apartments", "Floor plans of apartment buildings", "House plans", "Floor plans of single-family houses", "Floor plans of dwellings", "Floor plans in India", "Residential floor plans", "Apartment plans", "Floor plans"]:
+        try: n = len(L); L.update({p["title"]: p for p in api(generator="categorymembers", gcmtitle="Category:" + c, gcmtype="file", gcmlimit=50)}); print(c, len(L) - n)
+        except Exception as e: print("commons", c, e)
+    for q in ["intitle:floorplan", "intitle:\"floor plan\" apartment", "intitle:\"floor plan\" house", "intitle:\"house plan\"", "intitle:Grundriss Wohnung"]:
+        try: n = len(L); L.update({p["title"]: p for p in api(generator="search", gsrsearch=q, gsrnamespace=6, gsrlimit=30)}); print(q, len(L) - n)
         except Exception as e: print("commons", q, e)
+    L = {t: p for t, p in L.items() if p.get("imageinfo") and p["imageinfo"][0].get("mime", "").startswith("image/")}
     print("found", len(L)); [print("  T", t[5:95]) for t in L]; only = [w[1:].replace("_", " ") for w in what if w[0] == "="]
     for p in [p for t, p in L.items() if not only or any(o in t for o in only)][:int(what[-1]) if what[-1].isdigit() else 8]:
-        if "thumburl" not in p["imageinfo"][0]: continue
-        try: im = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(p["imageinfo"][0]["thumburl"], headers=UA), timeout=40).read())).convert("RGBA"); bg = Image.new("RGB", im.size, "white"); bg.paste(im, mask=im.split()[3]); im = bg; im.thumbnail((1400, 1400))
+        try: im = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(p["imageinfo"][0].get("thumburl") or p["imageinfo"][0]["url"], headers=UA), timeout=40).read())).convert("RGBA"); bg = Image.new("RGB", im.size, "white"); bg.paste(im, mask=im.split()[3]); im = bg; im.thumbnail((1400, 1400))
         except Exception as e: print("skip", p["title"], e); continue
         r = post({"action": "vpsee", "kind": "vastu", "consent": True, "sid": sid(), "tz": "Asia/Kolkata", "test": "1", "img": jpg(im)}); print("######## real", p["title"]); print("  GOT", json.dumps({k: r.get(k) for k in ("ok", "error", "why", "north", "door", "ms", "by")}, ensure_ascii=False)); [print("   ", a["t"], "|", a["label"], "|", a["x"], a["y"]) for a in r.get("rooms", [])]
         im.thumbnail((640, 640)); print("  IMG:" + jpg(im, 50)); time.sleep(6)
