@@ -705,6 +705,8 @@ function phKeep(b, kind, res) {
 }
 function phRow(id) { const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PHO); if (!sh || sh.getLastRow() < 2 || !/^JP[A-Z2-9]{12}$/.test(String(id || ""))) return null; const f = sh.getRange(2, 2, sh.getLastRow() - 1, 1).createTextFinder(id).matchEntireCell(true).findNext(); return f ? { sh: sh, n: f.getRow() } : null; }
 function phAct(b) {   // the visitor's browser: what was finally chosen, or "delete my photo"
+  // the buyer's report opened on another phone: the id is random and known only to the browser that sent the photo and to its order
+  if (b.op === "get") { const r = phRow(b.pid); return r && r.sh.getRange(r.n, 3).getValue() === "palm" ? { ok: true, img: "data:image/jpeg;base64," + r.sh.getRange(r.n, 7, 1, 8).getValues()[0].map(function (c) { return String(c).replace(/^~/, ""); }).join("") } : { ok: false, error: "gone" }; }
   const L = LockService.getScriptLock(); if (!L.tryLock(5000)) return { ok: false, error: "busy" };
   try {
     const r = phRow(b.pid); if (!r) return { ok: b.op === "del", gone: true };

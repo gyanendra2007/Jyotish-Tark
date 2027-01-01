@@ -53,7 +53,11 @@
       moon: ["भाग्य रेखा हथेली के बाहरी निचले भाग से उठती है: लोगों के साथ से और घर से बाहर के संपर्क से काम बढ़ता है।", "The fate line rises from the outer lower part of the palm: work grows through people and contacts outside the home.", "ভাগ্য রেখা তালুর বাইরের নিচের অংশ থেকে ওঠে: মানুষের সঙ্গ ও বাইরের যোগাযোগে কাজ বাড়ে।"],
       late: ["भाग्य रेखा हथेली के ऊपरी भाग से शुरू होती है: काम की साफ़ दिशा थोड़ी देर से, अपने अनुभव से बनती है।", "The fate line begins higher up in the palm: a clear working path comes later, out of experience.", "ভাগ্য রেখা তালুর উপরের অংশে শুরু: কাজের স্পষ্ট দিক একটু দেরিতে, অভিজ্ঞতা থেকে তৈরি হয়।"] },
     sun: { _: ["सूर्य रेखा", "sun line", "সূর্য রেখা"],
-      present: ["अनामिका के नीचे सूर्य रेखा दिखती है: मेहनत को पहचान मिलने और काम में अपनी शैली की निशानी।", "A sun line shows under the ring finger: work that gets noticed, and a style of one's own.", "অনামিকার নিচে সূর্য রেখা আছে: পরিশ্রমের স্বীকৃতি ও কাজে নিজস্ব ধরনের চিহ্ন।"] }
+      present: ["अनामिका के नीचे सूर्य रेखा दिखती है: मेहनत को पहचान मिलने और काम में अपनी शैली की निशानी।", "A sun line shows under the ring finger: work that gets noticed, and a style of one's own.", "অনামিকার নিচে সূর্য রেখা আছে: পরিশ্রমের স্বীকৃতি ও কাজে নিজস্ব ধরনের চিহ্ন।"] },
+    affection: { _: ["विवाह रेखा", "marriage line", "বিবাহ রেখা"], love: 1,
+      low: ["छोटी उँगली के नीचे की विवाह रेखा हृदय रेखा के पास है: गहरा रिश्ता जल्दी, 21 से 28 साल के बीच बनने की निशानी।", "The marriage line on the edge of the hand lies near the heart line: a deep bond forms early, between about 21 and 28.", "কনিষ্ঠার নিচের বিবাহ রেখা হৃদয় রেখার কাছে: গভীর সম্পর্ক তাড়াতাড়ি, ২১ থেকে ২৮ বছরের মধ্যে গড়ে ওঠার চিহ্ন।"],
+      mid: ["विवाह रेखा हृदय रेखा और छोटी उँगली के बीचोंबीच है: गहरे रिश्ते का समय 28 से 36 साल के आसपास माना जाता है।", "The marriage line lies midway between the heart line and the little finger: the time for a deep bond is put at about 28 to 36.", "বিবাহ রেখা হৃদয় রেখা ও কনিষ্ঠার ঠিক মাঝে: গভীর সম্পর্কের সময় ২৮ থেকে ৩৬ বছরের কাছাকাছি ধরা হয়।"],
+      high: ["विवाह रेखा छोटी उँगली के पास है: टिकाऊ रिश्ता देर से, 36 साल के बाद, पूरी समझ के साथ बनने की निशानी।", "The marriage line lies near the little finger: the lasting bond comes late, after about 36, and with full understanding.", "বিবাহ রেখা কনিষ্ঠার কাছে: স্থায়ী সম্পর্ক দেরিতে, ৩৬ বছরের পরে, পুরো বোঝাপড়ায় গড়ে ওঠার চিহ্ন।"] }
   };
   var li = function (l) { return l === "en" ? 1 : l === "bn" ? 2 : 0; };
   // seen: { feature: value }; minor: true under 18 (nothing on love)
@@ -62,13 +66,65 @@
     Object.keys(M).forEach(function (k) { var v = (seen || {})[k]; if (!v || v.charAt(0) === "_" || !Array.isArray(M[k][v]) || (minor && M[k].love)) return; out.push({ k: k, v: v, name: M[k]._[L], say: M[k][v][L] }); });
     return out;
   }
+  // ---------- lines measured on the visitor's own photo (palm-lines.js) ----------
+  // frame: middle finger base (0,0), wrist (0,1), thumb on the left, little finger base near x = 0.41
+  function yAt(pts, x) { var b = null; for (var i = 1; i < pts.length; i++) { var p = pts[i - 1], q = pts[i], lo = Math.min(p[0], q[0]), hi = Math.max(p[0], q[0]); if (x >= lo && x <= hi && hi > lo) { var y = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); if (b === null || y < b) b = y; } } return b; }
+  function len(p) { for (var s = 0, i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; }
+  // where the head line leaves the life line: x, or null when they do not touch
+  function part(g) { if (!g.head || !g.life) return null; var h = g.head, x = null, y1 = yAt(g.life, h[0][0] + 0.02), y0 = yAt(h, h[0][0] + 0.02); if (y1 !== null && y0 !== null && Math.abs(y1 - y0) > 0.07) return null; for (x = h[0][0] + 0.02; x < 0.1; x += 0.01) { var a = yAt(h, x), b = yAt(g.life, x); if (a === null) continue; if (b === null || b - a > 0.05) return x; } return 0.1; }
+  function geo(g, shape) {
+    var s = {}, e, o; shape = shape || {};
+    if (shape.w) s.palm = shape.w >= 0.69 ? "square" : "long"; if (shape.f) s.fingers = shape.f >= 1.0 ? "long" : shape.f < 0.87 ? "short" : "medium";
+    if (g.heart && g.head) s.cross = "two";
+    if (g.heart) { e = g.heart.reduce(function (a, p) { return p[0] < a[0] ? p : a; }); s.heart_start = e[0] < -0.12 ? "jupiter" : e[0] < -0.04 ? "between" : "saturn"; }
+    if (g.head) { var h = g.head, a = h[0], b = h[h.length - 1], an = Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3; s.head_slope = an < 31 ? "straight" : an < 39 ? "slight" : "steep"; s.head_length = b[0] > 0.24 || len(h) > 0.72 ? "long" : b[0] < 0.06 ? "short" : "medium"; o = part(g); if (g.life) s.head_start = o === null ? "apart" : o > -0.1 ? "joined_long" : "joined_short"; }
+    if (g.life) { var mx = Math.max.apply(null, g.life.map(function (p) { return p[0]; })); s.life_arc = mx > 0.035 ? "wide" : mx < -0.045 ? "close" : "medium"; }
+    if (g.fate) { b = g.fate.reduce(function (a, p) { return p[1] > a[1] ? p : a; }); s.fate = b[1] < 0.5 ? "late" : b[0] > 0.13 ? "moon" : b[0] < -0.02 ? "life" : "wrist"; } else if (g.fate === null) s.fate = "none";
+    if (g.sun) s.sun = "present"; else if (g.sun === null) s.sun = "no"; return s;
+  }
+  // The books' own scale for lines that run up the palm: wrist 0, head line 30, heart line 45, finger base 70
+  function up(g, p) { var hd = (g.head && yAt(g.head, p[0])) || 0.27 + Math.max(0, p[0]) * 0.6, hr = (g.heart && yAt(g.heart, p[0])) || 0.1 + Math.max(0, p[0]) * 0.6, top = 0.02, y = p[1], f = function (a, b, u, v) { return u + (v - u) * Math.max(0, Math.min(1, (a - y) / (a - b))); }; if (hr > hd - 0.05) hr = hd - 0.05; return y >= hd ? f(0.97, hd, 0, 30) : y >= hr ? f(hd, hr, 30, 45) : f(hr, Math.min(top, hr - 0.05), 45, 70); }
+  var AGE = {
+    work: [["काम की दिशा", "Direction in work", "কাজের দিক"], ["भाग्य रेखा यहीं से साफ़ शुरू होती है: इस समय काम की अपनी दिशा पकड़ में आती है।", "The fate line becomes clear here: this is when your own direction in work takes hold.", "ভাগ্য রেখা এখান থেকেই স্পষ্ট: এই সময়ে কাজের নিজস্ব দিক ধরা দেয়।"]],
+    help_moon: [["बाहर से मदद", "Help from outside", "বাইরের সাহায্য"], ["भाग्य रेखा हथेली के बाहरी भाग से आती है: इस समय घर से बाहर के लोग आगे बढ़ाते हैं।", "The fate line comes from the outer side of the palm: people outside the family carry you forward at this time.", "ভাগ্য রেখা তালুর বাইরের দিক থেকে আসে: এই সময়ে ঘরের বাইরের মানুষ এগিয়ে দেয়।"]],
+    help_life: [["परिवार का सहारा", "Support of the family", "পরিবারের সহায়"], ["भाग्य रेखा जीवन रेखा के पास से उठती है: शुरू के इन सालों में परिवार का सहारा या ज़िम्मेदारी साथ चलती है।", "The fate line rises beside the life line: in these first years family support or duty goes with you.", "ভাগ্য রেখা জীবন রেখার পাশ থেকে ওঠে: শুরুর এই বছরগুলোয় পরিবারের সহায় বা দায়িত্ব সঙ্গে চলে।"]],
+    build: [["कमाई और काम बनाने के साल", "The building years", "গড়ে তোলার বছর"], ["भाग्य रेखा मस्तक और हृदय रेखा के बीच साफ़ है: काम, पैसा और पद बनाने का सबसे मज़बूत समय यही है।", "The fate line is clear between the head and the heart line: the strongest time for building work, money and position.", "ভাগ্য রেখা মস্তক ও হৃদয় রেখার মাঝে স্পষ্ট: কাজ, টাকা ও পদ গড়ার সবচেয়ে মজবুত সময় এটাই।"]],
+    turn: [["काम में मोड़", "A turn in work", "কাজে মোড়"], ["भाग्य रेखा यहाँ ठहरती है: काम का ढंग, जगह या भूमिका बदलने का समय। पुरानी राह छोड़ने से पहले नई तैयार रखिए।", "The fate line stops here: a time when the way, place or role of work changes. Have the new road ready before you leave the old one.", "ভাগ্য রেখা এখানে থামে: কাজের ধরন, জায়গা বা ভূমিকা বদলের সময়। পুরনো পথ ছাড়ার আগে নতুনটি তৈরি রাখুন।"]],
+    late: [["लंबी पारी", "A long innings", "লম্বা ইনিংস"], ["भाग्य रेखा हृदय रेखा के ऊपर भी चलती है: काम और सम्मान बाद के सालों में भी साथ रहते हैं।", "The fate line runs on above the heart line: work and respect stay with you in the later years too.", "ভাগ্য রেখা হৃদয় রেখার উপরেও চলে: পরের বছরগুলোতেও কাজ ও সম্মান সঙ্গে থাকে।"]],
+    self: [["अपने बल पर बनाने के साल", "Making it by yourself", "নিজের জোরে গড়ার বছর"], ["भाग्य रेखा साफ़ नहीं है, इसलिए रास्ता बँधा हुआ नहीं। परंपरा में 30 से 45 काम बनाने की उम्र है: इस समय की अपनी मेहनत ही दिशा तय करती है।", "There is no clear fate line, so the road is not laid down. By tradition 30 to 45 are the building years: your own work then sets the direction.", "ভাগ্য রেখা স্পষ্ট নয়, তাই পথ বাঁধা নয়। প্রথায় ৩০ থেকে ৪৫ কাজ গড়ার বয়স: তখনকার নিজের পরিশ্রমই দিক ঠিক করে।"]],
+    self2: [["अपने बल पर बनाने के साल", "Making it by yourself", "নিজের জোরে গড়ার বছর"], ["भाग्य रेखा शुरू में साफ़ है और ऊपर जाकर हल्की पड़ती है: 30 से 45 के बीच काम को आगे ले जाना आपकी अपनी मेहनत और फ़ैसलों पर रहता है।", "The fate line is clear at first and fades higher up: between 30 and 45 it is your own work and decisions that carry things forward.", "ভাগ্য রেখা শুরুতে স্পষ্ট, উপরে গিয়ে হালকা: ৩০ থেকে ৪৫-এর মধ্যে কাজ এগোনো নিজের পরিশ্রম ও সিদ্ধান্তের উপর থাকে।"]],
+    fame: [["नाम और पहचान", "Name and recognition", "নাম ও পরিচিতি"], ["सूर्य रेखा हथेली के इसी हिस्से में है: इन सालों में काम को पहचान मिलने के सबसे अच्छे योग हैं।", "The sun line lies in this part of the palm: these are the best years for your work to be recognised.", "সূর্য রেখা তালুর এই অংশেই: এই বছরগুলোয় কাজের স্বীকৃতি পাওয়ার সবচেয়ে ভালো যোগ।"]],
+    own: [["अपने फ़ैसले ख़ुद", "Deciding for yourself", "নিজের সিদ্ধান্ত নিজে"], ["मस्तक रेखा यहाँ जीवन रेखा से अलग होती है: इसी उम्र के आसपास आप अपने फ़ैसले ख़ुद लेने लगते हैं।", "The head line leaves the life line here: at about this age you begin to take your own decisions.", "মস্তক রেখা এখানে জীবন রেখা থেকে আলাদা হয়: এই বয়সের কাছাকাছি নিজের সিদ্ধান্ত নিজে নিতে শুরু করেন।"]],
+    bond: [["शादी या गहरा रिश्ता", "Marriage or a deep bond", "বিয়ে বা গভীর সম্পর্ক"], ["छोटी उँगली के नीचे की विवाह रेखा की जगह से यह समय निकलता है।", "This time comes from where the marriage line lies under the little finger.", "কনিষ্ঠার নিচে বিবাহ রেখার জায়গা থেকে এই সময় পাওয়া যায়।"]] };
+  // periods by age, for adults only: [{ k, a, b, name, say, y }]; by = birth year, if given
+  function ages(seen, g, lang, by) {
+    var L = li(lang), o = [], now = by ? new Date().getFullYear() - by : 0, r = Math.round, add = function (k, a, b) { a = Math.max(k === "bond" ? 21 : 18, r(a)); b = Math.min(70, Math.max(a + 2, r(b))); o.push({ k: k, a: a, b: b, name: AGE[k][0][L], say: AGE[k][1][L], y: by ? [by + a, by + b] : null, at: by ? (now > b ? "past" : now >= a ? "now" : "next") : "" }); };
+    g = g || {}; seen = seen || {}; var MARK = [6, 12, 18, 24, 30, 36, 43, 51, 60, 70], x = part(g);
+    if (x !== null && g.head && g.life) { var u = (x + 0.247) / (0.5 + 0.247) * 9, i = Math.max(0, Math.min(8, Math.floor(u))), v = MARK[i] + (MARK[i + 1] - MARK[i]) * (u - i); if (v >= 16) add("own", v - 1, v + 2); }
+    if (g.fate) { var lo = g.fate.reduce(function (a, p) { return p[1] > a[1] ? p : a; }), hi = g.fate.reduce(function (a, p) { return p[1] < a[1] ? p : a; }), s = up(g, lo), e = up(g, hi);
+      add(seen.fate === "moon" && s < 30 ? "help_moon" : seen.fate === "life" && s < 30 ? "help_life" : "work", Math.max(18, s - 1), Math.max(22, s + 3)); if (s < 36 && e >= 40) add("build", Math.max(30, s), Math.min(45, e)); if (e < 28) add("self2", 30, 45); else if (e < 50) add("turn", e - 1, e + 2); else add("late", 45, e); }
+    else if (seen.fate === "none" || g.fate === null) add("self", 30, 45);
+    else if (seen.fate === "late") add("work", 30, 36); else if (seen.fate) { add(seen.fate === "moon" ? "help_moon" : seen.fate === "life" ? "help_life" : "work", 20, 28); add("build", 30, 45); }
+    if (g.sun) { var q = g.sun.map(function (p) { return up(g, p); }); add("fame", Math.min.apply(null, q), Math.max.apply(null, q)); }
+    if (seen.affection) add.apply(null, { low: ["bond", 21, 28], mid: ["bond", 28, 36], high: ["bond", 36, 45] }[seen.affection]);
+    return o.sort(function (a, b) { return a.a - b.a || a.b - b.b; });
+  }
   function facts(seen, lang, o) {
-    o = o || {}; var r = read(seen, lang, o.minor), no = Object.keys(M).filter(function (k) { return !r.some(function (x) { return x.k === k; }) && !(o.minor && M[k].love); }).map(function (k) { return M[k]._[li(lang)]; });
-    return ["PALM: " + (o.hand === "left" ? "left" : "right") + " hand" + (o.minor ? " | MINOR: under 18, nothing about love or marriage" : ""), "SEEN IN THE HAND AND CONFIRMED BY THE VISITOR, WITH MEANING (final; nothing else was seen):"].concat(r.map(function (x) { return "- " + x.name + ": " + x.say; }), no.length ? ["NOT CLEAR IN THIS PHOTO (say so if asked, never guess): " + no.join(", ")] : []).join("\n");
+    o = o || {}; var r = read(seen, lang, o.minor), no = Object.keys(M).filter(function (k) { return !r.some(function (x) { return x.k === k; }) && !/^(medium|no|two)$/.test((seen || {})[k] || "") && !(o.minor && M[k].love); }).map(function (k) { return M[k]._[li(lang)]; }), A = o.minor ? [] : ages(seen, o.g, lang, o.by);
+    return ["PALM: " + (o.hand === "left" ? "left" : "right") + " hand" + (o.g ? " | lines measured on the visitor's own photo and checked by the visitor" : "") + (o.minor ? " | MINOR: under 18, nothing about love or marriage" : ""), "SEEN IN THE HAND AND CONFIRMED BY THE VISITOR, WITH MEANING (final; nothing else was seen):"].concat(r.map(function (x) { return "- " + x.name + ": " + x.say; }),
+      A.length ? ["AGES READ FROM THE LINES (the palmists' own scale; the only periods you may give):"].concat(A.map(function (x) { return "- " + x.name + ": age " + x.a + " to " + x.b + (x.y ? " = years " + x.y[0] + " to " + x.y[1] + (x.at === "past" ? " (already past)" : x.at === "now" ? " (running now)" : " (still to come)") : "") + ". " + x.say; })) : [], no.length ? ["NOT CLEAR IN THIS PHOTO (say so if asked, never guess): " + no.join(", ")] : []).join("\n");
   }
   function report(seen, lang, o) { o = o || {}; return read(seen, lang, o.minor).map(function (x) { return "- **" + x.name + ":** " + x.say; }).join("\n"); }
   // what a palm must never be made to say
-  var NO = /(आयु|उम्र) (लंबी|छोटी|कम|ज़्यादा)|लंबी उम्र|अल्पायु|मृत्यु|मौत|बीमारी|रोग |कैंसर|दुर्घटना|तलाक|विधवा|पागल|जेल|(\d+|[०-९]+) (साल|वर्ष) (की उम्र )?(में|तक)|\b(lifespan|long life|short life|death|die|disease|illness|cancer|accident|divorce|insan|prison)\w*|at the age of|মৃত্যু|আয়ু|রোগ|দুর্ঘটনা|বিচ্ছেদ/i;
-  function wrong(text) { return String(text || "").split(/[।\n]|\.(?:\s|$)/).filter(function (s) { return NO.test(s) && !/नहीं|नही|कोई संबंध|not |never|cannot|no palm|না|নয়/i.test(s); }).map(function (s) { return s.trim(); }); }
-  window.JTPalm = { read: read, facts: facts, report: report, wrong: wrong, table: M };
+  var NO = /(आयु|उम्र) (लंबी|छोटी|कम|ज़्यादा)|लंबी उम्र|अल्पायु|मृत्यु|मौत|बीमारी|रोग |कैंसर|दुर्घटना|तलाक|विधवा|पागल|जेल|\b(lifespan|long life|short life|death|die|disease|illness|cancer|accident|divorce|insan|prison)\w*|মৃত্যু|আয়ু|রোগ|দুর্ঘটনা|বিচ্ছেদ/i;
+  // A: the periods in the facts; any other age or year in a sentence about time is a mistake
+  function wrong(text, A) {
+    var dig = function (s) { return s.replace(/[०-९]/g, function (c) { return "०१२३४५६७८९".indexOf(c); }).replace(/[০-৯]/g, function (c) { return "০১২৩৪৫৬৭৮৯".indexOf(c); }); };
+    return String(text || "").split(/[।\n]|\.(?:\s|$)/).filter(function (s) {
+      if (NO.test(s) && !/नहीं|नही|कोई संबंध|not |never|cannot|no palm|না|নয়/i.test(s)) return true; if (!A) return false; var d = dig(s), m = (d.match(/\b(19|20)\d\d\b/g) || []).map(Number).filter(function (y) { return !A.some(function (x) { return x.y && y >= x.y[0] - 1 && y <= x.y[1] + 1; }) && y !== new Date().getFullYear(); });
+      if (!m.length && /साल|वर्ष|उम्र|\bage|years? old|বছর|বয়স/i.test(s)) m = (d.match(/\b\d\d\b/g) || []).map(Number).filter(function (n) { return n >= 16 && n <= 80 && !A.some(function (x) { return n >= x.a - 1 && n <= x.b + 1; }); });
+      return m.length > 0;
+    }).map(function (s) { return s.trim(); });
+  }
+  window.JTPalm = { geo: geo, ages: ages, read: read, facts: facts, report: report, wrong: wrong, table: M };
 })();

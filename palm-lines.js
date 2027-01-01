@@ -1,0 +1,95 @@
+/* Jyotish Tark — finds the lines of the palm in the visitor's own photo, on the visitor's own device (nothing is sent from here).
+   1. 21 joints of the hand (MediaPipe Hands, Apache 2.0, files in vendor/hands) lay every palm into one common frame:
+      middle finger base = (0,0), wrist = (0,1), thumb on the left. 2. In that frame each line runs near a known course; the darkest crease
+      along that course is followed (ridge filter + dynamic programming). 3. The visitor sees the lines on the photo, drags or removes them.
+   Tried on 37 open hand photos on 1 Jan 2027: heart, head and life line sat on the crease in about nine of ten; fate and sun are only proposals. */
+(function () {
+  "use strict";
+  var IDX = [0, 1, 5, 9, 13, 17], T = [[0, 1], [-0.368, 0.802], [-0.247, 0.011], [0, 0], [0.215, 0.07], [0.406, 0.196]];
+  var S = 300, X0 = -0.5, Y0 = -0.12, K = S / 1.12, HH = Math.floor(1.2 * K), N = S * HH;
+  var COURSE = {
+    life: [[[[-0.36, 0.15], [-0.16, 0.215], [-0.05, 0.42], [0, 0.66], [-0.02, 0.9]], 22], [[[-0.36, 0.15], [-0.2, 0.21], [-0.12, 0.42], [-0.1, 0.66], [-0.12, 0.88]], 14]],
+    heart: [[[[0.5, 0.37], [0.33, 0.31], [0.2, 0.24], [0.08, 0.15], [-0.03, 0.03]], 19], [[[0.5, 0.36], [0.33, 0.3], [0.17, 0.23], [0, 0.15], [-0.14, 0.08], [-0.22, 0.05]], 16]],
+    head: [[[[-0.36, 0.155], [-0.22, 0.17], [-0.09, 0.215], [0.06, 0.31], [0.2, 0.48], [0.26, 0.6]], 17], [[[-0.36, 0.155], [-0.2, 0.17], [-0.02, 0.235], [0.17, 0.33], [0.38, 0.43]], 15]],
+    fate: [[[[0.05, 0.94], [0.04, 0.7], [0.02, 0.45], [0, 0.25], [0, 0.07]], 15], [[[0.26, 0.9], [0.17, 0.7], [0.08, 0.45], [0.02, 0.25], [0, 0.07]], 15]],
+    sun: [[[[0.19, 0.75], [0.19, 0.5], [0.18, 0.3], [0.17, 0.12]], 13]] };
+  // ---------- small linear algebra: least squares affine u = M [x y 1] ----------
+  function solve3(A, b) { var m = A.map(function (r, i) { return r.concat([b[i]]); }), i, j, k; for (i = 0; i < 3; i++) { var p = i; for (j = i + 1; j < 3; j++) if (Math.abs(m[j][i]) > Math.abs(m[p][i])) p = j; var t = m[i]; m[i] = m[p]; m[p] = t; for (j = 0; j < 3; j++) if (j !== i) { var f = m[j][i] / m[i][i]; for (k = i; k < 4; k++) m[j][k] -= f * m[i][k]; } } return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]]; }
+  function affine(P, Q) { var A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bx = [0, 0, 0], by = [0, 0, 0]; P.forEach(function (p, n) { var v = [p[0], p[1], 1]; for (var i = 0; i < 3; i++) { for (var j = 0; j < 3; j++) A[i][j] += v[i] * v[j]; bx[i] += v[i] * Q[n][0]; by[i] += v[i] * Q[n][1]; } }); return [solve3(A, bx), solve3(A, by)]; }
+  function ap(M, p) { return [M[0][0] * p[0] + M[0][1] * p[1] + M[0][2], M[1][0] * p[0] + M[1][1] * p[1] + M[1][2]]; }
+  function inv(M) { var a = M[0][0], b = M[0][1], c = M[0][2], d = M[1][0], e = M[1][1], f = M[1][2], q = a * e - b * d; return [[e / q, -b / q, (b * f - c * e) / q], [-d / q, a / q, (c * d - a * f) / q]]; }
+  // ---------- pictures as Float32Array, S wide ----------
+  function blur(a, sg) {
+    var r = Math.ceil(sg * 3), k = [], s = 0, i, x, y, j; for (i = -r; i <= r; i++) { var v = Math.exp(-i * i / (2 * sg * sg)); k.push(v); s += v; } for (i = 0; i < k.length; i++) k[i] /= s;
+    var t = new Float32Array(N), o = new Float32Array(N), q;
+    for (y = 0; y < HH; y++) for (x = 0; x < S; x++) { q = 0; for (i = -r; i <= r; i++) { j = x + i; if (j < 0) j = -j; if (j >= S) j = 2 * S - 2 - j; q += a[y * S + j] * k[i + r]; } t[y * S + x] = q; }
+    for (y = 0; y < HH; y++) for (x = 0; x < S; x++) { q = 0; for (i = -r; i <= r; i++) { j = y + i; if (j < 0) j = -j; if (j >= HH) j = 2 * HH - 2 - j; q += t[j * S + x] * k[i + r]; } o[y * S + x] = q; }
+    return o;
+  }
+  function hess(rgba) {
+    var g = new Float32Array(N), i, x, y; for (i = 0; i < N; i++) g[i] = 0.15 * rgba[4 * i] + 0.6 * rgba[4 * i + 1] + 0.25 * rgba[4 * i + 2];
+    var m = blur(g, 9), d = new Float32Array(N), e = new Float32Array(N); for (i = 0; i < N; i++) { d[i] = g[i] - m[i]; e[i] = d[i] * d[i]; } e = blur(e, 22); for (i = 0; i < N; i++) d[i] = Math.max(-4, Math.min(4, d[i] / (Math.sqrt(e[i]) + 2.5)));
+    return [1.4, 2.2, 3.2].map(function (sg) { var q = blur(d, sg), k = Math.pow(sg, 1.6), a = new Float32Array(N), b = new Float32Array(N), c = new Float32Array(N); for (y = 1; y < HH - 1; y++) for (x = 1; x < S - 1; x++) { i = y * S + x; a[i] = k * (q[i + 1] + q[i - 1] - 2 * q[i]); b[i] = k * (q[i + S] + q[i - S] - 2 * q[i]); c[i] = k * (q[i + S + 1] + q[i - S - 1] - q[i + S - 1] - q[i - S + 1]) / 4; } return [a, b, c]; });
+  }
+  function resp(H, x, y, nx, ny) { x = Math.round(x); y = Math.round(y); if (x < 0) x = 0; if (x >= S) x = S - 1; if (y < 0) y = 0; if (y >= HH) y = HH - 1; var i = y * S + x, R = 0; for (var h = 0; h < 3; h++) { var a = H[h][0][i], b = H[h][1][i], c = H[h][2][i], ac = a * nx * nx + b * ny * ny + 2 * c * nx * ny, al = a * ny * ny + b * nx * nx - 2 * c * nx * ny, v = ac - 0.6 * Math.abs(al); if (v > R) R = v; } return R; }
+  function px(p) { return [(p[0] - X0) * K, (p[1] - Y0) * K]; }
+  function un(p) { return [p[0] / K + X0, p[1] / K + Y0]; }
+  // a smooth curve through the points, one sample every 2 px
+  function spline(P) {
+    P = P.map(px); var n = P.length, E = [[2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]]].concat(P, [[2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]]]), o = [], i, t, j;
+    for (i = 1; i < n; i++) for (t = 0; t < 1; t += 0.025) o.push([0, 1].map(function (q) { var a = E[i - 1][q], b = E[i][q], c = E[i + 1][q], d = E[i + 2][q]; return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); }));
+    o.push(P[n - 1]); var out = [o[0]], acc = 0; for (i = 1; i < o.length; i++) { acc += Math.hypot(o[i][0] - o[i - 1][0], o[i][1] - o[i - 1][1]); if (acc >= 2) { out.push(o[i]); acc = 0; } } return out;
+  }
+  function strip(H, P, D, block, mu) {
+    var C = spline(P), n = C.length, M = 2 * D + 1, R = new Float32Array(n * M), A = new Float32Array(n * M), B = new Int16Array(n * M), nr = [], i, j, k, lam = 0.05; mu = (mu || 0.35) * 0.5;
+    for (i = 0; i < n; i++) {
+      var a = C[Math.max(0, i - 1)], b = C[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; var nx = -ty / l, ny = tx / l; nr.push([nx, ny]);
+      for (j = 0; j < M; j++) { var x = C[i][0] + nx * (j - D), y = C[i][1] + ny * (j - D), v = resp(H, x, y, nx, ny), cs = 0.9394, sn = 0.3429; v = Math.max(v, 0.95 * resp(H, x, y, nx * cs - ny * sn, nx * sn + ny * cs), 0.95 * resp(H, x, y, nx * cs + ny * sn, -nx * sn + ny * cs)); v = Math.min(v, 1.6); if (block) { var xi = Math.round(x), yi = Math.round(y); if (xi >= 0 && yi >= 0 && xi < S && yi < HH && block[yi * S + xi]) v = 0; } R[i * M + j] = v; }
+    }
+    for (i = 0; i < n; i++) for (j = 0; j < M; j++) { var u = R[i * M + j] - mu * Math.pow((j - D) / D, 2); if (!i) { A[j] = u; continue; } var best = -1e9, arg = j; for (k = -2; k <= 2; k++) { var q = j - k; if (q < 0 || q >= M) continue; var z = A[(i - 1) * M + q] - lam * Math.pow(Math.abs(k), 1.5); if (z > best) { best = z; arg = q; } } A[i * M + j] = best + u; B[i * M + j] = arg; }
+    var e = 0; for (j = 1; j < M; j++) if (A[(n - 1) * M + j] > A[(n - 1) * M + e]) e = j; var path = new Array(n); for (i = n - 1; i >= 0; i--) { path[i] = e; e = B[i * M + e]; }
+    var r = path.map(function (p, i) { return R[i * M + p]; }), pts = path.map(function (p, i) { var s = 0, c = 0; for (var q = -3; q <= 3; q++) { var w = path[Math.max(0, Math.min(n - 1, i + q))]; s += w; c++; } var d = s / c - D; return [C[i][0] + nr[i][0] * d, C[i][1] + nr[i][1] * d]; });
+    return { p: pts, r: r, m: r.reduce(function (a, b) { return a + b; }, 0) / n };
+  }
+  function soft(r, w) { return r.map(function (_, i) { var s = 0, c = 0; for (var q = -w; q <= w; q++) { s += r[Math.max(0, Math.min(r.length - 1, i + q))]; c++; } return s / c; }); }
+  function seg(r, t) { var b = [-1, 0, 0], s = 0, c = 0; r.forEach(function (x, i) { if (c <= 0) { c = 0; s = i; } c += x - t; if (c > b[0]) b = [c, s, i]; }); return b; }
+  function mask(o, pts, rad) { pts.forEach(function (p) { for (var y = -rad; y <= rad; y++) for (var x = -rad; x <= rad; x++) { var a = Math.round(p[0]) + x, b = Math.round(p[1]) + y; if (x * x + y * y <= rad * rad && a >= 0 && b >= 0 && a < S && b < HH) o[b * S + a] = 1; } }); return o; }
+  function thin(pts, n) { var o = [], m = pts.length - 1; for (var i = 0; i < n; i++) { var p = un(pts[Math.round(i * m / (n - 1))]); o.push([Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000]); } return o; }
+  function trace(rgba) {
+    var H = hess(rgba), z = [], x, y, a; for (y = 50; y < 260; y += 3) for (x = 60; x < 240; x += 3) { var v = 0; for (a = 0; a < 6; a++) v = Math.max(v, resp(H, x, y, Math.cos(a * Math.PI / 6), Math.sin(a * Math.PI / 6))); z.push(v); }
+    z.sort(function (a, b) { return a - b; }); var q = Math.max(0.12, z[Math.floor(z.length * 0.9)]); H.forEach(function (h) { h.forEach(function (c) { for (var i = 0; i < N; i++) c[i] /= q; }); });
+    var out = {}, blank = function () { return new Uint8Array(N); };
+    function best(k, block) { var b = null; COURSE[k].forEach(function (c) { var s = strip(H, c[0], c[1], block); if (!b || s.m > b.m) b = s; }); return b; }
+    function keep(k, s, t, min) { var r = soft(s.r, 5), g = seg(r, t), n = g[2] - g[1] + 1, m = 0; for (var i = g[1]; i <= g[2]; i++) m += s.r[i] / n; out[k] = { pts: thin(s.p.slice(g[1], g[2] + 1), k === "sun" ? 5 : 7), sure: Math.round(m * 100) / 100, on: n > 20 && m >= min }; return s.p; }
+    var life = keep("life", best("life"), 0.8, 0.95), heart = keep("heart", best("heart"), 0.95, 0.95);
+    var head = keep("head", best("head", mask(mask(blank(), heart, 7), life.filter(function (p) { return p[1] > (0.27 - Y0) * K; }), 6)), 0.95, 0.95);
+    var all = mask(blank(), life, 7); keep("fate", best("fate", mask(mask(all, head.slice(0, head.length), 2), heart, 2)), 0.85, 1.12); keep("sun", best("sun", mask(mask(blank(), head, 3), heart, 3)), 0.9, 1.15);
+    // an upright line that has run into the heart line ends where it meets it
+    var hp = out.heart.pts, near = function (p) { return hp.some(function (a, i) { var b = hp[i + 1]; if (!b) return false; var vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(a[0] + t * vx - p[0], a[1] + t * vy - p[1]) < 0.045; }); };
+    if (out.heart.on) ["fate", "sun"].forEach(function (k) { var p = out[k].pts; while (p.length > 3 && near(p[p.length - 1]) && near(p[p.length - 2])) p.pop(); });
+    out.H = H; return out;
+  }
+  // after a point was dragged: the crease nearest to the new course
+  function snap(H, P) { var s = strip(H, P, 5, null, 0.9); return thin(s.p, P.length); }
+  // ---------- the hand ----------
+  var HN = null;
+  function load(src) { return new Promise(function (ok, no) { if (window.Hands) return ok(); var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function joints(canvas, base) {
+    return load(base + "hands.js").then(function () {
+      if (!HN) { HN = new window.Hands({ locateFile: function (f) { return base + f; } }); HN.setOptions({ staticImageMode: true, maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.4 }); }
+      return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error("slow")); }, 45000); HN.onResults(function (r) { clearTimeout(t); var l = r.multiHandLandmarks && r.multiHandLandmarks[0]; ok(l ? l.map(function (p) { return [p.x * canvas.width, p.y * canvas.height]; }) : null); }); HN.send({ image: canvas }).catch(function (e) { clearTimeout(t); HN = null; no(e); }); }).then(function (l) { try { HN.reset(); } catch (e) { /* */ } return l; });
+    });
+  }
+  // P: 21 joints, or [wrist, index base, little finger base] set by hand
+  function read(canvas, P) {
+    var full = P.length === 21, M = full ? affine(IDX.map(function (i) { return P[i]; }), T) : affine(P, [T[0], T[2], T[5]]), I = inv(M);
+    var c = document.createElement("canvas"); c.width = S; c.height = HH; var x = c.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#888"; x.fillRect(0, 0, S, HH); x.imageSmoothingQuality = "high";
+    x.setTransform(M[0][0] * K, M[1][0] * K, M[0][1] * K, M[1][1] * K, (M[0][2] - X0) * K, (M[1][2] - Y0) * K); x.drawImage(canvas, 0, 0);
+    var l = trace(x.getImageData(0, 0, S, HH).data), w = full ? P[0] : P[0], m = ap(I, [0, 0]), i5 = ap(I, T[2]), i17 = ap(I, T[5]);
+    // thumb side seen with the fingers up: on the left it is a left hand
+    var ax = m[0] - w[0], ay = m[1] - w[1], bx = i17[0] - i5[0], by = i17[1] - i5[1], hand = ax * by - ay * bx > 0 ? "left" : "right";
+    return { hand: hand, lines: l, M: M, I: I, sharp: l.heart.sure + l.life.sure, shape: full ? shape(P) : {} };
+  }
+  function shape(P) { var d = function (a, b) { return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); }, len = d(0, 9), f = (d(9, 10) + d(10, 11) + d(11, 12)) / len, w = d(5, 17) / len; return { f: Math.round(f * 100) / 100, w: Math.round(w * 100) / 100 }; }
+  window.JTLines = { joints: joints, read: read, snap: snap, ap: ap, inv: inv, spline: function (P) { return spline(P).map(un); }, T: T };
+})();

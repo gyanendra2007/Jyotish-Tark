@@ -38,8 +38,8 @@
     });
   }
   // the visitor has agreed to the terms (terms-of-service.html#photo): a large copy is read by the AI, a small one is kept to improve the software
-  function sendPhoto(kind, file, ms) {
-    return shrink(file, 1400).then(function (img) { return shrink(file, 1000, 0.72).then(function (s) { return s.length > 350000 ? shrink(file, 760, 0.62) : s; }).then(function (s) { return post({ action: "vpsee", kind: kind, consent: true, save: "t1", img: img, small: s }, ms); }); }, function () { return { ok: false, error: "image" }; });
+  function sendPhoto(kind, file, ms, own) {
+    return shrink(file, 1400).then(function (img) { return (own ? Promise.resolve(own) : shrink(file, 1000, 0.72).then(function (s) { return s.length > 350000 ? shrink(file, 760, 0.62) : s; })).then(function (s) { return post({ action: "vpsee", kind: kind, consent: true, save: "t1", img: img, small: s }, ms); }); }, function () { return { ok: false, error: "image" }; });
   }
   function choice(pid, data) { if (pid) post({ action: "vpphoto", op: "set", pid: pid, data: data }, 20000); }
   // under the photo: its number and a button that deletes it
