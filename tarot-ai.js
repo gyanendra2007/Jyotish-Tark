@@ -270,6 +270,7 @@
     if (/\b(aaj|aj|kal|today|tomorrow|tonight|baje)\b|आज|कल |बजे|আজ|কাল/.test(qn)) lines.push("ONE DAY OR HOUR: cards show a direction over weeks, not a day or an hour. Say that in the first sentence of सार, then the lean for the coming weeks; no yes or no for today or tomorrow.");
     if (!hq && info.picked.length === 3) lines.push("CARD 2 IS THE OBSTACLE: tell only what this card HOLDS BACK, also when it is a beautiful card (then: too much of it, waiting for it, or its lack). Never read it as success, victory or good news.");
     if (!/kab|\bkb\b|कब|when|kitn[aei]|कितन|how long|kobe|কবে/.test(qn)) lines.push("They did not ask WHEN: leave the timing part out.");
+    if (window.JTMood && !info.same) lines = lines.concat(window.JTMood.lines(info.q || "", R ? R.thread : []));
     lines.push("Topic (guessed from the words): " + info.topic + (info.name ? "; visitor's name: " + info.name : ""));
     lines.push(address(info.q || "")); if (hq) lines.push(rule(hq) + " In every part: no words like \"will improve\", \"in your favour\", \"good days are coming\"; no link to a report.");
     return lines.join("\n").slice(0, 6500);

@@ -887,6 +887,7 @@
       return reply({ ok: true, answer: fresh(N[tp]), how_to_use: HOW + ASKH(closing(C.asks[tp], tp)) });
     }
     if (fine(lastU) && !pl) { tp = "now"; a = Object.assign({}, a, { kind: "specific" }); }
+    var md = window.JTMood && window.JTMood.mood(lastU); if (md) care = "THE FEELING IN THEIR WORDS: " + md.say + " " + care;
     if (fine(lastU) && !pl && AI.smallRule) care = AI.smallRule + " " + care;
     // a plain fact of the chart needs no writer: the lines themselves are the answer
     if (tp === "chartfact" && C.full) {
