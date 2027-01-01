@@ -62,6 +62,7 @@
     o.host.querySelector("[data-sample]").addEventListener("click", function () { P.ga(o.product + "_sample"); view(o.title, o.sample(), true); });
     o.host.querySelector("[data-buy]").addEventListener("click", function () {
       var v = n.value.trim(); er.hidden = v.length >= 2; if (v.length < 2) { er.textContent = T("नाम लिखिए।", "Write a name.", "নাম লিখুন।"); n.focus(); return; }
+      var no = o.check ? o.check() : ""; if (no) { er.textContent = no; er.hidden = false; return; }
       P.ls("jt-vpr-n", v); var ex = Object.assign({ l: P.lang }, o.extra()); P.ls("jt-st-" + o.product, JSON.stringify({ n: v, x: ex })); P.ga(o.product + "_pay_click");
       window.JTCheckout.pay(o.product, { name: v, dob: "", time: "", place: "", gender: "", marital: "", lang: P.EN ? "en" : "hi", extra: ex }, { title: o.title, lang: P.EN ? "en" : "hi" });
     });

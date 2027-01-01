@@ -21,6 +21,13 @@ with sync_playwright() as p:
                     for i in range(2):
                         ch = q.locator(".vp-chips button").first.inner_text(); k = q.evaluate("document.querySelector('#hrTalk').innerText.length"); q.evaluate("document.querySelector('.vp-chips button').click()"); q.wait_for_timeout(24000); print("ASKED", ch, "\n", q.inner_text("#hrTalk")[-1900:])
                     pid = q.evaluate("(()=>{try{return JSON.parse(localStorage.getItem('jt-palm-pic')).k.length}catch(e){return 0}})()"); print("picture kept in the browser", pid)
+            q.evaluate("document.querySelector('#hrAdv .kn-btn').click()")
+            for k in range(10):
+                if k == 1: shot(q, eng + "_zoom")
+                q.evaluate("(()=>{var b=document.querySelector('#hrAdv [data-k]');if(%d)b.click();document.querySelector('#hrAdv [data-go=next]').click()})()" % (k in (0, 3, 6, 9))); q.wait_for_timeout(150)
+            print("ADVANCED", q.inner_text("#hrAdv").replace("\n", " | ")[:700]); shot(q, eng + "_adv", q.locator("#hrAdv .pm-pic"))
+            if eng == "chromium":
+                q.fill("#vpQ", "क्या मेरे हाथ में विदेश जाने की रेखा है?"); q.evaluate("document.querySelector('.vp-ask .kn-btn').click()"); q.wait_for_timeout(24000); print("ABROAD", q.inner_text("#hrTalk")[-900:])
             q.evaluate("(()=>{var b=[...document.querySelectorAll('#hrBuy button, #hrBuy a')].find(x=>/नमूना/.test(x.textContent));if(b)b.click()})()"); q.wait_for_timeout(5000)
             if q.locator(".vpr-f iframe").count():
                 f = q.query_selector(".vpr-f iframe").content_frame(); print("SAMPLE pages", f.evaluate("document.querySelectorAll('.pg').length"), "over", f.evaluate("[...document.querySelectorAll('.pg .in')].filter(e=>{var t=e.parentNode.querySelector('.ft');return t&&e.getBoundingClientRect().bottom>t.getBoundingClientRect().top}).length")); f.evaluate("document.querySelectorAll('.pg')[2].scrollIntoView()"); q.wait_for_timeout(900); shot(q, eng + "_sample"); f.evaluate("document.querySelectorAll('.pg')[3].scrollIntoView()"); q.wait_for_timeout(700); shot(q, eng + "_sample2")

@@ -21,7 +21,7 @@
     var o = document.createElement("canvas"); o.width = W; o.height = H; var x = o.getContext("2d"); x.fillStyle = "#EFE6D6"; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = "high"; x.setTransform(R[0], R[3], R[1], R[4], R[2], R[5]); x.drawImage(canvas, 0, 0);
     var V = [0, 1].map(function (i) { var a = R[3 * i], b = R[3 * i + 1], t = R[3 * i + 2]; return [a * I[0][0] + b * I[1][0], a * I[0][1] + b * I[1][1], a * I[0][2] + b * I[1][2] + t]; }); V = V[0].concat(V[1]).map(function (v) { return Math.round(v * 100) / 100; });
     var L = {}, all = {}; KEYS.forEach(function (k) { var q = r.lines[k]; all[k] = spread(q.pts) < 0.2 ? PLAIN[k] : q.pts; L[k] = q.on ? q.pts : null; });
-    return { img: o.toDataURL("image/jpeg", 0.78), V: V, L: L, all: all, hand: r.hand, H: r.lines.H, sharp: r.sharp };
+    return { img: o.toDataURL("image/jpeg", 0.78), R: R, src: canvas.hi || { cv: canvas, k: 1 }, V: V, L: L, all: all, hand: r.hand, H: r.lines.H, sharp: r.sharp };
   }
   function spread(p) { return Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]); }
   function pick(p) { var n = p.length; return n <= 5 ? p.slice() : [0, 1, 2, 3, 4].map(function (i) { return p[Math.round(i * (n - 1) / 4)]; }); }
