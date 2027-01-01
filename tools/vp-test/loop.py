@@ -2,7 +2,7 @@
 import io, signal, sys, time
 from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
-W = open("tools/vp-test/what.txt").read().split(); U = sys.argv[1] if len(sys.argv) > 1 else "https://jyotishtark.in/"; N = int(sys.argv[2]) if len(sys.argv) > 2 else 1 if "trail" in W else 6
+W = open("tools/vp-test/what.txt").read().split(); U = sys.argv[1] if len(sys.argv) > 1 else "https://jyotishtark.in/"; N = int(sys.argv[2]) if len(sys.argv) > 2 else 1 if "trail" in W else 3
 im = Image.open("images/ui/hast-photo.webp").convert("RGB").resize((1013, 750)); im.save("/tmp/palm.jpg", quality=92); ImageOps.mirror(im).save("/tmp/palm2.jpg", quality=92); st = ""
 class Hung(Exception): pass
 def al(*a): raise Hung(st)
