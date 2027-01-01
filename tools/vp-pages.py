@@ -84,17 +84,21 @@ def href(f, l):
     if l == 0: return f
     if l == 1: return "en/" + f
     return "bn/" + ("kundali.html" if f == "kundali-form.html" else f) if os.path.exists(R + "bn/" + ("kundali.html" if f == "kundali-form.html" else f)) else "en/" + f
+def hero(k, nav, h1, sub, lead):
+    return f'''<div class="vp-hero" data-nodark><picture><source media="(min-width:700px)" srcset="images/ui/{k}-hero.webp"><img src="images/ui/{k}-hero-m.webp" alt="" width="900" height="{1126 if k == "vastu" else 1284}" fetchpriority="high" data-nodark></picture><div>{nav}<h1>{h1}<i> </i><span>{sub}</span></h1><p class="rp-lead">{lead}</p></div></div>'''
+def person(l, t):
+    a = ("ज्योतिषी ज्ञानेंद्र सिंह तोमर", "Astrologer Gyanendra Singh Tomar", "জ্যোতিষী জ্ঞানেন্দ্র সিং তোমর")[l]; b = ("कॉल पर वे ख़ुद बात करते हैं, AI नहीं।", "On a call he speaks to you himself, not an AI.", "কলে তিনি নিজে কথা বলেন, AI নয়।")[l]; c = ("परामर्श का समय चुनिए", "Choose a time for a call", "পরামর্শের সময় বাছুন")[l]
+    return f'''<section class="rp-s" id="baat"><div class="vp-who"><img src="images/ui/gyanendra-vastu.webp" alt="{a}" width="720" height="900" loading="lazy"><div><h2>{t}</h2><p><b>{a}</b><br>{b}</p><a class="kn-btn" href="{href("consultation.html", l)}">{c}</a></div></div></section>'''
 def sel(i, label, opts, l): return f'<div class="kn-r"><label class="kn-l" for="{i}">{label}</label><select id="{i}" class="kn-i"><option value="">{W["dk"][l]}</option>' + "".join(f'<option value="{a}">{E(b)}</option>' for a, b in opts) + "</select></div>"
 def main(l):
     w = {k: v[l] for k, v in W.items()}; h0 = [("https://jyotishtark.in/", "होम", "ज्योतिष कैलकुलेटर"), ("en/", "Home", "Astrology calculators"), ("bn/", "হোম", "জ্যোতিষ ক্যালকুলেটর")][l]; free = ("मुफ़्त", "Free", "বিনামূল্যে")[l]
     four = "".join(f'<label><input type="radio" name="vsDoor" value="{k}"><span>{v[l]}</span></label>' for k, v in SIDES.items())
     show = ["kitchen", "pooja", "master", "bedroom", "kids", "guest", "living", "dining", "study", "toilet", "bath", "stairs", "store", "water", "tank", "septic"]
     tb = "".join(f"<tr><td>{E(rooms[t][0][l])}</td><td>{E(', '.join(d[l][4:].capitalize() if l == 1 and d[l].startswith('the ') else d[l] for d in rooms[t][1]))}</td></tr>" for t in show)
+    nav = f'''<nav class="rs-crumb" aria-label="{("Breadcrumb", "Breadcrumb", "পাতার পথ")[l]}"><a href="{h0[0]}">{h0[1]}</a> / <a href="{href("jyotish-calculators.html", l)}">{h0[2]}</a> / <span>{w["crumb"]}</span></nav>'''
     return f'''<main id="main" class="rp gm vp" data-no-en>
-    <nav class="rs-crumb" aria-label="{("Breadcrumb", "Breadcrumb", "পাতার পথ")[l]}"><a href="{h0[0]}">{h0[1]}</a> / <a href="{href("jyotish-calculators.html", l)}">{h0[2]}</a> / <span>{w["crumb"]}</span></nav>
+    {hero("vastu", nav, w["h1"], w["sub"], w["lead"])}
     <section id="vastu">
-      <h1>{w["h1"]}<i> </i><span>{w["sub"]}</span></h1>
-      <p class="rp-lead">{w["lead"]}</p>
       <details class="vp-box" id="vsPhoto"><summary>{w["ph"]}</summary><div><p>{w["ph1"]}</p>
         <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>{w["con"]}</span></label>
         <label class="kn-btn vp-file off" id="vsFileL"><span>{w["file"]}</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="{w["file"]}"></label><div id="vsPh" aria-live="polite"></div></div></details>
@@ -111,20 +115,20 @@ def main(l):
     </section>
     <section class="rp-s" id="disha"><h2>{w["tb"]}</h2>
       <table class="rp-tb"><thead><tr><th scope="col">{w["tb1"]}</th><th scope="col">{w["tb2"]}</th></tr></thead><tbody>{tb}</tbody></table><p class="rp-sm rp-note">{w["tb3"]}</p></section>
+    {person(l, ("पूरे घर पर सीधी बात", "Talk over the whole home", "পুরো বাড়ি নিয়ে সরাসরি কথা")[l])}
     <section class="rp-s" id="faq"><h2>{w["faq"]}</h2>{"".join(f"<details><summary>{q[l]}</summary><p>{a[l]}</p></details>" for q, a in FAQ)}</section>
     <section class="rp-s" id="more"><h2>{w["rel"]}</h2><ul class="rp-ls">{"".join(f'<li><a href="{href(f, l)}"><span><b>{a[l]}</b><small>{b[l]}</small></span><span>{("पढ़ें", "Read", "পড়ুন")[l] if k else free}</span></a></li>' for f, a, b, k in REL)}</ul></section>
     </main>'''
 def main2(l):
     w = {k: v[l] for k, v in W2.items()}; h0 = [("https://jyotishtark.in/", "होम", "ज्योतिष कैलकुलेटर"), ("en/", "Home", "Astrology calculators"), ("bn/", "হোম", "জ্যোতিষ ক্যালকুলেটর")][l]; free = ("मुफ़्त", "Free", "বিনামূল্যে")[l]
+    nav = f'''<nav class="rs-crumb" aria-label="{("Breadcrumb", "Breadcrumb", "পাতার পথ")[l]}"><a href="{h0[0]}">{h0[1]}</a> / <a href="{href("jyotish-calculators.html", l)}">{h0[2]}</a> / <span>{w["crumb"]}</span></nav>'''
     return f'''<main id="main" class="rp gm vp" data-no-en>
-    <nav class="rs-crumb" aria-label="{("Breadcrumb", "Breadcrumb", "পাতার পথ")[l]}"><a href="{h0[0]}">{h0[1]}</a> / <a href="{href("jyotish-calculators.html", l)}">{h0[2]}</a> / <span>{w["crumb"]}</span></nav>
+    {hero("hast", nav, w["h1"], w["sub"], w["lead"])}
     <section id="haath">
-      <h1>{w["h1"]}<i> </i><span>{w["sub"]}</span></h1>
-      <p class="rp-lead">{w["lead"]}</p>
       <div id="hrStart" class="kn-f">
         <fieldset class="kn-r"><legend>{w["hand"]}</legend><div class="kn-g two"><label><input type="radio" name="hrHand" value="left" autocomplete="off"><span>{w["l"]}</span></label><label><input type="radio" name="hrHand" value="right" checked autocomplete="off"><span>{w["r"]}</span></label></div><p class="kn-n">{w["hand1"]}</p></fieldset>
         <fieldset class="kn-r"><legend>{w["age"]}</legend><div class="kn-g two"><label><input type="radio" name="hrAge" value="a" autocomplete="off"><span>{w["a"]}</span></label><label><input type="radio" name="hrAge" value="m" autocomplete="off"><span>{w["m"]}</span></label></div></fieldset>
-        <details class="vp-box" id="hrPhoto" hidden><summary>{w["ph"]}</summary><div><p>{w["ph1"]}</p>
+        <details class="vp-box" id="hrPhoto" hidden><summary>{w["ph"]}</summary><div><p>{w["ph1"]}</p><img class="hr-ex" src="images/ui/hast-photo.webp" alt="{("ऐसी फ़ोटो लीजिए", "Take a photo like this", "এমন ছবি তুলুন")[l]}" width="800" height="600" loading="lazy">
           <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>{w["con"]}</span></label>
           <label class="kn-btn vp-file off" id="vsFileL"><span>{W["file"][l]}</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="{W["file"][l]}"></label><div id="vsPh" aria-live="polite"></div></div></details>
         <p id="hrErr" class="kn-e" role="alert" hidden></p>
@@ -134,10 +138,11 @@ def main2(l):
       <div id="hrOut" hidden></div>
     </section>
     <section class="rp-s" id="rekha"><h2>{w["tb"]}</h2><table class="rp-tb"><thead><tr><th scope="col">{w["tb1"]}</th><th scope="col">{w["tb2"]}</th></tr></thead><tbody>{"".join(f"<tr><td>{a[l]}</td><td>{b[l]}</td></tr>" for a, b in LINES)}</tbody></table></section>
+    {person(l, ("समय और बड़े फ़ैसलों पर सीधी बात", "For timing and big decisions, talk", "সময় ও বড় সিদ্ধান্ত নিয়ে সরাসরি কথা")[l])}
     <section class="rp-s" id="faq"><h2>{W["faq"][l]}</h2>{"".join(f"<details><summary>{q[l]}</summary><p>{a[l]}</p></details>" for q, a in FAQ2)}</section>
     <section class="rp-s" id="more"><h2>{W["rel"][l]}</h2><ul class="rp-ls">{"".join(f'<li><a href="{href(f, l)}"><span><b>{a[l]}</b><small>{b[l]}</small></span><span>{free}</span></a></li>' for f, a, b, k in REL2)}</ul></section>
     </main>'''
-PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=3", "jt-vastu-report.js?v=1"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=1", "jt-hast.js?v=2", "jt-hast-report.js?v=1")]
+PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=3", "jt-vastu-report.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=1", "jt-hast.js?v=2", "jt-hast-report.js?v=2")]
 def build(l, PG, W, main, FAQ, og, eng, js, rep):
     d = ("", "en/", "bn/")[l]; s = rd(d + OLD); t, ds, u = W["title"][l], W["desc"][l], U + d + PG; brand = ("Jyotish Tark", "Jyotish Tark", "জ্যোতিষ তর্ক")[l]
     s = s.replace(OLD, PG) if l == 0 else s
@@ -145,9 +150,9 @@ def build(l, PG, W, main, FAQ, og, eng, js, rep):
     if l: head = head.replace(OLD, PG)
     head = re.sub(r"<title>.*?</title>", f"<title>{t} | {brand}</title>", head, count=1, flags=re.S)
     head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ds, head); head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t, head); head = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ds, head)
-    head = head.replace("og-prashna-", "og-" + og + "-").replace("jt-prashna.css?v=1", "jt-vastu.css?v=3")
+    head = re.sub(r"og-prashna-(\w+)\.png", r"og-" + og + r"-\1.jpg", head).replace("jt-prashna.css?v=1", "jt-vastu.css?v=4")
     head = re.sub(r'\n[^\n]*(astronomy-engine|birth-chart-calculator|kp-engine|jt-ai-lite|jt-saar|jt-kp-ai|kp-prashna)[^\n]*', "", head)
-    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=2" defer></script>\n  <script src="jt-promo.js?v=9" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=1" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else [js, rep])) + '', head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=2" defer></script>\n  <script src="jt-promo.js?v=9" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=2" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else [js, rep])) + '', head, count=1)
     if l == 1: head = re.sub(r'\n[^\n]*jt-promo\.js[^\n]*', '', head)
     hm = [("होम", U, "ज्योतिष कैलकुलेटर", U + "jyotish-calculators.html"), ("Home", U + "en/", "Astrology calculators", U + "en/jyotish-calculators.html"), ("হোম", U + "bn/", "জ্যোতিষ ক্যালকুলেটর", U + "bn/jyotish-calculators.html")][l]
     lg = ("hi-IN", "en-IN", "bn-IN")[l]

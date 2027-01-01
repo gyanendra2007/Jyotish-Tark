@@ -27,7 +27,7 @@
     <meta property="og:url" content="https://jyotishtark.in/bn/vastu-calculator.html">
     <meta property="og:title" content="বাস্তু ক্যালকুলেটর: বিনামূল্যে বাড়ির বাস্তু দেখুন বাংলায়">
     <meta property="og:description" content="বিনামূল্যে বাড়ির বাস্তু দেখুন। রান্নাঘর, শৌচাগার, শোবার ঘর ও প্রধান দরজার দিক বাছুন বা নকশার ছবি দিন, আর জানুন কী ভালো, কী সংশোধন করবেন, ভাঙাভাঙি ছাড়া।">
-    <meta property="og:image" content="https://jyotishtark.in/images/og-vastu-bn.png">
+    <meta property="og:image" content="https://jyotishtark.in/images/og-vastu-bn.jpg">
     <meta property="og:site_name" content="Jyotish Tark">
     <meta property="og:locale" content="bn_IN">
     <meta name="twitter:card" content="summary_large_image">
@@ -42,15 +42,15 @@
   <link rel="stylesheet" href="jt-report.css?v=1">
   <link rel="stylesheet" href="jt-kundali.css?v=3">
   <link rel="stylesheet" href="jt-milan.css?v=2">
-  <link rel="stylesheet" href="jt-vastu.css?v=3">
+  <link rel="stylesheet" href="jt-vastu.css?v=4">
   <script src="jt-bn.js?v=12" defer></script>
-  <script src="jt-site.js?v=316" defer></script>
+  <script src="jt-site.js?v=317" defer></script>
   <script src="vastu-engine.js?v=2" defer></script>
   <script src="jt-vp.js?v=2" defer></script>
   <script src="jt-promo.js?v=9" defer></script>
   <script src="jt-checkout.js?v=57" defer></script>
-  <script src="jt-vpr.js?v=1" defer></script>
-  <script src="jt-vastu-report.js?v=1" defer></script>
+  <script src="jt-vpr.js?v=2" defer></script>
+  <script src="jt-vastu-report.js?v=2" defer></script>
   <script src="jt-vastu.js?v=3" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -126,10 +126,8 @@ html[lang=bn] .rp-ol li::before{content:counter(n,bengali)}
     </nav>
   </header>
 <main id="main" class="rp gm vp" data-no-en>
-    <nav class="rs-crumb" aria-label="পাতার পথ"><a href="bn/">হোম</a> / <a href="bn/jyotish-calculators.html">জ্যোতিষ ক্যালকুলেটর</a> / <span>বাস্তু ক্যালকুলেটর</span></nav>
+    <div class="vp-hero" data-nodark><picture><source media="(min-width:700px)" srcset="images/ui/vastu-hero.webp"><img src="images/ui/vastu-hero-m.webp" alt="" width="900" height="1126" fetchpriority="high" data-nodark></picture><div><nav class="rs-crumb" aria-label="পাতার পথ"><a href="bn/">হোম</a> / <a href="bn/jyotish-calculators.html">জ্যোতিষ ক্যালকুলেটর</a> / <span>বাস্তু ক্যালকুলেটর</span></nav><h1>বাস্তু ক্যালকুলেটর<i> </i><span>বাড়িতে কী ভালো, কী সংশোধন করবেন</span></h1><p class="rp-lead">প্রতিটি জায়গার দিক বাছুন। নকশা না থাকলেও চলবে।</p></div></div>
     <section id="vastu">
-      <h1>বাস্তু ক্যালকুলেটর<i> </i><span>বাড়িতে কী ভালো, কী সংশোধন করবেন</span></h1>
-      <p class="rp-lead">প্রতিটি জায়গার দিক বাছুন। নকশা না থাকলেও চলবে।</p>
       <details class="vp-box" id="vsPhoto"><summary>নকশার ছবি থেকে ভরুন</summary><div><p>নকশার ছবি উপর থেকে, সোজা ও আলোয় তুলুন। একবারে একটি তলা। দিনে ২টি ছবি।</p>
         <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>আমি সম্মত: ছবিটি পড়ার জন্য Google Gemini (AI)-তে পাঠানো হবে, আর Google তা নিজের পরিষেবা উন্নত করতে ব্যবহার করতে পারে। জ্যোতিষ তর্ক ছবি রাখে না। নকশায় নাম বা ঠিকানা থাকলে আগে ঢেকে দিন।</span></label>
         <label class="kn-btn vp-file off" id="vsFileL"><span>ছবি বাছুন</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="ছবি বাছুন"></label><div id="vsPh" aria-live="polite"></div></div></details>
@@ -146,6 +144,7 @@ html[lang=bn] .rp-ol li::before{content:counter(n,bengali)}
     </section>
     <section class="rp-s" id="disha"><h2>কোন ঘরের জন্য কোন দিক ভালো?</h2>
       <table class="rp-tb"><thead><tr><th scope="col">জায়গা</th><th scope="col">ভালো দিক</th></tr></thead><tbody><tr><td>রান্নাঘর</td><td>অগ্নি (দক্ষিণ-পূর্ব)</td></tr><tr><td>ঠাকুরঘর</td><td>ঈশান (উত্তর-পূর্ব)</td></tr><tr><td>প্রধান শোবার ঘর</td><td>নৈঋত (দক্ষিণ-পশ্চিম), দক্ষিণ</td></tr><tr><td>শোবার ঘর</td><td>দক্ষিণ, পশ্চিম, বায়ু (উত্তর-পশ্চিম)</td></tr><tr><td>বাচ্চাদের ঘর</td><td>ঈশান (উত্তর-পূর্ব), বায়ু (উত্তর-পশ্চিম), পশ্চিম</td></tr><tr><td>অতিথি ঘর</td><td>বায়ু (উত্তর-পশ্চিম)</td></tr><tr><td>বসার ঘর</td><td>উত্তর, ঈশান (উত্তর-পূর্ব), পূর্ব</td></tr><tr><td>খাবার ঘর</td><td>পশ্চিম</td></tr><tr><td>পড়ার ঘর</td><td>নৈঋত ও পশ্চিমের মাঝে, পূর্ব</td></tr><tr><td>শৌচাগার</td><td>দক্ষিণ ও নৈঋতের মাঝে, বায়ু (উত্তর-পশ্চিম)</td></tr><tr><td>স্নানঘর (শৌচাগার ছাড়া)</td><td>পূর্ব</td></tr><tr><td>সিঁড়ি</td><td>দক্ষিণ, নৈঋত (দক্ষিণ-পশ্চিম)</td></tr><tr><td>ভাঁড়ার</td><td>নৈঋত (দক্ষিণ-পশ্চিম), বায়ু (উত্তর-পশ্চিম)</td></tr><tr><td>কুয়ো / বোরিং / মাটির নিচের ট্যাঙ্ক</td><td>ঈশান (উত্তর-পূর্ব), উত্তর, পূর্ব</td></tr><tr><td>ছাদের জলের ট্যাঙ্ক</td><td>নৈঋত (দক্ষিণ-পশ্চিম)</td></tr><tr><td>সেপটিক ট্যাঙ্ক</td><td>পশ্চিম ও বায়ুর মাঝে, বায়ু (উত্তর-পশ্চিম)</td></tr></tbody></table><p class="rp-sm rp-note">বিভিন্ন পরম্পরায় একটু তফাত আছে। ঘরের ভিতরের শৌচাগারের মতো কিছু নিয়ম আজকের প্রচলন থেকে এসেছে।</p></section>
+    <section class="rp-s" id="baat"><div class="vp-who"><img src="images/ui/gyanendra-vastu.webp" alt="জ্যোতিষী জ্ঞানেন্দ্র সিং তোমর" width="720" height="900" loading="lazy"><div><h2>পুরো বাড়ি নিয়ে সরাসরি কথা</h2><p><b>জ্যোতিষী জ্ঞানেন্দ্র সিং তোমর</b><br>কলে তিনি নিজে কথা বলেন, AI নয়।</p><a class="kn-btn" href="bn/consultation.html">পরামর্শের সময় বাছুন</a></div></div></section>
     <section class="rp-s" id="faq"><h2>প্রায়ই জিজ্ঞাসিত প্রশ্ন</h2><details><summary>ভাড়াবাড়ি বা ফ্ল্যাটে বাস্তু কীভাবে ঠিক করব?</summary><p>দেওয়াল বা পাইপ বদলাতে হয় না। খাট, উনুন, ঠাকুরের আসন ও ভারী জিনিসের জায়গা বদলানো, পরিষ্কার ও আলো রাখাই যথেষ্ট ধরা হয়। ফলে প্রতিটি জায়গার জন্য এমন কথাই লেখা থাকে।</p></details><details><summary>দক্ষিণমুখী বাড়ি কি অশুভ?</summary><p>না। চার দিকের দেওয়ালেই দরজার ভালো জায়গা বলা আছে। দেওয়াল আট ভাগে ভাগ করে দেখা হয় দরজা কোন ভাগে। উপরে সেই ভাগ বেছে দেখতে পারেন।</p></details><details><summary>বাড়ির দিক কীভাবে জানব?</summary><p>বাড়ির মাঝখানে দাঁড়িয়ে ফোনের কম্পাস দেখুন, লোহা ও বৈদ্যুতিক জিনিস থেকে দূরে। সকালে সূর্য পূর্বে ওঠে; সেদিকে মুখ করলে বাঁ হাত উত্তরে থাকে।</p></details><details><summary>শৌচাগার ঈশান কোণে হলে কী করব?</summary><p>ভাঙার দরকার নেই। পরিষ্কার ও শুকনো রাখুন, দরজা বন্ধ রাখুন, হাওয়া ও আলোর ব্যবস্থা করুন। পূজার জায়গা তার থেকে আলাদা রাখুন।</p></details><details><summary>বাস্তু কি বিজ্ঞান?</summary><p>বাস্তু বাড়ি তৈরির পুরনো ঐতিহ্য, প্রমাণিত বিজ্ঞান নয়। এতে রোদ, হাওয়া ও পরিচ্ছন্নতার ভালো কথা আছে। স্বাস্থ্য, চাকরি বা টাকার নিশ্চিত ফল এতে বলা যায় না।</p></details></section>
     <section class="rp-s" id="more"><h2>সম্পর্কিত পাতা</h2><ul class="rp-ls"><li><a href="bn/griha-pravesh-muhurat-2027.html"><span><b>গৃহপ্রবেশ মুহূর্ত ২০২৭</b><small>নতুন বাড়িতে প্রবেশের শুভ দিন</small></span><span>বিনামূল্যে</span></a></li><li><a href="en/vastu-shastra.html"><span><b>বাস্তু শাস্ত্র</b><small>আট দিক ও তাদের দেবতা (ইংরেজিতে)</small></span><span>পড়ুন</span></a></li><li><a href="bn/kundali.html"><span><b>বিনামূল্যে জন্মকুণ্ডলী</b><small>বাড়ি-গাড়ির যোগ</small></span><span>বিনামূল্যে</span></a></li><li><a href="bn/jyotish-calculators.html"><span><b>সব ক্যালকুলেটর</b><small>কুণ্ডলী, মিলান, সংখ্যাতত্ত্ব</small></span><span>বিনামূল্যে</span></a></li></ul></section>
     </main>

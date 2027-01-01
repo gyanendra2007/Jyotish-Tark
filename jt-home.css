@@ -152,3 +152,7 @@ html[lang="bn"] .hm h1, html[lang="bn"] .hm h2 { font-family: "Tiro Bangla", "Ti
 .hm .hm-smp1 { margin-top: 14px; font-size: 18px; }
 @media (min-width: 760px) { .hm-smb { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 28px; padding: 20px 24px; } .hm-smb .hm-smq { grid-column: 1 / -1; } .hm ul.hm-smc { margin-bottom: 0; } .hm-smb > div { align-self: center; } }
 html.jtd .hm-smb { border-color: #4A3A30; background: #231A17; } html.jtd .hm .hm-smq { color: #F6EBDD; } html.jtd .hm-smc span { color: #CDB9A3; }
+/* vastu and palm: two picture cards */
+.hm-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .hm-duo a { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 4px; padding: 0 0 14px !important; overflow: hidden; border: 1px solid #D9BF85; border-radius: 12px; background: #FFFDF7; color: #2B1810; text-align: left; text-decoration: none; }
+.hm-duo img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; margin-bottom: 8px; } .hm-duo b { padding: 0 14px; font-size: 20px; line-height: 1.35; color: #7A1F1F; } .hm-duo span { padding: 0 14px; font-size: 16px; line-height: 1.5; font-weight: 400; } .hm-duo em { padding: 0 14px; margin-top: auto; font-style: normal; font-weight: 600; color: #166534; }
+@media (min-width: 900px) { .hm-duo { gap: 28px; } .hm-duo b { font-size: 24px; } .hm-duo span { font-size: 17px; } }

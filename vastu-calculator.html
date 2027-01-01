@@ -26,7 +26,7 @@
     <meta property="og:url" content="https://jyotishtark.in/vastu-calculator.html">
     <meta property="og:title" content="वास्तु कैलकुलेटर: मुफ़्त, घर का वास्तु नक्शे या फ़ोटो से जाँचें">
     <meta property="og:description" content="घर का वास्तु मुफ़्त जाँचिए। रसोई, शौचालय, बेडरूम और मुख्य द्वार की दिशा चुनिए या नक्शे की फ़ोटो दीजिए, और जानिए क्या ठीक है, क्या सुधारें, बिना तोड़-फोड़ के।">
-    <meta property="og:image" content="https://jyotishtark.in/images/og-vastu-hi.png">
+    <meta property="og:image" content="https://jyotishtark.in/images/og-vastu-hi.jpg">
     <meta property="og:site_name" content="Jyotish Tark">
     <meta property="og:locale" content="hi_IN">
     <meta name="twitter:card" content="summary_large_image">
@@ -42,14 +42,14 @@
   <link rel="stylesheet" href="jt-report.css?v=1">
   <link rel="stylesheet" href="jt-kundali.css?v=3">
   <link rel="stylesheet" href="jt-milan.css?v=2">
-  <link rel="stylesheet" href="jt-vastu.css?v=3">
-  <script src="jt-site.js?v=316" defer></script>
+  <link rel="stylesheet" href="jt-vastu.css?v=4">
+  <script src="jt-site.js?v=317" defer></script>
   <script src="vastu-engine.js?v=2" defer></script>
   <script src="jt-vp.js?v=2" defer></script>
   <script src="jt-promo.js?v=9" defer></script>
   <script src="jt-checkout.js?v=57" defer></script>
-  <script src="jt-vpr.js?v=1" defer></script>
-  <script src="jt-vastu-report.js?v=1" defer></script>
+  <script src="jt-vpr.js?v=2" defer></script>
+  <script src="jt-vastu-report.js?v=2" defer></script>
   <script src="jt-vastu.js?v=3" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -124,10 +124,8 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
   </header>
 
     <main id="main" class="rp gm vp" data-no-en>
-    <nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/">होम</a> / <a href="jyotish-calculators.html">ज्योतिष कैलकुलेटर</a> / <span>वास्तु कैलकुलेटर</span></nav>
+    <div class="vp-hero" data-nodark><picture><source media="(min-width:700px)" srcset="images/ui/vastu-hero.webp"><img src="images/ui/vastu-hero-m.webp" alt="" width="900" height="1126" fetchpriority="high" data-nodark></picture><div><nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/">होम</a> / <a href="jyotish-calculators.html">ज्योतिष कैलकुलेटर</a> / <span>वास्तु कैलकुलेटर</span></nav><h1>वास्तु कैलकुलेटर<i> </i><span>घर में क्या ठीक है, क्या सुधारें</span></h1><p class="rp-lead">हर जगह की दिशा चुनिए। नक्शा न हो तो भी चलेगा।</p></div></div>
     <section id="vastu">
-      <h1>वास्तु कैलकुलेटर<i> </i><span>घर में क्या ठीक है, क्या सुधारें</span></h1>
-      <p class="rp-lead">हर जगह की दिशा चुनिए। नक्शा न हो तो भी चलेगा।</p>
       <details class="vp-box" id="vsPhoto"><summary>नक्शे की फ़ोटो से भरें</summary><div><p>घर का नक्शा ऊपर से, सीधा और रोशनी में खींचिए। एक बार में एक ही मंज़िल। दिन में 2 फ़ोटो।</p>
         <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>मैं सहमत हूँ: फ़ोटो पढ़ने के लिए Google Gemini (AI) को भेजी जाएगी, और Google उसे अपनी सेवा सुधारने में काम ले सकता है। ज्योतिष तर्क उसे सहेजकर नहीं रखता। नक्शे पर नाम या पता हो तो पहले ढक दीजिए।</span></label>
         <label class="kn-btn vp-file off" id="vsFileL"><span>फ़ोटो चुनिए</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="फ़ोटो चुनिए"></label><div id="vsPh" aria-live="polite"></div></div></details>
@@ -144,6 +142,7 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
     </section>
     <section class="rp-s" id="disha"><h2>किस कमरे के लिए कौन सी दिशा अच्छी है?</h2>
       <table class="rp-tb"><thead><tr><th scope="col">जगह</th><th scope="col">अच्छी दिशा</th></tr></thead><tbody><tr><td>रसोई</td><td>आग्नेय (दक्षिण-पूर्व)</td></tr><tr><td>मंदिर / पूजा</td><td>ईशान (उत्तर-पूर्व)</td></tr><tr><td>मुख्य शयनकक्ष</td><td>नैऋत्य (दक्षिण-पश्चिम), दक्षिण</td></tr><tr><td>शयनकक्ष</td><td>दक्षिण, पश्चिम, वायव्य (उत्तर-पश्चिम)</td></tr><tr><td>बच्चों का कमरा</td><td>ईशान (उत्तर-पूर्व), वायव्य (उत्तर-पश्चिम), पश्चिम</td></tr><tr><td>अतिथि कक्ष</td><td>वायव्य (उत्तर-पश्चिम)</td></tr><tr><td>बैठक</td><td>उत्तर, ईशान (उत्तर-पूर्व), पूर्व</td></tr><tr><td>भोजन कक्ष</td><td>पश्चिम</td></tr><tr><td>पढ़ाई का कमरा</td><td>नैऋत्य और पश्चिम के बीच, पूर्व</td></tr><tr><td>शौचालय</td><td>दक्षिण और नैऋत्य के बीच, वायव्य (उत्तर-पश्चिम)</td></tr><tr><td>स्नानघर (बिना शौचालय)</td><td>पूर्व</td></tr><tr><td>सीढ़ियाँ</td><td>दक्षिण, नैऋत्य (दक्षिण-पश्चिम)</td></tr><tr><td>भंडार / स्टोर</td><td>नैऋत्य (दक्षिण-पश्चिम), वायव्य (उत्तर-पश्चिम)</td></tr><tr><td>बोरिंग / कुआँ / ज़मीन की टंकी</td><td>ईशान (उत्तर-पूर्व), उत्तर, पूर्व</td></tr><tr><td>छत की पानी की टंकी</td><td>नैऋत्य (दक्षिण-पश्चिम)</td></tr><tr><td>सेप्टिक टैंक</td><td>पश्चिम और वायव्य के बीच, वायव्य (उत्तर-पश्चिम)</td></tr></tbody></table><p class="rp-sm rp-note">अलग-अलग परंपराओं में थोड़ा अंतर मिलता है। शौचालय जैसी कुछ जगहों के नियम आज के फ़्लैट के लिए बने हैं।</p></section>
+    <section class="rp-s" id="baat"><div class="vp-who"><img src="images/ui/gyanendra-vastu.webp" alt="ज्योतिषी ज्ञानेंद्र सिंह तोमर" width="720" height="900" loading="lazy"><div><h2>पूरे घर पर सीधी बात</h2><p><b>ज्योतिषी ज्ञानेंद्र सिंह तोमर</b><br>कॉल पर वे ख़ुद बात करते हैं, AI नहीं।</p><a class="kn-btn" href="consultation.html">परामर्श का समय चुनिए</a></div></div></section>
     <section class="rp-s" id="faq"><h2>अक्सर पूछे जाने वाले सवाल</h2><details><summary>किराये के घर या फ़्लैट में वास्तु कैसे सुधारें?</summary><p>दीवार या पाइप नहीं बदलने होते। पलंग, चूल्हा, मंदिर और भारी सामान की जगह बदलना, सफ़ाई और रोशनी रखना काफ़ी माना जाता है। परिणाम में हर जगह के लिए ऐसी ही बात लिखी होती है।</p></details><details><summary>क्या दक्षिण मुखी घर अशुभ होता है?</summary><p>नहीं। चारों दिशाओं की दीवार में द्वार के लिए अच्छे स्थान बताए गए हैं। दीवार को आठ भागों में बाँटकर देखा जाता है कि द्वार किस भाग में है। ऊपर द्वार का भाग चुनकर यह देख सकते हैं।</p></details><details><summary>घर की दिशा कैसे पता करें?</summary><p>घर के बीच में खड़े होकर फ़ोन का कंपास देखिए, लोहे की चीज़ों और बिजली के उपकरणों से दूर। सुबह सूरज पूर्व की ओर से निकलता है; उसकी ओर मुँह करें तो बायाँ हाथ उत्तर की ओर होता है।</p></details><details><summary>शौचालय ईशान कोण में हो तो क्या करें?</summary><p>तोड़ने की ज़रूरत नहीं। उसे साफ़ और सूखा रखिए, दरवाज़ा बंद रखिए, हवा और रोशनी का इंतज़ाम कीजिए। पूजा की जगह उससे अलग रखिए।</p></details><details><summary>क्या वास्तु विज्ञान है?</summary><p>वास्तु घर बनाने की पुरानी परंपरा है, सिद्ध विज्ञान नहीं। इसमें धूप, हवा और साफ़-सफ़ाई की अच्छी बातें हैं। इससे बीमारी, नौकरी या पैसे का पक्का परिणाम नहीं निकाला जा सकता।</p></details></section>
     <section class="rp-s" id="more"><h2>इससे जुड़े पेज</h2><ul class="rp-ls"><li><a href="griha-pravesh-muhurat-2027.html"><span><b>गृह प्रवेश मुहूर्त 2027</b><small>नए घर में प्रवेश की शुभ तिथियाँ</small></span><span>मुफ़्त</span></a></li><li><a href="vastu-shastra.html"><span><b>वास्तु शास्त्र</b><small>आठ दिशाएँ और उनके देवता</small></span><span>पढ़ें</span></a></li><li><a href="kundali-form.html"><span><b>मुफ़्त जन्म कुंडली</b><small>घर और गाड़ी के योग</small></span><span>मुफ़्त</span></a></li><li><a href="jyotish-calculators.html"><span><b>सभी कैलकुलेटर</b><small>कुंडली, मिलान, अंक ज्योतिष</small></span><span>मुफ़्त</span></a></li></ul></section>
     </main>

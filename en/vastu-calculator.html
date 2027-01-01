@@ -27,7 +27,7 @@
     <meta property="og:url" content="https://jyotishtark.in/en/vastu-calculator.html">
     <meta property="og:title" content="Vastu Calculator: Free Vastu Check for Your Home or Floor Plan">
     <meta property="og:description" content="Check the vastu of your home for free. Choose the direction of the kitchen, toilet, bedroom and main door, or add a photo of the floor plan, and see what is good and what to improve without breaking anything.">
-    <meta property="og:image" content="https://jyotishtark.in/images/og-vastu-en.png">
+    <meta property="og:image" content="https://jyotishtark.in/images/og-vastu-en.jpg">
     <meta property="og:site_name" content="Jyotish Tark">
     <meta property="og:locale" content="en_IN">
     <meta name="twitter:card" content="summary_large_image">
@@ -43,13 +43,13 @@
   <link rel="stylesheet" href="jt-report.css?v=1">
   <link rel="stylesheet" href="jt-kundali.css?v=3">
   <link rel="stylesheet" href="jt-milan.css?v=2">
-  <link rel="stylesheet" href="jt-vastu.css?v=3">
-  <script src="jt-site.js?v=316" defer></script>
+  <link rel="stylesheet" href="jt-vastu.css?v=4">
+  <script src="jt-site.js?v=317" defer></script>
   <script src="vastu-engine.js?v=2" defer></script>
   <script src="jt-vp.js?v=2" defer></script>
   <script src="jt-checkout.js?v=57" defer></script>
-  <script src="jt-vpr.js?v=1" defer></script>
-  <script src="jt-vastu-report.js?v=1" defer></script>
+  <script src="jt-vpr.js?v=2" defer></script>
+  <script src="jt-vastu-report.js?v=2" defer></script>
   <script src="jt-vastu.js?v=3" defer></script>
   <script src="jt-promo-en.js?v=9" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -126,10 +126,8 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
   </header>
 
     <main id="main" class="rp gm vp" data-no-en>
-    <nav class="rs-crumb" aria-label="Breadcrumb"><a href="en/">Home</a> / <a href="en/jyotish-calculators.html">Astrology calculators</a> / <span>Vastu calculator</span></nav>
+    <div class="vp-hero" data-nodark><picture><source media="(min-width:700px)" srcset="images/ui/vastu-hero.webp"><img src="images/ui/vastu-hero-m.webp" alt="" width="900" height="1126" fetchpriority="high" data-nodark></picture><div><nav class="rs-crumb" aria-label="Breadcrumb"><a href="en/">Home</a> / <a href="en/jyotish-calculators.html">Astrology calculators</a> / <span>Vastu calculator</span></nav><h1>Vastu calculator<i> </i><span>What is good in your home, what to improve</span></h1><p class="rp-lead">Choose where each room is. You do not need a floor plan.</p></div></div>
     <section id="vastu">
-      <h1>Vastu calculator<i> </i><span>What is good in your home, what to improve</span></h1>
-      <p class="rp-lead">Choose where each room is. You do not need a floor plan.</p>
       <details class="vp-box" id="vsPhoto"><summary>Fill from a photo of the floor plan</summary><div><p>Photograph the plan from above, straight and in good light, one floor at a time. 2 photos a day.</p>
         <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>I agree: the photo is sent to Google Gemini (AI) to be read, and Google may use it to improve its services. Jyotish Tark does not keep it. Please cover any name or address on the plan first.</span></label>
         <label class="kn-btn vp-file off" id="vsFileL"><span>Choose a photo</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="Choose a photo"></label><div id="vsPh" aria-live="polite"></div></div></details>
@@ -146,6 +144,7 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
     </section>
     <section class="rp-s" id="disha"><h2>Which direction is good for which room?</h2>
       <table class="rp-tb"><thead><tr><th scope="col">Place</th><th scope="col">Good direction</th></tr></thead><tbody><tr><td>kitchen</td><td>southeast</td></tr><tr><td>prayer room</td><td>northeast</td></tr><tr><td>main bedroom</td><td>southwest, south</td></tr><tr><td>bedroom</td><td>south, west, northwest</td></tr><tr><td>children&#x27;s room</td><td>northeast, northwest, west</td></tr><tr><td>guest room</td><td>northwest</td></tr><tr><td>living room</td><td>north, northeast, east</td></tr><tr><td>dining room</td><td>west</td></tr><tr><td>study</td><td>west-southwest, east</td></tr><tr><td>toilet</td><td>south-southwest, northwest</td></tr><tr><td>bathroom without a toilet</td><td>east</td></tr><tr><td>staircase</td><td>south, southwest</td></tr><tr><td>store room</td><td>southwest, northwest</td></tr><tr><td>well, borewell or underground tank</td><td>northeast, north, east</td></tr><tr><td>overhead water tank</td><td>southwest</td></tr><tr><td>septic tank</td><td>west-northwest, northwest</td></tr></tbody></table><p class="rp-sm rp-note">Traditions differ a little. The rules for some places, such as an indoor toilet, come from present-day practice.</p></section>
+    <section class="rp-s" id="baat"><div class="vp-who"><img src="images/ui/gyanendra-vastu.webp" alt="Astrologer Gyanendra Singh Tomar" width="720" height="900" loading="lazy"><div><h2>Talk over the whole home</h2><p><b>Astrologer Gyanendra Singh Tomar</b><br>On a call he speaks to you himself, not an AI.</p><a class="kn-btn" href="en/consultation.html">Choose a time for a call</a></div></div></section>
     <section class="rp-s" id="faq"><h2>Frequently asked questions</h2><details><summary>How do I improve vastu in a rented home or flat?</summary><p>You need not touch walls or pipes. Moving the bed, stove, shrine and heavy things, and keeping places clean and lit, is taken as enough. The result tells you this for each place.</p></details><details><summary>Is a south-facing house bad?</summary><p>No. Every wall has good places for a door. The wall is divided into eight parts and what counts is the part the door stands in. You can choose that part above.</p></details><details><summary>How do I find the directions of my home?</summary><p>Stand in the middle of the home with the phone's compass, away from iron and electrical things. The sun rises in the east; facing it, your left hand points north.</p></details><details><summary>What if the toilet is in the northeast?</summary><p>Nothing has to be broken. Keep it clean and dry, keep the door closed, give it air and light, and keep the place of worship away from it.</p></details><details><summary>Is vastu a science?</summary><p>Vastu is an old tradition of building, not proven science. It has sensible ideas on sun, air and cleanliness. It cannot promise a result in health, work or money.</p></details></section>
     <section class="rp-s" id="more"><h2>Related pages</h2><ul class="rp-ls"><li><a href="en/griha-pravesh-muhurat-2027.html"><span><b>Griha pravesh muhurat 2027</b><small>Good dates to enter a new home</small></span><span>Free</span></a></li><li><a href="en/vastu-shastra.html"><span><b>Vastu shastra</b><small>The eight directions and their deities</small></span><span>Read</span></a></li><li><a href="en/kundali-form.html"><span><b>Free birth chart</b><small>Property and the rest of your chart</small></span><span>Free</span></a></li><li><a href="en/jyotish-calculators.html"><span><b>All calculators</b><small>Kundali, matching, numerology</small></span><span>Free</span></a></li></ul></section>
     </main>
