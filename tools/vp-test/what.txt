@@ -1,1 +1,1 @@
-real u1770 =2_bhk_Bungalow =178_Central =A_Divided_Apartment =30BY35_home =Affordable_Palace =Sutton_House_Building_A_12 20
+none u1771 0
