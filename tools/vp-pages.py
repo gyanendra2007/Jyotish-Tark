@@ -14,7 +14,7 @@ W = {
  "sub": ("घर में क्या ठीक है, क्या सुधारें", "What is good in your home, what to improve", "বাড়িতে কী ভালো, কী সংশোধন করবেন"),
  "lead": ("हर जगह की दिशा चुनिए। नक्शा न हो तो भी चलेगा।", "Choose where each room is. You do not need a floor plan.", "প্রতিটি জায়গার দিক বাছুন। নকশা না থাকলেও চলবে।"),
  "ph": ("नक्शे की फ़ोटो से भरें", "Fill from a photo of the floor plan", "নকশার ছবি থেকে ভরুন"),
- "ph1": ("घर का नक्शा ऊपर से, सीधा और रोशनी में खींचिए। कमरों के नाम दिखने चाहिए। दिन में 2 फ़ोटो।", "Photograph the plan from above, straight and in good light, with the room names readable. 2 photos a day.", "নকশার ছবি উপর থেকে, সোজা ও আলোয় তুলুন। ঘরের নাম যেন পড়া যায়। দিনে ২টি ছবি।"),
+ "ph1": ("घर का नक्शा ऊपर से, सीधा और रोशनी में खींचिए। एक बार में एक ही मंज़िल। दिन में 2 फ़ोटो।", "Photograph the plan from above, straight and in good light, one floor at a time. 2 photos a day.", "নকশার ছবি উপর থেকে, সোজা ও আলোয় তুলুন। একবারে একটি তলা। দিনে ২টি ছবি।"),
  "con": ("मैं सहमत हूँ: फ़ोटो पढ़ने के लिए Google Gemini (AI) को भेजी जाएगी, और Google उसे अपनी सेवा सुधारने में काम ले सकता है। ज्योतिष तर्क उसे सहेजकर नहीं रखता। नक्शे पर नाम या पता हो तो पहले ढक दीजिए।", "I agree: the photo is sent to Google Gemini (AI) to be read, and Google may use it to improve its services. Jyotish Tark does not keep it. Please cover any name or address on the plan first.", "আমি সম্মত: ছবিটি পড়ার জন্য Google Gemini (AI)-তে পাঠানো হবে, আর Google তা নিজের পরিষেবা উন্নত করতে ব্যবহার করতে পারে। জ্যোতিষ তর্ক ছবি রাখে না। নকশায় নাম বা ঠিকানা থাকলে আগে ঢেকে দিন।"),
  "file": ("फ़ोटो चुनिए", "Choose a photo", "ছবি বাছুন"),
  "map": ("घर में क्या कहाँ है?", "What is where in your home?", "বাড়িতে কোথায় কী আছে?"),
@@ -96,7 +96,7 @@ def build(l):
     head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ds, head); head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t, head); head = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ds, head)
     head = head.replace("og-prashna-", "og-vastu-").replace("jt-prashna.css?v=1", "jt-vastu.css?v=1")
     head = re.sub(r'\n[^\n]*(astronomy-engine|birth-chart-calculator|kp-engine|jt-ai-lite|jt-saar|jt-kp-ai|kp-prashna)[^\n]*', "", head)
-    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="vastu-engine.js?v=1" defer></script>\n  <script src="jt-vp.js?v=1" defer></script>\n  <script src="jt-vastu.js?v=1" defer></script>', head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="vastu-engine.js?v=1" defer></script>\n  <script src="jt-vp.js?v=1" defer></script>\n  <script src="jt-vastu.js?v=2" defer></script>', head, count=1)
     hm = [("होम", U, "ज्योतिष कैलकुलेटर", U + "jyotish-calculators.html"), ("Home", U + "en/", "Astrology calculators", U + "en/jyotish-calculators.html"), ("হোম", U + "bn/", "জ্যোতিষ ক্যালকুলেটর", U + "bn/jyotish-calculators.html")][l]
     lg = ("hi-IN", "en-IN", "bn-IN")[l]
     ld = {"@context": "https://schema.org", "@graph": [
