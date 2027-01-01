@@ -125,5 +125,5 @@
     var m = M[0], f = (hy - m.mid[1]) / (hy - top), o = [{ id: M.length > 1 ? "mar_many" : "mar_one", s: m.s, L: M.map(function (x) { return x.p; }), n: M.length, aff: f < 0.42 ? "low" : f < 0.64 ? "mid" : "high" }]; if (m.len > 0.15) o.push({ id: "mar_long", s: m.s, L: [m.p] });
     var c = A.filter(function (s) { return Math.abs(s.a) > 55 && s.len < 0.14 && s.s > 0.42 && M.some(function (x) { return s.p.some(function (p) { return dist(x.p, p) < 0.02; }); }); }).slice(0, 4); if (c.length > 1) o.push({ id: "child", s: c[0].s, L: c.map(function (x) { return x.p; }) }); return o;
   }
-  window.JTMarks = { both: both, edgeM: edgeM, marriage: marriage,  rect: [X0, Y0, X0 + W / U, Y0 + H / U], w: W, segments: segments, signs: signs, near: near };
+  self.JTMarks = { both: both, edgeM: edgeM, marriage: marriage,  rect: [X0, Y0, X0 + W / U, Y0 + H / U], w: W, segments: segments, signs: signs, near: near };
 })();

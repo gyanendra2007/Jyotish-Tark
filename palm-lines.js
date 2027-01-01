@@ -104,10 +104,19 @@
   }
   var G1 = grid(300), G2 = null;
   // ---------- the hand ----------
-  var HN = null;
-  function load(src) { return new Promise(function (ok, no) { if (window.Hands) return ok(); var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
-  function ask(cv) {
-    return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error("slow")); }, 45000); HN.onResults(function (r) { clearTimeout(t); var l = r.multiHandLandmarks && r.multiHandLandmarks[0]; ok(l ? l.map(function (p) { return [p.x * cv.width, p.y * cv.height]; }) : null); }); HN.send({ image: cv }).catch(function (e) { clearTimeout(t); HN = null; no(e); }); }).then(function (l) { try { HN.reset(); } catch (e) { /* */ } return l; });
+  var HN = null, RDY = null;
+  // in the background thread hands.js comes by importScripts, on the page by a script tag
+  function load(src) { return new Promise(function (ok, no) { if (self.Hands) return ok(); if (typeof document === "undefined") { importScripts(src); return ok(); } var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  // pic: canvas or ImageBitmap; gives 21 points in its pixels, or null
+  // started once, however often it is asked for
+  function warm(base) {
+    if (!RDY) { RDY = load(base + "hands.js").then(function () { HN = new self.Hands({ locateFile: function (f) { return base + f; } }); HN.setOptions({ staticImageMode: true, maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.4 }); return HN.initialize(); }); RDY.catch(function () { RDY = HN = null; }); }
+    return RDY;
+  }
+  function ask(pic, base) {
+    return warm(base).then(function () {
+      var w = pic.width, h = pic.height; return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error("slow")); }, 45000); HN.onResults(function (r) { clearTimeout(t); var l = r.multiHandLandmarks && r.multiHandLandmarks[0]; ok(l ? l.map(function (p) { return [p.x * w, p.y * h]; }) : null); }); HN.send({ image: pic }).catch(function (e) { clearTimeout(t); RDY = HN = null; no(e); }); });
+    }).then(function (l) { try { HN.reset(); } catch (e) { /* */ } return l; });
   }
   // the finder wants to see a whole hand with room around it: the photo is put on a wider sheet, its own edge colours carried outwards
   function room(cv, f) {
@@ -115,30 +124,33 @@
     x.fillStyle = "#9a938c"; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = "high"; x.drawImage(cv, x0, y0, w, h); return { cv: c, back: function (p) { return [(p[0] - x0) / k, (p[1] - y0) / k]; } };
   }
   function good(P, cv) { if (!P) return false; var d = function (a, b) { return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); }, l = d(0, 9), w = d(5, 17), q = [0, 5, 9, 13, 17].filter(function (i) { return P[i][0] > -0.06 * cv.width && P[i][0] < 1.06 * cv.width && P[i][1] > -0.06 * cv.height && P[i][1] < 1.06 * cv.height; }).length; return q === 5 && w > 0.3 * l && w < 1.5 * l && l > 0.12 * Math.max(cv.width, cv.height); }
-  function joints(canvas, base) {
-    return load(base + "hands.js").then(function () {
-      if (!HN) { HN = new window.Hands({ locateFile: function (f) { return base + f; } }); HN.setOptions({ staticImageMode: true, maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.4 }); }
-      var F = [1, 1.35, 1.8, 2.4], i = 0, next = function () { if (i >= F.length) return null; var q = room(canvas, F[i++]); return ask(q.cv).then(function (l) { l = l && l.map(q.back); return good(l, canvas) ? l : next(); }); };
-      return next();
-    });
+  // find(sheet): another way to ask, for the background thread
+  function joints(canvas, base, find) {
+    var F = [1, 1.35, 1.8, 2.4], i = 0, next = function () { if (i >= F.length) return null; var q = room(canvas, F[i++]); return (find ? find(q.cv) : ask(q.cv, base)).then(function (l) { l = l && l.map(q.back); return good(l, canvas) ? l : next(); }); };
+    return Promise.resolve().then(next);
   }
   // an upright line ends where it has run into the heart line
   function trim(l) {
     if (!l.heart.on) return; var hp = l.heart.pts, near = function (p) { return hp.some(function (a, i) { var b = hp[i + 1]; if (!b) return false; var vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(a[0] + t * vx - p[0], a[1] + t * vy - p[1]) < 0.03; }); };
     ["fate", "sun"].forEach(function (k) { var p = l[k].pts; while (p.length > 3 && near(p[p.length - 1]) && near(p[p.length - 2])) p.pop(); });
   }
-  // P: 21 joints, or [wrist, index base, little finger base] set by hand
-  function read(canvas, P) {
-    var full = P.length === 21, M = full ? affine(IDX.map(function (i) { return P[i]; }), T) : affine(P, [T[0], T[2], T[5]]), I = inv(M);
-    var R = [X0, Y0, X0 + 1.12, 0], pic = function (G) { R[3] = Y0 + G.HH / G.K; var hi = canvas.hi || { cv: canvas, k: 1 }, big = G.S > 400, c = cut(big ? hi.cv : canvas, big ? hi.k : 1, M, R, G.S, G.HH); return c.getContext("2d").getImageData(0, 0, G.S, G.HH).data; };
-    var l = G1.trace(pic(G1)), w = P[0], m = ap(I, [0, 0]), i5 = ap(I, T[2]), i17 = ap(I, T[5]);
-    try { G2 = G2 || grid(760); var f = G2.fine(pic(G2), l); ["heart", "head", "life", "fate", "sun"].forEach(function (k) { if (f[k]) l[k].pts = f[k]; }); l.H = f.H; trim(l); } catch (e) { /* the small picture is enough */ }
+  // the lines from the two pictures of the palm (pixels only: runs in the background thread too)
+  function lines(a, b) { var l = G1.trace(a); try { G2 = G2 || grid(760); var f = G2.fine(b, l); ["heart", "head", "life", "fate", "sun"].forEach(function (k) { if (f[k]) l[k].pts = f[k]; }); l.H = f.H; trim(l); } catch (e) { /* the small picture is enough */ } return l; }
+  // P: 21 joints, or [wrist, index base, little finger base] set by hand. a, b: the palm laid in the frame, small and large
+  function frame(canvas, P) {
+    var full = P.length === 21, M = full ? affine(IDX.map(function (i) { return P[i]; }), T) : affine(P, [T[0], T[2], T[5]]), hi = canvas.hi || { cv: canvas, k: 1 };
+    var pic = function (S, src, k) { var K = S / 1.12, HH = Math.floor(1.2 * K), c = cut(src, k, M, [X0, Y0, X0 + 1.12, Y0 + HH / K], S, HH); return c.getContext("2d").getImageData(0, 0, S, HH).data; };
+    return { M: M, I: inv(M), a: pic(300, canvas, 1), b: pic(760, hi.cv, hi.k) };
+  }
+  function result(f, P, l) {
+    var w = P[0], m = ap(f.I, [0, 0]), i5 = ap(f.I, T[2]), i17 = ap(f.I, T[5]);
     // thumb side seen with the fingers up: on the left it is a left hand
     var ax = m[0] - w[0], ay = m[1] - w[1], bx = i17[0] - i5[0], by = i17[1] - i5[1], hand = ax * by - ay * bx > 0 ? "left" : "right";
-    return { hand: hand, lines: l, M: M, I: I, sharp: l.heart.sure + l.life.sure, shape: full ? shape(P) : {} };
+    return { hand: hand, lines: l, M: f.M, I: f.I, sharp: l.heart.sure + l.life.sure, shape: P.length === 21 ? shape(P) : {} };
   }
+  function read(canvas, P) { var f = frame(canvas, P); return result(f, P, lines(f.a, f.b)); }
   function shape(P) { var d = function (a, b) { return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); }, len = d(0, 9), f = (d(9, 10) + d(10, 11) + d(11, 12)) / len, w = d(5, 17) / len, fl = function (a) { return d(a, a + 1) + d(a + 1, a + 2) + d(a + 2, a + 3); }; return { i: Math.round(fl(5) / fl(13) * 1000) / 1000, t: Math.round(fl(17) / fl(13) * 1000) / 1000, f: Math.round(f * 100) / 100, w: Math.round(w * 100) / 100 }; }
   // one part of the palm, enlarged and laid in the common frame (thumb on the left, for both hands)
   function cut(src, k, M, r, w, h) { var z = w / (r[2] - r[0]), c = document.createElement("canvas"); c.width = w; c.height = h || Math.round(z * (r[3] - r[1])); var x = c.getContext("2d"); x.fillStyle = "#888"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.setTransform(M[0][0] * z * k, M[1][0] * z * k, M[0][1] * z * k, M[1][1] * z * k, (M[0][2] - r[0]) * z, (M[1][2] - r[1]) * z); x.drawImage(src, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); return c; }
-  window.JTLines = { cut: cut, joints: joints, read: read, snap: function (H, P) { return (H[0][0].length > 2e5 ? G2 : G1).snap(H, P); }, ap: ap, inv: inv, spline: G1.spline, T: T };
+  self.JTLines = { cut: cut, joints: joints, ask: ask, warm: warm, lines: lines, frame: frame, result: result, read: read, snap: function (H, P) { if (H[0][0].length > 2e5) G2 = G2 || grid(760); return (H[0][0].length > 2e5 ? G2 : G1).snap(H, P); }, ap: ap, inv: inv, spline: G1.spline, T: T };
 })();

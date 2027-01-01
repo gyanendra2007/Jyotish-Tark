@@ -17,7 +17,8 @@
   function box(m) { return m.V.length > 9 ? m.V.slice(6, 10) : [0, 0, W, H]; }
   function svg(m, sel, extra, view) { return '<svg xmlns="' + NS + '" viewBox="' + (view || box(m)).join(" ") + '" role="img" aria-label="' + esc(T("आपकी हथेली, रेखाओं के साथ", "Your palm with its lines", "আপনার তালু, রেখা সহ")) + '"><image href="' + esc(m.img) + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>' + (sel === "none" ? "" : lines(m, sel, view)) + (extra || "") + "</svg>"; }
   // the photo turned upright and cut to the hand; the lines stay in the common frame
-  function make(canvas, J, r) {
+  // later: the JPEGs are made in the background and a promise comes back
+  function make(canvas, J, r, later) {
     var I = r.I, w = window.JTLines.ap(I, [0, 1]), m = window.JTLines.ap(I, [0, 0]), vx = w[0] - m[0], vy = w[1] - m[1], l = Math.hypot(vx, vy), k = 315 / l, c = vy / l, s = vx / l, ox = W / 2 + (r.hand === "left" ? 24 : -24), oy = 372;
     // rotate so that middle finger -> wrist points straight down
     var R = [k * c, -k * s, ox - k * (c * m[0] - s * m[1]), k * s, k * c, oy - k * (s * m[0] + c * m[1])];
@@ -30,8 +31,11 @@
     var V = [0, 1].map(function (i) { var a = R[3 * i], b = R[3 * i + 1], t = R[3 * i + 2]; return [a * I[0][0] + b * I[1][0], a * I[0][1] + b * I[1][1], a * I[0][2] + b * I[1][2] + t]; }); V = V[0].concat(V[1]).map(function (v) { return Math.round(v * 100) / 100; }).concat(B);
     var L = {}, all = {}; KEYS.forEach(function (k) { var q = r.lines[k]; all[k] = spread(q.pts) < 0.2 ? PLAIN[k] : q.pts; L[k] = q.on ? q.pts : null; });
     // a smaller copy for the report and the server: as large as the limits allow
-    var big = draw(2.5), img = big.toDataURL("image/jpeg", 0.9), small = ""; [[2.3, 0.86], [2, 0.82], [1.7, 0.82], [1.6, 0.74], [1.4, 0.72], [1.2, 0.68], [1, 0.66]].some(function (q) { small = draw(q[0]).toDataURL("image/jpeg", q[1]); return small.length < 345000; });
-    return { img: img, small: small, R: R, src: src, V: V, L: L, all: all, hand: r.hand, H: r.lines.H, sharp: r.sharp };
+    var SZ = [[2.3, 0.86], [2, 0.82], [1.7, 0.82], [1.6, 0.74], [1.4, 0.72], [1.2, 0.68], [1, 0.66]], o = { img: "", small: "", R: R, src: src, V: V, L: L, all: all, hand: r.hand, H: r.lines.H, sharp: r.sharp };
+    if (!later) { o.img = draw(2.5).toDataURL("image/jpeg", 0.9); SZ.some(function (q) { o.small = draw(q[0]).toDataURL("image/jpeg", q[1]); return o.small.length < 345000; }); return o; }
+    var jpg = function (q) { return new Promise(function (ok, no) { draw(q[0]).toBlob(function (b) { if (!b) return no(new Error("image")); var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(b); }, "image/jpeg", q[1]); }); };
+    var next = function (i) { return jpg(SZ[i]).then(function (s) { o.small = s; return s.length < 345000 || i === SZ.length - 1 ? o : next(i + 1); }); };
+    return jpg([2.5, 0.9]).then(function (s) { o.img = s; return next(0); });
   }
   function spread(p) { return Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]); }
   function pick(p) { var n = p.length; return n <= 5 ? p.slice() : [0, 1, 2, 3, 4].map(function (i) { return p[Math.round(i * (n - 1) / 4)]; }); }

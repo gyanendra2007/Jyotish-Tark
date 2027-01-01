@@ -103,7 +103,7 @@
     mapBox.querySelector("h2").focus({ preventScroll: true }); mapBox.scrollIntoView({ block: "start" });
   }
   if (window.JTPalmShots && $("#hrShots")) JTPalmShots.start({ host: $("#hrShots"), input: $("#vsFile"), consent: document.querySelector("#hrPhoto .vp-con"), ready: function () { return $("#vsOk").checked && !S.minor; }, main: function () { return ($('[name="hrHand"]:checked') || {}).value || "right"; }, done: read,
-    byHand: function (cv, f, hand) { toPhotos(); JTPalmMap.three(mapBox, cv, function (p) { var r = window.JTLines.read(cv, p), q = {}; q[hand] = { shot: { cv: cv, J: p, r: r, file: f }, signs: [] }; read({ main: hand, hands: q }); }); mapBox.scrollIntoView({ block: "start" }); } });
+    byHand: function (cv, f, hand) { toPhotos(); JTPalmMap.three(mapBox, cv, function (p) { JTPalmShots.measure(cv, p).then(function (e) { return JTPalmMap.make(cv, p, e.r, true).then(function (m) { var q = {}; q[hand] = { shot: { cv: cv, J: p, r: e.r, file: f, map: m }, signs: [] }; read({ main: hand, hands: q }); }); }); }); mapBox.scrollIntoView({ block: "start" }); } });
   // ---------- the reading ----------
   function tell() { if (pid && S.map && S.hand === S.map.hand) { P.choice(pid, { hand: S.hand, seen: S.seen, lines: S.geo, signs: S.adv }); pid = ""; } }
   function when(A) {

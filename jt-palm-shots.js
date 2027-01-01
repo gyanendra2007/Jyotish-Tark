@@ -10,6 +10,24 @@
   function js(src) { return new Promise(function (ok, no) { if (document.querySelector('script[data-s="' + src + '"]')) return ok(); var s = document.createElement("script"); s.src = src; s.dataset.s = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   function canvasOf(file, full) { return new Promise(function (ok, no) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { var mk = function (m) { var k = Math.min(1, m / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); return c; }, c = mk(1500), g = c; if (Math.max(im.naturalWidth, im.naturalHeight) > 1600) { try { g = mk(full ? 3000 : 2000); } catch (e) { g = c; } } c.hi = { cv: g, k: c.width / g.width }; URL.revokeObjectURL(u); ok(c); }; im.onerror = function () { URL.revokeObjectURL(u); no(new Error("image")); }; im.src = u; }); }
   function data(cv, M) { var c = window.JTLines.cut(cv.hi.cv, cv.hi.k, M, window.JTMarks.rect, window.JTMarks.w); return c.getContext("2d").getImageData(0, 0, c.width, c.height).data; }
+  // the background thread (palm-work.js); where it cannot run, the same work is done on the page, with a pause between the steps
+  var WK = null, WN = 0, WQ = {}, NOJ = false;
+  function work() { if (WK === null) { try { WK = new Worker("palm-work.js?v=1"); WK.onmessage = function (e) { var q = WQ[e.data.id]; if (!q) return; delete WQ[e.data.id]; if (e.data.err) q[1](new Error(e.data.err)); else q[0](e.data.ok); }; WK.onerror = function (e) { if (e.preventDefault) e.preventDefault(); WK = false; Object.keys(WQ).forEach(function (k) { WQ[k][1](new Error("worker")); delete WQ[k]; }); }; } catch (e) { WK = false; } } return WK; }
+  function send(m, tr) { return new Promise(function (ok, no) { if (!work()) return no(new Error("worker")); var id = m.id = ++WN; WQ[id] = [ok, no]; setTimeout(function () { if (WQ[id]) { delete WQ[id]; no(new Error("slow")); } }, 70000); WK.postMessage(m, tr || []); }); }
+  function breathe() { return new Promise(function (ok) { setTimeout(ok, 40); }); }
+  function joints(cv) {
+    var onPage = function (e) { if (e && e.message === "slow") throw e; NOJ = true; P.ga("palm_bg_off", { e: String(e && e.message).slice(0, 60) }); return breathe().then(function () { return window.JTLines.joints(cv, BASE); }); };
+    if (NOJ || !window.createImageBitmap || !work()) return window.JTLines.joints(cv, BASE);
+    return window.JTLines.joints(cv, BASE, function (c) { return createImageBitmap(c).then(function (b) { return send({ job: "joints", pic: b, base: BASE }, [b]); }); }).catch(onPage);
+  }
+  // main lines and signs of a palm
+  function measure(cv, J) {
+    var f = window.JTLines.frame(cv, J), c = data(cv, f.M), fin = function (x) { var r = window.JTLines.result(f, J, x.lines); return { r: r, main: x.main, found: x.found }; };
+    return send({ job: "read", a: f.a, b: f.b, c: c }).catch(function () {
+      var l, main = {}; return breathe().then(function () { l = window.JTLines.lines(f.a, f.b); ["heart", "head", "life", "fate", "sun"].forEach(function (k) { main[k] = l[k].on ? l[k].pts : null; }); return breathe(); }).then(function () { return { lines: l, main: main, found: window.JTMarks.signs(window.JTMarks.segments(c, main), main) }; });
+    }).then(fin);
+  }
+  function edge(cv, M) { var c = data(cv, M); return send({ job: "edge", c: c }).catch(function () { return breathe().then(function () { return { found: window.JTMarks.marriage(window.JTMarks.segments(c, {}, 0.035)) }; }); }); }
   function gone(m) { Object.keys(m).forEach(function (k) { if (k !== "img") delete m[k]; }); }
   // what the joints say about thumb and fingers
   function build(J) { var d = function (a, b) { return Math.hypot(J[a][0] - J[b][0], J[a][1] - J[b][1]); }, t = (d(2, 3) + d(3, 4)) / d(0, 9), u = [J[4][0] - J[2][0], J[4][1] - J[2][1]], v = [J[9][0] - J[0][0], J[9][1] - J[0][1]], g = Math.acos((u[0] * v[0] + u[1] * v[1]) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]))) * 57.3; return { thumb: t >= 0.65 ? "large" : t <= 0.54 ? "small" : "medium", thumb_angle: g >= 50 ? "wide" : g <= 20 ? "narrow" : "medium" }; }
@@ -40,22 +58,21 @@
       var b = e.target.closest("button"); if (!b || busy || (b !== go && !b.dataset.k)) return;
       if (b === go) { finish(); return; }
       if (!o.ready()) { say(T("पहले ऊपर नियम व शर्तों पर सही का निशान लगाइए, फिर फ़ोटो दीजिए।", "First tick the box for the Terms above, then give the photo.", "আগে উপরে নিয়ম ও শর্তে টিক দিন, তারপর ছবি দিন।"), 1); var bx = o.consent && o.consent.querySelector("input"); if (bx) { bx.focus({ preventScroll: true }); o.consent.scrollIntoView({ block: "center" }); } return; }
-      want = b; o.input.value = ""; o.input.click();
+      if (!NOJ && window.createImageBitmap) send({ job: "warm", base: BASE }).catch(function () { /* asked again with the photo */ }); want = b; o.input.value = ""; o.input.click();
     });
     o.input.addEventListener("change", function () {
       var f = this.files && this.files[0], b = want; if (!f || !b) return; busy = true; go.disabled = true; var h = b.dataset.h, k = b.dataset.k, cv, main = k === "front" && h === o.main(); wait(T("रेखाएँ देखी जा रही हैं। पहली बार 10 से 30 सेकंड लगते हैं…", "Looking at the lines. The first time takes 10 to 30 seconds…", "রেখা দেখা হচ্ছে। প্রথমবার ১০ থেকে ৩০ সেকেন্ড লাগে…"));
       var end = function (t, bad) { busy = false; go.disabled = go.hidden = !(S.right.front || S.left.front); layout(); if (S.right.front || S.left.front) go.hidden = false; say(t, bad); };
-      canvasOf(f, k === "front").then(function (c) { cv = c; if (main) scan(c); return Promise.all([js("palm-lines.js?v=5"), js("palm-marks.js?v=1")]); }).then(function () { return window.JTLines.joints(cv, BASE).then(function (l) { return { l: l }; }, function (e) { P.ga("palm_joints_fail", { e: String(e && e.message).slice(0, 60) }); return { fail: 1 }; }); }).then(function (x) {
+      canvasOf(f, k === "front").then(function (c) { cv = c; if (main) scan(c); return Promise.all([js("palm-lines.js?v=7"), js("palm-marks.js?v=3")]); }).then(function () { return joints(cv).then(function (l) { return { l: l }; }, function (e) { P.ga("palm_joints_fail", { e: String(e && e.message).slice(0, 60) }); return { fail: 1 }; }); }).then(function (x) {
         if (x.fail && k === "front") { busy = false; o.byHand(cv, f, h); return; }
         if (!x.l) { end(k === "side" ? T("इस फ़ोटो में हाथ पहचान में नहीं आया। हाथ आधा घुमाइए, ताकि छोटी उँगली के नीचे का किनारा कैमरे की ओर हो और उँगलियाँ दिखती रहें।", "The hand was not recognised here. Turn it halfway, so that the edge below the little finger faces the camera and the fingers stay in view.", "এই ছবিতে হাত চেনা গেল না। হাত অর্ধেক ঘোরান, যাতে কনিষ্ঠার নিচের কিনারা ক্যামেরার দিকে থাকে আর আঙুল দেখা যায়।") : T("इस फ़ोटो में खुली हथेली नहीं दिखी। पाँचों उँगलियों के साथ, ऊपर से, रोशनी में फ़ोटो लीजिए।", "No open palm in this photo. Take it from above, in light, with all five fingers.", "এই ছবিতে খোলা তালু নেই। পাঁচ আঙুল সহ, উপর থেকে, আলোয় ছবি নিন।"), 1); return; }
-        setTimeout(function () {
-          try {
-            var r = { cv: cv, J: x.l, file: f }, t = ""; if (k === "side") { r.M = window.JTMarks.edgeM(x.l); r.found = window.JTMarks.marriage(window.JTMarks.segments(data(cv, r.M), {}, 0.035)); r.found.forEach(function (q) { q.M = r.M; q.cv = cv; }); t = r.found.length ? T("किनारे की रेखाएँ मिल गईं।", "The lines on the edge were found.", "কিনারার রেখা পাওয়া গেছে।") : T("किनारे पर साफ़ रेखा नहीं दिखी। पास से, रोशनी में दूसरी फ़ोटो दे सकते हैं।", "No clear line on the edge. You can give another photo, closer and in light.", "কিনারায় স্পষ্ট রেখা দেখা যায়নি। কাছ থেকে, আলোয় আরেকটি ছবি দিতে পারেন।"); }
-            else { r.r = window.JTLines.read(cv, x.l); r.main = {}; ["heart", "head", "life", "fate", "sun"].forEach(function (q) { var z = r.r.lines[q]; r.main[q] = z.on ? z.pts : null; }); r.found = window.JTMarks.signs(window.JTMarks.segments(data(cv, r.r.M), r.main), r.main); r.found.forEach(function (q) { q.M = r.r.M; q.cv = cv; }); t = r.r.hand === h ? T("फ़ोटो साफ़ है, नाप हो गई।", "The photo is clear and measured.", "ছবি স্পষ্ট, মাপা হয়ে গেছে।") : T("नाप हो गई। ध्यान दीजिए: यह फ़ोटो दूसरे हाथ जैसी लगती है।", "Measured. Please check: this looks like the other hand.", "মাপা হয়েছে। খেয়াল করুন: এটি অন্য হাতের মতো লাগছে।"); }
-            if (k === "front") { r.map = window.JTPalmMap.make(cv, x.l, r.r); var n = Object.keys(r.map.L).filter(function (q) { return r.map.L[q]; }).length, d9 = Math.hypot(x.l[5][0] - x.l[17][0], x.l[5][1] - x.l[17][1]) / cv.hi.k; if (r.r.hand === h) t = T(n + " मुख्य रेखाएँ मिलीं।", n + " main lines found.", num(n) + "টি প্রধান রেখা পাওয়া গেছে।"); if (d9 < 330) t += " " + T("फ़ोटो छोटी है; कैमरे से पास की फ़ोटो लें तो महीन रेखाएँ भी दिखेंगी।", "The photo is small; a closer one straight from the camera would show the fine lines too.", "ছবি ছোট; ক্যামেরায় কাছ থেকে তুললে সূক্ষ্ম রেখাও দেখা যাবে।"); }
-            S[h][k] = r; P.ga("palm_shot", { k: k, n: r.found.length }); end("✓ " + HN[h] + ", " + KIND[k][0] + ": " + t, r.r && r.r.hand !== h);
-          } catch (e) { end(P.err("image"), 1); }
-        }, 30);
+        var r = { cv: cv, J: x.l, file: f }, t = "", mark = function (M) { r.found.forEach(function (q) { q.M = M; q.cv = cv; }); };
+        return breathe().then(function () {
+          if (k === "side") { r.M = window.JTMarks.edgeM(x.l); return edge(cv, r.M).then(function (e) { r.found = e.found; mark(r.M); t = r.found.length ? T("किनारे की रेखाएँ मिल गईं।", "The lines on the edge were found.", "কিনারার রেখা পাওয়া গেছে।") : T("किनारे पर साफ़ रेखा नहीं दिखी। पास से, रोशनी में दूसरी फ़ोटो दे सकते हैं।", "No clear line on the edge. You can give another photo, closer and in light.", "কিনারায় স্পষ্ট রেখা দেখা যায়নি। কাছ থেকে, আলোয় আরেকটি ছবি দিতে পারেন।"); }); }
+          return measure(cv, x.l).then(function (e) { r.r = e.r; r.main = e.main; r.found = e.found; mark(r.r.M); t = r.r.hand === h ? T("फ़ोटो साफ़ है, नाप हो गई।", "The photo is clear and measured.", "ছবি স্পষ্ট, মাপা হয়ে গেছে।") : T("नाप हो गई। ध्यान दीजिए: यह फ़ोटो दूसरे हाथ जैसी लगती है।", "Measured. Please check: this looks like the other hand.", "মাপা হয়েছে। খেয়াল করুন: এটি অন্য হাতের মতো লাগছে।"); });
+        }).then(function () {
+          if (k === "front") return window.JTPalmMap.make(cv, x.l, r.r, true).then(function (m) { r.map = m; var n = Object.keys(r.map.L).filter(function (q) { return r.map.L[q]; }).length, d9 = Math.hypot(x.l[5][0] - x.l[17][0], x.l[5][1] - x.l[17][1]) / cv.hi.k; if (r.r.hand === h) t = T(n + " मुख्य रेखाएँ मिलीं।", n + " main lines found.", num(n) + "টি প্রধান রেখা পাওয়া গেছে।"); if (d9 < 330) t += " " + T("फ़ोटो छोटी है; कैमरे से पास की फ़ोटो लें तो महीन रेखाएँ भी दिखेंगी।", "The photo is small; a closer one straight from the camera would show the fine lines too.", "ছবি ছোট; ক্যামেরায় কাছ থেকে তুললে সূক্ষ্ম রেখাও দেখা যাবে।"); });
+        }).then(function () { S[h][k] = r; P.ga("palm_shot", { k: k, n: r.found.length }); end("✓ " + HN[h] + ", " + KIND[k][0] + ": " + t, r.r && r.r.hand !== h); }, function () { end(P.err("image"), 1); });
       }).catch(function (e) { end(e && e.message === "image" ? P.err("image") : P.err("net"), 1); });
     });
     function finish() {
@@ -78,5 +95,5 @@
     o.host.querySelector(".ps-ok").addEventListener("click", function () { P.ga("palm_signs_ok", { n: L0.length, off: Object.keys(off).filter(function (k) { return off[k]; }).length }); o.done(L0.filter(function (q, i) { return !off[i]; })); });
     o.host.querySelector("h2").focus({ preventScroll: true }); o.host.scrollIntoView({ block: "start" });
   }
-  window.JTPalmShots = { start: start, confirm: confirm, num: num };
+  window.JTPalmShots = { measure: measure, start: start, confirm: confirm, num: num };
 })();
