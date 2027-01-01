@@ -51,23 +51,23 @@
     try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(function (r) { if (r === "granted") start(); }, function () { /* said no */ }); else start(); } catch (x) { start(); }
   });
   // ---------- a photo of the plan ----------
-  var box = $("#vsPhoto"), see = null;
+  var box = $("#vsPhoto"), see = null, sent = "", upWas = "";
   if (P.EU) box.hidden = true;
   $("#vsOk").addEventListener("change", function () { $("#vsFileL").classList.toggle("off", !this.checked); $("#vsFile").disabled = !this.checked; });
   $("#vsFile").addEventListener("change", function () {
     var f = this.files && this.files[0], m = $("#vsPh"); this.value = ""; if (!f) return; m.innerHTML = '<p class="vp-w"><i></i>' + T("नक्शा पढ़ा जा रहा है…", "Reading the plan…", "নকশা পড়া হচ্ছে…") + "</p>";
-    P.shrink(f, 1400).then(function (img) { return P.post({ action: "vpsee", kind: "vastu", consent: true, img: img }, 75000); }, function () { return { ok: false, error: "image" }; }).then(function (j) {
+    P.sendPhoto("vastu", f, 80000).then(function (j) {
       P.ga("vastu_photo", { ok: j.ok ? 1 : 0, why: j.error || "" });
       if (!j.ok) { m.innerHTML = '<p class="kn-e">' + (j.error === "no-plan" ? T("इस फ़ोटो में घर का नक्शा साफ़ नहीं दिखा। सीधी और रोशनी वाली फ़ोटो भेजिए, या नीचे ख़ुद चुन लीजिए।", "No clear floor plan in this photo. Send a straight, well-lit one, or choose by yourself below.", "এই ছবিতে বাড়ির নকশা স্পষ্ট নয়। সোজা ও আলোয় তোলা ছবি দিন, বা নিচে নিজে বেছে নিন।") : esc(P.err(j.error))) + "</p>"; return; }
-      see = j; var up = V.fromPhoto(j), b = up ? up.up : ""; m.innerHTML = '<label class="kn-l" for="vsUp">' + T("नक्शे में ऊपर की ओर कौन सी दिशा है?", "Which direction is at the top of the plan?", "নকশার উপরের দিকে কোন দিক?") + '</label><select id="vsUp" class="kn-i"><option value="">' + T("चुनिए", "Choose", "বাছুন") + "</option>" + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<option value="' + a + '">' + esc(dn(V.dirs[a / 22.5])) + "</option>"; }).join("") + '</select><p class="kn-n">' + (up ? T("हमें लगा कि ऊपर <b>" + esc(dn(V.dirs[b / 22.5])) + "</b> है। नक्शे के N वाले तीर से मिलाकर चुनिए।", "It looks as if the top is <b>" + esc(dn(V.dirs[b / 22.5])) + "</b>. Check it with the N arrow on the plan and choose.", "মনে হচ্ছে উপরে <b>" + esc(dn(V.dirs[b / 22.5])) + "</b>। নকশার N তীরের সঙ্গে মিলিয়ে বাছুন।") : T("नक्शे पर N का निशान देखिए, या घर में सुबह के सूरज की ओर पूर्व मानिए।", "Look for an N on the plan, or take the morning sun as east.", "নকশায় N চিহ্ন দেখুন, বা সকালের সূর্যের দিককে পূর্ব ধরুন।")) + '</p><button type="button" class="kn-btn" id="vsUse" disabled>' + T(j.rooms.length + " कमरे नक्शे पर रखिए", "Put " + j.rooms.length + " rooms on the map", num(j.rooms.length) + "টি ঘর ম্যাপে বসান") + "</button>";
+      see = j; var up = V.fromPhoto(j), b = up ? up.up : ""; m.innerHTML = '<label class="kn-l" for="vsUp">' + T("नक्शे में ऊपर की ओर कौन सी दिशा है?", "Which direction is at the top of the plan?", "নকশার উপরের দিকে কোন দিক?") + '</label><select id="vsUp" class="kn-i"><option value="">' + T("चुनिए", "Choose", "বাছুন") + "</option>" + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<option value="' + a + '">' + esc(dn(V.dirs[a / 22.5])) + "</option>"; }).join("") + '</select><p class="kn-n">' + (up ? T("हमें लगा कि ऊपर <b>" + esc(dn(V.dirs[b / 22.5])) + "</b> है। नक्शे के N वाले तीर से मिलाकर चुनिए।", "It looks as if the top is <b>" + esc(dn(V.dirs[b / 22.5])) + "</b>. Check it with the N arrow on the plan and choose.", "মনে হচ্ছে উপরে <b>" + esc(dn(V.dirs[b / 22.5])) + "</b>। নকশার N তীরের সঙ্গে মিলিয়ে বাছুন।") : T("नक्शे पर N का निशान देखिए, या घर में सुबह के सूरज की ओर पूर्व मानिए।", "Look for an N on the plan, or take the morning sun as east.", "নকশায় N চিহ্ন দেখুন, বা সকালের সূর্যের দিককে পূর্ব ধরুন।")) + '</p><button type="button" class="kn-btn" id="vsUse" disabled>' + T(j.rooms.length + " कमरे नक्शे पर रखिए", "Put " + j.rooms.length + " rooms on the map", num(j.rooms.length) + "টি ঘর ম্যাপে বসান") + "</button>"; P.kept(m, j.pid);
     });
   });
   box.addEventListener("change", function (e) { if (e.target.id === "vsUp") $("#vsUse").disabled = e.target.value === ""; });
   box.addEventListener("click", function (e) {
-    if (e.target.id !== "vsUse" || !see) return; var p = V.fromPhoto(see, +$("#vsUp").value);
+    if (e.target.id !== "vsUse" || !see) return; upWas = $("#vsUp").value; var p = V.fromPhoto(see, +$("#vsUp").value);
     S.rooms = []; p.rooms.forEach(function (r) { var d = V.dirOf(r.x, r.y, p.up); if (!S.rooms.some(function (x) { return x.t === r.t && x.dir === d; })) S.rooms.push({ t: r.t, dir: d }); });
-    S.door = p.door ? { side: p.door.side, p: Math.min(8, Math.floor(p.door.at * 8) + 1) } : {}; S.photo = 1; save(); map(); door(); hideOut();
-    $("#vsPh").innerHTML = '<p class="kn-n ok">' + T("कमरे नीचे नक्शे पर आ गए। हर खाना एक बार देख लीजिए, ग़लत हो तो बदल दीजिए।", "The rooms are on the map below. Look at every square once and change what is wrong.", "ঘরগুলি নিচের ম্যাপে বসেছে। প্রতিটি খোপ একবার দেখুন, ভুল হলে বদলান।") + "</p>"; $("#vsMapH").scrollIntoView({ behavior: "smooth" });
+    S.door = p.door ? { side: p.door.side, p: Math.min(8, Math.floor(p.door.at * 8) + 1) } : {}; S.photo = 1; sent = ""; save(); map(); door(); hideOut();
+    $("#vsPh").innerHTML = '<p class="kn-n ok">' + T("कमरे नीचे नक्शे पर आ गए। हर खाना एक बार देख लीजिए, ग़लत हो तो बदल दीजिए।", "The rooms are on the map below. Look at every square once and change what is wrong.", "ঘরগুলি নিচের ম্যাপে বসেছে। প্রতিটি খোপ একবার দেখুন, ভুল হলে বদলান।") + "</p>"; P.kept($("#vsPh"), see.pid); $("#vsMapH").scrollIntoView({ behavior: "smooth" });
   });
   // ---------- the result ----------
   function plan() { var p = { rooms: S.rooms, shape: S.shape, slope: S.slope, head: S.head, front: S.front }; if (S.door.side) p.door = S.door.p ? { side: S.door.side, at: (S.door.p - 0.5) / 8 } : { side: S.door.side }; return p; }
@@ -76,6 +76,7 @@
   function row(r) { return '<li class="' + r.v + '"><b><i aria-hidden="true">' + (IC[r.t] || "🚪") + "</i> " + esc(r.name || "") + '<span class="vs-v ' + r.v + '">' + W[r.v][0] + "</span></b><p>" + esc(r.text) + "</p>" + (r.todo ? '<p class="vs-do">' + esc(r.todo) + "</p>" : "") + "</li>"; }
   $("#vsGo").addEventListener("click", function () {
     var er = $("#vsErr"); er.hidden = S.rooms.length >= 2; if (S.rooms.length < 2) { er.textContent = T("कम से कम दो जगहें चुनिए, जैसे रसोई और शौचालय।", "Choose at least two places, for example kitchen and toilet.", "অন্তত দুটি জায়গা বাছুন, যেমন রান্নাঘর ও শৌচাগার।"); return; }
+    if (see && see.pid && S.photo && sent !== see.pid) { sent = see.pid; P.choice(see.pid, { up: upWas, rooms: S.rooms, door: S.door }); }
     var p = plan(), j = V.judge(p, P.lang), o = $("#vsOut"), dot = P.EN ? "." : "।";
     var K = { door: T("मुख्य द्वार", "Main door", "প্রধান দরজা"), shape: T("भूखंड", "Plot", "জমি"), slope: T("ढलान", "Slope", "ঢাল"), head: T("सोने की दिशा", "Sleeping direction", "ঘুমের দিক"), vedha: T("द्वार के सामने", "In front of the door", "দরজার সামনে"), ext: "", cut: "" };
     var all = j.rooms.map(function (r) {

@@ -20,7 +20,7 @@
     life_form: [["जीवन रेखा दिखती कैसी है?", "What does the life line look like?", "জীবন রেখা দেখতে কেমন?"], [["deep", "गहरी", "Deep", "গভীর"], ["thin", "हल्की या ज़ंजीर जैसी", "Light or chained", "হালকা বা শিকলের মতো"]]],
     fate: [["मध्यमा की ओर जाती खड़ी रेखा (भाग्य रेखा) कहाँ से उठती है?", "Where does the upright line to the middle finger (fate line) rise?", "মধ্যমার দিকে যাওয়া খাড়া রেখা (ভাগ্য রেখা) কোথা থেকে ওঠে?"], [["wrist", "कलाई के पास, बीच से", "Middle, near the wrist", "কবজির কাছে, মাঝখান থেকে"], ["life", "जीवन रेखा के पास से", "Beside the life line", "জীবন রেখার পাশ থেকে"], ["moon", "छोटी उँगली की ओर, नीचे से", "Low on the little-finger side", "কড়ে আঙুলের দিকে, নিচ থেকে"], ["late", "हथेली के बीच से ऊपर", "From mid-palm up", "তালুর মাঝ থেকে উপরে"], ["none", "ऐसी रेखा नहीं है", "No such line", "এমন রেখা নেই"]]],
     sun: [["अनामिका के नीचे खड़ी रेखा (सूर्य रेखा) है?", "Is there an upright line under the ring finger (sun line)?", "অনামিকার নিচে খাড়া রেখা (সূর্য রেখা) আছে?"], [["present", "हाँ", "Yes", "হ্যাঁ"], ["no", "नहीं", "No", "না"]]] };
-  var S = { hand: "right", minor: false, seen: {}, guess: {} }, at = -1, keys = [];
+  var pid = "", pHand = "", S = { hand: "right", minor: false, seen: {}, guess: {} }, at = -1, keys = [];
   // ---------- the drawing: a left palm; the right one is its mirror ----------
   var HEART = { jupiter: "M70 66C56 69 38 66 30 53", between: "M70 66C58 69 44 66 36 50", saturn: "M70 66C60 68 48 65 42 54", fork: "M70 66C60 69 48 67 42 60M42 60L30 54M42 60L36 50M42 60L31 62" }, LIFE = { close: "M25 66C34 68 37 82 33 98", medium: "M25 66C40 68 45 82 40 98", wide: "M25 66C46 68 53 84 47 98" };
   var HEAD = { joined_short: "M25 66C38 68 50 74 62 79", joined_long: "M25 66C34 67 39 71 42 76Q52 79 63 84", apart: "M25 60C38 63 50 70 62 76", straight: "M25 66Q45 70 65 72", slight: "M25 66Q46 70 62 80", steep: "M25 66Q46 68 59 94", short: "M25 66Q36 68 46 73", medium: "M25 66Q44 69 57 77", long: "M25 66Q48 70 68 80" };
@@ -80,15 +80,16 @@
   var WHY = { blurred: T("फ़ोटो धुंधली है।", "The photo is blurred.", "ছবি ঝাপসা।"), dark: T("फ़ोटो में रोशनी कम है।", "The photo is too dark.", "ছবিতে আলো কম।"), far: T("हाथ बहुत दूर है।", "The hand is too far away.", "হাত অনেক দূরে।"), folded: T("हथेली पूरी खुली नहीं है।", "The palm is not fully open.", "তালু পুরো খোলা নয়।"), partly: T("पूरी हथेली नहीं दिख रही।", "The whole palm is not in the photo.", "পুরো তালু দেখা যাচ্ছে না।"), lines: T("रेखाएँ साफ़ नहीं दिखीं।", "The lines are not clear.", "রেখা স্পষ্ট নয়।") };
   $("#vsFile").addEventListener("change", function () {
     var f = this.files && this.files[0], m = $("#vsPh"); this.value = ""; if (!f || S.minor) return; m.innerHTML = '<p class="vp-w"><i></i>' + T("हाथ देखा जा रहा है…", "Looking at the hand…", "হাত দেখা হচ্ছে…") + "</p>";
-    P.shrink(f, 1400).then(function (img) { return P.post({ action: "vpsee", kind: "palm", consent: true, img: img }, 80000); }, function () { return { ok: false, error: "image" }; }).then(function (j) {
+    P.sendPhoto("palm", f, 85000).then(function (j) {
       P.ga("palm_photo", { ok: j.ok ? 1 : 0, why: j.why || j.error || "" });
       if (!j.ok) { m.innerHTML = '<p class="kn-e">' + esc(j.error === "no-palm" ? T("इस फ़ोटो में खुली हथेली नहीं दिखी।", "No open palm in this photo.", "এই ছবিতে খোলা তালু নেই।") : j.error === "photo" ? WHY[j.why] || WHY.lines : P.err(j.error)) + " " + (/^(no-palm|photo)$/.test(j.error) ? T("दूसरी फ़ोटो भेजिए, या बिना फ़ोटो के शुरू कीजिए।", "Send another one, or start without a photo.", "আরেকটি ছবি দিন, বা ছবি ছাড়াই শুরু করুন।") : "") + "</p>"; return; }
       S.guess = j.seen || {}; if (/^(left|right)$/.test(j.hand)) { var r = $('[name="hrHand"][value="' + j.hand + '"]'); if (r) r.checked = true; }
-      var n = Object.keys(S.guess).length; m.innerHTML = '<p class="kn-n ok">' + T(n + " बातें दिखीं। अब हर एक को अपने हाथ से मिलाकर चुनिए, फ़ोटो से ग़लती हो सकती है।", n + " things were seen. Now compare each with your own hand: a photo can mislead.", num(n) + "টি জিনিস দেখা গেছে। এবার প্রতিটি নিজের হাতের সঙ্গে মিলিয়ে বাছুন, ছবিতে ভুল হতে পারে।") + "</p>";
+      var n = Object.keys(S.guess).length; m.innerHTML = '<p class="kn-n ok">' + T(n + " बातें दिखीं। अब हर एक को अपने हाथ से मिलाकर चुनिए, फ़ोटो से ग़लती हो सकती है।", n + " things were seen. Now compare each with your own hand: a photo can mislead.", num(n) + "টি জিনিস দেখা গেছে। এবার প্রতিটি নিজের হাতের সঙ্গে মিলিয়ে বাছুন, ছবিতে ভুল হতে পারে।") + "</p>"; pid = j.pid || ""; pHand = j.hand; P.kept(m, pid);
     });
   });
   // ---------- the reading ----------
   function result() {
+    if (pid && !first && (pHand === S.hand || pHand === "unclear")) { P.choice(pid, { hand: S.hand, seen: S.seen }); pid = ""; }
     step.hidden = true; var r = H.read(S.seen, P.lang, S.minor); out.hidden = false; start.hidden = true;
     var again = '<button type="button" class="kn-lk" id="hrAgain">' + T("दोबारा देखिए", "Start again", "আবার দেখুন") + "</button>";
     if (r.length < 3) { out.innerHTML = '<h2 tabindex="-1">' + T("अभी कम बातें दिखीं", "Too little to go on yet", "এখনও কম জিনিস দেখা গেছে") + "</h2><p>" + T("दिन की रोशनी में हाथ देखिए और कम से कम तीन बातें चुनिए।", "Look at the hand in daylight and choose at least three things.", "দিনের আলোয় হাত দেখুন আর অন্তত তিনটি জিনিস বাছুন।") + "</p><p>" + again + "</p>"; }

@@ -43,13 +43,13 @@
   <link rel="stylesheet" href="jt-report.css?v=1">
   <link rel="stylesheet" href="jt-kundali.css?v=3">
   <link rel="stylesheet" href="jt-milan.css?v=2">
-  <link rel="stylesheet" href="jt-vastu.css?v=4">
-  <script src="jt-site.js?v=317" defer></script>
+  <link rel="stylesheet" href="jt-vastu.css?v=5">
+  <script src="jt-site.js?v=318" defer></script>
   <script src="palm-engine.js?v=1" defer></script>
-  <script src="jt-vp.js?v=2" defer></script>
+  <script src="jt-vp.js?v=3" defer></script>
   <script src="jt-checkout.js?v=57" defer></script>
   <script src="jt-vpr.js?v=2" defer></script>
-  <script src="jt-hast.js?v=2" defer></script>
+  <script src="jt-hast.js?v=3" defer></script>
   <script src="jt-hast-report.js?v=2" defer></script>
   <script src="jt-promo-en.js?v=9" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -132,7 +132,7 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
         <fieldset class="kn-r"><legend>Which hand?</legend><div class="kn-g two"><label><input type="radio" name="hrHand" value="left" autocomplete="off"><span>Left</span></label><label><input type="radio" name="hrHand" value="right" checked autocomplete="off"><span>Right</span></label></div><p class="kn-n">Use the hand you write with.</p></fieldset>
         <fieldset class="kn-r"><legend>Your age</legend><div class="kn-g two"><label><input type="radio" name="hrAge" value="a" autocomplete="off"><span>18 or over</span></label><label><input type="radio" name="hrAge" value="m" autocomplete="off"><span>Under 18</span></label></div></fieldset>
         <details class="vp-box" id="hrPhoto" hidden><summary>Add a photo? (optional)</summary><div><p>Palm fully open, in daylight, from above. The photo gives a first guess; you choose. 2 photos a day.</p><img class="hr-ex" src="images/ui/hast-photo.webp" alt="Take a photo like this" width="800" height="600" loading="lazy">
-          <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>I agree: the photo of the hand is sent to Google Gemini (AI) to be read, and Google may use it to improve its services. Jyotish Tark does not keep it.</span></label>
+          <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>I agree to the <a href="en/terms-of-service.html#photo" target="_blank">Terms and Conditions</a>. Google's AI reads the photo, and Jyotish Tark keeps it to improve its software.</span></label>
           <label class="kn-btn vp-file off" id="vsFileL"><span>Choose a photo</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="Choose a photo"></label><div id="vsPh" aria-live="polite"></div></div></details>
         <p id="hrErr" class="kn-e" role="alert" hidden></p>
         <div class="gm-go"><button type="button" class="kn-btn" id="hrGo">Start</button><p class="kn-n">Free. No date of birth or phone number needed.</p></div>

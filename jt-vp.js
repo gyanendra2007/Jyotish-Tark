@@ -30,12 +30,22 @@
       .then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); return j || { ok: false }; }, function (e) { clearTimeout(t); return { ok: false, error: "net" }; });
   }
   // a photo from the phone: made small, and its hidden data (place, time, phone) is left behind, because only the drawn pixels are kept
-  function shrink(file, max) {
+  function shrink(file, max, q) {
     return new Promise(function (ok, no) {
       var u = URL.createObjectURL(file), im = new Image();
-      im.onload = function () { var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.85)); };
+      im.onload = function () { var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", q || 0.85)); };
       im.onerror = function () { URL.revokeObjectURL(u); no(new Error("image")); }; im.src = u;
     });
+  }
+  // the visitor has agreed to the terms (terms-of-service.html#photo): a large copy is read by the AI, a small one is kept to improve the software
+  function sendPhoto(kind, file, ms) {
+    return shrink(file, 1400).then(function (img) { return shrink(file, 1000, 0.72).then(function (s) { return s.length > 350000 ? shrink(file, 760, 0.62) : s; }).then(function (s) { return post({ action: "vpsee", kind: kind, consent: true, save: "t1", img: img, small: s }, ms); }); }, function () { return { ok: false, error: "image" }; });
+  }
+  function choice(pid, data) { if (pid) post({ action: "vpphoto", op: "set", pid: pid, data: data }, 20000); }
+  // under the photo: its number and a button that deletes it
+  function kept(host, pid) {
+    if (!pid) return; var p = document.createElement("p"); p.className = "kn-n"; p.innerHTML = T("सहेजी गई फ़ोटो: ", "Photo kept: ", "রাখা ছবি: ") + esc(pid) + ' <button type="button" class="kn-lk">' + T("हटाइए", "Delete it", "মুছুন") + "</button>"; host.appendChild(p);
+    p.querySelector("button").addEventListener("click", function () { var b = this; b.disabled = true; post({ action: "vpphoto", op: "del", pid: pid }, 20000).then(function (j) { if (j.ok) p.textContent = T("फ़ोटो ज्योतिष तर्क से हट गई।", "The photo has been deleted from Jyotish Tark.", "ছবি জ্যোতিষ তর্ক থেকে মুছে গেছে।"); else { b.disabled = false; b.textContent = T("नहीं हटी, फिर दबाइए", "Not deleted, press again", "মোছেনি, আবার টিপুন"); } }); });
   }
   var ERR = {
     busy: T("अभी बहुत लोग पूछ रहे हैं। एक मिनट बाद फिर कोशिश कीजिए।", "Many people are asking right now. Please try again in a minute.", "এখন অনেকে জিজ্ঞেস করছেন। এক মিনিট পরে আবার চেষ্টা করুন।"),
@@ -70,5 +80,5 @@
     f.addEventListener("submit", function (e) { e.preventDefault(); askNow(inp.value); });
     f.querySelector(".vp-chips").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) askNow(b.textContent); });
   }
-  window.JTVP = { T: T, lang: lang, EN: EN, BN: BN, EU: EU, ls: ls, esc: esc, ga: ga, post: post, shrink: shrink, err: err, talk: talk, base: base };
+  window.JTVP = { T: T, lang: lang, EN: EN, BN: BN, EU: EU, ls: ls, esc: esc, ga: ga, post: post, shrink: shrink, sendPhoto: sendPhoto, choice: choice, kept: kept, err: err, talk: talk, base: base };
 })();

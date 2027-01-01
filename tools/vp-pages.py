@@ -14,8 +14,8 @@ W = {
  "sub": ("घर में क्या ठीक है, क्या सुधारें", "What is good in your home, what to improve", "বাড়িতে কী ভালো, কী সংশোধন করবেন"),
  "lead": ("हर जगह की दिशा चुनिए। नक्शा न हो तो भी चलेगा।", "Choose where each room is. You do not need a floor plan.", "প্রতিটি জায়গার দিক বাছুন। নকশা না থাকলেও চলবে।"),
  "ph": ("नक्शे की फ़ोटो से भरें", "Fill from a photo of the floor plan", "নকশার ছবি থেকে ভরুন"),
- "ph1": ("घर का नक्शा ऊपर से, सीधा और रोशनी में खींचिए। एक बार में एक ही मंज़िल। दिन में 2 फ़ोटो।", "Photograph the plan from above, straight and in good light, one floor at a time. 2 photos a day.", "নকশার ছবি উপর থেকে, সোজা ও আলোয় তুলুন। একবারে একটি তলা। দিনে ২টি ছবি।"),
- "con": ("मैं सहमत हूँ: फ़ोटो पढ़ने के लिए Google Gemini (AI) को भेजी जाएगी, और Google उसे अपनी सेवा सुधारने में काम ले सकता है। ज्योतिष तर्क उसे सहेजकर नहीं रखता। नक्शे पर नाम या पता हो तो पहले ढक दीजिए।", "I agree: the photo is sent to Google Gemini (AI) to be read, and Google may use it to improve its services. Jyotish Tark does not keep it. Please cover any name or address on the plan first.", "আমি সম্মত: ছবিটি পড়ার জন্য Google Gemini (AI)-তে পাঠানো হবে, আর Google তা নিজের পরিষেবা উন্নত করতে ব্যবহার করতে পারে। জ্যোতিষ তর্ক ছবি রাখে না। নকশায় নাম বা ঠিকানা থাকলে আগে ঢেকে দিন।"),
+ "ph1": ("घर का नक्शा ऊपर से, सीधा और रोशनी में खींचिए। एक बार में एक ही मंज़िल। नाम या पता लिखा हो तो ढक दीजिए। दिन में 2 फ़ोटो।", "Photograph the plan from above, straight and in good light, one floor at a time. Cover any name or address. 2 photos a day.", "নকশার ছবি উপর থেকে, সোজা ও আলোয় তুলুন। একবারে একটি তলা। নাম বা ঠিকানা থাকলে ঢেকে দিন। দিনে ২টি ছবি।"),
+ "con": ("मैं <a href=\"terms-of-service.html#photo\" target=\"_blank\">नियम व शर्तों</a> से सहमत हूँ। फ़ोटो Google का AI पढ़ता है, और ज्योतिष तर्क उसे अपना सॉफ़्टवेयर सुधारने के लिए सहेजता है।", "I agree to the <a href=\"en/terms-of-service.html#photo\" target=\"_blank\">Terms and Conditions</a>. Google's AI reads the photo, and Jyotish Tark keeps it to improve its software.", "আমি <a href=\"en/terms-of-service.html#photo-bn\" target=\"_blank\">নিয়ম ও শর্তে</a> সম্মত। Google-এর AI ছবিটি পড়ে, আর জ্যোতিষ তর্ক নিজের সফটওয়্যার উন্নত করতে সেটি রাখে।"),
  "file": ("फ़ोटो चुनिए", "Choose a photo", "ছবি বাছুন"),
  "map": ("घर में क्या कहाँ है?", "What is where in your home?", "বাড়িতে কোথায় কী আছে?"),
  "map1": ("घर के बीच में खड़े होकर सोचिए। खाना दबाइए, फिर नीचे से जगह चुनिए।", "Think of standing in the middle of your home. Tap a square, then choose the room below.", "বাড়ির মাঝখানে দাঁড়িয়ে ভাবুন। একটি খোপ টিপুন, তারপর নিচে থেকে জায়গা বাছুন।"),
@@ -64,7 +64,7 @@ W2 = {
  "age": ("आपकी उम्र", "Your age", "আপনার বয়স"), "a": ("18 या ऊपर", "18 or over", "১৮ বা বেশি"), "m": ("18 से कम", "Under 18", "১৮-র কম"),
  "ph": ("फ़ोटो भी देना है? (ज़रूरी नहीं)", "Add a photo? (optional)", "ছবিও দেবেন? (জরুরি নয়)"),
  "ph1": ("हथेली पूरी खोलकर, दिन की रोशनी में, ऊपर से। फ़ोटो से पहला अंदाज़ा लगता है, चुनते आप हैं। दिन में 2 फ़ोटो।", "Palm fully open, in daylight, from above. The photo gives a first guess; you choose. 2 photos a day.", "তালু পুরো খুলে, দিনের আলোয়, উপর থেকে। ছবি থেকে প্রথম আন্দাজ হয়, বাছবেন আপনি। দিনে ২টি ছবি।"),
- "con": ("मैं सहमत हूँ: हाथ की फ़ोटो पढ़ने के लिए Google Gemini (AI) को भेजी जाएगी, और Google उसे अपनी सेवा सुधारने में काम ले सकता है। ज्योतिष तर्क उसे सहेजकर नहीं रखता।", "I agree: the photo of the hand is sent to Google Gemini (AI) to be read, and Google may use it to improve its services. Jyotish Tark does not keep it.", "আমি সম্মত: হাতের ছবি পড়ার জন্য Google Gemini (AI)-তে পাঠানো হবে, আর Google তা নিজের পরিষেবা উন্নত করতে ব্যবহার করতে পারে। জ্যোতিষ তর্ক ছবি রাখে না।"),
+ "con": ("मैं <a href=\"terms-of-service.html#photo\" target=\"_blank\">नियम व शर्तों</a> से सहमत हूँ। फ़ोटो Google का AI पढ़ता है, और ज्योतिष तर्क उसे अपना सॉफ़्टवेयर सुधारने के लिए सहेजता है।", "I agree to the <a href=\"en/terms-of-service.html#photo\" target=\"_blank\">Terms and Conditions</a>. Google's AI reads the photo, and Jyotish Tark keeps it to improve its software.", "আমি <a href=\"en/terms-of-service.html#photo-bn\" target=\"_blank\">নিয়ম ও শর্তে</a> সম্মত। Google-এর AI ছবিটি পড়ে, আর জ্যোতিষ তর্ক নিজের সফটওয়্যার উন্নত করতে সেটি রাখে।"),
  "go": ("शुरू कीजिए", "Start", "শুরু করুন"),
  "tb": ("हाथ की मुख्य रेखाएँ", "The main lines of the hand", "হাতের প্রধান রেখা"), "tb1": ("रेखा", "Line", "রেখা"), "tb2": ("कहाँ है, क्या बताती है", "Where it is, what it is read for", "কোথায়, কী বলে"),
 }
@@ -142,7 +142,7 @@ def main2(l):
     <section class="rp-s" id="faq"><h2>{W["faq"][l]}</h2>{"".join(f"<details><summary>{q[l]}</summary><p>{a[l]}</p></details>" for q, a in FAQ2)}</section>
     <section class="rp-s" id="more"><h2>{W["rel"][l]}</h2><ul class="rp-ls">{"".join(f'<li><a href="{href(f, l)}"><span><b>{a[l]}</b><small>{b[l]}</small></span><span>{free}</span></a></li>' for f, a, b, k in REL2)}</ul></section>
     </main>'''
-PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=3", "jt-vastu-report.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=1", "jt-hast.js?v=2", "jt-hast-report.js?v=2")]
+PAGES = [("vastu-calculator.html", W, main, FAQ, "vastu", "vastu-engine.js?v=2", "jt-vastu.js?v=4", "jt-vastu-report.js?v=2"), ("hast-rekha.html", W2, main2, FAQ2, "hast", "palm-engine.js?v=1", "jt-hast.js?v=3", "jt-hast-report.js?v=2")]
 def build(l, PG, W, main, FAQ, og, eng, js, rep):
     d = ("", "en/", "bn/")[l]; s = rd(d + OLD); t, ds, u = W["title"][l], W["desc"][l], U + d + PG; brand = ("Jyotish Tark", "Jyotish Tark", "জ্যোতিষ তর্ক")[l]
     s = s.replace(OLD, PG) if l == 0 else s
@@ -150,9 +150,9 @@ def build(l, PG, W, main, FAQ, og, eng, js, rep):
     if l: head = head.replace(OLD, PG)
     head = re.sub(r"<title>.*?</title>", f"<title>{t} | {brand}</title>", head, count=1, flags=re.S)
     head = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ds, head); head = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + t, head); head = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ds, head)
-    head = re.sub(r"og-prashna-(\w+)\.png", r"og-" + og + r"-\1.jpg", head).replace("jt-prashna.css?v=1", "jt-vastu.css?v=4")
+    head = re.sub(r"og-prashna-(\w+)\.png", r"og-" + og + r"-\1.jpg", head).replace("jt-prashna.css?v=1", "jt-vastu.css?v=5")
     head = re.sub(r'\n[^\n]*(astronomy-engine|birth-chart-calculator|kp-engine|jt-ai-lite|jt-saar|jt-kp-ai|kp-prashna)[^\n]*', "", head)
-    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=2" defer></script>\n  <script src="jt-promo.js?v=9" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=2" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else [js, rep])) + '', head, count=1)
+    head = re.sub(r'(<script src="jt-site\.js[^\n]*)', lambda m: m[1] + '\n  <script src="' + eng + '" defer></script>\n  <script src="jt-vp.js?v=3" defer></script>\n  <script src="jt-promo.js?v=9" defer></script>\n  <script src="jt-checkout.js?v=57" defer></script>\n  <script src="jt-vpr.js?v=2" defer></script>\n  ' + "\n  ".join('<script src="%s" defer></script>' % x for x in ([rep, js] if og == "vastu" else [js, rep])) + '', head, count=1)
     if l == 1: head = re.sub(r'\n[^\n]*jt-promo\.js[^\n]*', '', head)
     hm = [("होम", U, "ज्योतिष कैलकुलेटर", U + "jyotish-calculators.html"), ("Home", U + "en/", "Astrology calculators", U + "en/jyotish-calculators.html"), ("হোম", U + "bn/", "জ্যোতিষ ক্যালকুলেটর", U + "bn/jyotish-calculators.html")][l]
     lg = ("hi-IN", "en-IN", "bn-IN")[l]

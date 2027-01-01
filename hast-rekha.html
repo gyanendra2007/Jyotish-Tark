@@ -42,14 +42,14 @@
   <link rel="stylesheet" href="jt-report.css?v=1">
   <link rel="stylesheet" href="jt-kundali.css?v=3">
   <link rel="stylesheet" href="jt-milan.css?v=2">
-  <link rel="stylesheet" href="jt-vastu.css?v=4">
-  <script src="jt-site.js?v=317" defer></script>
+  <link rel="stylesheet" href="jt-vastu.css?v=5">
+  <script src="jt-site.js?v=318" defer></script>
   <script src="palm-engine.js?v=1" defer></script>
-  <script src="jt-vp.js?v=2" defer></script>
+  <script src="jt-vp.js?v=3" defer></script>
   <script src="jt-promo.js?v=9" defer></script>
   <script src="jt-checkout.js?v=57" defer></script>
   <script src="jt-vpr.js?v=2" defer></script>
-  <script src="jt-hast.js?v=2" defer></script>
+  <script src="jt-hast.js?v=3" defer></script>
   <script src="jt-hast-report.js?v=2" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -130,7 +130,7 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
         <fieldset class="kn-r"><legend>कौन सा हाथ?</legend><div class="kn-g two"><label><input type="radio" name="hrHand" value="left" autocomplete="off"><span>बायाँ</span></label><label><input type="radio" name="hrHand" value="right" checked autocomplete="off"><span>दायाँ</span></label></div><p class="kn-n">जिस हाथ से लिखते हैं, वही देखिए।</p></fieldset>
         <fieldset class="kn-r"><legend>आपकी उम्र</legend><div class="kn-g two"><label><input type="radio" name="hrAge" value="a" autocomplete="off"><span>18 या ऊपर</span></label><label><input type="radio" name="hrAge" value="m" autocomplete="off"><span>18 से कम</span></label></div></fieldset>
         <details class="vp-box" id="hrPhoto" hidden><summary>फ़ोटो भी देना है? (ज़रूरी नहीं)</summary><div><p>हथेली पूरी खोलकर, दिन की रोशनी में, ऊपर से। फ़ोटो से पहला अंदाज़ा लगता है, चुनते आप हैं। दिन में 2 फ़ोटो।</p><img class="hr-ex" src="images/ui/hast-photo.webp" alt="ऐसी फ़ोटो लीजिए" width="800" height="600" loading="lazy">
-          <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>मैं सहमत हूँ: हाथ की फ़ोटो पढ़ने के लिए Google Gemini (AI) को भेजी जाएगी, और Google उसे अपनी सेवा सुधारने में काम ले सकता है। ज्योतिष तर्क उसे सहेजकर नहीं रखता।</span></label>
+          <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>मैं <a href="terms-of-service.html#photo" target="_blank">नियम व शर्तों</a> से सहमत हूँ। फ़ोटो Google का AI पढ़ता है, और ज्योतिष तर्क उसे अपना सॉफ़्टवेयर सुधारने के लिए सहेजता है।</span></label>
           <label class="kn-btn vp-file off" id="vsFileL"><span>फ़ोटो चुनिए</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="फ़ोटो चुनिए"></label><div id="vsPh" aria-live="polite"></div></div></details>
         <p id="hrErr" class="kn-e" role="alert" hidden></p>
         <div class="gm-go"><button type="button" class="kn-btn" id="hrGo">शुरू कीजिए</button><p class="kn-n">मुफ़्त। जन्म तिथि या फ़ोन नंबर नहीं चाहिए।</p></div>
