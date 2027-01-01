@@ -1,1 +1,1 @@
-loop u0102 3
+photo u0102 4
