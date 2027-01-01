@@ -678,14 +678,18 @@ function vpHand(a, z) {
   const q = [a.quality, z.quality].filter(function (x) { return x !== "good"; }); if (q.length === 2) return { ok: false, error: "photo", why: q[0] };
   const seen = {}; Object.keys(VP_PALM).forEach(function (k) { if (a[k] === z[k] && VP_PALM[k].indexOf(a[k]) >= 0) seen[k] = a[k]; });
   if (seen.cross !== "two") Object.keys(seen).forEach(function (k) { if (/^(heart|head)_/.test(k)) delete seen[k]; });   // not sure that there are two lines: nothing is said about either
+  if (!Object.keys(seen).length) return { ok: false, error: "photo", why: "lines" };
   return { ok: true, kind: "palm", hand: a.hand === z.hand ? a.hand : "unclear", seen: seen, confirm: true };   // confirm: the page shows each point as a picture choice, this list only ticks a first guess
 }
 // one offer in a conversation, no second greeting, no inner words, no illness read out of a home
-function vpTidy(t, kind, hist, lang) {
+function vpTidy(t, kind, hist, lang, ask) {
   t = t.replace(/\s*\((MINOR|NOT CLEAR[^)]*|GOOD|ORDINARY|NEEDS A CHANGE)\)/g, "");
   if (hist) { t = t.replace(/^\s*(नमस्ते|नमस्कार|Namaste|Hello|Hi|নমস্কার)[^।.!\n]{0,40}[।.!,]\s*/i, ""); if (/consultation\.html/.test(hist)) t = t.replace(/[^।.!?\n]*\]\(consultation\.html\)[^।.!?\n]*[।.!?]?/g, ""); }
   if (lang === "en") t = t.replace(/\[[^\]]*[\u0900-\u097F][^\]]*\]\(consultation\.html\)/g, "[consult the astrologer](consultation.html)").replace(/\[[^\]]*[\u0900-\u097F][^\]]*\]\(kundali-form\.html\)/g, "[free birth chart](kundali-form.html)");
   if (kind === "vastu") t = t.replace(/[^।.!?\n]*(परंपरा|पुराने समय|मान्यता|purane samay|parampara|tradition)[^।.!?\n]*(अशांति|बीमार|अस्वस्थ|रोग|नुक़सान|ashanti|bimar|asvasth|illness|unrest|harm)[^।.!?\n]*[।.!?]\s*/gi, "");
+  if (!ask) t = t.replace(/[^।.!?\n]*(सिद्ध विज्ञान|साबित किया हुआ विज्ञान|पक्का विज्ञान|proven science|প্রমাণিত বিজ্ঞান)[^।.!?\n]*[।.!?]\s*/gi, "");   // true, and said when they ask or when money or fear is involved
+  // a paragraph left hanging in the middle of a sentence is cut back to its last full one
+  t = t.split("\n").map(function (l) { if (/[।.!?:)*”"🙏😊]\s*$/.test(l) || /^\s*([-*#]|\d+\.)/.test(l) || l.length < 60) return l; const e = Math.max(l.lastIndexOf("।"), l.lastIndexOf("? "), l.lastIndexOf(". ")); return e > 30 ? l.slice(0, e + 1) : l; }).join("\n");
   return t.replace(/\n{3,}/g, "\n\n").trim();
 }
 function vpPrompt(kind, lang) {
@@ -701,11 +705,14 @@ function vpSay(b) {
   const mk = "vps:" + sha256(kind + lang + facts).slice(0, 40); let qt = { ok: true, key: "" };
   if (!q) { const had = c.get(mk); if (had) return { ok: true, text: had }; const sk = "mls:" + sha256(sid).slice(0, 20), n = Number(c.get(sk)) || 0; if (n >= 12) return { ok: false, error: "slow-down" }; c.put(sk, String(n + 1), 21600); }
   else { const hk = "ai:s:" + sid, h = Number(c.get(hk)) || 0; if (h >= 25) return { ok: false, error: "slow-down" }; c.put(hk, String(h + 1), 3600); qt = aiQuota(Object.assign({}, b, { mode: kind, channel: "" })); if (!qt.ok) return { ok: false, error: qt.error || "pay", mem: qt.mem, signed: qt.signed, trial: qt.trial }; }
+  // under 18 nothing is read about love: said in fixed words, and not counted as a question
+  if (q && kind === "palm" && /^PALM: [^\n]*MINOR/.test(facts) && /प्यार|प्रेम|शादी|विवाह|गर्लफ्रेंड|बॉयफ्रेंड|लव|पति|पत्नी|\b(love|pya+r|pyar|prem|marriage|marry|shaa?di|vivah|girl ?friend|boy ?friend|gf|bf|crush|husband|wife)\b|প্রেম|বিয়ে|ভালোবাসা/i.test(q))
+    return { ok: true, free: true, text: lang === "en" ? "Before 18, love and marriage are not read from the hand here. What your palm can tell now is your nature: how you think, what you are good at and which habit is worth watching. Ask about studies, friends or your strengths." : lang === "bn" ? "১৮ বছরের আগে এখানে হাত দেখে প্রেম বা বিয়ের কথা বলা হয় না। এখন হাত থেকে আপনার স্বভাব জানা যায়: কীভাবে ভাবেন, কীসে ভালো, কোন অভ্যাসে নজর দেওয়া দরকার। পড়াশোনা, বন্ধু বা নিজের শক্তি নিয়ে জিজ্ঞেস করুন।" : "18 साल से पहले यहाँ हाथ देखकर प्यार या शादी की बात नहीं बताई जाती। अभी आपका हाथ आपका स्वभाव बता सकता है: आप कैसे सोचते हैं, किस काम में अच्छे हैं और किस आदत पर ध्यान देना है। पढ़ाई, दोस्ती या अपनी ताक़त के बारे में पूछिए।" };
   const sys = vpPrompt(kind, lang); if (!sys) return { ok: false, error: "busy" };
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(function (h) { return (h && h.r === "a" ? "YOU: " : "VISITOR: ") + String((h && h.t) || "").slice(0, 700); }).join("\n");
   const r = callGen(AI_MODELS, key, sys, "FACTS:\n" + facts + (hist ? "\n\nTHE CONVERSATION SO FAR (do not greet again, do not repeat):\n" + hist : "") + (Array.isArray(b.fix) && b.fix.length ? "\n\nYOUR LAST DRAFT SAID THESE WRONG THINGS, leave them out: " + b.fix.slice(0, 5).map(function (x) { return String(x).slice(0, 200); }).join(" | ") : "") + "\n\n" + (q ? "QUESTION: " + q + askLang(q) : "Write the first reading."), 2600, 0.6);
   if (!r.text) return { ok: false, error: /429|limit|busy/.test(r.err) ? "busy" : r.err };
-  r.text = vpTidy(r.text, kind, hist, lang);
+  r.text = vpTidy(r.text, kind, hist, lang, /सच|विज्ञान|मान|विश्वास|यक़ीन|यकीन|ख़रीद|खरीद|पैसे|रुपय|डर|तोड़|\b(sach|vigyan|science|scientific|true|real|believe|proof|yakeen|vishwas|kharid|buy|rupees?|paise|dar|scared|tod)\b|সত্যি|বিজ্ঞান|বিশ্বাস/i.test(q));
   if (!q) { try { c.put(mk, r.text.slice(0, 7000), 21600); } catch (x) { /* */ } }
   else { if (qt.key) { try { aqBump(qt.key); } catch (x) { /* */ } } try { qaLog(Object.assign({}, b, { mode: kind, redo: null }), q, r.text, lang, qt.owner); } catch (x) { console.error("vpSay log " + x); } }
   return { ok: true, text: r.text.slice(0, 7000), left: qt.left, mem: qt.mem };
