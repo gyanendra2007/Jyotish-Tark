@@ -1,1 +1,1 @@
-photo u2200 2
+signs u2300 m=gemini-3.6-flash m=gemini-3.8-flash 1
