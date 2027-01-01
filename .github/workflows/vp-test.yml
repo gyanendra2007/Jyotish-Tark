@@ -17,7 +17,7 @@ jobs:
       - run: pip install -q pillow && sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
       - run: python -u tools/vp-test/run.py
       - if: contains(github.event.head_commit.message, 'pages')
-        run: pip install -q playwright && playwright install --with-deps chromium webkit > /dev/null && if grep -q photo tools/vp-test/what.txt; then python -u tools/vp-test/photo.py; else python -u tools/vp-test/page.py; fi
+        run: pip install -q playwright && playwright install --with-deps chromium webkit > /dev/null && if grep -q signs tools/vp-test/what.txt; then python -u tools/vp-test/signs.py; elif grep -q photo tools/vp-test/what.txt; then python -u tools/vp-test/photo.py; else python -u tools/vp-test/page.py; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

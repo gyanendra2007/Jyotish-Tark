@@ -91,5 +91,7 @@
     return { hand: hand, lines: l, M: M, I: I, sharp: l.heart.sure + l.life.sure, shape: full ? shape(P) : {} };
   }
   function shape(P) { var d = function (a, b) { return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); }, len = d(0, 9), f = (d(9, 10) + d(10, 11) + d(11, 12)) / len, w = d(5, 17) / len, fl = function (a) { return d(a, a + 1) + d(a + 1, a + 2) + d(a + 2, a + 3); }; return { i: Math.round(fl(5) / fl(13) * 1000) / 1000, t: Math.round(fl(17) / fl(13) * 1000) / 1000, f: Math.round(f * 100) / 100, w: Math.round(w * 100) / 100 }; }
-  window.JTLines = { joints: joints, read: read, snap: snap, ap: ap, inv: inv, spline: function (P) { return spline(P).map(un); }, T: T };
+  // one part of the palm, enlarged and laid in the common frame (thumb on the left, for both hands)
+  function cut(src, k, M, r, w) { var z = w / (r[2] - r[0]), c = document.createElement("canvas"); c.width = w; c.height = Math.round(z * (r[3] - r[1])); var x = c.getContext("2d"); x.fillStyle = "#888"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.setTransform(M[0][0] * z * k, M[1][0] * z * k, M[0][1] * z * k, M[1][1] * z * k, (M[0][2] - r[0]) * z, (M[1][2] - r[1]) * z); x.drawImage(src, 0, 0); return c; }
+  window.JTLines = { cut: cut, joints: joints, read: read, snap: snap, ap: ap, inv: inv, spline: function (P) { return spline(P).map(un); }, T: T };
 })();
