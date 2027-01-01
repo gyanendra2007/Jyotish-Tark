@@ -91,6 +91,7 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 {L('naam-akshar-calculator.html','Name letters by nakshatra')}
 {L('nakshatra-personality.html','Your nakshatra')}
 {L('prashna-kundali.html','Prashna kundali','one question and a number from 1 to 249, no birth details needed')}
+{L('vastu-calculator.html','Vastu calculator','choose the direction of each room or add a photo of the floor plan')}
 {L('sarkari-naukri-kab-lagegi.html','Government job indications')}
 {L('shaadi-mein-deri.html','Delay in marriage: signs in a kundali')}
 {L('love-marriage-ke-yog.html','Love marriage yogas in a kundali')}

@@ -32,6 +32,20 @@ if "plans" in what:
         r = post({"action": "vpsee", "kind": "vastu", "consent": True, "sid": sid(), "tz": "Asia/Kolkata", "test": "1", "img": jpg(im)}); off = [(a["label"], a["x"], a["y"]) for a in r.get("rooms", []) for t, b in truth if t == a["label"] and abs(a["x"] - (b[0] + b[2]) / 2) + abs(a["y"] - (b[1] + b[3]) / 2) > .15]; print("########", n, r.get("ok"), r.get("error"), "north:", r.get("north"), "rooms", len(r.get("rooms", [])), "of", len(truth), "misplaced", off, "door", r.get("door"), r.get("ms"), r.get("by"))
     print("######## not a plan", json.dumps(post({"action": "vpsee", "kind": "vastu", "consent": True, "sid": sid(), "img": jpg(Image.effect_noise((500, 500), 60))})))
     print("######## no consent", post({"action": "vpsee", "kind": "vastu", "sid": sid(), "img": jpg(PL["planA"][0])}), "| Europe", post({"action": "vpsee", "kind": "vastu", "consent": True, "tz": "Europe/Berlin", "sid": sid(), "img": jpg(PL["planA"][0])}))
+if "real" in what:   # real house plans with an open licence; a small picture is printed so that the answer can be compared by eye
+    UA = {"User-Agent": "jyotishtark-test/1.0 (https://jyotishtark.in)"}
+    def api(**k): return json.loads(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(dict({"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": 1280}, **k)), headers=UA), timeout=30).read()).get("query", {}).get("pages", {}).values()
+    L = {}
+    for q in ["house floor plan kitchen bedroom", "apartment floor plan kitchen bedroom bath", "floor plan bungalow kitchen dining bedroom", "house plan India kitchen toilet", "flat plan living room kitchen WC"]:
+        try: L.update({p["title"]: p for p in api(generator="search", gsrsearch=q + " filetype:bitmap|drawing", gsrnamespace=6, gsrlimit=20)})
+        except Exception as e: print("commons", q, e)
+    print("found", len(L)); [print("  T", t[5:95]) for t in L]; only = [w[1:].replace("_", " ") for w in what if w[0] == "="]
+    for p in [p for t, p in L.items() if not only or any(o in t for o in only)][:int(what[-1]) if what[-1].isdigit() else 8]:
+        if "thumburl" not in p["imageinfo"][0]: continue
+        try: im = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(p["imageinfo"][0]["thumburl"], headers=UA), timeout=40).read())).convert("RGBA"); bg = Image.new("RGB", im.size, "white"); bg.paste(im, mask=im.split()[3]); im = bg; im.thumbnail((1400, 1400))
+        except Exception as e: print("skip", p["title"], e); continue
+        r = post({"action": "vpsee", "kind": "vastu", "consent": True, "sid": sid(), "tz": "Asia/Kolkata", "test": "1", "img": jpg(im)}); print("######## real", p["title"]); print("  GOT", json.dumps({k: r.get(k) for k in ("ok", "error", "why", "north", "door", "ms", "by")}, ensure_ascii=False)); [print("   ", a["t"], "|", a["label"], "|", a["x"], a["y"]) for a in r.get("rooms", [])]
+        im.thumbnail((640, 640)); print("  IMG:" + jpg(im, 50)); time.sleep(6)
 if "palms" in what:
     UA = {"User-Agent": "jyotishtark-test/1.0 (https://jyotishtark.in)"}; seen = 0
     def api(**k): return json.loads(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(dict({"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": 900}, **k)), headers=UA), timeout=30).read()).get("query", {}).get("pages", {}).values()
