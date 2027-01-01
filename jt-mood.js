@@ -13,6 +13,8 @@
       "AFRAID OR WORRIED. First sentence: the worry itself, in plain words. Second: the steadiest true thing you can say about it. Then what is in their hands. Never enlarge the danger, never use the fear to recommend anything."],
     ["suspicious", /शक (है|हो|कर)|अफेयर|अफ़ेयर|चक्कर (चल|है)|किसी और (के साथ|से (बात|मिल))|\bshak (hai|ho|kar)|affair|cheating|chakkar chal|kisi aur (ke sath (hai|h\b|baat|ghoom|chakkar)|se (baat|mil))|সন্দেহ|পরকীয়া/i,
       "SUSPICIOUS OF SOMEBODY. No chart and no card shows what the other person does: say so plainly and kindly, and never feed the suspicion. Then what helps: one calm, open question to ask that person, and what they themselves need."],
+    ["overthinking", /बार.?बार (सोच|ख़?याल|वही)|दिमाग (में|से) (नहीं|वही|घूम|निकल)|सोच.?सोच|ज़्यादा सोच|ज्यादा सोच|ओवर ?थिंक|नींद नहीं आ|\bb[a]+r ?b[a]+r (soch|khaya|wahi|vahi|uske)|soch ?soch|(zyada|jyada) soch|over ?think|dimag (me|mein|se) (wahi|vahi|nahi|ghoom|nikal)|ne+nd nahi aa|can'?t stop thinking|বারবার ভাব|বেশি ভাব/i,
+      "OVERTHINKING: the same thought goes round and round. Do not add new possibilities, lists or a second opinion. Say firmly and warmly: the one thing that is known, the one thing nobody can know today, and ONE step to do within a day, with a day on which to look at it again. Clear voice, 60 to 120 words. Tell them that asking again today will not change the answer."],
     ["lonely", /अकेल(ा|ी|े|ापन)|कोई नहीं (है|समझ)|\bakel[aeo]|lonely|alone|koi nahi (hai|samajh)|no one understands|একা/i,
       "LONELY. Warm, unhurried, like somebody who has time. Let them feel heard, then one easy way to a real person (a friend to call, a class, a cousin). You are not a replacement for people."],
     ["guilty", /मेरी गलती|ग़लती मेरी|पछता|शर्म आ|माफ़ी|\bmeri galti|pachh?ta|sharam aa|\bregret|guilty|ashamed|my fault|আমার ভুল|অনুতাপ/i,
@@ -40,8 +42,10 @@
     for (var i = u.length - 1; i >= 0; i--) { var x = formOf(String(u[i].t || "")); if (x) return /yesno|long/.test(x[0]) ? null : { k: x[0], say: x[2], kept: 1 }; }
     return null;
   }
+  function same(a, b) { var w = function (s) { return String(s || "").toLowerCase().split(/[\s,.?!।]+/).filter(function (x) { return x.length > 2; }); }, x = w(a), y = w(b); if (x.length < 3 || y.length < 3) return false; var n = x.filter(function (k) { return y.indexOf(k) >= 0; }).length; return n / Math.min(x.length, y.length) >= 0.7; }
   function lines(q, hist) {
-    var m = mood(q), f = form(q, hist), o = [];
+    var m = mood(q); if (!m && (hist || []).filter(function (h) { return h && h.r === "u" && !h.same && same(h.t, q); }).length >= 2) m = { k: "overthinking", say: M.filter(function (x) { return x[0] === "overthinking"; })[0][2] };   // the same question a third time
+    var f = form(q, hist), o = [];
     if (!m) { var u = (hist || []).filter(function (h) { return h && h.r === "u"; }).slice(-1)[0]; m = u && mood(u.t); if (m && /hurry|happy|confused|doubt/.test(m.k)) m = null; if (m) m = { k: m.k, say: m.say + " (They said this in the message before; stay in that tone, do not name the feeling again.)" }; }
     if (m) o.push("THE FEELING IN THEIR WORDS: " + m.say + " Never tell them what they feel as a diagnosis, and do not write \"मैं समझ सकता हूँ\".");
     if (f) o.push("ANSWER FORM ASKED BY THE VISITOR (above every rule on length and shape, LAST CHECK included; only safety rules stand higher): " + f.say);

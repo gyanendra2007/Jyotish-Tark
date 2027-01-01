@@ -928,7 +928,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261759").then(function () {
+    script("jt-call.js?v=202612261760").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1027,7 +1027,7 @@
     log.appendChild(d);
     wishReady().then(function () { var w = d.isConnected && window.JTWish.today(EN ? "en" : BN ? "bn" : "hi", mineNow() ? S.chart.det : null); if (w && !S.hist.length) d.insertAdjacentHTML("afterbegin", '<p class="jt-ai-wish" data-no-en><b>' + esc(w) + "! 🙏</b></p>"); }).catch(function () { /* optional */ });
   }
-  function wishReady() { return need([[function () { return window.JTWish; }, "jt-wish.js?v=1"], [function () { return window.JTMood; }, "jt-mood.js?v=1"]]); }
+  function wishReady() { return need([[function () { return window.JTWish; }, "jt-wish.js?v=1"], [function () { return window.JTMood; }, "jt-mood.js?v=2"]]); }
   // ---------- the menu: everything that is not a question ----------
   function menuEl() { return root && root.querySelector(".jt-ai-menu"); }
   function menuBtn(on) { var b = root && root.closest(".jtx-panel"); b = b && b.querySelector('[data-jtx="menu"]'); if (b) b.setAttribute("aria-expanded", String(!!on)); return b; }
