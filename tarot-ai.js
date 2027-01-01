@@ -143,7 +143,7 @@
     return out.join("");
   }
   function soften(t, p) {
-    t = t.replace(/(इस बात का |का )?(पक्का |ठोस )?प्रमाण है/g, function (m, a) { return (a || "का ") + "संकेत है"; }).replace(/(पक्का|पक्के) (संकेत|इशारा)/g, "अच्छा $2").replace(/निश्चित रूप से होगी/g, "होने के अच्छे संकेत हैं").replace(/निश्चित रूप से होगा/g, "होने के अच्छे संकेत हैं").replace(/(^|[\s*])(निश्चित रूप से|निश्चित ही|यक़ीनन|यकीनन),? /g, "$1")
+    t = t.replace(/(इस बात का |का )?(पक्का |ठोस )?प्रमाण है/g, function (m, a) { return (a || "का ") + "संकेत है"; }).replace(/(पक्का|पक्के) (संकेत|इशारा)/g, "अच्छा $2").replace(/(पक्की|पूरी) संभावना/g, "अच्छी संभावना").replace(/निश्चित रूप से होगी/g, "होने के अच्छे संकेत हैं").replace(/निश्चित रूप से होगा/g, "होने के अच्छे संकेत हैं").replace(/(^|[\s*])(निश्चित रूप से|निश्चित ही|यक़ीनन|यकीनन),? /g, "$1")
       .replace(/(ज़रूर|जरूर|अवश्य) (मिलेगी|मिलेगा|मिलेंगे)/g, "मिलने की अच्छी संभावना है").replace(/(ज़रूर|जरूर|अवश्य) (होगी|होगा)/g, "होने की अच्छी संभावना है").replace(/पूरी तरह (से )?आपके पक्ष में (है|रहेगा|रहेगी)/g, "आपकी तरफ़ झुकता है").replace(/\b(will )(definitely|certainly|surely) /gi, "is likely to ").replace(/\b(definitely|certainly|undoubtedly),? /gi, "")
       .replace(/\d{1,3} ?% ?(की|के|का)? ?/g, "").replace(/ताश के (इन )?(पत्त)/g, "$1$2");
     // a "yes" in front of a sentence that says no
@@ -270,7 +270,7 @@
     if (/\b(aaj|aj|kal|today|tomorrow|tonight|baje)\b|आज|कल |बजे|আজ|কাল/.test(qn)) lines.push("ONE DAY OR HOUR: cards show a direction over weeks, not a day or an hour. Say that in the first sentence of सार, then the lean for the coming weeks; no yes or no for today or tomorrow.");
     if (!hq && info.picked.length === 3) lines.push("CARD 2 IS THE OBSTACLE: tell only what this card HOLDS BACK, also when it is a beautiful card (then: too much of it, waiting for it, or its lack). Never read it as success, victory or good news.");
     if (!/kab|\bkb\b|कब|when|kitn[aei]|कितन|how long|kobe|কবে/.test(qn)) lines.push("They did not ask WHEN: leave the timing part out.");
-    if (window.JTMood && !info.same) lines = lines.concat(window.JTMood.lines(info.q || "", R ? R.thread : []));
+    if (window.JTMood && !info.same) lines = lines.concat(window.JTMood.lines(info.q || "", R ? R.thread : []), "CARDS ONLY: their birth chart is not here, never say that a kundali, planet or dasha shows something.");
     lines.push("Topic (guessed from the words): " + info.topic + (info.name ? "; visitor's name: " + info.name : ""));
     lines.push(address(info.q || "")); if (hq) lines.push(rule(hq) + " In every part: no words like \"will improve\", \"in your favour\", \"good days are coming\"; no link to a report.");
     return lines.join("\n").slice(0, 6500);
