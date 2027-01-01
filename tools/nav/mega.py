@@ -4,7 +4,9 @@ import re, glob, os
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CHEV = '<svg class="jt-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
 # (page, emoji, hindi, hindi sub, english, english sub, english page is Hindi-only)
-TOOLS = [
+TOOLS = [   # palm and vastu (AI from a photo) come first and wide (class jt-mc-w) in the pages; on phones they are a group of their own
+    ("hast-rekha", "✋", "AI हस्त रेखा", "हाथ की फ़ोटो से देखिए", "AI palm reading", "From a photo of your hand", 0),
+    ("vastu-calculator", "🏠", "AI वास्तु", "घर के नक्शे की फ़ोटो से", "AI Vastu check", "From a photo of your floor plan", 0),
     ("guna-milan-calculator", "💞", "गुण मिलान", "शादी के लिए मिलान", "Gun Milan", "Match two kundalis", 0),
     ("numerology", "🔢", "अंक ज्योतिष", "मूलांक और भाग्यांक", "Numerology", "Life path, name number", 0),
     ("kp-astrology", "🎯", "KP ज्योतिष", "प्रश्न और अनुकूल समय", "KP Astrology", "Precise timing", 0),

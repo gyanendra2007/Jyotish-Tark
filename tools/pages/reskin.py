@@ -102,7 +102,7 @@ def convert(s, en):
     s = re.sub(r"\s*<style>\s*\.jc\{.*?</style>", "", s, count=1, flags=re.S)
     s = re.sub(r'\s*<style id="tq-css">.*?</style>', "", s, flags=re.S)
     s = re.sub(r'\s*<link rel="stylesheet" href="(?:jt-report|jt-kundali|jt-milan|jt-panchang|jt-pages|rashi)\.css\?v=\d+">', "", s); s = re.sub(r'\s*<meta name="keywords"[^>]*>', "", s)
-    k = '<link rel="stylesheet" href="jt-theme.css?v=35">'; i = s.rindex(k) + len(k)
+    k = '<link rel="stylesheet" href="jt-theme.css?v=36">'; i = s.rindex(k) + len(k)
     return s[:i] + "".join(f'\n    <link rel="stylesheet" href="{c}">' for c in CSS) + s[i:], left
 if __name__ == "__main__":
     names = sys.argv[1:] or [f[len(R):] for f in glob.glob(R + "*.html") + glob.glob(R + "en/*.html")]; n = 0

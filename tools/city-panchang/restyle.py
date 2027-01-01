@@ -60,7 +60,7 @@ def one(f):
     s = re.sub(r'\s*<script src="(?:astro_data|jt-panchang)[^"]*"[^>]*></script>', "", s); s = re.sub(r'\s*<meta name="keywords"[^>]*>', "", s)
     s = re.sub(r'<title[^>]*>', "<title>", s).replace(' id="dynamic-desc"', "").replace(' id="dynamic-og-title"', "")
     s = re.sub(r'\s*<link rel="stylesheet" href="(?:rashi|jt-report|jt-kundali|jt-milan|jt-rashifal|jt-panchang)\.css\?v=\d+">', "", s)
-    k = '<link rel="stylesheet" href="jt-theme.css?v=35">'; i = s.rindex(k) + len(k)
+    k = '<link rel="stylesheet" href="jt-theme.css?v=36">'; i = s.rindex(k) + len(k)
     s = s[:i] + "".join(f'\n  <link rel="stylesheet" href="{x}">' for x in ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-rashifal.css?v=1", "jt-panchang.css?v=1")) + s[i:]
     s, n = re.subn(r'(<script src="panchang-engine(?:-en)?\.js\?v=\d+"[^>]*></script>)', r'\1\n<script src="jt-panchang.js?v=1" defer></script>', s, count=1); assert n == 1, f
     if main_page:
