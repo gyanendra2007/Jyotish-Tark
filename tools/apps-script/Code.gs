@@ -80,6 +80,8 @@ const PRODUCTS = {
   aicall:   { name: "AI voice call 10 min", page: "index.html",         inr: 99,   usd: null, svc: true },  // ₹99 = 10 minutes (unused minutes stay for the next call)
   aimin:    { name: "AI voice call minutes", page: "index.html",        inr: 11,   usd: null, svc: true },  // ₹11 a minute; qty = minutes (3–60)
   aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // sold until 26 Dec 2026; questions already bought still work
+  vastu:    { name: "Vastu report",  page: "vastu-calculator.html", inr: 199, usd: null },
+  hasta:    { name: "Palm report",   page: "hast-rekha.html", inr: 199, usd: null },
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
@@ -101,7 +103,7 @@ function offerCfg() {
   return OFFER_FALLBACK;
 }
 // New Year 2027: ₹27 for every instant report, for one day. Keep in step with window.JT_NY in jt-site.js
-const NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), end: Date.parse("2027-01-02T00:00:00+05:30"), inr: 27, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem", "career", "gochar", "sadesati", "upay", "milan", "vsamay", "santan", "videsh", "shiksha", "upgrade", "family", "mahina", "mahinaek", "naam", "muhurat", "gift", "calendar", "aicall"] };
+const NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), end: Date.parse("2027-01-02T00:00:00+05:30"), inr: 27, products: ["vastu", "hasta", "kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem", "career", "gochar", "sadesati", "upay", "milan", "vsamay", "santan", "videsh", "shiksha", "upgrade", "family", "mahina", "mahinaek", "naam", "muhurat", "gift", "calendar", "aicall"] };
 function nyOn(p) { const n = Date.now(); return n >= NY.start && n < NY.end && (!p || NY.products.indexOf(p) >= 0); }
 function offerFor(product) {
   const o = offerCfg(), now = Date.now();
@@ -1095,7 +1097,7 @@ const CALL_PROMPT_FALLBACK = "You are {{NAME}}, a Vedic astrologer voice on the 
 // the rulebooks carry Hindi examples, so the language of the question is said once more at the very end
 // The AI sometimes puts a wrong price next to a right link. One link and one ₹ amount in a sentence: the amount is set to the real one.
 // Keep in step with the price list in ai-prompt.txt.
-const LINK_PRICE = { "vivah-milan-report": 399, "prem-report": 299, "sampurna-kundali": 299, "career-report": 99, "vivah-samay-report": 99, "santan-report": 99, "shiksha-report": 99, "videsh-yog-report": 99,
+const LINK_PRICE = { "vastu-calculator": 199, "hast-rekha": 199, "vivah-milan-report": 399, "prem-report": 299, "sampurna-kundali": 299, "career-report": 99, "vivah-samay-report": 99, "santan-report": 99, "shiksha-report": 99, "videsh-yog-report": 99,
   "shani-sade-sati-report": 99, "guru-shani-gochar-report": 99, "upay-report": 99, "kp-astrology": 99, "numerology": 199, "mobile-number-numerology": 199, "family-varshphal-2027": 299, "shishu-naam-report": 199, "vyaktigat-muhurat": 251, "gift-kundali": 499 };
 function fixPrices(text) {
   // "[page.html]" with no link behind it is not clickable: give it one

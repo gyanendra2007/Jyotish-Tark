@@ -136,5 +136,5 @@
     if (typeof w === "number" && up % 90 === 0) p.door = { side: ["N", "E", "S", "W"][((w + up) / 90) % 4], at: see.door.at };
     return p;
   }
-  window.JTVastu = { fromPhoto: fromPhoto, judge: judge, facts: facts, report: report, wrong: wrong, dirOf: dirOf, rooms: R, dirs: D, dirNames: DN, cls: cls };
+  window.JTVastu = { door: DOOR, corner: CORNER, fromPhoto: fromPhoto, judge: judge, facts: facts, report: report, wrong: wrong, dirOf: dirOf, rooms: R, dirs: D, dirNames: DN, cls: cls };
 })();

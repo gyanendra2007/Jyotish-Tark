@@ -37,8 +37,19 @@
     var line = function (d, c, n, x) { return d ? '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + n + '" stroke-linecap="round" stroke-linejoin="round"' + (x || "") + "/>" : ""; };
     if (k === "thumb") chain = line("M" + (x0 + 1) + " 34h" + (fw - 2).toFixed(1), "#B3261E", 1.8); return '<svg viewBox="0 0 84 104" aria-hidden="true"><g' + (S.hand === "right" ? ' transform="matrix(-1 0 0 1 84 0)"' : "") + '><g fill="#F6E3CB" stroke="#8A6A4A" stroke-width="2.4">' + sh + '</g><g fill="#F6E3CB">' + sh + "</g>" + line(dim.join(""), "#C9A27C", 1.5) + (k === "thumb" ? chain : chain ? line(hot, "#B3261E", 4.6, ' stroke-dasharray="0.1 4.6"') + line(hot, "#F6E3CB", 2, ' stroke-dasharray="0.1 4.6"') : line(hot, "#B3261E", hw)) + "</g></svg>";
   }
+  // the whole hand with every confirmed line, for the report: "ink" on paper, "gold" on the cover
+  function whole(s, hand, look) {
+    var g = look === "gold", k = s.cross === "one", c = g ? ["#F4DC9B", "#F4DC9B", "#F4DC9B", "#D9B45F"] : ["#B3261E", "#1F5F8B", "#1F7A3F", "#8A5A12"], P2 = function (d, col, w, ch) { return d ? '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (ch ? ' stroke-dasharray="1.6 1.9"' : "") + "/>" : ""; };
+    var fl = { short: 24, medium: 32, long: 40 }[s.fingers] || 32, tl = { small: 31, medium: 36, large: 42 }[s.thumb] || 36, ta = { narrow: -16, medium: -38, wide: -58 }[s.thumb_angle] || -38, sh = "", i, fh = [0.9, 1, 0.94, 0.74];
+    for (i = 0; i < 4; i++) sh += '<rect x="' + (24 + i * 11.75) + '" y="' + (46 - fl * fh[i]).toFixed(1) + '" width="10.75" height="' + (fl * fh[i] + 12).toFixed(1) + '" rx="5.4"/>';
+    sh += '<rect x="24" y="46" width="46" height="54" rx="10"/><rect x="23" y="' + (84 - tl) + '" width="12" height="' + (tl + 6) + '" rx="6" transform="rotate(' + ta + ' 31 84)"/>';
+    var hs = HEAD[s.head_start === "joined_long" ? "joined_long" : s.head_slope || s.head_length || "slight"], lf = LIFE[s.life_arc || "medium"], f = g ? "#4A1219" : "#F6E3CB";
+    return "<g" + (hand === "right" ? ' transform="matrix(-1 0 0 1 84 0)"' : "") + '><g fill="' + f + '" stroke="' + (g ? "#E9C878" : "#8A6A4A") + '" stroke-width="' + (g ? 1.8 : 2) + '">' + sh + '</g><g fill="' + f + '">' + sh + "</g>" + (k ? P2(ONE, c[0], 1.7) : P2(HEART[s.heart_start || "between"], c[0], s.heart_form === "thin" ? 0.9 : 1.7, s.heart_form === "chained") + P2(hs, c[1], 1.7)) + P2(lf, c[2], s.life_form === "thin" ? 0.9 : 1.8) + P2(FATE[s.fate], c[3], 1.5) + (s.sun === "present" ? P2(SUN, c[3], 1.3) : "") + "</g>";
+  }
+  window.JTHastPic = { whole: whole, one: function (k, v, hand) { var h = S.hand; S.hand = hand; var x = pic(k, v); S.hand = h; return x; } };
   // ---------- the questions ----------
   function list() { return Object.keys(Q).filter(function (k) { return !(S.minor && H.table[k].love) && !(S.seen.cross === "one" && /^(heart|head)_/.test(k)); }); }
+  if (!$("#hrStep")) return;   // the report alone
   var step = $("#hrStep"), start = $("#hrStart"), out = $("#hrOut");
   function show() {
     keys = list(); if (at >= keys.length) return result(); if (at < 0) { step.hidden = true; start.hidden = false; return; }
@@ -51,6 +62,15 @@
     if (b.dataset.go === "back") at--; else { var k = keys[at]; if (b.dataset.go === "skip") delete S.seen[k]; else S.seen[k] = b.dataset.v; if (k === "cross" && S.seen.cross === "one") Object.keys(S.seen).forEach(function (x) { if (/^(heart|head)_/.test(x)) delete S.seen[x]; }); at++; }
     show();
   });
+  // adults only: the full report, and the other hand for a comparison
+  var first = null;   // { h, s }: the hand read before this one
+  function store() {
+    if (S.minor || !window.JTHastReport) return; var b = $("#hrBuy"), keep = function (s) { var o = {}; Object.keys(s).forEach(function (k) { if (s[k] && s[k] !== "medium" && s[k] !== "no") o[k] = s[k]; }); return o; };
+    var me = { h: S.hand, s: keep(S.seen) }, main = first || me, oth = first ? me : null; if (oth && oth.h === main.h) { main = me; oth = null; }
+    window.JTHastReport.offer(b, function () { var x = { h: main.h, s: main.s }; if (oth) x.o = oth.s; return x; });
+    if (!oth) { var a = document.createElement("p"); a.innerHTML = '<button type="button" class="kn-lk">' + T("दूसरा हाथ भी मिलाइए, रिपोर्ट में तुलना आएगी", "Match your other hand too; the report will compare them", "অন্য হাতও মেলান, রিপোর্টে তুলনা থাকবে") + "</button>"; b.insertBefore(a, b.firstChild); a.firstChild.addEventListener("click", function () { first = me; S.seen = {}; S.guess = {}; var h = me.h === "left" ? "right" : "left"; $('[name="hrHand"][value="' + h + '"]').checked = true; S.hand = h; at = 0; out.hidden = true; show(); step.scrollIntoView({ block: "start" }); }); }
+    else { var d = document.createElement("p"); d.className = "kn-n ok"; d.textContent = T("दोनों हाथ जुड़ गए। रिपोर्ट में तुलना का पन्ना होगा।", "Both hands are in. The report will have a page comparing them.", "দুই হাত যুক্ত হয়েছে। রিপোর্টে তুলনার পাতা থাকবে।"); b.insertBefore(d, b.firstChild); }
+  }
   function begin() { S.hand = ($('[name="hrHand"]:checked') || {}).value || "right"; at = 0; show(); P.ga("palm_start", { photo: Object.keys(S.guess).length ? 1 : 0 }); }
   $("#hrGo").addEventListener("click", function () { var a = $('[name="hrAge"]:checked'), er = $("#hrErr"); er.hidden = !!a; if (!a) { er.textContent = T("पहले उम्र चुनिए।", "Choose your age first.", "আগে বয়স বাছুন।"); return; } begin(); });
   $("#hrStart").addEventListener("change", function (e) { if (e.target.name === "hrAge") { S.minor = e.target.value === "m"; if (S.minor) Object.keys(H.table).forEach(function (k) { if (H.table[k].love) { delete S.seen[k]; delete S.guess[k]; } }); $("#hrPhoto").hidden = S.minor || P.EU; $("#hrErr").hidden = true; } });
@@ -73,11 +93,11 @@
     var again = '<button type="button" class="kn-lk" id="hrAgain">' + T("दोबारा देखिए", "Start again", "আবার দেখুন") + "</button>";
     if (r.length < 3) { out.innerHTML = '<h2 tabindex="-1">' + T("अभी कम बातें दिखीं", "Too little to go on yet", "এখনও কম জিনিস দেখা গেছে") + "</h2><p>" + T("दिन की रोशनी में हाथ देखिए और कम से कम तीन बातें चुनिए।", "Look at the hand in daylight and choose at least three things.", "দিনের আলোয় হাত দেখুন আর অন্তত তিনটি জিনিস বাছুন।") + "</p><p>" + again + "</p>"; }
     else {
-      out.innerHTML = '<h2 tabindex="-1">' + T("आपका हाथ क्या कहता है", "What your hand says", "আপনার হাত কী বলে") + '</h2><div id="hrTalk"></div><h3>' + T("एक-एक निशानी का अर्थ", "Each sign and its meaning", "প্রতিটি চিহ্নের অর্থ") + '</h3><ul class="vs-l hr-l">' + r.map(function (x) { return "<li>" + pic(x.k, x.v) + "<div><b>" + esc(x.name.charAt(0).toUpperCase() + x.name.slice(1)) + "</b><p>" + esc(x.say) + "</p></div></li>"; }).join("") + '</ul><p class="rp-sm vs-note">' + T("हस्त रेखा एक परंपरा है, सिद्ध विज्ञान नहीं। रेखाओं से उम्र, बीमारी या किसी घटना की तारीख़ नहीं बताई जा सकती।", "Palmistry is a tradition, not proven science. Lines do not show lifespan, illness or the date of an event.", "হস্তরেখা একটি ঐতিহ্য, প্রমাণিত বিজ্ঞান নয়। রেখা থেকে আয়ু, অসুখ বা কোনো ঘটনার তারিখ বলা যায় না।") + '</p><div class="gm-go"><a class="kn-btn" href="' + P.base() + (P.BN ? "kundali.html" : "kundali-form.html") + '">' + T("समय जानने के लिए मुफ़्त कुंडली", "Free birth chart, for timing", "সময় জানতে বিনামূল্যে কুণ্ডলী") + "</a>" + again + "</div>";
+      out.innerHTML = '<h2 tabindex="-1">' + T("आपका हाथ क्या कहता है", "What your hand says", "আপনার হাত কী বলে") + '</h2><div id="hrTalk"></div><h3>' + T("एक-एक निशानी का अर्थ", "Each sign and its meaning", "প্রতিটি চিহ্নের অর্থ") + '</h3><ul class="vs-l hr-l">' + r.map(function (x) { return "<li>" + pic(x.k, x.v) + "<div><b>" + esc(x.name.charAt(0).toUpperCase() + x.name.slice(1)) + "</b><p>" + esc(x.say) + "</p></div></li>"; }).join("") + '</ul><div id="hrBuy"></div><p class="rp-sm vs-note">' + T("हस्त रेखा एक परंपरा है, सिद्ध विज्ञान नहीं। रेखाओं से उम्र, बीमारी या किसी घटना की तारीख़ नहीं बताई जा सकती।", "Palmistry is a tradition, not proven science. Lines do not show lifespan, illness or the date of an event.", "হস্তরেখা একটি ঐতিহ্য, প্রমাণিত বিজ্ঞান নয়। রেখা থেকে আয়ু, অসুখ বা কোনো ঘটনার তারিখ বলা যায় না।") + '</p><div class="gm-go"><a class="kn-btn" href="' + P.base() + (P.BN ? "kundali.html" : "kundali-form.html") + '">' + T("समय जानने के लिए मुफ़्त कुंडली", "Free birth chart, for timing", "সময় জানতে বিনামূল্যে কুণ্ডলী") + "</a>" + again + "</div>";
       var c = [T("मेरे लिए कैसा काम अच्छा है?", "What kind of work suits me?", "আমার জন্য কেমন কাজ ভালো?"), T("मेरी सबसे बड़ी ताक़त क्या है?", "What is my greatest strength?", "আমার সবচেয়ে বড় শক্তি কী?"), S.minor ? T("पढ़ाई में किस बात का ध्यान रखूँ?", "What should I mind in my studies?", "পড়াশোনায় কী খেয়াল রাখব?") : T("प्यार में मैं कैसा इंसान हूँ?", "What am I like in love?", "ভালোবাসায় আমি কেমন?")];
-      var o = { hand: S.hand, minor: S.minor }; P.talk({ host: $("#hrTalk"), kind: "palm", title: T("सब मिलाकर", "All together", "সব মিলিয়ে"), facts: function () { return H.facts(S.seen, P.lang, o); }, check: H.wrong, chips: c }); P.ga("palm_result", { n: r.length });
+      var o = { hand: S.hand, minor: S.minor }; P.talk({ host: $("#hrTalk"), kind: "palm", title: T("सब मिलाकर", "All together", "সব মিলিয়ে"), facts: function () { return H.facts(S.seen, P.lang, o); }, check: H.wrong, chips: c }); P.ga("palm_result", { n: r.length }); store();
     }
-    $("#hrAgain").addEventListener("click", function () { S.seen = {}; S.guess = {}; at = -1; $("#vsPh").innerHTML = ""; out.hidden = true; show(); start.scrollIntoView({ block: "start" }); });
+    $("#hrAgain").addEventListener("click", function () { S.seen = {}; S.guess = {}; first = null; at = -1; $("#vsPh").innerHTML = ""; out.hidden = true; show(); start.scrollIntoView({ block: "start" }); });
     out.querySelector("h2").focus({ preventScroll: true }); out.scrollIntoView({ block: "start" });
   }
 })();

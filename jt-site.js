@@ -6,7 +6,7 @@ window.JT_UPI = window.JT_UPI || { id: "8318513814@ptsbi", name: "Gyanendra Sing
 // Dec 2026: every payment goes straight to this UPI ID (QR / UPI app), no account balance. Set true to hide the UPI QR.
 window.JT_UPI_OFF = false;
 // New Year 2027: ₹27 for every instant report, only on 1 January 2027 (India time). The same dates and products stand in Code.gs (NY); shown by jt-newyear.js
-window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), end: Date.parse("2027-01-02T00:00:00+05:30"), inr: 27, products: ["kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem", "career", "gochar", "sadesati", "upay", "milan", "vsamay", "santan", "videsh", "shiksha", "upgrade", "family", "mahina", "mahinaek", "naam", "muhurat", "gift", "calendar", "aicall"], on: function (p) { var n = Date.now(); return n >= this.start && n < this.end && (!p || this.products.indexOf(p) >= 0); } };
+window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), end: Date.parse("2027-01-02T00:00:00+05:30"), inr: 27, products: ["vastu", "hasta", "kp", "nm", "sampurna", "mobile", "vp", "vivah", "prem", "career", "gochar", "sadesati", "upay", "milan", "vsamay", "santan", "videsh", "shiksha", "upgrade", "family", "mahina", "mahinaek", "naam", "muhurat", "gift", "calendar", "aicall"], on: function (p) { var n = Date.now(); return n >= this.start && n < this.end && (!p || this.products.indexOf(p) >= 0); } };
 (function () {
   "use strict";
   function menu() {
@@ -255,7 +255,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
     a15: "calla", a30: "callb", a60: "callc", v30: "videoa", v60: "videob", k30: "kpack", rem: "remedy", p1: "meet", p2: "visit" };
   function loadCheckout() {
     if (window.JTCheckout) return Promise.resolve(window.JTCheckout);
-    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=56"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = siteRoot() + "jt-checkout.js?v=57"; s.onload = function () { window.JTCheckout ? ok(window.JTCheckout) : no(); }; s.onerror = no; document.head.appendChild(s); });
   }
   function loadSlots() {
     if (window.JTSlots) return Promise.resolve(window.JTSlots);
@@ -790,7 +790,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=189"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=190"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -993,7 +993,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
 (function () { try { if (Date.now() >= window.JT_NY.end) return; var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-newyear.js?v=2"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
 
 /* referral link capture (?ref=) on any page */
-(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=56";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
+(function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=57";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 (function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=21";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
