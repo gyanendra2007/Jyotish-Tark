@@ -909,7 +909,7 @@
       if (ymo.length) { yin = ymo.some(function (m) { return m[0] <= yq * 12 + 12 && m[m.length - 1] >= yq * 12 + 1; }); short = yq + (yin ? " में अच्छे संकेत हैं। " : " सबसे मज़बूत साल नहीं दिखता। ") + short; care = "They asked about the year " + yq + "; this has just been answered. The reasons you give now belong to the period in the short answer, not to " + yq + (yin ? ". " : "; do not say which dasha runs in " + yq + ". ") + care; }
     }
     // "only yes or no": that and the best time, nothing after it
-    if (af && af.k === "yesno" && short && !young && !owe && !EN && !BN && !C.eng && /^(career|marriagetime|lovetime|money)$/.test(tp)) {
+    if (af && af.k === "yesno" && short && !young && !owe && !EN && !BN && !C.eng && /^(career|marriage|marriagetime|love|lovetime|money)$/.test(tp) && window.JTTruth && window.JTTruth.months(short).length) {
       var best = (short.replace(/^.*?। /, "").replace(/; (गोचर|प्रत्यंतर):.*$/, "").split(/;|।/)[0] || "").trim();
       C.told[tp] = 1; return reply({ ok: true, short_answer: sayYears((yq && !yin ? yq + " में नहीं की तरफ़ झुकाव है। " : "हाँ की तरफ़ झुकाव है। ") + best + "।"), how_to_use: "They asked for only yes or no. Say exactly this short_answer and stop: no reason, no advice, no question." });
     }
