@@ -5,15 +5,23 @@ from playwright.sync_api import sync_playwright
 U = "https://jyotishtark.in/"; Image.open("images/ui/hast-photo.webp").convert("RGB").resize((1000 + int(time.time()) % 40, 750)).save("/tmp/palm.jpg", quality=92)
 def shot(q, n, loc=None):
     b = (loc or q).screenshot(type="jpeg", quality=45); im = Image.open(io.BytesIO(b)); im.thumbnail((420, 900)); o = io.BytesIO(); im.save(o, "JPEG", quality=50); print("IMG:%s:%s" % (n, base64.b64encode(o.getvalue()).decode()))
+def shots(q):
+    for h, k in (("left", "front"), ("left", "turn"), ("right", "front")):
+        with q.expect_file_chooser() as fc: q.evaluate("document.querySelector('[data-h=%s][data-k=%s]').click()" % (h, k))
+        fc.value.set_files("/tmp/palm.jpg" if h == "left" else "/tmp/palm2.jpg"); q.wait_for_function("!/vp-w/.test(document.querySelector('.ps-m').innerHTML)", timeout=90000); print(h, k, q.inner_text(".ps-m"))
+    q.check("[name=hrHand][value=left]", force=True); q.evaluate("document.querySelector('.ps-go').click()")
+from PIL import ImageOps
+ImageOps.mirror(Image.open("/tmp/palm.jpg")).save("/tmp/palm2.jpg", quality=92)
 with sync_playwright() as p:
     for eng in ("chromium", "webkit"):
         try:
             b = getattr(p, eng).launch(**({"args": ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]} if eng == "chromium" else {})); dv = p.devices["iPhone 13"]; c = b.new_context(**dict({k: v for k, v in dv.items() if k != "default_browser_type"}, timezone_id="Asia/Kolkata")); q = c.new_page(); er = []; q.on("pageerror", lambda e: er.append(str(e)[:200])); seen = []
             q.on("response", lambda r: seen.append(r) if "googleusercontent" in r.url else None)
-            q.goto(U + "hast-rekha.html?t=%d" % time.time(), wait_until="load"); q.wait_for_timeout(2500); q.check("[name=hrAge][value=a]", force=True); q.check("#vsOk", force=True); t = time.time(); q.set_input_files("#vsFile", "/tmp/palm.jpg")
+            q.goto(U + "hast-rekha.html?t=%d" % time.time(), wait_until="load"); q.wait_for_timeout(2500); q.check("[name=hrAge][value=a]", force=True); q.check("#vsOk", force=True); t = time.time(); shots(q)
             q.wait_for_selector("#hrMap h2", timeout=80000); print("##", eng, "map after", round(time.time() - t, 1), "s:", q.inner_text("#hrMap h2"), q.inner_text(".pm-keys").replace("\n", " ") if q.locator(".pm-keys").count() else "(points by hand)")
             if q.locator(".pm-keys").count():
                 shot(q, eng + "_map"); q.evaluate("document.querySelector('.pm-ok').click()"); n = 0
+                q.wait_for_selector(".ps-ok", timeout=20000); q.wait_for_timeout(500); print("SIGNS", q.inner_text(".ps-c").replace("\n", " | ")); shot(q, eng + "_signs", q.locator(".ps-c")); q.evaluate("document.querySelector('.ps-ok').click()"); q.wait_for_timeout(800)
                 while not q.evaluate("document.querySelector('#hrStep').hidden") and n < 16: q.evaluate("document.querySelectorAll('#hrStep .hr-p button')[1].click()"); q.wait_for_timeout(200); n += 1
                 print("questions", n); q.wait_for_timeout(300); q.evaluate("(()=>{var i=document.querySelector('#hrBy');i.value='1999';i.dispatchEvent(new Event('input'))})()"); print("AGES", q.inner_text(".pm-age").replace("\n", " | ")[:900])
                 if eng == "chromium":
@@ -21,10 +29,6 @@ with sync_playwright() as p:
                     for i in range(2):
                         ch = q.locator(".vp-chips button").first.inner_text(); k = q.evaluate("document.querySelector('#hrTalk').innerText.length"); q.evaluate("document.querySelector('.vp-chips button').click()"); q.wait_for_timeout(24000); print("ASKED", ch, "\n", q.inner_text("#hrTalk")[-1900:])
                     pid = q.evaluate("(()=>{try{return JSON.parse(localStorage.getItem('jt-palm-pic')).k.length}catch(e){return 0}})()"); print("picture kept in the browser", pid)
-            q.evaluate("document.querySelector('#hrAdv .kn-btn').click()")
-            for k in range(10):
-                if k == 1: shot(q, eng + "_zoom")
-                q.evaluate("(()=>{var b=document.querySelector('#hrAdv [data-k]');if(%d)b.click();document.querySelector('#hrAdv [data-go=next]').click()})()" % (k in (0, 3, 6, 9))); q.wait_for_timeout(150)
             print("ADVANCED", q.inner_text("#hrAdv").replace("\n", " | ")[:700]); shot(q, eng + "_adv", q.locator("#hrAdv .pm-pic"))
             if eng == "chromium":
                 q.fill("#vpQ", "क्या मेरे हाथ में विदेश जाने की रेखा है?"); q.evaluate("document.querySelector('.vp-ask .kn-btn').click()"); q.wait_for_timeout(24000); print("ABROAD", q.inner_text("#hrTalk")[-900:])

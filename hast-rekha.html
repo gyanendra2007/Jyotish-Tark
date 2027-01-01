@@ -42,18 +42,19 @@
   <link rel="stylesheet" href="jt-report.css?v=1">
   <link rel="stylesheet" href="jt-kundali.css?v=3">
   <link rel="stylesheet" href="jt-milan.css?v=2">
-  <link rel="stylesheet" href="jt-vastu.css?v=7">
-  <script src="jt-site.js?v=323" defer></script>
-  <script src="palm-engine.js?v=2" defer></script>
+  <link rel="stylesheet" href="jt-vastu.css?v=8">
+  <script src="jt-site.js?v=324" defer></script>
+  <script src="palm-engine.js?v=3" defer></script>
   <script src="jt-vp.js?v=5" defer></script>
   <script src="jt-promo.js?v=10" defer></script>
   <script src="jt-checkout.js?v=57" defer></script>
   <script src="jt-vpr.js?v=4" defer></script>
   <script src="palm-signs.js?v=1" defer></script>
   <script src="jt-palm-map.js?v=2" defer></script>
-  <script src="jt-palm-adv.js?v=1" defer></script>
-  <script src="jt-hast.js?v=6" defer></script>
-  <script src="jt-hast-report.js?v=4" defer></script>
+  <script src="jt-palm-shots.js?v=1" defer></script>
+  <script src="jt-palm-adv.js?v=2" defer></script>
+  <script src="jt-hast.js?v=7" defer></script>
+  <script src="jt-hast-report.js?v=5" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -130,11 +131,11 @@ table.kp-t{width:100%;border-collapse:collapse;margin:10px 0}table.kp-t th{backg
     <div class="vp-hero" data-nodark><picture><source media="(min-width:700px)" srcset="images/ui/hast-hero.webp"><img src="images/ui/hast-hero-m.webp" alt="" width="900" height="1284" fetchpriority="high" data-nodark></picture><div><nav class="rs-crumb" aria-label="Breadcrumb"><a href="https://jyotishtark.in/">होम</a> / <a href="jyotish-calculators.html">ज्योतिष कैलकुलेटर</a> / <span>हस्त रेखा</span></nav><h1>हस्त रेखा<i> </i><span>फ़ोटो दीजिए, रेखाएँ उसी पर दिखेंगी</span></h1><p class="rp-lead">हर रेखा का अर्थ, और किस उम्र में क्या। फ़ोटो के बिना भी चलता है।</p></div></div>
     <section id="haath">
       <div id="hrStart" class="kn-f">
-        <fieldset class="kn-r"><legend>कौन सा हाथ?</legend><div class="kn-g two"><label><input type="radio" name="hrHand" value="left" autocomplete="off"><span>बायाँ</span></label><label><input type="radio" name="hrHand" value="right" checked autocomplete="off"><span>दायाँ</span></label></div><p class="kn-n">जिस हाथ से लिखते हैं, वही देखिए।</p></fieldset>
+        <fieldset class="kn-r"><legend>आप किस हाथ से लिखते हैं?</legend><div class="kn-g two"><label><input type="radio" name="hrHand" value="left" autocomplete="off"><span>बायाँ</span></label><label><input type="radio" name="hrHand" value="right" checked autocomplete="off"><span>दायाँ</span></label></div><p class="kn-n">यही मुख्य हाथ है: इससे आज और आगे का पढ़ा जाता है। दूसरा हाथ जन्म का स्वभाव बताता है।</p></fieldset>
         <fieldset class="kn-r"><legend>आपकी उम्र</legend><div class="kn-g two"><label><input type="radio" name="hrAge" value="a" autocomplete="off"><span>18 या ऊपर</span></label><label><input type="radio" name="hrAge" value="m" autocomplete="off"><span>18 से कम</span></label></div></fieldset>
-        <div class="hr-ph" id="hrPhoto" hidden><h2>अपनी हथेली की फ़ोटो दीजिए</h2><div><p>हथेली पूरी खोलकर, दिन की रोशनी में, ऊपर से। पाँचों उँगलियाँ दिखें। रेखाएँ आपकी फ़ोटो पर नापी जाएँगी, आप उन्हें ठीक भी कर सकते हैं।</p><img class="hr-ex" src="images/ui/hast-photo.webp" alt="ऐसी फ़ोटो लीजिए" width="800" height="600" loading="lazy">
+        <div class="hr-ph" id="hrPhoto" hidden><h2>दोनों हाथों की फ़ोटो दीजिए</h2><div><p>हथेली पूरी खोलकर, दिन की रोशनी में, ऊपर से। पाँचों उँगलियाँ दिखें। रेखाएँ आपकी फ़ोटो पर नापी जाएँगी, आप उन्हें ठीक भी कर सकते हैं।</p><img class="hr-ex" src="images/ui/hast-photo.webp" alt="ऐसी फ़ोटो लीजिए" width="800" height="600" loading="lazy">
           <label class="vp-con"><input type="checkbox" id="vsOk" autocomplete="off"><span>मैं <a href="terms-of-service.html#photo" target="_blank">नियम व शर्तों</a> से सहमत हूँ। फ़ोटो Google का AI पढ़ता है, और ज्योतिष तर्क उसे अपना सॉफ़्टवेयर सुधारने के लिए सहेजता है।</span></label>
-          <label class="kn-btn vp-file off" id="vsFileL"><span>फ़ोटो चुनिए</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="फ़ोटो चुनिए"></label><div id="vsPh" aria-live="polite"></div></div></div>
+          <label class="kn-btn vp-file off" id="vsFileL"><span>फ़ोटो चुनिए</span><input type="file" id="vsFile" accept="image/*" disabled aria-label="फ़ोटो चुनिए"></label><div id="vsPh" aria-live="polite"></div><div id="hrShots"></div></div></div>
         <p id="hrErr" class="kn-e" role="alert" hidden></p>
         <div class="gm-go"><button type="button" class="kn-btn" id="hrGo" data-b="बिना फ़ोटो, चित्रों से मिलाइए">शुरू कीजिए</button><p class="kn-n">मुफ़्त। जन्म तिथि या फ़ोन नंबर नहीं चाहिए।</p></div>
       </div>
