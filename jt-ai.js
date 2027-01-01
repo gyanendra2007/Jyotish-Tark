@@ -65,7 +65,7 @@
   var astro = [function () { return window.Astronomy; }, "astronomy.min.js?v=1"];
   function panchangReady() { return need([astro, [function () { return window.JTP; }, "panchang-engine.js?v=7"]]); }
   function chartReady() {
-    return need([astro, [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=3"],
+    return need([astro, [function () { return window.BirthChartCalculator; }, "birth-chart-calculator.js?v=4"],
       [function () { return window.JTKP; }, "kp-engine.js?v=4"], [function () { return window.JTKPX; }, "kp-extra.js?v=3"], [function () { return window.JTCalc; }, "jt-calc.js?v=8"]]);
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and

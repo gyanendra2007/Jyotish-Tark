@@ -404,7 +404,7 @@
   }
   function zoneFor(lat, lng, place) {
     const t = String(place || "").toLowerCase();
-    if (/\bindia\b|bharat/.test(t)) return "Asia/Kolkata";
+    if (/\bindia\b|\bbharat\b/.test(t)) return "Asia/Kolkata";   // not Bharatpur in Nepal
     if (/\busa\b|united states|america\b|\bus\b/.test(t) && typeof lat === "number") return usZone(lat, lng);
     if (/canada/.test(t) && typeof lat === "number") return caZone(lat, lng);
     if (/australia/.test(t) && typeof lat === "number") return auZone(lat, lng);

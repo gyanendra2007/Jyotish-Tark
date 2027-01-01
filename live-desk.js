@@ -601,7 +601,7 @@
   function cfg() { return { show: SEL, min: ls("jt_live_min") || "75", sp: String(speed()), voice: voice(), mu: ls("jt_live_mu") || "1", noex: ls("jt_live_noex") || "0", yt: ls("jt_live_yt") || "1", game: ls("jt_live_game") || "1", look: ls("jt_live_look") || "new", watch: ls("jt_live_watch") || "0", catch: ls("jt_live_catch") || "1" }; }
   function setCfg(v) { if (!v) return; ls("jt_live_min", v.min); ls("jt_live_sp" + KY, v.sp); ls("jt_live_voice" + KY, v.voice); ls("jt_live_mu", v.mu); ls("jt_live_noex", v.noex); if (v.game) ls("jt_live_game", v.game); ["look", "watch", "catch"].forEach(function (k) { if (v[k]) ls("jt_live_" + k, v[k]); }); if (scene && v.look) { Object.assign(scene, { look: look(), watch: v.watch === "1" ? 1 : 0, catch: v.catch === "0" ? 0 : 1 }); if (bc) bc.postMessage({ t: "s", s: scene }); } if (v.yt && v.yt !== (ls("jt_live_yt") || "1")) { ls("jt_live_yt", v.yt); ytSync(); } if (el) el.playbackRate = speed(); if (on) hum(v.mu !== "0"); }
   // VER: the page inside Streamlabs tells its number, so the desk sees when an old one is still running there. GO: a start is under way
-  var NF = 0, NE = "", VER = 29, GO = 0, VE = "", born = Date.now();
+  var NF = 0, NE = "", VER = 30, GO = 0, VE = "", born = Date.now();
   function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go" && c !== "start") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { GO = 0; top(); warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
   function stop() { paused = false; ending = true; t0 = -1e13; skip = true; hush(); }
   function pause(p) { paused = p; if (el) { if (paused) el.pause(); else if (src) el.play(); } top(); }
