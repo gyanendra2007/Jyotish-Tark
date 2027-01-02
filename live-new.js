@@ -40,7 +40,7 @@ window.JTNew = (function () {
   function lit(s) {
     var hd = s.hd, base = hd.asc || hd.moon, tx = (s.pt ? s.pt.see : /^(chart|gochar|intro|SUM|think)$/.test(s.k) && s.k !== "think" ? "" : s.text) || "", hs = {}, ps = ORD.filter(function (p) { return PX[p].test(tx); }), first = 0; HX.forEach(function (r, i) { if (r.test(tx)) { hs[i + 1] = 1; first = first || i + 1; } }); if (!first) ps.slice(0, 2).forEach(function (p) { var h = (hd.pl[p] - base + 12) % 12 + 1; hs[h] = 1; first = first || h; });
     M.querySelectorAll(".hs").forEach(function (e) { e.classList.toggle("on", !!hs[e.dataset.h]); });
-    var note = s.pt && s.pt.note, w = s.k === "chart" || s.k === "lagna" ? [hd.asc ? RN[hd.asc - 1] + " लग्न" : "चंद्र कुंडली", RN[hd.moon - 1] + " राशि"] : note ? [note] : [first ? HM[first - 1] : "", ps[0] ? PN[ps[0]][0] + ": " + PN[ps[0]][2] : ""]; if (!w.filter(Boolean).length && s.when) w = ["कब: " + s.when];
+    var note = s.pt && s.pt.note, w = s.k === "chart" || s.k === "lagna" || s.k === "trust" ? [hd.asc ? RN[hd.asc - 1] + " लग्न" : "चंद्र कुंडली", RN[hd.moon - 1] + " राशि"] : note ? [note] : [first ? HM[first - 1] : "", ps[0] ? PN[ps[0]][0] + ": " + PN[ps[0]][2] : ""]; if (!w.filter(Boolean).length && s.when) w = ["कब: " + s.when];
     var u = M.querySelector(".nw-u"), j = w.join("|"); if (u && u.dataset.j !== j) { u.dataset.j = j; u.className = "nw-c nw-u" + (note ? " one" : ""); u.innerHTML = w.filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(""); }
   }
   var MON = "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split(" "), mon = function (t) { var d = new Date(t); return MON[d.getMonth()] + " " + d.getFullYear(); };
@@ -64,6 +64,7 @@ window.JTNew = (function () {
     var s = cur; if (!s) return; var k = s.kind, q = s.q || "", w = [s.who, /^भाग/.test(s.h || "") ? s.h : ""].filter(Boolean).join(" · ");
     if (cutK) { put(cutK, cutK === "cq" ? TR ? TR.queue : queue : cutK === "ck" ? joint : cutK === "cc" ? TR ? TR.consult : consult : TR ? function () { return TR.ask(); } : ask); return; }
     if (k === "promo" && /^(हाथ और कुंडली|Hand and chart)/.test(q)) return put("hk" + q, joint);
+    if (k === "person" && s.k === "past" && s.past) return put("ps" + s.key, function () { var e = !!TR; return head(s.who, q) + '<div class="nw-ps"><p>' + (e ? "What the chart shows" : "कुंडली में यह समय दिखता है") + "</p><b>" + esc(s.past[0]) + "<i>" + (e ? "to" : "से") + "</i>" + esc(s.past[1]) + "</b><h3>" + esc(e ? s.past[2] : s.past[2] + " का मामला") + "</h3><p>" + (e ? "Was it a hard time?" : "क्या यह समय भारी था?") + "</p><div><span>" + (e ? "Yes" : "हाँ") + "</span><span>" + (e ? "No" : "नहीं") + "</span></div><p>" + (e ? "Write it in the chat" : "चैट में लिखिए") + "</p></div>"; });
     if (TR) return TR.paint(s);
     if (s.gv) return put("gv" + q + (s.gv.h || "") + (s.gv.z == null ? "" : s.gv.z), function () { return lesson(w, q, s.gv); });
     if (k === "person" && s.hd) { if (/^TIME/.test(s.k || "") && s.hd.dasha && s.hd.dasha.ad) return put("tm" + s.key, function () { return time(s); }); put("pr" + s.key, function () { return head(s.who, q) + '<div class="nw-k">' + chart(s.hd) + '</div><div class="nw-c nw-u"></div>' + face(); }); return lit(s); }

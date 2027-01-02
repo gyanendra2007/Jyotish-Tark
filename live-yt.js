@@ -241,6 +241,7 @@
       called: function (id) { if (!busy) return; Object.keys(S.ppl).forEach(function (w) { var p = S.ppl[w]; if (p.id === id && !p.told) { p.told = 1; tell(p, "now", null, true); } }); },
       // a short written answer beside the spoken one; numbers and questions about birth details go first, and there is a limit for one evening
       chat: function (t) { t = String(t || "").trim().slice(0, 190); S.ch = S.ch || 0; if (!busy || st.state !== "live" || t.length < 4 || out.length > 2 || S.ch >= 80 || Date.now() - (st.ch || 0) < 12000) return; S.ch++; st.ch = Date.now(); out.push(t); },
+      own: function (w, id) { var p = S.ppl[w]; return !!p && !!id && (p.id === id || p.was === id); },
       idOf: function (w) { var p = S.ppl[w]; return p && (p.was || p.id) || ""; },
       post: function (t) { if (busy && st.state === "live") out.unshift(t.slice(0, 196)); },
       _hear: hear, _s: function () { return S; }, _out: out

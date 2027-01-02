@@ -137,6 +137,27 @@
     }).then(function () { if (X.state === "voice") X.state = "ok"; paint(); return X; }).catch(function (e) { console.error(e); X.state = "err"; X.at = Date.now(); X.err = e && (e.error || e.message) || ""; paint(); return X; });
     return X.job;
   }
+  // ---------- first the person, then the answer (live-trust.js): the nature, and one past time only when the rules of the chart agree
+  var TS = window.JTTrust, LT = null, HUSH = {};
+  function trust(X) {
+    X.past = null; var o = X.w.d, l = X.w.lang; if (!TS || TA || X.w.example || l === "bn" || /^(ill|death|self)$/.test(X.care || "") || !o.time) return;
+    try { var M = o.time.split(":").map(Number), C = function (k) { var q = M[0] * 60 + M[1] + k, z = function (x) { return (x < 10 ? "0" : "") + x; }; return J.chart({ dob: o.dob, time: k ? z(Math.floor(q / 60)) + ":" + z(q % 60) : o.time, lat: o.lat, lng: o.lng, place: o.place }); }, m0 = M[0] * 60 + M[1]; if (m0 < 6 || m0 > 1433) return; X.past = TS.past(C(0), o, X.q, [-5, 5].map(function (k) { return C(k).c.cusps[1].sign; })); } catch (e) { console.warn("past", e); }
+  }
+  function aboutYou(X, own) {
+    var w = X.w, l = w.lang, e = l === "en" ? 1 : 0, h = X.hd, o = []; if (!TS || TA || !own || l === "bn" || /^(ill|death)$/.test(X.care || "")) return;
+    var c = [h.asc && TS.LAG[e][h.asc - 1], TS.MOON[e][h.moon - 1], LIB && LIB.nak && LIB.nak[h.nak - 1] && (e === (EN ? 1 : 0)) && LIB.nak[h.nak - 1].t].filter(Boolean); if (h.asc && LIB && LIB.gb && e === (EN ? 1 : 0)) ["Moon", OWN[h.asc]].forEach(function (p) { var g = LIB.gb[p + ((h.pl[p] - h.asc + 12) % 12 + 1)]; if (g && g.s) c.push(g.s); }); c.forEach(function (t) { if (o.length > 1) return; t = fresh(t); if (t.length > 50) o.push(t); });
+    if (!o.length) o.push(c[h.asc ? 1 : 0]);   // everything was said tonight already: a person is still not passed over
+    X.segs.push({ k: "trust", h: e ? "First, about you" : "पहले आपके बारे में", say: o.join(" "), gap: 500 });
+    var p = X.past; if (!p) return; var mo = function (ms) { return e ? (EV ? EV.MONTH[new Date(ms).getMonth()] : new Date(ms).toLocaleString("en", { month: "long" })) + " " + new Date(ms).getFullYear() : when(ms); }, x = { n: X.name, a: mo(p.start), b: mo(p.end), m: TS.AR[p.area][e], w: TS.WHAT[p.area][e], p: HP[p.lord][e], s: TS.SATW[p.sat][e] }, i = (Number(ls("jt_lv_ps" + KY)) || 0) % TS.SAY[e].length; ls("jt_lv_ps" + KY, String(i + 1));
+    X.segs.push({ k: "past", h: e ? "The past, test it yourself" : "बीता समय, ख़ुद परखिए", say: TS.SAY[e][i].replace(/\{(\w)\}/g, function (m, z) { return x[z]; }), past: [x.a, x.b, x.m], gap: 1600 });
+  }
+  // the yes or no of the person whose chart was just read: thanked aloud inside the reading, or in the chat when the reading is over
+  function trustSaid(e) {
+    if (!LT || Date.now() - LT.at > 420000 || LT.done) return; var X = LT.X, v = TS.yn(e.t); if (!v) return; if (!(YB && YB.own(e.who, X.w.id)) && String(e.name || "").split(" ")[0].toLowerCase() !== String(X.name).split(" ")[0].toLowerCase()) return;
+    LT.done = 1; HUSH[e.who] = Date.now(); var en = X.w.lang === "en" ? 1 : 0, a = (v > 0 ? TS.YES : TS.NO)[en], k = "jt_lv_yn" + (v > 0 ? 1 : 0) + KY, i = (Number(ls(k)) || 0) % a.length; ls(k, String(i + 1)); var t = a[i].replace("{n}", X.name); X.said = v;
+    if (now && now.id === X.w.id) X.rep = { k: "rep", h: en ? "From the chat" : "चैट से जवाब", say: t, gap: 500, job: null }, X.rep.job = say(t, X.w.lang, 40).then(function (b) { return X.rep.a = b; }), X.rep.job.catch(function () { X.rep = null; });
+    else if (YB) YB.chat(v > 0 ? en ? X.name + ", thank you, the past fits your chart." : X.name + " जी, बताने के लिए धन्यवाद। बीता समय मिल गया।" : en ? X.name + ", thank you for being honest. Please check your time of birth once more." : X.name + " जी, सच बताने के लिए धन्यवाद। जन्म का समय एक बार फिर जाँच लीजिए।");
+  }
   function prep(w, pr) {
     var X = P[w.id]; if (X && X.state !== "err") { if (pr) X.voice(pr); return X.job; }
     if (TA) return prepT(w, pr, X);
@@ -145,7 +166,7 @@
     paint();
     // about an illness the chat gives no chart facts at all; here the person's nature and strength are read, never the illness
     X.job = facts(w.d, X.care === "ill" ? "मेरा स्वभाव और मन की ताक़त कैसी है?" : X.q).then(function (f) {
-      X.hd = head(w.d, l); X.state = "write"; paint();
+      X.hd = head(w.d, l); trust(X); X.state = "write"; paint();
       var ask = { mode: "free", lang: l, q: X.q, name: X.name, gender: w.d.gender, married: w.d.married, timed: !!w.d.time, expert: f.expert, ctx: f.ctx, care: X.care, tv: 1, avoid: MEM.up.slice(-12).concat(MEM.by || []).join(" | ") }; ask.tv = 2;
       // written up to three times; the one with the fewest mistakes against our own calculation is kept
       var go = function (n) { return draft(ask, n === 1).then(function (r) { var o = months(f.A, f.ctx, r.s).concat(places(r.s, X.hd)), u = r.sure || []; if (!X.t || o.length + u.length < X.odd.length + X.sure.length) { X.t = r.s; X.odd = o; X.sure = u; } }, function (e) { if (!X.t) throw e; }).then(function () { return X.odd.length + X.sure.length && n < 2 ? go(n + 1) : null; }); };
@@ -199,7 +220,7 @@
       { k: "chart", h: L3(l, "आपकी कुंडली", "Your chart", "আপনার কুণ্ডলী"), say: !own || !HD.asc ? HD.say : (way("chart", null, l) + " " + way("fact", { l: (E1 ? J.RASHI_EN : J.RASHI)[HD.asc - 1], m: (E1 ? J.RASHI_EN : J.RASHI)[HD.moon - 1], n: (E1 ? EV.NAK : J.NAK)[HD.nak - 1] }, l) + (!dl ? "" : " " + (dl[0] === dl[1] ? E1 ? "The planet in charge of your life at present is " + HP[dl[0]][1] + ", in the long period and in the short one." : "अभी जीवन का जो दौर चल रहा है, उसे महादशा कहते हैं, और वह " + HP[dl[0]][0] + " का है।" : way("run", { a: HP[dl[0]][k], b: HP[dl[1]][k] }, l)))).trim() }];
     // the three points, each one explained in four steps: what is seen, what it means, how it looks in life, what to do
     var pts = [1, 2, 3].filter(function (n) { return X.t["SEE" + n] && X.t["MEAN" + n]; }), E = pts.length > 1 || k === 2 ? [] : k ? E1 ? extraEn(X) : [] : extra(X), put = function (n) { E.forEach(function (e) { if (e.after === n) X.segs.push(e); }); };
-    put("chart"); if (l === SHOW) { var hz = pts.length ? houseOf(X.t["SEE" + pts[0]]) : 0, tk1 = hz ? once("think", { h: E1 ? EV.HOU[hz] : HOU[hz] }) : once("think0", {}); if (tk1) X.segs.push({ k: "think", h: "", say: tk1, gap: 500 }); }
+    put("chart"); aboutYou(X, own); if (l === SHOW) { var hz = pts.length ? houseOf(X.t["SEE" + pts[0]]) : 0, tk1 = hz ? once("think", { h: E1 ? EV.HOU[hz] : HOU[hz] }) : once("think0", {}); if (tk1) X.segs.push({ k: "think", h: "", say: tk1, gap: 500 }); }
     if (pts.length) {
       X.segs.push({ k: "ANSWER", h: TL.ANSWER[k], say: uniq(X.t.ANSWER) });
       pts.forEach(function (n, i) { ["SEE", "MEAN", "LIFE", "DO"].forEach(function (z, j) { var y = X.t[z + n]; if (y) X.segs.push({ k: z + n, h: PT[i][k], say: (z === "SEE" && own ? way("p" + (i + 1), null, l) + " " : "") + uniq(y), show: y, pt: { n: i + 1, step: j, note: X.t["NOTE" + n] || "", see: X.t["SEE" + n] }, gap: j === 3 ? 650 : 320 }); }); });
@@ -322,6 +343,7 @@
    "jup": ["गुरु की बात करें, तो वे {b} घर में हैं।", "और गुरु {b} घर से गुज़र रहे हैं।", "वहीं गुरु का पड़ाव {b} घर है।", "गुरु इस समय {b} स्थान पर हैं।", "उधर गुरु {b} घर में चल रहे हैं।"],
    "end": ["{a} की महादशा {x} तक है। इसके अंदर {b} की अंतर्दशा {y} तक चलेगी।", "{x} तक {a} का बड़ा दौर है, और उसमें {b} का हिस्सा {y} तक।", "{b} का यह छोटा दौर {y} में पूरा होगा, जबकि {a} का बड़ा दौर {x} तक जाएगा।", "{y} तक {b} की अंतर्दशा रहेगी। बड़ी दशा {a} की है, जो {x} में बदलेगी।", "कैलेंडर में दो निशान लगाइए, {y}, जब {b} की अंतर्दशा पूरी होगी, और {x}, जब {a} की महादशा।"],
    "inv": ["अपनी कुंडली भी यहीं दिखाइए। लाइव चैट में अपना नाम, जन्म की तारीख़, समय, शहर और एक सवाल लिख दीजिए। चैट सबको दिखती है, इसलिए जो अपनी जानकारी निजी रखना चाहें, वे ज्योतिष तर्क डॉट इन, स्लैश लाइव पर भरें।",
+    "यहाँ जवाब से पहले आपका स्वभाव बताया जाता है। और जब कुंडली के कई नियम एक साथ मिलें, तो बीता हुआ कोई समय भी, ताकि आप ख़ुद परख सकें। जन्म की तारीख़, समय और शहर चैट में लिखिए।",
     "जो अभी-अभी जुड़े हैं, उन्हें नमस्कार। यहाँ कुंडली देखकर कारण के साथ उत्तर मिलता है। सवाल पूछना आसान है, जन्म की जानकारी चैट में लिख दीजिए, नंबर लग जाएगा।",
     "किसी को चैट में जन्म तारीख़ लिखने में झिझक हो, तो कोई बात नहीं। स्क्रीन पर ऊपर जो पता है, वहाँ फ़ॉर्म भर दीजिए। वहाँ की तारीख़ और समय किसी दर्शक को नहीं दिखते।",
     "नौकरी, शादी, पढ़ाई या घर, कोई भी एक बात चैट में लिखिए। साथ में तारीख़, समय और शहर ज़रूर हो, तभी कुंडली बन पाएगी।",
@@ -387,7 +409,7 @@
   function subNow(c) { var n = YB && YB.st.subs || 0, s0 = YB && YB.st.subs0 || 0, g = n ? [10, 25, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 25000, 50000, 100000].filter(function (z) { return z > n; })[0] : 0, W = FUN.subw, d = n - s0; bell(0.8); return seg({ k: "sub", h: d > 0 && s0 ? W.plus.replace("{d}", d) : "", say: c.say, a: c.a, gap: 900 }, { kind: "game", sub: W.btn, who: W.who, q: c.q, bars: g ? [{ t: W.t, n: n + " / " + g, w: n / g }] : [] }); }
   // somebody wrote in the chat: heard here (live-yt.js tells what it was), answered aloud with the name at the next pause
   function heard(e) {
-    if (!on || ending || ls("jt_live_talk") === "0") return; var n = e.name ? clean(e.name) : ""; if (!n || n.length < 2 || n !== String(e.name).trim() || n === "मित्र" || n === "friend") n = EN ? "friend" : "मित्र"; n = n.split(" ").slice(0, 2).join(" ").replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
+    if (!on || ending || ls("jt_live_talk") === "0") return; if (e.k === "talk" && Date.now() - (HUSH[e.who] || 0) < 3000) return; var n = e.name ? clean(e.name) : ""; if (!n || n.length < 2 || n !== String(e.name).trim() || n === "मित्र" || n === "friend") n = EN ? "friend" : "मित्र"; n = n.split(" ").slice(0, 2).join(" ").replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
     var w = e.who, l1 = GR0[w] = GR0[w] || {}, now0 = Date.now(), txt = clean(e.t || "").replace(/\d[\d\/:.\s-]{3,}\d/g, " ").trim().slice(0, 200); if ((l1.c || 0) > 40 || (e.k === "talk" && !txt)) return; if (l1[e.k] && e.k !== "talk" && now0 - l1[e.k] < 90000) return; l1[e.k] = now0; l1.c = (l1.c || 0) + 1;
     // two messages of one person that were not answered yet become one; nobody is passed over because he wrote a moment ago
     var pre = TQ.filter(function (z) { return z.who === w && z.k === "talk"; })[0]; if (e.k === "talk" && pre) { pre.t = (pre.t + ". " + txt).slice(-260); return talk(); }
@@ -518,13 +540,13 @@
   function seg(s, view) {
     keep(14);
     return gate().then(function () { if (!s.a && s.job && !s.bad) return Promise.race([s.job.catch(function () { /* left out */ }), wait(9000)]); }).then(function () {
-      if (skip || !on || !s.a) return; shown(Object.assign({ k: s.k, h: s.h, text: hour0(s.show || s.say), part: s.show && s.say ? Math.min(1, s.show.length / s.say.length) : 1, pt: s.pt || null }, s.v ? { tb: s.v, key2: s.note || "" } : {}, view)); if (s.fx && window.JTTarotFx) window.JTTarotFx.sounds(ac, an, [{ d: 9, fx: s.fx }]); var b0 = Date.now(); return play(s.a, s.slow).then(function () { return skip ? 0 : wait(Math.max(s.gap || 120, (s.min || 0) - (Date.now() - b0))); }); });
+      if (skip || !on || !s.a) return; shown(Object.assign({ k: s.k, h: s.h, text: hour0(s.show || s.say), part: s.show && s.say ? Math.min(1, s.show.length / s.say.length) : 1, pt: s.pt || null, past: s.past || null }, s.v ? { tb: s.v, key2: s.note || "" } : {}, view)); if (s.fx && window.JTTarotFx) window.JTTarotFx.sounds(ac, an, [{ d: 9, fx: s.fx }]); var b0 = Date.now(); return play(s.a, s.slow).then(function () { return skip ? 0 : wait(Math.max(s.gap || 120, (s.min || 0) - (Date.now() - b0))); }); });
   }
   function each(a, f) { return a.reduce(function (p, x) { return p.then(function () { return f(x); }); }, Promise.resolve()); }
   function person(X) {
     var w = X.w, real = !w.example; now = w; skip = false; if (real) { set(w.id, "now"); beat(w.no); if (YB) YB.called(w.id); } top(); paint(); bell(0.7);
     var l = w.lang, who = real ? L3(l, "नंबर ", "Number ", "নম্বর ") + w.no + " · " + X.name : EN ? EW.ex : "उदाहरण कुंडली, असली व्यक्ति नहीं";
-    return each(X.segs, function (s) { var m0 = !skip && /^(ANSWER|SEE\d|OPEN\d|SUM|bye)$/.test(s.k) ? mineNow() : null; return (m0 || Promise.resolve()).then(function () { return seg(s, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: TA ? s.lean || "" : /^(intro|chart|lagna|nak)$/.test(s.k) ? "" : String(X.t.WHEN || "").replace(/\s*\(.*$/, "") }); }); }).then(function () { now = null; skip = false; if (real && ending) { set(w.id, "wait"); } else if (real) { spoken++; RD[w.id] = (X.show + " -> " + (X.t.ANSWER || X.t.SUM || "")).replace(/[*_]/g, "").slice(0, 320); afterP = Date.now(); gone[w.id] = 1; set(w.id, "done"); LINE = LINE.filter(function (z) { return z.id !== w.id; }); delete P[w.id]; } top(); paint(); });
+    return each(X.segs, function (s) { if (s.k === "past" && real && !skip) { LT = { X: X, at: Date.now() }; if (YB) YB.post(l === "en" ? X.name + ", was " + s.past[2] + " difficult from " + s.past[0] + " to " + s.past[1] + "? Write yes or no." : X.name + " जी, क्या " + s.past[0] + " से " + s.past[1] + " के बीच " + s.past[2] + " के मामले में समय भारी था? हाँ या नहीं लिखिए।"); } var r0 = !skip && s.k !== "past" && X.rep && X.rep.a && !X.rep.ok ? (X.rep.ok = 1, seg(X.rep, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: "" })) : null; if (r0) return r0.then(function () { return one(s); }); return one(s); function one(s) { var m0 = !skip && /^(ANSWER|SEE\d|OPEN\d|SUM|bye)$/.test(s.k) ? mineNow() : null; return (m0 || Promise.resolve()).then(function () { return seg(s, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: TA ? s.lean || "" : /^(intro|chart|lagna|nak|trust|past|rep)$/.test(s.k) ? "" : String(X.t.WHEN || "").replace(/\s*\(.*$/, "") }); }); } }).then(function () { now = null; skip = false; if (real && ending) { set(w.id, "wait"); } else if (real) { spoken++; RD[w.id] = (X.show + " -> " + (X.t.ANSWER || X.t.SUM || "")).replace(/[*_]/g, "").slice(0, 320); afterP = Date.now(); gone[w.id] = 1; set(w.id, "done"); LINE = LINE.filter(function (z) { return z.id !== w.id; }); delete P[w.id]; } top(); paint(); });
   }
   function piece(z) {
     var u = z.u, c = z.c; if (u.i === 1) { if (u.mark) u.mark(); if (u.id) { MEM.u[u.id] = 1; remember(); } } skip = false;
@@ -601,7 +623,7 @@
   function cfg() { return { show: SEL, min: ls("jt_live_min") || "75", sp: String(speed()), voice: voice(), mu: ls("jt_live_mu") || "1", noex: ls("jt_live_noex") || "0", yt: ls("jt_live_yt") || "1", game: ls("jt_live_game") || "1", look: ls("jt_live_look") || "new", watch: ls("jt_live_watch") || "0", catch: ls("jt_live_catch") || "1" }; }
   function setCfg(v) { if (!v) return; ls("jt_live_min", v.min); ls("jt_live_sp" + KY, v.sp); ls("jt_live_voice" + KY, v.voice); ls("jt_live_mu", v.mu); ls("jt_live_noex", v.noex); if (v.game) ls("jt_live_game", v.game); ["look", "watch", "catch"].forEach(function (k) { if (v[k]) ls("jt_live_" + k, v[k]); }); if (scene && v.look) { Object.assign(scene, { look: look(), watch: v.watch === "1" ? 1 : 0, catch: v.catch === "0" ? 0 : 1 }); if (bc) bc.postMessage({ t: "s", s: scene }); } if (v.yt && v.yt !== (ls("jt_live_yt") || "1")) { ls("jt_live_yt", v.yt); ytSync(); } if (el) el.playbackRate = speed(); if (on) hum(v.mu !== "0"); }
   // VER: the page inside Streamlabs tells its number, so the desk sees when an old one is still running there. GO: a start is under way
-  var NF = 0, NE = "", VER = 31, GO = 0, VE = "", born = Date.now();
+  var NF = 0, NE = "", VER = 32, GO = 0, VE = "", born = Date.now();
   function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go" && c !== "start") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { GO = 0; top(); warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
   function stop() { paused = false; ending = true; t0 = -1e13; skip = true; hush(); }
   function pause(p) { paused = p; if (el) { if (paused) el.pause(); else if (src) el.play(); } top(); }
@@ -620,7 +642,7 @@
 
   // ---------- the YouTube chat (live-yt.js); it works where the show runs, the desk shows how it stands
   function ytApi(op, d) { return api("ytbot", Object.assign({ op: op, ch: SHOW }, d || {})); }   // Hindi shows and English shows have their own channel
-  var CH = EN ? "English" : "हिंदी", ytI = null, YB = window.JTLiveYT ? window.JTLiveYT({ lang: SHOW, tarot: TA ? EV : null, link: LINK, talk: function (e) { heard(e); }, seen: function (e) { if (on) lit(e); }, boss: function (t) { mine(t); }, api: function (op, d) { return ytApi(op, d); }, join: function (d) { return line("join", d); }, fix: function (id, d) { if (now && now.id === id) return Promise.reject({ error: "now" }); return line("edit", Object.assign({ id: id }, d)).then(function () { delete P[id]; return load(); }); }, line: due0, on: function () { return on && !ending; }, later: later, care: care, game: function (m) { return (!!GM && GM.hear(m)) || (!!grah(m.t) && !(EN && !TA && /\b(19|20)\d\d\b/.test(m.t)) && !(LQ && Date.now() - LQ.at < 120000 && /राम/.test(LQ.q))); }, done: function () { load(); }, alarm: function (n, t) { warn("YouTube चैट में " + n + " ने बहुत दुख की बात लिखी है: “" + t.slice(0, 120) + "”। चैट में 14416 का नंबर दे दिया है, आप भी उनसे बात कीजिए।"); } }) : null;
+  var CH = EN ? "English" : "हिंदी", ytI = null, YB = window.JTLiveYT ? window.JTLiveYT({ lang: SHOW, tarot: TA ? EV : null, link: LINK, talk: function (e) { heard(e); }, seen: function (e) { if (on) { trustSaid(e); lit(e); } }, boss: function (t) { mine(t); }, api: function (op, d) { return ytApi(op, d); }, join: function (d) { return line("join", d); }, fix: function (id, d) { if (now && now.id === id) return Promise.reject({ error: "now" }); return line("edit", Object.assign({ id: id }, d)).then(function () { delete P[id]; return load(); }); }, line: due0, on: function () { return on && !ending; }, later: later, care: care, game: function (m) { return (!!GM && GM.hear(m)) || (!!grah(m.t) && !(EN && !TA && /\b(19|20)\d\d\b/.test(m.t)) && !(LQ && Date.now() - LQ.at < 120000 && /राम/.test(LQ.q))); }, done: function () { load(); }, alarm: function (n, t) { warn("YouTube चैट में " + n + " ने बहुत दुख की बात लिखी है: “" + t.slice(0, 120) + "”। चैट में 14416 का नंबर दे दिया है, आप भी उनसे बात कीजिए।"); } }) : null;
   function due0() { return LINE.filter(function (w) { return w.status === "wait"; }); }
   function ytSync() { if (!YB || far() || !can()) { if (YB) YB.stop(); return; } if (ls("jt_live_yt") === "0") return YB.stop(); ytApi("state").then(function (r) { YB.st.name = r.name; if (r.linked) YB.start(); else { YB.stop(); YB.st.state = "unlinked"; } }).catch(function () { later(ytSync, 30000); }); }
   function ytPaint() {
