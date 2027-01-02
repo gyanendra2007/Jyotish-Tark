@@ -87,7 +87,7 @@
     }).filter(function (z) { return z.len > (small || 0.05); });
     // the fine even stripes of the skin (as on a finger print) are no lines: many neighbours, same direction, same distance
     out.forEach(function (z) { var m = z.p[z.p.length >> 1], n = 0; if (z.s > 0.72 || z.len > 0.22) return; out.forEach(function (w) { if (w === z || w.len > 0.25) return; var d = Math.abs(w.ang - z.ang) % 180; if (d > 90) d = 180 - d; if (d > 15) return; if (dist(w.p, m) < 0.034) n++; }); z.hatch = n >= 3; });
-    return { q: q, skin: S, segs: out.filter(function (z) { return !z.hatch; }) };
+    return { q: q, skin: S, R: R, segs: out.filter(function (z) { return !z.hatch; }) };
   }
   // ---------- names by geometry ----------
   function dist(P, p) { var m = 9; for (var i = 1; i < P.length; i++) { var a = P[i - 1], b = P[i], vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(a[0] + t * vx - p[0], a[1] + t * vy - p[1]); if (d < m) m = d; } return m; }
@@ -100,7 +100,7 @@
   function signs(g, m) {
     var A = g.segs.filter(function (s) { return !s.on && !["heart", "head", "life", "fate", "sun"].some(function (k) { return m[k] && s.p.filter(function (p) { return dist(m[k], p) < 0.026; }).length > 0.6 * s.p.length; }); }).map(function (s) { var a = s.ang; if (a > 90) a -= 180; if (a <= -90) a += 180; return { p: s.p, len: s.len, s: s.s, a: a, bow: s.len / Math.max(0.01, s.chord), main: s.main }; }), o = [], life = m.life || [[-0.34, 0.15], [-0.16, 0.22], [-0.05, 0.42], [0, 0.66], [-0.02, 0.88]], head = m.head, heart = m.heart;
     var pick = function (r, f) { return A.filter(function (s) { return inside(s, r) && f(s) && !s.p.every(function (p) { return p[1] < -0.12 + Math.max(0, p[0]) * 0.5; }); }).sort(function (a, b) { return b.s * b.len - a.s * a.len; }); };
-    var put = function (id, L, k, age) { if (!L.length) return; var s = L.reduce(function (a, b) { return a + b.s; }, 0) / L.length; o.push({ id: id, s: Math.round(Math.min(1, s * (k || 1)) * 100) / 100, L: L.map(function (x) { return x.p; }), age: age }); };
+    var put = function (id, L, k, age, pt) { if (!L.length) return; var s = L.reduce(function (a, b) { return a + b.s; }, 0) / L.length; o.push({ id: id, s: Math.round(Math.min(1, s * (k || 1)) * 100) / 100, L: L.map(function (x) { return x.p; }), age: age, pt: pt }); };
     var upr = function (s) { return Math.abs(s.a) > 58; }, flat = function (s) { return Math.abs(s.a) < 36; };
     var hy = function (x) { var y = heart ? yAt(heart, x) : null; return y === null ? 0.1 + Math.max(0, x) * 0.62 : y; }, above = function (s, d) { return s.p.every(function (p) { return p[1] < hy(p[0]) - (d || 0); }); };
     // along and from the life line
@@ -108,17 +108,27 @@
     var on = function (p) { var b = 9, at0 = 0; for (var i = 1; i < life.length; i++) for (var t = 0; t <= 1; t += 0.1) { var d = Math.hypot(life[i - 1][0] + t * (life[i][0] - life[i - 1][0]) - p[0], life[i - 1][1] + t * (life[i][1] - life[i - 1][1]) - p[1]); if (d < b) { b = d; at0 = (L0[i - 1] + t * (L0[i] - L0[i - 1])) / T; } } return [b, at0]; };
     var age = function (f) { return f < 0.5 ? 72 * f : 36 + (f - 0.5) * 68; }, left = function (p) { var x = null; for (var i = 1; i < life.length; i++) { var a = life[i - 1], b = life[i]; if (p[1] >= Math.min(a[1], b[1]) && p[1] <= Math.max(a[1], b[1]) && a[1] !== b[1]) x = Math.max(x === null ? -9 : x, a[0] + (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1])); } return x === null ? 0 : x - p[0]; };
     // one end on a line, the other away from it: a branch. f: what the free end must be
-    var bran = function (P, f) { return !P ? [] : A.filter(function (s) { var a = s.p[0], b = s.p[s.p.length - 1], x = dist(P, a), y = dist(P, b), o = x < y ? a : b, e = o === a ? b : a; return Math.min(x, y) < 0.034 && Math.max(x, y) > 0.045 && f(o, e, s); }).sort(function (a, b) { return b.s * b.len - a.s * a.len; }); };
+    var bran = function (P, f) { return !P ? [] : A.filter(function (s) { var a = s.p[0], b = s.p[s.p.length - 1], x = dist(P, a), y = dist(P, b), o = x < y ? a : b, e = o === a ? b : a; s.meet = o; return Math.min(x, y) < 0.034 && Math.max(x, y) > 0.045 && f(o, e, s); }).sort(function (a, b) { return b.s * b.len - a.s * a.len; }); };
+    var one = function (id, L) { L = L.slice(0, 1); if (L.length) put(id, L, 1, null, L[0].meet); };
     var hf = bran(head, function (o, e, s) { return o[0] > -0.06 && o[0] < 0.3 && e[0] > o[0] + 0.05 && e[1] > o[1] + 0.07 && e[1] > yAtN(head, e[0]) + 0.04 && s.len > 0.13 && s.s > 0.5; }); put("head_fork", hf.slice(0, 1));
     put("heart_fork", bran(heart, function (o, e, s) { return o[0] < 0.13 && e[0] < o[0] - 0.03 && e[1] < o[1] - 0.04 && e[1] > -0.07 && s.len > 0.08 && s.s > 0.5; }).slice(0, 1));
     put("heart_low", bran(heart, function (o, e, s) { return o[0] < 0.2 && e[0] < -0.17 && e[1] > 0.03 && s.len > 0.17 && s.s > 0.5; }).slice(0, 1));
-    put("fate_sun", bran(m.fate, function (o, e, s) { return o[1] < 0.75 && e[0] > 0.11 && e[0] < 0.3 && e[1] < 0.16 && e[1] < o[1] - 0.1 && s.s > 0.5; }).slice(0, 1));
-    put("fate_guru", bran(m.fate, function (o, e, s) { return o[1] < 0.75 && e[0] < -0.13 && e[1] < 0.1 && e[1] > -0.03 && s.bow < 1.08 && o[1] > 0.14 && s.len > 0.1 && s.s > 0.5; }).slice(0, 1));
+    one("fate_sun", bran(m.fate, function (o, e, s) { return o[1] < 0.75 && e[0] > 0.11 && e[0] < 0.3 && e[1] < 0.16 && e[1] < o[1] - 0.1 && s.s > 0.5; }));
+    one("fate_guru", bran(m.fate, function (o, e, s) { return o[1] < 0.75 && e[0] < -0.13 && e[1] < 0.1 && e[1] > -0.03 && s.bow < 1.08 && o[1] > 0.14 && s.len > 0.1 && s.s > 0.5; }));
     put("fate_two", m.fate ? A.filter(function (s) { if (hf[0] === s || s.len < 0.17 || s.s < 0.5 || Math.abs(s.a) < 55) return false; var d = s.p.map(function (p) { return dist(m.fate, p); }); return Math.max.apply(null, d) < 0.085 && Math.min.apply(null, d) > 0.016 && dist(life, s.p[s.p.length >> 1]) > 0.03; }).sort(function (a, b) { return b.s * b.len - a.s * a.len; }).slice(0, 1) : []);
+    // a second line close beside the head line
+    put("head_two", head ? A.filter(function (s) { if (s.len < 0.19 || s.s < 0.5 || s === hf[0]) return false; var d = s.p.map(function (p) { return dist(head, p); }), m = s.p[s.p.length >> 1]; return Math.abs(d[0] - d[d.length - 1]) < 0.022 && Math.max.apply(null, d) < 0.06 && Math.min.apply(null, d) > 0.012 && m[0] > -0.12 && turn(s.a, 35) < 32; }).sort(function (a, b) { return b.s * b.len - a.s * a.len; }).slice(0, 1) : []);
+    // branches of the head line that rise towards a mount
+    [["head_guru", -0.4, -0.13, 0.1], ["head_sun", 0.12, 0.3, 0.17], ["head_budh", 0.3, 0.52, 0.3]].forEach(function (z) { put(z[0], bran(head, function (o, e, s) { return o[0] > -0.28 && e[0] > z[1] && e[0] < z[2] && e[1] < z[3] && e[1] > -0.06 && e[1] < o[1] - 0.09 && s.len > 0.12 && s.s > 0.55 && s.bow < 1.12 && Math.abs(s.a) > 30; }).slice(0, 1)); });
+    // a line that comes from the outer lower palm and meets the fate line: a person who enters the road of work and life
+    one("moon_join", bran(m.fate, function (o, e, s) { return o[1] > 0.14 && o[1] < 0.82 && e[0] > o[0] + 0.08 && e[1] > o[1] + 0.09 && e[0] > 0.14 && s.len > 0.13 && s.s > 0.5 && s.bow < 1.14 && hf.indexOf(s) < 0; }));
+    // from the wrist up into the Moon
+    put("tr_wrist", A.filter(function (s) { var a = s.p[0], b = s.p[s.p.length - 1], lo = a[1] > b[1] ? a : b, hi = lo === a ? b : a; return s.len > 0.15 && s.s > 0.5 && lo[1] > 0.9 && lo[0] > -0.02 && hi[0] > 0.15 && hi[1] < 0.83 && s.bow < 1.15; }).sort(function (a, b) { return b.s * b.len - a.s * a.len; }).slice(0, 1));
     // mounts
-    var v = pick([0.1, -0.1, 0.3, 0.24], function (s) { return upr(s) && s.len > 0.06 && s.s > 0.5; }); if (v.length > 1) put("sun_v", v.slice(0, 4));
+    var v = pick([0.1, -0.1, 0.3, 0.24], function (s) { return upr(s) && s.len > 0.06 && s.s > 0.5; }); if (v.length > 1) put("sun_v", v.slice(0, 4)); else if (v.length === 1 && v[0].len > 0.1 && v[0].s > 0.6) put("sun_one", v);
     v = pick([-0.1, -0.11, 0.09, 0.14], function (s) { return upr(s) && s.len > 0.1 && s.s > 0.5; }); if (v.length && v.length < 4) put("shani_v", v.slice(0, 1));
-    v = pick([0.28, -0.02, 0.5, 0.33], function (s) { return Math.abs(s.a) > 48 && s.len > 0.055 && s.s > 0.42 && above(s); }); if (v.length > 2) put("budh_v", v.slice(0, 5));
+    v = pick([0.28, -0.02, 0.5, 0.33], function (s) { return Math.abs(s.a) > 48 && s.len > 0.055 && s.s > 0.42 && above(s); }); if (v.length > 2) put("budh_v", v.slice(0, 5)); else if (v.length === 1 && v[0].len > 0.09 && v[0].s > 0.6) put("budh_one", v);
+    v = pick([-0.38, -0.09, -0.14, 0.15], function (s) { return Math.abs(s.a) > 62 && s.len > 0.12 && s.s > 0.6; }); if (v.length === 1) put("guru_v", v);
     [["guru", [-0.42, -0.08, -0.13, 0.16]], ["sun", [0.08, -0.08, 0.31, 0.17]], ["mid", null]].forEach(function (z) {
       var C = z[1] ? pick(z[1], function (s) { return s.len > 0.055 && s.s > 0.5; }) : A.filter(function (s) { return s.len > 0.07 && s.s > 0.5 && heart && head && s.p.every(function (p) { var a = yAt(heart, p[0]), b = yAt(head, p[0]); return a !== null && b !== null && p[1] > a + 0.005 && p[1] < b - 0.005; }); }), bestC = null;
       for (var i = 0; i < C.length; i++) for (var j = i + 1; j < C.length; j++) { if (turn(C[i].a, C[j].a) < 42) continue; var q = cross(C[i].p, C[j].p); if (!q) continue; var ends = [C[i], C[j]].every(function (s) { var a = s.p[0], b = s.p[s.p.length - 1]; return Math.min(Math.hypot(a[0] - q[0], a[1] - q[1]), Math.hypot(b[0] - q[0], b[1] - q[1])) > 0.018; }); if (!ends) continue; var third = C.filter(function (s, k) { return k !== i && k !== j && turn(s.a, C[i].a) > 22 && turn(s.a, C[j].a) > 22 && dist(s.p, q) < 0.014; }); var w = (C[i].s + C[j].s) * (third.length ? 2 : 1); if (!bestC || w > bestC.w) bestC = { w: w, L: [C[i], C[j]].concat(third.slice(0, 1)) }; }
@@ -131,6 +141,7 @@
     var bu = A.filter(function (s) { return s.len > 0.2 && s.s > 0.5 && s.a < -32 && s.a > -84 && inside(s, [0.02, 0.16, 0.52, 0.95], 0.85) && left(s.p[s.p.length >> 1]) < -0.12; }).sort(function (a, b) { return b.len * b.s - a.len * a.s; }).slice(0, 1);
     var bow = bu.length && bu[0].bow > 1.07 && bu[0].p[0][0] > 0.24; if (bow) put("intuit", bu); else put("budh", bu);
     if (bu.length && head && m.fate) { var a1 = cross(bu[0].p, head), a2 = cross(bu[0].p, m.fate), a3 = cross(head, m.fate); if (a1 && a2 && a3) put("money_tri", bu); }
+    if (bu.length && head && m.life) { var g1 = cross(bu[0].p, head), lw = bu[0].p[0][1] > bu[0].p[bu[0].p.length - 1][1] ? bu[0].p[0] : bu[0].p[bu[0].p.length - 1]; if (g1 && on(lw)[0] < 0.07) put("tri_great", bu); }
     // outer lower palm: creases that come in from the edge
     var edge = function (y) { var x0 = 0.3, i, r = Math.round((y - Y0) * U) * W; for (i = Math.round((x0 - X0) * U); i < W - 2; i++) if (g.skin[r + i] < 0.5) break; return i / U + X0; };
     var tr = pick([0.12, 0.47, 0.66, 0.98], function (s) { return Math.abs(s.a) < 32 && s.len > 0.065 && s.s > 0.5 && s.bow < 1.12; }).filter(function (s) { var e = s.p[0][0] > s.p[s.p.length - 1][0] ? s.p[0] : s.p[s.p.length - 1]; var n = e === s.p[0] ? s.p[s.p.length - 1] : s.p[0]; return edge(e[1]) - e[0] < 0.085 && hf.indexOf(s) < 0 && (!head || dist(head, n) > 0.085); });
@@ -141,13 +152,14 @@
     if (ri.length) put("rise", ri, 1, ri.map(function (s) { return Math.round(age(s.f)); }));
     put("life_out", A.filter(function (s) { if (s.len < 0.13 || s.s < 0.5) return false; var a = s.p[0], b = s.p[s.p.length - 1], up = a[1] < b[1] ? a : b, dn = up === a ? b : a, q = on(up); return (!m.fate || s.p.filter(function (p) { return dist(m.fate, p) < 0.045; }).length < 0.4 * s.p.length) && q[0] < 0.03 && q[1] > 0.45 && dn[0] > up[0] + 0.04 && left(dn) < -0.03; }).sort(function (a, b) { return b.s * b.len - a.s * a.len; }).slice(0, 1));
     put("wrist3", A.filter(function (s) { return s.len > 0.3 && s.s > 0.55 && Math.abs(s.a) < 22 && inside(s, [-0.5, 0.98, 0.5, 1.2], 0.85); }).sort(function (a, b) { return b.len - a.len; }).slice(0, 3));
-    return o;
+    // one crease, one name (figures made of several lines may share theirs)
+    var used = []; return o.filter(function (q) { if (/cross|star|tri|trn|mystic/.test(q.id) || q.L.length > 1) return true; if (used.indexOf(q.L[0]) >= 0) return false; used.push(q.L[0]); return true; });
   }
   // two photos of one hand: what both show in the same place is sure; what only one shows must be strong
   function both(a, b) {
     if (!b) return a.filter(function (x) { return x.s >= 0.55; }); var used = {}, mid = function (x) { var p = x.L[0]; return p[p.length >> 1]; };
-    var o = a.map(function (x) { var y = b.filter(function (z) { return z.id === x.id && Math.hypot(mid(z)[0] - mid(x)[0], mid(z)[1] - mid(x)[1]) < 0.13; })[0]; if (y) used[x.id] = 1; return { id: x.id, s: y ? Math.max(x.s, y.s) : x.s, L: x.L, age: x.age, M: x.M, cv: x.cv, two: y ? 1 : 0 }; }).filter(function (x) { return x.two || x.s >= 0.66; });
-    b.forEach(function (y) { if (!a.some(function (x) { return x.id === y.id; }) && y.s >= 0.66) o.push({ id: y.id, s: y.s, L: y.L, age: y.age, M: y.M, cv: y.cv, two: 0 }); }); return o;
+    var o = a.map(function (x) { var y = b.filter(function (z) { return z.id === x.id && Math.hypot(mid(z)[0] - mid(x)[0], mid(z)[1] - mid(x)[1]) < 0.13; })[0]; if (y) used[x.id] = 1; return { id: x.id, s: y ? Math.max(x.s, y.s) : x.s, L: x.L, age: x.age, pt: x.pt, M: x.M, cv: x.cv, two: y ? 1 : 0 }; }).filter(function (x) { return x.two || x.s >= 0.66; });
+    b.forEach(function (y) { if (!a.some(function (x) { return x.id === y.id; }) && y.s >= 0.66) o.push({ id: y.id, s: y.s, L: y.L, age: y.age, pt: y.pt, M: y.M, cv: y.cv, two: 0 }); }); return o;
   }
   // the edge of the hand under the little finger, in a photo taken from the side. P: 21 joints. The same frame, laid on the line little finger base -> wrist
   function edgeM(P) {
@@ -167,7 +179,7 @@
     return out;
   }
   var EDGE = [0.28, -0.06, 0.76, 0.56];
-  function rim(g, data, heart, top, step) {
+  function rim(g, data, heart, top, step, root) {
     if (step) step(); view(EDGE, ZU); var O = outline(data), Q = new Float32Array(N), yy, xx; for (yy = 0; yy < H; yy++) for (xx = 0; xx < W; xx++) Q[yy * W + xx] = xx < O[yy] - 32 ? 1 : xx < O[yy] - 5 ? 0.7 : 0; var eh = H, L = look1(data, {}, 0.03, g.q, Q).segs; view(FULL, 900);
     var a = heart && (heart[0][0] > heart[heart.length - 1][0] ? heart[0] : heart[heart.length - 1]), b = heart && (a === heart[0] ? heart[1] : heart[heart.length - 2]), slope = a ? Math.max(0, Math.min(0.9, (a[1] - b[1]) / Math.max(0.02, a[0] - b[0]))) : 0.4, hy = function (x) { return a ? a[1] + (x - a[0]) * slope * 0.6 : top + 0.3; };
     var M = L.map(function (s) { var t = s.ang; if (t > 90) t -= 180; if (t <= -90) t += 180; var e = s.p[0][0] > s.p[s.p.length - 1][0] ? s.p[0] : s.p[s.p.length - 1]; return { p: s.p, len: s.len, s: s.s, a: t, e: e, mid: s.p[s.p.length >> 1], chord: s.chord }; });
@@ -180,7 +192,8 @@
     // two strands of one crease count once
     F = F.filter(function (s, i) { return !F.slice(0, i).some(function (t) { return Math.abs(t.e[1] - s.e[1]) < 0.022; }); }); F = F.filter(function (s) { return s === F[0] || s.gap < 0.018 && s.s * s.len > 0.3 * F[0].s * F[0].len; }).slice(0, 4);
     g.rim = { top: top, hy: hy(0.5), n: M.length, M: M, O: O, F: F }; if (!F.length) return [];
-    var m = F[0], f = (1 - m.f) / 0.67, o = [{ id: F.length > 1 ? "mar_many" : "mar_one", s: Math.min(1, m.s), L: F.map(function (x) { return x.p; }), n: F.length, aff: f < 0.42 ? "low" : f < 0.64 ? "mid" : "high" }]; if (m.len > 0.16) o.push({ id: "mar_long", s: Math.min(1, m.s), L: [m.p] });
+    // its height between the heart line (0) and the root of the finger (1); the knuckle moves less with the spread of the finger than the crease does
+    var m = F[0], h9 = hy(m.e[0]), f = root && h9 - root > 0.1 ? Math.min(1, Math.max(0, (h9 - m.e[1]) / (h9 - root) / 1.1)) : (1 - m.f) / 0.67, o = [{ id: F.length > 1 ? "mar_many" : "mar_one", s: Math.min(1, m.s), L: F.map(function (x) { return x.p; }), n: F.length, aff: f < 0.42 ? "low" : f < 0.64 ? "mid" : "high", age: Math.round(f < 0.42 ? 18 + f * 23.8 : f < 0.64 ? 28 + (f - 0.42) * 36.4 : 36 + (f - 0.64) * 33) }]; if (m.len > 0.16) o.push({ id: "mar_long", s: Math.min(1, m.s), L: [m.p] });
     var c = M.filter(function (s) { return Math.abs(s.a) > 60 && s.len < 0.13 && s.s > 0.5 && F.some(function (x) { return s.p.some(function (p) { return dist(x.p, p) < 0.014; }); }); }).slice(0, 4); if (c.length > 1) o.push({ id: "child", s: Math.min(1, c[0].s), L: c.map(function (x) { return x.p; }) }); return o;
   }
   function marriage(g) {
@@ -190,12 +203,16 @@
     var m = M[0], f = (hy - m.mid[1]) / (hy - top), o = [{ id: M.length > 1 ? "mar_many" : "mar_one", s: m.s, L: M.map(function (x) { return x.p; }), n: M.length, aff: f < 0.42 ? "low" : f < 0.64 ? "mid" : "high" }]; if (m.len > 0.15) o.push({ id: "mar_long", s: m.s, L: [m.p] });
     var c = A.filter(function (s) { return Math.abs(s.a) > 55 && s.len < 0.14 && s.s > 0.42 && M.some(function (x) { return s.p.some(function (p) { return dist(x.p, p) < 0.02; }); }); }).slice(0, 4); if (c.length > 1) o.push({ id: "child", s: c[0].s, L: c.map(function (x) { return x.p; }) }); return o;
   }
+  function depth(g, main) {
+    var o = {}; Object.keys(main).forEach(function (k) { var P = main[k]; if (!P) return; var L = [0], i, t; for (i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); var B = [[], [], [], [], [], []], n = Math.max(12, Math.round(L[L.length - 1] * 150)); for (t = 0; t < n; t++) { var d = (t + 0.5) / n * L[L.length - 1]; for (i = 1; i < L.length - 1 && L[i] < d; i++); var u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1), q = px([P[i - 1][0] + u * (P[i][0] - P[i - 1][0]), P[i - 1][1] + u * (P[i][1] - P[i - 1][1])]), m = 0; for (var y = -6; y <= 6; y++) for (var x = -6; x <= 6; x++) m = Math.max(m, at(g.R, q[0] + x, q[1] + y)); B[Math.floor(t * 6 / n)].push(m / g.q); }
+      o[k] = B.map(function (b) { b.sort(function (a, c) { return a - c; }); var v = b[b.length >> 1]; return v < 0.35 ? 0 : v < 0.72 ? 1 : v < 1.12 ? 2 : 3; }).join(""); }); return o;
+  }
   // m: { c: the whole palm, z: its parts enlarged, e: the edge enlarged, top }: first look, second look, edge, then the names
   function all(m, main, step) {
-    step = step || function () {}; step("all"); var g = segments(m.c, main); if (m.z && m.z.length) zoom(g, m.z, main, function (i) { step(ZONES[i][0]); });
-    var o = signs(g, main); if (m.e) { step("edge"); o = rim(g, m.e, main.heart, m.top).concat(o); } return o;
+    step = step || function () {}; step("all"); var g = segments(m.c, main), dp = depth(g, main); if (m.z && m.z.length) zoom(g, m.z, main, function (i) { step(ZONES[i][0]); });
+    var o = signs(g, main); if (m.e) { step("edge"); o = rim(g, m.e, main.heart, m.top, null, m.root).concat(o); } o.dp = dp; return o;
   }
   // a photo from the side in which the knuckles still show: the same strip, without the rest
   function side(m) { return rim(segments(m.c, {}), m.e, m.heart, m.top); }
-  self.JTMarks = { all: all, side: side, both: both, edgeM: edgeM, marriage: marriage, rim: rim, EDGE: EDGE,  rect: FULL, w: W, zones: ZONES, zu: ZU, zoom: zoom, segments: segments, signs: signs, near: near };
+  self.JTMarks = { depth: depth, all: all, side: side, both: both, edgeM: edgeM, marriage: marriage, rim: rim, EDGE: EDGE,  rect: FULL, w: W, zones: ZONES, zu: ZU, zoom: zoom, segments: segments, signs: signs, near: near };
 })();

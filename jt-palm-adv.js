@@ -1,4 +1,4 @@
-/* Jyotish Tark — the advanced palm check on hast-rekha.html (hi, en, bn), for adults: ten parts of the hand, each enlarged from the visitor's own photo.
+/* Jyotish Tark — the advanced palm check on hast-rekha.html (hi, en, bn), for adults: eleven parts of the hand, each enlarged from the visitor's own photo.
    The signs found are shown free with their places; the meanings come in the paid report (palm-signs.js, jt-hast-report.js). */
 (function () {
   "use strict";
@@ -21,7 +21,7 @@
   function start(o) {
     var pick = {}, n = 0, h = o.host, mk = o.marks || {}; (o.have || []).forEach(function (k) { pick[k] = true; });
     function intro() {
-      h.innerHTML = '<section class="pa-in"><h3>' + T("एडवांस हस्त रेखा", "Advanced palm reading", "অ্যাডভান্স হস্তরেখা") + "</h3><p>" + T("विवाह, संतान, विदेश, धन और यात्रा की छोटी रेखाएँ, तारा, त्रिशूल, त्रिकोण, मछली जैसे चिह्न, और सातों पर्वत। हाथ की 10 जगह देखनी है, लगभग 3 मिनट।", "The small lines of marriage, children, living abroad, money and travel, signs such as star, trident, triangle and fish, and all seven mounts. Ten places on the hand, about 3 minutes.", "বিবাহ, সন্তান, বিদেশ, টাকা ও যাত্রার ছোট রেখা, তারা, ত্রিশূল, ত্রিকোণ, মাছের মতো চিহ্ন, আর সাতটি পর্বত। হাতের ১০টি জায়গা দেখতে হবে, প্রায় ৩ মিনিট।") + '</p><button type="button" class="kn-btn">' + T("एडवांस जाँच शुरू कीजिए", "Start the advanced check", "অ্যাডভান্স যাচাই শুরু করুন") + '</button><p class="kn-n">' + T("कौन से चिह्न मिले, यह मुफ़्त दिखेगा। उनका पूरा अर्थ रिपोर्ट में है।", "Which signs you have is shown free. Their full meaning is in the report.", "কোন চিহ্ন পাওয়া গেল, তা বিনামূল্যে দেখাবে। পুরো অর্থ রিপোর্টে আছে।") + "</p></section>";
+      h.innerHTML = '<section class="pa-in"><h3>' + T("एडवांस हस्त रेखा", "Advanced palm reading", "অ্যাডভান্স হস্তরেখা") + "</h3><p>" + T("विवाह, संतान, विदेश, धन और यात्रा की छोटी रेखाएँ, तारा, त्रिशूल, त्रिकोण, मछली जैसे चिह्न, और सातों पर्वत। हाथ की 11 जगह देखनी है, लगभग 3 मिनट।", "The small lines of marriage, children, living abroad, money and travel, signs such as star, trident, triangle and fish, and all seven mounts. Eleven places on the hand, about 3 minutes.", "বিবাহ, সন্তান, বিদেশ, টাকা ও যাত্রার ছোট রেখা, তারা, ত্রিশূল, ত্রিকোণ, মাছের মতো চিহ্ন, আর সাতটি পর্বত। হাতের ১১টি জায়গা দেখতে হবে, প্রায় ৩ মিনিট।") + '</p><button type="button" class="kn-btn">' + T("एडवांस जाँच शुरू कीजिए", "Start the advanced check", "অ্যাডভান্স যাচাই শুরু করুন") + '</button><p class="kn-n">' + T("कौन से चिह्न मिले, यह मुफ़्त दिखेगा। उनका पूरा अर्थ रिपोर्ट में है।", "Which signs you have is shown free. Their full meaning is in the report.", "কোন চিহ্ন পাওয়া গেল, তা বিনামূল্যে দেখাবে। পুরো অর্থ রিপোর্টে আছে।") + "</p></section>";
       h.querySelector("button").addEventListener("click", function () { P.ga("palm_adv_start"); n = 0; ask(); });
     }
     function ask() {
@@ -32,7 +32,7 @@
     function word() { h.querySelector('[data-go="next"]').textContent = A.Z[n][2].some(function (k) { return pick[k]; }) ? T("आगे", "Next", "পরেরটি") : T("इनमें से कुछ नहीं दिखता", "I see none of these", "এগুলোর কিছুই দেখি না"); }
     h.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return; var k = b.dataset.k;
-      if (k) { pick[k] = !pick[k]; if (pick[k]) [["mar_one", "mar_many"]].forEach(function (g) { if (g.indexOf(k) >= 0) g.forEach(function (x) { if (x !== k) pick[x] = false; }); }); h.querySelectorAll("[data-k]").forEach(function (c) { c.setAttribute("aria-pressed", !!pick[c.dataset.k]); }); word(); }
+      if (k) { pick[k] = !pick[k]; if (pick[k]) [["mar_one", "mar_many"], ["chak_some", "chak_many"], ["sun_one", "sun_v"], ["budh_one", "budh_v"]].forEach(function (g) { if (g.indexOf(k) >= 0) g.forEach(function (x) { if (x !== k) pick[x] = false; }); }); h.querySelectorAll("[data-k]").forEach(function (c) { c.setAttribute("aria-pressed", !!pick[c.dataset.k]); }); word(); }
       else if (b.dataset.go === "next") { n++; ask(); } else if (b.dataset.go === "back") { n--; if (n < 0) { n = 0; intro(); } else ask(); } else if (b.dataset.go === "again") { n = 0; ask(); } else if (b.dataset.go === "buy") { var v = document.querySelector("#hrBuy"); if (v) v.scrollIntoView({ block: "start" }); }
     });
     function end() {

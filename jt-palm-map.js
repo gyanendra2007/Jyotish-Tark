@@ -35,7 +35,7 @@
     var V = [0, 1].map(function (i) { var a = R[3 * i], b = R[3 * i + 1], t = R[3 * i + 2]; return [a * I[0][0] + b * I[1][0], a * I[0][1] + b * I[1][1], a * I[0][2] + b * I[1][2] + t]; }); V = V[0].concat(V[1]).map(function (v) { return Math.round(v * 100) / 100; }).concat(B);
     var L = {}, all = {}; KEYS.forEach(function (k) { var q = r.lines[k]; all[k] = spread(q.pts) < 0.2 ? PLAIN[k] : q.pts; L[k] = q.on ? q.pts : null; });
     // a smaller copy for the report and the server: as large as the limits allow
-    var SZ = [[2.3, 0.86], [2, 0.82], [1.7, 0.82], [1.6, 0.74], [1.4, 0.72], [1.2, 0.68], [1, 0.66]], o = { img: "", small: "", R: R, src: src, V: V, L: L, all: all, hand: r.hand, H: r.lines.H, sharp: r.sharp };
+    var SZ = [[2.3, 0.86], [2, 0.82], [1.7, 0.82], [1.6, 0.74], [1.4, 0.72], [1.2, 0.68], [1, 0.66]], o = { img: "", small: "", R: R, src: src, M: r.M, V: V, L: L, all: all, hand: r.hand, H: r.lines.H, sharp: r.sharp };
     if (!later) { o.img = draw(2.5).toDataURL("image/jpeg", 0.9); SZ.some(function (q) { o.small = draw(q[0]).toDataURL("image/jpeg", q[1]); return o.small.length < 345000; }); return o; }
     var jpg = function (q) { return new Promise(function (ok, no) { draw(q[0]).toBlob(function (b) { if (!b) return no(new Error("image")); var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(b); }, "image/jpeg", q[1]); }); };
     var next = function (i) { return jpg(SZ[i]).then(function (s) { o.small = s; return s.length < 345000 || i === SZ.length - 1 ? o : next(i + 1); }); };
@@ -53,11 +53,11 @@
     var vw = B0;
     function dots() { if (!sel || !m.L[sel] || bare) return ""; var z = vw[2] / W; h5 = pick(m.L[sel]); return h5.map(function (p, i) { var q = at(m.V, p); return '<g class="pm-h" data-i="' + i + '" transform="translate(' + q[0].toFixed(1) + " " + q[1].toFixed(1) + ')"><circle r="' + (38 * z).toFixed(1) + '" fill="transparent"/><circle r="' + (10 * z).toFixed(1) + '" fill="#fff" stroke="' + LINE[sel][0] + '" stroke-width="' + (4 * z).toFixed(1) + '"/></g>'; }).join(""); }
     function draw(same) {
-      if (!same) vw = sel ? view() : B0; pic.innerHTML = svg(m, bare ? "none" : sel, dots(), sel ? vw : null) + '<button type="button" class="pm-eye" aria-pressed="' + bare + '">' + (bare ? T("रेखाएँ दिखाइए", "Show the lines", "রেখা দেখান") : T("सिर्फ़ फ़ोटो", "Photo only", "শুধু ছবি")) + "</button>";
+      if (!same) vw = sel ? view() : B0; pic.innerHTML = svg(m, bare ? "none" : sel, dots(), sel ? vw : null) + '<button type="button" class="pm-eye" aria-pressed="' + bare + '">' + (bare ? T("रेखाएँ दिखाइए", "Show the lines", "রেখা দেখান") : T("सिर्फ़ फ़ोटो", "Photo only", "শুধু ছবি")) + "</button>" + (window.JTZoom && m.src ? window.JTZoom.button : "");
       keys.innerHTML = '<button type="button" data-k="" aria-pressed="' + !sel + '" style="--c:#7A1F1F">' + T("पूरा हाथ", "Whole hand", "পুরো হাত") + "</button>" + KEYS.map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="' + (sel === k) + '" class="' + (m.L[k] ? "" : "no") + '" style="--c:' + LINE[k][0] + '"><i></i>' + esc(LINE[k][1]) + "<small>" + (m.L[k] ? "" : T("नहीं दिखी", "not seen", "দেখা যায়নি")) + "</small></button>"; }).join("");
       act.innerHTML = sel ? (m.L[sel] ? '<p class="kn-n">' + T("रेखा हटकर बनी हो तो सफ़ेद गोले को उँगली से सही जगह ले जाइए।", "If the line sits wrong, drag a white circle to the right place.", "রেখা সরে গেলে সাদা গোল চিহ্ন আঙুল দিয়ে ঠিক জায়গায় নিন।") + "</p>" : "") + '<button type="button" class="kn-lk">' + (m.L[sel] ? T("यह रेखा मेरे हाथ में नहीं है", "My hand does not have this line", "এই রেখা আমার হাতে নেই") : T("यह रेखा मेरे हाथ में है, जोड़िए", "My hand has this line, add it", "এই রেখা আমার হাতে আছে, যোগ করুন")) + "</button>" : ""; act.hidden = !sel;
     }
-    pic.addEventListener("click", function (e) { if (e.target.closest(".pm-eye")) { bare = !bare; draw(1); } });
+    pic.addEventListener("click", function (e) { if (e.target.closest(".jz-b") && m.src) { window.JTZoom.open({ cv: m.src.cv, k: m.src.k, M: m.M, L: m.L, signs: [] }); return; } if (e.target.closest(".pm-eye")) { bare = !bare; draw(1); } });
     draw();
     keys.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; sel = sel === b.dataset.k ? "" : b.dataset.k; bare = false; draw(); });
     act.addEventListener("click", function (e) { if (!e.target.closest("button")) return; if (m.L[sel]) { m.all[sel] = m.L[sel]; m.L[sel] = null; } else m.L[sel] = m.all[sel]; draw(); });
