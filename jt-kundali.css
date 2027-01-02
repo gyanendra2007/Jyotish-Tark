@@ -184,8 +184,3 @@ html body #main .kn-pro #copyYtTokenBtn { min-height: 44px; margin-top: 10px; pa
 #knBuy[hidden] { display: none; }
 #knBuy button { display: block; box-sizing: border-box; width: 100%; max-width: 568px; min-height: 52px; margin: 0 auto; border: 0; border-radius: 8px; background: #7A1F1F; color: #FFFFFF; font: 600 18px/1.35 var(--jt-sans); cursor: pointer; }
 body:has(#knBuy:not([hidden])) :is(.jtx-fab, .whatsapp-float) { display: none !important; }
-/* the coming years with their months (jt-varsh.js) */
-#main .vy { margin-top: 36px; } #main .vy ol { list-style: none; margin: 16px 0 0; padding: 0; } #main .vy li { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; padding: 14px 0; border-top: 1px solid #E8DCC4; }
-#main .vy h3 { margin: 0; font: 400 21px/1.4 var(--jt-serif, serif); color: #7A1F1F; } #main .vy p { margin: 0; } #main .vy .vy-a + .vy-a { margin-top: 12px; } #main .vy .vy-a > p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 17px; }
-#main .vy .vy-l { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; color: #6B5444; } #main .vy .vy-l i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #B8860B; } #main .vy .vy-l i:last-of-type { margin-right: 4px; }
-#main .vy .l0 i:nth-child(1), #main .vy .l1 i:nth-child(-n+2), #main .vy .l2 i { background: #B8860B; } #main .vy .vy-m { margin-top: 2px; font-size: 16px; line-height: 1.6; color: #4A3728; } #main .vy .vy-n { margin-top: 8px; font-size: 15px; line-height: 1.6; color: #6B5444; }

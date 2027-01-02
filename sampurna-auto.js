@@ -107,12 +107,22 @@
   }
 
   let shown = false;
+  // the paid reports that carry the chapter "good and slower months" (jt-varsh.js); without it (no internet, 8 seconds) the report still opens
+  function withMonths(html) {
+    if (!/^(sampurna|upgrade|gift|career|gochar)$/.test(PROD)) return Promise.resolve(html);
+    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=2"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
+      .then(() => window.JTVarsh.add(html, { dob: order.d, time: order.t, lat: order.lat, lng: order.lng, place: order.p, g: order.g }));
+    return Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 8000))]).catch(() => html);
+  }
   function show() {
     if (shown) return;
     let html;
     try { html = window.JTSampurnaReport.build({ orderId: order.o || "", gender: order.g === "female" ? "female" : "male", status: order.m || "single", focus: FOCUS }); html = giftCover(html); }
     catch (e) { fail(e.message || String(e)); return; }
     shown = true;
+    withMonths(html).then(open);
+  }
+  function open(html) {
     const ov = document.getElementById("jtxOv"); if (ov) ov.remove();
     const v = document.createElement("div");
     v.className = "jtx-view";

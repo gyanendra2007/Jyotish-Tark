@@ -171,11 +171,6 @@
     o.birth = ms(sq[0].start); o.seq = sq.map(function (m) { return { l: m.lord, s: ms(m.start), e: ms(m.end), ad: (m.antardashas || []).map(function (a) { return { l: a.lord, s: ms(a.start), e: ms(a.end) }; }) }; });
     var el = document.createElement("div"); el.className = "kn-s"; el.id = "knLife"; $("knTop").appendChild(el); X.life(el, o);
   }
-  // the coming years with their months (jt-varsh.js): dasha and ashtakavarga together
-  function varsh() {
-    var p = $("birthPlace"), el = document.createElement("div"); if (!window.JTVarsh || !p.dataset.lat) return; el.id = "knVarsh"; $("knTop").appendChild(el);
-    window.JTVarsh.show(el, { dob: $("userDob").value, time: $("birthTime").value, lat: p.dataset.lat, lng: p.dataset.lng, place: p.value, g: $("userGender").value });
-  }
   function result(ctx) {
     build(); fromDob(); genderIn();
     var c = ctx.chart, full = c.isFullChartMode, vd = ctx.vedicData, nm = /^seeker$/i.test(ctx.name) ? "" : ctx.name, rows = [];
@@ -194,7 +189,6 @@
     if (full && window.VedicChartAnalyzer) try { $("knChart").innerHTML = window.VedicChartAnalyzer.renderRoyalNorthIndianChart(vd ? vd.chart : c, { lang: EN ? "en" : "hi", userName: ctx.name, chartType: "D1" }); } catch (e) { $("knChart").remove(); }
     else $("knChart").remove();
     if (full) try { explore(ctx, vd ? vd.chart : c); } catch (e) { console.warn("explore:", e); }
-    if (full) try { varsh(); } catch (e) { console.warn("varsh:", e); }
     var n = 0, out = $("masterDossierOutput");
     CH.forEach(function (x) { var a = $("chapter-" + x[0]); if (!a) return; toggle(a, false); if (a.style.display !== "none") a.querySelector(".kn-h i").textContent = ++n; a.querySelector(".kn-h small").textContent = (!full && DATE_ONLY[x[0]]) || T(x[3], x[4]); });
     $("knList").innerHTML = "<h2>" + T("विस्तार से पढ़ें", "Read in detail") + "</h2><p>" + T(n + " अध्याय। जो पढ़ना हो, उस पर दबाइए।", n + " chapters. Tap the one you want to read.") + "</p>";
