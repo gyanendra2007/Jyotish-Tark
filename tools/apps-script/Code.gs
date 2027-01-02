@@ -1913,6 +1913,7 @@ function liveLine(b) {
     if (op === "edit") {   // a correction from the person himself, taken from the chat; only while he is waiting
       const r = row(String(b.id || "")); if (!r || rows[r - 2][4] !== "wait") return { ok: false, error: "not found" };
       if (KIND) { const o = JSON.parse(rows[r - 2][9] || "{}"), nn = (Array.isArray(b.nums) ? b.nums : []).map(Number).filter(function (n, i, z) { return n > 0 && n < 79 && n % 1 === 0 && z.indexOf(n) === i; }); const nq = one(b.q, 300); if (o.t !== "tarot" || (nn.length !== 3 && nq.length < 4)) return { ok: false, error: "nums" }; if (nn.length === 3) o.nums = nn; if (nq.length > 3) o.q = nq; sh.getRange(r, 10).setValue(JSON.stringify(o)); return { ok: true }; }
+      if (one(b.name, 40).length > 1) { sh.getRange(r, 7).setValue("'" + one(b.name, 40)); if (!b.dob && !b.time && !b.place) return { ok: true }; }   // the name written after the number was given
       const d = JSON.parse(rows[r - 2][9] || "{}"), dd = one(b.dob, 10), tt = one(b.time, 5), day = new Date(dd + "T00:00:00Z");
       if (dd) { if (!/^\d{4}-\d\d-\d\d$/.test(dd) || isNaN(day.getTime()) || day.getTime() > Date.now() || day.getUTCFullYear() < 1900) return { ok: false, error: "dob" }; d.dob = dd; }
       if (/^([01]\d|2[0-3]):[0-5]\d$/.test(tt)) d.time = tt;

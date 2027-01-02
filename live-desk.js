@@ -145,6 +145,7 @@
   }
   function aboutYou(X, own) {
     var w = X.w, l = w.lang, e = l === "en" ? 1 : 0, h = X.hd, o = []; if (!TS || TA || !own || l === "bn" || /^(ill|death)$/.test(X.care || "")) return;
+    var id = [w.d.dob, w.d.time, w.d.lat].join("|"); if (MEM.ab && MEM.ab[id] && MEM.ab[id] !== w.id) return; X.ab = id;   // heard it today already
     var c = [h.asc && TS.LAG[e][h.asc - 1], TS.MOON[e][h.moon - 1], LIB && LIB.nak && LIB.nak[h.nak - 1] && (e === (EN ? 1 : 0)) && LIB.nak[h.nak - 1].t].filter(Boolean); if (h.asc && LIB && LIB.gb && e === (EN ? 1 : 0)) ["Moon", OWN[h.asc]].forEach(function (p) { var g = LIB.gb[p + ((h.pl[p] - h.asc + 12) % 12 + 1)]; if (g && g.s) c.push(g.s); }); c.forEach(function (t) { if (o.length > 1) return; t = fresh(t); if (t.length > 50) o.push(t); });
     if (!o.length) o.push(c[h.asc ? 1 : 0]);   // everything was said tonight already: a person is still not passed over
     X.segs.push({ k: "trust", h: e ? "First, about you" : "पहले आपके बारे में", say: o.join(" "), gap: 500 });
@@ -544,7 +545,7 @@
   }
   function each(a, f) { return a.reduce(function (p, x) { return p.then(function () { return f(x); }); }, Promise.resolve()); }
   function person(X) {
-    var w = X.w, real = !w.example; now = w; skip = false; if (real) { set(w.id, "now"); beat(w.no); if (YB) YB.called(w.id); } top(); paint(); bell(0.7);
+    var w = X.w, real = !w.example; now = w; skip = false; if (real && X.ab) { MEM.ab = MEM.ab || {}; MEM.ab[X.ab] = w.id; remember(); } if (real) { set(w.id, "now"); beat(w.no); if (YB) YB.called(w.id); } top(); paint(); bell(0.7);
     var l = w.lang, who = real ? L3(l, "नंबर ", "Number ", "নম্বর ") + w.no + " · " + X.name : EN ? EW.ex : "उदाहरण कुंडली, असली व्यक्ति नहीं";
     return each(X.segs, function (s) { if (s.k === "past" && real && !skip) { LT = { X: X, at: Date.now() }; if (YB) YB.post(l === "en" ? X.name + ", was " + s.past[2] + " difficult from " + s.past[0] + " to " + s.past[1] + "? Write yes or no." : X.name + " जी, क्या " + s.past[0] + " से " + s.past[1] + " के बीच " + s.past[2] + " के मामले में समय भारी था? हाँ या नहीं लिखिए।"); } var r0 = !skip && s.k !== "past" && X.rep && X.rep.a && !X.rep.ok ? (X.rep.ok = 1, seg(X.rep, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: "" })) : null; if (r0) return r0.then(function () { return one(s); }); return one(s); function one(s) { var m0 = !skip && /^(ANSWER|SEE\d|OPEN\d|SUM|bye)$/.test(s.k) ? mineNow() : null; return (m0 || Promise.resolve()).then(function () { return seg(s, { kind: "person", key: w.id, who: who, q: X.show, hd: X.hd, lang: l, when: TA ? s.lean || "" : /^(intro|chart|lagna|nak|trust|past|rep)$/.test(s.k) ? "" : String(X.t.WHEN || "").replace(/\s*\(.*$/, "") }); }); } }).then(function () { now = null; skip = false; if (real && ending) { set(w.id, "wait"); } else if (real) { spoken++; RD[w.id] = (X.show + " -> " + (X.t.ANSWER || X.t.SUM || "")).replace(/[*_]/g, "").slice(0, 320); afterP = Date.now(); gone[w.id] = 1; set(w.id, "done"); LINE = LINE.filter(function (z) { return z.id !== w.id; }); delete P[w.id]; } top(); paint(); });
   }
@@ -623,7 +624,7 @@
   function cfg() { return { show: SEL, min: ls("jt_live_min") || "75", sp: String(speed()), voice: voice(), mu: ls("jt_live_mu") || "1", noex: ls("jt_live_noex") || "0", yt: ls("jt_live_yt") || "1", game: ls("jt_live_game") || "1", look: ls("jt_live_look") || "new", watch: ls("jt_live_watch") || "0", catch: ls("jt_live_catch") || "1" }; }
   function setCfg(v) { if (!v) return; ls("jt_live_min", v.min); ls("jt_live_sp" + KY, v.sp); ls("jt_live_voice" + KY, v.voice); ls("jt_live_mu", v.mu); ls("jt_live_noex", v.noex); if (v.game) ls("jt_live_game", v.game); ["look", "watch", "catch"].forEach(function (k) { if (v[k]) ls("jt_live_" + k, v[k]); }); if (scene && v.look) { Object.assign(scene, { look: look(), watch: v.watch === "1" ? 1 : 0, catch: v.catch === "0" ? 0 : 1 }); if (bc) bc.postMessage({ t: "s", s: scene }); } if (v.yt && v.yt !== (ls("jt_live_yt") || "1")) { ls("jt_live_yt", v.yt); ytSync(); } if (el) el.playbackRate = speed(); if (on) hum(v.mu !== "0"); }
   // VER: the page inside Streamlabs tells its number, so the desk sees when an old one is still running there. GO: a start is under way
-  var NF = 0, NE = "", VER = 32, GO = 0, VE = "", born = Date.now();
+  var NF = 0, NE = "", VER = 33, GO = 0, VE = "", born = Date.now();
   function order(c, v) { return line("cmd", { c: c, v: v }).then(function () { warn(""); if (c !== "pause" && c !== "go" && c !== "start") top("भेज दिया, कुछ सेकंड में होगा"); setTimeout(peek, 4000); }, function () { GO = 0; top(); warn("आदेश नहीं पहुँचा, फिर दबाइए।"); }); }
   function stop() { paused = false; ending = true; t0 = -1e13; skip = true; hush(); }
   function pause(p) { paused = p; if (el) { if (paused) el.pause(); else if (src) el.play(); } top(); }

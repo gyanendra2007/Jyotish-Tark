@@ -40,7 +40,7 @@
     else if ((m = t.match(/\b([A-Za-z]{3,9})\s*(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})\b/)) && mon(m[1])) set(m[3], mon(m[1]), +m[2]);
     else m = null;
     if (m) t = t.replace(m[0], " \n ");
-    m = t.match(/(?:(सुबह|सवेरे|प्रातः?|दोपहर|शाम|रात|subah|savere|morning|dopahar|dopeher|afternoon|sha+m|evening|raat|rat|night|সকাল|ভোর|দুপুর|বিকেল|সন্ধ্যা|রাত)[^\d\n]{0,8})?\b(\d{1,2})(?:\s*[:.]\s*(\d{2}))?(?:\s*[:.]\s*\d{2})?\s*(a\.?m\b|p\.?m\b|बजे|baje|bje|টা|टা)?\.?(?:[^\S\n]*(सुबह|दोपहर|शाम|रात|morning|afternoon|evening|night|subah|dopahar|sha+m|raat|সকাল|দুপুর|বিকেল|সন্ধ্যা|রাত))?/i);
+    m = null; Array.from(t.matchAll(/(?:(सुबह|सवेरे|प्रातः?|दोपहर|शाम|रात|subah|savere|morning|dopahar|dopeher|afternoon|sha+m|evening|raat|rat|night|সকাল|ভোর|দুপুর|বিকেল|সন্ধ্যা|রাত)[^\d\n]{0,8})?\b(\d{1,2})(?:\s*[:.]\s*(\d{2}))?(?:\s*[:.]\s*\d{2})?\s*(a\.?m\b|p\.?m\b|बजे|baje|bje|টা|टা)?\.?(?:[^\S\n]*(सुबह|दोपहर|शाम|रात|morning|afternoon|evening|night|subah|dopahar|sha+m|raat|সকাল|দুপুর|বিকেল|সন্ধ্যা|রাত))?/ig)).some(function (y) { if ((y[3] || y[4]) && +y[2] < 24) m = y; return m; });   // "like no.2, time 4:23am": the 2 is not the time
     if (m && (m[3] || m[4]) && +m[2] < 24) {
       var h = +m[2], w = (m[1] || m[5] || "").toLowerCase(), ap = (m[4] || "").toLowerCase();
       if (/^p/.test(ap)) { if (h < 12) h += 12; } else if (/^a/.test(ap)) { if (h === 12) h = 0; }
