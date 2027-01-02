@@ -17,6 +17,14 @@ def shots(q):
 from PIL import ImageOps
 ImageOps.mirror(Image.open("/tmp/palm.jpg")).save("/tmp/palm2.jpg", quality=92)
 with sync_playwright() as p:
+    b = p.chromium.launch()   # the joint letter of the 500 report, for a woman in Hindi and English and a man in Bengali; invented people
+    for d, g, n in (("", "female", "Meera"), ("en/", "female", "Meera"), ("bn/", "male", "Rohan")):
+        try:
+            q = b.new_page(timezone_id="Asia/Kolkata"); q.goto(U + d + "hast-rekha.html?t=%d" % time.time()); q.wait_for_timeout(2500)
+            print("## JOD LETTER", d, g, q.evaluate("([g,n])=>{const S=JTHastReport.SAMPLE;return JTJodReport.letter(S,{name:n,g:g,dob:'1996-08-14',time:'06:40',place:'Prayagraj',lat:25.43,lng:81.84})}", [g, n]))
+            if not d: print("ORDER", q.evaluate("fetch('" + open("jt-ai.js", encoding="utf-8").read().split('var API = "')[1].split('"')[0] + "',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'create',product:'hk',name:'x'})}).then(r=>r.json())"))
+        except Exception as e: print("FAIL JOD", d, str(e)[:400])
+    b.close()
     for eng in ("chromium", "webkit"):
         try:
             b = getattr(p, eng).launch(**({"args": ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]} if eng == "chromium" else {})); dv = p.devices["iPhone 13"]; c = b.new_context(**dict({k: v for k, v in dv.items() if k != "default_browser_type"}, timezone_id="Asia/Kolkata")); q = c.new_page(); er = []; q.on("pageerror", lambda e: er.append(str(e)[:200])); seen = []
