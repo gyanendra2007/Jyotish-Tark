@@ -1,6 +1,6 @@
 /* Jyotish Tark — the heavy part of the palm photo runs here, in a background thread, so that the page never stops answering:
-   the joints of the hand (MediaPipe Hands), the main lines (palm-lines.js) and the small signs (palm-marks.js). Called by jt-palm-shots.js. */
-importScripts("palm-lines.js?v=9", "palm-marks.js?v=5");
+   the joints of the hand (MediaPipe Hands), the main lines (palm-lines.js), the small signs (palm-marks.js) and the joining of several photos of one hand (palm-fuse.js). Called by jt-palm-shots.js. */
+importScripts("palm-lines.js?v=10", "palm-marks.js?v=6", "palm-fuse.js?v=1");
 // hands.js was written for a page. Its own way for a background thread does not load the model, so it is given what it looks for on a page:
 // a script tag that loads with importScripts, a canvas that is not on any page, and listeners that never fire
 self.window = self;
@@ -16,7 +16,12 @@ var JOB = {
   // while the visitor chooses the photo, the hand finder is already being fetched
   warm: function (m) { if (NOGL) throw new Error("nogl"); return JTLines.warm(m.base).then(function () { return 1; }); },
   joints: function (m) { if (NOGL) throw new Error("nogl"); return JTLines.ask(m.pic, m.base); },
+  // one more photo of a hand that is already laid in the frame; then all of them together
+  add: function (m) { return JTFuse.add(m.key, m.slot, m); },
+  drop: function (m) { return JTFuse.drop(m.key, m.slot); },
+  join: function (m) { return JTFuse.join(m.key, m); },
   read: function (m) {
+    if (m.key) JTFuse.hold(m.key, m.c);
     var r = JTLines.lines(m.a, m.b), main = {}; ["heart", "head", "life", "fate", "sun"].forEach(function (k) { var z = r[k]; main[k] = z.on ? z.pts : null; });
     var f = JTMarks.all(m, main, function (k) { self.postMessage({ id: m.id, step: k }); }); return { lines: r, main: main, found: f, dp: f.dp };
   },

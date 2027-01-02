@@ -28,7 +28,10 @@
     var cb = new Float32Array(N), cr = new Float32Array(N), yy = new Float32Array(N), i, A = [], B = [], L = []; for (i = 0; i < N; i++) { var r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2]; yy[i] = 0.3 * r + 0.59 * g + 0.11 * b; cb[i] = (b - yy[i]) / (yy[i] + 20); cr[i] = (r - yy[i]) / (yy[i] + 20); }
     if (!SK) for (var y = 0.15; y < 0.8; y += 0.03) for (var x = -0.15; x < 0.3; x += 0.03) { i = Math.round((y - Y0) * U) * W + Math.round((x - X0) * U); A.push(cb[i]); B.push(cr[i]); L.push(yy[i]); }
     var m = function (v) { v.sort(function (a, b) { return a - b; }); return v[v.length >> 1]; }, q0 = SK || (SK = [m(A), m(B), m(L)]), a0 = q0[0], b0 = q0[1], l0 = q0[2], o = new Float32Array(N);
-    for (i = 0; i < N; i++) o[i] = Math.abs(cb[i] - a0) < 0.17 && Math.abs(cr[i] - b0) < 0.19 && yy[i] > l0 * 0.3 && yy[i] < l0 * 1.75 ? 1 : 0; o = wide(o, 9); return o;
+    for (i = 0; i < N; i++) o[i] = Math.abs(cb[i] - a0) < 0.17 && Math.abs(cr[i] - b0) < 0.19 && yy[i] > l0 * 0.3 && yy[i] < l0 * 1.75 ? 1 : 0; // deep creases are darker and redder than the skin round them: such thin gaps belong to the hand (closing, on a quarter of the width and height)
+    var qw = Math.ceil(W / 4), qh = Math.ceil(H / 4), a = new Uint8Array(qw * qh), x, run = function (src, v, r) { var t = new Uint8Array(src.length), u = new Uint8Array(src.length), X, Y, j; for (Y = 0; Y < qh; Y++) for (X = 0; X < qw; X++) { for (j = -r; j <= r; j++) if (X + j >= 0 && X + j < qw && src[Y * qw + X + j] === v) break; t[Y * qw + X] = j <= r ? v : 1 - v; } for (Y = 0; Y < qh; Y++) for (X = 0; X < qw; X++) { for (j = -r; j <= r; j++) if (Y + j >= 0 && Y + j < qh && t[(Y + j) * qw + X] === v) break; u[Y * qw + X] = j <= r ? v : 1 - v; } return u; };
+    for (y = 0; y < qh; y++) for (x = 0; x < qw; x++) { var k9 = 0; for (i = 0; i < 16; i++) { var xx = 4 * x + (i & 3), yy9 = 4 * y + (i >> 2); if (xx < W && yy9 < H) k9 += o[yy9 * W + xx]; } a[y * qw + x] = k9 >= 6 ? 1 : 0; }
+    a = run(run(a, 1, 4), 0, 4); for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (a[(y >> 2) * qw + (x >> 2)]) o[y * W + x] = 1; o = wide(o, 9); return o;
   }
   // one look at the skin: g is a grey picture; light is made even, then dark creases are brought out at three widths
   function look(g) {
@@ -79,8 +82,8 @@
     g.segs = g.segs.concat(add); g.more = add.length; return g;
   }
   function look1(data, main, small, q9, low) {
-    var S = low || skin(data), RT = ridge(data, q9, low), R = RT[0], T = RT[1], v = []; ["heart", "head", "life"].forEach(function (k) { (main[k] || []).forEach(function (p, i, a) { if (!i) return; for (var t = 0; t < 1; t += 0.1) { var q = px([a[i - 1][0] + t * (p[0] - a[i - 1][0]), a[i - 1][1] + t * (p[1] - a[i - 1][1])]), m = 0; for (var y = -5; y <= 5; y++) for (var x = -5; x <= 5; x++) m = Math.max(m, at(R, q[0] + x, q[1] + y)); v.push(m); } }); });
-    v.sort(function (a, b) { return a - b; }); var q = q9 || Math.max(0.35, v.length ? v[v.length >> 1] : 0.8), L = join(link(R, T, S, q, low ? 0.5 : 0)), out = L.map(function (p) {
+    var ready = data.R ? data : null, S = low || (ready ? ready.S : skin(data)), RT = ready ? [ready.R, ready.T] : ridge(data, q9, low), R = RT[0], T = RT[1], v = []; ["heart", "head", "life"].forEach(function (k) { (main[k] || []).forEach(function (p, i, a) { if (!i) return; for (var t = 0; t < 1; t += 0.1) { var q = px([a[i - 1][0] + t * (p[0] - a[i - 1][0]), a[i - 1][1] + t * (p[1] - a[i - 1][1])]), m = 0; for (var y = -5; y <= 5; y++) for (var x = -5; x <= 5; x++) m = Math.max(m, at(R, q[0] + x, q[1] + y)); v.push(m); } }); });
+    v.sort(function (a, b) { return a - b; }); var q = q9 || Math.max(0.35, (v.length ? v[v.length >> 1] : 0.8) * (ready ? 0.66 : 1)), L = join(link(R, T, S, q, low ? 0.5 : 0)), out = L.map(function (p) {
       var n = p.length, s = 0, len = 0, c = []; p.forEach(function (a, i) { s += at(R, a[0], a[1]) / n; if (i) len += Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]); }); for (var i = 0; i < n; i += Math.max(1, Math.floor(n / 14))) c.push(un(p[i])); c.push(un(p[n - 1])); len /= U;
       var a = c[0], b = c[c.length - 1], on = {}; Object.keys(main).forEach(function (k) { if (!main[k]) return; var h = 0; c.forEach(function (z) { if (near(main[k], z) < 0.022) h++; }); on[k] = h / c.length; });
       return { p: c, len: len, s: s / q, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3, chord: Math.hypot(b[0] - a[0], b[1] - a[1]), main: on, on: Object.keys(on).some(function (k) { return on[k] > 0.55; }) };
@@ -96,6 +99,17 @@
   function cross(P, Q) { for (var i = 1; i < P.length; i++) for (var j = 1; j < Q.length; j++) { var a = P[i - 1], b = P[i], c = Q[j - 1], d = Q[j], r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], k = r[0] * s[1] - r[1] * s[0]; if (Math.abs(k) < 1e-9) continue; var t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / k, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / k, e = 0.15; if (t >= -e && t <= 1 + e && u >= -e && u <= 1 + e) return [a[0] + t * r[0], a[1] + t * r[1]]; } return null; }
   function turn(a, b) { var d = Math.abs(a - b) % 180; return d > 90 ? 180 - d : d; }
   function inside(s, r, all) { var n = s.p.filter(function (p) { return p[0] >= r[0] && p[0] <= r[2] && p[1] >= r[1] && p[1] <= r[3]; }).length; return n / s.p.length >= (all || 0.7); }
+  function thin(p, n) { if (p.length <= n) return p; var o = []; for (var i = 0; i < n; i++) o.push(p[Math.round(i * (p.length - 1) / (n - 1))]); return o; }
+  // the sun line: an upright crease that ends on the Sun mount (under the ring finger). Often only its upper end is there, above the heart line;
+  // lower pieces that carry on in the same course belong to it. Gives points from below upwards, or null
+  function sunline(g, m) {
+    var up = function (s) { return s.p[0][1] > s.p[s.p.length - 1][1] ? s.p : s.p.slice().reverse(); }, C = g.segs.filter(function (s) { return turn(s.ang, 90) < 38 && s.s > 0.36 && !["heart", "head", "life"].some(function (k) { return m[k] && s.p.filter(function (p) { return dist(m[k], p) < 0.02; }).length > 0.5 * s.p.length; }) && !(m.fate && s.p.filter(function (p) { return dist(m.fate, p) < 0.028; }).length > 0.4 * s.p.length); }).map(function (s) { return { p: up(s), s: s.s, len: s.len }; });
+    var best = null; C.forEach(function (a) {
+      var t = a.p[a.p.length - 1], b = a.p[0]; if (t[0] < 0.1 || t[0] > 0.285 || t[1] > 0.15 + (t[0] - 0.2) * 0.4 || t[1] < -0.09 || b[1] < 0.06) return;
+      var P = a.p.slice(), sum = a.s * a.len, len = a.len, used = [a], go = true; while (go) { go = false; var lo = P[0], n = Math.min(P.length - 1, 4), dx = lo[0] - P[n][0], dy = lo[1] - P[n][1], l = Math.hypot(dx, dy) || 1, nx = null, bs = 0; dx /= l; dy /= l; C.forEach(function (c) { if (used.indexOf(c) >= 0) return; var h = c.p[c.p.length - 1], gx = h[0] - lo[0], gy = h[1] - lo[1], gp = Math.hypot(gx, gy); if (gp > 0.1 || gy < -0.045 || c.p[0][1] < lo[1] + 0.04) return; var side = Math.abs(gx * dy - gy * dx); if (side > 0.03) return; var q = c.s * c.len / (1 + 8 * gp); if (q > bs) { bs = q; nx = c; } }); if (nx) { used.push(nx); P = nx.p.filter(function (p) { return p[1] > lo[1] - 0.005; }).concat(P); sum += nx.s * nx.len; len += nx.len; go = true; } }
+      var mid = Math.abs(t[0] - 0.2), v = sum * (1 - 1.6 * mid); if (len > 0.095 && sum / len > 0.44 && (!best || v > best.v)) best = { v: v, p: P, s: sum / len, len: len };
+    }); return best;
+  }
   // g: segments(), m: main lines; gives [{ id, s: strength 0..1, L: [the creases that make it], age }]
   function signs(g, m) {
     var A = g.segs.filter(function (s) { return !s.on && !["heart", "head", "life", "fate", "sun"].some(function (k) { return m[k] && s.p.filter(function (p) { return dist(m[k], p) < 0.026; }).length > 0.6 * s.p.length; }); }).map(function (s) { var a = s.ang; if (a > 90) a -= 180; if (a <= -90) a += 180; return { p: s.p, len: s.len, s: s.s, a: a, bow: s.len / Math.max(0.01, s.chord), main: s.main }; }), o = [], life = m.life || [[-0.34, 0.15], [-0.16, 0.22], [-0.05, 0.42], [0, 0.66], [-0.02, 0.88]], head = m.head, heart = m.heart;
@@ -209,10 +223,13 @@
   }
   // m: { c: the whole palm, z: its parts enlarged, e: the edge enlarged, top }: first look, second look, edge, then the names
   function all(m, main, step) {
-    step = step || function () {}; step("all"); var g = segments(m.c, main), dp = depth(g, main); if (m.z && m.z.length) zoom(g, m.z, main, function (i) { step(ZONES[i][0]); });
+    step = step || function () {}; step("all"); var g = segments(m.c, main), sl = sunline(g, main); if (sl && (!main.sun || sl.len > 0.16)) main.sun = thin(sl.p, 13); var dp = depth(g, main); if (m.z && m.z.length) zoom(g, m.z, main, function (i) { step(ZONES[i][0]); });
     var o = signs(g, main); if (m.e) { step("edge"); o = rim(g, m.e, main.heart, m.top, null, m.root).concat(o); } o.dp = dp; return o;
   }
   // a photo from the side in which the knuckles still show: the same strip, without the rest
   function side(m) { return rim(segments(m.c, {}), m.e, m.heart, m.top); }
-  self.JTMarks = { depth: depth, all: all, side: side, both: both, edgeM: edgeM, marriage: marriage, rim: rim, EDGE: EDGE,  rect: FULL, w: W, zones: ZONES, zu: ZU, zoom: zoom, segments: segments, signs: signs, near: near };
+  // the creases of any picture: without a rect it is a close photo in its own pixels, with FULL it lies in the common frame
+  function field(data, w, h) { if (w) { view([0, 0, w / 900, h / 900], 900); W = w; H = h; N = w * h; } else { view(FULL, 900); SK = null; } var k = ridge(data, 1), o = { R: k[0], T: k[1] }, one = w ? new Float32Array(N).fill(1) : (o.S = skin(data)), L = join(link(k[0], k[1], one, 0.8)).map(function (p) { var l = 0; for (var i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return { p: p, l: l, a: Math.atan2(p[p.length - 1][1] - p[0][1], p[p.length - 1][0] - p[0][0]) * 57.3, m: p[p.length >> 1] }; }).filter(function (z) { return z.l > 34; });
+    o.L = L.filter(function (z) { if (z.l > 190) return true; var n = 0; L.forEach(function (q) { if (q !== z && q.l < 220 && turn(q.a, z.a) < 16 && Math.hypot(q.m[0] - z.m[0], q.m[1] - z.m[1]) < 34) n++; }); return n < 3; }); view(FULL, 900); return o; }
+  self.JTMarks = { field: field, sunline: sunline, thin: thin, depth: depth, all: all, side: side, both: both, edgeM: edgeM, marriage: marriage, rim: rim, EDGE: EDGE,  rect: FULL, w: W, zones: ZONES, zu: ZU, zoom: zoom, segments: segments, signs: signs, near: near };
 })();
