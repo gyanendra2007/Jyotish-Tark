@@ -22,7 +22,7 @@
   }
   function data(cv, M) { var c = window.JTLines.cut(cv.hi.cv, cv.hi.k, M, window.JTMarks.rect, window.JTMarks.w); return c.getContext("2d").getImageData(0, 0, c.width, c.height).data; }
   // the background thread (palm-work.js); where it cannot run, the same work is done on the page, with a pause between the steps
-  var SHARP = 1.1; var WK = null, WN = 0, WQ = {}, NOJ = false;
+  var SHARP = 0.85; var WK = null, WN = 0, WQ = {}, NOJ = false;
   function work() { if (WK === null) { try { WK = new Worker("palm-work.js?v=2"); WK.onmessage = function (e) { var q = WQ[e.data.id]; if (!q) return; if (e.data.step) { if (q[2]) q[2](e.data.step); return; } delete WQ[e.data.id]; if (e.data.err) q[1](new Error(e.data.err)); else q[0](e.data.ok); }; WK.onerror = function (e) { if (e.preventDefault) e.preventDefault(); WK = false; Object.keys(WQ).forEach(function (k) { WQ[k][1](new Error("worker")); delete WQ[k]; }); }; } catch (e) { WK = false; } } return WK; }
   function send(m, tr, on) { return new Promise(function (ok, no) { if (!work()) return no(new Error("worker")); var id = m.id = ++WN; WQ[id] = [ok, no, on]; setTimeout(function () { if (WQ[id]) { delete WQ[id]; no(new Error("slow")); } }, 110000); WK.postMessage(m, tr || []); }); }
   function breathe() { return new Promise(function (ok) { setTimeout(ok, 40); }); }
