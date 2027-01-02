@@ -1,5 +1,6 @@
-/* Jyotish Tark — the camera of the palm page (hi, en, bn): it waits until the palm is whole, near, lit, sharp and still, and then takes the photo by itself;
-   after that a short video, from which the sharpest pictures are kept. Everything stays on the phone: the video itself is never stored or sent. */
+/* Jyotish Tark — the camera of the palm page (hi, en, bn): it waits until the hand is whole, LARGE in the picture, lit, sharp and still, and takes the photo by itself;
+   then the palm alone, twice as large (by the zoom of the camera: most phones cannot focus nearer than 15 to 25 cm), and at the end a short video, from which
+   the sharpest pictures are kept. Everything stays on the phone: the video itself is never stored or sent. */
 (function () {
   "use strict";
   var P = window.JTVP, T = P.T, LEN = 6500, BINS = 6;
@@ -14,7 +15,13 @@
     return { light: m, hot: hot / n / n, sharp: s / k / (m + 20) * 100, skin: sk / q / q, tiny: t };
   }
   function moved(a, b) { var s = 0; if (!a || !b) return 99; for (var i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; }
-  function grab(v) { var c = cvs(v.videoWidth, v.videoHeight); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); return c; }
+  // a picture of the video; m: its longest side, so that six of them do not fill the memory of the phone
+  function grab(v, m) { var k = Math.min(1, (m || 1e5) / Math.max(v.videoWidth, v.videoHeight)), c = cvs(v.videoWidth * k, v.videoHeight * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); return c; }
+  // only the hand with a little room around it: the palm is then large on the page too. J: the 21 joints, in parts of width and height
+  function crop(src, W, H, J) {
+    if (!J) return null; var xs = J.map(function (p) { return p[0] * W; }), ys = J.map(function (p) { return p[1] * H; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), r = 0.2 * Math.max(x1 - x0, y1 - y0);
+    x0 = Math.max(0, x0 - r); y0 = Math.max(0, y0 - r); x1 = Math.min(W, x1 + r); y1 = Math.min(H, y1 + r); if ((x1 - x0) * (y1 - y0) > 0.85 * W * H || x1 - x0 < 300) return null; var c = cvs(x1 - x0, y1 - y0); c.getContext("2d").drawImage(src, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height); return c;
+  }
   function blob(c) { return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok(b); else no(new Error("image")); }, "image/jpeg", 0.95); }); }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   // from each part of the time the sharpest picture; pictures much duller than the rest are left out
@@ -22,23 +29,23 @@
 
   /* o: { hand: "left"|"right", only: "video" or nothing, find(canvas): promise of the 21 joints, done({ photo, frames }), fail(text) } */
   function open(o) {
-    var back = document.activeElement, d = document.createElement("div"), v, st = null, end = false, stage = o.only === "video" ? 2 : 1, hist = [], last = null, calm = 0, hand = null, fast = null, photo = null, t0 = Date.now(), wrong = 0, snap = false, looks = 0, ov = document.documentElement.style.overflow;
+    var back = document.activeElement, d = document.createElement("div"), v, st = null, end = false, stage = o.only === "video" ? 2 : 1, hist = [], last = null, calm = 0, hand = null, fast = null, photo = null, t0 = Date.now(), wrong = 0, snap = false, looks = 0, ov = document.documentElement.style.overflow, TR = null, Z = null, nearF = null;
     d.className = "jc"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", T("हथेली का कैमरा", "Palm camera", "তালুর ক্যামেরা")); d.setAttribute("data-nodark", "");
-    d.innerHTML = '<video playsinline muted autoplay></video><svg class="jc-h" viewBox="' + (o.hand === "left" ? 11 : 22) + ' 4 47 68" aria-hidden="true"><g fill="none" stroke="#FFF" stroke-width="1.100" stroke-dasharray="2.600 2"' + (o.hand === "left" ? "" : ' transform="matrix(-1 0 0 1 80 0)"') + '><path d="M24 40V18a4 4 0 0 1 8 0V34V10a4 4 0 0 1 8 0V34V12a4 4 0 0 1 8 0V36V18a4 4 0 0 1 8 0V48C56 62 50 70 40 70 30 70 26 64 22 56L13 42a4.5 4.5 0 0 1 8-4Z"/></g></svg><div class="jc-d" hidden><i></i></div><ol class="jc-s"><li>' + T("1. फ़ोटो", "1. Photo", "১. ছবি") + "</li><li>" + T("2. वीडियो", "2. Video", "২. ভিডিও") + '</li></ol><button type="button" class="jc-x" aria-label="' + T("बंद कीजिए", "Close", "বন্ধ করুন") + '">✕</button><div class="jc-b"><p aria-live="assertive">' + T("कैमरा खुल रहा है…", "Opening the camera…", "ক্যামেরা খুলছে…") + '</p><div class="jc-p"><i></i></div><button type="button" class="jc-o">' + T("ख़ुद खींचिए", "Take it myself", "নিজে তুলুন") + "</button></div>";
+    d.innerHTML = '<video playsinline muted autoplay></video><svg class="jc-h" viewBox="' + (o.hand === "left" ? 11 : 22) + ' 4 47 68" aria-hidden="true"><g fill="none" stroke="#FFF" stroke-width="1.100" stroke-dasharray="2.600 2"' + (o.hand === "left" ? "" : ' transform="matrix(-1 0 0 1 80 0)"') + '><path d="M24 40V18a4 4 0 0 1 8 0V34V10a4 4 0 0 1 8 0V34V12a4 4 0 0 1 8 0V36V18a4 4 0 0 1 8 0V48C56 62 50 70 40 70 30 70 26 64 22 56L13 42a4.5 4.5 0 0 1 8-4Z"/></g></svg><div class="jc-d" hidden><i></i></div><ol class="jc-s"><li>' + T("1. फ़ोटो", "1. Photo", "১. ছবি") + "</li><li>" + T("2. पास से", "2. Close", "২. কাছ থেকে") + "</li><li>" + T("3. वीडियो", "3. Video", "৩. ভিডিও") + '</li></ol><button type="button" class="jc-x" aria-label="' + T("बंद कीजिए", "Close", "বন্ধ করুন") + '">✕</button><div class="jc-b"><p aria-live="assertive">' + T("कैमरा खुल रहा है…", "Opening the camera…", "ক্যামেরা খুলছে…") + '</p><div class="jc-p"><i></i></div><button type="button" class="jc-o">' + T("ख़ुद खींचिए", "Take it myself", "নিজে তুলুন") + "</button></div>";
     document.body.appendChild(d); document.documentElement.style.overflow = "hidden"; v = d.querySelector("video"); v.muted = true; var say = d.querySelector(".jc-b p"), bar = d.querySelector(".jc-p i"), dot = d.querySelector(".jc-d"), own = d.querySelector(".jc-o"), li = d.querySelectorAll(".jc-s li"), sv = "";
     function tell(t) { if (t !== sv) { sv = t; say.textContent = t; } }
-    function step(n) { stage = n; li[0].className = n === 1 ? "on" : "ok"; li[1].className = n === 2 ? "on" : ""; } step(stage);
+    function step(n) { stage = n; var a = n === 1 ? 0 : n === 2 ? 2 : 1; [0, 1, 2].forEach(function (i) { li[i].className = i < a ? "ok" : i === a ? "on" : ""; }); d.classList.toggle("near", n === 1.7); } step(stage);
     function shut() { if (end) return; end = true; if (st) st.getTracks().forEach(function (t) { t.stop(); }); v.srcObject = null; document.removeEventListener("keydown", key); document.removeEventListener("visibilitychange", hid); document.documentElement.style.overflow = ov; d.remove(); if (back && back.focus) back.focus({ preventScroll: true }); }
     function key(e) { if (e.key === "Escape") quit(); else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === own ? d.querySelector(".jc-x") : own).focus(); } } function hid() { if (document.hidden) quit(); }
     // closed in the middle: a photo already taken is not lost
-    function quit() { if (end) return; shut(); if (photo) o.done({ photo: photo, frames: [] }); else if (o.quit) o.quit(); }
+    function quit() { if (end) return; shut(); if (photo) o.done({ photo: photo, frames: nearF ? [nearF] : [] }); else if (o.quit) o.quit(); }
     d.querySelector(".jc-x").addEventListener("click", quit); own.addEventListener("click", function () { snap = true; }); document.addEventListener("keydown", key); document.addEventListener("visibilitychange", hid); own.focus({ preventScroll: true });
     // the hand finder looks again and again, beside the picture
     function watch() {
       if (end || stage !== 1 || photo) return; var W = v.videoWidth, H = v.videoHeight, k = Math.min(1, 720 / Math.max(W, H)), c = cvs(W * k, H * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
       o.find(c).then(function (J) {
         looks++; if (end) return; if (!J) hand = { t: Date.now(), no: 1 };
-        else { var D = function (a, b) { return Math.hypot(J[a][0] - J[b][0], J[a][1] - J[b][1]); }, inn = [0, 5, 9, 13, 17, 8, 12, 16].every(function (i) { return J[i][0] > -0.03 * c.width && J[i][1] > -0.03 * c.height && J[i][0] < 1.03 * c.width && J[i][1] < 1.03 * c.height; }), x = (J[5][0] - J[0][0]) * (J[17][1] - J[0][1]) - (J[5][1] - J[0][1]) * (J[17][0] - J[0][0]), m = Math.min(c.width, c.height); var bad = (x < 0) !== (o.hand === "right"); wrong = bad ? wrong + 1 : 0; hand = { t: Date.now(), cut: !inn, far: D(0, 9) < 0.34 * m, tilt: D(5, 17) < 0.45 * D(0, 9), side: bad && wrong < 9 }; }
+        else { var D = function (a, b) { return Math.hypot(J[a][0] - J[b][0], J[a][1] - J[b][1]); }, inn = [0, 5, 9, 13, 17, 8, 12, 16].every(function (i) { return J[i][0] > -0.03 * c.width && J[i][1] > -0.03 * c.height && J[i][0] < 1.03 * c.width && J[i][1] < 1.03 * c.height; }), x = (J[5][0] - J[0][0]) * (J[17][1] - J[0][1]) - (J[5][1] - J[0][1]) * (J[17][0] - J[0][0]), m = Math.min(c.width, c.height); var bad = (x < 0) !== (o.hand === "right"); wrong = bad ? wrong + 1 : 0; hand = { t: Date.now(), cut: !inn, J: J.map(function (p) { return [p[0] / c.width, p[1] / c.height]; }), far: D(0, 9) < (cap() ? 0.46 : 0.42) * m, tilt: D(5, 17) < 0.45 * D(0, 9), side: bad && wrong < 9 }; }
         return wait(60).then(watch);
       }, function () { fast = true; });
     }
@@ -49,7 +56,7 @@
       else if (q.hot > 0.1) m = T("हथेली पर चमक है: थोड़ा घूमिए", "Glare on the palm: turn a little", "তালুতে ঝলক: একটু ঘুরুন");
       else if (skinOnly ? q.skin < 0.55 : !fresh || hand.no) m = !looks && !skinOnly ? T("हथेली को ढाँचे में रखिए। तैयारी हो रही है…", "Put the palm in the outline. Getting ready…", "তালু কাঠামোয় রাখুন। প্রস্তুতি চলছে…") : T("खुली हथेली को ढाँचे में लाइए", "Bring your open palm into the outline", "খোলা তালু কাঠামোয় আনুন");
       else if (!skinOnly && hand.cut) m = T("फ़ोन थोड़ा दूर कीजिए, पूरा हाथ दिखे", "Move the phone back a little: show the whole hand", "ফোন একটু দূরে নিন, পুরো হাত দেখা যাক");
-      else if (!skinOnly && hand.far) m = T("फ़ोन थोड़ा पास लाइए", "Bring the phone a little nearer", "ফোন একটু কাছে আনুন");
+      else if (!skinOnly && hand.far) m = T("फ़ोन पास लाइए: हाथ से पूरी स्क्रीन भर जाए", "Bring the phone nearer: the hand should fill the screen", "ফোন কাছে আনুন: হাত দিয়ে পুরো পর্দা ভরুক");
       else if (!skinOnly && hand.side) m = o.hand === "right" ? T("दाएँ हाथ की हथेली सामने कीजिए", "Show the palm of the right hand", "ডান হাতের তালু সামনে আনুন") : T("बाएँ हाथ की हथेली सामने कीजिए", "Show the palm of the left hand", "বাঁ হাতের তালু সামনে আনুন");
       else if (!skinOnly && hand.tilt) m = T("हथेली सीधी कैमरे की ओर कीजिए", "Turn the palm straight to the camera", "তালু সোজা ক্যামেরার দিকে করুন");
       else if (mv > 7) m = T("बस ऐसे ही, अब स्थिर रहिए", "Just like that, now hold still", "ঠিক এভাবে, এবার স্থির থাকুন");
@@ -59,12 +66,29 @@
     }
     // the sharpest of four pictures; where the phone gives a larger still photo that is just as sharp, that one
     function shoot() {
-      var best = null, n = 0, auto = !snap; snap = false; photo = null; stage = 1.5;
+      var best = null, n = 0, auto = !snap, JJ = hand && hand.J; snap = false; photo = null; stage = 1.5;
       var one = function () { if (end) return; var q = look(v, v.videoWidth, v.videoHeight); if (!best || q.sharp > best.s) best = { s: q.sharp, c: grab(v) }; return ++n < 4 ? wait(90).then(one) : null; };
       Promise.resolve().then(one).then(function () {
         if (end || !window.ImageCapture || !window.createImageBitmap) return null; var tr = st.getVideoTracks()[0], ic; try { ic = new window.ImageCapture(tr); } catch (e) { return null; } if (!ic.takePhoto) return null;
         return Promise.race([ic.takePhoto().then(function (b) { return createImageBitmap(b).then(function (bm) { var a = Math.max(bm.width, bm.height), z = Math.max(best.c.width, best.c.height), k = z / a, c = cvs(bm.width * k, bm.height * k); if (k > 0.85 || (bm.width > bm.height) !== (best.c.width > best.c.height)) return null; var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(bm, 0, 0, c.width, c.height); return look(c, c.width, c.height).sharp > 0.75 * best.s ? b : null; }); }).catch(function () { return null; }), wait(3000).then(function () { return null; })]);
-      }).then(function (big) { if (end) return null; return big || blob(best.c); }).then(function (b) { if (!b || end) return; photo = b; if (navigator.vibrate) { try { navigator.vibrate(70); } catch (e) { /* */ } } d.classList.add("flash"); setTimeout(function () { d.classList.remove("flash"); }, 260); P.ga("palm_cam_photo", { auto: auto ? 1 : 0 }); film(0); }).catch(function () { if (!end) { shut(); o.fail(T("फ़ोटो नहीं बन सकी। गैलरी से चुनकर देखिए।", "The photo could not be made. Try choosing one from the gallery.", "ছবি তৈরি হল না। গ্যালারি থেকে বেছে দেখুন।")); } });
+      }).then(function (big) {
+        if (end) return null; if (!JJ) return big || blob(best.c); if (!big) return blob(crop(best.c, best.c.width, best.c.height, JJ) || best.c);
+        return createImageBitmap(big).then(function (bm) { var c = crop(bm, bm.width, bm.height, JJ); return c ? blob(c) : big; }).catch(function () { return big; });
+      }).then(function (b) { if (!b || end) return; photo = b; if (navigator.vibrate) { try { navigator.vibrate(70); } catch (e) { /* */ } } d.classList.add("flash"); setTimeout(function () { d.classList.remove("flash"); }, 260); P.ga("palm_cam_photo", { auto: auto ? 1 : 0, w: v.videoWidth, z: cap() ? 1 : 0 }); near(); }).catch(function () { if (!end) { shut(); o.fail(T("फ़ोटो नहीं बन सकी। गैलरी से चुनकर देखिए।", "The photo could not be made. Try choosing one from the gallery.", "ছবি তৈরি হল না। গ্যালারি থেকে বেছে দেখুন।")); } });
+    }
+    // the zoom of the camera, where the browser gives it
+    function cap() { if (Z === null) { Z = false; try { var q = TR && TR.getCapabilities ? TR.getCapabilities().zoom : null; if (q && q.max >= 1.8 * Math.max(1, q.min)) Z = q; } catch (e) { Z = false; } } return Z; }
+    function zoom(f) { var q = cap(); if (!q) return Promise.resolve(false); var z = Math.max(q.min, Math.min(q.max, f)); return TR.applyConstraints({ advanced: [{ zoom: z }] }).then(function () { return wait(450); }).then(function () { return true; }, function () { return false; }); }
+    // the palm alone, as large as the picture: taken by itself when only skin is seen, sharp and still. Gives up after 14 seconds
+    function near() {
+      step(1.7); d.classList.remove("good"); own.hidden = false; snap = false; bar.style.width = "0"; var t1 = Date.now(), ok = 0, top = 0, B = null, z9 = false; tell(T("हाथ वहीं रखिए…", "Keep the hand there…", "হাত সেখানেই রাখুন…"));
+      zoom(2).then(function (z) { z9 = z; last = null; loop(); });
+      function loop() {
+        if (end) return; var q = look(v, v.videoWidth, v.videoHeight), mv = moved(last, q.tiny), age = Date.now() - t1, m = ""; last = q.tiny; top = Math.max(top * 0.97, q.sharp);
+        if (q.light < 50) m = T("अँधेरा है: रोशनी में आइए", "Too dark: move into light", "অন্ধকার: আলোয় আসুন"); else if (q.hot > 0.12) m = T("हथेली पर चमक है: थोड़ा घूमिए", "Glare on the palm: turn a little", "তালুতে ঝলক: একটু ঘুরুন"); else if (q.skin < 0.93) m = z9 ? T("हथेली का बीच का हिस्सा चौखट में लाइए", "Bring the middle of the palm into the frame", "তালুর মাঝখানটা কাঠামোয় আনুন") : T("फ़ोन पास लाइए: सिर्फ़ हथेली दिखे, उँगलियाँ नहीं", "Bring the phone nearer: only the palm, not the fingers", "ফোন কাছে আনুন: শুধু তালু, আঙুল নয়"); else if (mv > 8) m = T("बस, अब स्थिर रहिए", "Good, now hold still", "ব্যস, এবার স্থির থাকুন"); else if (q.sharp < 0.8 * top) m = T("साफ़ हो रहा है। न हो तो फ़ोन ज़रा दूर कीजिए", "Focusing. If it stays blurred, move back a little", "স্পষ্ট হচ্ছে। না হলে ফোন একটু দূরে নিন");
+        if (!m && (!B || q.sharp > B.s)) B = { s: q.sharp, c: grab(v, 2600) }; ok = m ? Math.max(0, ok - 1) : ok + 1; tell(m || T("बढ़िया! पास की फ़ोटो खिंच रही है…", "Good! Taking the close photo…", "দারুণ! কাছের ছবি উঠছে…")); d.classList.toggle("good", !m); bar.style.width = Math.min(100, ok / 7 * 100) + "%";
+        if (ok >= 7 || snap || age > 14000) { if (snap && !B) B = { s: q.sharp, c: grab(v, 2600) }; snap = false; nearF = B && B.c; P.ga("palm_cam_near", { ok: B ? 1 : 0, z: z9 ? 1 : 0 }); if (B) { d.classList.add("flash"); setTimeout(function () { d.classList.remove("flash"); }, 260); } zoom(1).then(function () { if (!end) film(0); }); return; } setTimeout(loop, 110);
+      }
     }
     // the video: the phone goes slowly from left to right, the palm stays where it is
     function film(again) {
@@ -72,15 +96,15 @@
       wait(2400).then(function () {
         var B = [], t1 = Date.now(), run = function () {
           if (end) return; var t = Date.now() - t1, f = Math.min(1, t / LEN); bar.style.width = f * 100 + "%"; dot.style.setProperty("--x", f * 100 + "%"); if (t > 300) tell(T("धीरे-धीरे… वीडियो बन रहा है", "Slowly… the video is being made", "ধীরে ধীরে… ভিডিও হচ্ছে"));
-          if (f >= 1) { var F = choose(B); if (F.length < 3 && !again) { film(1); return; } shut(); P.ga("palm_cam_video", { n: F.length }); o.done({ photo: photo, frames: F }); return; }
-          if (v.videoWidth) { var q = look(v, v.videoWidth, v.videoHeight), i = Math.min(BINS - 1, Math.floor(f * BINS)); if (q.skin > 0.4 && q.light > 40 && (!B[i] || q.sharp > B[i].s * 1.05)) B[i] = { s: q.sharp, c: grab(v) }; } setTimeout(run, 90);
+          if (f >= 1) { var F = choose(B); if (F.length < 3 && !again) { film(1); return; } shut(); P.ga("palm_cam_video", { n: F.length }); o.done({ photo: photo, frames: nearF ? [nearF].concat(F) : F }); return; }
+          if (v.videoWidth) { var q = look(v, v.videoWidth, v.videoHeight), i = Math.min(BINS - 1, Math.floor(f * BINS)); if (q.skin > 0.4 && q.light > 40 && (!B[i] || q.sharp > B[i].s * 1.05)) B[i] = { s: q.sharp, c: grab(v, 2200) }; } setTimeout(run, 90);
         }; run();
       });
     }
     var md = navigator.mediaDevices, ask = function (c) { return md.getUserMedia({ audio: false, video: c }); }; if (!md || !md.getUserMedia) { shut(); o.fail(T("इस ब्राउज़र में कैमरा नहीं खुलता। गैलरी से फ़ोटो चुनिए, या पेज Chrome या Safari में खोलिए।", "The camera does not open in this browser. Choose a photo from the gallery, or open the page in Chrome or Safari.", "এই ব্রাউজারে ক্যামেরা খোলে না। গ্যালারি থেকে ছবি বাছুন, বা পাতাটি Chrome বা Safari-তে খুলুন।")); return; }
-    ask({ facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1440 }, frameRate: { ideal: 30 } }).catch(function (e) { if (e && /NotAllowed|Security/.test(e.name)) throw e; return ask(true); }).then(function (s) {
-      st = s; if (end) { s.getTracks().forEach(function (t) { t.stop(); }); return; } v.srcObject = s; var tr = s.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.indexOf("continuous") >= 0) tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(function () { /* */ }); tr.addEventListener("ended", quit);
-      return Promise.resolve(v.play()).catch(function () { /* autoplay goes on by itself */ }).then(function () { t0 = Date.now(); if (stage === 2) film(0); else { tick(); watch0(); } });
+    ask({ facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30 } }).catch(function (e) { if (e && /NotAllowed|Security/.test(e.name)) throw e; return ask(true); }).then(function (s) {
+      st = s; if (end) { s.getTracks().forEach(function (t) { t.stop(); }); return; } v.srcObject = s; var tr = TR = s.getVideoTracks()[0], cp = tr.getCapabilities ? tr.getCapabilities() : {}; if (cp.focusMode && cp.focusMode.indexOf("continuous") >= 0) tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(function () { /* */ }); tr.addEventListener("ended", quit);
+      return Promise.resolve(v.play()).catch(function () { /* autoplay goes on by itself */ }).then(function () { t0 = Date.now(); if (stage === 2) film(0); else { var go1 = function () { tick(); watch0(); }; /* a little zoom from the start: the hand is large while the phone stays where it can focus */ if (cap()) zoom(1.3).then(go1); else go1(); } });
     }).catch(function (e) { if (end) return; shut(); P.ga("palm_cam_fail", { e: String(e && e.name).slice(0, 40) }); o.fail(e && /NotAllowed|Security/.test(e.name) ? T("कैमरे की इजाज़त नहीं मिली। ब्राउज़र की सेटिंग में इस साइट को कैमरा दीजिए, या गैलरी से फ़ोटो चुनिए।", "The camera was not allowed. Allow it for this site in the browser settings, or choose a photo from the gallery.", "ক্যামেরার অনুমতি মেলেনি। ব্রাউজারের সেটিংসে এই সাইটকে ক্যামেরা দিন, বা গ্যালারি থেকে ছবি বাছুন।") : T("कैमरा नहीं खुला। गैलरी से फ़ोटो चुनिए।", "The camera did not open. Choose a photo from the gallery.", "ক্যামেরা খোলেনি। গ্যালারি থেকে ছবি বাছুন।")); });
     function watch0() { if (end) return; if (!v.videoWidth) { setTimeout(watch0, 100); return; } watch(); }
     P.ga("palm_cam_open");

@@ -26,7 +26,7 @@
   function data(cv, M) { var c = window.JTLines.cut(cv.hi.cv, cv.hi.k, M, window.JTMarks.rect, window.JTMarks.w); return c.getContext("2d").getImageData(0, 0, c.width, c.height).data; }
   // the background thread (palm-work.js); where it cannot run, the same work is done on the page, with a pause between the steps
   var SHARP = 0.85; var PN = 0, WK = null, WN = 0, WQ = {}, NOJ = false;
-  function work() { if (WK === null) { try { WK = new Worker("palm-work.js?v=5"); WK.onmessage = function (e) { var q = WQ[e.data.id]; if (!q) return; if (e.data.step) { if (q[2]) q[2](e.data.step); return; } delete WQ[e.data.id]; if (e.data.err) q[1](new Error(e.data.err)); else q[0](e.data.ok); }; WK.onerror = function (e) { if (e.preventDefault) e.preventDefault(); WK = false; Object.keys(WQ).forEach(function (k) { WQ[k][1](new Error("worker")); delete WQ[k]; }); }; } catch (e) { WK = false; } } return WK; }
+  function work() { if (WK === null) { try { WK = new Worker("palm-work.js?v=6"); WK.onmessage = function (e) { var q = WQ[e.data.id]; if (!q) return; if (e.data.step) { if (q[2]) q[2](e.data.step); return; } delete WQ[e.data.id]; if (e.data.err) q[1](new Error(e.data.err)); else q[0](e.data.ok); }; WK.onerror = function (e) { if (e.preventDefault) e.preventDefault(); WK = false; Object.keys(WQ).forEach(function (k) { WQ[k][1](new Error("worker")); delete WQ[k]; }); }; } catch (e) { WK = false; } } return WK; }
   function send(m, tr, on) { return new Promise(function (ok, no) { if (!work()) return no(new Error("worker")); var id = m.id = ++WN; WQ[id] = [ok, no, on]; setTimeout(function () { if (WQ[id]) { delete WQ[id]; no(new Error("slow")); } }, 110000); WK.postMessage(m, tr || []); }); }
   function breathe() { return new Promise(function (ok) { setTimeout(ok, 40); }); }
   function joints(cv) {
@@ -99,7 +99,7 @@
       var nd = o.need ? o.need() : ""; if (nd) { say(nd, 1); return; }
       if (!o.ready()) { say(T("पहले ऊपर नियम व शर्तों पर सही का निशान लगाइए, फिर फ़ोटो दीजिए।", "First tick the box for the Terms above, then give the photo.", "আগে উপরে নিয়ম ও শর্তে টিক দিন, তারপর ছবি দিন।"), 1); var bx = o.consent && o.consent.querySelector("input"); if (bx) { bx.focus({ preventScroll: true }); o.consent.scrollIntoView({ block: "center" }); } return; }
       if (!NOJ && window.createImageBitmap) send({ job: "warm", base: BASE }).catch(function () { /* asked again with the photo */ }); var h = b.dataset.h, k = b.dataset.k;
-      if (k === "cam" || k === "vid") { msg.innerHTML = ""; js("palm-lines.js?v=11").then(function () { window.JTPalmCam.open({ hand: h, only: k === "vid" ? "video" : "", find: glance, fail: function (t) { say(t, 1); msg.scrollIntoView({ block: "center" }); }, done: function (r) { if (r.photo) { busy = true; go.disabled = true; front(r.photo, h, r.frames); } else if (r.frames.length) film(r.frames, h); } }); }, function () { say(P.err("net"), 1); }); return; }
+      if (k === "cam" || k === "vid") { msg.innerHTML = ""; js("palm-lines.js?v=12").then(function () { window.JTPalmCam.open({ hand: h, only: k === "vid" ? "video" : "", find: glance, fail: function (t) { say(t, 1); msg.scrollIntoView({ block: "center" }); }, done: function (r) { if (r.photo) { busy = true; go.disabled = true; front(r.photo, h, r.frames); } else if (r.frames.length) film(r.frames, h); } }); }, function () { say(P.err("net"), 1); }); return; }
       if (k === "edit") { var fr = S[h].front; window.JTPhotoEdit.open({ cv: fr.cv.hi.cv, done: function (f) { busy = true; go.disabled = true; front(f, h, Object.keys(S[h].x).map(function (q) { return S[h].x[q].cv; })); } }); return; }
       want = { h: h, k: k }; o.input.accept = k === "any" ? "image/*,video/*" : "image/*"; o.input.multiple = k !== "front"; o.input.value = ""; o.input.click();
     });
@@ -116,7 +116,7 @@
     // the whole palm. extra: further pictures of the same hand, joined afterwards
     function front(f, h, extra) {
       var cv; wait(T("रेखाएँ देखी जा रही हैं। पहली बार 10 से 30 सेकंड लगते हैं…", "Looking at the lines. The first time takes 10 to 30 seconds…", "রেখা দেখা হচ্ছে। প্রথমবার ১০ থেকে ৩০ সেকেন্ড লাগে…"));
-      canvasOf(f).then(function (c) { cv = c; scan(c); if (h !== o.main()) top.scrollIntoView({ block: "center", behavior: "smooth" }); return Promise.all([js("palm-lines.js?v=11"), js("palm-marks.js?v=6")]); }).then(function () { return find(cv); }).then(function (x) {
+      canvasOf(f).then(function (c) { cv = c; scan(c); if (h !== o.main()) top.scrollIntoView({ block: "center", behavior: "smooth" }); return Promise.all([js("palm-lines.js?v=12"), js("palm-marks.js?v=6")]); }).then(function () { return find(cv); }).then(function (x) {
         if (x.fail) { busy = false; o.byHand(cv, f, h); return; }
         if (!x.l && extra.length) { /* the video may show the palm better */ var e0 = extra.shift(); window.JTPalmCam.blob(e0).then(function (b) { front(b, h, extra); }, function () { end(P.err("image"), 1); }); return; } if (!x.l) { end(T("इस फ़ोटो में खुली हथेली नहीं दिखी। पाँचों उँगलियों के साथ, ऊपर से, रोशनी में फ़ोटो लीजिए।", "No open palm in this photo. Take it from above, in light, with all five fingers.", "এই ছবিতে খোলা তালু নেই। পাঁচ আঙুল সহ, উপর থেকে, আলোয় ছবি নিন।"), 1); return; }
         var r = { cv: cv, J: x.l, file: f }, t = "";

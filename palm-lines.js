@@ -4,7 +4,7 @@
       along that course is followed (ridge filter + dynamic programming). 3. The visitor sees the lines on the photo, drags or removes them.
    4. Two sizes: on a small picture (300 wide) the right crease is chosen; on a large one (760 wide), cut from the full photo, it is followed exactly
       and to its real ends. A hand that fills the photo or whose finger tips are cut off is looked for again with room around it.
-   Tried on 37 open hand photos on 1 Jan 2027: heart, head and life line sat on the crease in about nine of ten; fate and sun are only proposals. */
+   Since 2 Jan 2027 a small network (palm-net.js) says which crease is which line and where it ends; the fixed courses are only used without it. Numbers: tools/palm-net/README.md. */
 (function () {
   "use strict";
   var IDX = [0, 1, 5, 9, 13, 17], T = [[0, 1], [-0.368, 0.802], [-0.247, 0.011], [0, 0], [0.215, 0.07], [0.406, 0.196]];
@@ -106,9 +106,13 @@
   function fine(rgba, L0) {
     var H = scaled(rgba), o = {}; ["heart", "life", "head", "fate", "sun"].forEach(function (k) { var z = L0[k]; if (!z || !z.way) return; var p = follow(H, k, z.way, z.core); if (p && p.length > 20) o[k] = thin(p, k === "sun" ? 7 : 13); }); o.H = H; return o;
   }
+  // the ways the network gives, laid exactly on the creases of the large picture
+  function exact(rgba, L0) {
+    var H = scaled(rgba), o = {}; ["heart", "head", "life", "fate", "sun"].forEach(function (k) { var z = L0[k]; if (!z) return; var q = z.pts, n = k === "sun" ? 6 : 12, C = []; for (var i = 0; i < n; i++) C.push(q[Math.round(i * (q.length - 1) / (n - 1))]); var s = strip(H, C, Math.round(5 * F), null, 0.8); o[k] = { pts: thin(s.p, k === "sun" ? 7 : 13), sure: Math.round(Math.min(1.6, s.m) * 100) / 100 }; }); o.H = H; return o;
+  }
   // after a point was dragged: the crease nearest to the new course
   function snap(H, P) { var s = strip(H, P, Math.round(5 * F), null, 0.9); return thin(s.p, 13); }
-  return { S: S, HH: HH, K: K, trace: trace, fine: fine, snap: snap, spline: function (P) { return spline(P).map(un); } };
+  return { S: S, HH: HH, K: K, trace: trace, fine: fine, exact: exact, snap: snap, spline: function (P) { return spline(P).map(un); } };
   }
   var G1 = grid(300), G2 = null;
   // ---------- the hand ----------
@@ -143,7 +147,15 @@
     ["fate", "sun"].forEach(function (k) { var p = l[k].pts; while (p.length > 3 && near(p[p.length - 1]) && near(p[p.length - 2])) p.pop(); });
   }
   // the lines from the two pictures of the palm (pixels only: runs in the background thread too)
-  function lines(a, b) { var l = G1.trace(a); try { G2 = G2 || grid(760); var f = G2.fine(b, l); ["heart", "head", "life", "fate", "sun"].forEach(function (k) { if (f[k]) l[k].pts = f[k]; }); l.H = f.H; trim(l); } catch (e) { /* the small picture is enough */ } return l; }
+  function classic(a, b) { var l = G1.trace(a); try { G2 = G2 || grid(760); var f = G2.fine(b, l); ["heart", "head", "life", "fate", "sun"].forEach(function (k) { if (f[k]) l[k].pts = f[k]; }); l.H = f.H; trim(l); } catch (e) { /* the small picture is enough */ } return l; }
+  // with the network (palm-net.js): it says which crease is which line and where it ends; the exact place comes from the large picture
+  function lines(a, b) {
+    var N = null; try { N = self.JTPalmNet && self.JTPalmNet.find(a, 300); } catch (e) { N = null; }
+    if (!N || (!N.heart && !N.head && !N.life)) return classic(a, b);
+    G2 = G2 || grid(760); var f = G2.exact(b, N), l = {}; ["heart", "head", "life", "fate", "sun"].forEach(function (k) { var z = f[k], n = N[k]; l[k] = z ? { pts: z.pts, sure: z.sure, on: true, net: Math.round(n.sure * 100) / 100 } : { pts: FREE[k], sure: 0, on: false }; }); l.H = f.H; l.net = 1; return l;
+  }
+  // where a line that was not found is offered, if the visitor adds it himself
+  var FREE = {}; Object.keys(COURSE).forEach(function (k) { var c = G1.spline(COURSE[k][0][0]), o = [], n = k === "sun" ? 5 : 7; for (var i = 0; i < n; i++) o.push(c[Math.round(i * (c.length - 1) / (n - 1))].map(function (v) { return Math.round(v * 1000) / 1000; })); FREE[k] = o; });
   // P: 21 joints, or [wrist, index base, little finger base] set by hand. a, b: the palm laid in the frame, small and large
   function frame(canvas, P) {
     var full = P.length === 21, M = full ? affine(IDX.map(function (i) { return P[i]; }), T) : affine(P, [T[0], T[2], T[5]]), hi = canvas.hi || { cv: canvas, k: 1 };
