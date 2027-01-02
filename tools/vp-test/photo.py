@@ -5,10 +5,14 @@ from playwright.sync_api import sync_playwright
 U = "https://jyotishtark.in/"; Image.open("images/ui/hast-photo.webp").convert("RGB").resize((1000 + int(time.time()) % 40, 750)).save("/tmp/palm.jpg", quality=92)
 def shot(q, n, loc=None):
     b = (loc or q).screenshot(type="jpeg", quality=45); im = Image.open(io.BytesIO(b)); im.thumbnail((420, 900)); o = io.BytesIO(); im.save(o, "JPEG", quality=50); print("IMG:%s:%s" % (n, base64.b64encode(o.getvalue()).decode()))
+def crop(n, x0, y0, x1, y1, a):   # a close photo: a part of the same palm, turned a little and enlarged
+    im = Image.open("/tmp/palm.jpg"); w, h = im.size; im = im.rotate(a, resample=3, center=((x0 + x1) / 2 * w, (y0 + y1) / 2 * h)).crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))); im.resize((im.width * 2, im.height * 2), 3).save(n, quality=92); return n
 def shots(q):
-    for h, k in (("left", "front"), ("left", "turn"), ("right", "front")):
+    C = [crop("/tmp/c%d.jpg" % i, *v) for i, v in enumerate(((.3, .3, .68, .78, 5), (.38, .32, .76, .8, -6), (.3, .5, .7, 1, 4), (.4, .5, .8, 1, -5)))]
+    for h, k, f in (("left", "front", "/tmp/palm.jpg"), ("left", "up2", C[0]), ("left", "any", C[1:]), ("right", "front", "/tmp/palm2.jpg")):
+        t = time.time()
         with q.expect_file_chooser() as fc: q.evaluate("document.querySelector('[data-h=%s][data-k=%s]').click()" % (h, k))
-        fc.value.set_files("/tmp/palm.jpg" if h == "left" else "/tmp/palm2.jpg"); q.wait_for_function("!/vp-w/.test(document.querySelector('.ps-m').innerHTML)", timeout=90000); print(h, k, q.inner_text(".ps-m"))
+        fc.value.set_files(f); q.wait_for_timeout(300); q.wait_for_function("!/vp-w/.test(document.querySelector('.ps-m').innerHTML)", timeout=240000); print(h, k, round(time.time() - t, 1), "s", q.inner_text(".ps-m"))
     q.check("[name=hrHand][value=left]", force=True); q.evaluate("document.querySelector('.ps-go').click()")
 from PIL import ImageOps
 ImageOps.mirror(Image.open("/tmp/palm.jpg")).save("/tmp/palm2.jpg", quality=92)
