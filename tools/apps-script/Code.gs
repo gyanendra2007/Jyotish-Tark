@@ -82,6 +82,7 @@ const PRODUCTS = {
   aiq:      { name: "AI questions",        page: "index.html",              inr: 11,   usd: null, svc: true },  // sold until 26 Dec 2026; questions already bought still work
   vastu:    { name: "Vastu report",  page: "vastu-calculator.html", inr: 199, usd: null },
   hasta:    { name: "Palm report",   page: "hast-rekha.html", inr: 199, usd: null },
+  hk:       { name: "Hand + birth chart report", page: "hast-rekha.html", inr: 500, usd: null },
   test:     { name: "Setup test (Rs 1)",   page: "my-report.html",          inr: 1,    usd: null }  // unlocks nothing; used once to test the setup
 };
 // ---- price list override (19 Dec 2026: Sampurna, Numerology, Mobile, Varshphal ₹99, KP ₹49) ----
@@ -119,6 +120,8 @@ const PROMO = {
   "f0bc24ddac32c6f318381a0fec3ae4e09d23557a0ef3049d0f7b9bb2835da189": 100,
   "4a3a67b1056735a87dcda1df80d2dc8ca45a18a7d00b639c25f54a474702f04a": 100
 };
+// codes for one product only: [% off, product] (same list as jt-promo.js)
+const PROMO_ONLY = { "6f21e89e386bb50f68bdf17d227be254c321a91ac988758b8b98c1f8d0fc11c0": [100, "hk"] };
 const FRIEND_OFF = 10;      // % off with a customer referral code (JTxxxxx)
 const PARTNER_OFF = 20;     // % off on reports with a partner code (default; a partner row can override)
 const PARTNER_COMM = 40;    // partner commission % on reports (default; a partner row can override)
@@ -228,7 +231,7 @@ function create(b) {
   // discount: promo beats partner beats friend referral (only one applies)
   let off = 0, ctype = "", code = "", partner = "", commPct = 0;
   const promo = String(b.promo || "").trim().toUpperCase().replace(/\s+/g, "");  // promo codes are for reports only
-  if (promo) { const p = PROMO[sha256(promo)]; if (!p) return { ok: false, error: "promo" }; off = p; ctype = "promo"; code = promo.slice(0, 3) + "***"; }
+  if (promo) { const ph = sha256(promo), po = PROMO_ONLY[ph], p = po ? (po[1] === b.product ? po[0] : 0) : PROMO[ph]; if (!p) return { ok: false, error: "promo" }; off = p; ctype = "promo"; code = promo.slice(0, 3) + "***"; }
   const pc = String(b.partner || "").trim().toUpperCase();
   if (!off && pc) { const row = partnerRow(pc); if (row && row.active) { off = row.disc; ctype = "partner"; code = pc; partner = pc; commPct = row.comm; } }
   const rc = String(b.ref || "").trim().toUpperCase();
@@ -741,9 +744,9 @@ function vpPrompt(kind, lang) {
 }
 // the reading under the result (free, part of the page) and the questions after it (counted like every other question)
 function vpSay(b) {
-  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"), kind = b.kind === "palm" ? "palm" : b.kind === "vastu" ? "vastu" : ""; if (!key) return { ok: false, error: "ai-off" };
+  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"), kind = b.kind === "palm" ? "palm" : b.kind === "vastu" ? "vastu" : b.kind === "jod" ? "jod" : ""; if (!key) return { ok: false, error: "ai-off" };
   const facts = String(b.ctx || "").slice(0, 9000), q = String(b.q || "").trim().slice(0, 500), lang = b.lang === "en" ? "en" : b.lang === "bn" ? "bn" : "hi", c = CacheService.getScriptCache(), sid = String(b.sid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24) || "anon";
-  if (!kind || !/^(VASTU VERDICTS|PALM: )/.test(facts)) return { ok: false, error: "facts" };
+  if (!kind || !/^(VASTU VERDICTS|PALM: |JOD: )/.test(facts)) return { ok: false, error: "facts" };
   const mk = "vps:" + sha256(kind + lang + facts).slice(0, 40); let qt = { ok: true, key: "" };
   if (!q) { const had = c.get(mk); if (had) return { ok: true, text: had }; const sk = "mls:" + sha256(sid).slice(0, 20), n = Number(c.get(sk)) || 0; if (n >= 12) return { ok: false, error: "slow-down" }; c.put(sk, String(n + 1), 21600); }
   else { const hk = "ai:s:" + sid, h = Number(c.get(hk)) || 0; if (h >= 25) return { ok: false, error: "slow-down" }; c.put(hk, String(h + 1), 3600); qt = aiQuota(Object.assign({}, b, { mode: kind, channel: "" })); if (!qt.ok) return { ok: false, error: qt.error || "pay", mem: qt.mem, signed: qt.signed, trial: qt.trial }; }
@@ -752,7 +755,7 @@ function vpSay(b) {
     return { ok: true, free: true, text: lang === "en" ? "Before 18, love and marriage are not read from the hand here. What your palm can tell now is your nature: how you think, what you are good at and which habit is worth watching. Ask about studies, friends or your strengths." : lang === "bn" ? "১৮ বছরের আগে এখানে হাত দেখে প্রেম বা বিয়ের কথা বলা হয় না। এখন হাত থেকে আপনার স্বভাব জানা যায়: কীভাবে ভাবেন, কীসে ভালো, কোন অভ্যাসে নজর দেওয়া দরকার। পড়াশোনা, বন্ধু বা নিজের শক্তি নিয়ে জিজ্ঞেস করুন।" : "18 साल से पहले यहाँ हाथ देखकर प्यार या शादी की बात नहीं बताई जाती। अभी आपका हाथ आपका स्वभाव बता सकता है: आप कैसे सोचते हैं, किस काम में अच्छे हैं और किस आदत पर ध्यान देना है। पढ़ाई, दोस्ती या अपनी ताक़त के बारे में पूछिए।" };
   const sys = vpPrompt(kind, lang); if (!sys) return { ok: false, error: "busy" };
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(function (h) { return (h && h.r === "a" ? "YOU: " : "VISITOR: ") + String((h && h.t) || "").slice(0, 700); }).join("\n");
-  const r = callGen(AI_MODELS, key, sys, "FACTS:\n" + facts + (hist ? "\n\nTHE CONVERSATION SO FAR (do not greet again, do not repeat):\n" + hist : "") + (Array.isArray(b.fix) && b.fix.length ? "\n\nYOUR LAST DRAFT SAID THESE WRONG THINGS, leave them out: " + b.fix.slice(0, 5).map(function (x) { return String(x).slice(0, 200); }).join(" | ") : "") + "\n\n" + (q ? "QUESTION: " + q + askLang(q) : "Write the first reading."), 2600, 0.6);
+  const r = callGen(AI_MODELS, key, sys, "FACTS:\n" + facts + (hist ? "\n\nTHE CONVERSATION SO FAR (do not greet again, do not repeat):\n" + hist : "") + (Array.isArray(b.fix) && b.fix.length ? "\n\nYOUR LAST DRAFT SAID THESE WRONG THINGS, leave them out: " + b.fix.slice(0, 5).map(function (x) { return String(x).slice(0, 200); }).join(" | ") : "") + "\n\n" + (q ? "QUESTION: " + q + askLang(q) : "Write the first reading."), kind === "jod" ? 4200 : 2600, 0.6);
   if (!r.text) return { ok: false, error: /429|limit|busy/.test(r.err) ? "busy" : r.err };
   r.text = vpTidy(r.text, kind, hist, lang, /सच|विज्ञान|मान|विश्वास|यक़ीन|यकीन|ख़रीद|खरीद|पैसे|रुपय|डर|तोड़|\b(sach|vigyan|science|scientific|true|real|believe|proof|yakeen|vishwas|kharid|buy|rupees?|paise|dar|scared|tod)\b|সত্যি|বিজ্ঞান|বিশ্বাস/i.test(q));
   if (!q) { try { c.put(mk, r.text.slice(0, 7000), 21600); } catch (x) { /* */ } }

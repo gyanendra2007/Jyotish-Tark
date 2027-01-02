@@ -7,7 +7,7 @@ with sync_playwright() as p:
     for l, f in (("hi", "vastu-calculator.html"), ("en", "en/vastu-calculator.html"), ("bn", "bn/vastu-calculator.html"), ("hi", "hast-rekha.html"), ("bn", "bn/hast-rekha.html")):
         q = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="Asia/Kolkata").new_page(); er = []; q.on("pageerror", lambda e: er.append(str(e)[:160]))
         try:
-            r = q.goto(U + f + "?v=" + str(id(q))); q.evaluate("localStorage.setItem('jt-test','1')"); q.wait_for_timeout(2500)
+            r = q.goto(U + f + "?v=" + str(id(q))); q.evaluate("localStorage.setItem('jt-test','1');localStorage.setItem('jt-jod-me',JSON.stringify({name:'Rohan',g:'male'}))"); q.reload(); q.wait_for_timeout(2500)
             if "vastu" in f:
                 for c, rm in (("SE", "kitchen"), ("NE", "toilet"), ("SW", "master"), ("E", "pooja"), ("N", "living")): q.click(f'#vsMap [data-c="{c}"]'); q.click(f'#vsPick [data-r="{rm}"]')
                 q.check('[name=vsDoor][value=S]', force=True); q.click("#vsGo")

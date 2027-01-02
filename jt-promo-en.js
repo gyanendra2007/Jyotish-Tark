@@ -16,6 +16,8 @@ window.JTPromo = (function () {
     "0d360382e593b1b8a39fd2dbcb6f8a4d27c03be5783a2a2e9a4c4f501a0b1dad": 100,  // 100% code for the Vivah Milan / Love Life reports (Dec 2026)
     "f0bc24ddac32c6f318381a0fec3ae4e09d23557a0ef3049d0f7b9bb2835da189": 100   // owner's earlier KP code
   };
+  // codes for one product only: [discount, product]
+  const ONLY = { "6f21e89e386bb50f68bdf17d227be254c321a91ac988758b8b98c1f8d0fc11c0": [100, "hk"] };  // owner's 100% code for the hand + birth chart report (Jan 2027)
   const HALF = {
     kp: { link: "#jtpay-jyotishtarkkp50", price: 149, full: 299 },
     nm: { link: "#jtpay-jyotishtarknumerology50", price: 149, full: 299 },
@@ -27,10 +29,10 @@ window.JTPromo = (function () {
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
     return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
-  async function check(code) {
+  async function check(code, product) {
     const c = String(code || "").trim().toUpperCase().replace(/\s+/g, "");
     if (!c) return 0;
-    try { return CODES[await sha256(c)] || 0; } catch (e) { return 0; }
+    try { const k = await sha256(c); if (ONLY[k]) return ONLY[k][1] === product ? ONLY[k][0] : 0; return CODES[k] || 0; } catch (e) { return 0; }
   }
   const CSS = `.jtpr{margin-top:12px;border-top:1px dashed #D9C6A0;padding-top:8px;text-align:left}
   .jtpr-l{display:block;font-weight:700;color:#7A1F1F;margin-bottom:2px}
@@ -49,7 +51,7 @@ window.JTPromo = (function () {
     const f = host.querySelector("form"), msg = host.querySelector("p");
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const off = await check(f.c.value);
+      const off = await check(f.c.value, product);
       if (!f.c.value.trim()) { msg.textContent = T("Please enter the code.", "Please enter a code."); return; }
       if (!off) { msg.textContent = T("This code is not valid.", "This code is not valid."); return; }
       const h = HALF[product];

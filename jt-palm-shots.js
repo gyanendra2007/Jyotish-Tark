@@ -96,6 +96,7 @@
     o.host.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b || busy || (b !== go && !b.dataset.k)) return;
       if (b === go) { finish(); return; }
+      var nd = o.need ? o.need() : ""; if (nd) { say(nd, 1); return; }
       if (!o.ready()) { say(T("पहले ऊपर नियम व शर्तों पर सही का निशान लगाइए, फिर फ़ोटो दीजिए।", "First tick the box for the Terms above, then give the photo.", "আগে উপরে নিয়ম ও শর্তে টিক দিন, তারপর ছবি দিন।"), 1); var bx = o.consent && o.consent.querySelector("input"); if (bx) { bx.focus({ preventScroll: true }); o.consent.scrollIntoView({ block: "center" }); } return; }
       if (!NOJ && window.createImageBitmap) send({ job: "warm", base: BASE }).catch(function () { /* asked again with the photo */ }); var h = b.dataset.h, k = b.dataset.k;
       if (k === "cam" || k === "vid") { msg.innerHTML = ""; js("palm-lines.js?v=11").then(function () { window.JTPalmCam.open({ hand: h, only: k === "vid" ? "video" : "", find: glance, fail: function (t) { say(t, 1); msg.scrollIntoView({ block: "center" }); }, done: function (r) { if (r.photo) { busy = true; go.disabled = true; front(r.photo, h, r.frames); } else if (r.frames.length) film(r.frames, h); } }); }, function () { say(P.err("net"), 1); }); return; }

@@ -1,4 +1,4 @@
-/* Jyotish Tark — shared by the two ₹199 reports (vastu-calculator.html, hast-rekha.html): offer card, payment, delivery, viewer with PDF, and one print design.
+/* Jyotish Tark — shared by the reports of vastu-calculator.html and hast-rekha.html: offer card, payment, delivery, viewer with PDF, and one print design.
    Needs jt-vp.js and jt-checkout.js. A page gives: JTVPR.offer(host, o), JTVPR.deliver(product, build). Nothing is sold to anyone under 18. */
 (function () {
   "use strict";
@@ -54,20 +54,20 @@
     return (P.EU ? Promise.resolve({ ok: false }) : P.post({ action: "vpsay", kind: kind, ctx: facts, q: "", hist: [] }, 30000)).then(function (j) { if (!j.ok || !j.text) return plain; var t = j.text.replace(/[^।.!?\n]*\]\([^)]*\)[^।.!?\n]*[।.!?]?/g, ""); (check ? check(t) : []).forEach(function (s) { t = t.split(s).join(""); }); return t.length > 200 ? t : plain; }, function () { return plain; });
   }
   // ---------- buying ----------
-  /* o: { host, product, title, lead, points: [..], art: svg, extra(): {...}, sample(): html, check(): "" or a message } */
+  /* o: { host, product, price, person(): birth details (then the name comes from there), title, lead, points: [..], art: svg, extra(): {...}, sample(): html, check(): "" or a message } */
   function offer(o) {
-    css(); if (!window.JTCheckout || !window.JTCheckout.enabled()) { o.host.innerHTML = ""; return; }
-    o.host.innerHTML = '<section class="vpr-o"><div class="top"><img src="images/ui/' + o.img + '.webp" alt="" width="112" height="149" data-nodark><div><h3>' + esc(o.title) + "</h3><p>" + esc(o.lead) + '</p><p class="pr">₹' + num(PRICE) + '</p></div></div><div class="in"><ul>' + o.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><label class="kn-l" for="vprN">' + T("रिपोर्ट पर नाम", "Name on the report", "রিপোর্টে নাম") + '</label><input id="vprN" class="kn-i" type="text" maxlength="60" autocomplete="name"><p class="kn-e" role="alert" hidden></p><button type="button" class="kn-btn" data-buy>' + T("₹199 में पूरी रिपोर्ट लीजिए", "Get the full report for ₹199", "₹১৯৯-এ পুরো রিপোর্ট নিন") + '</button><p class="kn-n">' + T("एक बार का भुगतान। रिपोर्ट यहीं तुरंत खुलती है।", "One payment. The report opens here at once.", "একবারের পেমেন্ট। রিপোর্ট এখানেই সঙ্গে সঙ্গে খোলে।") + '</p><button type="button" class="kn-lk" data-sample>' + T("पहले नमूना देखिए", "See a sample first", "আগে নমুনা দেখুন") + "</button></div></section>";
-    var n = o.host.querySelector("input"), er = o.host.querySelector(".kn-e"); n.value = P.ls("jt-vpr-n") || "";
-    o.host.querySelector("[data-sample]").addEventListener("click", function () { P.ga(o.product + "_sample"); view(o.title, o.sample(), true); });
+    css(); var PR = o.price || PRICE, idn = "vprN" + (o.price ? "-" + o.product : ""); if (!window.JTCheckout || !window.JTCheckout.enabled()) { o.host.innerHTML = ""; return; }
+    o.host.innerHTML = '<section class="vpr-o"><div class="top"><img src="images/ui/' + o.img + '.webp" alt="" width="112" height="149" data-nodark><div><h3>' + esc(o.title) + "</h3><p>" + esc(o.lead) + '</p><p class="pr">₹' + num(PR) + '</p></div></div><div class="in"><ul>' + o.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>' + (o.person ? "" : '<label class="kn-l" for="' + idn + '">' + T("रिपोर्ट पर नाम", "Name on the report", "রিপোর্টে নাম") + '</label><input id="' + idn + '" class="kn-i" type="text" maxlength="60" autocomplete="name">') + '<p class="kn-e" role="alert" hidden></p><button type="button" class="kn-btn" data-buy>' + T("₹" + PR + " में पूरी रिपोर्ट लीजिए", "Get the full report for ₹" + PR, "₹" + num(PR) + "-এ পুরো রিপোর্ট নিন") + '</button><p class="kn-n">' + T("एक बार का भुगतान। रिपोर्ट यहीं तुरंत खुलती है।", "One payment. The report opens here at once.", "একবারের পেমেন্ট। রিপোর্ট এখানেই সঙ্গে সঙ্গে খোলে।") + '</p><button type="button" class="kn-lk" data-sample>' + T("पहले नमूना देखिए", "See a sample first", "আগে নমুনা দেখুন") + "</button></div></section>";
+    var n = o.host.querySelector("input"), er = o.host.querySelector(".kn-e"); if (n) n.value = P.ls("jt-vpr-n") || "";
+    o.host.querySelector("[data-sample]").addEventListener("click", function () { P.ga(o.product + "_sample"); Promise.resolve(o.sample()).then(function (h) { view(o.title, h, true); }, function () { er.textContent = P.err("net"); er.hidden = false; }); });
     o.host.querySelector("[data-buy]").addEventListener("click", function () {
-      var v = n.value.trim(); er.hidden = v.length >= 2; if (v.length < 2) { er.textContent = T("नाम लिखिए।", "Write a name.", "নাম লিখুন।"); n.focus(); return; }
+      var me = o.person ? o.person() : {}, v = n ? n.value.trim() : me.name || ""; er.hidden = v.length >= 2; if (n && v.length < 2) { er.textContent = T("नाम लिखिए।", "Write a name.", "নাম লিখুন।"); n.focus(); return; }
       var no = o.check ? o.check() : ""; if (no) { er.textContent = no; er.hidden = false; return; }
-      P.ls("jt-vpr-n", v); var ex = Object.assign({ l: P.lang }, o.extra()); P.ls("jt-st-" + o.product, JSON.stringify({ n: v, x: ex })); P.ga(o.product + "_pay_click");
-      window.JTCheckout.pay(o.product, { name: v, dob: "", time: "", place: "", gender: "", marital: "", lang: P.EN ? "en" : "hi", extra: ex }, { title: o.title, lang: P.EN ? "en" : "hi" });
+      P.ls("jt-vpr-n", v); var ex = Object.assign({ l: P.lang }, o.extra()); P.ls("jt-st-" + o.product, JSON.stringify({ n: v, x: me.dob ? Object.assign({ b: me }, ex) : ex })); P.ga(o.product + "_pay_click");
+      window.JTCheckout.pay(o.product, { name: v, dob: me.dob || "", time: me.time || "", place: me.place || "", lat: me.lat, lng: me.lng, gender: me.g || ex.gd || "", marital: "", lang: P.EN ? "en" : "hi", extra: ex }, { title: o.title, lang: P.EN ? "en" : "hi" });
     });
   }
-  // after payment: ?jtpaid=…&order_id=…  build(extra, name, orderId) -> Promise of html
+  // after payment: ?jtpaid=…&order_id=…  build(extra, name, orderId, order) -> Promise of html
   function deliver(product, title, build) {
     var q = new URLSearchParams(location.search); if (q.get("jtpaid") !== product || !window.JTCheckout) return false;
     window.JTCheckout.confirm(product, function (so, oid) {
@@ -76,7 +76,7 @@
       if (ex.l === "bn" && !P.BN) { location.replace((P.EN ? "" : "") + "bn/" + location.pathname.split("/").pop() + location.search); return; }
       busy("<b>" + T("रिपोर्ट बन रही है…", "Your report is being made…", "রিপোর্ট তৈরি হচ্ছে…") + "</b><br>" + T("लगभग 20 सेकंड।", "About 20 seconds.", "প্রায় ২০ সেকেন্ড।"));
       var bad = function (e) { console.error(e); busy("<b>" + T("रिपोर्ट अपने-आप नहीं बन सकी", "The report could not be made", "রিপোর্ট তৈরি করা গেল না") + "</b><br>" + T("आपका भुगतान सुरक्षित है। WhatsApp कीजिए, हम भेज देंगे।", "Your payment is safe. Write to us on WhatsApp and we will send it.", "আপনার পেমেন্ট সুরক্ষিত। WhatsApp করুন, আমরা পাঠিয়ে দেব।") + '<br><br><a class="kn-btn" style="color:#fff" target="_blank" rel="noopener" href="' + WA + encodeURIComponent(product + " " + oid) + '">WhatsApp</a>'); };
-      try { build(ex, name, oid).then(function (html) { busy(); view(title, html); P.ga(product + "_opened"); ready(title, html); }).catch(bad); } catch (e) { bad(e); }
+      try { build(ex, name, oid, so).then(function (html) { busy(); view(title, html); P.ga(product + "_opened"); ready(title, html); }).catch(bad); } catch (e) { bad(e); }
     }, P.EN ? "en" : "hi");
     return true;
   }
