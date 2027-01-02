@@ -4,6 +4,7 @@
    JTTruth.wrong(sentence, facts) → "" or the true fact in short. JTTruth.months(text) → ["2027-6", …]. */
 (function () {
   "use strict";
+  var LATER = /उस समय|उस दौरान|उस वक़्त|समयावधि|(^|[^\u0900-\u097F])तब(?![\u0900-\u097F])|(रही|रहा|रहे) हो(गी|गा|ंगे|ंगी)|us samay|rah[iae] hog[ia]|20(2[89]|[3-9]\d)|at that time|will be running|সেই সময়|তখন/i;   // a sentence about a coming period, not the running one
   var P = { Sun: "सूर्यदेव|सूर्य|surya|sun|সূর্য|রবি", Moon: "चंद्रमा|चन्द्रमा|चंद्र|चन्द्र|chandrama|chandra|moon|চন্দ্র|চাঁদ", Mars: "मंगल|mangal|mars|মঙ্গল", Mercury: "बुध|budh|mercury|বুধ", Jupiter: "बृहस्पति|देवगुरु|गुरु|brihaspati|guru|jupiter|বৃহস্পতি|গুরু", Venus: "शुक्र|shukra|venus|শুক্র", Saturn: "शनिदेव|शनि|shani|saturn|শনি", Rahu: "राहु|rahu|রাহু", Ketu: "केतु|ketu|কেতু" };
   var H = ["पहले|प्रथम|pehle|pahle|pratham|first|1st|প্রথম", "दूसरे|द्वितीय|doosre|dusre|dwitiya|second|2nd|দ্বিতীয়", "तीसरे|तृतीय|teesre|tisre|tritiya|third|3rd|তৃতীয়", "चौथे|चतुर्थ|chauthe|chouthe|chaturth|fourth|4th|চতুর্থ", "पाँचवें|पांचवें|पांचवे|पाँचवे|पंचम|paanchve|panchve|paanchvein|panchvein|pancham|fifth|5th|পঞ্চম", "छठे|छठें|षष्ठ|chhathe|chhate|chathe|shashth|sixth|6th|ষষ্ঠ", "सातवें|सातवे|सप्तम|saatve|satve|saatvein|saptam|seventh|7th|সপ্তম", "आठवें|आठवे|अठवें|अष्टम|aathve|athve|aathvein|ashtam|eighth|8th|অষ্টম", "नौवें|नवें|नौवे|नवम|nauve|navve|nauvein|navam|ninth|9th|নবম", "दसवें|दसवे|दशम|dasve|dasvein|dasham|tenth|10th|দশম", "ग्यारहवें|ग्यारहवे|एकादश|gyarahve|gyarahvein|ekadash|eleventh|11th|একাদশ", "बारहवें|बारहवे|द्वादश|barahve|barahvein|baarahve|dwadash|twelfth|12th|দ্বাদশ"];
   var HB = ["लग्न|तनु", "धन", "पराक्रम|सहज", "सुख", "संतान|विद्या|पुत्र", "रोग|शत्रु|ऋण", "विवाह|कलत्र", "आयु", "भाग्य|धर्म", "कर्म", "लाभ|आय", "व्यय"];   // only together with भाव
@@ -89,13 +90,13 @@
     if (F.prat && /प्रत्यंतर|प्रत्यन्तर|सूक्ष्म|हफ़्त|हफ्त|सप्ताह|pratyantar|sookshma|sukshma|\bhaft|\bweek|প্রত্যন্তর|সূক্ষ্ম|সপ্তাহ/.test(raw)) {
       var dn = days(raw), bad = dn.filter(function (x) { return F.days.indexOf(x) < 0; });
       if (bad.length) return "a date here is not in the facts; the running periods are: " + F.small;
-      if (/चल रह|chal rah|अभी|इस समय|फ़िलहाल|फिलहाल|\babhi|is samay|currently|running|right now|চলছে|এখন/.test(raw) && !/बाद|अगल|इसके बाद|फिर|शुरू|baad|agl|\bnext|\bafter|\bthen|shuru|begin|start|পরে|শুরু/.test(raw)) {
+      if (/चल रह|chal rah|अभी|इस समय|फ़िलहाल|फिलहाल|\babhi|is samay|currently|running|right now|চলছে|এখন/.test(raw) && !LATER.test(raw) && !/बाद|अगल|इसके बाद|फिर|शुरू|baad|agl|\bnext|\bafter|\bthen|shuru|begin|start|পরে|শুরু/.test(raw)) {
         var near = function (w, lord) { var x = c.search(w); if (x < 0 || !lord) return true; var seg = c.slice(Math.max(0, x - 26), x + 34), g = (seg.match(/@(\w+)/g) || []).map(function (y) { return y.slice(1); }); return !g.length || g.indexOf(lord) >= 0; };
         if (!near(/प्रत्यंतर|प्रत्यन्तर|pratyantar|প্রত্যন্তর/i, F.prat) || !near(/सूक्ष्म|sookshma|sukshma|সূক্ষ্ম/i, F.sook)) return "the running periods are: " + F.small;
       }
     }
     // running dasha
-    if (/चल रह|chal rah|वर्तमान|अभी|इस समय|is samay|abhi|vartaman|running|current|চলছে|বর্তমান/.test(raw) && !/बाद|अगली|अगले|आगे|शुरू|पिछल|baad|agli|next|after|shuru|begin|start|will|previous|পরে|শুরু/.test(raw)) {
+    if (/चल रह|chal rah|वर्तमान|अभी|इस समय|is samay|abhi|vartaman|running|current|চলছে|বর্তমান/.test(raw) && !LATER.test(raw) && !/बाद|अगली|अगले|आगे|शुरू|पिछल|baad|agli|next|after|shuru|begin|start|will|previous|পরে|শুরু/.test(raw)) {
       var mh = c.match(/@(\w+)(?: ka)? MAHA/g) || [], an = c.match(/@(\w+)(?: ka)? ANTAR/g) || [];
       if (mh.length === 1 && F.maha && mh[0].match(/@(\w+)/)[1] !== F.maha || an.length === 1 && F.antar && an[0].match(/@(\w+)/)[1] !== F.antar) return "the running period is " + F.maha + " mahadasha, " + F.antar + " antardasha";
     }
