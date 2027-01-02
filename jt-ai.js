@@ -264,7 +264,7 @@
     try {   // the coming years: which of them carry one of the periods above (same rule: dasha and the transit of Jupiter and Saturn, counted from the Moon)
       var ya = ageAt(), KY = ya != null && ya < 18 ? ["shiksha"] : ["career", "dhan"].concat(ya != null && ya < 21 ? [] : ["vivah"]), NY = { career: "काम", dhan: "पैसा", shiksha: "पढ़ाई", vivah: "विवाह/रिश्ता" }, y9 = ist(now).getUTCFullYear(), AY = {};
       KY.forEach(function (k) { AY[k] = E.clearWindows(ch, k, now, to, { max: 40 }); });
-      out.push("years: " + [0, 1, 2, 3, 4].map(function (n) { var a = Math.max(+now, Date.UTC(y9 + n, 0, 1) - 198e5), z = Date.UTC(y9 + n + 1, 0, 1) - 198e5 - 864e5; return (y9 + n) + " में " + KY.map(function (k) { var w = AY[k].map(function (v) { return { start: new Date(Math.max(+v.start, a)), end: new Date(Math.min(+v.end, z)) }; }).filter(function (v) { return v.end - v.start > 25 * 864e5; }); return NY[k] + ": " + (w.length ? "अनुकूल समय " + w.slice(0, 2).map(per).join(" और ") : "सामान्य, अलग से कोई मज़बूत समय नहीं"); }).join("; "); }).join(" / "));
+      out.push("years: " + [0, 1, 2, 3, 4].map(function (n) { var a = Math.max(+now, Date.UTC(y9 + n, 0, 1) - 198e5), z = Date.UTC(y9 + n + 1, 0, 1) - 198e5 - 864e5; return (y9 + n) + " में " + KY.map(function (k) { var w = AY[k].map(function (v) { return { start: new Date(Math.max(+v.start, a)), end: new Date(Math.min(+v.end, z)) }; }).filter(function (v) { return v.end - v.start > 25 * 864e5; }); return NY[k] + ": " + (w.length ? "अनुकूल समय " + w.slice(0, 2).map(per).join(" और ") : k === "career" ? "सामान्य, काम का अलग से कोई मज़बूत महीना नहीं (पैसे के महीनों को काम के महीने न कहें)" : "सामान्य, अलग से कोई मज़बूत समय नहीं"); }).join("; "); }).join(" / "));
     } catch (e) { /* one verdict less */ }
     if (!fromMoon) try {   // own choice or through the family: the traditional ties of the 5th, the 7th, Venus and Rahu against those of Jupiter, the 2nd, 4th and 9th
       var K = function (h) { return E.SIGN_LORD[((asc + h - 2) % 12) + 1]; }, Hs = function (g) { return hs(sg[g]); }, tie2 = function (p, q) { return p === q || sg[p] === sg[q] || aspects(p, q) && aspects(q, p); }, l5 = K(5), l7 = K(7), lv = 0, fm = 0, wl = [], wf = [];
@@ -936,7 +936,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261784").then(function () {
+    script("jt-call.js?v=202612261785").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
