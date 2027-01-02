@@ -649,7 +649,7 @@
     }
     if (ageAt() != null && ageAt() < 21) ctx += "\nTHEY ARE UNDER 21: the period told is for grown-up life. Say their age at that time in the first or second sentence, say that there is nothing to hurry about, never that it may come earlier.";
     else if (W[0] && W[0][0] - (Y * 12 + now.getMonth() + 1) > 48) ctx += "\nTHE PERIOD IS FAR AWAY: say it gently, and say once that it is the strongest period, not the only one; things can move earlier through their own effort and the family's.";
-    if (n === "marriagetime" && W.length > 1) ctx += "\nTWO PERIODS: tell both periods of the verdict, the nearer first, so that the visitor hears here what every report shows; neither is a fixed date.";
+    if (n === "marriagetime" && W.length > 1) ctx += "\nTWO PERIODS: tell both periods of the verdict, the nearer first, so that the visitor hears here what every report shows; neither is a fixed date. Say once in plain words that these are times in which the chances are better, not a promise (never ज़रूर, पक्का, तय है), and that a good match outside them is not to be refused.";
     if (!(ageAt() < 21) && /देरी|देर |लेट|\bder[ie]?\b|deri|delay|\blate\b/i.test(q)) ctx += "\nWHY THE DELAY: the first sentence says the reason from the chart (Saturn, the 7th lord or the running dasha, only as written in FACTS), then when it eases. If they are under 30, say that this is not late.";
     return ctx;
   }
@@ -937,7 +937,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261789").then(function () {
+    script("jt-call.js?v=202612261790").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
