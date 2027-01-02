@@ -13,7 +13,7 @@
   function span(w) { var a = my(w.start), b = my(w.end); return a === b ? a : T(a + " से " + b, a + " to " + b, a + " থেকে " + b); }
   // ---------- the calculation parts are only fetched when birth details are given ----------
   function js(src, ok9) { return new Promise(function (ok, no) { if (ok9()) return ok(); var o = document.querySelector('script[data-s="' + src + '"]'), s = o || document.createElement("script"); s.addEventListener("load", ok); s.addEventListener("error", function () { s.remove(); no(new Error("net")); }); if (!o) { s.src = src; s.dataset.s = src; document.head.appendChild(s); } }); }
-  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=1", function () { return window.JTE; }); }); }
+  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=7", function () { return window.JTE; }); }); }
   /* b: { dob: "YYYY-MM-DD", time: "HH:MM", lat, lng, place, g: "male"|"female"|"other" } */
   function chart(b) { return load().then(function () { var d = b.dob.split("-").map(Number), t = b.time.split(":").map(Number), z = window.BirthChartCalculator.resolveHistoricalTzOffsetMinutes({ year: d[0], month: d[1], day: d[2], hour: t[0], minute: t[1], lat: b.lat, lng: b.lng, place: b.place }); return window.JTE.buildChart(new Date(Date.UTC(d[0], d[1] - 1, d[2], t[0], t[1]) - z.tzMinutes * 6e4), b.lat, b.lng); }); }
 
@@ -27,7 +27,8 @@
   // planets that speak for an area: lords and occupants of its houses and its natural significator
   function sig(c, k, g) { var o = {}; AR[k].h.forEach(function (h) { o[lordOf(c, h)] = 1; Object.keys(c.grahas).forEach(function (p) { if (p !== "Asc" && c.grahas[p].house === h) o[p] = 1; }); }); ({ career: ["Saturn", "Sun"], dhan: ["Jupiter"], vivah: g === "female" ? ["Jupiter", "Venus"] : ["Venus"], videsh: ["Rahu"] })[k].forEach(function (p) { o[p] = 1; }); return o; }
   // a long window is narrowed to its strongest months: the small periods whose lord speaks for the area
-  function peak(c, w, S) {
+  function peak(c, w, S, k, g) {
+    if (window.JTE.avPeak) return window.JTE.avPeak(c, k, w, { gender: g });   // dasha, antar, pratyantar and the bindus under Jupiter and Saturn
     if (w.end - w.start < 150 * DAY) return null; var L9 = []; c.dasha.forEach(function (m) { (m.children || []).forEach(function (a) { if (a.end < w.start || a.start > w.end) return; (a.children || []).forEach(function (p) { var s = Math.max(p.start, w.start), e = Math.min(p.end, w.end); if (e - s < 25 * DAY || !S[p.lord]) return; var l = L9[L9.length - 1]; if (l && s - l[1] < 3 * DAY) l[1] = e; else L9.push([s, e]); }); }); });
     if (!L9.length) return null; L9.sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); }); var b = L9[0]; return b[1] - b[0] > 0.8 * (w.end - w.start) ? null : { start: new Date(b[0]), end: new Date(b[1]) };
   }
@@ -38,7 +39,7 @@
     var W = get(from, to, 40), Q = A.filter(function (q) { return q.y && AR[k].palm.indexOf(q.k) >= 0; }), cut = function (L9, past) {
       var o = []; Q.forEach(function (q) { var s = new Date(q.y[0], 0, 1), e = new Date(q.y[1] + 1, 0, 1), mid = new Date(q.yc || Math.round((q.y[0] + q.y[1]) / 2), 6, 1); L9.forEach(function (w) { var a = Math.max(s, w.start), z = Math.min(e, w.end); if (z - a < 35 * DAY) return; if (o.some(function (r) { return Math.abs(r.start - a) < 40 * DAY; })) return; o.push({ start: new Date(a), end: new Date(z), dasha: w.dasha, sure: w.sure, q: q, far: (q.y[1] - q.y[0] > 6 ? Math.max(0, a - now) / YR * 0.6 : Math.abs((a + z) / 2 - mid) / YR) - Math.min(1, (z - a) / (210 * DAY)) }); }); }); return past ? o : o.sort(function (x, y) { return (x.far - (x.sure ? 1 : 0)) - (y.far - (y.sure ? 1 : 0)); });
     };
-    var hit = cut(W).slice(0, 2); if (hit[0]) hit[0].best = 1; hit.forEach(function (w) { w.pk = peak(c, w, S); }); var own = W.filter(function (w) { return !hit.some(function (h) { return h.start < w.end && w.start < h.end; }); }).slice(0, 2); own.forEach(function (w) { w.pk = peak(c, w, S); }); hit.sort(function (x, y) { return x.start - y.start; });
+    var hit = cut(W).slice(0, 2); if (hit[0]) hit[0].best = 1; hit.forEach(function (w) { w.pk = peak(c, w, S, k, g); }); var own = W.filter(function (w) { return !hit.some(function (h) { return h.start < w.end && w.start < h.end; }); }).slice(0, 2); own.forEach(function (w) { w.pk = peak(c, w, S, k, g); }); hit.sort(function (x, y) { return x.start - y.start; });
     var past = k === "vivah" || k === "videsh" ? [] : cut(get(new Date(Math.max(+born + 18 * YR, +now - 20 * YR)), now, 60), 1).sort(function (x, y) { return y.start - x.start; }).slice(0, 3);
     return { agree: hit, own: own, palm: Q.filter(function (q) { return q.at !== "past"; }), past: past, all: W };
   }

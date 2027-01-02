@@ -61,7 +61,7 @@ def one(f):
     s = re.sub(r'<title[^>]*>', "<title>", s).replace(' id="dynamic-desc"', "").replace(' id="dynamic-og-title"', "")
     s = re.sub(r'\s*<link rel="stylesheet" href="(?:rashi|jt-report|jt-kundali|jt-milan|jt-rashifal|jt-panchang)\.css\?v=\d+">', "", s)
     k = '<link rel="stylesheet" href="jt-theme.css?v=36">'; i = s.rindex(k) + len(k)
-    s = s[:i] + "".join(f'\n  <link rel="stylesheet" href="{x}">' for x in ("jt-report.css?v=1", "jt-kundali.css?v=3", "jt-rashifal.css?v=1", "jt-panchang.css?v=1")) + s[i:]
+    s = s[:i] + "".join(f'\n  <link rel="stylesheet" href="{x}">' for x in ("jt-report.css?v=1", "jt-kundali.css?v=4", "jt-rashifal.css?v=1", "jt-panchang.css?v=1")) + s[i:]
     s, n = re.subn(r'(<script src="panchang-engine(?:-en)?\.js\?v=\d+"[^>]*></script>)', r'\1\n<script src="jt-panchang.js?v=1" defer></script>', s, count=1); assert n == 1, f
     if main_page:
         D = t("आज का पंचांग (Aaj Ka Panchang) लखनऊ और 107 शहरों का: तिथि, नक्षत्र, योग, करण, राहु काल, दिन-रात का चौघड़िया, अभिजित मुहूर्त, सूर्योदय-सूर्यास्त और आने वाले व्रत। हर दिन अपने-आप नया।", "Panchang today for Lucknow and 107 cities: tithi, nakshatra, yoga, karana, Rahu Kaal, day and night choghadiya, Abhijit muhurat, sunrise, sunset and coming fasts. New every day.")
