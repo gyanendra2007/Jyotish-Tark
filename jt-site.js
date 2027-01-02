@@ -790,7 +790,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=201"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=202"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });

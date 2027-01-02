@@ -52,8 +52,8 @@
 
   // one more photo of a hand whose whole palm is known. want: the slot it was taken for, or null. Gives { ok, slot, M }
   function put(r, key, name, q, mir) {
-    var c = r.cv, px = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, A = null; if (r.J) { var f = window.JTLines.frame(c, r.J).M; A = [f[0][0] * 900, f[0][1] * 900, (f[0][2] + 0.62) * 900, f[1][0] * 900, f[1][1] * 900, (f[1][2] + 0.3) * 900]; if ((f[0][0] * f[1][1] - f[0][1] * f[1][0] < 0) !== mir) return Promise.resolve({ ok: false, other: 1 }); }
-    return send({ job: "add", key: key, slot: name, d: px, w: c.width, h: c.height, A: A, mir: mir, hint: q && q[3] && !A ? [(q[3][0] + 0.62) * 900, (q[3][1] + 0.3) * 900, 270] : null }, [px.buffer]).then(function (x) { if (x.ok) { var a = x.A; x.M = [[a[0] / 900, a[1] / 900, a[2] / 900 - 0.62], [a[3] / 900, a[4] / 900, a[5] / 900 - 0.3]]; } return x; });
+    var c = r.cv, px = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, A = null, no = false; if (r.J) { var f = window.JTLines.frame(c, r.J).M; A = [f[0][0] * 900, f[0][1] * 900, (f[0][2] + 0.62) * 900, f[1][0] * 900, f[1][1] * 900, (f[1][2] + 0.3) * 900]; if ((f[0][0] * f[1][1] - f[0][1] * f[1][0] < 0) !== mir) { A = null; no = true; /* in a close photo the hand finder guesses; where wrist and all fingertips are in view it is right */ if ([0, 8, 12, 16, 20].every(function (i) { var p = r.J[i]; return p[0] > 0 && p[1] > 0 && p[0] < c.width && p[1] < c.height; })) return Promise.resolve({ ok: false, other: 1 }); } }
+    return send({ job: "add", key: key, slot: name, d: px, w: c.width, h: c.height, A: A, mir: mir, hint: q && q[3] && !A ? [(q[3][0] + 0.62) * 900, (q[3][1] + 0.3) * 900, 270] : null }, [px.buffer]).then(function (x) { if (x.ok) { var a = x.A; x.M = [[a[0] / 900, a[1] / 900, a[2] / 900 - 0.62], [a[3] / 900, a[4] / 900, a[5] / 900 - 0.3]]; if (no) r.J = null; } else x.other = no ? 1 : 0; return x; });
   }
 
   /* o: { host, input, ready(): consent given, main(): "left"|"right", eraser, done({ main, hands }) } */
