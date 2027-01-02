@@ -992,6 +992,9 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
 /* New Year 2027: gone by itself after the day */
 (function () { try { if (Date.now() >= window.JT_NY.end) return; var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-newyear.js?v=2"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
 
+/* the joint report, hand + birth chart, ₹500: banner, menu and footer line on every page (jt-hk.js) */
+(function () { try { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-hk.js?v=1"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
+
 /* referral link capture (?ref=) on any page */
 (function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=57";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();

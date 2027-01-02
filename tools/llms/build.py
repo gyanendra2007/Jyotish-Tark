@@ -49,6 +49,8 @@ out=f'''# Jyotish Tark (ज्योतिष तर्क)
 ## Paid reports (PDF, opens right after payment)
 {L('reports.html','Which report should I take?','all reports compared')}
 {L('sampurna-kundali.html','Full Kundali Report, ₹299','35+ pages, 17 chapters: nature, education, career, money, marriage, children, health, dasha, next years, yogas, doshas, remedies')}
+{L('hast-rekha.html','Hand + Birth Chart Report, ₹500','one report that reads the palm and the Vedic birth chart together: years from the hand, months from the dasha, for work, money, marriage and abroad, and the next 12 years; the full palm report is included; starts with a free palm check')}
+{L('hast-rekha.html','Palm Report, ₹199','the lines of the hand only, no birth time needed')}
 {L('mera-2027.html','Your 2027 (Varshphal)','free year card from the Moon sign; the full month-by-month report from the birth chart costs ₹99 until 5 January 2027, then ₹199')}
 {L('vivah-milan-report.html','Marriage Match Report, ₹399, and Kundali Milan Patra, ₹49','the report has 15–20 pages (36 gunas, Mangal dosha, both charts, 2027 wedding dates); the Patra is a 3–4 page summary')}
 {L('prem-report.html','Love Life Report, ₹299','love or arranged marriage, partner, favourable periods; the first check is free')}
