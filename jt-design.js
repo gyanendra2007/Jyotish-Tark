@@ -199,6 +199,8 @@ table.t{font-size:9.7pt}table.t th{background:#0F1836;color:#EBCB82}table.t td{b
     const a = html.indexOf(family === "F" ? '<section class="page pcover">' : '<section class="cover">'); if (a < 0) return null;
     return [a, html.indexOf("</section>", a) + 10];
   }
+  // iPhone and iPad keep a white margin round the paper: covers and fixed pages of 297 mm spilled over and left an empty sheet behind them
+  const IOS = "@supports (-webkit-touch-callout:none){@media print{.jdc,.cover{height:283mm!important}section[style*='height:296mm']{height:283mm!important}html:has(.page),html:has(.page) body{width:222mm}.page{margin:0 auto!important}}}";
   function apply(html, skin, family) {
     try {
       const lang = /<html lang="en"/.test(html) ? "en" : "hi", s = span(html, family);
@@ -206,7 +208,7 @@ table.t{font-size:9.7pt}table.t th{background:#0F1836;color:#EBCB82}table.t td{b
       if (s) { const D = read(html.slice(s[0], s[1])); if (!D.title) return html; if (skin === "ivory" && family === "S") css += `@page{@top-right{content:"${(D.title + " · " + D.name).replace(/["\\\n<]/g, "")}"}}@page:first{@top-right{content:none}}`; out = html.slice(0, s[0]) + cover(skin, D, lang) + html.slice(s[1]); }
       const only = /overflow:hidden} \.page-wrap/.test(html) ? ".page-wrap>.jdc{margin:0!important}" : "";
       const i = out.indexOf("</head>"); if (i < 0) return html;
-      return out.slice(0, i) + FONTS + `<style>${s ? COVER : ""}${css}${only}</style>` + out.slice(i);
+      return out.slice(0, i) + FONTS + `<style>${s ? COVER : ""}${css}${only}${IOS}</style>` + out.slice(i);
     } catch (e) { try { console.error("JTDesign", e); } catch (x) { /* */ } return html; }
   }
   // while a report is open full-screen, the site's AI button and tip stay out of its way
