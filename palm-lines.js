@@ -133,8 +133,8 @@
   }
   function good(P, cv) { if (!P) return false; var d = function (a, b) { return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); }, l = d(0, 9), w = d(5, 17), q = [0, 5, 9, 13, 17].filter(function (i) { return P[i][0] > -0.06 * cv.width && P[i][0] < 1.06 * cv.width && P[i][1] > -0.06 * cv.height && P[i][1] < 1.06 * cv.height; }).length; return q === 5 && w > 0.3 * l && w < 1.5 * l && l > 0.12 * Math.max(cv.width, cv.height); }
   // find(sheet): another way to ask, for the background thread
-  function joints(canvas, base, find) {
-    var F = [1, 1.35, 1.8, 2.4], i = 0, next = function () { if (i >= F.length) return null; var q = room(canvas, F[i++]); return (find ? find(q.cv) : ask(q.cv, base)).then(function (l) { l = l && l.map(q.back); return good(l, canvas) ? l : next(); }); };
+  function joints(canvas, base, find, sizes) {
+    var F = sizes || [1, 1.35, 1.8, 2.4], i = 0, next = function () { if (i >= F.length) return null; var q = room(canvas, F[i++]); return (find ? find(q.cv) : ask(q.cv, base)).then(function (l) { l = l && l.map(q.back); return good(l, canvas) ? l : next(); }); };
     return Promise.resolve().then(next);
   }
   // an upright line ends where it has run into the heart line

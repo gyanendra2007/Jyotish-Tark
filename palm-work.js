@@ -1,6 +1,6 @@
 /* Jyotish Tark — the heavy part of the palm photo runs here, in a background thread, so that the page never stops answering:
    the joints of the hand (MediaPipe Hands), the main lines (palm-lines.js), the small signs (palm-marks.js) and the joining of several photos of one hand (palm-fuse.js). Called by jt-palm-shots.js. */
-importScripts("palm-lines.js?v=10", "palm-marks.js?v=6", "palm-fuse.js?v=1");
+importScripts("palm-lines.js?v=11", "palm-marks.js?v=6", "palm-fuse.js?v=1");
 // hands.js was written for a page. Its own way for a background thread does not load the model, so it is given what it looks for on a page:
 // a script tag that loads with importScripts, a canvas that is not on any page, and listeners that never fire
 self.window = self;
