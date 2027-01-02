@@ -70,7 +70,7 @@
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
-  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=10"]]); }
+  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=11"]]); }
   var lastFacts = null;
   // Numerology (Chaldean name number; mulank = day, bhagyank = whole date)
   var CHAL = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
@@ -201,10 +201,10 @@
     // why that period: which antardasha it is and how its lord is tied to the house of the matter. Told with the date, so that no reason is made up
     var HN = ["पहले", "दूसरे", "तीसरे", "चौथे", "पाँचवें", "छठे", "सातवें", "आठवें", "नौवें", "दसवें", "ग्यारहवें", "बारहवें"], GN = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
     var WH = { lovetime: ["lovewhy", [5, 7], "Venus"], marriagetime: ["marriagewhy", [7], "Venus"], income: ["incomewhy", [11, 2], "Jupiter"], careertime: ["careerwhy", [10, 6], "Saturn"], studytime: ["studywhy", [5, 4, 9], "Mercury"], foreign: ["foreignwhy", [12, 9], "Rahu"] };
-    var whyOf = function (k, d) {
+    var whyOf = function (k, d, fm) {   // fm: the way this period was counted, "lagna" or "moon"
       var p = String(d || "").match(/Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu/g) || [], w = WH[k]; if (p.length < 2) return "";
       var tie = function (g) {
-        for (var f = fromMoon || k !== "lovetime" ? 1 : 0; f < 2; f++) {   // the periods are counted from the Moon (love from the lagna)
+        for (var f = fromMoon || k !== "lovetime" && fm !== "lagna" ? 1 : 0; f < 2; f++) {
           var b0 = f ? sg.Moon : asc, hh = function (x) { return (sg[x] - b0 + 12) % 12 + 1; }, pre = f ? "चंद्र राशि से " : "", o = [];
           w[1].forEach(function (h) {
             var l = E.SIGN_LORD[((b0 + h - 2) % 12) + 1], n = pre + HN[h - 1] + " घर";
@@ -225,10 +225,10 @@
     var RSH = ["", "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"], THS = { prem: [5, 7], vivah: [7], dhan: [11, 2], career: [10], shiksha: [4, 5, 9], videsh: [12, 9] };
     var goch = function (k, v) {
       try {
-        var P = E.grahaPositions(new Date((+v.start + +v.end) / 2)), res = [];
+        var vc = v.core || v, low = k === "prem" || v.frame === "lagna", P = E.grahaPositions(new Date((+vc.start + +vc.end) / 2)), res = [];
         [["Jupiter", "गुरु", [1, 5, 7, 9]], ["Saturn", "शनि", [1, 3, 7, 10]]].forEach(function (g) {
           var s = E.signOf(P[g[0]].lon), see = function (from) { var h = (s - from + 12) % 12 + 1, t = THS[k].filter(function (x) { return g[2].some(function (d) { return (h + d - 2) % 12 + 1 === x; }); })[0]; return t ? [h, t] : null; };
-          var b1 = k === "prem" ? asc : sg.Moon, l = k === "prem" ? see(asc) : null, m = l ? null : see(sg.Moon), z = l || m, pre = m ? "चंद्र राशि से " : "";
+          var b1 = low ? asc : sg.Moon, l = low ? see(asc) : null, m = l ? null : see(sg.Moon), z = l || m, pre = m ? "चंद्र राशि से " : "";
           var L0 = THS[k].map(function (x) { return E.SIGN_LORD[(b1 + x - 2) % 12 + 1]; }).filter(function (p) { return sg[p] && g[2].some(function (d) { return (s + d - 2) % 12 + 1 === sg[p]; }); })[0];
           if (z) res.push(g[1] + " " + RSH[s] + " राशि में, " + pre + HN[z[0] - 1] + " घर में रहेंगे" + (z[0] === z[1] ? ", यानी इसी बात के घर में" : " और " + pre + HN[z[1] - 1] + " घर को देखेंगे"));
           else if (L0) res.push(g[1] + " " + RSH[s] + " राशि में रहेंगे और " + (b1 === asc && !fromMoon ? "जन्म कुंडली में " : "चंद्र राशि से ") + HN[THS[k].filter(function (x) { return E.SIGN_LORD[(b1 + x - 2) % 12 + 1] === L0; })[0] - 1] + " घर के मालिक " + ({ Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि" }[L0] || "") + " पर असर डालेंगे");
@@ -251,17 +251,17 @@
         if (!w.length) return;
         var b = w.filter(function (v) { return v.best; })[0] || w[0], o = w.filter(function (v) { return v !== b && v.start > b.start; })[0];
         out.push(x[0] + ": सबसे अनुकूल समय " + per(b) + (o ? "; उसके बाद " + per(o) + " (अलग समय)" : ""));
-        var y = whyOf(x[0], b.dasha); if (y) {
+        var y = whyOf(x[0], b.dasha, b.frame); if (y) {
           var pr = ""; try {
             var pn = String(b.dasha || "").match(/Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu/g) || [], in3 = [];
-            if (!(S.chart && S.chart.eng && S.chart.eng.noTime)) E.vimshottari(new Date(ch.utc), ch.grahas.Moon.lon, 3).forEach(function (m) { if (m.lord !== pn[0]) return; (m.children || []).forEach(function (d2) { if (d2.lord !== pn[1]) return; (d2.children || []).forEach(function (p) { var s = Math.max(+p.start, +b.start), e = Math.min(+p.end, +b.end), l = whyOf(x[0], p.lord + " " + p.lord).split("; ")[1]; if (e - s > 5 * 864e5 && l) in3.push([p.lord, s, e, l]); }); }); });
+            if (!(S.chart && S.chart.eng && S.chart.eng.noTime)) E.vimshottari(new Date(ch.utc), ch.grahas.Moon.lon, 3).forEach(function (m) { if (m.lord !== pn[0]) return; (m.children || []).forEach(function (d2) { if (d2.lord !== pn[1]) return; (d2.children || []).forEach(function (p) { var s = Math.max(+p.start, +b.start), e = Math.min(+p.end, +b.end), l = whyOf(x[0], p.lord + " " + p.lord, b.frame).split("; ")[1]; if (e - s > 5 * 864e5 && l) in3.push([p.lord, s, e, l]); }); }); });
             if (in3.length) pr = "; प्रत्यंतर: इसके भीतर सबसे सहायक " + in3.sort(function (p, q) { return (q[2] - q[1]) - (p[2] - p[1]); }).slice(0, 2).sort(function (p, q) { return p[1] - q[1]; }).map(function (p) { return GN[p[0]] + " का, " + hdmy(p[1]) + " से " + hdmy(p[2]) + " तक"; }).join(", फिर ");
           } catch (e) { pr = ""; }
           out.push(y + goch(x[1], b) + pr);
         }
       } catch (e) { /* one area less */ }
     });
-    try {   // the coming years: which of them carry one of the periods above (same rule: dasha and the transit of Jupiter and Saturn, counted from the Moon)
+    try {   // the coming years: which of them carry one of the periods above (same rule: dasha and the transit of Jupiter and Saturn)
       var ya = ageAt(), KY = ya != null && ya < 18 ? ["shiksha"] : ["career", "dhan"].concat(ya != null && ya < 21 ? [] : ["vivah"]), NY = { career: "काम", dhan: "पैसा", shiksha: "पढ़ाई", vivah: "विवाह/रिश्ता" }, y9 = ist(now).getUTCFullYear(), AY = {};
       KY.forEach(function (k) { AY[k] = E.clearWindows(ch, k, now, to, { max: 40 }); });
       out.push("years: " + [0, 1, 2, 3, 4].map(function (n) { var a = Math.max(+now, Date.UTC(y9 + n, 0, 1) - 198e5), z = Date.UTC(y9 + n + 1, 0, 1) - 198e5 - 864e5; return (y9 + n) + " में " + KY.map(function (k) { var w = AY[k].map(function (v) { return { start: new Date(Math.max(+v.start, a)), end: new Date(Math.min(+v.end, z)) }; }).filter(function (v) { return v.end - v.start > 25 * 864e5; }); return NY[k] + ": " + (w.length ? "अनुकूल समय " + w.slice(0, 2).map(per).join(" और ") : k === "career" ? "सामान्य, काम का अलग से कोई मज़बूत महीना नहीं (पैसे के महीनों को काम के महीने न कहें)" : "सामान्य, अलग से कोई मज़बूत समय नहीं"); }).join("; "); }).join(" / "));
@@ -649,6 +649,7 @@
     }
     if (ageAt() != null && ageAt() < 21) ctx += "\nTHEY ARE UNDER 21: the period told is for grown-up life. Say their age at that time in the first or second sentence, say that there is nothing to hurry about, never that it may come earlier.";
     else if (W[0] && W[0][0] - (Y * 12 + now.getMonth() + 1) > 48) ctx += "\nTHE PERIOD IS FAR AWAY: say it gently, and say once that it is the strongest period, not the only one; things can move earlier through their own effort and the family's.";
+    if (n === "marriagetime" && W.length > 1) ctx += "\nTWO PERIODS: tell both periods of the verdict, the nearer first, so that the visitor hears here what every report shows; neither is a fixed date.";
     if (!(ageAt() < 21) && /देरी|देर |लेट|\bder[ie]?\b|deri|delay|\blate\b/i.test(q)) ctx += "\nWHY THE DELAY: the first sentence says the reason from the chart (Saturn, the 7th lord or the running dasha, only as written in FACTS), then when it eases. If they are under 30, say that this is not late.";
     return ctx;
   }
@@ -936,7 +937,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261787").then(function () {
+    script("jt-call.js?v=202612261788").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },

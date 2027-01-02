@@ -13,7 +13,7 @@
   function span(w) { var a = my(w.start), b = my(w.end); return a === b ? a : T(a + " से " + b, a + " to " + b, a + " থেকে " + b); }
   // ---------- the calculation parts are only fetched when birth details are given ----------
   function js(src, ok9) { return new Promise(function (ok, no) { if (ok9()) return ok(); var o = document.querySelector('script[data-s="' + src + '"]'), s = o || document.createElement("script"); s.addEventListener("load", ok); s.addEventListener("error", function () { s.remove(); no(new Error("net")); }); if (!o) { s.src = src; s.dataset.s = src; document.head.appendChild(s); } }); }
-  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=10", function () { return window.JTE; }); }); }
+  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=11", function () { return window.JTE; }); }); }
   /* b: { dob: "YYYY-MM-DD", time: "HH:MM", lat, lng, place, g: "male"|"female"|"other" } */
   function chart(b) { return load().then(function () { var d = b.dob.split("-").map(Number), t = b.time.split(":").map(Number), z = window.BirthChartCalculator.resolveHistoricalTzOffsetMinutes({ year: d[0], month: d[1], day: d[2], hour: t[0], minute: t[1], lat: b.lat, lng: b.lng, place: b.place }); return window.JTE.buildChart(new Date(Date.UTC(d[0], d[1] - 1, d[2], t[0], t[1]) - z.tzMinutes * 6e4), b.lat, b.lng); }); }
 
@@ -26,16 +26,12 @@
   function lordOf(c, h) { return window.JTE.SIGN_LORD[(c.ascSign + h - 2) % 12 + 1]; }
   // planets that speak for an area: lords and occupants of its houses and its natural significator
   function sig(c, k, g) { var o = {}; AR[k].h.forEach(function (h) { o[lordOf(c, h)] = 1; Object.keys(c.grahas).forEach(function (p) { if (p !== "Asc" && c.grahas[p].house === h) o[p] = 1; }); }); ({ career: ["Saturn", "Sun"], dhan: ["Jupiter"], vivah: g === "female" ? ["Jupiter", "Venus"] : ["Venus"], videsh: ["Rahu"] })[k].forEach(function (p) { o[p] = 1; }); return o; }
-  // A: periods of the hand with years (H.ages). Gives { agree: [windows inside a period of the hand], own: [next windows of the chart], palm: [periods of the hand still open], past: [...] }
+  // the favourable periods of an area, from the chart alone: { own: the next two, all: every one of the next 12 years }. The hand speaks of nature, the chart of
+  // time (3 Jan 2027: the two scales named different years and nobody could trust either). Same call as chat, paid reports and free kundali, so the same answer.
   function match(c, k, A, b) {
-    var E = window.JTE, now = new Date(), g = b.g === "female" ? "female" : "male", born = new Date(b.dob + "T12:00:00"), from = now, to = new Date(+now + 16 * YR), a21 = new Date(+born + 21 * YR); if (k === "vivah" && from < a21) from = a21;
-    var get = function (f, t, n) { return f < t ? E.clearWindows(c, k, f, t, { max: n, minDays: 35, gender: g }).map(function (w) { return { start: new Date(w.start), end: new Date(w.end), dasha: w.dasha, sure: !!w.adSignificant }; }) : []; };
-    var W = get(from, to, 40), Q = A.filter(function (q) { return q.y && AR[k].palm.indexOf(q.k) >= 0; }), cut = function (L9, past) {
-      var o = []; Q.forEach(function (q) { var s = new Date(q.y[0], 0, 1), e = new Date(q.y[1] + 1, 0, 1), mid = new Date(q.yc || Math.round((q.y[0] + q.y[1]) / 2), 6, 1); L9.forEach(function (w) { var a = Math.max(s, w.start), z = Math.min(e, w.end); if (z - a < 35 * DAY) return; if (o.some(function (r) { return Math.abs(r.start - a) < 40 * DAY; })) return; o.push({ start: new Date(a), end: new Date(z), dasha: w.dasha, sure: w.sure, q: q, far: (q.y[1] - q.y[0] > 6 ? Math.max(0, a - now) / YR * 0.6 : Math.abs((a + z) / 2 - mid) / YR) - Math.min(1, (z - a) / (210 * DAY)) }); }); }); return past ? o : o.sort(function (x, y) { return (x.far - (x.sure ? 1 : 0)) - (y.far - (y.sure ? 1 : 0)); });
-    };
-    var hit = cut(W).slice(0, 2); if (hit[0]) hit[0].best = 1; var own = W.filter(function (w) { return !hit.some(function (h) { return h.start < w.end && w.start < h.end; }); }).slice(0, 2); hit.sort(function (x, y) { return x.start - y.start; });
-    var past = k === "vivah" || k === "videsh" ? [] : cut(get(new Date(Math.max(+born + 18 * YR, +now - 20 * YR)), now, 60), 1).sort(function (x, y) { return y.start - x.start; }).slice(0, 3);
-    return { agree: hit, own: own, palm: Q.filter(function (q) { return q.at !== "past"; }), past: past, all: W };
+    var E = window.JTE, from = new Date(), a = { vivah: 21, career: 18, dhan: 18, videsh: 16 }[k], lo = new Date(+new Date(b.dob + "T12:00:00") + a * YR); if (from < lo) from = lo;
+    var W = E.clearWindows(c, k, from, new Date(+from + 12 * YR), { max: 40, minDays: 35, gender: b.g === "female" ? "female" : "male" }).map(function (w) { return { start: new Date(w.start), end: new Date(w.end), dasha: w.dasha }; });
+    return { own: W.slice(0, 2), all: W };
   }
   // how strong is an area: in the hand from its lines and signs, in the chart from house, lord and significator. 2 strong, 1 good, 0 asks for patience
   function force(c, k, x, b) {
@@ -56,7 +52,7 @@
   function facts(c, b, x, A, short) {
     var g = c.grahas, r = run(c), o = [who(b), "BIRTH CHART (calculated, final): ascendant " + SG[c.ascSign - 1][L] + ", Moon sign " + SG[g.Moon.sign - 1][L] + ", birth star " + NK[g.Moon.nakshatra.id - 1][L] + ". Running period: " + r.slice(0, 2).map(function (q) { return PL[q.lord][L]; }).join(" – ") + (r[1] ? " until " + my(r[1].end) : "") + "."], ks = short ? ["career", "vivah"] : Object.keys(AR), ST = ["asks for patience", "good with effort", "strong"];
     if (!short) o.push("PLANETS: " + Object.keys(g).filter(function (p) { return p !== "Asc"; }).map(function (p) { var d = p === "Rahu" || p === "Ketu" ? "" : DG[window.JTE.dignity(p, g[p].sign)]; return PL[p][L] + " in " + SG[g[p].sign - 1][L] + ", house " + g[p].house + (d ? ", " + d : ""); }).join("; "));
-    ks.forEach(function (k) { var m = match(c, k, A, b), f = force(c, k, x, b); o.push("AREA " + AR[k].n[L] + (short ? "" : ": in the hand " + ST[f.palm] + ", in the chart " + ST[f.chart]) + ". " + (m.agree.length ? "HAND AND CHART AGREE ON: " + m.agree.map(function (w) { return when(w) + (w.best ? " [surest]" : ""); }).join("; ") : m.own.length ? "The chart shows: " + m.own.map(when).join("; ") + (m.palm.length ? ". The hand shows " + m.palm.map(function (q) { return q.y[0] + " to " + q.y[1]; }).join(", ") + ". They do not meet: say so, and that the chart measures time to the month" : ". The hand gives no time of its own here") : "No clear time in the next years: say so") + "."); if (!short) m.past.slice(0, 1).forEach(function (w) { o.push("  To check in the past: " + span(w)); }); });
+    ks.forEach(function (k) { var m = match(c, k, A, b), f = force(c, k, x, b); o.push("AREA " + AR[k].n[L] + (short ? "" : ": in the hand " + ST[f.palm] + ", in the chart " + ST[f.chart]) + ". " + (m.own.length ? "FAVOURABLE PERIODS (from the chart; tradition, not fixed dates): " + m.own.map(when).join("; then ") : "No clear period in the next years: say so") + "."); });
     return o.join("\n");
   }
   // a year named by the AI that is nowhere in the facts is a mistake: gives those sentences

@@ -790,7 +790,7 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
     if (window.JTAI) return Promise.resolve();
     if (aiP) return aiP;
     aiP = new Promise(function (ok, no) {
-      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=213"; s.async = true;
+      var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-ai.js?v=214"; s.async = true;
       s.onload = function () { window.JTAI ? ok() : no(new Error("ai")); }; s.onerror = function () { aiP = null; no(new Error("ai")); };
       document.head.appendChild(s);
     });
@@ -993,12 +993,12 @@ window.JT_NY = { id: "ny2027", start: Date.parse("2027-01-01T00:00:00+05:30"), e
 (function () { try { if (Date.now() >= window.JT_NY.end) return; var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-newyear.js?v=2"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
 
 /* the joint report, hand + birth chart, ₹500: banner, menu and footer line on every page (jt-hk.js) */
-(function () { try { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-hk.js?v=3"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
+(function () { try { var s = document.createElement("script"); s.src = (window.JT_BASE || "") + "jt-hk.js?v=4"; s.defer = true; document.head.appendChild(s); } catch (e) { /* */ } })();
 
 /* referral link capture (?ref=) on any page */
 (function(){try{if(/[?&]p=[A-Za-z0-9]{3,12}(&|$)/.test(location.search)&&!document.querySelector('script[src^="jt-checkout.js"]')){var c=document.createElement("script");c.src=(window.JT_BASE||"")+"jt-checkout.js?v=57";c.defer=true;document.head.appendChild(c);}}catch(e){}})();
 (function(){try{if(/[?&]ref=JT/i.test(location.search)&&!window.JTRef&&!document.querySelector('script[src^="jt-ref.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-ref.js?v=6";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
-(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=21";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
+(function(){try{if(!document.querySelector('script[src^="jt-search.js"]')){var s=document.createElement("script");s.src=(window.JT_BASE||"")+"jt-search.js?v=22";s.defer=true;document.head.appendChild(s);}}catch(e){}})();
 
 /* gentle motion on every page: sections and cards rise in as you scroll, numbers count up,
    a thin reading-progress bar on long pages. Nothing is hidden without JS or with reduced motion. */

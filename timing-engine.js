@@ -425,20 +425,38 @@
       };
     };
 
-    const marriageRes = pick(configs.marriage);
+    // One answer on the whole site (3 Jan 2027): marriage, work, money and children take the periods of jt-engine.js, the ones the chat, the call and the paid
+    // reports name. The older scoring above stays for studies, first job and property, and when the engine has not loaded.
+    const eng = (() => { try { const m = chart.meta || {}, la = +(m.lat ?? m.latitude), lo = +(m.lng ?? m.lon ?? m.longitude); return window.JTE && window.JTE.phaseYears && m.birthUTC && !isNaN(la) && !isNaN(lo) ? window.JTE.buildChart(new Date(m.birthUTC), la, lo) : null; } catch (e) { return null; } })();
+    const one = (area, cfg, minAge) => {
+      try {
+        if (!eng) return null;
+        const B = lifeStage.birthDateMs, from = new Date(Math.max(Date.now(), B + minAge * YEAR_MS)), to = new Date(+from + 12 * YEAR_MS);
+        const W = window.JTE.clearWindows(eng, area, from, to, { max: 2, gender: gender === "female" ? "female" : "male" }).map((w) => {
+          const p = String(w.dasha).match(/[A-Z][a-z]+/g) || [], md = p[0], ad = p[1] || p[0], a0 = (w.start - B) / YEAR_MS, a1 = (w.end - B) / YEAR_MS, sp = ageSpan(a0, a1), H = cfg.primaryHouse;
+          return { key: `${md}-${ad}-one-${+w.start}`, mdLord: md, adLord: ad, pdLord: null, start: w.start, end: w.end, startYear: w.start.getFullYear(), endYear: w.end.getFullYear(), startAge: a0, endAge: a1, midAge: (a0 + a1) / 2,
+            ageSpanEn: sp.en, ageSpanHi: sp.hi, periodStr: `${fmtMY(w.start)} – ${fmtMY(w.end)}`, periodStrHi: `${fmtMYHi(w.start)} – ${fmtMYHi(w.end)}`, adLabel: `${md}–${ad}`, adLabelHi: `${PLANET_HI[md]}–${PLANET_HI[ad]}`, pdLabelEn: null, pdLabelHi: null,
+            score: 60, confidence: "MODERATE", doubleTransitActive: true, doubleTransitMonth: w.start, isPast: false,
+            reasonsEn: [`dasha of a planet tied to the ${ordEn(H)} house, with Jupiter and Saturn both reaching it`, "counted from the ascendant and the Moon"], reasonsHi: [`${HOUSE_ORD_HI[H]} भाव से जुड़े ग्रह की दशा, और उसी पर गुरु व शनि दोनों का गोचर`, "लग्न और चंद्र, दोनों से गिना गया"] };
+        });
+        if (!W.length) return null; const q = W[0];
+        return { hasStrongWindow: true, isFutureRelativeToNow: true, isPast: false, confidence: q.confidence, primaryWindow: q, secondaryWindow: W[1] || null, ageSpanEn: q.ageSpanEn, ageSpanHi: q.ageSpanHi, labelEn: `${q.ageSpanEn} (${q.periodStr} • ${q.adLabel})`, labelHi: `${q.ageSpanHi} (${q.periodStrHi} • ${q.adLabelHi})` };
+      } catch (e) { return null; }
+    };
+    const marriageRes = one("vivah", configs.marriage, 21) || pick(configs.marriage);
     const eduRes = pick(configs.education);
     const carInitRes = pick(configs.careerIgnition);
-    const careerRes = pick(configs.career);
+    const careerRes = one("career", configs.career, 18) || pick(configs.career);
 
     const mw = marriageRes.primaryWindow;
     const childMin = mw ? Math.max(mw.startAge + 1.0, cur - 0.5, 22.5) : Math.max(23, cur - 0.5);
-    const childbirthRes = pick({
+    const childbirthRes = one("santan", { primaryHouse: 5 }, childMin) || pick({
       nameEn: "Children", nameHi: "संतान",
       primaryHouse: 5, houses: [5, 9, 11], karakas: ["Jupiter"], vargaKey: "d7",
       minAge: childMin, maxAge: Math.max(42, childMin + 12), idealCenterAge: childMin + 2.5
     }, mw ? [mw.key] : []);
     const propRes = pick(configs.property);
-    const wealthRes = pick(configs.wealthPeak);
+    const wealthRes = one("dhan", configs.wealthPeak, 18) || pick(configs.wealthPeak);
 
     return {
       isDobOnly: false, lifeStage, marriageBaseline: mb,
@@ -462,7 +480,7 @@
       ["fa-rocket", "text-cyan-300", L("प्रथम नौकरी एवं स्वतंत्र आय", "First Job & Independent Income"), timeline.careerIgnition],
       ["fa-briefcase", "text-amber-300", L("करियर शिखर एवं पदोन्नति", "Career Peak & Promotion"), timeline.career],
       ["fa-ring", "text-pink-300", L("विवाह", "Marriage"), timeline.marriage],
-      ["fa-baby", "text-emerald-300", L("संतान", "Children"), timeline.childbirth],
+      ["fa-baby", "text-emerald-300", L("संतान", "Children"), Date.now() - ls.birthDateMs > 46 * YEAR_MS ? null : timeline.childbirth],
       ["fa-home", "text-purple-300", L("भूमि-भवन एवं वाहन", "Property & Vehicles"), timeline.property],
       ["fa-coins", "text-yellow-300", L("वृहद् धन-वृद्धि", "Major Wealth Growth"), timeline.wealthPeak]
     ].map(([icon, color, title, d]) => {
@@ -475,7 +493,7 @@
           ? `<span class="px-2 py-0.5 rounded bg-indigo-500/30 text-indigo-100 border border-indigo-300/40 font-bold text-[10px]">${L("सत्यापन हेतु", "VERIFY")}</span>`
           : `<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/40 font-bold text-[10px]">${L("आगामी", "UPCOMING")}</span>`;
       const reason = pw.isPast
-        ? L(`क्या ${pw.periodStrHi} के बीच इस क्षेत्र में कोई बड़ा निर्णय/घटना हुई? हाँ = जन्म-समय सटीक।`, `Did a major event in this area happen during ${pw.periodStr}? Yes = birth time confirmed.`)
+        ? L(`क्या ${pw.periodStrHi} के बीच इस क्षेत्र में कोई बड़ा निर्णय/घटना हुई? हाँ, तो यह जन्म समय सही होने का एक संकेत है।`, `Did a major event in this area happen during ${pw.periodStr}? Yes is one sign that the birth time is right.`)
         : (L(pw.reasonsHi, pw.reasonsEn) || []).slice(0, 2).join(" • ");
       const pd = pw.pdLabelEn ? `<div class="text-[11px] text-emerald-300 font-semibold mt-0.5">↳ ${L(`प्रबल प्रत्यंतर: ${pw.pdLabelHi}`, `Peak PD: ${pw.pdLabelEn}`)}</div>` : "";
       const sec = sw ? `<div class="text-[11px] text-purple-200 mt-0.5">${L(`द्वितीय: ${sw.ageSpanHi} (${sw.periodStrHi})`, `2nd: ${sw.ageSpanEn} (${sw.periodStr})`)}</div>` : "";

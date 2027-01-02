@@ -452,14 +452,14 @@
   function topicTiming(ctx, X, o) {
     const pick = timingPicks(ctx, X, o);
     if (!pick.length) return `<p class="muted">${o.none || `अगले ${o.years || 10} वर्षों में इसके लिए कोई विशेष दशा-काल नहीं है — सामान्य प्रयास से फल मिलेंगे।`}</p>`;
-    return `<p><b>${o.title}:</b></p><ul>${pick.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> (${PL[x.md.lord]} महादशा में ${PL[x.a.lord]} की अंतर्दशा)${x.best ? ` — इसमें सबसे प्रबल: <b>${my(x.best.from)} – ${my(x.best.to)}</b> (गुरु-शनि का दोहरा गोचर)` : ""}</li>`).join("")}</ul>${window.JTMoonWin && moonKey(o) ? `<p class="note">यह समय चंद्र कुंडली से निकला है: इस विषय के घर से जुड़े ग्रह की दशा, और उसी घर पर गुरु और शनि दोनों का गोचर।</p>` : `<p class="note">समय इस विषय के भावेश, भाव में बैठे ग्रह और कारक की दशा, और गुरु-शनि के दोहरे गोचर को मिलाकर चुना गया है।</p>`}`;
+    return `<p><b>${o.title}:</b></p><ul>${pick.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> (${PL[x.md.lord]} महादशा में ${PL[x.a.lord]} की अंतर्दशा)${x.best ? ` — इसमें सबसे प्रबल: <b>${my(x.best.from)} – ${my(x.best.to)}</b> (गुरु-शनि का दोहरा गोचर)` : ""}</li>`).join("")}</ul>${window.JTMoonWin && moonKey(o) ? `<p class="note">यह समय लग्न और चंद्र, दोनों कुंडलियों से निकला है: इस विषय के घर से जुड़े ग्रह की दशा, और उसी घर पर गुरु और शनि दोनों का गोचर।</p>` : `<p class="note">समय इस विषय के भावेश, भाव में बैठे ग्रह और कारक की दशा, और गुरु-शनि के दोहरे गोचर को मिलाकर चुना गया है।</p>`}`;
   }
 
   const HKAR = [null, ["Sun"], ["Jupiter"], ["Mars"], ["Moon"], ["Jupiter"], ["Mars", "Saturn"], ["Venus"], ["Saturn"], ["Jupiter", "Sun"], ["Sun", "Mercury", "Saturn"], ["Jupiter"], ["Saturn"]];
   // marriage: double transit on the 7th house / 7th lord, inside the right age, labelled with the running period
   function marriageTiming(ctx, X, karaka) {
     const mw = moonPicks(ctx, "vivah", 21, 0, 4);
-    if (mw) return mw.length ? `<p><b>विवाह के अनुकूल समय</b> (चंद्र कुंडली से: सातवें घर से जुड़े ग्रह की दशा, और उसी घर पर गुरु व शनि दोनों का गोचर):</p><ul>${mw.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> · ${PL[x.md.lord]}–${PL[x.a.lord]} दशा</li>`).join("")}</ul><p class="note">यह पारंपरिक संकेत है, गारंटी नहीं; अंतिम निर्णय दोनों की कुंडली मिलाकर लें।</p>` : `<p class="muted">अगले वर्षों में दशा और गोचर का साफ़ मेल नहीं बनता; सामान्य प्रयास जारी रखें।</p>`;
+    if (mw) return mw.length ? `<p><b>विवाह के अनुकूल समय</b> (लग्न और चंद्र, दोनों से: सातवें घर से जुड़े ग्रह की दशा, और उसी घर पर गुरु व शनि दोनों का गोचर):</p><ul>${mw.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> · ${PL[x.md.lord]}–${PL[x.a.lord]} दशा</li>`).join("")}</ul><p class="note">यह पारंपरिक संकेत है, गारंटी नहीं; अंतिम निर्णय दोनों की कुंडली मिलाकर लें।</p>` : `<p class="muted">अगले वर्षों में दशा और गोचर का साफ़ मेल नहीं बनता; सामान्य प्रयास जारी रखें।</p>`;
     const seq = (ctx.dasha && ctx.dasha.fullSeq) || [];
     const Y = 31557600000, dob = ms(ctx.dob), now = Date.now();
     const lo = Math.max(now, dob + 21 * Y), hi = Math.min(Math.max(lo, now) + 12 * Y, dob + 42 * Y);

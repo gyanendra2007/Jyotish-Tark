@@ -126,7 +126,7 @@
 
   // the ashtakavarga chapter, paid reports only (jt-varsh.js)
   function withAV(html, run) {
-    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=4"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
+    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=5"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
       .then(run);
     return Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 9000))]).catch(() => html);
   }

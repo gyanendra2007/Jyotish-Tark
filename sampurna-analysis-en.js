@@ -452,14 +452,14 @@
   function topicTiming(ctx, X, o) {
     const pick = timingPicks(ctx, X, o);
     if (!pick.length) return `<p class="muted">${o.none || `There is no special dasha period for this in the next ${o.years || 10} years — normal effort will bring results.`}</p>`;
-    return `<p><b>${o.title}:</b></p><ul>${pick.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> (${PL[x.a.lord]} antardasha in ${PL[x.md.lord]} Mahadasha)${x.best ? ` — strongest within it: <b>${my(x.best.from)} – ${my(x.best.to)}</b> (Jupiter–Saturn double transit)` : ""}</li>`).join("")}</ul>${window.JTMoonWin && moonKey(o) ? `<p class="note">These periods come from the Moon chart: the dasha of a planet tied to the house of this matter, while Jupiter and Saturn both reach that house.</p>` : `<p class="note">Timing is chosen by combining the dasha of this topic’s house lord, the planets in the house and its significator with the Jupiter–Saturn double transit.</p>`}`;
+    return `<p><b>${o.title}:</b></p><ul>${pick.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> (${PL[x.a.lord]} antardasha in ${PL[x.md.lord]} Mahadasha)${x.best ? ` — strongest within it: <b>${my(x.best.from)} – ${my(x.best.to)}</b> (Jupiter–Saturn double transit)` : ""}</li>`).join("")}</ul>${window.JTMoonWin && moonKey(o) ? `<p class="note">These periods come from both the ascendant chart and the Moon chart: the dasha of a planet tied to the house of this matter, while Jupiter and Saturn both reach that house.</p>` : `<p class="note">Timing is chosen by combining the dasha of this topic’s house lord, the planets in the house and its significator with the Jupiter–Saturn double transit.</p>`}`;
   }
 
   const HKAR = [null, ["Sun"], ["Jupiter"], ["Mars"], ["Moon"], ["Jupiter"], ["Mars", "Saturn"], ["Venus"], ["Saturn"], ["Jupiter", "Sun"], ["Sun", "Mercury", "Saturn"], ["Jupiter"], ["Saturn"]];
   // marriage: double transit on the 7th house / 7th lord, inside the right age, labelled with the running period
   function marriageTiming(ctx, X, karaka) {
     const mw = moonPicks(ctx, "vivah", 21, 0, 4);
-    if (mw) return mw.length ? `<p><b>Favourable times for marriage</b> (from the Moon chart: the dasha of a planet tied to the 7th house, while Jupiter and Saturn both reach it):</p><ul>${mw.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> · ${PL[x.md.lord]}–${PL[x.a.lord]} dasha</li>`).join("")}</ul><p class="note">A traditional indication, not a guarantee; take the final decision after matching both charts.</p>` : `<p class="muted">Dasha and transit do not clearly meet in the coming years; keep up the normal effort.</p>`;
+    if (mw) return mw.length ? `<p><b>Favourable times for marriage</b> (from both the ascendant and the Moon: the dasha of a planet tied to the 7th house, while Jupiter and Saturn both reach it):</p><ul>${mw.map((x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> · ${PL[x.md.lord]}–${PL[x.a.lord]} dasha</li>`).join("")}</ul><p class="note">A traditional indication, not a guarantee; take the final decision after matching both charts.</p>` : `<p class="muted">Dasha and transit do not clearly meet in the coming years; keep up the normal effort.</p>`;
     const seq = (ctx.dasha && ctx.dasha.fullSeq) || [];
     const Y = 31557600000, dob = ms(ctx.dob), now = Date.now();
     const lo = Math.max(now, dob + 21 * Y), hi = Math.min(Math.max(lo, now) + 12 * Y, dob + 42 * Y);

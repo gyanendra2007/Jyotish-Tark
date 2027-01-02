@@ -42,6 +42,8 @@
     }
     return out;
   }
+  // marriage and work take the periods of jt-engine.js, which the chat, the reports and the free kundali name too (3 Jan 2027); the KP periods only if it did not load
+  const one = (k, from) => { try { const E = window.JTE, q = E.clearWindows(E.buildChart(K.c.birthUTC, +K.c.lat, +K.c.lng), k, from, new Date(+from + 12 * YR), { max: 2, gender: K.female ? "female" : "male" }); return q.length ? q.map((w) => { const d = String(w.dasha).match(/[A-Z][a-z]+/g) || []; return { s: w.start, e: w.end, m: d[0], a: d[1] || d[0], sc: 3 }; }) : null; } catch (e) { return null; } };
   const best = (arr, n, min) => arr.filter((x) => x.sc >= (min || 2)).slice(0, n || 2);
   const win = (x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> <small>(${pn(x.m)} mahadasha, ${pn(x.a)} antardasha · age ${ages(x)})</small></li>`;
   const ages = (x) => { const a = yr(ageAt(x.s)), b = yr(ageAt(x.e)); return a === b ? a : a + "–" + b; };
@@ -55,14 +57,14 @@
       const j = judge(10, [2, 6, 10, 11], [5, 8, 12]), svc = j.all.includes(6), biz = j.all.includes(7);
       if (K.age < 16) return `<h4>Career direction</h4><p>You are ${yr(K.age)} years old, so a job is not the question yet. Studies are the foundation of the career now. As per the chart, later on ${svc && !biz ? "a job / service field" : biz && !svc ? "your own work or business" : "a job, and your own work after gaining experience"} will suit your nature.</p>${(() => { const w = best(periods([2, 6, 10, 11], [5, 8, 12], atAge(18), byAge(32)), 1); return w.length ? `<p>The first good period to start a job or career:</p><ul>${w.map(win).join("")}</ul>` : ""; })()}${why(j, "10th")}`;
       if (K.age >= 62) return `<h4>Work and respect</h4><p>At ${yr(K.age)}, guidance from experience, respect and family matters come before a job. ${j.k === "g" ? "The chart is good for keeping your respect and standing." : "A small piece of work or service you enjoy will keep the mind happy."}</p>${why(j, "10th")}`;
-      const w = best(periods([2, 6, 10, 11], [5, 8, 12], atAge(18), new Date(atAge(18).getTime() + 8 * YR), (a) => (a === csl(10) ? 1 : 0)), 2);
+      const w = one("career", atAge(18)) || best(periods([2, 6, 10, 11], [5, 8, 12], atAge(18), new Date(atAge(18).getTime() + 8 * YR), (a) => (a === csl(10) ? 1 : 0)), 2);
       return `<h4>Job / career ${verdict(j.k)}</h4><p>${svc && biz ? "A job is your first path, and later your own work is also possible." : svc ? "A job / the service field is your most stable path." : biz ? "Your chart leans more towards your own work or business." : "A career is built with hard work and the right opportunity."} ${w.length ? "The best periods for a new job, a change or a promotion:" : "The dasha gives no very strong support in the next few years — focus on building skills now."}</p>${w.length ? `<ul>${w.map(win).join("")}</ul>` : ""}${why(j, "10th")}`;
     } },
     marriage: { t: "When will I get married?", k: /shaadi|shadi|vivah|marriage|शादी|विवाह|rishta|रिश्ता|marry|married|wedding|spouse|বিয়ে|বিবাহ|সম্বন্ধ/i, fn() {
       const j = judge(7, [2, 7, 11], [1, 6, 10]);
       if (K.married) { const w = best(periods([2, 7, 11], [1, 6, 10], new Date(), new Date(Date.now() + 6 * YR)), 2); return `<h4>Married life ${verdict(j.k)}</h4><p>You are married. ${j.k === "g" ? "The 7th house is good — married life stays happy with mutual support." : "Patience, open talk and time for each other are the best remedy in a relationship."}</p>${w.length ? `<p>Supportive periods for married and family life:</p><ul>${w.map(win).join("")}</ul>` : ""}${why(j, "7th")}`; }
       if (K.age >= 50) return `<h4>Marriage / partner</h4><p>At this age a question about a partner is read more accurately from a prashna chart cast at that time. ${j.k === "w" ? "" : "The chart keeps the promise of companionship."}</p>${why(j, "7th")}`;
-      const w = best(periods([2, 7, 11], [1, 6, 10], atAge(21), new Date(Math.max(byAge(38).getTime(), Date.now() + 8 * YR)), (a) => (a === csl(7) || a === K.c.cusps[7].star ? 1.5 : a === "Venus" ? 1 : 0)), 2, 2.5);
+      const w = one("vivah", atAge(21)) || best(periods([2, 7, 11], [1, 6, 10], atAge(21), new Date(Math.max(byAge(38).getTime(), Date.now() + 8 * YR)), (a) => (a === csl(7) || a === K.c.cusps[7].star ? 1.5 : a === "Venus" ? 1 : 0)), 2, 2.5);
       return `<h4>Marriage ${verdict(j.k)}</h4><p>${j.k === "g" ? "The chart clearly promises marriage." : j.k === "m" ? "Marriage is promised, with the right timing and a little patience." : "There are signs of delay or obstacles in marriage — the way opens with remedies and efforts at the right time."}${K.age < 21 ? ` You are ${yr(K.age)} now, so periods after the age of 21 have been checked.` : ""}</p>${w.length ? `<p>The strongest periods for marriage:</p><ul>${w.map(win).join("")}</ul>` : `<p>The dasha gives no very strong support in the next few years — then the timing is read from a prashna chart.</p>`}${why(j, "7th")}`;
     } },
     love: { t: "Love marriage or arranged?", k: /love|lov|prem|प्रेम|लव|arrange|अरेंज|প্রেম|লাভ|অ্যারেঞ্জ/i, fn() {

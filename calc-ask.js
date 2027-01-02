@@ -41,6 +41,8 @@
     }
     return out;
   }
+  // marriage and work take the periods of jt-engine.js, which the chat, the reports and the free kundali name too (3 Jan 2027); the KP periods only if it did not load
+  const one = (k, from) => { try { const E = window.JTE, q = E.clearWindows(E.buildChart(K.c.birthUTC, +K.c.lat, +K.c.lng), k, from, new Date(+from + 12 * YR), { max: 2, gender: K.female ? "female" : "male" }); return q.length ? q.map((w) => { const d = String(w.dasha).match(/[A-Z][a-z]+/g) || []; return { s: w.start, e: w.end, m: d[0], a: d[1] || d[0], sc: 3 }; }) : null; } catch (e) { return null; } };
   const best = (arr, n, min) => arr.filter((x) => x.sc >= (min || 2)).slice(0, n || 2);
   const win = (x) => `<li><b>${my(x.s)} – ${my(x.e)}</b> <small>(${pn(x.m)} महादशा, ${pn(x.a)} अंतर्दशा · आयु ${ages(x)})</small></li>`;
   const ages = (x) => { const a = yr(ageAt(x.s)), b = yr(ageAt(x.e)); return a === b ? a : a + "–" + b; };
@@ -54,14 +56,14 @@
       const j = judge(10, [2, 6, 10, 11], [5, 8, 12]), svc = j.all.includes(6), biz = j.all.includes(7);
       if (K.age < 16) return `<h4>करियर की दिशा</h4><p>आयु अभी ${yr(K.age)} वर्ष है, इसलिए अभी नौकरी का प्रश्न नहीं — अभी पढ़ाई ही करियर की नींव है। कुंडली के अनुसार आगे चलकर ${svc && !biz ? "नौकरी/सेवा क्षेत्र" : biz && !svc ? "अपना काम या व्यापार" : "नौकरी, और अनुभव के बाद अपना काम भी"} स्वभाव के अनुकूल रहेगा।</p>${(() => { const w = best(periods([2, 6, 10, 11], [5, 8, 12], atAge(18), byAge(32)), 1); return w.length ? `<p>पहली नौकरी या करियर की शुरुआत के लिए पहला अच्छा समय:</p><ul>${w.map(win).join("")}</ul>` : ""; })()}${why(j, "10वें")}`;
       if (K.age >= 62) return `<h4>काम और सम्मान</h4><p>${yr(K.age)} वर्ष की आयु में नौकरी से ज़्यादा अनुभव से मार्गदर्शन, सम्मान और परिवार के काम आगे रहते हैं। ${j.k === "g" ? "कुंडली मान-सम्मान बनाए रखने के लिए अच्छी है।" : "मन के अनुकूल छोटा काम या सेवा मन को प्रसन्न रखेगी।"}</p>${why(j, "10वें")}`;
-      const w = best(periods([2, 6, 10, 11], [5, 8, 12], atAge(18), new Date(atAge(18).getTime() + 8 * YR), (a) => (a === csl(10) ? 1 : 0)), 2);
+      const w = one("career", atAge(18)) || best(periods([2, 6, 10, 11], [5, 8, 12], atAge(18), new Date(atAge(18).getTime() + 8 * YR), (a) => (a === csl(10) ? 1 : 0)), 2);
       return `<h4>नौकरी / करियर ${verdict(j.k)}</h4><p>${svc && biz ? "आपके लिए नौकरी पहली राह है, और आगे चलकर अपना काम भी संभव है।" : svc ? "आपके लिए नौकरी/सेवा क्षेत्र सबसे स्थिर राह है।" : biz ? "आपकी कुंडली अपने काम या व्यापार की ओर अधिक झुकी है।" : "करियर मेहनत और सही अवसर से बनता है।"} ${w.length ? "नई नौकरी, बदलाव या उन्नति के लिए सबसे अच्छे समय:" : "निकट वर्षों में दशा का कोई बहुत प्रबल समर्थन नहीं है — अभी कौशल बढ़ाने पर ध्यान दें।"}</p>${w.length ? `<ul>${w.map(win).join("")}</ul>` : ""}${why(j, "10वें")}`;
     } },
     marriage: { t: "शादी कब होगी?", k: /shaadi|shadi|vivah|marriage|शादी|विवाह|rishta|रिश्ता|marry|married|wedding|spouse|বিয়ে|বিবাহ|সম্বন্ধ/i, fn() {
       const j = judge(7, [2, 7, 11], [1, 6, 10]);
       if (K.married) { const w = best(periods([2, 7, 11], [1, 6, 10], new Date(), new Date(Date.now() + 6 * YR)), 2); return `<h4>दाम्पत्य जीवन ${verdict(j.k)}</h4><p>आप विवाहित हैं। ${j.k === "g" ? "सप्तम भाव अच्छा है — आपसी सहयोग से दाम्पत्य सुखी रहता है।" : "रिश्ते में धैर्य, खुली बातचीत और एक-दूसरे के लिए समय सबसे बड़ा उपाय है।"}</p>${w.length ? `<p>दाम्पत्य और परिवार के लिए सहायक समय:</p><ul>${w.map(win).join("")}</ul>` : ""}${why(j, "7वें")}`; }
       if (K.age >= 50) return `<h4>विवाह / साथी</h4><p>इस आयु में साथी का प्रश्न हो तो उस समय की प्रश्न कुण्डली से देखना अधिक सटीक रहता है। ${j.k === "w" ? "" : "कुंडली में साथ का योग बना रहता है।"}</p>${why(j, "7वें")}`;
-      const w = best(periods([2, 7, 11], [1, 6, 10], atAge(21), new Date(Math.max(byAge(38).getTime(), Date.now() + 8 * YR)), (a) => (a === csl(7) || a === K.c.cusps[7].star ? 1.5 : a === "Venus" ? 1 : 0)), 2, 2.5);
+      const w = one("vivah", atAge(21)) || best(periods([2, 7, 11], [1, 6, 10], atAge(21), new Date(Math.max(byAge(38).getTime(), Date.now() + 8 * YR)), (a) => (a === csl(7) || a === K.c.cusps[7].star ? 1.5 : a === "Venus" ? 1 : 0)), 2, 2.5);
       return `<h4>विवाह ${verdict(j.k)}</h4><p>${j.k === "g" ? "कुंडली में विवाह का स्पष्ट योग है।" : j.k === "m" ? "विवाह का योग है, पर सही समय और थोड़े धैर्य के साथ।" : "विवाह में देरी या रुकावट के संकेत हैं — उपाय और सही समय पर प्रयास से रास्ता खुलता है।"}${K.age < 21 ? ` आयु अभी ${yr(K.age)} वर्ष है, इसलिए समय 21 वर्ष की आयु के बाद का देखा गया है।` : ""}</p>${w.length ? `<p>विवाह के सबसे प्रबल समय:</p><ul>${w.map(win).join("")}</ul>` : `<p>अगले कुछ वर्षों में दशा का बहुत प्रबल समर्थन नहीं — ऐसे में प्रश्न कुण्डली से समय देखा जाता है।</p>`}${why(j, "7वें")}`;
     } },
     love: { t: "लव मैरिज या अरेंज?", k: /love|lov|prem|प्रेम|लव|arrange|अरेंज|প্রেম|লাভ|অ্যারেঞ্জ/i, fn() {
