@@ -20,7 +20,7 @@ def one(eng, n):
         q.on("console", lambda m: log.append("%.1f %s" % (time.time() % 1000, m.text[:110]))); q.on("pageerror", lambda e: log.append("PE " + str(e)[:200])); q.on("request", lambda r: log.append("RQ " + r.url.split("tr=")[1]) if "tr=" in r.url else None); q.on("crash", lambda *a: print("CRASH"))
         try:
             signal.alarm(60); st = "open"; q.goto(U + "hast-rekha.html?t=%d" % time.time(), wait_until="load"); q.wait_for_timeout(2000); q.check("[name=hrAge][value=a]", force=True); q.check("#vsOk", force=True); q.evaluate(GAP); q.evaluate(TRAIL) if "trail" in open("tools/vp-test/what.txt").read() else None; T = []
-            for h, k in (("left", "front"), ("left", "turn"), ("right", "front")):
+            for h, k in (("left", "front"), ("left", "any"), ("right", "front")):
                 signal.alarm(100); t = time.time(); st = "%s %s click" % (h, k)
                 with q.expect_file_chooser() as fc: q.evaluate("document.querySelector('[data-h=%s][data-k=%s]').click()" % (h, k))
                 st = "%s %s wait" % (h, k); fc.value.set_files("/tmp/palm.jpg" if h == "left" else "/tmp/palm2.jpg"); q.wait_for_function("!/vp-w/.test(document.querySelector('.ps-m').innerHTML)", timeout=90000); T.append((round(time.time() - t, 1), q.inner_text(".ps-m")[:44]))
