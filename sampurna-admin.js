@@ -95,14 +95,16 @@
   }
 
   function make() {
+    // the favourable periods, counted from the Moon, as in the report after payment (jt-varsh.js)
+    const gv = (id) => (document.getElementById(id) || {}).value || "", pl = document.getElementById("birthPlace"), fo = document.getElementById("jtaReport").value;
+    const me = { dob: gv("userDob"), time: gv("birthTime"), lat: pl && pl.dataset.lat, lng: pl && pl.dataset.lng, place: gv("birthPlace"), g: document.getElementById("jtaGender").value };
+    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=4"; x.onload = ok; x.onerror = no; document.head.appendChild(x); }).then(() => window.JTVarsh.ready()).then(() => window.JTVarsh.windows(me));
+    Promise.race([made, new Promise((ok) => setTimeout(ok, 9000))]).catch(() => null).then(() => {
     let html;
     try { html = window.JTSampurnaReport.build({ note: document.getElementById("jtaNote").value, orderId: q.get("o") || "", gender: document.getElementById("jtaGender").value, status: document.getElementById("jtaStatus").value, focus: document.getElementById("jtaReport").value || undefined }); }
     catch (e) { alert(e.message || e); return; }
-    // the ashtakavarga chapter, as in the report after payment (jt-varsh.js)
-    const gv = (id) => (document.getElementById(id) || {}).value || "", pl = document.getElementById("birthPlace"), fo = document.getElementById("jtaReport").value;
-    const me = { dob: gv("userDob"), time: gv("birthTime"), lat: pl && pl.dataset.lat, lng: pl && pl.dataset.lng, place: gv("birthPlace"), g: document.getElementById("jtaGender").value };
-    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=3"; x.onload = ok; x.onerror = no; document.head.appendChild(x); }).then(() => window.JTVarsh.add(html, me, fo || "sampurna", window.JTFocusTiming && window.JTFocusTiming.last));
-    Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 9000))]).catch(() => html).then(openIt);
+    openIt(window.JTVarsh ? window.JTVarsh.now(html, me, fo || "sampurna") : html);
+    });
   }
   function openIt(html) {
     const v = document.createElement("div");

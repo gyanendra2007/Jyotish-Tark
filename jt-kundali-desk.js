@@ -110,7 +110,7 @@
 
   // ---------- chart and facts, in this browser
   var wantAI = null;
-  function ai() { if (window.JTAI && window.JTAI.deskFacts) return Promise.resolve(window.JTAI); wantAI = wantAI || new Promise(function (y, n) { var s = document.createElement("script"); s.src = "jt-ai.js?v=209"; s.onload = function () { y(window.JTAI); }; s.onerror = function () { wantAI = null; n(new Error("ai")); }; document.head.appendChild(s); }); return wantAI; }
+  function ai() { if (window.JTAI && window.JTAI.deskFacts) return Promise.resolve(window.JTAI); wantAI = wantAI || new Promise(function (y, n) { var s = document.createElement("script"); s.src = "jt-ai.js?v=211"; s.onload = function () { y(window.JTAI); }; s.onerror = function () { wantAI = null; n(new Error("ai")); }; document.head.appendChild(s); }); return wantAI; }
   function facts(X) {
     if (X.ctx && X.hd) return Promise.resolve(X.ctx);
     return ai().then(function (A) { X.expert = A._pick(X.q); if (!/^(arjun|meera|devvrat)$/.test(X.expert)) X.expert = "arjun"; return A.deskFacts(X.o, X.q, X.expert); }).then(function (c) {

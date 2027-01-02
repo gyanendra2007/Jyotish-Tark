@@ -70,7 +70,7 @@
   }
   // Jyotish Tark engine (jt-engine.js, built from the jyotish-tark-engine repo): yogas with cancellations and
   // book references, ashtakavarga, life-area verdicts and likely periods. Facts carry ids [F1]… that the AI cites.
-  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=9"]]); }
+  function engineReady() { return need([astro, [function () { return window.JTE; }, "jt-engine.js?v=10"]]); }
   var lastFacts = null;
   // Numerology (Chaldean name number; mulank = day, bhagyank = whole date)
   var CHAL = { A: 1, I: 1, J: 1, Q: 1, Y: 1, B: 2, K: 2, R: 2, C: 3, G: 3, L: 3, S: 3, D: 4, M: 4, T: 4, E: 5, H: 5, N: 5, X: 5, U: 6, V: 6, W: 6, O: 7, Z: 7, F: 8, P: 8 };
@@ -204,7 +204,7 @@
     var whyOf = function (k, d) {
       var p = String(d || "").match(/Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu/g) || [], w = WH[k]; if (p.length < 2) return "";
       var tie = function (g) {
-        for (var f = fromMoon ? 1 : 0; f < 2; f++) {
+        for (var f = fromMoon || k !== "lovetime" ? 1 : 0; f < 2; f++) {   // the periods are counted from the Moon (love from the lagna)
           var b0 = f ? sg.Moon : asc, hh = function (x) { return (sg[x] - b0 + 12) % 12 + 1; }, pre = f ? "चंद्र राशि से " : "", o = [];
           w[1].forEach(function (h) {
             var l = E.SIGN_LORD[((b0 + h - 2) % 12) + 1], n = pre + HN[h - 1] + " घर";
@@ -228,10 +228,10 @@
         var P = E.grahaPositions(new Date((+v.start + +v.end) / 2)), res = [];
         [["Jupiter", "गुरु", [1, 5, 7, 9]], ["Saturn", "शनि", [1, 3, 7, 10]]].forEach(function (g) {
           var s = E.signOf(P[g[0]].lon), see = function (from) { var h = (s - from + 12) % 12 + 1, t = THS[k].filter(function (x) { return g[2].some(function (d) { return (h + d - 2) % 12 + 1 === x; }); })[0]; return t ? [h, t] : null; };
-          var l = see(asc), m = l ? null : see(sg.Moon), z = l || m, pre = m ? "चंद्र राशि से " : "";
-          var L0 = THS[k].map(function (x) { return E.SIGN_LORD[(asc + x - 2) % 12 + 1]; }).filter(function (p) { return sg[p] && g[2].some(function (d) { return (s + d - 2) % 12 + 1 === sg[p]; }); })[0];
+          var b1 = k === "prem" ? asc : sg.Moon, l = k === "prem" ? see(asc) : null, m = l ? null : see(sg.Moon), z = l || m, pre = m ? "चंद्र राशि से " : "";
+          var L0 = THS[k].map(function (x) { return E.SIGN_LORD[(b1 + x - 2) % 12 + 1]; }).filter(function (p) { return sg[p] && g[2].some(function (d) { return (s + d - 2) % 12 + 1 === sg[p]; }); })[0];
           if (z) res.push(g[1] + " " + RSH[s] + " राशि में, " + pre + HN[z[0] - 1] + " घर में रहेंगे" + (z[0] === z[1] ? ", यानी इसी बात के घर में" : " और " + pre + HN[z[1] - 1] + " घर को देखेंगे"));
-          else if (L0) res.push(g[1] + " " + RSH[s] + " राशि में रहेंगे और जन्म कुंडली में " + HN[THS[k].filter(function (x) { return E.SIGN_LORD[(asc + x - 2) % 12 + 1] === L0; })[0] - 1] + " घर के मालिक " + ({ Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि" }[L0] || "") + " पर असर डालेंगे");
+          else if (L0) res.push(g[1] + " " + RSH[s] + " राशि में रहेंगे और " + (b1 === asc && !fromMoon ? "जन्म कुंडली में " : "चंद्र राशि से ") + HN[THS[k].filter(function (x) { return E.SIGN_LORD[(b1 + x - 2) % 12 + 1] === L0; })[0] - 1] + " घर के मालिक " + ({ Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि" }[L0] || "") + " पर असर डालेंगे");
         });
         return res.length ? "; गोचर: तब " + res.join("; ") : "";
       } catch (e) { return ""; }
@@ -257,14 +257,14 @@
             if (!(S.chart && S.chart.eng && S.chart.eng.noTime)) E.vimshottari(new Date(ch.utc), ch.grahas.Moon.lon, 3).forEach(function (m) { if (m.lord !== pn[0]) return; (m.children || []).forEach(function (d2) { if (d2.lord !== pn[1]) return; (d2.children || []).forEach(function (p) { var s = Math.max(+p.start, +b.start), e = Math.min(+p.end, +b.end), l = whyOf(x[0], p.lord + " " + p.lord).split("; ")[1]; if (e - s > 5 * 864e5 && l) in3.push([p.lord, s, e, l]); }); }); });
             if (in3.length) pr = "; प्रत्यंतर: इसके भीतर सबसे सहायक " + in3.sort(function (p, q) { return (q[2] - q[1]) - (p[2] - p[1]); }).slice(0, 2).sort(function (p, q) { return p[1] - q[1]; }).map(function (p) { return GN[p[0]] + " का, " + hdmy(p[1]) + " से " + hdmy(p[2]) + " तक"; }).join(", फिर ");
           } catch (e) { pr = ""; }
-          if (b.peak && !S.nopk) pr = "; इस अवधि में भी सबसे मज़बूत महीने " + per(b.peak) + " (महादशा, अंतर, प्रत्यंतर और अष्टकवर्ग मिलाकर)";
           out.push(y + goch(x[1], b) + pr);
         }
       } catch (e) { /* one area less */ }
     });
-    if (!fromMoon && E.avYears) try {   // how the coming years run: dasha and the bindus under Jupiter and Saturn together. Never another "best period": the periods above stand inside them
-      var ya = ageAt(), KY = ya != null && ya < 18 ? ["shiksha"] : ["career", "dhan"], NY = { career: "काम", dhan: "पैसे", shiksha: "पढ़ाई" }, PY = ["की रफ़्तार धीमी", "की रफ़्तार संतुलित", "की रफ़्तार तेज़"];
-      out.push("years: " + E.avYears(ch, now, 5, KY, { gender: ((S.chart && S.chart.det) || {}).gender }).map(function (r) { return r.year + " में " + KY.map(function (k) { var a = r.areas[k]; return NY[k] + " " + PY[a.level] + (a.best ? ", अच्छे महीने " + per(a.best) : "") + (a.slow ? ", धीमे महीने " + per(a.slow) : ""); }).join("; "); }).join(" / "));
+    try {   // the coming years: which of them carry one of the periods above (same rule: dasha and the transit of Jupiter and Saturn, counted from the Moon)
+      var ya = ageAt(), KY = ya != null && ya < 18 ? ["shiksha"] : ["career", "dhan"].concat(ya != null && ya < 21 ? [] : ["vivah"]), NY = { career: "काम", dhan: "पैसा", shiksha: "पढ़ाई", vivah: "विवाह/रिश्ता" }, y9 = ist(now).getUTCFullYear(), AY = {};
+      KY.forEach(function (k) { AY[k] = E.clearWindows(ch, k, now, to, { max: 40 }); });
+      out.push("years: " + [0, 1, 2, 3, 4].map(function (n) { var a = Math.max(+now, Date.UTC(y9 + n, 0, 1) - 198e5), z = Date.UTC(y9 + n + 1, 0, 1) - 198e5 - 864e5; return (y9 + n) + " में " + KY.map(function (k) { var w = AY[k].map(function (v) { return { start: new Date(Math.max(+v.start, a)), end: new Date(Math.min(+v.end, z)) }; }).filter(function (v) { return v.end - v.start > 25 * 864e5; }); return NY[k] + ": " + (w.length ? "अनुकूल समय " + w.slice(0, 2).map(per).join(" और ") : "सामान्य, अलग से कोई मज़बूत समय नहीं"); }).join("; "); }).join(" / "));
     } catch (e) { /* one verdict less */ }
     if (!fromMoon) try {   // own choice or through the family: the traditional ties of the 5th, the 7th, Venus and Rahu against those of Jupiter, the 2nd, 4th and 9th
       var K = function (h) { return E.SIGN_LORD[((asc + h - 2) % 12) + 1]; }, Hs = function (g) { return hs(sg[g]); }, tie2 = function (p, q) { return p === q || sg[p] === sg[q] || aspects(p, q) && aspects(q, p); }, l5 = K(5), l7 = K(7), lv = 0, fm = 0, wl = [], wf = [];
@@ -936,7 +936,7 @@
   function CALLNOTE() { return T("AI ज्योतिषी से आवाज़ में बात होगी। पहली कॉल के 2 मिनट मुफ़्त, फिर ₹11 प्रति मिनट या ₹99 में 10 मिनट।", "You talk aloud with an AI astrologer. First call: 2 minutes free, then ₹11 a minute or ₹99 for 10 minutes.", "AI জ্যোতিষীর সঙ্গে মুখে কথা হবে। প্রথম কলে ২ মিনিট বিনামূল্যে, তারপর প্রতি মিনিট ₹11 বা ₹99-এ ১০ মিনিট।"); }
   function openCall2(id) {
     try { if (window.gtag) window.gtag("event", "call_button", { persona: id }); } catch (e) { /* */ }
-    script("jt-call.js?v=202612261782").then(function () {
+    script("jt-call.js?v=202612261783").then(function () {
       window.JTCall.open({ persona: id, hasChart: !!S.chart,
         getCtx: function (q) { return context(q || "", true); },
         addChart: function () { if (root && root.isConnected) chartForm(); },
@@ -1556,8 +1556,7 @@
     var keep = S.chart, HP = { Sun: "सूर्य", Moon: "चंद्र", Mars: "मंगल", Mercury: "बुध", Jupiter: "गुरु", Venus: "शुक्र", Saturn: "शनि", Rahu: "राहु", Ketu: "केतु" };
     var RH = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"], NH = ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा", "पूर्वा फाल्गुनी", "उत्तरा फाल्गुनी", "हस्त", "चित्रा", "स्वाति", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढ़ा", "उत्तराषाढ़ा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वा भाद्रपद", "उत्तरा भाद्रपद", "रेवती"];
     var MHI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"], hist = S.pfix; S.pfix = "";
-    var back = function () { S.chart = keep; S.pfix = hist; S.nopk = 0; persist(); if (root && root.isConnected) chips(); };
-    S.nopk = 1;   // the free kundali page does not get the strongest months
+    var back = function () { S.chart = keep; S.pfix = hist; persist(); if (root && root.isConnected) chips(); };
     return useChart(o).then(function () { return context("", true); }).then(function (facts) {
       var r = window.JTCalc.chart({ dob: o.dob, time: o.time || "12:00", lat: +o.lat, lng: +o.lng, place: o.place }), P = r.P, sg = function (n) { return [RH[n - 1], RAS[n - 1]]; };
       var d = window.JTKP.currentDasha(r.c.dasha, new Date()), e = d && new Date(+d.ad.end + 330 * 6e4);

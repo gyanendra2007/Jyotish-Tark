@@ -167,7 +167,9 @@ window.JTFocusTiming = (function () {
     var overlap = function (r) { return tw.some(function (w) { return w.s <= r.e && w.e >= r.s; }); };
     var best2 = shown.filter(function (r) { return r.sc >= 3 && overlap(r); }).slice(0, 4);
 
-    API.last = (best2.length ? best2.map(function (r) { var w = tw.filter(function (x) { return x.s <= r.e && x.e >= r.s; })[0]; return { s: Math.max(r.s, w.s), e: Math.min(r.e, w.e) }; }) : tw.map(function (w) { return { s: w.s, e: w.e }; }));   // for jt-varsh.js
+
+    // the periods counted from the Moon (jt-varsh.js puts them here before a paid report is built): one answer in the whole report
+    var MW = window.JTMoonWin && window.JTMoonWin[key === "vsamay" ? "vivah" : key];
 
     // --- html ---
     var h = '<p class="intro">' + cfg.intro[i] + "</p>";
@@ -176,6 +178,13 @@ window.JTFocusTiming = (function () {
     h += "<h3>" + T("आपकी कुंडली में संकेत", "What your chart shows") + '</h3><table class="grid"><tbody>' + lines.map(function (l) { return "<tr><td><b>" + l[0] + "</b></td><td>" + l[1] + "</td></tr>"; }).join("") + "</tbody></table>";
     h += '<div class="yg"><h4>' + T("निष्कर्ष", "In short") + "</h4><p>" + verdict + "</p></div>";
     h += "<h3>" + T("सबसे संभावित समय", "Most likely periods") + "</h3>";
+    if (MW) {
+      h += MW.length ? '<table class="grid"><thead><tr><th>' + T("समय", "Period") + "</th><th>" + T("उस समय की दशा", "Dasha then") + "</th></tr></thead><tbody>" + MW.slice(0, 5).map(function (w) { return "<tr><td><b>" + dmy(w.s) + " – " + dmy(w.e) + "</b></td><td>" + (en ? PL[w.ad] + " antardasha in " + PL[w.md] + " Mahadasha" : PL[w.md] + " महादशा में " + PL[w.ad] + " की अंतर्दशा") + "</td></tr>"; }).join("") + "</tbody></table>"
+        : "<p>" + T("अगले वर्षों में दशा और गोचर का साफ़ मेल नहीं बनता। सामान्य प्रयास जारी रखिए।", "Dasha and transit do not clearly meet in the coming years. Keep up the normal effort.") + "</p>";
+      h += '<p class="note">' + T("यह समय आपकी चंद्र कुंडली से निकला है: इस विषय के घर से जुड़े ग्रह की दशा, और उसी घर या उसके स्वामी पर गुरु और शनि दोनों का गोचर। तारीख़ें लगभग हैं। यह पारंपरिक संकेत है, गारंटी नहीं।", "These periods come from your Moon chart: the dasha of a planet tied to the house of this matter, while Jupiter and Saturn both reach that house or its lord. Dates are approximate. A traditional indication, not a guarantee.") + "</p>";
+      h += "<h3>" + T("व्यावहारिक सलाह", "Practical advice") + "</h3><ul>" + cfg.advice[i].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+      return { title: cfg.title[i], html: h };
+    }
     if (best2.length) h += '<div class="yg"><ul>' + best2.map(function (r) { var w = tw.filter(function (x) { return x.s <= r.e && x.e >= r.s; })[0]; return "<li><b>" + dmy(Math.max(r.s, w.s)) + " – " + dmy(Math.min(r.e, w.e)) + "</b> — " + T(PL[r.md] + " महादशा में " + PL[r.ad] + " की अंतर्दशा, और साथ में " + (cfg.rule === "double" ? "गुरु-शनि का दोहरा गोचर" : "अनुकूल गोचर"), PL[r.md] + " mahadasha, " + PL[r.ad] + " antardasha, together with " + (cfg.rule === "double" ? "the Jupiter–Saturn double transit" : "a supportive transit")) + "</li>"; }).join("") + "</ul></div>";
     else h += '<p>' + T("दशा और गोचर का पूरा मेल इस अवधि में कम है — नीचे की दोनों तालिकाओं में जो समय दोनों में आता है, उसे सबसे अनुकूल मानें।", "Dasha and transit rarely meet fully in this span — treat the times that appear in both tables below as the most favourable.") + "</p>";
     h += "<h3>" + T("दशा के अनुसार अनुकूल अवधि", "Favourable periods by dasha") + "</h3>";
@@ -186,6 +195,5 @@ window.JTFocusTiming = (function () {
     h += "<h3>" + T("व्यावहारिक सलाह", "Practical advice") + "</h3><ul>" + cfg.advice[i].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
     return { title: cfg.title[i], html: h };
   }
-  var API = { build: build, CFG: CFG, last: null };
-  return API;
+  return { build: build, CFG: CFG };
 })();

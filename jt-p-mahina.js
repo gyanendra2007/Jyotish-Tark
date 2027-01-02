@@ -80,7 +80,7 @@
   // ---------- subscriber's own page ----------
   // auto-pay: every paid month opens; while the auto-pay is running the next month opens on time even if its charge comes a few days later
   // the ashtakavarga page needs the engine first; without it the report opens as before
-  const AV = (run) => { const x = document.createElement("script"); let done = 0; const go = () => { if (!done++) run(); }; if (window.JTVarsh) return window.JTVarsh.ready().then(go); x.src = "jt-varsh.js?v=3"; x.onload = () => window.JTVarsh.ready().then(go); x.onerror = go; document.head.appendChild(x); setTimeout(go, 9000); };
+  const AV = (run) => { const x = document.createElement("script"); let done = 0; const go = () => { if (!done++) run(); }; if (window.JTVarsh) return window.JTVarsh.ready().then(go); x.src = "jt-varsh.js?v=4"; x.onload = () => window.JTVarsh.ready().then(go); x.onerror = go; document.head.appendChild(x); setTimeout(go, 9000); };
   const av = (h, o, kind, x) => (window.JTVarsh ? window.JTVarsh.now(h, { dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, place: o.place, g: o.gender }, kind, x) : h);
   function open(o, oid, prod, so) {
     const au = prod === "mahinaauto" ? (so && so.sub) || { paid: 1 } : null;

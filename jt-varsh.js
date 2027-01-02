@@ -1,5 +1,7 @@
-/* Jyotish Tark: the ashtakavarga chapter of the PAID reports (hi, en), put into the finished report:
-   dasha (maha, antar, pratyantar) and the bindus under Jupiter and Saturn together. Calculation: JTE.avYears / avPeak / avAt in jt-engine.js.
+/* Jyotish Tark: the chapter of favourable periods in the PAID reports (hi, en), put into the finished report. The periods are counted from the MOON
+   (dasha + Jupiter and Saturn together; JTE.clearWindows), the way that did best on the dated events (24 of 59, chance 15; 2 Jan 2027). The "good months"
+   by ashtakavarga were taken out the same day: 6 of 38, no better than chance. Ashtakavarga stays for Sade Sati and for the match of two charts.
+   JTVarsh.windows(birth) also sets window.JTMoonWin, which the other chapters of the report read, so that one report never names two different times.
    JTVarsh.add(html, birth, kind) → Promise of the report with the chapter (after 8 seconds or an error: the report as it was)
    JTVarsh.ready() → Promise; then JTVarsh.now(html, birth, kind) does the same at once (for reports built one by one in a viewer)
    birth: { dob "YYYY-MM-DD", time "HH:MM", lat, lng, place, g } ; kind: sampurna, career, gochar, sadesati, upay, vsamay, santan, videsh, shiksha, kp, prem, vp, mahina, pair
@@ -13,7 +15,7 @@
   var AR = { career: ["काम और करियर", "Work and career"], dhan: ["धन", "Money"], shiksha: ["पढ़ाई", "Studies"], prem: ["रिश्ता", "Relationship"], vivah: ["विवाह और रिश्ता", "Marriage and relationship"] };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   function js(src, have) { return new Promise(function (ok, no) { if (have()) return ok(); var s = document.createElement("script"); s.src = BASE + src; s.onload = ok; s.onerror = function () { s.remove(); no(new Error("net")); }; document.head.appendChild(s); }); }
-  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=9", function () { return window.JTE && window.JTE.avYears; }); }); }
+  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=10", function () { return window.JTE && window.JTE.avOf; }); }); }
   var late = function (v) { return new Promise(function (ok) { setTimeout(function () { ok(v); }, 8000); }); };
   function ready() { return Promise.race([load().then(function () { return true; }), late(false)]).catch(function () { return false; }); }
   function chart(b) {
@@ -26,12 +28,13 @@
   function body(b, kind, L, x) {
     var E = window.JTE, T = function (h, e) { return L ? e : h; }, c = chart(b), G = { gender: b.g === "female" ? "female" : "male" }, now = new Date(), age = (Date.now() - new Date(b.dob)) / YR, M = L ? ME : MH;
     var ist = function (d) { return new Date(+d + 198e5); }, mon = function (d) { return M[ist(d).getUTCMonth()]; }, my = function (d) { return mon(d) + " " + ist(d).getUTCFullYear(); };
-    var span = function (w) { if (!w) return "—"; var p = mon(w.start), q = mon(w.end); return p === q ? p : p + T(" से ", " to ") + q; }, full = function (w) { var p = my(w.start), q = my(w.end); return p === q ? p : p + T(" से ", " to ") + q; };
+    var full = function (w) { var p = my(w.start), q = my(w.end); return p === q ? p : p + T(" से ", " to ") + q; }, PN = { Sun: ["सूर्य", "Sun"], Moon: ["चंद्र", "Moon"], Mars: ["मंगल", "Mars"], Mercury: ["बुध", "Mercury"], Jupiter: ["गुरु", "Jupiter"], Venus: ["शुक्र", "Venus"], Saturn: ["शनि", "Saturn"], Rahu: ["राहु", "Rahu"], Ketu: ["केतु", "Ketu"] };
     var tab = function (head, rows) { return '<table class="grid tb"><thead><tr>' + head.map(function (q) { return "<th>" + q + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (q) { return "<td>" + q + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>"; };
-    var sub = T("महादशा, अंतर्दशा, प्रत्यंतर और अष्टकवर्ग को मिलाकर", "From the mahadasha, antardasha, pratyantar and ashtakavarga together");
-    var end = '<p class="note sm">' + T("यह पारंपरिक गणना है, गारंटी नहीं। जन्म समय जितना सही होगा, महीने उतने सही होंगे। जहाँ यह तालिका और रिपोर्ट का कोई दूसरा हिस्सा एक ही महीने पर सहमत हों, उस महीने को ज़्यादा महत्व दीजिए; जहाँ अलग हों, उसे सामान्य मानिए।", "This is a traditional calculation, not a guarantee. The months are only as right as the birth time. Where this table and another part of the report agree on a month, give that month more weight; where they differ, take it as an ordinary one.") + "</p>";
-    var how = "<p>" + T("दशा बताती है कि समय किस विषय का है; अष्टकवर्ग के बिंदु बताते हैं कि उस समय गुरु, शनि और तेज़ ग्रह कितना सहारा देते हैं। धीमे महीने बुरे नहीं होते; वे तैयारी, सीखने और बचत के लिए हैं।", "The dasha tells which matter a time belongs to; the ashtakavarga bindus tell how much Jupiter, Saturn and the faster planets support it then. The slower months are not bad; they are for preparing, learning and saving.") + "</p>";
-    var years = function (areas, n) { var Y = E.avYears(c, now, n || 5, areas, G); return areas.map(function (k) { return "<h3>" + AR[k][L] + "</h3>" + tab([T("साल", "Year"), T("अच्छे महीने", "Good months"), T("धीमे महीने", "Slower months")], Y.map(function (r) { return ["<b>" + r.year + "</b>", "<b>" + span(r.areas[k].best) + "</b>", span(r.areas[k].slow)]; })); }).join(""); };
+    var sub = T("चंद्र कुंडली से: दशा और गुरु-शनि का गोचर, दोनों साथ", "From the Moon chart: dasha and the transit of Jupiter and Saturn together");
+    var end = '<p class="note sm">' + T("यह पारंपरिक गणना है, गारंटी नहीं। तारीख़ें लगभग हैं और जन्म समय पर निर्भर हैं।", "This is a traditional calculation, not a guarantee. The dates are approximate and depend on the birth time.") + "</p>";
+    var how = "<p>" + T("ये वे समय हैं जब उस विषय के घर से जुड़े ग्रह की दशा चलती है और गुरु व शनि दोनों उसी घर तक पहुँचते हैं। घर आपकी चंद्र राशि से गिने गए हैं। बाकी समय बुरा नहीं होता; वह तैयारी, सीखने और बचत के लिए है।", "These are the times when the dasha of a planet tied to the house of the matter runs while Jupiter and Saturn both reach that house. The houses are counted from your Moon sign. The rest of the time is not bad; it is for preparing, learning and saving.") + "</p>";
+    var MIN = { career: 18, dhan: 18, vivah: 21, shiksha: 4 }, win = function (k, f, t) { var lo = new Date(Math.max(+f, +new Date(b.dob) + (MIN[k] || 0) * YR)); return lo < t ? E.clearWindows(c, k, lo, t, { max: 40, gender: G.gender }) : []; }, das = function (w) { var p = String(w.dasha).match(/[A-Z][a-z]+/g) || []; return p.length > 1 ? (L ? PN[p[1]][1] + " in " + PN[p[0]][1] : PN[p[0]][0] + " में " + PN[p[1]][0]) : ""; };
+    var years = function (areas) { return areas.map(function (k) { var w = win(k, now, new Date(+now + 12 * YR)).slice(0, 4); return "<h3>" + AR[k][L] + "</h3>" + (w.length ? tab([T("अनुकूल समय", "Favourable period"), T("दशा", "Dasha")], w.map(function (x) { return ["<b>" + full(x) + "</b>", das(x)]; })) : "<p>" + T("अगले 12 साल में अलग से कोई मज़बूत समय नहीं निकलता; सामान्य प्रयास जारी रखिए।", "No separate strong period in the next 12 years; keep up the normal effort.") + "</p>"); }).join(""); };
     var WORK = age < 18 ? ["shiksha"] : ["career", "dhan"];
 
     if (kind === "pair") {   // two people: how much support each chart gives to the Moon sign of the other
@@ -40,31 +43,23 @@
         tab([T("किसकी कुंडली में", "In whose chart"), T("क्या देखा", "What is read"), T("अंक", "Points"), T("अर्थ", "Meaning")], [[n1, T(n2 + " की चंद्र राशि " + R[m2 - 1], R[m2 - 1] + ", the Moon sign of " + n2), "<b>" + a1[m2] + "</b>", lv(a1[m2])], [n2, T(n1 + " की चंद्र राशि " + R[m1 - 1], R[m1 - 1] + ", the Moon sign of " + n1), "<b>" + a2[m1] + "</b>", lv(a2[m1])], [n1, T("विवाह का घर (सातवाँ)", "the house of marriage (7th)"), "<b>" + h7(c, a1) + "</b>", lv(h7(c, a1))], [n2, T("विवाह का घर (सातवाँ)", "the house of marriage (7th)"), "<b>" + h7(c2, a2) + "</b>", lv(h7(c2, a2))]]) +
         '<p class="note sm">' + T("यह मिलान का एक अतिरिक्त पारंपरिक तरीका है; गुण मिलान और बाकी बातों के साथ पढ़िए। कम अंक रिश्ते को मना नहीं करते। यह कोई गारंटी नहीं है।", "This is one more traditional way of matching; read it with the gunas and the rest. Fewer points do not speak against a match. It is not a guarantee.") + "</p>" };
     }
-    if (kind === "mahina") {   // one calendar month
-      var Y1 = E.avYears(c, new Date(Date.UTC(x.y, 0, 1)), 1, WORK, G)[0], mid = new Date(Date.UTC(x.y, x.m - 1, 15)), inn = function (w) { return w && w.start <= mid && w.end >= mid; }, pl = function (p, nm) { var q = E.avAt(c, p, E.siderealLongitude(p, mid)); return [nm, (L ? RE : RH)[q.sign - 1], "<b>" + q.bindu + "</b> / 8", q.bindu >= 5 ? T("अच्छा सहारा", "good support") : q.bindu === 4 ? T("संतुलित", "balanced") : T("मेहनत ज़्यादा", "more effort")]; };
-      return { t: T("अष्टकवर्ग से यह महीना", "This month by ashtakavarga"), s: sub, h: tab([T("विषय", "Matter"), T("इस महीने का सहारा", "Support this month")], WORK.map(function (k) { var a = Y1.areas[k]; return [AR[k][L], "<b>" + (inn(a.best) ? T("साल के सबसे अच्छे महीनों में", "among the best months of the year") : inn(a.slow) ? T("साल के धीमे महीनों में: तैयारी का समय", "among the slower months of the year: a time to prepare") : T("सामान्य", "ordinary")) + "</b>"]; })) + tab([T("ग्रह", "Planet"), T("राशि", "Sign"), T("बिंदु", "Bindus"), T("अर्थ", "Meaning")], [pl("Jupiter", T("गुरु", "Jupiter")), pl("Saturn", T("शनि", "Saturn"))]) + end };
+    if (kind === "mahina" || kind === "vp") {   // one calendar month, or the year 2027
+      var V = WORK.concat(age >= 21 ? ["vivah"] : []), f0 = kind === "vp" ? Date.UTC(2027, 0, 1) : Date.UTC(x.y, x.m - 1, 1), t0 = (kind === "vp" ? Date.UTC(2028, 0, 1) : Date.UTC(x.y, x.m, 1)) - 198e5, a0 = new Date(Date.UTC(2027, 0, 1) - 198e5); f0 -= 198e5;
+      var rows = V.map(function (k) { var w = win(k, a0, new Date(+a0 + 12 * YR)).map(function (v) { return { start: new Date(Math.max(+v.start, f0)), end: new Date(Math.min(+v.end, t0 - DAY)), dasha: v.dasha }; }).filter(function (v) { return v.end - v.start > (kind === "vp" ? 25 : 10) * DAY; }); return ["<b>" + AR[k][L] + "</b>", w.length ? "<b>" + (kind === "vp" ? w.map(full).join("<br>") : T("अनुकूल समय चल रहा है", "a favourable period is running")) + "</b>" : T("सामान्य: नियमित मेहनत और तैयारी का समय", "ordinary: a time for steady work and preparing")]; });
+      return { t: kind === "vp" ? T("2027 के अनुकूल समय", "Favourable periods in 2027") : T("इस महीने का सहारा", "The support of this month"), s: sub, h: (kind === "vp" ? how : "") + tab([T("विषय", "Matter"), kind === "vp" ? T("अनुकूल समय", "Favourable period") : T("यह महीना", "This month")], rows) + end };
     }
-    if (kind === "vp") {   // the year 2027
-      var V = WORK.concat(age >= 21 ? ["vivah"] : []), Y2 = E.avYears(c, new Date(Date.UTC(2027, 0, 1)), 1, V, G)[0];
-      return { t: T("अष्टकवर्ग से 2027 के महीने", "The months of 2027 by ashtakavarga"), s: sub, h: how + tab([T("विषय", "Matter"), T("अच्छे महीने", "Good months"), T("धीमे महीने", "Slower months")], V.map(function (k) { return ["<b>" + AR[k][L] + "</b>", "<b>" + span(Y2.areas[k].best) + "</b>", span(Y2.areas[k].slow)]; })) + end };
-    }
-    if (/^(vsamay|santan|videsh|shiksha)$/.test(kind)) {   // inside the periods this report itself has named
-      var W = (x || []).map(function (w) { return { start: new Date(w.s), end: new Date(w.e) }; }).filter(function (w) { return w.end - w.start > 50 * DAY; }).sort(function (p, q) { return p.start - q.start; }).slice(0, 4);
-      if (!W.length) return null;
-      var ak = kind === "vsamay" ? "vivah" : kind;
-      return { t: T("दिए गए समय के भीतर सबसे मज़बूत महीने", "The strongest months inside the given periods"), s: sub, h: "<p>" + T("पिछले अध्याय में जो समय निकला, उसके भीतर भी हर महीना बराबर नहीं होता। नीचे वे महीने हैं जिनमें प्रत्यंतर दशा और गुरु-शनि के नीचे के बिंदु सबसे ज़्यादा साथ देते हैं।", "Inside the periods of the chapter before, the months are not all alike. Below are those in which the pratyantar and the bindus under Jupiter and Saturn help most.") + "</p>" + tab([T("समय", "Period"), T("सबसे मज़बूत महीने", "Strongest months")], W.map(function (w) { var k = E.avPeak(c, ak, w, G); return [full(w), "<b>" + (k ? full(k) : T("पूरा समय", "the whole period")) + "</b>"]; })) + end };
-    }
+    if (/^(vsamay|santan|videsh|shiksha)$/.test(kind)) return null;   // their own timing chapter names these periods (jt-focus-timing.js)
     if (kind === "sadesati") {   // Saturn's own bindus in the signs of the seven and a half years
       var a = E.avOf(c), ms = c.grahas.Moon.sign, P = [[12, T("साढ़ेसाती, पहला चरण", "Sade Sati, first phase")], [1, T("साढ़ेसाती, दूसरा चरण", "Sade Sati, second phase")], [2, T("साढ़ेसाती, तीसरा चरण", "Sade Sati, third phase")], [4, T("ढैय्या, चौथा भाव", "Dhaiya, 4th house")], [8, T("ढैय्या, आठवाँ भाव", "Dhaiya, 8th house")]];
       return { t: T("अष्टकवर्ग से: कौन सा चरण कितना हल्का", "By ashtakavarga: how light each phase is"), s: T("शनि के अपने बिंदु, आपकी कुंडली में", "Saturn's own bindus in your chart"), h: "<p>" + T("साढ़ेसाती सबके लिए एक जैसी नहीं होती। जिस राशि में शनि को आपकी कुंडली से ज़्यादा बिंदु मिले हैं, वहाँ से गुज़रते समय दबाव कम और मेहनत का फल ज़्यादा माना जाता है।", "Sade Sati is not the same for everyone. Where your chart gives Saturn more bindus, his passage is held to press less and to reward work more.") + "</p>" + tab([T("चरण", "Phase"), T("राशि", "Sign"), T("शनि के बिंदु", "Saturn's bindus"), T("कुल अंक", "Total points"), T("अर्थ", "Meaning")], P.map(function (p) { var s = ((ms + p[0] - 2) % 12) + 1, v = a.bav.Saturn[s]; return [p[1], (L ? RE : RH)[s - 1], "<b>" + v + "</b> / 8", a.sav[s], v >= 5 ? T("हल्का; मेहनत का अच्छा फल", "light; work is well rewarded") : v === 4 ? T("संतुलित", "balanced") : T("मेहनत, धैर्य और बजट का समय", "a time for effort, patience and a budget")]; })) + years(WORK) + end };
     }
-    return { t: T("अगले पाँच साल: अच्छे और धीमे महीने", "The next five years: good and slower months"), s: sub, h: how + years(kind === "prem" ? [age < 18 ? "shiksha" : "prem"] : WORK) + end };
+    return { t: T("आगे के अनुकूल समय", "Favourable periods ahead"), s: sub, h: how + years(kind === "prem" ? [age < 18 ? "shiksha" : "vivah"] : WORK.concat(age >= 21 && kind !== "career" ? ["vivah"] : [])) + end };
   }
 
   /* put it into the finished report: three families of documents */
   function now(html, b, kind, x) {
     try {
-      if (typeof html !== "string" || !okB(b) || !window.JTE || !window.JTE.avYears || (kind === "pair" && !okB(x))) return html;
+      if (typeof html !== "string" || !okB(b) || !window.JTE || !window.JTE.avOf || (kind === "pair" && !okB(x))) return html;
       var L = /<html[^>]*lang="en"/.test(html) ? 1 : 0, q = body(b, kind, L, x), at, nt, n; if (!q) return html;
       if ((at = html.search(/<section class="ch close/)) > 0) {   // sampurna and the focused reports
         nt = html.indexOf('<li class="tnote">'); n = nt > 0 ? (html.slice(html.lastIndexOf("<ol", nt), nt).match(/<li>/g) || []).length + 1 : 0;
@@ -81,6 +76,15 @@
       return html;
     } catch (e) { console.warn("varsh:", e); return html; }
   }
+  /* the periods of every matter for the other chapters of the report; call it (after ready) before the report is built */
+  function windows(b) {
+    window.JTMoonWin = null; if (!okB(b) || !window.JTE || !window.JTE.avOf) return null;
+    try {
+      var c = chart(b), M = { career: 18, dhan: 18, vivah: 21, santan: 21, shiksha: 4, videsh: 16 }, o = {};
+      Object.keys(M).forEach(function (k) { var f = new Date(Math.max(Date.now(), +new Date(b.dob) + M[k] * YR)); o[k] = window.JTE.clearWindows(c, k, f, new Date(+f + 12 * YR), { max: 8, gender: b.g === "female" ? "female" : "male" }).map(function (w) { var p = String(w.dasha).match(/[A-Z][a-z]+/g) || []; return { s: +w.start, e: +w.end, md: p[0], ad: p[1] || p[0] }; }); });
+      return (window.JTMoonWin = o);
+    } catch (e) { console.warn("varsh:", e); return null; }
+  }
   function add(html, b, kind, x) { return ready().then(function () { return now(html, b, kind, x); }); }
-  window.JTVarsh = { ready: ready, now: now, add: add };
+  window.JTVarsh = { windows: windows, ready: ready, now: now, add: add };
 })();
