@@ -1,5 +1,5 @@
 /* Jyotish Tark: the chapter of favourable periods in the PAID reports (hi, en), put into the finished report. The periods are counted from the MOON
-   (dasha + Jupiter and Saturn together; JTE.clearWindows), the way that did best on the dated events (24 of 59, chance 15; 2 Jan 2027). The "good months"
+   (dasha + Jupiter and Saturn together; JTE.clearWindows), a traditional way, NOT shown to be better than chance (on 108 new dated events 13 hits, chance 13; 2 Jan 2027): never call it accurate. The "good months"
    by ashtakavarga were taken out the same day: 6 of 38, no better than chance. Ashtakavarga stays for Sade Sati and for the match of two charts.
    JTVarsh.windows(birth) also sets window.JTMoonWin, which the other chapters of the report read, so that one report never names two different times.
    JTVarsh.add(html, birth, kind) → Promise of the report with the chapter (after 8 seconds or an error: the report as it was)
