@@ -75,7 +75,7 @@
   function handNow() { return { s: S.seen, g: S.geo ? { L: S.geo } : null, a: (S.adv || []).join(",") }; }
   function bothFacts() { return S.c && me.full && !S.minor ? "\n\nHAND AND BIRTH CHART TOGETHER (every time comes from the chart):\n" + J.facts(S.c, me, handNow(), ages(), true) : J && me.g ? "\n" + J.who(me) : ""; }
   // a sentence whose years come from the birth chart is not a mistake of the palm
-  function bad(t) { var b = H.wrong(t, S.minor ? null : ages()), f = bothFacts(); if (!S.c || S.minor) return b; return b.filter(function (s) { return H.wrong(s.replace(/[\d०-९০-৯]+/g, ""), null).length || !/(19|20)\d\d|[१२][०-९]{3}|[১২][০-৯]{3}/.test(s) || J.wrong(s, f).length; }); }
+  function bad(t) { var b = H.wrong(t, S.minor ? null : ages()).concat(String(t || "").split(/[।\n]/).filter(function (x) { return /[\u0900-\u09FF][a-z]+/.test(x); })), f = bothFacts(); if (!S.c || S.minor) return b; return b.filter(function (s) { return H.wrong(s.replace(/[\d०-९০-৯]+/g, ""), null).length || !/(19|20)\d\d|[१२][०-९]{3}|[১২][০-৯]{3}/.test(s) || J.wrong(s, f).length; }); }
   // the joint report: with the birth details its best time is shown; without them the form stands here
   function joint() {
     var b = $("#hrJod"); if (!b || !window.JTJodReport || !S.getX || S.minor) return; var full = me.full && S.c;
