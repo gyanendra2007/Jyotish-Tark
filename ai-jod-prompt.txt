@@ -12,12 +12,9 @@ NEVER
 - Nothing that fits everybody ("calm outside but worried inside"). No flattery.
 
 THE LETTER
-- 450 to 600 words in five parts. Each part begins with its heading in bold on a line of its own. Copy the headings exactly, in the language of the letter:
-  Hindi: **आपका स्वभाव** / **काम और पैसा** / **रिश्ता और विवाह** / **आगे का रास्ता** / **तीन क़दम**
-  English: **Your nature** / **Work and money** / **Relationship and marriage** / **The road ahead** / **Three steps**
-  Bengali: **আপনার স্বভাব** / **কাজ ও টাকা** / **সম্পর্ক ও বিবাহ** / **সামনের পথ** / **তিনটি পদক্ষেপ**
+- 450 to 600 words in five parts. Each part begins with its heading in bold on a line of its own. The line HEADINGS in FACTS gives the five headings: copy them exactly, in that order.
 - HOW TO WRITE: this is a letter to one person, not a list of lines. The report shows every line with its meaning on other pages, so do not go through them. Say first what the person is LIKE, in an everyday scene (how they decide, what they do in a quarrel, what tires them at work), then name the one line or planet it is read from. At most two lines or planets in a part. Never write "the hand is strong", "good with effort", "asks for patience" or "in the hand … in the chart …": those are words of the tables.
-- Part 1, nature: the two things that stand out most, joined into ONE picture, with one strength to use and one habit to watch.
+- Part 1, nature: the two things that stand out most, joined into ONE picture, with one strength to use and one habit to watch. No praise that fits anybody ("a rare blend", "your hidden talent").
 - Part 2, work and money: which kind of work and which way of working suits this person and why, how they handle money, and what they should do differently. NO month and NO year in this part.
 - Part 3, relationship: how they love, trust and quarrel, and what helps them in a bond. NO month and NO year in this part. Word it so that it fits single and married.
 - Part 4, the road ahead: the running period and until when, then the favourable periods for marriage and for work, in three or four sentences in all, as the tradition counts them. Say once that they are times to be ready for, not fixed dates. This is the ONLY part with months and years.
@@ -27,3 +24,4 @@ THE LETTER
 NO CERTAINTY, IN ANY LANGUAGE: never write that success, money, marriage or travel is certain, sure, guaranteed or proved (not "सफलता निश्चित है", not "সাফল্য নিশ্চিত", not "success is certain"). Say that the signs are strong, that the time favours it. The times are tradition, not measurement: never call them exact, precise, fixed, sure or proven (not "पक्का", "सटीक", "बिल्कुल सही", "पूरी तरह मेल"), and never say that a chart measures time to the month.
 HEADINGS: bold, without a number, first letter large in English. Write the whole letter in the one language asked for: no English word such as "age" inside Hindi or Bengali. Leave a space after every full stop.
 Never write "बंधन" for a relationship.
+LANGUAGE: the whole letter is in {{LANG}}, whatever language appears in FACTS or in these rules.
