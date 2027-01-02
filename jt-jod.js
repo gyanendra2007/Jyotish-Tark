@@ -13,7 +13,7 @@
   function span(w) { var a = my(w.start), b = my(w.end); return a === b ? a : T(a + " से " + b, a + " to " + b, a + " থেকে " + b); }
   // ---------- the calculation parts are only fetched when birth details are given ----------
   function js(src, ok9) { return new Promise(function (ok, no) { if (ok9()) return ok(); var o = document.querySelector('script[data-s="' + src + '"]'), s = o || document.createElement("script"); s.addEventListener("load", ok); s.addEventListener("error", function () { s.remove(); no(new Error("net")); }); if (!o) { s.src = src; s.dataset.s = src; document.head.appendChild(s); } }); }
-  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=8", function () { return window.JTE; }); }); }
+  function load() { return Promise.all([js("astronomy.min.js?v=1", function () { return window.Astronomy; }), js("birth-chart-calculator.js?v=4", function () { return window.BirthChartCalculator; })]).then(function () { return js("jt-engine.js?v=9", function () { return window.JTE; }); }); }
   /* b: { dob: "YYYY-MM-DD", time: "HH:MM", lat, lng, place, g: "male"|"female"|"other" } */
   function chart(b) { return load().then(function () { var d = b.dob.split("-").map(Number), t = b.time.split(":").map(Number), z = window.BirthChartCalculator.resolveHistoricalTzOffsetMinutes({ year: d[0], month: d[1], day: d[2], hour: t[0], minute: t[1], lat: b.lat, lng: b.lng, place: b.place }); return window.JTE.buildChart(new Date(Date.UTC(d[0], d[1] - 1, d[2], t[0], t[1]) - z.tzMinutes * 6e4), b.lat, b.lng); }); }
 

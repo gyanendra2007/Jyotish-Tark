@@ -78,11 +78,12 @@
     return html.replace(/(<body[^>]*>)/, (m) => m + c);
   }
   // the gift also carries the 2027 Varshphal; its script is loaded only here
+  const vpx = (h) => (window.JTVarsh ? window.JTVarsh.now(h, { dob: order.d, time: order.t, lat: order.lat, lng: order.lng, place: order.p, g: order.g }, "vp") : h);
   function giftVarshphal(btn) {
     btn.disabled = true; btn.textContent = T("बन रहा है…", "Making it…");
     const load = (src, ok) => { const x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = () => { btn.disabled = false; btn.textContent = T("दोबारा दबाएँ", "Tap again"); }; document.head.appendChild(x); };
-    const go = () => { try { const h = window.JTVarshphal.build({ name: order.n, dob: order.d, time: order.t, lat: +order.lat, lng: +order.lng, place: order.p, oid: order.o }); btn.disabled = false; btn.textContent = T("वर्षफल 2027 PDF", "Varshphal 2027 PDF"); const u = URL.createObjectURL(new Blob([h], { type: "text/html" })), w = window.open(u, "_blank"); if (w) w.addEventListener("load", () => setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* */ } }, 900)); else location.href = u; } catch (e) { btn.disabled = false; btn.textContent = T("WhatsApp करें", "Message us on WhatsApp"); } };
-    if (window.JTVarshphal && window.JTKP) go(); else load("kp-engine.js?v=4", () => load(EN ? "varshphal-report-en.js?v=7" : "varshphal-report.js?v=7", go));
+    const go = () => { try { const h = vpx(window.JTVarshphal.build({ name: order.n, dob: order.d, time: order.t, lat: +order.lat, lng: +order.lng, place: order.p, oid: order.o })); btn.disabled = false; btn.textContent = T("वर्षफल 2027 PDF", "Varshphal 2027 PDF"); const u = URL.createObjectURL(new Blob([h], { type: "text/html" })), w = window.open(u, "_blank"); if (w) w.addEventListener("load", () => setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* */ } }, 900)); else location.href = u; } catch (e) { btn.disabled = false; btn.textContent = T("WhatsApp करें", "Message us on WhatsApp"); } };
+    if (window.JTVarshphal && window.JTKP) go(); else load("kp-engine.js?v=4", () => load(EN ? "varshphal-report-en.js?v=8" : "varshphal-report.js?v=8", go));
   }
   // ₹99 report open → the full report for ₹200 more, with the birth details already known
   function upgradeBar(v) {
@@ -107,12 +108,11 @@
   }
 
   let shown = false;
-  // the paid reports that carry the chapter "good and slower months" (jt-varsh.js); without it (no internet, 8 seconds) the report still opens
+  // the ashtakavarga chapter of the paid reports (jt-varsh.js); without it (no internet, 8 seconds) the report still opens
   function withMonths(html) {
-    if (!/^(sampurna|upgrade|gift|career|gochar)$/.test(PROD)) return Promise.resolve(html);
-    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=2"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
-      .then(() => window.JTVarsh.add(html, { dob: order.d, time: order.t, lat: order.lat, lng: order.lng, place: order.p, g: order.g }));
-    return Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 8000))]).catch(() => html);
+    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=3"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
+      .then(() => window.JTVarsh.add(html, { dob: order.d, time: order.t, lat: order.lat, lng: order.lng, place: order.p, g: order.g }, FOCUS || "sampurna", window.JTFocusTiming && window.JTFocusTiming.last));
+    return Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 9000))]).catch(() => html);
   }
   function show() {
     if (shown) return;

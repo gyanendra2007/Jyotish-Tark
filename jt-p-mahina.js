@@ -79,15 +79,18 @@
   if (bf) bf.addEventListener("submit", (e) => { e.preventDefault(); const m = bf.querySelector("[role=status]"), b = bf.querySelector("button"); if (!bf.o.value.trim() || !bf.p.value.trim()) { m.textContent = "ऑर्डर नंबर और मोबाइल नंबर, दोनों लिखें।"; return; } b.disabled = true; m.textContent = "बंद कर रहे हैं…"; stop(bf.o.value.trim(), bf.p.value.trim()).then((x) => { b.disabled = false; m.textContent = x || DONE; if (!x) S.ga("mahina_auto_stop"); }); });
   // ---------- subscriber's own page ----------
   // auto-pay: every paid month opens; while the auto-pay is running the next month opens on time even if its charge comes a few days later
+  // the ashtakavarga page needs the engine first; without it the report opens as before
+  const AV = (run) => { const x = document.createElement("script"); let done = 0; const go = () => { if (!done++) run(); }; if (window.JTVarsh) return window.JTVarsh.ready().then(go); x.src = "jt-varsh.js?v=3"; x.onload = () => window.JTVarsh.ready().then(go); x.onerror = go; document.head.appendChild(x); setTimeout(go, 9000); };
+  const av = (h, o, kind, x) => (window.JTVarsh ? window.JTVarsh.now(h, { dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, place: o.place, g: o.gender }, kind, x) : h);
   function open(o, oid, prod, so) {
     const au = prod === "mahinaauto" ? (so && so.sub) || { paid: 1 } : null;
     const st = begin(S.orderDate(oid) || nowI()), N = prod === "mahina" ? 12 : au ? Math.min(12, Math.max(1, au.paid + (au.live ? 1 : 0))) : 1, t = nowI(), idx = (t.y - st.y) * 12 + t.m - st.m;
     const od = S.orderDate(oid) || nowI(), first = od.d >= 16 ? -1 : 0;   // -1 = the free rest of the order month
     const last = Math.max(0, Math.min(N - 1, idx + (t.d >= 24 ? 1 : 0))), M = (i) => { const k = st.m - 1 + i; return { y: st.y + Math.floor(k / 12), m: ((k % 12) + 12) % 12 + 1 }; };
     const link = location.origin + location.pathname + location.search, em = M(N - 1);
-    S.make(() => {
+    AV(() => S.make(() => {
       if (!o.dob || !o.time || isNaN(o.lat)) throw new Error("data");
-      const docs = []; for (let i = last; i >= first; i--) { const q = M(i); docs.push({ label: `${C.MON[q.m - 1]} ${q.y}`, html: () => build(o, q.y, q.m, oid) }); }
+      const docs = []; for (let i = last; i >= first; i--) { const q = M(i); docs.push({ label: `${C.MON[q.m - 1]} ${q.y}`, html: () => av(build(o, q.y, q.m, oid), o, "mahina", q) }); }
       docs[0].html = docs[0].html();
       const nx = au && au.live && au.next ? new Date(au.next * 1000 + IST) : null;
       const sub = au ? (au.live ? `ऑटो-पे चालू है — ${au.paid} महीने के पैसे मिले${nx && au.paid < 12 ? `, अगला ₹49 लगभग ${nx.getUTCDate()} ${C.MON[nx.getUTCMonth()]} को` : ""}। नया महीना 24 तारीख़ से इसी लिंक पर दिखता है।` : /^(pending|halted)$/.test(au.status) ? "इस महीने का ऑटो-पे नहीं हो सका, इसलिए नई रिपोर्ट रुकी है। अपने UPI ऐप में बैलेंस और ऑटो-पे देखें।" : "ऑटो-पे बंद है, आगे पैसे नहीं कटेंगे। भुगतान किए हुए महीनों की रिपोर्ट यहाँ खुलती रहेगी।") : N === 1 ? "PDF डाउनलोड करके रख लें।" : `आपकी सदस्यता ${C.MON[st.m - 1]} ${st.y} से ${C.MON[em.m - 1]} ${em.y} तक है। यही लिंक हर महीने नई रिपोर्ट खोलेगा — नया महीना 24 तारीख़ से दिखता है।`;
@@ -97,7 +100,7 @@
         const b = v.querySelector("[data-ics]"); if (!b) return;
         b.addEventListener("click", () => { const n = M(last + 1), z = (a, c) => `${a}${p2(c)}`, ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jyotish Tark//Mera Mahina//HI", "BEGIN:VEVENT", `UID:${oid}@jyotishtark.in`, `DTSTAMP:${z(t.y, t.m)}${p2(t.d)}T000000Z`, `DTSTART;TZID=Asia/Kolkata:${z(n.y, n.m)}01T080000`, "DURATION:PT15M", `RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=${Math.max(1, (au ? 12 : N) - 1 - last)}`, "SUMMARY:मेरा महीना — नई रिपोर्ट देखें", `DESCRIPTION:${link}`, `URL:${link}`, "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:मेरा महीना", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "mera-mahina.ics"; document.body.appendChild(a); a.click(); a.remove(); S.ga("mahina_ics"); });
       } });
-    }, oid);
+    }, oid));
   }
   S.deliver(["mahina", "mahinaek", "mahinaauto"], (p, ex, oid, prod, so) => open(p, oid, prod, so));
   window.JTPMahina = { build, calc, begin, nowI, open };

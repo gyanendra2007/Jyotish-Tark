@@ -123,13 +123,20 @@
     inp.addEventListener("blur", () => setTimeout(() => { list.hidden = true; }, 150));
   }
 
+  // the ashtakavarga chapter, paid reports only (jt-varsh.js)
+  function withAV(html, run) {
+    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=3"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
+      .then(run);
+    return Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 9000))]).catch(() => html);
+  }
   function buildAndShow(o, paid, orderId) {
     overlay(`<div class="jtx-spin" aria-hidden="true"></div><h2>${o.lang === "en" ? "Your KP report is being prepared…" : "आपकी KP रिपोर्ट बन रही है…"}</h2><p>${esc(o.name)}</p>`);
     ready(() => setTimeout(() => {
       let html;
       try { html = window.JTKPReport.build({ ...o, paid, orderId }); }
       catch (e) { overlay(`<h2>रिपोर्ट नहीं बन सकी</h2><p>${esc(e.message || e)}</p><a class="jtx-btn g" href="${wa("नमस्ते, मेरी KP रिपोर्ट अपने-आप नहीं बनी। कृपया मदद करें।")}" target="_blank" rel="noopener">WhatsApp पर संदेश भेजें</a> <button class="jtx-btn l" type="button" onclick="this.closest('.jtx-ov').remove();document.documentElement.classList.remove('jtx-on')">बंद करें</button>`); return; }
-      if (window.JTKPAI) { closeOverlay(); window.JTKPAI.show(o, paid, () => viewer(html, o, paid), html); } else viewer(html, o, paid);
+      const go = (h) => { if (window.JTKPAI) { closeOverlay(); window.JTKPAI.show(o, paid, () => viewer(h, o, paid), h); } else viewer(h, o, paid); };
+      if (paid) withAV(html, () => window.JTVarsh.add(html, { dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, place: o.place, g: o.gender, name: o.name }, "kp")).then(go); else go(html);
     }, 300), () => overlay(`<h2>पेज पूरा लोड नहीं हुआ</h2><p>कृपया इंटरनेट जाँचकर पेज दोबारा खोलें।</p><button class="jtx-btn" type="button" onclick="location.reload()">दोबारा खोलें</button>`));
   }
 

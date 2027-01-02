@@ -167,6 +167,8 @@ window.JTFocusTiming = (function () {
     var overlap = function (r) { return tw.some(function (w) { return w.s <= r.e && w.e >= r.s; }); };
     var best2 = shown.filter(function (r) { return r.sc >= 3 && overlap(r); }).slice(0, 4);
 
+    API.last = (best2.length ? best2.map(function (r) { var w = tw.filter(function (x) { return x.s <= r.e && x.e >= r.s; })[0]; return { s: Math.max(r.s, w.s), e: Math.min(r.e, w.e) }; }) : tw.map(function (w) { return { s: w.s, e: w.e }; }));   // for jt-varsh.js
+
     // --- html ---
     var h = '<p class="intro">' + cfg.intro[i] + "</p>";
     if (key === "vsamay" && H.status === "married") h += '<p class="note">' + cfg.married[i] + "</p>";
@@ -184,5 +186,6 @@ window.JTFocusTiming = (function () {
     h += "<h3>" + T("व्यावहारिक सलाह", "Practical advice") + "</h3><ul>" + cfg.advice[i].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
     return { title: cfg.title[i], html: h };
   }
-  return { build: build, CFG: CFG };
+  var API = { build: build, CFG: CFG, last: null };
+  return API;
 })();

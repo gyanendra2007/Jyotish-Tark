@@ -233,6 +233,12 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
     });
     v.querySelector("[data-x]").addEventListener("click", () => { v.remove(); document.documentElement.classList.remove("vpv-on"); });
   }
+  // the ashtakavarga chapter, paid reports only (jt-varsh.js)
+  function withAV(html, run) {
+    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=3"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
+      .then(run);
+    return Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 9000))]).catch(() => html);
+  }
   function deliver() {
     const q = new URLSearchParams(location.search);
     if (q.get("jtpaid") !== "vp" || !window.JTCheckout) return;
@@ -246,7 +252,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}td,th{border:1px sol
         let html;
         try { if (!o.dob || !o.time || isNaN(o.lat)) throw new Error("data"); html = styled(o); }
         catch (e) { alert("The report could not be made automatically. Your payment is safe — please WhatsApp: 92364 91389 (order " + oid + ")"); return; }
-        viewer(html, o);
+        withAV(html, () => window.JTVarsh.add(html, { dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, place: o.place, g: o.gender, name: o.name }, "vp")).then((h) => viewer(h, o));
         if (!(saved && saved.oid === oid)) { ls.set(KEY, JSON.stringify(Object.assign({}, o, { ts: Date.now() }))); ga("purchase", { value: Number(so.amount) || PRICE, currency: "INR", transaction_id: oid, items: [{ item_name: "Varshphal 2027" }] }); }
       })();
     }, "hi");

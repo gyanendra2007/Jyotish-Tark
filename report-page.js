@@ -199,6 +199,12 @@
     if (PAIR()) return window.JTVivahReport.build({ boy: o.boy, girl: o.girl, lang: o.lang, paid, orderId, short: PROD() === "milan" });
     return window.JTKPReport.build(Object.assign({}, o, { paid: true, preview: !paid, focus: "love", orderId }));
   }
+  // the ashtakavarga chapter, paid reports only (jt-varsh.js)
+  function withAV(html, run) {
+    const made = new Promise((ok, no) => { if (window.JTVarsh) return ok(); const x = document.createElement("script"); x.src = "jt-varsh.js?v=3"; x.onload = ok; x.onerror = no; document.head.appendChild(x); })
+      .then(run);
+    return Promise.race([made, new Promise((ok) => setTimeout(() => ok(html), 9000))]).catch(() => html);
+  }
   function buildAndShow(o, paid, orderId) {
     const en = o.lang === "en", L = (h, e) => (en ? e : h);
     overlay(`<div class="jtx-spin" aria-hidden="true"></div><h2>${L("रिपोर्ट बन रही है…", "Preparing your report…")}</h2><p>${L("दोनों कुण्डलियों और मुहूर्तों की गणना में कुछ सेकंड लगते हैं।", "Calculating takes a few seconds.")}</p>`);
@@ -206,7 +212,8 @@
       let html;
       try { html = make(o, paid, orderId); }
       catch (e) { overlay(`<h2>${L("रिपोर्ट नहीं बन सकी", "The report could not be made")}</h2><p>${esc(e.message || e)}</p><a class="jtx-btn g" href="${wa(L(`नमस्ते, मेरी ${NAME[PROD()][0]} अपने-आप नहीं बनी। ऑर्डर: ${orderId || "-"}`, `Hello, my ${NAME[PROD()][1]} did not open by itself. Order: ${orderId || "-"}`))}" target="_blank" rel="noopener">WhatsApp</a> <button class="jtx-btn l" type="button" id="jtxX">${L("बंद करें", "Close")}</button>`); const x = $("jtxX"); if (x) x.addEventListener("click", closeOverlay); return; }
-      viewer(html, o, paid);
+      if (!paid) { viewer(html, o, paid); return; }
+      withAV(html, () => (PAIR() ? window.JTVarsh.add(html, { dob: o.boy.dob, time: o.boy.time, lat: o.boy.lat, lng: o.boy.lng, place: o.boy.place, g: o.boy.gender, name: o.boy.name }, "pair", o.girl) : window.JTVarsh.add(html, { dob: o.dob, time: o.time, lat: o.lat, lng: o.lng, place: o.place, g: o.gender, name: o.name }, "prem"))).then((h) => viewer(h, o, paid));
     }, 300), () => overlay(`<h2>${L("पेज पूरा लोड नहीं हुआ", "The page did not load fully")}</h2><p>${L("कृपया इंटरनेट जाँचकर पेज दोबारा खोलें।", "Please check your connection and reload the page.")}</p><button class="jtx-btn" type="button" onclick="location.reload()">${L("दोबारा खोलें", "Reload")}</button>`));
   }
 
