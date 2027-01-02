@@ -80,7 +80,15 @@
     function keep(k, s, t, min) { var r = soft(s.r, 5), g = seg(r, t), n = g[2] - g[1] + 1, m = 0; for (var i = g[1]; i <= g[2]; i++) m += s.r[i] / n; out[k] = { pts: thin(s.p.slice(g[1], g[2] + 1), k === "sun" ? 5 : 7), way: n > 20 ? thin(s.p, 12) : null, core: [un(s.p[g[1]]), un(s.p[g[2]])], sure: Math.round(m * 100) / 100, on: n > 20 && m >= min }; return s.p; }
     var life = keep("life", best("life"), 0.8, 0.95), heart = keep("heart", best("heart"), 0.95, 0.95);
     var head = keep("head", best("head", mask(mask(blank(), heart, 7), life.filter(function (p) { return p[1] > (0.27 - Y0) * K; }), 6)), 0.95, 0.95);
-    var all = mask(blank(), life, 7); keep("fate", best("fate", mask(mask(all, head.slice(0, head.length), 2), heart, 2)), 0.85, 1.12); keep("sun", best("sun", mask(mask(blank(), head, 3), heart, 3)), 0.9, 1.15);
+    // a life line that ran along the head line is looked for again beside it, nearer to the thumb
+    var hx = head.filter(function (p) { return p[0] > (-0.17 - X0) * K; }), same = life.filter(function (p) { return p[0] > (-0.13 - X0) * K && hx.some(function (q) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 5; }); }).length;
+    if (same >= 4) { var old = out.life, l2 = strip(H, COURSE.life[1][0], COURSE.life[1][1], mask(blank(), hx, 6)), p2 = keep("life", l2, 0.5, 0.6); if (l2.m >= 1.05 && out.life.on && out.life.pts[6][1] - out.life.pts[0][1] > 0.2) { life = p2; head = keep("head", best("head", mask(mask(blank(), heart, 7), life.filter(function (p) { return p[1] > (0.27 - Y0) * K; }), 6)), 0.95, 0.95); } else out.life = old; }
+    // the fate line: it may rise out of the lower part of the life line, and it is not a piece of the head line
+    var fb = function (l) { return mask(mask(mask(blank(), l, 7), head, 2), heart, 2); }, along = function (q, c, d) { var n = q.p.filter(function (p) { return c.some(function (z) { return Math.hypot(z[0] - p[0], z[1] - p[1]) < d; }); }).length; return n / q.p.length; };
+    var f1 = best("fate", fb(life)), f2 = best("fate", fb(life.filter(function (p) { return p[1] < (0.5 - Y0) * K; }))); if (along(f1, head, 7) > 0.22) f1.m *= 0.7; if (along(f2, head, 7) > 0.22) f2.m *= 0.7; if (along(f2, life, 6) > 0.5) f2.m = 0;
+    var ft = f2.m > f1.m + 0.08 ? f2 : f1; keep("fate", ft, 0.85, 1.12);
+    // what is left of it must not be the life line once more
+    if (ft === f2 && out.fate.pts.filter(function (p) { var q = px(p); return life.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < 7; }); }).length > 0.55 * out.fate.pts.length) keep("fate", f1, 0.85, 1.12); keep("sun", best("sun", mask(mask(blank(), head, 3), heart, 3)), 0.9, 1.15);
     // an upright line that has run into the heart line ends where it meets it
     var hp = out.heart.pts, near = function (p) { return hp.some(function (a, i) { var b = hp[i + 1]; if (!b) return false; var vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(a[0] + t * vx - p[0], a[1] + t * vy - p[1]) < 0.045; }); };
     if (out.heart.on) ["fate", "sun"].forEach(function (k) { var p = out[k].pts; while (p.length > 3 && near(p[p.length - 1]) && near(p[p.length - 2])) p.pop(); });
